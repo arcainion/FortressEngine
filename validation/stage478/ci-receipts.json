@@ -1,0 +1,306 @@
+{
+  "version": "0.35.8d.4d.2g.4.73",
+  "tested_commit": "2fed1c1d7996cad5a7123aa056120b3bbf0f85ec",
+  "run_id": 48181340952,
+  "scales": [
+    {
+      "side": 16,
+      "cells": 2048,
+      "workers": 2,
+      "job_id": 147884808829,
+      "autonomous_ticks": 119,
+      "ordinary_allocation_calls": 347,
+      "sampled_positions": [
+        0,
+        1,
+        86,
+        173,
+        260,
+        346
+      ],
+      "independent_trials": 2,
+      "thermal_obstruction_verified": true,
+      "hold_verified": true,
+      "original_materials_installed": 2,
+      "zero_external_autonomous_commands": true,
+      "log": "validation/stage478/hardening-16-receipt.log"
+    },
+    {
+      "side": 32,
+      "cells": 12288,
+      "workers": 2,
+      "job_id": 147884809148,
+      "autonomous_ticks": 119,
+      "ordinary_allocation_calls": 354,
+      "sampled_positions": [
+        0,
+        1,
+        88,
+        177,
+        265,
+        353
+      ],
+      "independent_trials": 2,
+      "thermal_obstruction_verified": true,
+      "hold_verified": true,
+      "original_materials_installed": 2,
+      "zero_external_autonomous_commands": true,
+      "log": "validation/stage478/hardening-32-receipt.log"
+    },
+    {
+      "side": 64,
+      "cells": 81920,
+      "workers": 2,
+      "job_id": 147884809211,
+      "autonomous_ticks": 119,
+      "ordinary_allocation_calls": 416,
+      "sampled_positions": [
+        0,
+        1,
+        104,
+        208,
+        312,
+        415
+      ],
+      "independent_trials": 2,
+      "thermal_obstruction_verified": true,
+      "hold_verified": true,
+      "original_materials_installed": 2,
+      "zero_external_autonomous_commands": true,
+      "log": "validation/stage478/hardening-64-receipt.log"
+    }
+  ],
+  "verified_scales": 3,
+  "distinct_sampled_failure_positions_total": 18,
+  "executed_fault_trials": 36,
+  "shared_library_sha256": "e13ca040bbb826371416b8edd18e3410c231b957792bed6ae68c1201e187077e",
+  "new_native_passed": 0,
+  "new_replay_passed": 0,
+  "new_windows_passed": 0,
+  "jobs": [
+    {
+      "id": 147884808340,
+      "name": "Windows consumers 0",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147884808829,
+      "name": "Replan hardening side 16",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147884808985,
+      "name": "Windows consumers 1",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147884809007,
+      "name": "Windows consumers 2",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147884809101,
+      "name": "Linux clean shard 4",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147884809124,
+      "name": "replay-build",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147884809148,
+      "name": "Replan hardening side 32",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147884809211,
+      "name": "Replan hardening side 64",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147884809698,
+      "name": "Linux clean shard 6",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147884809715,
+      "name": "Linux clean shard 3",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147884809770,
+      "name": "Linux clean shard 0",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147884809788,
+      "name": "Linux clean shard 10",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147884809796,
+      "name": "Linux clean shard 12",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147884809798,
+      "name": "Linux clean shard 7",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147884809800,
+      "name": "Linux clean shard 2",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147884809822,
+      "name": "Linux clean shard 8",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147884809829,
+      "name": "Linux clean shard 11",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147884809898,
+      "name": "Linux clean shard 5",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147884809909,
+      "name": "Linux clean shard 13",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147884809998,
+      "name": "Linux clean shard 14",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147884810013,
+      "name": "Linux clean shard 1",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147884810099,
+      "name": "Linux clean shard 15",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147884810133,
+      "name": "Linux clean shard 9",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147885267961,
+      "name": "Replay shard 1",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147885268008,
+      "name": "Replay shard 3",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147885268016,
+      "name": "Replay shard 2",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147885268022,
+      "name": "Replay shard 6",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147885268025,
+      "name": "Replay shard 4",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147885268049,
+      "name": "Replay shard 7",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 147885268073,
+      "name": "Replay shard 0",
+      "status": "queued",
+      "conclusion": null
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16228040737,
+      "name": "stage478-conflict-16",
+      "expired": false
+    },
+    {
+      "id": 16227721397,
+      "name": "stage478-windows-2",
+      "expired": false
+    },
+    {
+      "id": 16227721374,
+      "name": "stage478-conflict-32",
+      "expired": false
+    },
+    {
+      "id": 16227416720,
+      "name": "stage478-replay-4",
+      "expired": false
+    },
+    {
+      "id": 16227405791,
+      "name": "stage478-windows-1",
+      "expired": false
+    },
+    {
+      "id": 16225354329,
+      "name": "stage478-windows-0",
+      "expired": false
+    },
+    {
+      "id": 16225184508,
+      "name": "stage478-replay-build",
+      "expired": false
+    },
+    {
+      "id": 16225039478,
+      "name": "stage478-conflict-64",
+      "expired": false
+    }
+  ],
+  "series_closed": false,
+  "status": "TARGETED_HARDENING_VALIDATED_REGRESSIONS_PENDING"
+}

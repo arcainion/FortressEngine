@@ -1,0 +1,46 @@
+2026-12-08T22:55:17.3864317Z ADMITTED_MUTUAL_CONFLICT canonical=PASS walls=837,933 uids=1,2
+2026-12-08T22:55:17.3902971Z FULL_TICK_HOLD ticks=5 both_walls_intact=PASS
+2026-12-08T22:55:17.3913306Z BYPASS_GUARDS primary=1 secondary=1
+2026-12-08T22:55:17.3985557Z RESOLUTION ticks=77 walls=0,0 kit_states=4,4
+2026-12-08T22:55:17.4405185Z PASS admitted mutual conflict and journaled physical resolution
+2026-12-08T22:55:17.4875195Z ADMITTED_MUTUAL_CONFLICT canonical=PASS walls=837,933 uids=1,2
+2026-12-08T22:55:17.4928750Z FULL_TICK_HOLD ticks=5 both_walls_intact=PASS
+2026-12-08T22:55:17.4937191Z BYPASS_GUARDS primary=1 secondary=1
+2026-12-08T22:55:17.5020146Z RESOLUTION ticks=77 walls=0,0 kit_states=4,4
+2026-12-08T22:55:17.5440836Z PASS admitted mutual conflict and journaled physical resolution
+2026-12-08T22:55:17.5955398Z ADMITTED_MUTUAL_CONFLICT canonical=PASS walls=837,933 uids=1,2
+2026-12-08T22:55:17.5981126Z ALTERNATE_PREFLIGHT live=1 peer_safe=1 remaining=4047
+2026-12-08T22:55:17.6125813Z AUTONOMOUS_RESULT side=16 ticks=119 replanned=1 replacement_solid=0 originalA_solid=1 kit_states=4,4
+2026-12-08T22:55:17.6573658Z PASS autonomous same-goal conflict replan and replay
+2026-12-08T22:55:17.7035427Z ADMITTED_MUTUAL_CONFLICT canonical=PASS walls=837,933 uids=1,2
+2026-12-08T22:55:17.7041331Z ALTERNATE_PREFLIGHT live=1 peer_safe=1 remaining=4047
+2026-12-08T22:55:17.7179882Z AUTONOMOUS_RESULT side=16 ticks=119 replanned=1 replacement_solid=0 originalA_solid=1 kit_states=4,4
+2026-12-08T22:55:17.7623964Z PASS autonomous same-goal conflict replan and replay
+2026-12-08T22:55:17.8097573Z ADMITTED_MUTUAL_CONFLICT canonical=PASS walls=837,933 uids=1,2
+2026-12-08T22:55:17.8099519Z ALTERNATE_PREFLIGHT live=1 peer_safe=1 remaining=4047
+2026-12-08T22:55:17.8568000Z REPLAN_FAULT position=0 rollback=PASS live_retry=PASS restored_retry=PASS
+2026-12-08T22:55:17.8909154Z REPLAN_FAULT position=1 rollback=PASS live_retry=PASS restored_retry=PASS
+2026-12-08T22:55:17.9243655Z REPLAN_FAULT position=86 rollback=PASS live_retry=PASS restored_retry=PASS
+2026-12-08T22:55:17.9579266Z REPLAN_FAULT position=173 rollback=PASS live_retry=PASS restored_retry=PASS
+2026-12-08T22:55:17.9917957Z REPLAN_FAULT position=260 rollback=PASS live_retry=PASS restored_retry=PASS
+2026-12-08T22:55:18.0257405Z REPLAN_FAULT position=346 rollback=PASS live_retry=PASS restored_retry=PASS
+2026-12-08T22:55:18.0258797Z PASS replan allocation atomicity side=16 calls=347 samples=6
+2026-12-08T22:55:18.0728088Z ADMITTED_MUTUAL_CONFLICT canonical=PASS walls=837,933 uids=1,2
+2026-12-08T22:55:18.0730448Z ALTERNATE_PREFLIGHT live=1 peer_safe=1 remaining=4047
+2026-12-08T22:55:18.1194841Z REPLAN_FAULT position=0 rollback=PASS live_retry=PASS restored_retry=PASS
+2026-12-08T22:55:18.1522774Z REPLAN_FAULT position=1 rollback=PASS live_retry=PASS restored_retry=PASS
+2026-12-08T22:55:18.1856235Z REPLAN_FAULT position=86 rollback=PASS live_retry=PASS restored_retry=PASS
+2026-12-08T22:55:18.2190448Z REPLAN_FAULT position=173 rollback=PASS live_retry=PASS restored_retry=PASS
+2026-12-08T22:55:18.2527649Z REPLAN_FAULT position=260 rollback=PASS live_retry=PASS restored_retry=PASS
+2026-12-08T22:55:18.2864590Z REPLAN_FAULT position=346 rollback=PASS live_retry=PASS restored_retry=PASS
+2026-12-08T22:55:18.2866001Z PASS replan allocation atomicity side=16 calls=347 samples=6
+2026-12-08T22:55:18.3340035Z ADMITTED_MUTUAL_CONFLICT canonical=PASS walls=837,933 uids=1,2
+2026-12-08T22:55:18.3342424Z ALTERNATE_PREFLIGHT live=1 peer_safe=1 remaining=4047
+2026-12-08T22:55:18.3697643Z PASS dynamic thermal obstruction after publication side=16 journal=1
+2026-12-08T22:55:18.4158430Z ADMITTED_MUTUAL_CONFLICT canonical=PASS walls=837,933 uids=1,2
+2026-12-08T22:55:18.4161182Z ALTERNATE_PREFLIGHT live=1 peer_safe=1 remaining=4047
+2026-12-08T22:55:18.4515525Z PASS dynamic thermal obstruction after publication side=16 journal=1
+2026-12-08T22:55:18.4551587Z PASS admitted mutual conflict and journaled physical resolution
+2026-12-08T22:55:18.4566534Z PASS autonomous same-goal conflict replan and replay
+2026-12-08T22:55:18.4581387Z PASS replan allocation atomicity side=16 calls=347 samples=6
+2026-12-08T22:55:18.4596414Z PASS dynamic thermal obstruction after publication side=16 journal=1
