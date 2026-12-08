@@ -1,0 +1,20 @@
+2026-12-08T23:16:10.5663731Z BENCHMARK_BINARY baseline
+2026-12-08T23:16:10.7303729Z WORLD cells=524288 workers=100
+2026-12-08T23:16:20.4357613Z CACHE_PROFILE side=128 warm=0 dirty=1 rebuilds=1 calls=1305 peak_requested=4207616 total_requested=4356648 operations=235 ms=88.3669
+2026-12-08T23:16:23.1895113Z CACHE_PROFILE side=128 warm=1 dirty=0 rebuilds=0 calls=332 peak_requested=2464 total_requested=14120 operations=235 ms=0.455074
+2026-12-08T23:16:24.5516689Z AUTONOMOUS_RESULT side=128 ticks=139 replanned=1 replacement_solid=0 originalA_solid=1 kit_states=4,4
+2026-12-08T23:16:31.3655076Z PASS autonomous same-goal conflict replan and replay
+2026-12-08T23:16:31.3722749Z 	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:20.80
+2026-12-08T23:16:31.3725031Z 	Maximum resident set size (kbytes): 306296
+2026-12-08T23:16:31.3729977Z 	Exit status: 0
+2026-12-08T23:16:31.3736538Z PASS autonomous same-goal conflict replan and replay
+2026-12-08T23:16:31.3758294Z BENCHMARK_BINARY candidate
+2026-12-08T23:16:31.5316666Z WORLD cells=524288 workers=100
+2026-12-08T23:16:41.2320123Z CACHE_PROFILE side=128 warm=0 dirty=1 rebuilds=1 calls=1076 peak_requested=452016 total_requested=601048 operations=235 ms=55.6252
+2026-12-08T23:16:43.9884034Z CACHE_PROFILE side=128 warm=1 dirty=0 rebuilds=0 calls=332 peak_requested=2464 total_requested=14120 operations=235 ms=0.465595
+2026-12-08T23:16:45.3800680Z AUTONOMOUS_RESULT side=128 ticks=139 replanned=1 replacement_solid=0 originalA_solid=1 kit_states=4,4
+2026-12-08T23:16:52.2393565Z PASS autonomous same-goal conflict replan and replay
+2026-12-08T23:16:52.2461092Z 	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:20.86
+2026-12-08T23:16:52.2463705Z 	Maximum resident set size (kbytes): 297848
+2026-12-08T23:16:52.2469667Z 	Exit status: 0
+2026-12-08T23:16:52.2470131Z PASS autonomous same-goal conflict replan and replay

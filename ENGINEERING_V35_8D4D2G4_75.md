@@ -9,3 +9,9 @@ Stage480 adds page alias/isolation and allocation rejection tests; prepared post
 ## Verified targeted execution
 
 Run 48184842679: optimized shared library compiled, SHA-256 985abd6f37108e82cc2eed857b23d8d0d2ff048d1d83bb92f047ef2dad927548. Isolated own-route certificate negative control twice returned live=1, peer=1, own=0, remaining=4019. Actual commit deferred, original identity and barrier preserved, independent physical connectivity oracle and canonical restore passed. Prepared item repositioning is not a natural/journaled edit. Uniform-page alias isolation and allocation rejection passed. Twelve sampled replan allocation failures rolled back and retried successfully. Hold and both interruption recovery modes passed twice. Full-scale paired benchmarks and clean regressions pending, no performance or complete acceptance claim. [CI run](https://github.com/arcainion/FortressEngine/actions/runs/48184842679).
+
+## Benchmark and regression snapshot
+
+Side 128: baseline cold 88.3669 ms / 4207616 peak requested bytes, candidate 55.6252 ms / 452016 bytes; warm 0.455074 vs 0.465595 ms. Cold/warm canonical publication equality, full recovery and replay PASS.
+
+Fresh exact native 0/589, Windows 27/27, replay 325/433. 0 receipt errors; pending jobs not counted. No full acceptance claim.
