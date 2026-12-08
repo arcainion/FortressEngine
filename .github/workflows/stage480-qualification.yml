@@ -1,0 +1,210 @@
+name: Stage480 sparse connectivity and own-route certificate qualification
+on:
+  push:
+    branches: [chatgpt/v4.75-replan-resource]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  certificate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and execute isolated safety and page invariants
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/stage480"; mkdir "$e"
+          git rev-parse HEAD >"$e/commit.txt"
+          flags=(-std=c++17 -DDF_BUILD -Iinclude -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize)
+          sha256sum src/engine.cpp include/*.h validation/stage480/*.cpp tests/large_world_terrain_commit_profile.cpp >"$e/inputs.sha256"
+          clang++ "${flags[@]}" validation/stage480/page-invariants.cpp -o "$e/pages" 2>&1 | tee "$e/pages-build.log"
+          "$e/pages" | tee "$e/pages.log"
+          clang++ "${flags[@]}" validation/stage480/resource-probe.cpp -o "$e/probe" 2>&1 | tee "$e/probe-build.log"
+          for mode in certificate fault hold thermal_resume support_resume; do
+            for trial in 1 2; do "$e/probe" "$mode" 16 2>&1 | tee "$e/$mode-$trial.log"; done
+            cmp "$e/$mode-1.log" "$e/$mode-2.log"
+          done
+          grep -Fx 'PASS isolated own-route certificate rejects actual scheduler commit' "$e/certificate-1.log"
+          sha256sum -c "$e/inputs.sha256"
+          sha256sum "$e/pages" "$e/probe" >"$e/executables.sha256"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage480-certificate
+          path: ${{ runner.temp }}/stage480/
+  benchmark:
+    name: Cache benchmark side ${{ matrix.side }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [128,256]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare identical probe on exact base and candidate sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/stage480"; mkdir "$e"
+          git rev-parse HEAD >"$e/candidate-commit.txt"
+          clang++ --version >"$e/compiler.txt"
+          git fetch --depth=1 origin dd1b5e53254bed062f72c8a54fec87d0b6eeb97e
+          git worktree add --detach "$RUNNER_TEMP/base" dd1b5e53254bed062f72c8a54fec87d0b6eeb97e
+          git -C "$RUNNER_TEMP/base" rev-parse HEAD >"$e/baseline-commit.txt"
+          mkdir -p "$RUNNER_TEMP/base/validation/stage480"
+          cp validation/stage480/resource-probe.cpp "$RUNNER_TEMP/base/validation/stage480/"
+          sha256sum src/engine.cpp "$RUNNER_TEMP/base/src/engine.cpp" validation/stage480/resource-probe.cpp "$RUNNER_TEMP/base/validation/stage480/resource-probe.cpp" >"$e/inputs.sha256"
+          flags=(-std=c++17 -DDF_BUILD -Iinclude -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize)
+          (cd "$RUNNER_TEMP/base"; clang++ "${flags[@]}" validation/stage480/resource-probe.cpp -o "$e/baseline") 2>&1 | tee "$e/baseline-build.log"
+          clang++ "${flags[@]}" validation/stage480/resource-probe.cpp -o "$e/candidate" 2>&1 | tee "$e/candidate-build.log"
+          sha256sum "$e/baseline" "$e/candidate" >"$e/executables.sha256"
+          for mode in baseline candidate; do
+            echo "BENCHMARK_BINARY $mode"
+            /usr/bin/time -v "$e/$mode" alternate ${{ matrix.side }} 2>&1 | tee "$e/$mode.log"
+            grep -Fx 'PASS autonomous same-goal conflict replan and replay' "$e/$mode.log"
+          done
+          sha256sum -c "$e/inputs.sha256"; sha256sum -c "$e/executables.sha256"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage480-benchmark-${{ matrix.side }}
+          path: ${{ runner.temp }}/stage480/
+  replay-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build one shared binary for all replay shards
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/replay-build"; mkdir "$e"
+          git rev-parse HEAD >"$e/commit.txt"
+          clang++ --version >"$e/compiler.txt"
+          sha256sum src/engine.cpp include/*.h >"$e/inputs.sha256"
+          cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize' 2>&1 | tee "$e/configure.log"
+          cmake --build build --target FortressEngine --parallel 1 2>&1 | tee "$e/build.log"
+          cp build/libFortressEngine.so "$e/"
+          (cd "$e"; sha256sum libFortressEngine.so >library.sha256; cat library.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage480-replay-build
+          path: ${{ runner.temp }}/replay-build/
+  replay:
+    name: Replay shard ${{ matrix.shard }}
+    needs: replay-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: stage480-replay-build
+          path: ${{ runner.temp }}/replay-build
+      - name: Replay exact fixture shard against shared binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          b="$RUNNER_TEMP/replay-build"; e="$RUNNER_TEMP/replay"; mkdir "$e"
+          test "$(git rev-parse HEAD)" = "$(cat "$b/commit.txt")"
+          sha256sum -c "$b/inputs.sha256"
+          (cd "$b"; sha256sum -c library.sha256; cat library.sha256)
+          cp "$b/library.sha256" "$e/"
+          p=validation/stage474/replay-shard-${{ matrix.shard }}.txt
+          cp "$p" "$e/requested.txt"
+          set +e
+          python3 validation/stage471/replay-batch.py "$b/libFortressEngine.so" "$p" --timeout 900 --jobs 2 2>&1 | tee "$e/run.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          echo "$rc" >"$e/run.exit"
+          (cd "$b"; sha256sum -c library.sha256)
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage480-replay-${{ matrix.shard }}
+          path: ${{ runner.temp }}/replay/
+  native:
+    name: Linux clean shard ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure build and verify exact CTest inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/native"; mkdir "$e"
+          git rev-parse HEAD >"$e/commit.txt"
+          clang++ --version >"$e/compiler.txt"
+          sha256sum src/engine.cpp include/*.h tests/*.cpp CMakeLists.txt validation/stage476/linux-groups.json >"$e/inputs.sha256"
+          python3 -c 'import json,sys;print("\n".join(json.load(open("validation/stage476/linux-groups.json"))[int(sys.argv[1])]["targets"]))' '${{ matrix.shard }}' >"$e/targets.txt"
+          mapfile -t targets <"$e/targets.txt"
+          cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize' 2>&1 | tee "$e/configure.log"
+          cmake --build build --parallel 2 --target "${targets[@]}" 2>&1 | tee "$e/build.log"
+          for t in "${targets[@]}"; do sha256sum "build/$t"; done >"$e/executables.sha256"
+          ctest --test-dir build --show-only=json-v1 >"$e/all-inventory.json"
+          pattern=$(python3 validation/stage476/verify-native.py '${{ matrix.shard }}' "$e/all-inventory.json")
+          set +e
+          ctest --test-dir build -R "^($pattern)$" --output-on-failure --timeout 900 --output-junit "$e/ctest.xml" 2>&1 | tee "$e/ctest.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          echo "$rc" >"$e/ctest.exit"
+          sha256sum -c "$e/inputs.sha256" >"$e/input-verification.log"
+          sha256sum -c "$e/executables.sha256" >"$e/executable-verification.log"
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage480-linux-${{ matrix.shard }}
+          path: ${{ runner.temp }}/native/
+  windows:
+    name: Windows consumers ${{ matrix.shard }}
+    runs-on: windows-2022
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and execute MSVC consumer group
+        shell: pwsh
+        run: |
+          $e = Join-Path $env:RUNNER_TEMP 'windows'
+          New-Item -ItemType Directory -Path $e | Out-Null
+          git rev-parse HEAD | Set-Content "$e/commit.txt"
+          $groups = Get-Content validation/stage476/windows-groups.json -Raw | ConvertFrom-Json
+          $g = $groups[${{ matrix.shard }}]
+          $targets = @($g.targets)
+          $names = @($g.names)
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DBUILD_TESTING=ON '-DCMAKE_CXX_FLAGS_RELEASE=/O1 /DNDEBUG /MD /bigobj' 2>&1 | Tee-Object "$e/configure.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build --config Release --parallel 2 --target FortressEngine @targets 2>&1 | Tee-Object "$e/build.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem build/Release -File | Get-FileHash -Algorithm SHA256 | ConvertTo-Json | Set-Content "$e/executables.json"
+          $p = '^(' + ($names -join '|') + ')$'
+          ctest --test-dir build -C Release -R $p --show-only=json-v1 | Set-Content "$e/inventory.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $actual = (Get-Content "$e/inventory.json" -Raw | ConvertFrom-Json).tests.name
+          if (@($actual).Count -ne $names.Count -or (Compare-Object $names @($actual))) { throw "Unexpected inventory" }
+          ctest --test-dir build -C Release -R $p --timeout 300 --output-on-failure --output-junit "$e/ctest.xml" 2>&1 | Tee-Object "$e/ctest.log"
+          $rc = $LASTEXITCODE
+          Set-Content "$e/ctest.exit" $rc
+          exit $rc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage480-windows-${{ matrix.shard }}
+          path: ${{ runner.temp }}/windows/

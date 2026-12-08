@@ -69,6 +69,13 @@ public:
  bool empty() const noexcept {return count==0;}
  void swap(RollbackPages& other) noexcept {pages.swap(other.pages);std::swap(count,other.count);}
  void assign(size_t n,T value){RollbackPages next;next.pages.reserve((n+pageSize-1)/pageSize);for(size_t i=0;i<n;i+=pageSize){auto p=std::make_shared<Page>();p->fill(value);next.pages.push_back(std::move(p));}next.count=n;swap(next);}
+ // For derived sparse tables, a uniform sentinel page can be shared
+ // across logical pages. Every mutable access still detaches via prepare().
+ void assign_uniform_shared(size_t n,T value){
+  RollbackPages next;
+  if(n){auto p=std::make_shared<Page>();p->fill(value);next.pages.assign((n+pageSize-1)/pageSize,p);}
+  next.count=n;swap(next);
+ }
  void resize(size_t n){if(n==count)return;RollbackPages next(n);for(size_t i=0;i<std::min(n,count);++i)next[i]=std::as_const(*this)[i];swap(next);}
  const T& operator[](size_t i)const noexcept{return (*pages[i/pageSize])[i%pageSize];}
  void prepare(size_t i){auto& p=pages[i/pageSize];if(!p.unique())p=std::make_shared<Page>(*p);}
@@ -1708,7 +1715,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  }
  void topology_added(int a){prune_natural_stairs();invalidate_surfaces(a);refresh_structural_items(a);if(destructibleStockpiles&&structuralHauling&&structuralStockpiles.count(a)&&pass(a)){bool used=false;auto it=itemsByTile.find(a);if(it!=itemsByTile.end())for(int id:it->second)used|=items[id].state==3||items[id].storedInput;for(int id:hauling)if(id>=0&&items[id].destination==a)used=true;if(!used)free_destination_insert(a);}invalidate_rescue_topology(a);for(auto& r:routes)if(r.start>=0&&!r.hierarchical)r=Route{};if(!connectivityDirty)add_edges(a);else dirtyChunks.insert(chunk(a));}
  void rebuild_chunk(int k){int cx=k%tiles.nx,cy=(k/tiles.nx)%tiles.ny,cz=k/(tiles.nx*tiles.ny);auto& bs=boundary[k];auto& rs=regions[k];bs.clear();rs.clear();std::vector<int> members;
-  for(int z=cz*16;z<std::min(c.levels,cz*16+16);++z)for(int y=cy*16;y<std::min(c.height,cy*16+16);++y)for(int x=cx*16;x<std::min(c.width,cx*16+16);++x){int a=index(x,y,z);local[a]=walkable(a)?-1:INT32_MIN;if(walkable(a))members.push_back(a);++graph.tiles_relabelled;}
+  for(int z=cz*16;z<std::min(c.levels,cz*16+16);++z)for(int y=cy*16;y<std::min(c.height,cy*16+16);++y)for(int x=cx*16;x<std::min(c.width,cx*16+16);++x){int a=index(x,y,z);const bool open=walkable(a);const int label=open?-1:INT32_MIN;if(std::as_const(local)[a]!=label)local[a]=label;if(open)members.push_back(a);++graph.tiles_relabelled;}
   for(int a:members){auto ns=neighbors(a);for(int d:{1,3,5})if(edge(a,ns[d],d)&&chunk(ns[d])==k)merge(local,a,ns[d]);if(on_boundary(a))bs.push_back(a);}
   for(int a:members)if(local[a]<0)rs.push_back(a);
   ++graph.chunks_rebuilt;
@@ -1716,9 +1723,9 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  void ensure_connectivity(){
   if(!connectivityDirty)return;
   invalidate_material_index();destinationIndexValid=false;workshopComponentValid=false;
-  if(local.empty()){local.assign(tiles.size(),INT32_MIN);boundary.resize(tiles.chunks.size());regions.resize(tiles.chunks.size());for(int k=0;k<int(boundary.size());++k)dirtyChunks.insert(k);}
+  if(local.empty()){local.assign_uniform_shared(tiles.size(),INT32_MIN);boundary.resize(tiles.chunks.size());regions.resize(tiles.chunks.size());for(int k=0;k<int(boundary.size());++k)dirtyChunks.insert(k);}
   for(int k:dirtyChunks)rebuild_chunk(k);
-  components.assign(tiles.size(),INT32_MIN);nav.components=0;
+  components.assign_uniform_shared(tiles.size(),INT32_MIN);nav.components=0;
   for(auto& rs:regions)for(int a:rs)if(local[a]<0&&local[a]!=INT32_MIN){components[a]=-1;++nav.components;}
   graph.portal_edges=0;
   for(auto& bs:boundary)for(int a:bs){auto ns=neighbors(a);for(int d:{1,3,5})if(edge(a,ns[d],d)&&chunk(ns[d])!=chunk(a)){join(a,ns[d]);++graph.portal_edges;}}
