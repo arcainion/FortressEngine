@@ -74,7 +74,7 @@
   "distinct_sampled_failure_positions_total": 18,
   "executed_fault_trials": 36,
   "shared_library_sha256": "e13ca040bbb826371416b8edd18e3410c231b957792bed6ae68c1201e187077e",
-  "new_native_passed": 100,
+  "new_native_passed": 208,
   "new_replay_passed": 433,
   "new_windows_passed": 27,
   "jobs": [
@@ -105,8 +105,8 @@
     {
       "id": 147884809101,
       "name": "Linux clean shard 4",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 147884809124,
@@ -129,8 +129,8 @@
     {
       "id": 147884809698,
       "name": "Linux clean shard 6",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 147884809715,
@@ -189,8 +189,8 @@
     {
       "id": 147884809909,
       "name": "Linux clean shard 13",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 147884809998,
@@ -317,6 +317,11 @@
       "expired": false
     },
     {
+      "id": 16227231262,
+      "name": "stage478-linux-12",
+      "expired": false
+    },
+    {
       "id": 16226971460,
       "name": "stage478-linux-9",
       "expired": false
@@ -337,6 +342,11 @@
       "expired": false
     },
     {
+      "id": 16225964357,
+      "name": "stage478-linux-13",
+      "expired": false
+    },
+    {
       "id": 16225354329,
       "name": "stage478-windows-0",
       "expired": false
@@ -344,6 +354,16 @@
     {
       "id": 16225309525,
       "name": "stage478-replay-2",
+      "expired": false
+    },
+    {
+      "id": 16225279743,
+      "name": "stage478-linux-4",
+      "expired": false
+    },
+    {
+      "id": 16225204945,
+      "name": "stage478-linux-6",
       "expired": false
     },
     {
@@ -457,6 +477,27 @@
       "job_id": 147885268074,
       "passes": 54,
       "log": "validation/stage478/replay-shard-5-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 4,
+      "job_id": 147884809101,
+      "passes": 40,
+      "log": "validation/stage478/linux-shard-4-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 6,
+      "job_id": 147884809698,
+      "passes": 30,
+      "log": "validation/stage478/linux-shard-6-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 13,
+      "job_id": 147884809909,
+      "passes": 38,
+      "log": "validation/stage478/linux-shard-13-receipt.log"
     }
   ],
   "unreconciled_completed_jobs": []

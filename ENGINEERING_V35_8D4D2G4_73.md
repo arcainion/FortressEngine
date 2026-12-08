@@ -17,3 +17,7 @@ Run 48181340952: exact reconciled clean Linux 0/589, Windows 27/27, fresh histor
 ## Updated qualification evidence
 
 All 31 configured jobs inventoried via paginated API. Exact verified fresh replay 433/433, Windows 27/27, Linux 100/589. 0 completed job receipt mismatches or fetch errors. Remaining Linux jobs are not credited until completion and exact receipt reconciliation. Next: complete this clean-build run, extend commit-time own-route obstruction controls beyond thermal invalidation, assess compatibility and bounded liveness, qualify larger populated worlds and full Windows/Unity acceptance. No formal series closure.
+
+## Native reconciliation at handoff
+
+Exact fresh native receipts 208/589 (381 unqualified), 6/16 shards; 433/433 replay and 27/27 Windows already reconciled. Pending named register retained. 0 completed native jobs with receipt mismatch or failure. Production commit unchanged. Scope remains open, no assertion of full platform or Unity acceptance.
