@@ -2914,6 +2914,50 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   }
   return true;
  }
+ // A genuine dual-ready mutual guard rejection is a trigger to search,
+ // not permission to weaken either guard. Replan only to a single horizontal
+ // connector that cannot remove a walkable overhead surface. Preserve both
+ // original goals and the peer record; all search work shares this tick's budget.
+ bool replan_mutual_terrain(const TerrainAccessDig& q,int origin,int& remaining){
+  if(!concurrentTopologyRecovery||!stagedTerrainRecovery||!transitTerrainRecovery||remaining<=0||
+     q.kit2!=-1||q.progress!=9||origin!=q.face||pinnedTerrainKit!=q.kit1)return false;
+  auto peer=secondaryTerrainDig;
+  if(peer.wall<0||peer.worker<=0||peer.worker>int(dwarves.size())||peer.kit2!=-1||
+     peer.progress!=9||secondaryPinnedKit!=peer.kit1)return false;
+  const auto& worker=dwarves[peer.worker-1];int other=index(worker.x,worker.y,worker.z);
+  if(!worker.health||other!=peer.face||(burial&&burial->buried(uint32_t(peer.worker))))return false;
+  {
+   struct Scope{DFWorld& w;Scope(DFWorld& v):w(v){w.swap_terrain_slots();}~Scope(){w.swap_terrain_slots();}} scope(*this);
+   std::vector<int> path;
+   if(!terrain_goal_allowed(peer.kit1)||!terrain_access_live(peer,other,remaining,path)||remaining<=0)return false;
+   bool vertical=stage_down(peer,0)||downward_project(peer)||(stagedTerrainRecovery&&peer.route[0]>=0?bool(peer.upward&1u):peer.far==neighbors(peer.wall)[5]);
+   if(terrain_peer_carve_safe(peer,vertical,remaining)||remaining<=0)return false;
+  }
+  auto p=pos(origin);
+  for(int radius=1;radius<=8&&remaining>0;++radius)for(int dy=-radius;dy<=radius&&remaining>0;++dy)for(int dx=-radius;dx<=radius&&remaining>0;++dx){
+   if(std::abs(dx)+std::abs(dy)!=radius)continue;
+   --remaining;--budget;++work.expansions;
+   int wall=index(p[0]+dx,p[1]+dy,p[2]);if(wall<0||wall==q.wall||!terrain_access_barrier(wall))continue;
+   int top=neighbors(wall)[5];if(top>=0&&walkable(top))continue;
+   auto ns=neighbors(wall);
+   for(int a=0;a<4&&remaining>0;++a)for(int b=0;b<4&&remaining>0;++b){
+    --remaining;--budget;++work.expansions;
+    if(a==b||ns[a]<0||ns[b]<0||!salvage_open(ns[a])||!walkable(ns[a])||
+       !salvage_open(ns[b])||!walkable(ns[b])||!connected(origin,ns[a])||connected(origin,ns[b]))continue;
+    TerrainAccessDig candidate;candidate.wall=wall;candidate.face=ns[a];candidate.far=ns[b];
+    candidate.kit1=q.kit1;candidate.worker=q.worker;candidate.route[0]=wall;candidate.faces[0]=ns[a];
+    if(!terrain_footprints_disjoint(candidate,peer)||!terrain_goal_allowed(candidate.kit1)||
+       !terrain_access_record_valid_one(candidate,pinnedTerrainKit,deferredTerrainKit,terrainGoalMisses,deferredTerrainSearches))continue;
+    std::vector<int> path;
+    if(!terrain_access_live(candidate,origin,remaining,path)||remaining<=0||
+       !terrain_peer_carve_safe(candidate,false,remaining))continue;
+    // No excavation, inventory mutation or peer release here. All fallible
+    // checks completed; normal scheduler will walk, progress and recheck.
+    terrainAccessDig=candidate;return true;
+   }
+  }
+  return false;
+ }
  // Release only interrupted ownership; the persistent original goal survives.
  void reconcile_interrupted_terrain_workers(){
   if(!concurrentDisasterRecovery)return;
@@ -2959,7 +3003,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   // backup protects the authoritative terrain mutation and derived indexes.
   if(globalStairReservations&&!global_stair_capacity_valid())return false;
   if(concurrentTopologyRecovery){bool vertical=stage_down(q,0)||downward_project(q)||(stagedTerrainRecovery&&q.route[0]>=0?bool(q.upward&1u):q.far==neighbors(q.wall)[5]);
-   try{if(!terrain_peer_carve_safe(q,vertical,remaining)){d.activity=1;return true;}}catch(...){reservation_preflight_failed();throw;}
+   try{if(!terrain_peer_carve_safe(q,vertical,remaining)){replan_mutual_terrain(q,origin,remaining);d.activity=1;return true;}}catch(...){reservation_preflight_failed();throw;}
   }
   return commit_terrain_carve(i,q);
  }

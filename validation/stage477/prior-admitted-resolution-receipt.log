@@ -1,0 +1,11 @@
+2026-12-08T22:38:58.8620990Z ADMITTED_MUTUAL_CONFLICT canonical=PASS walls=837,933 uids=1,2
+2026-12-08T22:38:58.8642650Z FULL_TICK_HOLD ticks=5 both_walls_intact=PASS
+2026-12-08T22:38:58.8650292Z BYPASS_GUARDS primary=1 secondary=1
+2026-12-08T22:38:58.8718284Z RESOLUTION ticks=77 walls=0,0 kit_states=4,4
+2026-12-08T22:38:58.9132028Z PASS admitted mutual conflict and journaled physical resolution
+2026-12-08T22:38:58.9620867Z ADMITTED_MUTUAL_CONFLICT canonical=PASS walls=837,933 uids=1,2
+2026-12-08T22:38:58.9642211Z FULL_TICK_HOLD ticks=5 both_walls_intact=PASS
+2026-12-08T22:38:58.9650473Z BYPASS_GUARDS primary=1 secondary=1
+2026-12-08T22:38:58.9725665Z RESOLUTION ticks=77 walls=0,0 kit_states=4,4
+2026-12-08T22:38:59.0149836Z PASS admitted mutual conflict and journaled physical resolution
+2026-12-08T22:38:59.0267048Z PASS admitted mutual conflict and journaled physical resolution

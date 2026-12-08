@@ -1,0 +1,94 @@
+name: Stage477 autonomous safe replan and replay compatibility
+on:
+  push:
+    branches: [chatgpt/v4.72-autonomous-replan]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  conflict:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and qualify autonomous replan and no-alternative hold
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/conflict"; mkdir "$e"
+          git rev-parse HEAD >"$e/commit.txt"
+          sha256sum src/engine.cpp include/*.h tests/large_world_terrain_commit_profile.cpp validation/stage477/autonomous-replan.cpp >"$e/inputs.sha256"
+          clang++ -std=c++17 -DDF_BUILD -Iinclude -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize validation/stage477/autonomous-replan.cpp -o "$e/probe" 2>&1 | tee "$e/build.log"
+          sha256sum "$e/probe" >"$e/executable.sha256"
+          for mode in hold alternate; do
+            for i in 1 2; do "$e/probe" "$mode" 2>&1 | tee "$e/$mode-$i.log"; done
+            cmp "$e/$mode-1.log" "$e/$mode-2.log"
+          done
+          grep -Fx 'PASS admitted mutual conflict and journaled physical resolution' "$e/hold-1.log"
+          grep -Fx 'PASS autonomous same-goal conflict replan and replay' "$e/alternate-1.log"
+          sha256sum -c "$e/inputs.sha256"
+          sha256sum -c "$e/executable.sha256"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage477-conflict
+          path: ${{ runner.temp }}/conflict/
+  replay-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build one shared binary for all replay shards
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/replay-build"; mkdir "$e"
+          git rev-parse HEAD >"$e/commit.txt"
+          clang++ --version >"$e/compiler.txt"
+          sha256sum src/engine.cpp include/*.h >"$e/inputs.sha256"
+          cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize' 2>&1 | tee "$e/configure.log"
+          cmake --build build --target FortressEngine --parallel 1 2>&1 | tee "$e/build.log"
+          cp build/libFortressEngine.so "$e/"
+          (cd "$e"; sha256sum libFortressEngine.so >library.sha256; cat library.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage477-replay-build
+          path: ${{ runner.temp }}/replay-build/
+  replay:
+    name: Replay shard ${{ matrix.shard }}
+    needs: replay-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: stage477-replay-build
+          path: ${{ runner.temp }}/replay-build
+      - name: Replay exact fixture shard against shared binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          b="$RUNNER_TEMP/replay-build"; e="$RUNNER_TEMP/replay"; mkdir "$e"
+          test "$(git rev-parse HEAD)" = "$(cat "$b/commit.txt")"
+          sha256sum -c "$b/inputs.sha256"
+          (cd "$b"; sha256sum -c library.sha256; cat library.sha256)
+          cp "$b/library.sha256" "$e/"
+          p=validation/stage474/replay-shard-${{ matrix.shard }}.txt
+          cp "$p" "$e/requested.txt"
+          set +e
+          python3 validation/stage471/replay-batch.py "$b/libFortressEngine.so" "$p" --timeout 900 --jobs 2 2>&1 | tee "$e/run.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          echo "$rc" >"$e/run.exit"
+          (cd "$b"; sha256sum -c library.sha256)
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage477-replay-${{ matrix.shard }}
+          path: ${{ runner.temp }}/replay/
