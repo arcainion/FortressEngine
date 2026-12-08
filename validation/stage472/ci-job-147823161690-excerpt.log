@@ -1,0 +1,16 @@
+2026-12-08T21:20:44.4764841Z [5/8] Linking CXX shared library libFortressEngine.so
+2026-12-08T21:20:44.6191516Z [6/8] Linking CXX executable structural_cost_aware_access_tests
+2026-12-08T21:20:44.7632572Z [7/8] Linking CXX executable structural_deconstruction_preview_tests
+2026-12-08T21:20:44.9068040Z [8/8] Linking CXX executable structural_hazard_provenance_tests
+2026-12-08T21:20:46.4343662Z  1/10 Test #143: structural_cost_aware_access_tests ..................   Passed    0.42 sec
+2026-12-08T21:20:46.9728283Z  2/10 Test #144: structural_cost_aware_access_legacy_tests ...........   Passed    0.54 sec
+2026-12-08T21:20:48.7133833Z  3/10 Test #145: structural_cost_aware_access_budget_tests ...........   Passed    1.74 sec
+2026-12-08T21:20:48.8653959Z  4/10 Test #251: structural_deconstruction_preview_column_tests ......   Passed    0.15 sec
+2026-12-08T21:20:49.0122999Z  5/10 Test #252: structural_deconstruction_preview_bridge_tests ......   Passed    0.15 sec
+2026-12-08T21:20:49.0547721Z  6/10 Test #253: structural_deconstruction_preview_occupancy_tests ...   Passed    0.04 sec
+2026-12-08T21:20:49.4924124Z  7/10 Test #254: structural_deconstruction_preview_rescue_tests ......   Passed    0.44 sec
+2026-12-08T21:20:50.2129546Z  8/10 Test #276: structural_hazard_provenance_causes_tests ...........   Passed    0.72 sec
+2026-12-08T21:20:50.3258281Z  9/10 Test #277: structural_hazard_provenance_details_tests ..........   Passed    0.11 sec
+2026-12-08T21:20:55.1423141Z 10/10 Test #278: structural_hazard_provenance_rescue_tests ...........   Passed    4.82 sec
+2026-12-08T21:20:55.1423668Z 100% tests passed, 0 tests failed out of 10
+2026-12-08T21:20:55.1423961Z Total Test time (real) =   9.14 sec
