@@ -54,6 +54,10 @@ int main(){
   CHECK(!df_designate_structural_infrastructure(&n,8,y+1,3,1,3));
   n.structuralWorkshops.at(stage).orders=0;
   n.surfaceKits[target]=kits[index];n.destroyedSurfaces.insert(target);
+  // Designation emitted kind 1. The prepared original completion and
+  // destruction must also agree with the authoritative history ledger.
+  n.history_event(2,target,13,n.public_id(kits[index]));
+  n.history_destroy(target,13,kits[index]);
   move_worker(n,index,index?faceB:faceA);
   ++index;
  }
