@@ -1,0 +1,64 @@
+{
+  "foundation-debris": {
+    "targets": [
+      "structural_foundation_tests",
+      "structural_graph_failure_tests",
+      "structural_graph_cache_tests",
+      "structural_graph_recovery_tests",
+      "structural_debris_tests",
+      "structural_debris_impact_tests",
+      "structural_debris_disaster_tests"
+    ],
+    "names": [
+      "structural_foundation_tests",
+      "structural_graph_failure_tests",
+      "structural_graph_cache_tests",
+      "structural_graph_recovery_tests",
+      "structural_debris_tests",
+      "structural_debris_impact_tests",
+      "structural_debris_disaster_tests"
+    ]
+  },
+  "evacuation": {
+    "targets": [
+      "structural_demolition_evacuation_tests",
+      "structural_egress_safety_tests",
+      "structural_emergency_closure_tests",
+      "structural_hazard_evacuation_tests"
+    ],
+    "names": [
+      "structural_demolition_evacuation_evac_tests",
+      "structural_demolition_evacuation_haul_tests",
+      "structural_demolition_evacuation_index_tests",
+      "structural_demolition_evacuation_queue_tests",
+      "structural_demolition_evacuation_replace_tests",
+      "structural_egress_safety_activation_tests",
+      "structural_egress_safety_peers_tests",
+      "structural_egress_safety_scheduled_tests",
+      "structural_egress_safety_single_tests",
+      "structural_emergency_closure_activation_tests",
+      "structural_emergency_closure_dependent_tests",
+      "structural_emergency_closure_fatal_tests",
+      "structural_hazard_evacuation_activation_tests",
+      "structural_hazard_evacuation_corridor_tests",
+      "structural_hazard_evacuation_dependent_tests"
+    ]
+  },
+  "basalt": {
+    "targets": [
+      "structural_basalt_logistics_tests",
+      "structural_basalt_recovery_tests"
+    ],
+    "names": [
+      "structural_basalt_logistics_activation_tests",
+      "structural_basalt_logistics_egress_tests",
+      "structural_basalt_logistics_transport_tests",
+      "structural_basalt_recovery_activation_tests",
+      "structural_basalt_recovery_aggregation_tests",
+      "structural_basalt_recovery_bridge_tests",
+      "structural_basalt_recovery_hotkit_tests",
+      "structural_basalt_recovery_reconstruct_tests",
+      "structural_basalt_recovery_rescue_tests"
+    ]
+  }
+}
