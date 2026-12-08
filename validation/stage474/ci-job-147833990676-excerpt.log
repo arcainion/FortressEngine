@@ -1,0 +1,17 @@
+2026-12-08T21:36:04.1157111Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T21:36:04.5990653Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T21:36:06.1872201Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T21:36:07.9096780Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T21:36:09.3899763Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T21:36:10.5809597Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T21:36:12.2411066Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T21:36:13.3825425Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T21:36:15.4507299Z 1/7 Test  #6: vapor_tests ......................   Passed    0.31 sec
+2026-12-08T21:36:18.1882256Z 2/7 Test  #7: thermal_tests ....................   Passed    2.74 sec
+2026-12-08T21:36:19.4810594Z 3/7 Test  #8: phase_tests ......................   Passed    1.29 sec
+2026-12-08T21:36:20.3863882Z 4/7 Test #12: fluid_tests ......................   Passed    0.90 sec
+2026-12-08T21:36:21.7982636Z 5/7 Test #13: geology_tests ....................   Passed    1.41 sec
+2026-12-08T21:36:21.8727404Z 6/7 Test #14: automation_tests .................   Passed    0.08 sec
+2026-12-08T21:36:21.8931364Z 7/7 Test #34: replay_tests .....................   Passed    0.02 sec
+2026-12-08T21:36:21.8937250Z 100% tests passed, 0 tests failed out of 7
+2026-12-08T21:36:21.8938646Z Total Test time (real) =   6.79 sec

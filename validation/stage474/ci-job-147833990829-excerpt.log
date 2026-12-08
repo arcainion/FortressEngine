@@ -1,0 +1,27 @@
+2026-12-08T21:36:48.6546065Z  1/25 Test #308: structural_thermal_coupling_activation_tests ....   Passed    0.27 sec
+2026-12-08T21:36:49.0374338Z  2/25 Test #309: structural_thermal_coupling_demolition_tests ....   Passed    0.38 sec
+2026-12-08T21:36:49.2957961Z  3/25 Test #310: structural_thermal_coupling_collapse_tests ......   Passed    0.26 sec
+2026-12-08T21:36:49.4197874Z  4/25 Test #311: structural_thermal_coupling_egress_tests ........   Passed    0.12 sec
+2026-12-08T21:36:49.4966177Z  5/25 Test #312: structural_phase_coupling_activation_tests ......   Passed    0.08 sec
+2026-12-08T21:36:49.5588075Z  6/25 Test #313: structural_phase_coupling_advection_tests .......   Passed    0.06 sec
+2026-12-08T21:36:49.6344057Z  7/25 Test #314: structural_phase_coupling_vapor_tests ...........   Passed    0.08 sec
+2026-12-08T21:36:49.9282750Z  8/25 Test #315: structural_phase_coupling_collapse_tests ........   Passed    0.29 sec
+2026-12-08T21:36:49.9805901Z  9/25 Test #316: structural_phase_coupling_vapor_fall_tests ......   Passed    0.05 sec
+2026-12-08T21:36:49.9987882Z 10/25 Test #317: structural_phase_coupling_displacement_tests ....   Passed    0.02 sec
+2026-12-08T21:36:50.1142981Z 11/25 Test #318: structural_magma_coupling_activation_tests ......   Passed    0.12 sec
+2026-12-08T21:36:50.1777604Z 12/25 Test #319: structural_magma_coupling_transport_tests .......   Passed    0.06 sec
+2026-12-08T21:36:50.2248130Z 13/25 Test #320: structural_magma_coupling_contact_tests .........   Passed    0.05 sec
+2026-12-08T21:36:50.3136946Z 14/25 Test #321: structural_magma_coupling_deposition_tests ......   Passed    0.09 sec
+2026-12-08T21:36:50.3622727Z 15/25 Test #322: structural_magma_coupling_occupied_tests ........   Passed    0.05 sec
+2026-12-08T21:36:50.4287945Z 16/25 Test #323: structural_magma_coupling_fall_tests ............   Passed    0.07 sec
+2026-12-08T21:36:50.7072194Z 17/25 Test #324: structural_magma_coupling_rescue_tests ..........   Passed    0.28 sec
+2026-12-08T21:36:50.7997775Z 18/25 Test #325: structural_magma_coupling_foundation_tests ......   Passed    0.09 sec
+2026-12-08T21:36:50.8836310Z 19/25 Test #326: structural_magma_coupling_rock_fall_tests .......   Passed    0.08 sec
+2026-12-08T21:36:50.9606384Z 20/25 Test #327: structural_strength_coupling_activation_tests ...   Passed    0.08 sec
+2026-12-08T21:36:51.0766909Z 21/25 Test #328: structural_strength_coupling_foundation_tests ...   Passed    0.12 sec
+2026-12-08T21:36:51.3731709Z 22/25 Test #329: structural_strength_coupling_burial_tests .......   Passed    0.30 sec
+2026-12-08T21:36:51.4854250Z 23/25 Test #330: structural_strength_coupling_fatal_tests ........   Passed    0.11 sec
+2026-12-08T21:36:51.5746207Z 24/25 Test #355: structural_phase_atomic_mixed_tests .............   Passed    0.09 sec
+2026-12-08T21:36:51.7200398Z 25/25 Test #356: structural_phase_atomic_full_tests ..............   Passed    0.14 sec
+2026-12-08T21:36:51.7201489Z 100% tests passed, 0 tests failed out of 25
+2026-12-08T21:36:51.7201849Z Total Test time (real) =   3.36 sec

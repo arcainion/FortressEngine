@@ -1,0 +1,35 @@
+2026-12-08T21:35:35.3006193Z search tick=509 candidatesA=1 candidatesB=1 inspected=1
+2026-12-08T21:35:35.3166446Z search tick=511 candidatesA=1 candidatesB=1 inspected=1
+2026-12-08T21:35:35.3295379Z search tick=514 candidatesA=1 candidatesB=1 inspected=1
+2026-12-08T21:35:35.3431980Z search tick=517 candidatesA=1 candidatesB=1 inspected=1
+2026-12-08T21:35:35.3568127Z search tick=520 candidatesA=1 candidatesB=1 inspected=1
+2026-12-08T21:35:35.3708755Z search tick=523 candidatesA=1 candidatesB=1 inspected=1
+2026-12-08T21:35:35.3845890Z search tick=526 candidatesA=1 candidatesB=3 inspected=3
+2026-12-08T21:35:35.3988839Z search tick=529 candidatesA=1 candidatesB=5 inspected=5
+2026-12-08T21:35:35.4129245Z search tick=532 candidatesA=1 candidatesB=5 inspected=5
+2026-12-08T21:35:35.4264897Z search tick=535 candidatesA=1 candidatesB=5 inspected=5
+2026-12-08T21:35:35.4400267Z search tick=538 candidatesA=1 candidatesB=5 inspected=5
+2026-12-08T21:35:35.4548520Z search tick=541 candidatesA=1 candidatesB=5 inspected=5
+2026-12-08T21:35:35.4698231Z search tick=544 candidatesA=1 candidatesB=5 inspected=5
+2026-12-08T21:35:35.4833891Z search tick=547 candidatesA=1 candidatesB=5 inspected=5
+2026-12-08T21:35:35.4968546Z search tick=550 candidatesA=1 candidatesB=5 inspected=5
+2026-12-08T21:35:35.5111158Z search tick=553 candidatesA=1 candidatesB=5 inspected=5
+2026-12-08T21:35:35.6490095Z TOPOLOGY_RESULT snapshots=16 pairs=54 valid=54 truncated=0 dual=45 both_ready=2 primary_blocked=0 secondary_blocked=2 actual_mutual=0 synthetic_mutual=0 budget_mutual=0 end=675 installed=2 replay=PASS
+2026-12-08T21:35:35.6662219Z search tick=509 candidatesA=1 candidatesB=1 inspected=1
+2026-12-08T21:35:35.6794625Z search tick=511 candidatesA=1 candidatesB=1 inspected=1
+2026-12-08T21:35:35.6924522Z search tick=514 candidatesA=1 candidatesB=1 inspected=1
+2026-12-08T21:35:35.7055877Z search tick=517 candidatesA=1 candidatesB=1 inspected=1
+2026-12-08T21:35:35.7193298Z search tick=520 candidatesA=1 candidatesB=1 inspected=1
+2026-12-08T21:35:35.7328077Z search tick=523 candidatesA=1 candidatesB=1 inspected=1
+2026-12-08T21:35:35.7464062Z search tick=526 candidatesA=1 candidatesB=3 inspected=3
+2026-12-08T21:35:35.7608665Z search tick=529 candidatesA=1 candidatesB=5 inspected=5
+2026-12-08T21:35:35.7754942Z search tick=532 candidatesA=1 candidatesB=5 inspected=5
+2026-12-08T21:35:35.7890414Z search tick=535 candidatesA=1 candidatesB=5 inspected=5
+2026-12-08T21:35:35.8025624Z search tick=538 candidatesA=1 candidatesB=5 inspected=5
+2026-12-08T21:35:35.8174083Z search tick=541 candidatesA=1 candidatesB=5 inspected=5
+2026-12-08T21:35:35.8311555Z search tick=544 candidatesA=1 candidatesB=5 inspected=5
+2026-12-08T21:35:35.8449025Z search tick=547 candidatesA=1 candidatesB=5 inspected=5
+2026-12-08T21:35:35.8585843Z search tick=550 candidatesA=1 candidatesB=5 inspected=5
+2026-12-08T21:35:35.8763595Z search tick=553 candidatesA=1 candidatesB=5 inspected=5
+2026-12-08T21:35:36.0138806Z TOPOLOGY_RESULT snapshots=16 pairs=54 valid=54 truncated=0 dual=45 both_ready=2 primary_blocked=0 secondary_blocked=2 actual_mutual=0 synthetic_mutual=0 budget_mutual=0 end=675 installed=2 replay=PASS
+2026-12-08T21:35:36.0209271Z TOPOLOGY_RESULT snapshots=16 pairs=54 valid=54 truncated=0 dual=45 both_ready=2 primary_blocked=0 secondary_blocked=2 actual_mutual=0 synthetic_mutual=0 budget_mutual=0 end=675 installed=2 replay=PASS

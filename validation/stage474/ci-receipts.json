@@ -1,0 +1,196 @@
+{
+  "version": "0.35.8d.4d.2g.4.69",
+  "tested_commit": "aee4104430b1073cc0f7516fe2a6faa0c1bc6ed1",
+  "run_id": 48166866718,
+  "status": "TARGETED_VALIDATED_SERIES_OPEN",
+  "jobs": [
+    {
+      "id": 147833990201,
+      "name": "replay-build",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147833990676,
+      "name": "windows",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147833990693,
+      "name": "Linux native material",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147833990808,
+      "name": "topology",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147833990829,
+      "name": "Linux native coupled",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147834506265,
+      "name": "Replay shard 0",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147834506278,
+      "name": "Replay shard 4",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147834506300,
+      "name": "Replay shard 7",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147834506323,
+      "name": "Replay shard 5",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147834506338,
+      "name": "Replay shard 6",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147834506347,
+      "name": "Replay shard 1",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147834506438,
+      "name": "Replay shard 3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147834506461,
+      "name": "Replay shard 2",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16221455272,
+      "name": "stage474-replay-3",
+      "size_in_bytes": 2216,
+      "expired": false
+    },
+    {
+      "id": 16221310293,
+      "name": "stage474-replay-1",
+      "size_in_bytes": 2194,
+      "expired": false
+    },
+    {
+      "id": 16221240311,
+      "name": "stage474-replay-5",
+      "size_in_bytes": 2147,
+      "expired": false
+    },
+    {
+      "id": 16220835382,
+      "name": "stage474-replay-7",
+      "size_in_bytes": 2164,
+      "expired": false
+    },
+    {
+      "id": 16220478187,
+      "name": "stage474-replay-6",
+      "size_in_bytes": 2201,
+      "expired": false
+    },
+    {
+      "id": 16220384816,
+      "name": "stage474-windows",
+      "size_in_bytes": 6132,
+      "expired": false
+    },
+    {
+      "id": 16220168368,
+      "name": "stage474-native-coupled",
+      "size_in_bytes": 16365,
+      "expired": false
+    },
+    {
+      "id": 16220163259,
+      "name": "stage474-native-material",
+      "size_in_bytes": 15732,
+      "expired": false
+    },
+    {
+      "id": 16219794862,
+      "name": "stage474-replay-build",
+      "size_in_bytes": 913049,
+      "expired": false
+    },
+    {
+      "id": 16219518417,
+      "name": "stage474-replay-0",
+      "size_in_bytes": 2238,
+      "expired": false
+    },
+    {
+      "id": 16219469923,
+      "name": "stage474-replay-2",
+      "size_in_bytes": 2153,
+      "expired": false
+    },
+    {
+      "id": 16219093500,
+      "name": "stage474-topology",
+      "size_in_bytes": 876546,
+      "expired": false
+    },
+    {
+      "id": 16217699652,
+      "name": "stage474-replay-4",
+      "size_in_bytes": 2248,
+      "expired": false
+    }
+  ],
+  "topology_result": "snapshots=16 pairs=54 valid=54 truncated=0 dual=45 both_ready=2 primary_blocked=0 secondary_blocked=2 actual_mutual=0 synthetic_mutual=0 budget_mutual=0 end=675 installed=2 replay=PASS",
+  "mutual_conflict_reproduced": false,
+  "prior_max_landing": {
+    "run_id": 48165351766,
+    "job_id": 147828627688,
+    "status": "in_progress",
+    "conclusion": null,
+    "verified": false
+  },
+  "registered_native_total": 589,
+  "registered_native_passed": 438,
+  "new_registered_linux_passes": 44,
+  "remaining_native": 151,
+  "windows_stage474_passes": 7,
+  "windows_distinct_cumulative_passes": 9,
+  "fresh_replay_passed": 433,
+  "fresh_replay_total": 433,
+  "fresh_library_sha256": "2b3144791f948665b1f871fe06036324751e528be468bc27067f37c85474965c",
+  "shards": [
+    55,
+    54,
+    54,
+    54,
+    54,
+    54,
+    54,
+    54
+  ],
+  "historical_frozen_replay_passed": 433,
+  "series_closed": false
+}

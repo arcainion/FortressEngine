@@ -1,0 +1,21 @@
+2026-12-08T21:36:11.8727297Z  1/19 Test #331: structural_item_enthalpy_activation_tests .........   Passed    0.34 sec
+2026-12-08T21:36:12.6414991Z  2/19 Test #332: structural_item_enthalpy_industry_tests ...........   Passed    0.77 sec
+2026-12-08T21:36:13.5593943Z  3/19 Test #333: structural_item_enthalpy_disaster_tests ...........   Passed    0.92 sec
+2026-12-08T21:36:13.5941642Z  4/19 Test #334: structural_item_enthalpy_basalt_tests .............   Passed    0.03 sec
+2026-12-08T21:36:13.6430689Z  5/19 Test #341: structural_thermal_safety_column_tests ............   Passed    0.05 sec
+2026-12-08T21:36:13.6898472Z  6/19 Test #342: structural_thermal_safety_stair_tests .............   Passed    0.05 sec
+2026-12-08T21:36:13.7518712Z  7/19 Test #343: structural_thermal_safety_floor_tests .............   Passed    0.06 sec
+2026-12-08T21:36:13.9877359Z  8/19 Test #344: structural_thermal_safety_atomic_tests ............   Passed    0.24 sec
+2026-12-08T21:36:14.0348446Z  9/19 Test #348: structural_basalt_provenance_activation_tests .....   Passed    0.05 sec
+2026-12-08T21:36:14.4469646Z 10/19 Test #349: structural_basalt_provenance_overflow_tests .......   Passed    0.41 sec
+2026-12-08T21:36:14.8532300Z 11/19 Test #350: structural_basalt_provenance_exact_tests ..........   Passed    0.41 sec
+2026-12-08T21:36:15.3486127Z 12/19 Test #351: structural_basalt_provenance_atomic_tests .........   Passed    0.50 sec
+2026-12-08T21:36:15.8051295Z 13/19 Test #352: structural_basalt_provenance_atomic_exact_tests ...   Passed    0.46 sec
+2026-12-08T21:36:16.2194701Z 14/19 Test #353: structural_basalt_provenance_destination_tests ....   Passed    0.41 sec
+2026-12-08T21:36:16.6199234Z 15/19 Test #354: structural_basalt_provenance_collapse_tests .......   Passed    0.40 sec
+2026-12-08T21:36:16.6689950Z 16/19 Test #357: structural_thermal_egress_steam_tests .............   Passed    0.05 sec
+2026-12-08T21:36:16.6930011Z 17/19 Test #358: structural_thermal_egress_vertical_tests ..........   Passed    0.02 sec
+2026-12-08T21:36:16.7649782Z 18/19 Test #359: structural_thermal_egress_interrupt_tests .........   Passed    0.07 sec
+2026-12-08T21:36:16.7760907Z 19/19 Test #360: structural_thermal_egress_recycled_tests ..........   Passed    0.01 sec
+2026-12-08T21:36:16.7763950Z 100% tests passed, 0 tests failed out of 19
+2026-12-08T21:36:16.7764524Z Total Test time (real) =   5.26 sec
