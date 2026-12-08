@@ -1,0 +1,243 @@
+{
+  "version": "0.35.8d.4d.2g.4.75",
+  "tested_commit": "ff7bc1cc0c39b7ca6c20cf8a108a1f4e4019c341",
+  "run_id": 48184842679,
+  "shared_library_sha256": "985abd6f37108e82cc2eed857b23d8d0d2ff048d1d83bb92f047ef2dad927548",
+  "certificate": {
+    "job_id": 147897024442,
+    "verified": true,
+    "independent_trials": 2,
+    "ordinary_live": true,
+    "peer_guard": true,
+    "own_guard": false,
+    "budget_remaining": 4019,
+    "physical_oracle": true,
+    "canonical_restore": true,
+    "prepared_fixture": true,
+    "copy_on_write_verified": true,
+    "fault_trials": 12,
+    "hold_and_interruption_recovery": true
+  },
+  "benchmarks": [],
+  "verified_shards": [],
+  "new_native_passed": 0,
+  "new_replay_passed": 0,
+  "new_windows_passed": 0,
+  "jobs": [
+    {
+      "id": 147897023814,
+      "name": "replay-build",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147897024194,
+      "name": "Cache benchmark side 256",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147897024197,
+      "name": "Linux clean shard 6",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147897024231,
+      "name": "Windows consumers 1",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147897024253,
+      "name": "Cache benchmark side 128",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147897024433,
+      "name": "Windows consumers 2",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147897024442,
+      "name": "certificate",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147897024484,
+      "name": "Windows consumers 0",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147897024526,
+      "name": "Linux clean shard 1",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147897024546,
+      "name": "Linux clean shard 7",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147897024576,
+      "name": "Linux clean shard 8",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147897024590,
+      "name": "Linux clean shard 2",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147897024663,
+      "name": "Linux clean shard 0",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147897024664,
+      "name": "Linux clean shard 4",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147897024666,
+      "name": "Linux clean shard 15",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147897024701,
+      "name": "Linux clean shard 9",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147897024728,
+      "name": "Linux clean shard 11",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147897024751,
+      "name": "Linux clean shard 3",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147897024779,
+      "name": "Linux clean shard 13",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147897024781,
+      "name": "Linux clean shard 5",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147897024797,
+      "name": "Linux clean shard 10",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147897024851,
+      "name": "Linux clean shard 12",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147897024981,
+      "name": "Linux clean shard 14",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147897301073,
+      "name": "Replay shard 3",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147897301114,
+      "name": "Replay shard 2",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 147897301157,
+      "name": "Replay shard 6",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 147897301192,
+      "name": "Replay shard 0",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 147897301194,
+      "name": "Replay shard 4",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147897301203,
+      "name": "Replay shard 1",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 147897301265,
+      "name": "Replay shard 5",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 147897301270,
+      "name": "Replay shard 7",
+      "status": "queued",
+      "conclusion": null
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16228892039,
+      "name": "stage480-windows-1",
+      "expired": false
+    },
+    {
+      "id": 16228477254,
+      "name": "stage480-windows-2",
+      "expired": false
+    },
+    {
+      "id": 16228287461,
+      "name": "stage480-certificate",
+      "expired": false
+    },
+    {
+      "id": 16228069915,
+      "name": "stage480-windows-0",
+      "expired": false
+    },
+    {
+      "id": 16226998921,
+      "name": "stage480-replay-build",
+      "expired": false
+    }
+  ],
+  "series_closed": false,
+  "status": "TARGETED_CERTIFICATE_VALIDATED_BENCHMARKS_AND_REGRESSIONS_PENDING"
+}
