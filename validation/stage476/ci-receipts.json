@@ -70,7 +70,20 @@
       "2026-12-08T22:37:15.8740517Z ADMITTED_MUTUAL_CONFLICT canonical=PASS walls=837,933 uids=1,2",
       "2026-12-08T22:37:15.8756396Z FULL_TICK_HOLD ticks=5 both_walls_intact=PASS",
       "2026-12-08T22:37:15.8763540Z 92: guard(*q,false)&&guard(*q,true)"
-    ]
+    ],
+    "admitted_mutual_reproduced": true,
+    "hold_ticks": 5,
+    "hold_observed_in_clean_source": true,
+    "hold_scope": "prepared canonical provenance; actual scheduler slot admission; five public ticks; overall job failed subsequent bypass assertion",
+    "bypass_retry": {
+      "tested_commit": "3ab5d5d3058fe73282410ba2c8c55340c11e3bf4",
+      "run_id": 48178512126,
+      "job_id": 147874867323,
+      "status": "in_progress",
+      "conclusion": null,
+      "verified": false
+    },
+    "autonomous_resolution_verified": false
   },
   "jobs": [
     {
@@ -311,5 +324,5 @@
     }
   ],
   "series_closed": false,
-  "status": "NATIVE_CUMULATIVE_COMPLETE_PARTIAL_NEW_ACCEPTANCE_SERIES_OPEN"
+  "status": "NATIVE_CUMULATIVE_COMPLETE_ADMITTED_MUTUAL_REPRODUCED_SERIES_OPEN"
 }
