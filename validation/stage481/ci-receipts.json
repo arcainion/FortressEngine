@@ -7,8 +7,8 @@
   "prior_native": 589,
   "prior_replay": 433,
   "prior_windows": 27,
-  "new_native_passed": 446,
-  "new_native_remaining": 143,
+  "new_native_passed": 514,
+  "new_native_remaining": 75,
   "new_replay_passed": 433,
   "new_windows_passed": 27,
   "shared_library_sha256": "62a292d6ceee94a93ceb8f9c48097695e06373d0104e92e1430dd20dd2bb6dd5",
@@ -154,8 +154,8 @@
     {
       "id": 147908418647,
       "name": "Linux clean shard 13",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 147908418673,
@@ -243,5 +243,6 @@
     }
   ],
   "status": "TARGETED_VALIDATED_REGRESSION_SNAPSHOT",
-  "series_closed": false
+  "series_closed": false,
+  "native_receipt_errors": []
 }

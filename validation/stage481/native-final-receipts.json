@@ -1,0 +1,124 @@
+{
+  "verified": [
+    {
+      "kind": "windows",
+      "shard": 1,
+      "job_id": 147908418145,
+      "passes": 9,
+      "log": "validation/stage481/windows-shard-1-receipt.log"
+    },
+    {
+      "kind": "windows",
+      "shard": 2,
+      "job_id": 147908418182,
+      "passes": 9,
+      "log": "validation/stage481/windows-shard-2-receipt.log"
+    },
+    {
+      "kind": "windows",
+      "shard": 0,
+      "job_id": 147908418203,
+      "passes": 9,
+      "log": "validation/stage481/windows-shard-0-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 8,
+      "job_id": 147908418526,
+      "passes": 30,
+      "log": "validation/stage481/linux-shard-8-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 4,
+      "job_id": 147908418579,
+      "passes": 40,
+      "log": "validation/stage481/linux-shard-4-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 10,
+      "job_id": 147908418622,
+      "passes": 33,
+      "log": "validation/stage481/linux-shard-10-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 9,
+      "job_id": 147908418633,
+      "passes": 31,
+      "log": "validation/stage481/linux-shard-9-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 5,
+      "job_id": 147908418642,
+      "passes": 36,
+      "log": "validation/stage481/linux-shard-5-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 12,
+      "job_id": 147908418673,
+      "passes": 36,
+      "log": "validation/stage481/linux-shard-12-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 3,
+      "job_id": 147908418829,
+      "passes": 38,
+      "log": "validation/stage481/linux-shard-3-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 11,
+      "job_id": 147908418596,
+      "passes": 36,
+      "log": "validation/stage481/linux-shard-11-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 14,
+      "job_id": 147908418636,
+      "passes": 33,
+      "log": "validation/stage481/linux-shard-14-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 7,
+      "job_id": 147908418701,
+      "passes": 33,
+      "log": "validation/stage481/linux-shard-7-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 0,
+      "job_id": 147908418702,
+      "passes": 65,
+      "log": "validation/stage481/linux-shard-0-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 15,
+      "job_id": 147908418806,
+      "passes": 35,
+      "log": "validation/stage481/linux-shard-15-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 13,
+      "job_id": 147908418647,
+      "passes": 38,
+      "log": "validation/stage481/linux-shard-13-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 6,
+      "job_id": 147908418727,
+      "passes": 30,
+      "log": "validation/stage481/linux-shard-6-receipt.log"
+    }
+  ],
+  "errors": []
+}
