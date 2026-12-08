@@ -1,0 +1,107 @@
+name: Stage475 final native inventory and independent topology
+on:
+  push:
+    branches: [chatgpt/v4.70-regression-convergence]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  geometry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and test two-way support-loss component
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/geometry"; mkdir "$e"
+          git rev-parse HEAD >"$e/commit.txt"
+          sha256sum src/engine.cpp include/*.h validation/stage475/support-geometry.cpp >"$e/inputs.sha256"
+          clang++ -std=c++17 -DDF_BUILD -Iinclude -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize validation/stage475/support-geometry.cpp -o "$e/probe" 2>&1 | tee "$e/build.log"
+          sha256sum "$e/probe" >"$e/executable.sha256"
+          for i in 1 2; do "$e/probe" | tee "$e/run-$i.log"; done
+          cmp "$e/run-1.log" "$e/run-2.log"
+          sha256sum -c "$e/inputs.sha256"
+          sha256sum -c "$e/executable.sha256"
+          grep -Fx 'PASS independent two-way support-loss guard geometry (component scope)' "$e/run-1.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage475-geometry
+          path: ${{ runner.temp }}/geometry/
+  native:
+    name: Linux native shard ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure and build exact targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/native"; mkdir "$e"
+          git rev-parse HEAD >"$e/commit.txt"
+          clang++ --version >"$e/compiler.txt"
+          sha256sum src/engine.cpp include/*.h tests/*.cpp CMakeLists.txt validation/stage475/native-groups.json >"$e/inputs.sha256"
+          python3 -c 'import json,sys;print("\n".join(json.load(open("validation/stage475/native-groups.json"))[int(sys.argv[1])]["targets"]))' '${{ matrix.shard }}' >"$e/targets.txt"
+          mapfile -t targets <"$e/targets.txt"
+          cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize' 2>&1 | tee "$e/configure.log"
+          cmake --build build --parallel 2 --target "${targets[@]}" 2>&1 | tee "$e/build.log"
+          for t in "${targets[@]}"; do sha256sum "build/$t"; done >"$e/executables.sha256"
+      - name: Run exactly the outstanding native registrations
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/native"
+          ctest --test-dir build --show-only=json-v1 >"$e/all-inventory.json"
+          pattern=$(python3 validation/stage475/verify-native.py '${{ matrix.shard }}' "$e/all-inventory.json")
+          ctest --test-dir build -R "^($pattern)$" --show-only=json-v1 >"$e/inventory.json"
+          set +e
+          ctest --test-dir build -R "^($pattern)$" --output-on-failure --timeout 900 --output-junit "$e/ctest.xml" 2>&1 | tee "$e/ctest.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          echo "$rc" >"$e/ctest.exit"
+          sha256sum -c "$e/inputs.sha256" >"$e/input-verification.log"
+          sha256sum -c "$e/executables.sha256" >"$e/executable-verification.log"
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage475-native-${{ matrix.shard }}
+          path: ${{ runner.temp }}/native/
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build MSVC Release and ten structural direct tests
+        shell: pwsh
+        run: |
+          $e = Join-Path $env:RUNNER_TEMP 'windows'
+          New-Item -ItemType Directory -Path $e | Out-Null
+          git rev-parse HEAD | Set-Content "$e/commit.txt"
+          $names = @('structural_built_provenance_tests','structural_construction_clearance_tests','structural_construction_orientation_tests','structural_dependency_propagation_tests','structural_gravity_safety_tests','structural_infrastructure_tests','structural_resilient_logistics_tests','structural_stair_support_tests','structural_support_graph_tests','structural_surface_navigation_tests')
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DBUILD_TESTING=ON '-DCMAKE_CXX_FLAGS_RELEASE=/O1 /DNDEBUG /MD /bigobj' 2>&1 | Tee-Object "$e/configure.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build --config Release --parallel 2 --target FortressEngine @names 2>&1 | Tee-Object "$e/build.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem build/Release -File | Get-FileHash -Algorithm SHA256 | ConvertTo-Json | Set-Content "$e/executables.json"
+          $p = '^(' + ($names -join '|') + ')$'
+          ctest --test-dir build -C Release -R $p --show-only=json-v1 | Set-Content "$e/inventory.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $actual = (Get-Content "$e/inventory.json" -Raw | ConvertFrom-Json).tests.name
+          if (@($actual).Count -ne $names.Count -or (Compare-Object $names @($actual))) { throw "Unexpected inventory" }
+          ctest --test-dir build -C Release -R $p --timeout 300 --output-on-failure --output-junit "$e/ctest.xml" 2>&1 | Tee-Object "$e/ctest.log"
+          $rc = $LASTEXITCODE
+          Set-Content "$e/ctest.exit" $rc
+          exit $rc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage475-windows
+          path: ${{ runner.temp }}/windows/
