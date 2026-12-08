@@ -1,0 +1,32 @@
+Internal ctest changing into directory: /tmp/fort13build
+Test project /tmp/fort13build
+      Start  1: economy_tests
+ 1/13 Test  #1: economy_tests ....................   Passed    0.02 sec
+      Start  2: navigation_policy_tests
+ 2/13 Test  #2: navigation_policy_tests ..........   Passed    0.00 sec
+      Start  3: autonomous_portal_tests
+ 3/13 Test  #3: autonomous_portal_tests ..........   Passed    0.00 sec
+      Start  4: portal_tests
+ 4/13 Test  #4: portal_tests .....................   Passed    0.15 sec
+      Start  5: chunk_graph_tests
+ 5/13 Test  #5: chunk_graph_tests ................   Passed    0.04 sec
+      Start  6: topology_tests
+ 6/13 Test  #6: topology_tests ...................   Passed    0.00 sec
+      Start  7: resumable_tests
+ 7/13 Test  #7: resumable_tests ..................   Passed    0.02 sec
+      Start  8: incremental_tests
+ 8/13 Test  #8: incremental_tests ................   Passed    0.01 sec
+      Start  9: connectivity_tests
+ 9/13 Test  #9: connectivity_tests ...............   Passed    0.01 sec
+      Start 10: scheduling_tests
+10/13 Test #10: scheduling_tests .................   Passed    0.05 sec
+      Start 11: fortress_tests
+11/13 Test #11: fortress_tests ...................   Passed    0.00 sec
+      Start 12: replay_tests
+12/13 Test #12: replay_tests .....................   Passed    0.01 sec
+      Start 13: persistence_tests
+13/13 Test #13: persistence_tests ................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 13
+
+Total Test time (real) =   0.34 sec

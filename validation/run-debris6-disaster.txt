@@ -1,0 +1,7 @@
+wet impact mode=0 depth=7 hits=0 damage=0 original cargo recovered; checkpoint/replay PASS tick=17
+wet impact mode=1 depth=7 hits=1 damage=1000 original cargo recovered; checkpoint/replay PASS tick=17
+wet impact mode=1 depth=3 hits=1 damage=1000 original cargo recovered; checkpoint/replay PASS tick=17
+assigned 2 victim 4 at 259 tick 6
+actual debris burial interrupts assigned rescuer; replacement and two living recoveries PASS tick=22
+debris-buried industrial worker; three original inputs consumed after rescue, one output, checkpoint/replay PASS tick=98
+fatal wet impact; simultaneous kit deduplication, original cargo ownership and checkpoint PASS (health fixture)

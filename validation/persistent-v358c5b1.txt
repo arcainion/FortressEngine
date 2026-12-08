@@ -1,0 +1,4 @@
+3 3,0,4
+4 4,0,4
+recovered=2 peak=2
+rescue PASS ticks=14 peak_search=17 peak_frontiers=2 invalidation=1 malformed_rejected=1 peak_jobs=2 travel=1 health=8350

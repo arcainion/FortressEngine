@@ -1,0 +1,12 @@
+[100%] Building CXX object CMakeFiles/structural_gravity_safety_tests.dir/tests/structural_gravity_safety.cpp.o
+[100%] Linking CXX executable structural_gravity_safety_tests
+[100%] Built target structural_gravity_safety_tests
+[  0%] Building CXX object CMakeFiles/structural_emergency_gravity_tests.dir/tests/structural_emergency_gravity.cpp.o
+[100%] Linking CXX executable structural_emergency_gravity_tests
+[100%] Built target structural_emergency_gravity_tests
+[100%] Building CXX object CMakeFiles/structural_rescue_gravity_tests.dir/tests/structural_rescue_gravity.cpp.o
+[100%] Linking CXX executable structural_rescue_gravity_tests
+[100%] Built target structural_rescue_gravity_tests
+[100%] Building CXX object CMakeFiles/structural_hydrology_tests.dir/tests/structural_hydrology.cpp.o
+[100%] Linking CXX executable structural_hydrology_tests
+[100%] Built target structural_hydrology_tests

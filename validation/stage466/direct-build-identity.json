@@ -1,0 +1,12 @@
+{
+  "compiler": "clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)\nTarget: x86_64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /usr/local/swift/usr/bin",
+  "flags": "-std=c++17 -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize -DDF_BUILD -Iinclude",
+  "translation_unit": "tests/physical_bridge_atomic.cpp",
+  "translation_unit_sha256": "301fbb1b62cd5b9253f01db20fcc6c3087a6529a93f335359504f5d88574d094",
+  "engine_sha256": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+  "executable": "validation/stage466/linux-x86_64/physical_bridge_atomic_tests",
+  "executable_sha256": "9d794ac57cbbc51758fdeae43da11baf686472c52c351ab6e5792742ebf859d5",
+  "compile_exit": 0,
+  "linkage": "direct test includes ../src/engine.cpp; not linked to frozen shared library",
+  "registry_sha256": "e3907c4d85ea1f3e68dbe2831d200bd2996b3db305d0094a1daa65b5849465a1"
+}

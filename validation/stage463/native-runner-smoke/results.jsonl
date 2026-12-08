@@ -1,0 +1,2 @@
+{"name": "structural_tests", "status": "PASS", "returncode": 0, "executable_sha256": "18b562c8d1d3914648ad0b481ac7b2bbb0798697a26dde4d0ef6e352a133edda", "command": ["/mnt/data/work458/build0/structural_tests"], "seconds": 0.008047}
+{"name": "rescue_frontier_tests", "status": "PASS", "returncode": 0, "executable_sha256": "528089bf7673701941d1e7bbf64c65dfd985cbd7b618251c12b79e7b38c2f31d", "command": ["/mnt/data/work458/build0/rescue_frontier_tests"], "seconds": 0.035745}

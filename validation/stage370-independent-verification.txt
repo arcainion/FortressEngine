@@ -1,0 +1,13 @@
+Recovered candidate archive SHA-256: 749b7627ac972602ef29d590be53ad370e719886a0ee094e56456a29306c3d03
+Source tree matched every archived file before adding independent evidence.
+Independent replay exit:
+0
+Independent full queue executable exit:
+0
+Build consistency check:
+ninja: no work to do.
+ABI-linked library:
+	libFortressEngine.so => /mnt/data/build70/libFortressEngine.so (0x00007f74901d8000)
+Exports:
+213 /tmp/fe70-exports
+Missing prior exports:

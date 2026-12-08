@@ -1,0 +1,21 @@
+{
+  "registered_tests": 307,
+  "native_results": {
+    "PASS": 307
+  },
+  "registered_targets": 171,
+  "built_registered_targets": 171,
+  "configured_executable_targets": 186,
+  "built_executable_targets": 186,
+  "first_failures": [
+    "structural_local_readiness_tests"
+  ],
+  "retried_passes": [
+    "structural_local_readiness_tests"
+  ],
+  "replay_results": {
+    "PASS": 237
+  },
+  "retained_fixture_count": 237,
+  "sum_latest_test_seconds": 544.157
+}

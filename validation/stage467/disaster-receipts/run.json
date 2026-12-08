@@ -1,0 +1,16 @@
+{
+  "inventory_sha256": "25782440dee4955b1f58b6f4361f83080a9f15965ca4e0d90a21c640728534e8",
+  "shared_library_sha256": "a0cea4e73a9ab67f50f50d181bfe109927743a27343cc008a325e9e794714439",
+  "timeout_seconds": 120.0,
+  "jobs": 2,
+  "requested": [
+    "structural_closure_disaster_activation_tests",
+    "structural_closure_disaster_vertical_tests",
+    "structural_closure_disaster_collapse_atomicity_tests",
+    "structural_closure_disaster_evac_atomicity_tests",
+    "structural_closure_disaster_collapse_sweep_tests",
+    "structural_closure_disaster_shared_activation_tests",
+    "structural_closure_static_service_tests",
+    "structural_closure_safe_arrival_tests"
+  ]
+}

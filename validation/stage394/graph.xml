@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="1"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="db339ffe83bf"
+	time="2"
+	timestamp="2026-12-06T02:11:31"
+	>
+	<testcase name="structural_graph_cache_tests" classname="structural_graph_cache_tests" time="2.26292" status="run">
+		<properties/>
+		<system-out>remote cross-chunk surface failure, frontier invalidation, all-pairs connectivity partition, original salvage and replay PASS
+dense cold certificate queries=256 reference us=172065 optimized us=126
+localized navigation 2/8 chunks, cross-Z reference comparison, replay PASS; warm cache 2000 queries reference us=1868435 cached us=10
+localized cache hits=1384 misses=6486 invalidations=517 reference, checkpoint/replay PASS
+dry physical column removal, worker and original item fall, cascading platforms, checkpoint/replay PASS ticks=132
+wet physical column removal, worker and original item fall, cascading platforms, checkpoint/replay PASS ticks=132
+physical graph column failure, flooded held input recovered, original three inputs consumed, one kit produced, column record accounting and replay PASS ticks=148
+</system-out>
+	</testcase>
+</testsuite>

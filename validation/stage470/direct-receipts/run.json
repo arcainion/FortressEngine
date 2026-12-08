@@ -1,0 +1,25 @@
+{
+  "inventory_sha256": "b9c79135531b5bf3487fb8f0258bb5a41e78366b82847bc1c7e9e510368b92d5",
+  "shared_library_sha256": "a0cea4e73a9ab67f50f50d181bfe109927743a27343cc008a325e9e794714439",
+  "timeout_seconds": 160.0,
+  "jobs": 2,
+  "requested": [
+    "physical_bridge_capacity_protection_tests",
+    "physical_bridge_natural_geometry_atomic_tests",
+    "physical_bridge_replacement_complete_tests",
+    "physical_bridge_undermined_collapse_tests",
+    "physical_bridge_capacity_frontier_tests",
+    "physical_bridge_multistage_downward_tests",
+    "physical_bridge_multistage_downward_hazard_tests",
+    "physical_bridge_multistage_downward_publishfault_tests",
+    "physical_bridge_multistage_downward_firstfault_tests",
+    "physical_bridge_multistage_downward_secondfault_tests",
+    "physical_bridge_multistage_downward_afterhazard_tests",
+    "physical_bridge_saturated_horizontal_tests",
+    "physical_bridge_saturated_horizontal_two_tests",
+    "physical_bridge_saturated_horizontal_publishfault_tests",
+    "physical_bridge_saturated_horizontal_carvefault_tests",
+    "physical_bridge_pinned_goal_recovery_tests",
+    "physical_bridge_pinned_goal_recovery_fault_tests"
+  ]
+}

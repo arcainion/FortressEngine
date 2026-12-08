@@ -1,0 +1,8 @@
+Internal ctest changing into directory: /tmp/fort358b2
+Test project /tmp/fort358b2
+    Start 47: structural_burial_world_tests
+1/1 Test #47: structural_burial_world_tests ....   Passed    0.07 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.07 sec

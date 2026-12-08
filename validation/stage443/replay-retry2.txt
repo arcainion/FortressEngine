@@ -1,0 +1,12 @@
+stage438/fixtures/natural_footing_loss.initial
+stage439/fixtures/staged_dynamic.initial
+stage439/fixtures/staged_replan.initial
+stage440/fixtures/transit_replan.initial
+stage440/fixtures/transit_terrain.initial
+stage441/fixtures/capacity_release.initial
+stage441/fixtures/capacity_resume.initial
+stage442/fixtures/capacity_protection.initial
+stage442/fixtures/natural_geometry_atomic.initial
+stage442/fixtures/replacement_complete.initial
+stage442/fixtures/undermined_collapse.initial
+stage443/fixtures/capacity_frontier.initial

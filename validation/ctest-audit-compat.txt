@@ -1,0 +1,78 @@
+Internal ctest changing into directory: /tmp/auditbuild
+Test project /tmp/auditbuild
+    Start 96: structural_construction_clearance_tests
+Could not find executable /tmp/auditbuild/structural_construction_clearance_tests
+Looked in the following places:
+/tmp/auditbuild/structural_construction_clearance_tests
+/tmp/auditbuild/structural_construction_clearance_tests
+/tmp/auditbuild/Release/structural_construction_clearance_tests
+/tmp/auditbuild/Release/structural_construction_clearance_tests
+/tmp/auditbuild/Debug/structural_construction_clearance_tests
+/tmp/auditbuild/Debug/structural_construction_clearance_tests
+/tmp/auditbuild/MinSizeRel/structural_construction_clearance_tests
+/tmp/auditbuild/MinSizeRel/structural_construction_clearance_tests
+/tmp/auditbuild/RelWithDebInfo/structural_construction_clearance_tests
+/tmp/auditbuild/RelWithDebInfo/structural_construction_clearance_tests
+/tmp/auditbuild/Deployment/structural_construction_clearance_tests
+/tmp/auditbuild/Deployment/structural_construction_clearance_tests
+/tmp/auditbuild/Development/structural_construction_clearance_tests
+/tmp/auditbuild/Development/structural_construction_clearance_tests
+tmp/auditbuild/structural_construction_clearance_tests
+tmp/auditbuild/structural_construction_clearance_tests
+tmp/auditbuild/Release/structural_construction_clearance_tests
+tmp/auditbuild/Release/structural_construction_clearance_tests
+tmp/auditbuild/Debug/structural_construction_clearance_tests
+tmp/auditbuild/Debug/structural_construction_clearance_tests
+tmp/auditbuild/MinSizeRel/structural_construction_clearance_tests
+tmp/auditbuild/MinSizeRel/structural_construction_clearance_tests
+tmp/auditbuild/RelWithDebInfo/structural_construction_clearance_tests
+tmp/auditbuild/RelWithDebInfo/structural_construction_clearance_tests
+tmp/auditbuild/Deployment/structural_construction_clearance_tests
+tmp/auditbuild/Deployment/structural_construction_clearance_tests
+tmp/auditbuild/Development/structural_construction_clearance_tests
+tmp/auditbuild/Development/structural_construction_clearance_tests
+1/4 Test #96: structural_construction_clearance_tests ...***Not Run   0.00 sec
+    Start 97: structural_dynamic_staging_tests
+Could not find executable /tmp/auditbuild/structural_dynamic_staging_tests
+Looked in the following places:
+/tmp/auditbuild/structural_dynamic_staging_tests
+/tmp/auditbuild/structural_dynamic_staging_tests
+/tmp/auditbuild/Release/structural_dynamic_staging_tests
+/tmp/auditbuild/Release/structural_dynamic_staging_tests
+/tmp/auditbuild/Debug/structural_dynamic_staging_tests
+/tmp/auditbuild/Debug/structural_dynamic_staging_tests
+/tmp/auditbuild/MinSizeRel/structural_dynamic_staging_tests
+/tmp/auditbuild/MinSizeRel/structural_dynamic_staging_tests
+/tmp/auditbuild/RelWithDebInfo/structural_dynamic_staging_tests
+/tmp/auditbuild/RelWithDebInfo/structural_dynamic_staging_tests
+/tmp/auditbuild/Deployment/structural_dynamic_staging_tests
+/tmp/auditbuild/Deployment/structural_dynamic_staging_tests
+/tmp/auditbuild/Development/structural_dynamic_staging_tests
+/tmp/auditbuild/Development/structural_dynamic_staging_tests
+tmp/auditbuild/structural_dynamic_staging_tests
+tmp/auditbuild/structural_dynamic_staging_tests
+tmp/auditbuild/Release/structural_dynamic_staging_tests
+tmp/auditbuild/Release/structural_dynamic_staging_tests
+tmp/auditbuild/Debug/structural_dynamic_staging_tests
+tmp/auditbuild/Debug/structural_dynamic_staging_tests
+tmp/auditbuild/MinSizeRel/structural_dynamic_staging_tests
+tmp/auditbuild/MinSizeRel/structural_dynamic_staging_tests
+tmp/auditbuild/RelWithDebInfo/structural_dynamic_staging_tests
+tmp/auditbuild/RelWithDebInfo/structural_dynamic_staging_tests
+tmp/auditbuild/Deployment/structural_dynamic_staging_tests
+tmp/auditbuild/Deployment/structural_dynamic_staging_tests
+tmp/auditbuild/Development/structural_dynamic_staging_tests
+tmp/auditbuild/Development/structural_dynamic_staging_tests
+2/4 Test #97: structural_dynamic_staging_tests ..........***Not Run   0.00 sec
+    Start 98: structural_resilient_logistics_tests
+3/4 Test #98: structural_resilient_logistics_tests ......   Passed    0.05 sec
+    Start 99: structural_logistics_audit_tests
+4/4 Test #99: structural_logistics_audit_tests ..........   Passed    0.54 sec
+
+50% tests passed, 2 tests failed out of 4
+
+Total Test time (real) =   0.59 sec
+
+The following tests FAILED:
+	 96 - structural_construction_clearance_tests (Not Run)
+	 97 - structural_dynamic_staging_tests (Not Run)

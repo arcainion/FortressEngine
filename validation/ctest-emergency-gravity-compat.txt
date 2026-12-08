@@ -1,0 +1,51 @@
+Internal ctest changing into directory: /tmp/emergencygravity
+Test project /tmp/emergencygravity
+    Start 100: structural_staircase_tests
+1/5 Test #100: structural_staircase_tests ...........   Passed    0.13 sec
+    Start 101: structural_infrastructure_tests
+2/5 Test #101: structural_infrastructure_tests ......   Passed    0.02 sec
+    Start 103: structural_surface_gravity_tests
+3/5 Test #103: structural_surface_gravity_tests .....   Passed    0.01 sec
+    Start 104: structural_gravity_safety_tests
+Could not find executable /tmp/emergencygravity/structural_gravity_safety_tests
+Looked in the following places:
+/tmp/emergencygravity/structural_gravity_safety_tests
+/tmp/emergencygravity/structural_gravity_safety_tests
+/tmp/emergencygravity/Release/structural_gravity_safety_tests
+/tmp/emergencygravity/Release/structural_gravity_safety_tests
+/tmp/emergencygravity/Debug/structural_gravity_safety_tests
+/tmp/emergencygravity/Debug/structural_gravity_safety_tests
+/tmp/emergencygravity/MinSizeRel/structural_gravity_safety_tests
+/tmp/emergencygravity/MinSizeRel/structural_gravity_safety_tests
+/tmp/emergencygravity/RelWithDebInfo/structural_gravity_safety_tests
+/tmp/emergencygravity/RelWithDebInfo/structural_gravity_safety_tests
+/tmp/emergencygravity/Deployment/structural_gravity_safety_tests
+/tmp/emergencygravity/Deployment/structural_gravity_safety_tests
+/tmp/emergencygravity/Development/structural_gravity_safety_tests
+/tmp/emergencygravity/Development/structural_gravity_safety_tests
+tmp/emergencygravity/structural_gravity_safety_tests
+tmp/emergencygravity/structural_gravity_safety_tests
+tmp/emergencygravity/Release/structural_gravity_safety_tests
+tmp/emergencygravity/Release/structural_gravity_safety_tests
+tmp/emergencygravity/Debug/structural_gravity_safety_tests
+tmp/emergencygravity/Debug/structural_gravity_safety_tests
+tmp/emergencygravity/MinSizeRel/structural_gravity_safety_tests
+tmp/emergencygravity/MinSizeRel/structural_gravity_safety_tests
+tmp/emergencygravity/RelWithDebInfo/structural_gravity_safety_tests
+tmp/emergencygravity/RelWithDebInfo/structural_gravity_safety_tests
+tmp/emergencygravity/Deployment/structural_gravity_safety_tests
+tmp/emergencygravity/Deployment/structural_gravity_safety_tests
+tmp/emergencygravity/Development/structural_gravity_safety_tests
+tmp/emergencygravity/Development/structural_gravity_safety_tests
+Unable to find executable: /tmp/emergencygravity/structural_gravity_safety_tests
+4/5 Test #104: structural_gravity_safety_tests ......***Not Run   0.00 sec
+    Start 105: structural_emergency_gravity_tests
+5/5 Test #105: structural_emergency_gravity_tests ...   Passed    0.02 sec
+
+80% tests passed, 1 tests failed out of 5
+
+Total Test time (real) =   0.18 sec
+
+The following tests FAILED:
+	104 - structural_gravity_safety_tests (Not Run)
+Errors while running CTest

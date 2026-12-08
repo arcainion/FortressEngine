@@ -1,0 +1,19 @@
+{
+  "status": "PROPOSED_NOT_AGREED",
+  "scope": "single structural phase at maximum supported 256x256x64 configuration, 1000 workers, Release -O1 -DNDEBUG",
+  "targets": {
+    "scan_phase_p95_ms": 10,
+    "actual_landing_phase_p95_ms": 50,
+    "incremental_rollback_peak_memory_MiB": 256,
+    "minimum_scan_phase_samples": 100,
+    "minimum_independent_landing_samples": 30
+  },
+  "measurement_rules": [
+    "Measure scan and actual landing separately; do not compare unlike workloads.",
+    "Use matched restored initial worlds and isolated sequential benchmark processes; distinguish complete tick duration from structural phase duration.",
+    "Measure incremental rollback memory above an otherwise identical single-world control, excluding setup and checkpoint serialization.",
+    "Report median, p95 and maximum, configuration, compiler and hardware; retain raw samples.",
+    "Require byte-identical successful-state comparison, checkpoint restoration, ownership and the existing whole-collapse fault sweep before accepting any optimization."
+  ],
+  "rationale": "Initial planning budgets intended to constrain simulation stalls and incremental rollback storage; not an existing user-approved SLA or a passed release gate."
+}

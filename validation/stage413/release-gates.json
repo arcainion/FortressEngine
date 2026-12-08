@@ -1,0 +1,60 @@
+{
+  "version": "0.35.8d.4d.2g.4.8",
+  "status": "4_SERIES_AUTONOMOUS_SALVAGE_ACCESS_THERMAL_SERIAL_RECOVERY_TARGETED_VALIDATED",
+  "series_closed": false,
+  "prior_3d_series_closed": true,
+  "production_changed": true,
+  "source_sha256": "6fdb516b0281122a2f87e63d3af8f3765a9f382bd9a94343df903307851e77db",
+  "linux_library_sha256": "c8f0582c43b121ea01edd6d9c3ebfda6a5d171ae7b2a4b31a062286b9fc99e18",
+  "feature": 178,
+  "abi": 1,
+  "checkpoint_envelope": 127,
+  "journal_command": 160,
+  "exports": 238,
+  "registered_native_tests": 420,
+  "linux_native_passed": 93,
+  "linux_native_failed": 0,
+  "linux_native_not_run": 327,
+  "prior_cases_rerun": 90,
+  "new_cases_passed": 3,
+  "native_replay_passed": 323,
+  "replay_fixtures": 323,
+  "new_replays_passed": 3,
+  "frozen_inputs": 1202,
+  "platform_auditor_synthetic_passed": 14,
+  "windows": "NOT_RUN",
+  "unity": "NOT_RUN",
+  "qualification": {
+    "autonomous_access": {
+      "passed": true,
+      "tick": 320,
+      "lower_uid": 6,
+      "upper_uid": 5
+    },
+    "competing_wall": {
+      "passed": true,
+      "tick": 390,
+      "lower_uid": 5,
+      "upper_uid": 6
+    },
+    "thermal_serial_industry": {
+      "passed": true,
+      "tick": 945,
+      "thermal_failures": 2,
+      "original_deck_kits_preserved": 8,
+      "physical_stair_components": 4,
+      "ore_uid": 9,
+      "coal_uid": 10,
+      "iron_uid": 15
+    },
+    "invalid_intent_valid_checksum": "PASS"
+  },
+  "limitations": [
+    "Existing open one-level shaft and two unreserved upper ledges required; no excavation or multi-level search.",
+    "Real spare kits and explicitly designated clearance stockpiles required in tested scenes.",
+    "Planner does not reserve two kits atomically or retarget/cancel a stalled lower stair; access to support-column salvage is not independently implemented.",
+    "Serial test originally stalled when clearance stockpile occupied second ledge; moved fixture stockpile, not a production relocation feature.",
+    "No fresh planner-specific allocation-fault injection or large-world performance qualification.",
+    "327 registered native tests not run; Windows/MSVC and Unity runtime not run."
+  ]
+}

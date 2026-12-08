@@ -1,0 +1,8 @@
+Internal ctest changing into directory: /tmp/fort358a
+Test project /tmp/fort358a
+    Start 46: structural_burial_ledger_tests
+1/1 Test #46: structural_burial_ledger_tests ...   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.00 sec

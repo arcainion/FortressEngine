@@ -1,0 +1,9 @@
+[  0%] Building CXX object CMakeFiles/structural_staircase_tests.dir/tests/structural_staircase.cpp.o
+[100%] Linking CXX executable structural_staircase_tests
+[100%] Built target structural_staircase_tests
+[  0%] Building CXX object CMakeFiles/structural_infrastructure_tests.dir/tests/structural_infrastructure.cpp.o
+[100%] Linking CXX executable structural_infrastructure_tests
+[100%] Built target structural_infrastructure_tests
+[  0%] Building CXX object CMakeFiles/structural_surface_gravity_tests.dir/tests/structural_surface_gravity.cpp.o
+[100%] Linking CXX executable structural_surface_gravity_tests
+[100%] Built target structural_surface_gravity_tests

@@ -1,0 +1,8 @@
+[
+  "rescue_frontier_tests",
+  "rescue_reservations_tests",
+  "structural_built_provenance_tests",
+  "structural_burial_ledger_tests",
+  "structural_clearance_index_tests",
+  "structural_component_material_tests"
+]

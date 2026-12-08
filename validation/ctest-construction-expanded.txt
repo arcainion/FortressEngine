@@ -1,0 +1,32 @@
+Internal ctest changing into directory: /tmp/build358d4d1
+UpdateCTestConfiguration  from :/tmp/build358d4d1/DartConfiguration.tcl
+Parse Config file:/tmp/build358d4d1/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/build358d4d1/DartConfiguration.tcl
+Parse Config file:/tmp/build358d4d1/DartConfiguration.tcl
+Test project /tmp/build358d4d1
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 94
+    Start 94: structural_physical_construction_tests
+
+94: Test command: /tmp/build358d4d1/structural_physical_construction_tests
+94: Working Directory: /tmp/build358d4d1
+94: Test timeout computed to be: 1500
+94: physical kit transport, construction, checkpoint and replay PASS ticks=30
+94: target collapse, cancellation, kit preservation, excavation and replay PASS ticks=38
+94: 17: n->solid(site+1)&&!n->structuralWorkshops.at(site).orders&&n->items.size()==8
+1/1 Test #94: structural_physical_construction_tests ...***Failed    0.14 sec
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.15 sec
+
+The following tests FAILED:
+	 94 - structural_physical_construction_tests (Failed)
+Errors while running CTest
+Output from these tests are in: /tmp/build358d4d1/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.

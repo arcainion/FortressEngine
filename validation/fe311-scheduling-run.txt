@@ -1,0 +1,11 @@
+mode=0 workers=64 jobs=24 completed=16 pending=8 alive=64 embedded=16 loose=8 tick=500 first_all_complete=-1 elapsed_ms=104
+legacy ready pending=8 ready in first 16 probe window=0
+mode=1 workers=64 jobs=24 completed=24 pending=0 alive=64 embedded=24 loose=0 tick=65 first_all_complete=65 elapsed_ms=15
+exact staging-kit provenance 24/24 PASS
+mode=1 workers=128 jobs=32 completed=32 pending=0 alive=128 embedded=32 loose=0 tick=89 first_all_complete=89 elapsed_ms=70
+exact staging-kit provenance 32/32 PASS
+mode=1 workers=256 jobs=64 completed=64 pending=0 alive=256 embedded=64 loose=0 tick=135 first_all_complete=135 elapsed_ms=209
+exact staging-kit provenance 64/64 PASS
+mode=1 workers=512 jobs=64 completed=64 pending=0 alive=512 embedded=64 loose=0 tick=140 first_all_complete=140 elapsed_ms=264
+exact staging-kit provenance 64/64 PASS
+staging preference selected UID 2 over distant UID 1; support loss released active UID 1, checkpoint continuation and autonomous reuse after repair PASS tick=100

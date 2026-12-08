@@ -1,0 +1,76 @@
+--- v3d.92/src/engine.cpp
++++ v3d.93/src/engine.cpp
+@@ -22,6 +22,7 @@
+ #include <memory>
+ #include <cstring>
+ #include <stdexcept>
++#include <utility>
+ static_assert(sizeof(DFConfig)==20 && sizeof(DFTile)==28 && sizeof(DFDwarf)==68 && sizeof(DFStats)==44);
+ namespace {
+ struct Recipe { int first, second, output, ticks; };
+@@ -446,7 +447,11 @@
+  DFConfig c; uint32_t rng; uint32_t generationProfile=0; bool fluidEnabled=false, populatedFluid=false, unrestrictedFluid=false, waterChanged=false; std::map<int,int> hydraulic; std::set<int> protectedWater, floodChangedTiles; std::set<int> wet; int fluidCursor=-1; uint32_t fluidVolume=0,fluidProbes=0,escapeBudget=0; uint64_t waterAdded=0,waterRemoved=0; DFStats s{}; struct ChunkGrid {
+   static constexpr int side=16, volume=4096;
+   int w,h,l,nx,ny,nz; size_t count;
+-  std::vector<std::vector<DFTile>> chunks; std::vector<uint64_t> revisions,lastMutation; uint64_t mutationRevision=1;
++  // Shared only while a structural rollback image is alive. Mutable tile
++  // access detaches its chunk before returning a reference; const reads never
++  // detach. A failed detach leaves the original chunk untouched.
++  using TileChunk=std::vector<DFTile>;
++  std::vector<std::shared_ptr<TileChunk>> chunks; std::vector<uint64_t> revisions,lastMutation; uint64_t mutationRevision=1;
+   // Bounded, deduplicated dirty queue; capacity is reserved before any edits.
+   std::vector<uint8_t> queued;std::vector<int> changedChunks;
+   mutable std::vector<uint8_t> accessQueued;mutable std::vector<int> accessChangedChunks;
+@@ -458,11 +463,13 @@
+   void end_wake_tracking(){trackWake=false;wakeTiles.clear();wakeOverflow=false;}
+   void clear_access_changed_chunks() const {for(int k:accessChangedChunks)accessQueued[k]=0;accessChangedChunks.clear();}
+   void clear_changed_chunks(){for(int k:changedChunks)queued[k]=0;changedChunks.clear();}
+-  ChunkGrid(int x,int y,int z):w(x),h(y),l(z),nx((x+15)/16),ny((y+15)/16),nz((z+15)/16),count(size_t(x)*y*z),chunks(size_t(nx)*ny*nz),revisions(chunks.size(),1),lastMutation(chunks.size(),1),queued(chunks.size(),0),accessQueued(chunks.size(),0) {changedChunks.reserve(chunks.size());accessChangedChunks.reserve(chunks.size());for(auto& c:chunks)c.resize(volume);}
++  ChunkGrid(int x,int y,int z):w(x),h(y),l(z),nx((x+15)/16),ny((y+15)/16),nz((z+15)/16),count(size_t(x)*y*z),chunks(size_t(nx)*ny*nz),revisions(chunks.size(),1),lastMutation(chunks.size(),1),queued(chunks.size(),0),accessQueued(chunks.size(),0) {changedChunks.reserve(chunks.size());accessChangedChunks.reserve(chunks.size());for(auto& c:chunks)c=std::make_shared<TileChunk>(volume);}
+   size_t size()const{return count;}
+   void changed(size_t i){if(trackWake&&!wakeOverflow){if(wakeTiles.size()<wakeLimit)wakeTiles.push_back(int(i));else wakeOverflow=true;}++mutationRevision;int x=int(i%w),y=int((i/w)%h),z=int(i/(w*h));int k=(z/16*ny+y/16)*nx+x/16;++revisions[k];lastMutation[k]=mutationRevision;if(!queued[k]){changedChunks.push_back(k);queued[k]=1;}if(!accessQueued[k]){accessChangedChunks.push_back(k);accessQueued[k]=1;}}
+-  DFTile& operator[](size_t i){int x=int(i%w),y=int((i/w)%h),z=int(i/(w*h));return chunks[(z/16*ny+y/16)*nx+x/16][((z%16)*16+y%16)*16+x%16];}
+-  const DFTile& operator[](size_t i)const{return const_cast<ChunkGrid*>(this)->operator[](i);}
++  size_t chunk_index(size_t i)const{int x=int(i%w),y=int((i/w)%h),z=int(i/(w*h));return size_t((z/16*ny+y/16)*nx+x/16);}
++  size_t chunk_offset(size_t i)const{int x=int(i%w),y=int((i/w)%h),z=int(i/(w*h));return size_t(((z%16)*16+y%16)*16+x%16);}
++  DFTile& operator[](size_t i){auto& p=chunks[chunk_index(i)];if(!p.unique())p=std::make_shared<TileChunk>(*p);return (*p)[chunk_offset(i)];}
++  const DFTile& operator[](size_t i)const{return (*chunks[chunk_index(i)])[chunk_offset(i)];}
+  } tiles; std::set<int> designated; std::vector<DFDwarf> dwarves;
+  struct Order {int recipe,remaining,progress=0;}; std::vector<Order> orders;
+  struct Task {int target=-1,progress=0;}; std::vector<Task> tasks;
+@@ -2088,7 +2095,7 @@
+    else if(structuralStage==2){visit(int(structuralCursor++));++structuralOps;if(structuralCursor==plane){structuralStage=3;structuralCursor=0;}}
+    else if(structuralStage==3){if(structuralHead==structuralFrontier.size()){structuralFrontier.clear();structuralHead=0;structuralStage=4;structuralCursor=plane;continue;}for(int b:neighbors(structuralFrontier[structuralHead++]))visit(b);++structuralOps;}
+    else {if(structuralCursor==n){if(structuralBlocked&&!localizedStructural)structural_restart();else{structuralStage=0;structuralCursor=0;structuralBlocked=false;} break;}int a=int(structuralCursor++),b=a-int(plane);++structuralOps;
+-    if(!solid(a)||structuralMarks[a]||tiles[b].material!=0||tiles[b].stairs||(!destructibleStockpiles&&structuralStockpiles.count(b))||structuralMoves==UINT64_MAX)continue;
++    if(!solid(a)||structuralMarks[a]||std::as_const(tiles)[b].material!=0||std::as_const(tiles)[b].stairs||(!destructibleStockpiles&&structuralStockpiles.count(b))||structuralMoves==UINT64_MAX)continue;
+     if(structuralEvacuation) structural_evacuate(b);
+     if(structural_impact(b)){if(localizedStructural)deferredCollapse.insert(a);else structuralBlocked=true;continue;}
+     auto& src=tiles[a];auto& dst=tiles[b];if(coupledHeat&&phaseEnabled){coupled_phase_fall(a,b);}else{if(fluidEnabled&&dst.water)water_move(b,a,dst.water);coupled_fall_heat(a,b);}dst.material=src.material;dst.hardness=src.hardness;dst.ore=src.ore;src.material=src.hardness=src.ore=0;if(burial)for(auto id:burial->recover(uint32_t(a),false))structuralOccupancy[a].insert(id-1);
+@@ -2097,7 +2104,7 @@
+   }
+   if(localizedStructural&&wasIdle&&!structuralStage&&!deferredCollapse.empty()&&!moved&&structuralOps<4096){
+    auto it=deferredCollapse.upper_bound(retryAfter);if(it==deferredCollapse.end())it=deferredCollapse.begin();int a=*it,b=a-int(plane);retryAfter=a;++structuralOps;
+-   if(!solid(a)||structuralMarks[a]||tiles[b].material!=0||tiles[b].stairs||(!destructibleStockpiles&&structuralStockpiles.count(b))||structuralMoves==UINT64_MAX){structural_restart();return;}
++   if(!solid(a)||structuralMarks[a]||std::as_const(tiles)[b].material!=0||std::as_const(tiles)[b].stairs||(!destructibleStockpiles&&structuralStockpiles.count(b))||structuralMoves==UINT64_MAX){structural_restart();return;}
+    if(structuralEvacuation)structural_evacuate(b);
+    if(!structural_impact(b)){auto& src=tiles[a];auto& dst=tiles[b];if(coupledHeat&&phaseEnabled){coupled_phase_fall(a,b);}else{if(fluidEnabled&&dst.water)water_move(b,a,dst.water);coupled_fall_heat(a,b);}dst.material=src.material;dst.hardness=src.hardness;dst.ore=src.ore;src.material=src.hardness=src.ore=0;if(burial)for(auto id:burial->recover(uint32_t(a),false))structuralOccupancy[a].insert(id-1);tiles.changed(a);tiles.changed(b);topology_removed(b);topology_added(a);++structuralMoves;moved=true;}
+   }
+@@ -2203,6 +2210,8 @@
+   structural_step_with_rollback();
+  }
+  void structural_step_with_rollback(){
++  // Tile payloads are shared until first mutable access to each chunk.
++  // All other authoritative state is still copied for whole-phase rollback.
+   DFWorld backup(*this);
+   // Preserve capacity contracts relied upon by allocation-free edit hooks.
+   backup.tiles.changedChunks.reserve(tiles.changedChunks.capacity());
+@@ -3890,7 +3899,7 @@
+  require(r.at==offset);for(uint32_t a=0;a<count;++a){if(w->heat[a]!=DFWorld::ambientEnergy||(phase&&(w->tiles[a].water||w->steam[a]||w->magma[a]||w->rock[a])))w->thermalActive.insert(int(a));w->coupledHot[a]=uint8_t(w->unsafe_heat(int(a)));}
+  uint64_t base=uint64_t(count)*DFWorld::ambientEnergy;require(added<=UINT64_MAX-base&&base+added>=removed&&base+added-removed==w->thermalEnergy&&w->audit_item_heat());return w.release();}catch(...){return nullptr;}
+ }
+-int32_t DF_CALL df_copy_chunk(const DFWorld* w,int32_t cx,int32_t cy,int32_t cz,DFTile* out,int32_t cap){if(!w||!out||cx<0||cy<0||cz<0||cx>=w->tiles.nx||cy>=w->tiles.ny||cz>=w->tiles.nz||cap<4096)return -1;std::copy(w->tiles.chunks[(cz*w->tiles.ny+cy)*w->tiles.nx+cx].begin(),w->tiles.chunks[(cz*w->tiles.ny+cy)*w->tiles.nx+cx].end(),out);return 4096;}
++int32_t DF_CALL df_copy_chunk(const DFWorld* w,int32_t cx,int32_t cy,int32_t cz,DFTile* out,int32_t cap){if(!w||!out||cx<0||cy<0||cz<0||cx>=w->tiles.nx||cy>=w->tiles.ny||cz>=w->tiles.nz||cap<4096)return -1;const auto& chunk=*w->tiles.chunks[(cz*w->tiles.ny+cy)*w->tiles.nx+cx];std::copy(chunk.begin(),chunk.end(),out);return 4096;}
+ 
+ DFWorld* DF_CALL df_create(const DFConfig* c){if(!c||c->width<4||c->height<4||c->levels<3||c->width>256||c->height>256||c->levels>64||c->dwarves<0||c->dwarves>1000)return nullptr;try{auto w=std::make_unique<DFWorld>(*c);w->ensure_connectivity();return w.release();}catch(...){return nullptr;}}
+ DFWorld* DF_CALL df_create_profile(const DFConfig* c,uint32_t profile){

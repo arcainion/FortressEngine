@@ -1,0 +1,41 @@
+{
+  "version": "0.35.8d.4d.2g.4.1",
+  "status": "4_SERIES_AUTOMATIC_BRIDGES_TARGETED_VALIDATED",
+  "series_closed": false,
+  "prior_3d_series_closed": true,
+  "source_sha256": "4885886b97ab30ca9a8f3606fcaa0aca9f19a4693914e6e91fb579e1f8550b20",
+  "linux_library_sha256": "848c945565aff9c584a62084f944b3637a7aaec9e6d14510e3bd6b2ad67d5ef1",
+  "feature": 175,
+  "abi": 1,
+  "checkpoint_envelope": 125,
+  "journal_command": 157,
+  "exports": 234,
+  "registered_native_tests": 398,
+  "linux_native_passed": 60,
+  "linux_native_failed": 0,
+  "linux_native_not_run": 338,
+  "new_bridge_tests_passed": 4,
+  "historical_native_tests_passed": 56,
+  "native_replay_passed": 303,
+  "replay_fixtures": 303,
+  "old_replays_passed": 300,
+  "new_replays_passed": 3,
+  "windows": "NOT_RUN",
+  "unity": "NOT_RUN",
+  "platform_auditor_synthetic_passed": 14,
+  "managed_signature_audit": 234,
+  "frozen_inputs": 1136,
+  "allocation_rejections": {
+    "plan_registration": 8,
+    "activation": 1,
+    "single_plan_scheduling": 22
+  },
+  "full_series_qualification": "OPEN",
+  "limitations": [
+    "Persistent construction intent; explicit deconstruction is automatically requeued; no pause/cancel API",
+    "Same-kit reconstruction qualified with sole available original kit and reachable salvage plus free clearance stockpile",
+    "No bridge-specific worker replacement qualification; multi-plan contention, thermal damage and load capacity unqualified",
+    "Allocation rejection sweep is scoped to single operations, not whole tick or multi-plan transaction",
+    "Current Windows/Unity and complete Linux qualification remain open"
+  ]
+}

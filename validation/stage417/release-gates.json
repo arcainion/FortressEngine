@@ -1,0 +1,44 @@
+{
+  "version": "0.35.8d.4d.2g.4.12",
+  "status": "TARGETED_VALIDATED_REPLAY_SWEEP_PARTIAL_SERIES_OPEN",
+  "series_closed": false,
+  "prior_3d_series_closed": true,
+  "source_sha256": "9050772fa2040c5f2ce6bd97d5968f57b42a0bf15cd45d0f6e28c72d2a63bc36",
+  "linux_library_sha256": "401a80910bf25d2e800b090bf8133202291b0c1929f64f5bc1f981339de1a0d5",
+  "feature": 182,
+  "abi": 1,
+  "checkpoint_envelope": 131,
+  "journal_command": 164,
+  "exports": 242,
+  "registered_native_tests": 444,
+  "linux_native_passed": 125,
+  "linux_native_failed": 0,
+  "linux_native_not_run": 319,
+  "prior_cases_rerun": 118,
+  "new_cases_passed": 7,
+  "native_replay_passed": 47,
+  "replay_fixtures": 340,
+  "native_replay_not_run_or_incomplete": 293,
+  "replay_timeout": [
+    "stage370-fixtures/closure_full_queue.initial"
+  ],
+  "frozen_inputs": 1269,
+  "windows": "NOT_RUN",
+  "unity": "NOT_RUN",
+  "qualification": {
+    "combined_tick": 752,
+    "source_cancel_tick": 323,
+    "upper_cancel_tick": 298,
+    "active_retarget_tick": 278,
+    "source_cancel_allocation_rejections": 64,
+    "upper_cancel_allocation_rejections": 73,
+    "active_retarget_allocation_rejections": 103,
+    "native_abi_smoke": "PASS"
+  },
+  "limitations": [
+    "One-level prepared open shaft, clearance stockpiles and two spare kits required; no excavation or generalized multi-level access.",
+    "Competing wall only; integrated industrial demand and cancellation-triggered replacement worker not independently tested in cascade.",
+    "Allocation sweeps scoped to scheduling wrapper, not whole tick. Small-world allocation volume and process RSS only; no large-world rollback peak-memory qualification.",
+    "One replay timeout, 292 not rerun, 319 native not run; Windows and Unity not run."
+  ]
+}

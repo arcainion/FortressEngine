@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="20"
+	failures="1"
+	disabled="0"
+	skipped="0"
+	hostname="db339ffe83bf"
+	time="82"
+	timestamp="2026-12-06T02:46:40"
+	>
+	<testcase name="structural_managed_access_capacity_tests" classname="structural_managed_access_capacity_tests" time="17.1791" status="run">
+		<properties/>
+		<system-out>tick=1 live=32 evictions=0 deferrals=0 saved=0 victim1 cursor=73
+tick=6 live=44 evictions=0 deferrals=0 saved=0 victim1 cursor=73
+tick=11 live=64 evictions=3 deferrals=0 saved=1 victim1 cursor=0
+cap=64 evictions=194 deferrals=81 admitted=1 recovered tick=59
+</system-out>
+	</testcase>
+	<testcase name="structural_managed_access_internal_water_tests" classname="structural_managed_access_internal_water_tests" time="3.71648" status="run">
+		<properties/>
+		<system-out>internal water cancellation tick=8 independent progress=4 water=1
+both recovered tick=30
+</system-out>
+	</testcase>
+	<testcase name="structural_cooled_access_tests" classname="structural_cooled_access_tests" time="16.6602" status="run">
+		<properties/>
+		<system-out>priority eviction=1 exhausted candidates=28 preserved cursor=73
+workers=73 peak=64 peak cooling=7 legacy evictions=70 cooled evictions=10 cooldown deferrals=86
+living workers=73 recovery tick=53 legacy recovery=59 admitted=1 total evictions=26
+</system-out>
+	</testcase>
+	<testcase name="structural_cooled_access_1000_tests" classname="structural_cooled_access_1000_tests" time="16.8569" status="run">
+		<properties/>
+		<system-out>priority eviction=1 exhausted candidates=28 preserved cursor=73
+workers=1000 peak=64 peak cooling=7 legacy evictions=70 cooled evictions=10 cooldown deferrals=86
+living workers=1000 recovery tick=53 legacy recovery=64 admitted=1 total evictions=26
+</system-out>
+	</testcase>
+	<testcase name="structural_hazard_provenance_causes_tests" classname="structural_hazard_provenance_causes_tests" time="1.06924" status="run">
+		<properties/>
+		<system-out>direct excavation 7, dependent loss 9, stair removal 8, intentional demolition 6; original foundation/stair UIDs rebuilt ticks 125,159; nested history 105 in envelope 104
+</system-out>
+	</testcase>
+	<testcase name="structural_hazard_provenance_details_tests" classname="structural_hazard_provenance_details_tests" time="0.153262" status="run">
+		<properties/>
+		<system-out>predicted 3 details, dependent floor UID 2, worker 1 fall one level; actual collapse and fall confirmed
+</system-out>
+	</testcase>
+	<testcase name="structural_hazard_provenance_rescue_tests" classname="structural_hazard_provenance_rescue_tests" time="6.20122" status="run">
+		<properties/>
+		<system-out>rescue active at 368 worker 20,14,5 foundation 20,14,4
+preview 5 losses 2 workers 1 rescue 1
+actual fall=1 recovered=415 foundation=457 stairs=513 health=6650,9750
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_operations_haul_tests" classname="structural_scheduled_operations_haul_tests" time="0.206298" status="run">
+		<properties/>
+		<system-out>old scheduled commit interrupted active haul; operational mode deferred at tick 49; delivery 53 demolition 57
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_operations_nutrition_tests" classname="structural_scheduled_operations_nutrition_tests" time="0.193083" status="run">
+		<properties/>
+		<system-out>two actual nutrition reservations at 47 protected, consumed 50; old guard cancelled both
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_operations_mixed_tests" classname="structural_scheduled_operations_mixed_tests" time="0.13448" status="run">
+		<properties/>
+		<system-out>mixed losses at 47: haul worker 3 UID 3 and nutrition worker 1 UID 2; demolition after service at 51
+</system-out>
+	</testcase>
+	<testcase name="structural_emergency_closure_fatal_tests" classname="structural_emergency_closure_fatal_tests" time="5.30232" status="run">
+		<properties/>
+		<system-out>rescue active at 351 worker 20,14,5 foundation 20,14,4
+preview 5 losses 2 workers 1 rescue 1
+actual fall=1 recovered=369 replacement=352 foundation=418 stairs=478 health=8100,0
+site 4564 events 1:0 2:1 7:1 4:1
+site 5588 events 1:0 2:4 9:4 4:4
+site 6612 events 1:0 2:5 9:5 4:5
+</system-out>
+	</testcase>
+	<testcase name="structural_emergency_closure_dependent_tests" classname="structural_emergency_closure_dependent_tests" time="1.71969" status="run">
+		<properties/>
+		<system-out>designation 16,4 rc=0 supported=1
+construction site 16,4 tick=51 built=1
+designation 16,5 rc=0 supported=1
+construction site 16,5 tick=140 built=1
+designation 20,5 rc=0 supported=1
+construction site 20,5 tick=227 built=1
+designation 20,6 rc=0 supported=1
+construction site 20,6 tick=315 built=1
+tick=317 health=8900 kit state=0 tile=4560 worker=20,14,5 routes=0
+tick=322 health=8650 kit state=0 tile=4560 worker=16,15,5 routes=0
+tick=327 health=8400 kit state=0 tile=4560 worker=16,15,5 routes=0
+tick=332 health=8150 kit state=0 tile=4560 worker=16,15,5 routes=0
+tick=337 health=7900 kit state=0 tile=4560 worker=16,15,5 routes=0
+tick=342 health=7650 kit state=0 tile=4560 worker=16,15,5 routes=0
+tick=347 health=7400 kit state=0 tile=4560 worker=16,14,4 routes=1
+tick=352 health=7150 kit state=0 tile=4560 worker=16,14,4 routes=1
+tick=357 health=6950 kit state=0 tile=4560 worker=15,14,4 routes=0
+rebuilt=343 recovered=357 original kit=1 final kit=4
+</system-out>
+	</testcase>
+	<testcase name="structural_emergency_closure_activation_tests" classname="structural_emergency_closure_activation_tests" time="0.0535606" status="run">
+		<properties/>
+		<system-out>envelope 109, nested egress 108, malformed envelopes and command rejected; activation idempotent
+</system-out>
+	</testcase>
+	<testcase name="structural_hazard_evacuation_corridor_tests" classname="structural_hazard_evacuation_corridor_tests" time="0.530785" status="run">
+		<properties/>
+		<system-out>wet cached destination rejected before hydrology step
+persisted two-node remaining route, exit tick 83, both demolished 94, blocked cached exit rejected
+</system-out>
+	</testcase>
+	<testcase name="structural_hazard_evacuation_dependent_tests" classname="structural_hazard_evacuation_dependent_tests" time="0.560128" status="run">
+		<properties/>
+		<system-out>dependent floor occupant evacuated at tick 92, structural guard retained support until floor removed, finished 109
+</system-out>
+	</testcase>
+	<testcase name="structural_hazard_evacuation_activation_tests" classname="structural_hazard_evacuation_activation_tests" time="0.0394578" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="structural_basalt_logistics_activation_tests" classname="structural_basalt_logistics_activation_tests" time="0.0444722" status="run">
+		<properties/>
+		<system-out>BASALT_LOGISTICS_ACTIVATION_PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_basalt_logistics_transport_tests" classname="structural_basalt_logistics_transport_tests" time="0.298166" status="run">
+		<properties/>
+		<system-out>completed=49 transported=3 interrupted=-1 evacuated=-1 uids=1,2 states=0,4 units=7,0
+CROSS_SITE_BASALT_PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_basalt_logistics_egress_tests" classname="structural_basalt_logistics_egress_tests" time="0.308557" status="run">
+		<properties/>
+		<system-out>completed=58 transported=3 interrupted=21 evacuated=22 uids=1,2 states=4,0 units=0,7
+CROSS_SITE_BASALT_PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_max_scan_profile_tests" classname="structural_closure_max_scan_profile_tests" time="46.7686" status="fail">
+		<failure message="Subprocess killed"/>
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+</testsuite>

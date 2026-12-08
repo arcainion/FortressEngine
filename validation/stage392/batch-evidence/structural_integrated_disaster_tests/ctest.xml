@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="5"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="c99c64b0607a"
+	time="0"
+	timestamp="2026-12-06T00:56:23"
+	>
+	<testcase name="structural_integrated_disaster_industrial_tests" classname="structural_integrated_disaster_industrial_tests" time="0.868178" status="run">
+		<properties/>
+		<system-out>collapse at 93 worker=2 landed=1143 held=1144 states=0,0
+uid=1 type=4 tile=1145 state=4 dest=-1
+uid=2 type=4 tile=1398 state=4 dest=-1
+uid=3 type=2 tile=1140 state=4 dest=-1
+uid=4 type=5 tile=1140 state=4 dest=-1
+uid=5 type=6 tile=1159 state=3 dest=-1
+workshop 1140 recipe=4 orders=0
+workshop 1145 recipe=7 orders=0
+workshop 1398 recipe=13 orders=0
+bank 137 bridge 178 production 168 final 178
+</system-out>
+	</testcase>
+	<testcase name="structural_integrated_disaster_fatal_tests" classname="structural_integrated_disaster_fatal_tests" time="0.269674" status="run">
+		<properties/>
+		<system-out>fall at 40 health=0 z=3
+impact 39 replacement 40 complete 44 fatal=1
+</system-out>
+	</testcase>
+	<testcase name="structural_integrated_disaster_survive_tests" classname="structural_integrated_disaster_survive_tests" time="0.260721" status="run">
+		<properties/>
+		<system-out>fall at 40 health=9750 z=3
+impact 39 replacement 40 complete 44 fatal=0
+</system-out>
+	</testcase>
+	<testcase name="structural_integrated_disaster_route_tests" classname="structural_integrated_disaster_route_tests" time="0.100616" status="run">
+		<properties/>
+		<system-out>persisted two-point evacuation route cleared on actual fall at tick 83 (legacy helper retained stale path until reconciliation)
+</system-out>
+	</testcase>
+	<testcase name="structural_integrated_disaster_activation_tests" classname="structural_integrated_disaster_activation_tests" time="0.039061" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+</testsuite>

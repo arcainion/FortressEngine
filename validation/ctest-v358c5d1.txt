@@ -1,0 +1,8 @@
+Internal ctest changing into directory: /tmp/fort358d1
+Test project /tmp/fort358d1
+    Start 58: structural_vertical_persistence_tests
+1/1 Test #58: structural_vertical_persistence_tests ...   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.01 sec

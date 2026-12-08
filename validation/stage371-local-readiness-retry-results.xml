@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="1"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="a41f95ce5e74"
+	time="3"
+	timestamp="2026-12-05T00:35:01"
+	>
+	<testcase name="structural_local_readiness_tests" classname="structural_local_readiness_tests" time="3.29951" status="run">
+		<properties/>
+		<system-out>localized supply, reservation, release and movement: readiness visits=72 local invalidations=5 irrelevant changes=1
+topology split/merge, physical consumption, warm/cold continuation and journal replay PASS tick=28
+multi-site pickup tick=251 victims=161,171
+multi-site recovery: alive=512 pending=0 peak rescue jobs=2 recovered=2 tick=447
+</system-out>
+	</testcase>
+</testsuite>

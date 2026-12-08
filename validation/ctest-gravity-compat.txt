@@ -1,0 +1,47 @@
+Internal ctest changing into directory: /tmp/fg2build
+Test project /tmp/fg2build
+    Start 100: structural_staircase_tests
+Could not find executable /tmp/fg2build/structural_staircase_tests
+Looked in the following places:
+/tmp/fg2build/structural_staircase_tests
+/tmp/fg2build/structural_staircase_tests
+/tmp/fg2build/Release/structural_staircase_tests
+/tmp/fg2build/Release/structural_staircase_tests
+/tmp/fg2build/Debug/structural_staircase_tests
+/tmp/fg2build/Debug/structural_staircase_tests
+/tmp/fg2build/MinSizeRel/structural_staircase_tests
+/tmp/fg2build/MinSizeRel/structural_staircase_tests
+/tmp/fg2build/RelWithDebInfo/structural_staircase_tests
+/tmp/fg2build/RelWithDebInfo/structural_staircase_tests
+/tmp/fg2build/Deployment/structural_staircase_tests
+/tmp/fg2build/Deployment/structural_staircase_tests
+/tmp/fg2build/Development/structural_staircase_tests
+/tmp/fg2build/Development/structural_staircase_tests
+tmp/fg2build/structural_staircase_tests
+tmp/fg2build/structural_staircase_tests
+tmp/fg2build/Release/structural_staircase_tests
+tmp/fg2build/Release/structural_staircase_tests
+tmp/fg2build/Debug/structural_staircase_tests
+tmp/fg2build/Debug/structural_staircase_tests
+tmp/fg2build/MinSizeRel/structural_staircase_tests
+tmp/fg2build/MinSizeRel/structural_staircase_tests
+tmp/fg2build/RelWithDebInfo/structural_staircase_tests
+tmp/fg2build/RelWithDebInfo/structural_staircase_tests
+tmp/fg2build/Deployment/structural_staircase_tests
+tmp/fg2build/Deployment/structural_staircase_tests
+tmp/fg2build/Development/structural_staircase_tests
+tmp/fg2build/Development/structural_staircase_tests
+Unable to find executable: /tmp/fg2build/structural_staircase_tests
+1/3 Test #100: structural_staircase_tests ............***Not Run   0.00 sec
+    Start 102: structural_surface_navigation_tests
+2/3 Test #102: structural_surface_navigation_tests ...   Passed    0.01 sec
+    Start 103: structural_surface_gravity_tests
+3/3 Test #103: structural_surface_gravity_tests ......   Passed    0.01 sec
+
+67% tests passed, 1 tests failed out of 3
+
+Total Test time (real) =   0.02 sec
+
+The following tests FAILED:
+	100 - structural_staircase_tests (Not Run)
+Errors while running CTest

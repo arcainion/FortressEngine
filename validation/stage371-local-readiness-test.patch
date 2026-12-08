@@ -1,0 +1,16 @@
+--- a/tests/structural_local_readiness.cpp
++++ b/tests/structural_local_readiness.cpp
+@@ -11,8 +11,11 @@
+  n->refresh_pending_workshops();for(int p:{a,b,c0})CHECK(n->ready_workshops(p).empty());CHECK(n->readyWorkshopBuildVisits==24);auto initialVisits=n->readyWorkshopBuildVisits;
+  CHECK(!df_supply_structural_item(n,7,2,2,z));for(int p:{a,b,c0})CHECK(n->ready_workshops(p).empty());CHECK(n->readyWorkshopBuildVisits==initialVisits&&n->readyIrrelevantChanges==1);
+  CHECK(!df_supply_structural_item(n,1,2,2,z));CHECK(n->ready_workshops(a).size()==8&&n->ready_workshops(b).empty()&&n->ready_workshops(c0).empty());CHECK(n->readyWorkshopBuildVisits==initialVisits+8);
+- // Local reservation removes only one workshop, without rebuilding the other groups.
+- int target=n->index(4,4,z);CHECK(n->free_destination_erase(target)==1);CHECK(n->ready_workshops(a).size()==7&&n->ready_workshops(b).empty()&&n->ready_workshops(c0).empty());CHECK(n->readyWorkshopBuildVisits==initialVisits+15);CHECK(n->free_destination_insert(target).second);CHECK(n->ready_workshops(a).size()==8&&n->ready_workshops(b).empty()&&n->ready_workshops(c0).empty());CHECK(n->readyWorkshopBuildVisits==initialVisits+23);
++ // Since v3d.20, reservation removal erases one ordinal without a recipe
++ // scan. Release dirties only that recipe (eight entries here). Check the
++ // incremental update counter as well as the ready sets and exact scan counts.
++ auto updates=n->readyReservationUpdates;
++ int target=n->index(4,4,z);CHECK(n->free_destination_erase(target)==1);CHECK(n->ready_workshops(a).size()==7&&n->ready_workshops(b).empty()&&n->ready_workshops(c0).empty());CHECK(n->readyWorkshopBuildVisits==initialVisits+8&&n->readyReservationUpdates==updates+1);CHECK(n->free_destination_insert(target).second);CHECK(n->ready_workshops(a).size()==8&&n->ready_workshops(b).empty()&&n->ready_workshops(c0).empty());CHECK(n->readyWorkshopBuildVisits==initialVisits+16&&n->readyReservationUpdates==updates+2);
+  // Same-component relocation must not change quantities. Cross-component movement
+  // changes two groups, not the third. Round trip restores journal-equivalent state.
+  auto visits=n->readyWorkshopBuildVisits;auto scans=n->componentIndexVisits;

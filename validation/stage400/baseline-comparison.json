@@ -1,0 +1,32 @@
+{
+  "baseline_files": 5238,
+  "changed": [
+    "ENGINEERING_ROADMAP.md",
+    "Qualify-WindowsUnity.ps1",
+    "README.md",
+    "tests/structural_closure_disaster.cpp"
+  ],
+  "missing": [],
+  "new_files": [
+    "ENGINEERING_V35_8D4D2G3D100.md",
+    "validation/stage400/audit-platform-evidence.py",
+    "validation/stage400/build.exit",
+    "validation/stage400/build.log",
+    "validation/stage400/configure.log",
+    "validation/stage400/ctest.exit",
+    "validation/stage400/ctest.log",
+    "validation/stage400/ctest.xml",
+    "validation/stage400/freeze-manifest.json",
+    "validation/stage400/platform-audit-selftest.log",
+    "validation/stage400/registry.json",
+    "validation/stage400/release-gates.json",
+    "validation/stage400/replacement-evidence.json",
+    "validation/stage400/structural_closure_disaster.cpp.baseline",
+    "validation/stage400/test-platform-audit.py",
+    "validation/stage400/test-portability.patch",
+    "validation/stage400/verified-linux-evidence.json",
+    "validation/stage400/verify-frozen-evidence.py",
+    "validation/stage400/baseline-comparison.json"
+  ],
+  "production_source_unchanged": true
+}

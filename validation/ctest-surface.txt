@@ -1,0 +1,27 @@
+Internal ctest changing into directory: /tmp/surface-build
+UpdateCTestConfiguration  from :/tmp/surface-build/DartConfiguration.tcl
+Parse Config file:/tmp/surface-build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/surface-build/DartConfiguration.tcl
+Parse Config file:/tmp/surface-build/DartConfiguration.tcl
+Test project /tmp/surface-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 102
+    Start 102: structural_surface_navigation_tests
+
+102: Test command: /tmp/surface-build/structural_surface_navigation_tests
+102: Working Directory: /tmp/surface-build
+102: Test timeout computed to be: 1500
+102: bridge-only physical delivery, support failure, permanent destruction, checkpoint/replay PASS ticks=57
+1/1 Test #102: structural_surface_navigation_tests ...   Passed    0.01 sec
+
+The following tests passed:
+	structural_surface_navigation_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.01 sec

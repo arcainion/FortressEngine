@@ -1,0 +1,6 @@
+salvage 2,0,3 worker 2,0,3
+target 195 state 4 tile 194 carried 1 worker 2,0,3 health 9500
+original salvage transported and reused in second column PASS ticks=164
+second column destruction, same kit UID, malformed association and replay PASS ticks=165
+dry original kit salvage, physical column removal, worker and original item fall, cascading platforms, checkpoint/replay PASS ticks=165
+wet original kit salvage, physical column removal, worker and original item fall, cascading platforms, checkpoint/replay PASS ticks=132

@@ -1,0 +1,6 @@
+[1/6] Building CXX object CMakeFiles/structural_construction_clearance_tests.dir/tests/structural_construction_clearance.cpp.o
+[2/6] Building CXX object CMakeFiles/structural_stair_support_tests.dir/tests/structural_stair_support.cpp.o
+[3/6] Linking CXX executable structural_construction_clearance_tests
+[4/6] Linking CXX executable structural_stair_support_tests
+[5/6] Building CXX object CMakeFiles/structural_failure_worklist_tests.dir/tests/structural_failure_worklist.cpp.o
+[6/6] Linking CXX executable structural_failure_worklist_tests

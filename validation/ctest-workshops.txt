@@ -1,0 +1,27 @@
+Internal ctest changing into directory: /tmp/build4c2
+UpdateCTestConfiguration  from :/tmp/build4c2/DartConfiguration.tcl
+Parse Config file:/tmp/build4c2/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/build4c2/DartConfiguration.tcl
+Parse Config file:/tmp/build4c2/DartConfiguration.tcl
+Test project /tmp/build4c2
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 87
+    Start 87: structural_workshops_tests
+
+87: Test command: /tmp/build4c2/structural_workshops_tests
+87: Working Directory: /tmp/build4c2
+87: Test timeout computed to be: 1500
+87: two concurrent recipes, priority, conservation, checkpoint, malformed progress and replay PASS ticks=26
+1/1 Test #87: structural_workshops_tests .......   Passed    0.01 sec
+
+The following tests passed:
+	structural_workshops_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.02 sec

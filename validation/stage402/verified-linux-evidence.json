@@ -1,0 +1,14 @@
+{
+  "registered": 390,
+  "fresh_executed_passes": 390,
+  "retained_current_candidate_passes": 0,
+  "combined_passed": 390,
+  "failed": [],
+  "outstanding": [],
+  "linux_replay_pass": true,
+  "scoped_memory_pass": true,
+  "windows_unity": "PASS_RECORDED",
+  "complete_native_gate": true,
+  "series_closed": false,
+  "note": "Platform evidence is audited records, not independently executed. Formal release owner disposition remains separate."
+}

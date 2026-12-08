@@ -1,0 +1,11 @@
+{
+  "library": "validation/stage464/linux-x86_64/libFortressEngine.so",
+  "sha256": "a0cea4e73a9ab67f50f50d181bfe109927743a27343cc008a325e9e794714439",
+  "source_sha256": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+  "compiler": "clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)\nTarget: x86_64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /usr/local/swift/usr/bin",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "flags": "-O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize",
+  "standard_O1": "INTERRUPTED_NO_BINARY",
+  "limited_O1": "PASS",
+  "abi_probe_sha256": "0e467f5147f355ffe57608499a1a6b19901253e6be0c21487720e4dbb0a1ccad"
+}

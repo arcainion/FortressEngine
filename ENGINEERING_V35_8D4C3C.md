@@ -1,0 +1,9 @@
+# v0.35.8d.4c.3c — recipe-driven two-input production
+
+This increment generalizes the existing smelting transaction to two distinct recipe-defined input types and adds recipe 5: iron bar (6) + coal (5) -> pickaxe (7), 30 processing ticks. It retains one active transport worker and one held input per workshop. Arbitrary-length or repeated-type quantity vectors are not implemented.
+
+Candidate selection for each input is capped at 16 probes, starting at a deterministic rotating lower_bound. The existing cap of 16 workshop probes remains. These are candidate-count bounds, not a bound on total connectivity-search work or a latency measurement. Reservation commits only when both candidates are found. Cancellation, staging, output creation and loader validation use the recipe definition. Envelope 51 is retained; older readers reject unsupported recipe 5. Native feature version 62; ABI 1; journal commands 76/77 retained. Unity requires feature 62 for recipe 5.
+
+## Qualification
+
+Release configure/build succeeded for forge, smelting and legacy kitchen. Forge regression exercises missing fuel, competing forges, staging, per-tick byte-identical checkpoints, actual collapse on an independently restored branch, excavation, input retirement, output creation and command replay of the main branch. Main branch completed at tick 74. Existing smelting regression including stored inputs passed. Legacy kitchen passed. Build of generalized workshops timed out and stored-crafting target was not reached in the initial compatibility attempt. See validation logs for actual execution. Full suite, standalone native shared library, Windows and Unity runtime not qualified in this increment. No large-inventory timing or fairness qualification; no allocation-failure injection; no dedicated rescue reassignment or stored-input forge test.

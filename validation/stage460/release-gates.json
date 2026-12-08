@@ -1,0 +1,33 @@
+{
+  "version": "0.35.8d.4d.2g.4.55",
+  "status": "TARGETED_VALIDATED_TERRAIN_COMMIT_RESOURCE_SERIES_OPEN",
+  "series_closed": false,
+  "feature": 221,
+  "abi": 1,
+  "checkpoint_envelope": 170,
+  "latest_journal_command": 205,
+  "exports": 284,
+  "registered_native_tests": 582,
+  "linux_native_passed": 5,
+  "linux_native_not_run": 577,
+  "linux_release_optimized_build": "PASS",
+  "replay_fixtures": 429,
+  "native_replay_passed": 24,
+  "native_replay_not_run": 405,
+  "frozen_inputs": 1562,
+  "windows": "NOT_RUN",
+  "unity": "NOT_RUN",
+  "source_sha256": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+  "linux_library_sha256": "6542fdba27015440e8f4c5a00aac14ec1b87fec117a852a7d0ca90e1c87a3fe5",
+  "qualification": {
+    "production_change": "Behavior-preserving extraction of scoped commit; no new ABI or checkpoint format",
+    "mutual_topology_conflict_fairness": "OPEN \u2014 no genuine two-sided fixture established; policy unchanged",
+    "sustained_independent_hazard_recovery": "OPEN",
+    "large_world_terrain_commit": "PASS \u2014 15 scoped carve samples; 18 sampled allocation failure positions; 12,288-cell canonical checks only; larger in-memory local checks",
+    "actual_large_world_active_project_transaction": "OPEN",
+    "large_world_canonical_restore": "OPEN \u2014 medium repeated checkpoint run interrupted",
+    "exhaustive_descent_publication": "OPEN \u2014 not retried",
+    "primary_death_recovery": "PASS tick 706",
+    "geological_burial_recovery": "PASS tick 926"
+  }
+}

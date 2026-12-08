@@ -1,0 +1,4 @@
+version,capacity,recovered,deaths,assigned,peak_reservations,peak_bfs,p95_ms,max_ms
+v6b.5,64,51,49,85,58,4096,3.73163,13.2875
+v6b.6,64,54,46,85,58,4096,3.23614,12.6309
+v6b.7,64,54,46,85,58,4096,3.6964,13.8828

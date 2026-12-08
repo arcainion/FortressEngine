@@ -1,0 +1,41 @@
+{
+  "targets": [
+    "structural_adaptive_access_tests",
+    "structural_reactive_access_tests",
+    "structural_region_evacuation_tests",
+    "structural_operational_safety_tests",
+    "structural_tests",
+    "structural_burial_ledger_tests",
+    "rescue_reservations_tests",
+    "rescue_frontier_tests"
+  ],
+  "returncode": 0,
+  "passed": [
+    "structural_tests",
+    "structural_burial_ledger_tests",
+    "rescue_reservations_tests",
+    "rescue_frontier_tests",
+    "structural_adaptive_access_tests",
+    "structural_adaptive_access_1000_tests",
+    "structural_reactive_access_flow_tests",
+    "structural_reactive_access_worker_tests",
+    "structural_region_evacuation_corridor_tests",
+    "structural_region_evacuation_queue_tests",
+    "structural_operational_safety_rescue_tests",
+    "structural_operational_safety_haul_tests"
+  ],
+  "expected": [
+    "structural_adaptive_access_tests",
+    "structural_adaptive_access_1000_tests",
+    "structural_reactive_access_flow_tests",
+    "structural_reactive_access_worker_tests",
+    "structural_region_evacuation_corridor_tests",
+    "structural_region_evacuation_queue_tests",
+    "structural_operational_safety_rescue_tests",
+    "structural_operational_safety_haul_tests",
+    "structural_tests",
+    "structural_burial_ledger_tests",
+    "rescue_reservations_tests",
+    "rescue_frontier_tests"
+  ]
+}

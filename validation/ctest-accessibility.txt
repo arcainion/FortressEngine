@@ -1,0 +1,8 @@
+Internal ctest changing into directory: /tmp/build358d1a
+Test project /tmp/build358d1a
+    Start 76: structural_resource_accessibility_tests
+1/1 Test #76: structural_resource_accessibility_tests ...   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.01 sec

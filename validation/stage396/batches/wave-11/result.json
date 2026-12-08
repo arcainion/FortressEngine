@@ -1,0 +1,18 @@
+{
+  "targets": [
+    "structural_resource_accessibility_tests",
+    "structural_resource_spatial_tests",
+    "structural_hauling_tests"
+  ],
+  "returncode": 0,
+  "passed": [
+    "structural_resource_accessibility_tests",
+    "structural_resource_spatial_tests",
+    "structural_hauling_tests"
+  ],
+  "expected": [
+    "structural_resource_accessibility_tests",
+    "structural_resource_spatial_tests",
+    "structural_hauling_tests"
+  ]
+}

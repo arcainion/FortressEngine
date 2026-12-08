@@ -1,0 +1,13 @@
+tick=1000 alive=1000 harvests=216 consumed=1633 hungry=43 thirsty=0 critical_food=0 critical_drink=0 available_crops=65 meals=2356 drinks=2099 reservations=43 plant_orders=969 cook_orders=50 brew_orders=149
+tick=2000 alive=1000 harvests=443 consumed=3000 hungry=0 thirsty=0 critical_food=0 critical_drink=0 available_crops=16 meals=2105 drinks=1281 reservations=0 plant_orders=944 cook_orders=47 brew_orders=144
+tick=3000 alive=1000 harvests=1040 consumed=5000 hungry=0 thirsty=0 critical_food=0 critical_drink=0 available_crops=31 meals=1155 drinks=671 reservations=0 plant_orders=782 cook_orders=50 brew_orders=147
+tick=4000 alive=1000 harvests=3848 consumed=6826 hungry=71 thirsty=20 critical_food=0 critical_drink=0 available_crops=1198 meals=752 drinks=809 reservations=90 plant_orders=687 cook_orders=47 brew_orders=143
+active priority save/load continuation passed
+tick=5000 alive=1000 harvests=6985 consumed=8303 hungry=19 thirsty=30 critical_food=0 critical_drink=0 available_crops=2600 meals=1014 drinks=840 reservations=48 plant_orders=444 cook_orders=41 brew_orders=139
+tick=6000 alive=1000 harvests=11128 consumed=10468 hungry=0 thirsty=40 critical_food=0 critical_drink=0 available_crops=5049 meals=646 drinks=739 reservations=40 plant_orders=452 cook_orders=48 brew_orders=138
+tick=7000 alive=1000 harvests=15359 consumed=12749 hungry=6 thirsty=29 critical_food=0 critical_drink=0 available_crops=7618 meals=123 drinks=649 reservations=35 plant_orders=506 cook_orders=47 brew_orders=138
+tick=8000 alive=1000 harvests=19592 consumed=14376 hungry=17 thirsty=8 critical_food=0 critical_drink=0 available_crops=10121 meals=167 drinks=729 reservations=25 plant_orders=507 cook_orders=43 brew_orders=131
+tick=9000 alive=1000 harvests=23790 consumed=16000 hungry=0 thirsty=0 critical_food=0 critical_drink=0 available_crops=12228 meals=283 drinks=1088 reservations=0 plant_orders=514 cook_orders=48 brew_orders=144
+tick=10000 alive=1000 harvests=28054 consumed=18000 hungry=0 thirsty=0 critical_food=0 critical_drink=0 available_crops=14205 meals=82 drinks=1590 reservations=0 plant_orders=427 cook_orders=44 brew_orders=134
+full scenario replay passed
+startup per dwarf per type=3; 1000 dwarves, 1000 plots, 200 stations, 10000 ticks; alive=1000, first death tick=0, harvests=28054, consumed=18000, mean=0.316589 ms, p95=0.635448 ms, max=5.31221 ms; sampled accounting passed

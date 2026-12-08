@@ -1,0 +1,16 @@
+[100%] Building CXX object CMakeFiles/structural_graph_recovery_tests.dir/tests/structural_hydrology.cpp.o
+[100%] Linking CXX executable structural_graph_recovery_tests
+[100%] Built target structural_graph_recovery_tests
+[100%] Building CXX object CMakeFiles/structural_graph_failure_tests.dir/tests/structural_graph_failure.cpp.o
+[100%] Linking CXX executable structural_graph_failure_tests
+[100%] Built target structural_graph_failure_tests
+[100%] Building CXX object CMakeFiles/structural_support_graph_tests.dir/tests/structural_support_graph.cpp.o
+[100%] Linking CXX executable structural_support_graph_tests
+[100%] Built target structural_support_graph_tests
+Building CXX object CMakeFiles/structural_foundation_tests.dir/tests/structural_foundation.cpp.o
+gmake[3]: *** wait: No child processes.  Stop.
+gmake[3]: *** Waiting for unfinished jobs....
+gmake[3]: *** wait: No child processes.  Stop.
+gmake[2]: *** [CMakeFiles/Makefile2:5153: CMakeFiles/structural_foundation_tests.dir/all] Error 2
+gmake[1]: *** [CMakeFiles/Makefile2:5160: CMakeFiles/structural_foundation_tests.dir/rule] Terminated
+gmake: *** [Makefile:2077: structural_foundation_tests] Terminated

@@ -1,0 +1,28 @@
+Internal ctest changing into directory: /tmp/fort-rescue-next
+UpdateCTestConfiguration  from :/tmp/fort-rescue-next/DartConfiguration.tcl
+Parse Config file:/tmp/fort-rescue-next/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/fort-rescue-next/DartConfiguration.tcl
+Parse Config file:/tmp/fort-rescue-next/DartConfiguration.tcl
+Test project /tmp/fort-rescue-next
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 106
+    Start 106: structural_rescue_gravity_tests
+
+106: Test command: /tmp/fort-rescue-next/structural_rescue_gravity_tests
+106: Working Directory: /tmp/fort-rescue-next
+106: Test timeout computed to be: 1500
+106: actual rescue interruption and replacement PASS ticks=20
+106: worker and original resource flooded landing PASS (injected water depth, no replay)
+1/1 Test #106: structural_rescue_gravity_tests ...   Passed    0.01 sec
+
+The following tests passed:
+	structural_rescue_gravity_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.01 sec

@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="44"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="c99c64b0607a"
+	time="100"
+	timestamp="2026-12-06T00:21:11"
+	>
+	<testcase name="structural_dynamic_access_tests" classname="structural_dynamic_access_tests" time="0.435331" status="run">
+		<properties/>
+		<system-out>alternative=0 tick=2 recheck visits=11 attempts=1 admissions=1 alternative probes=0 alternative admissions=0 legacy active=0
+recovered tick=13
+</system-out>
+	</testcase>
+	<testcase name="structural_dynamic_access_alternative_tests" classname="structural_dynamic_access_alternative_tests" time="0.432581" status="run">
+		<properties/>
+		<system-out>alternative=1 tick=2 recheck visits=11 attempts=1 admissions=1 alternative probes=36 alternative admissions=1 legacy active=0
+recovered tick=13
+</system-out>
+	</testcase>
+	<testcase name="structural_dynamic_access_512_tests" classname="structural_dynamic_access_512_tests" time="1.09297" status="run">
+		<properties/>
+		<system-out>large recovered=2 peak=2 resumed=2 tick=26
+512 original kits stored tick=152
+</system-out>
+	</testcase>
+	<testcase name="structural_dynamic_access_structure_tests" classname="structural_dynamic_access_structure_tests" time="0.824807" status="run">
+		<properties/>
+		<system-out>actual stair=4561 worker=2 tile=4561 tick=56
+structural replacement=1 recovered=2 tick=80
+</system-out>
+	</testcase>
+	<testcase name="structural_dynamic_access_saturation_tests" classname="structural_dynamic_access_saturation_tests" time="3.57323" status="run">
+		<properties/>
+		<system-out>saturation tick1 probes=4096 cursor=32 frontiers=32
+saturation frontier storage nodes=1664 logical compact node bytes=13312 node capacity bytes=16384 visited bitmap capacity bytes=6144
+settled/origin records=1024 heap records=640 previous logical index+heap bytes=18432 compact logical index+heap bytes=4608 index vector capacity bytes=2048
+saturation tick2 probes=4093 resumed=32 active=1
+saturation victim36 recovered tick=13
+</system-out>
+	</testcase>
+	<testcase name="structural_dynamic_access_integrated_tests" classname="structural_dynamic_access_integrated_tests" time="2.98137" status="run">
+		<properties/>
+		<system-out>integrated tick=172 pending=0 rescued=2 industrial overlap=1 construction overlap=1 peak=2
+</system-out>
+	</testcase>
+	<testcase name="structural_frontier_compaction_tests" classname="structural_frontier_compaction_tests" time="0.935055" status="run">
+		<properties/>
+		<system-out>exhausted nodes=304 released visited entries=304 unique approach tiles=176 initial index visits=304 warm index rebuilds=0 mask builds=3 mask hits=11 chunk checks=12 local geometry reset PASS tick=14
+</system-out>
+	</testcase>
+	<testcase name="structural_frontier_route_boundary_tests" classname="structural_frontier_route_boundary_tests" time="3.34045" status="run">
+		<properties/>
+		<system-out>active route blocked before next excavation step; independent route advanced; both recovered tick=35
+</system-out>
+	</testcase>
+	<testcase name="structural_frontier_triple_interruption_tests" classname="structural_frontier_triple_interruption_tests" time="8.29576" status="run">
+		<properties/>
+		<system-out>triple alignment tick=331 progress=1 industry=342 construction=327 excavator=2
+triple collapse tick=332 original victim plus three interrupted workers buried; total=6
+triple recovery tick=629 recovered=6 pending=0 replacement=1 construction UID=12 state=0
+triple physical material recovery complete tick=790 walls=12 water=9
+</system-out>
+	</testcase>
+	<testcase name="structural_frontier_bitmap_differential_tests" classname="structural_frontier_bitmap_differential_tests" time="0.0360011" status="run">
+		<properties/>
+		<system-out>bitmap differential cases=80 exact expansions=11973 peak nodes=572 node bytes=8 bitmap bytes=192
+</system-out>
+	</testcase>
+	<testcase name="structural_extended_approach_ascent_tests" classname="structural_extended_approach_ascent_tests" time="0.803502" status="run">
+		<properties/>
+		<system-out>first vertical transition tick=1 probes=165
+recovered tick=18 vertical moves=2 original UID=1 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_extended_approach_descent_tests" classname="structural_extended_approach_descent_tests" time="0.824798" status="run">
+		<properties/>
+		<system-out>first vertical transition tick=1 probes=165
+recovered tick=18 vertical moves=2 original UID=1 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_extended_approach_repair_tests" classname="structural_extended_approach_repair_tests" time="0.867328" status="run">
+		<properties/>
+		<system-out>first vertical transition tick=1 probes=165
+recovered tick=20 vertical moves=2 original UID=1 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_extended_approach_delayed_drain_tests" classname="structural_extended_approach_delayed_drain_tests" time="0.985022" status="run">
+		<properties/>
+		<system-out>first vertical transition tick=1 probes=165
+delayed drain tick=4
+recovered tick=21 vertical moves=2 original UID=1 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_extended_approach_queue_tests" classname="structural_extended_approach_queue_tests" time="4.5007" status="run">
+		<properties/>
+		<system-out>workers=1000 recovered=12 tick=27 peak routes=8 peak counted probes=1200 vertical moves=24
+</system-out>
+	</testcase>
+	<testcase name="structural_extended_approach_budget_tests" classname="structural_extended_approach_budget_tests" time="1.51713" status="run">
+		<properties/>
+		<system-out>budget first tick probes=3348 cursor=29
+budget peak=3348 recovered tick=17 assigned worker65=1
+</system-out>
+	</testcase>
+	<testcase name="structural_extended_approach_wake_tests" classname="structural_extended_approach_wake_tests" time="8.603" status="run">
+		<properties/>
+		<system-out>cooldown tick=1 IDs=
+cooldown tick=6 IDs=
+cooldown tick=11 IDs=6,7,8,9,10,11,12,
+natural eviction tick=11 victim=6
+ordinary arrival woke victim tick=16
+woke=1 admitted=1 buried=0 victim health=7550 tick=30
+</system-out>
+	</testcase>
+	<testcase name="structural_indexed_prefix_queue_tests" classname="structural_indexed_prefix_queue_tests" time="4.50999" status="run">
+		<properties/>
+		<system-out>ineligible skips=0 workers=1000 recovered=12 tick=27 peak routes=8 peak counted probes=1200 vertical moves=24
+measured primary df_step samples=26 mean_ms=0.779861 median_ms=0.729146 max_ms=1.47009
+</system-out>
+	</testcase>
+	<testcase name="structural_indexed_prefix_burial_tests" classname="structural_indexed_prefix_burial_tests" time="1.07938" status="run">
+		<properties/>
+		<system-out>impact tick=3 rescuer health=8950 buried=1 routes=0
+tick=3 rescue job worker=3 victim=2
+tick=4 rescue job worker=3 victim=2
+tick=5 rescue job worker=3 victim=2
+tick=6 rescue job worker=3 victim=2
+tick=7 rescue job worker=3 victim=2
+tick=8 rescue job worker=3 victim=2
+tick=9 rescue job worker=3 victim=2
+tick=10 rescue job worker=3 victim=2
+tick=11 rescue job worker=3 victim=2
+tick=12 rescue job worker=3 victim=2
+tick=13 rescue job worker=3 victim=2
+tick=14 rescue job worker=3 victim=2
+tick=15 route worker=2 victim=1
+tick=16 route worker=2 victim=1
+tick=17 route worker=2 victim=1
+tick=18 route worker=2 victim=1
+tick=19 route worker=2 victim=1
+tick=20 route worker=2 victim=1
+tick=21 route worker=2 victim=1
+tick=22 route worker=2 victim=1
+tick=23 route worker=2 victim=1
+tick=24 route worker=2 victim=1
+tick=25 route worker=2 victim=1
+tick=26 route worker=2 victim=1
+tick=27 route worker=2 victim=1
+tick=29 rescue job worker=2 victim=1
+replaced=0 recovered=2 tick=30
+</system-out>
+	</testcase>
+	<testcase name="structural_indexed_prefix_fatal_tests" classname="structural_indexed_prefix_fatal_tests" time="0.722571" status="run">
+		<properties/>
+		<system-out>impact tick=3 rescuer health=0 buried=1 routes=1
+tick=3 route worker=3 victim=1
+tick=4 route worker=3 victim=1
+tick=5 route worker=3 victim=1
+tick=6 route worker=3 victim=1
+tick=7 route worker=3 victim=1
+tick=8 route worker=3 victim=1
+tick=9 route worker=3 victim=1
+tick=10 route worker=3 victim=1
+tick=11 route worker=3 victim=1
+tick=12 route worker=3 victim=1
+tick=13 route worker=3 victim=1
+tick=14 route worker=3 victim=1
+tick=15 route worker=3 victim=1
+tick=16 route worker=3 victim=1
+tick=17 route worker=3 victim=1
+tick=19 rescue job worker=3 victim=1
+replaced=1 recovered=1 tick=20
+</system-out>
+	</testcase>
+	<testcase name="structural_indexed_prefix_activation_tests" classname="structural_indexed_prefix_activation_tests" time="0.137948" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="structural_indexed_prefix_rebuild_tests" classname="structural_indexed_prefix_rebuild_tests" time="0.243033" status="run">
+		<properties/>
+		<system-out>alternate tiles=118 alternate states=149
+</system-out>
+	</testcase>
+	<testcase name="structural_indexed_prefix_cached_tests" classname="structural_indexed_prefix_cached_tests" time="0.837891" status="run">
+		<properties/>
+		<system-out>legacy fresh probes=108 legacy active=1
+cached admission origin=4560 blocked=4559 checks=1 cached admissions=1 fresh probes=0
+cached alternative recovery tick=29
+</system-out>
+	</testcase>
+	<testcase name="structural_indexed_prefix_contention_tests" classname="structural_indexed_prefix_contention_tests" time="1.00037" status="run">
+		<properties/>
+		<system-out>first tick skips=1 probes=257
+shared worker contention recovered both tick=28
+</system-out>
+	</testcase>
+	<testcase name="structural_deconstruction_wall_tests" classname="structural_deconstruction_wall_tests" time="0.0787037" status="run">
+		<properties/>
+		<system-out>final tick=71 live=1 item state=4 tile=1144
+wall original UID reused at tick 71
+</system-out>
+	</testcase>
+	<testcase name="structural_deconstruction_stair_tests" classname="structural_deconstruction_stair_tests" time="0.136458" status="run">
+		<properties/>
+		<system-out>final tick=71 live=1 item state=4 tile=1144
+stair original UID reused at tick 71
+</system-out>
+	</testcase>
+	<testcase name="structural_deconstruction_floor_tests" classname="structural_deconstruction_floor_tests" time="0.467869" status="run">
+		<properties/>
+		<system-out>final tick=127 live=1 item state=4 tile=1398 stage=1398
+surface kind 1 removed tick 91 rebuilt 127 original UID 2 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_deconstruction_platform_tests" classname="structural_deconstruction_platform_tests" time="0.507195" status="run">
+		<properties/>
+		<system-out>final tick=147 live=1 item state=4 tile=1398 stage=1398
+surface kind 2 removed tick 101 rebuilt 147 original UID 2 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_deconstruction_bridge_tests" classname="structural_deconstruction_bridge_tests" time="0.528334" status="run">
+		<properties/>
+		<system-out>final tick=92 live=1 item state=4 tile=1398 stage=1398
+bridge rebuilt tick 92, actual loaded traversal and occupied rejection, delivered UID 2 at tick 96
+surface kind 3 removed tick 46 rebuilt 96 original UID 1 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_deconstruction_column_tests" classname="structural_deconstruction_column_tests" time="0.85589" status="run">
+		<properties/>
+		<system-out>column deconstruction releases site, dependent floor retains repair; both restored tick 179
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_demolition_wall_tests" classname="structural_scheduled_demolition_wall_tests" time="0.157976" status="run">
+		<properties/>
+		<system-out>queued 37 cancelled at 51 completed 65 uid=1, no internal journal command
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_demolition_dependents_tests" classname="structural_scheduled_demolition_dependents_tests" time="0.173001" status="run">
+		<properties/>
+		<system-out>unsafe column deferred; floor removed 108 column removed 120
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_demolition_stale_tests" classname="structural_scheduled_demolition_stale_tests" time="0.119182" status="run">
+		<properties/>
+		<system-out>destroyed target invalidates scheduled job, rebuilt UID remains live; six malformed saves rejected
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_demolition_guard_tests" classname="structural_scheduled_demolition_guard_tests" time="0.0916857" status="run">
+		<properties/>
+		<system-out>commit safety rejected newly occupied bridge at tick 51 (occupancy staged at progress four); history unchanged
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_demolition_rescue_tests" classname="structural_scheduled_demolition_rescue_tests" time="0.542746" status="run">
+		<properties/>
+		<system-out>active rescue protected until recovery tick 333, scheduled stair demolition completed at 341
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_demolition_faces_tests" classname="structural_scheduled_demolition_faces_tests" time="0.0982573" status="run">
+		<properties/>
+		<system-out>legacy nearest face blocked; alternative dry face selected, probes=247
+autonomous completion tick 51
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_demolition_budget_tests" classname="structural_scheduled_demolition_budget_tests" time="0.122586" status="run">
+		<properties/>
+		<system-out>preview budget preserves progress four, completion tick 54
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_demolition_page_tests" classname="structural_scheduled_demolition_page_tests" time="0.073371" status="run">
+		<properties/>
+		<system-out>four matching events paginated across six global events, cursor monotonic
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_demolition_contention_tests" classname="structural_scheduled_demolition_contention_tests" time="1.28288" status="run">
+		<properties/>
+		<system-out>nine physical jobs: eight committed on first tick, retained ninth progress four and completed on next tick 561; legacy reset progress
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduling_closure_fairness_tests" classname="structural_scheduling_closure_fairness_tests" time="0.103453" status="run">
+		<properties/>
+		<system-out>occupied target rejections per worker legacy=2 closure=1; independently reserved safe wall committed at tick 136; blocked stairs retained
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduling_closure_batch_tests" classname="structural_scheduling_closure_batch_tests" time="3.34561" status="run">
+		<properties/>
+		<system-out>hazard batch 8 clones, snapshots legacy=8 closure=1; mean ms legacy=281.023 closure=165.256
+cursor survives checkpoint and deletion of previous target; next batch begins at its successor; 9 jobs retained
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduling_closure_hazard_tests" classname="structural_scheduling_closure_hazard_tests" time="0.677924" status="run">
+		<properties/>
+		<system-out>nonempty hazard sets identical with independent clones; dependent worker evacuated at 146; three safe demolitions complete at 163
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduling_closure_queue_tests" classname="structural_scheduling_closure_queue_tests" time="72.0793" status="run">
+		<properties/>
+		<system-out>built 65 of 65 at tick 159
+queue tick 160 pending 64 reserved 64 previews 0
+queue tick 170 pending 61 reserved 61 previews 2
+queue tick 180 pending 46 reserved 46 previews 2
+queue tick 190 pending 36 reserved 36 previews 3
+queue tick 200 pending 17 reserved 17 previews 2
+queue tick 210 pending 9 reserved 9 previews 1
+queue tick 220 pending 0 reserved 0 previews 1
+64-site queue remaining 0 peak 64 elapsed 61
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduling_closure_activation_tests" classname="structural_scheduling_closure_activation_tests" time="0.0744233" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+</testsuite>

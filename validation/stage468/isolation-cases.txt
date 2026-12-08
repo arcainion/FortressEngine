@@ -1,0 +1,3 @@
+structural_closure_scan_atomicity_tests
+structural_closure_chunk_rollback_isolation_tests
+structural_closure_dense_rollback_isolation_tests

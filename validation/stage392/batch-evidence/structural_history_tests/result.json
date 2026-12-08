@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "stamp": {
+    "input_digest": "fdbe456dcd09ad1162b500939a5f9b3a821e5fbf34d108de3f77d35ca3e6c1b3",
+    "library_digest": "c53bb761f7a77a5a6e0255850753d592d53b9a6406fcf1faf741cc225ca22309",
+    "binary_digest": "06bbb7565973e772bf7753044435302a7199680da715bb913f2bed3d99c4d6bb",
+    "tests": [
+      "structural_history_wall_tests",
+      "structural_history_dependents_tests",
+      "structural_history_malformed_tests",
+      "structural_history_bank_tests",
+      "structural_history_stairs_tests"
+    ]
+  },
+  "passed": [
+    "structural_history_wall_tests",
+    "structural_history_dependents_tests",
+    "structural_history_malformed_tests",
+    "structural_history_bank_tests",
+    "structural_history_stairs_tests"
+  ],
+  "returncode": 0,
+  "junit_digest": "b1be804a677c6cff87b5c1f22e2f64ae67315f1fb6305efb4803c604fc6e363e"
+}

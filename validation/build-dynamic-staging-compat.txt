@@ -1,0 +1,8 @@
+[  0%] Building CXX object CMakeFiles/structural_construction_clearance_tests.dir/tests/structural_construction_clearance.cpp.o
+[100%] Linking CXX executable structural_construction_clearance_tests
+[100%] Built target structural_construction_clearance_tests
+[  0%] Building CXX object CMakeFiles/structural_construction_orientation_tests.dir/tests/structural_construction_orientation.cpp.o
+gmake[3]: *** [CMakeFiles/structural_construction_orientation_tests.dir/build.make:79: CMakeFiles/structural_construction_orientation_tests.dir/tests/structural_construction_orientation.cpp.o] Terminated
+gmake[2]: *** [CMakeFiles/Makefile2:4692: CMakeFiles/structural_construction_orientation_tests.dir/all] Terminated
+gmake[1]: *** [CMakeFiles/Makefile2:4699: CMakeFiles/structural_construction_orientation_tests.dir/rule] Terminated
+gmake: *** [Makefile:1908: structural_construction_orientation_tests] Terminated

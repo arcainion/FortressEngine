@@ -1,0 +1,45 @@
+{
+  "targets": [
+    "structural_stacked_access_tests",
+    "structural_reconstruction_policy_tests",
+    "structural_general_reconstruction_tests",
+    "structural_lifecycle_tests"
+  ],
+  "returncode": 0,
+  "passed": [
+    "structural_stacked_ascent_tests",
+    "structural_stacked_descent_tests",
+    "structural_stacked_interruption_tests",
+    "structural_stacked_1000_tests",
+    "structural_reconstruction_policy_suppression_tests",
+    "structural_reconstruction_policy_foundation_tests",
+    "structural_reconstruction_policy_activation_tests",
+    "structural_reconstruction_policy_isolation_tests",
+    "structural_general_reconstruction_floor_tests",
+    "structural_general_reconstruction_platform_tests",
+    "structural_general_reconstruction_bridge_tests",
+    "structural_general_reconstruction_activation_tests",
+    "structural_lifecycle_initial_tests",
+    "structural_lifecycle_repair_tests",
+    "structural_lifecycle_stair_tests",
+    "structural_lifecycle_active_tests"
+  ],
+  "expected": [
+    "structural_stacked_ascent_tests",
+    "structural_stacked_descent_tests",
+    "structural_stacked_interruption_tests",
+    "structural_stacked_1000_tests",
+    "structural_reconstruction_policy_suppression_tests",
+    "structural_reconstruction_policy_foundation_tests",
+    "structural_reconstruction_policy_activation_tests",
+    "structural_reconstruction_policy_isolation_tests",
+    "structural_general_reconstruction_floor_tests",
+    "structural_general_reconstruction_platform_tests",
+    "structural_general_reconstruction_bridge_tests",
+    "structural_general_reconstruction_activation_tests",
+    "structural_lifecycle_initial_tests",
+    "structural_lifecycle_repair_tests",
+    "structural_lifecycle_stair_tests",
+    "structural_lifecycle_active_tests"
+  ]
+}

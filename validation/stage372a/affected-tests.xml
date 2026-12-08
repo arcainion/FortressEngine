@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="9"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="2a121f06d378"
+	time="15"
+	timestamp="2026-12-05T02:12:34"
+	>
+	<testcase name="structural_rescue_capacity_8" classname="structural_rescue_capacity_8" time="0.488682" status="run">
+		<properties/>
+		<system-out>8,1,99,9,8,4096,1.36151,10.3129
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_capacity_16" classname="structural_rescue_capacity_16" time="0.65003" status="run">
+		<properties/>
+		<system-out>16,17,83,33,16,4096,1.7308,4.56839
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_capacity_32" classname="structural_rescue_capacity_32" time="1.10237" status="run">
+		<properties/>
+		<system-out>32,25,75,57,32,4096,2.55192,26.9863
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_capacity_64" classname="structural_rescue_capacity_64" time="1.26716" status="run">
+		<properties/>
+		<system-out>64,39,61,87,58,4096,2.86399,34.0664
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_adaptive_tests" classname="structural_rescue_adaptive_tests" time="1.2229" status="run">
+		<properties/>
+		<system-out>64,54,46,85,58,4096,3.14529,23.3919
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_deadline_tests" classname="structural_rescue_deadline_tests" time="2.04437" status="run">
+		<properties/>
+		<system-out>deadline boundaries, partial excavation, reassignment and detour rejection PASS
+64,54,46,85,58,4096,7.47043,59.3107
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_ablation_tests" classname="structural_rescue_ablation_tests" time="1.26023" status="run">
+		<properties/>
+		<system-out>deadline boundaries, partial excavation, reassignment and detour rejection PASS
+64,54,46,85,58,4096,2.59726,32.6298
+</system-out>
+	</testcase>
+	<testcase name="structural_construction_scheduling_tests" classname="structural_construction_scheduling_tests" time="11.4494" status="run">
+		<properties/>
+		<system-out>mode=0 workers=64 jobs=24 completed=16 pending=8 alive=64 embedded=16 loose=8 tick=500 first_all_complete=-1 elapsed_ms=290
+legacy ready pending=8 ready in first 16 probe window=0
+mode=1 workers=64 jobs=24 completed=24 pending=0 alive=64 embedded=24 loose=0 tick=65 first_all_complete=65 elapsed_ms=54
+exact staging-kit provenance 24/24 PASS
+mode=1 workers=128 jobs=32 completed=32 pending=0 alive=128 embedded=32 loose=0 tick=89 first_all_complete=89 elapsed_ms=126
+exact staging-kit provenance 32/32 PASS
+mode=1 workers=256 jobs=64 completed=64 pending=0 alive=256 embedded=64 loose=0 tick=135 first_all_complete=135 elapsed_ms=505
+exact staging-kit provenance 64/64 PASS
+mode=1 workers=512 jobs=64 completed=64 pending=0 alive=512 embedded=64 loose=0 tick=140 first_all_complete=140 elapsed_ms=584
+exact staging-kit provenance 64/64 PASS
+staging preference selected UID 2 over distant UID 1; support loss released active UID 1, checkpoint continuation and autonomous reuse after repair PASS tick=100
+</system-out>
+	</testcase>
+	<testcase name="structural_scalable_workshop_tests" classname="structural_scalable_workshop_tests" time="10.104" status="run">
+		<properties/>
+		<system-out>capacity legacy=64 expanded=256 257th rejected, stripped envelope and malformed count rejected PASS
+warm insertions=100 additional pool examinations=0; split/merge and checkpoint replay PASS
+batch=64 mixed=0 remaining=0 alive=512 tick=142 maxHeld=0 snapshotVisits=7232 candidateVisits=64
+batch 64 full fixture elapsed ms=1096
+batch=128 mixed=0 remaining=0 alive=512 tick=145 maxHeld=0 snapshotVisits=15744 candidateVisits=128
+batch 128 full fixture elapsed ms=1758
+batch=256 mixed=1 remaining=0 alive=512 tick=601 maxHeld=256 snapshotVisits=148992 candidateVisits=4656
+batch 256 full fixture elapsed ms=6606
+</system-out>
+	</testcase>
+</testsuite>

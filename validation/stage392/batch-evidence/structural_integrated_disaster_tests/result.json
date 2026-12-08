@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "stamp": {
+    "input_digest": "fdbe456dcd09ad1162b500939a5f9b3a821e5fbf34d108de3f77d35ca3e6c1b3",
+    "library_digest": "c53bb761f7a77a5a6e0255850753d592d53b9a6406fcf1faf741cc225ca22309",
+    "binary_digest": "3b95e8ba506eafa15a84cc50b5c5607110b4ad420930d08633c70980266e6e5f",
+    "tests": [
+      "structural_integrated_disaster_industrial_tests",
+      "structural_integrated_disaster_fatal_tests",
+      "structural_integrated_disaster_survive_tests",
+      "structural_integrated_disaster_route_tests",
+      "structural_integrated_disaster_activation_tests"
+    ]
+  },
+  "passed": [
+    "structural_integrated_disaster_industrial_tests",
+    "structural_integrated_disaster_fatal_tests",
+    "structural_integrated_disaster_survive_tests",
+    "structural_integrated_disaster_route_tests",
+    "structural_integrated_disaster_activation_tests"
+  ],
+  "returncode": 0,
+  "junit_digest": "fed0e7adf91f5408358f2cb0c654147dddb891a78b9d13253bb30171fa95bd38"
+}

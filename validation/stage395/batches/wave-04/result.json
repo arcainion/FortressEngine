@@ -1,0 +1,49 @@
+{
+  "targets": [
+    "structural_integrated_disaster_tests",
+    "structural_scheduling_closure_tests",
+    "structural_rescue_capacity_tests",
+    "structural_general_access_tests"
+  ],
+  "returncode": 0,
+  "passed": [
+    "structural_rescue_capacity_8",
+    "structural_rescue_capacity_16",
+    "structural_rescue_capacity_32",
+    "structural_rescue_capacity_64",
+    "structural_general_access_tests",
+    "structural_general_access_512_tests",
+    "structural_cost_aware_access_512_tests",
+    "structural_general_access_interruption_tests",
+    "structural_integrated_disaster_industrial_tests",
+    "structural_integrated_disaster_fatal_tests",
+    "structural_integrated_disaster_survive_tests",
+    "structural_integrated_disaster_route_tests",
+    "structural_integrated_disaster_activation_tests",
+    "structural_scheduling_closure_fairness_tests",
+    "structural_scheduling_closure_batch_tests",
+    "structural_scheduling_closure_hazard_tests",
+    "structural_scheduling_closure_queue_tests",
+    "structural_scheduling_closure_activation_tests"
+  ],
+  "expected": [
+    "structural_integrated_disaster_industrial_tests",
+    "structural_integrated_disaster_fatal_tests",
+    "structural_integrated_disaster_survive_tests",
+    "structural_integrated_disaster_route_tests",
+    "structural_integrated_disaster_activation_tests",
+    "structural_scheduling_closure_fairness_tests",
+    "structural_scheduling_closure_batch_tests",
+    "structural_scheduling_closure_hazard_tests",
+    "structural_scheduling_closure_queue_tests",
+    "structural_scheduling_closure_activation_tests",
+    "structural_rescue_capacity_8",
+    "structural_rescue_capacity_16",
+    "structural_rescue_capacity_32",
+    "structural_rescue_capacity_64",
+    "structural_general_access_tests",
+    "structural_general_access_512_tests",
+    "structural_cost_aware_access_512_tests",
+    "structural_general_access_interruption_tests"
+  ]
+}

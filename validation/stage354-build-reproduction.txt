@@ -1,0 +1,13 @@
+GCC 14.2.0 Linux, CMake 3.31.6/Ninja, Release -O1 -DNDEBUG. From source root:
+cmake -S . -B build354 -G Ninja -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG'
+cmake --build build354 --target FortressEngine -j1
+cmake --build build354 --target structural_lifecycle_tests -j1
+mkdir -p validation/stage354-fixtures
+FE_EXTENDED_HYDRAULIC_FIXTURES="$PWD/validation/stage354-fixtures" ctest --test-dir build354 -R '^structural_lifecycle_' -V
+# Reused 51 ABI-linked executables with new shared library; alternatively rebuild those targets.
+LD_LIBRARY_PATH="$PWD/build354" ldd /path/to/build351/fortress_tests
+LD_LIBRARY_PATH="$PWD/build354" ctest --test-dir /path/to/build351 -R "$(cat validation/stage354-abi-linked.regex)" --output-on-failure -j3 --timeout 60
+cmake --build build354 --target structural_general_reconstruction_tests -j1
+ctest --test-dir build354 -R '^structural_general_reconstruction_' --output-on-failure
+python validation/stage354-native-replay.py build354/libFortressEngine.so
+nm -D --defined-only build354/libFortressEngine.so | awk '$3 ~ /^df_/ {print $3}' | sort

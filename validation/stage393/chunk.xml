@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="1"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="c99c64b0607a"
+	time="0"
+	timestamp="2026-12-06T01:21:08"
+	>
+	<testcase name="structural_closure_chunk_rollback_isolation_tests" classname="structural_closure_chunk_rollback_isolation_tests" time="0.0416609" status="run">
+		<properties/>
+		<system-out>cross-chunk terrain isolation, detach rejections=2, rollback and public chunk export PASS
+</system-out>
+	</testcase>
+</testsuite>

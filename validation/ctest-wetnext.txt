@@ -1,0 +1,35 @@
+Internal ctest changing into directory: /tmp/wetnextbuild
+UpdateCTestConfiguration  from :/tmp/wetnextbuild/DartConfiguration.tcl
+Parse Config file:/tmp/wetnextbuild/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/wetnextbuild/DartConfiguration.tcl
+Parse Config file:/tmp/wetnextbuild/DartConfiguration.tcl
+Test project /tmp/wetnextbuild
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 107
+    Start 107: structural_hydrology_tests
+
+107: Test command: /tmp/wetnextbuild/structural_hydrology_tests
+107: Working Directory: /tmp/wetnextbuild
+107: Test timeout computed to be: 1500
+107: public water landing, conservation, checkpoint/replay PASS depth=7
+107: concurrent persistent rescue interruption and replacement PASS ticks=20
+107: actual wet geological collapse, seven water units conserved, checkpoint/replay PASS ticks=1
+107: drained original flooded item recovered, malformed envelope 61 rejected, replay PASS ticks=7
+107: actual flooded worker evacuation, 101 tick conservation and replay PASS
+107: unsupported shallow escape rejected, supported alternative selected PASS (direct search fixture)
+107: public flood interrupts assigned rescuer, replacement and recovery PASS ticks=20
+107: flooded remote held input drained, original three inputs consumed, one kit produced, checkpoint/replay PASS
+107: three wet cascades, moves=6, water=21, 1000 ticks audit/checkpoint/replay PASS
+1/1 Test #107: structural_hydrology_tests .......   Passed    0.11 sec
+
+The following tests passed:
+	structural_hydrology_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.12 sec

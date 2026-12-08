@@ -1,0 +1,7 @@
+	linux-vdso.so.1 (0x00007f6093f1a000)
+	libFortressEngine.so => /mnt/data/build69/libFortressEngine.so (0x00007f6093e2d000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007f6093bb6000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f6093b89000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f6093995000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f60938a3000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f6093f1c000)

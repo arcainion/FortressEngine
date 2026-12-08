@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="22"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="a41f95ce5e74"
+	time="8"
+	timestamp="2026-12-05T00:23:18"
+	>
+	<testcase name="structural_hazard_provenance_causes_tests" classname="structural_hazard_provenance_causes_tests" time="0.743654" status="run">
+		<properties/>
+		<system-out>direct excavation 7, dependent loss 9, stair removal 8, intentional demolition 6; original foundation/stair UIDs rebuilt ticks 125,159; nested history 105 in envelope 104
+</system-out>
+	</testcase>
+	<testcase name="structural_hazard_provenance_details_tests" classname="structural_hazard_provenance_details_tests" time="0.107458" status="run">
+		<properties/>
+		<system-out>predicted 3 details, dependent floor UID 2, worker 1 fall one level; actual collapse and fall confirmed
+</system-out>
+	</testcase>
+	<testcase name="structural_hazard_provenance_rescue_tests" classname="structural_hazard_provenance_rescue_tests" time="4.90461" status="run">
+		<properties/>
+		<system-out>rescue active at 368 worker 20,14,5 foundation 20,14,4
+preview 5 losses 2 workers 1 rescue 1
+actual fall=1 recovered=415 foundation=457 stairs=513 health=6650,9750
+</system-out>
+	</testcase>
+	<testcase name="structural_production_safety_smelt_tests" classname="structural_production_safety_smelt_tests" time="0.135158" status="run">
+		<properties/>
+		<system-out>two-input smelting reservation tick 48 completion 96 demolition 66
+</system-out>
+	</testcase>
+	<testcase name="structural_production_safety_masonry_tests" classname="structural_production_safety_masonry_tests" time="0.134547" status="run">
+		<properties/>
+		<system-out>three-input masonry reservation tick 48 completion 92 demolition 67
+</system-out>
+	</testcase>
+	<testcase name="structural_production_safety_support_tests" classname="structural_production_safety_support_tests" time="0.508372" status="run">
+		<properties/>
+		<system-out>support preview count 2 impacts 0,0,0 at 59
+construction kit protected until completion at 91; ordered demolition at 115
+</system-out>
+	</testcase>
+	<testcase name="structural_production_safety_activation_tests" classname="structural_production_safety_activation_tests" time="0.0394532" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="structural_egress_safety_peers_tests" classname="structural_egress_safety_peers_tests" time="0.126257" status="run">
+		<properties/>
+		<system-out>egress rows 4 at 46
+10 1 2 6,7,5
+10 2 1 8,7,5
+11 1 1141 4,7,4
+12 2 1401 8,7,5
+</system-out>
+	</testcase>
+	<testcase name="structural_egress_safety_single_tests" classname="structural_egress_safety_single_tests" time="0.126348" status="run">
+		<properties/>
+		<system-out>egress rows 1 at 48
+11 1 1141 4,7,4
+</system-out>
+	</testcase>
+	<testcase name="structural_egress_safety_activation_tests" classname="structural_egress_safety_activation_tests" time="0.0389131" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="structural_egress_safety_scheduled_tests" classname="structural_egress_safety_scheduled_tests" time="0.326267" status="run">
+		<properties/>
+		<system-out>egress rows 1 at 48
+11 1 1141 4,7,4
+scheduled demolition retained for ten ticks until redundant egress added
+scheduled demolition completed at 63
+</system-out>
+	</testcase>
+	<testcase name="structural_emergency_closure_fatal_tests" classname="structural_emergency_closure_fatal_tests" time="4.68361" status="run">
+		<properties/>
+		<system-out>rescue active at 351 worker 20,14,5 foundation 20,14,4
+preview 5 losses 2 workers 1 rescue 1
+actual fall=1 recovered=369 replacement=352 foundation=418 stairs=478 health=8100,0
+site 4564 events 1:0 2:1 7:1 4:1
+site 5588 events 1:0 2:4 9:4 4:4
+site 6612 events 1:0 2:5 9:5 4:5
+</system-out>
+	</testcase>
+	<testcase name="structural_emergency_closure_dependent_tests" classname="structural_emergency_closure_dependent_tests" time="1.6331" status="run">
+		<properties/>
+		<system-out>designation 16,4 rc=0 supported=1
+construction site 16,4 tick=51 built=1
+designation 16,5 rc=0 supported=1
+construction site 16,5 tick=140 built=1
+designation 20,5 rc=0 supported=1
+construction site 20,5 tick=227 built=1
+designation 20,6 rc=0 supported=1
+construction site 20,6 tick=315 built=1
+tick=317 health=8900 kit state=0 tile=4560 worker=20,14,5 routes=0
+tick=322 health=8650 kit state=0 tile=4560 worker=16,15,5 routes=0
+tick=327 health=8400 kit state=0 tile=4560 worker=16,15,5 routes=0
+tick=332 health=8150 kit state=0 tile=4560 worker=16,15,5 routes=0
+tick=337 health=7900 kit state=0 tile=4560 worker=16,15,5 routes=0
+tick=342 health=7650 kit state=0 tile=4560 worker=16,15,5 routes=0
+tick=347 health=7400 kit state=0 tile=4560 worker=16,14,4 routes=1
+tick=352 health=7150 kit state=0 tile=4560 worker=16,14,4 routes=1
+tick=357 health=6950 kit state=0 tile=4560 worker=15,14,4 routes=0
+rebuilt=343 recovered=357 original kit=1 final kit=4
+</system-out>
+	</testcase>
+	<testcase name="structural_emergency_closure_activation_tests" classname="structural_emergency_closure_activation_tests" time="0.0625964" status="run">
+		<properties/>
+		<system-out>envelope 109, nested egress 108, malformed envelopes and command rejected; activation idempotent
+</system-out>
+	</testcase>
+	<testcase name="structural_hazard_evacuation_corridor_tests" classname="structural_hazard_evacuation_corridor_tests" time="0.570825" status="run">
+		<properties/>
+		<system-out>wet cached destination rejected before hydrology step
+persisted two-node remaining route, exit tick 83, both demolished 94, blocked cached exit rejected
+</system-out>
+	</testcase>
+	<testcase name="structural_hazard_evacuation_dependent_tests" classname="structural_hazard_evacuation_dependent_tests" time="0.554091" status="run">
+		<properties/>
+		<system-out>dependent floor occupant evacuated at tick 92, structural guard retained support until floor removed, finished 109
+</system-out>
+	</testcase>
+	<testcase name="structural_hazard_evacuation_activation_tests" classname="structural_hazard_evacuation_activation_tests" time="0.0389939" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="structural_integrated_disaster_industrial_tests" classname="structural_integrated_disaster_industrial_tests" time="0.801912" status="run">
+		<properties/>
+		<system-out>collapse at 93 worker=2 landed=1143 held=1144 states=0,0
+uid=1 type=4 tile=1145 state=4 dest=-1
+uid=2 type=4 tile=1398 state=4 dest=-1
+uid=3 type=2 tile=1140 state=4 dest=-1
+uid=4 type=5 tile=1140 state=4 dest=-1
+uid=5 type=6 tile=1159 state=3 dest=-1
+workshop 1140 recipe=4 orders=0
+workshop 1145 recipe=7 orders=0
+workshop 1398 recipe=13 orders=0
+bank 137 bridge 178 production 168 final 178
+</system-out>
+	</testcase>
+	<testcase name="structural_integrated_disaster_fatal_tests" classname="structural_integrated_disaster_fatal_tests" time="0.253491" status="run">
+		<properties/>
+		<system-out>fall at 40 health=0 z=3
+impact 39 replacement 40 complete 44 fatal=1
+</system-out>
+	</testcase>
+	<testcase name="structural_integrated_disaster_survive_tests" classname="structural_integrated_disaster_survive_tests" time="0.250152" status="run">
+		<properties/>
+		<system-out>fall at 40 health=9750 z=3
+impact 39 replacement 40 complete 44 fatal=0
+</system-out>
+	</testcase>
+	<testcase name="structural_integrated_disaster_route_tests" classname="structural_integrated_disaster_route_tests" time="0.0982384" status="run">
+		<properties/>
+		<system-out>persisted two-point evacuation route cleared on actual fall at tick 83 (legacy helper retained stale path until reconciliation)
+</system-out>
+	</testcase>
+	<testcase name="structural_integrated_disaster_activation_tests" classname="structural_integrated_disaster_activation_tests" time="0.0368104" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+</testsuite>

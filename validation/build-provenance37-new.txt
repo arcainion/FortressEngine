@@ -1,0 +1,3 @@
+[100%] Building CXX object CMakeFiles/structural_built_provenance_tests.dir/tests/structural_built_provenance.cpp.o
+[100%] Linking CXX executable structural_built_provenance_tests
+[100%] Built target structural_built_provenance_tests

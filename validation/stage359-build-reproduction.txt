@@ -1,0 +1,13 @@
+Linux GCC 14.2.0, CMake 3.31.6, Ninja 1.12.1. From source root:
+cmake -S . -B build359 -G Ninja -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG'
+cmake --build build359 --target FortressEngine -j1
+cmake --build build359 --target structural_scheduled_demolition_tests -j1
+mkdir -p validation/stage359-fixtures
+FE_EXTENDED_HYDRAULIC_FIXTURES="$PWD/validation/stage359-fixtures" ctest --test-dir build359 -R '^structural_scheduled_demolition_(faces|budget|page|contention)_tests$' -V
+ctest --test-dir build359 -R '^structural_scheduled_demolition_(wall|dependents|stale|guard|rescue)_tests$' -V
+# Reused selected ABI-linked executables from earlier build, explicitly linking current shared library:
+LD_LIBRARY_PATH="$PWD/build359" ldd /path/to/build51/fortress_tests
+LD_LIBRARY_PATH="$PWD/build359" ctest --test-dir /path/to/build51 -R "$(cat validation/stage357-abi-linked.regex)" --output-on-failure -j3 --timeout 60
+python validation/stage359-native-replay.py build359/libFortressEngine.so
+python validation/stage359-history-abi.py build359/libFortressEngine.so
+nm -D --defined-only build359/libFortressEngine.so | awk '$3 ~ /^df_/ {print $3}' | sort

@@ -1,0 +1,4 @@
+structural_extended_approach_tests
+structural_complete_prefix_tests
+structural_indexed_prefix_tests
+structural_stair_reconstruction_tests

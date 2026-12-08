@@ -1,0 +1,8 @@
+[
+  "structural_surface_debris_tests",
+  "structural_surface_gravity_tests",
+  "structural_surface_navigation_tests",
+  "structural_terrain_readiness_tests",
+  "structural_tests",
+  "structural_vertical_persistence_tests"
+]

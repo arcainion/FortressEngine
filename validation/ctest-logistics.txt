@@ -1,0 +1,30 @@
+Internal ctest changing into directory: /tmp/logisticsbuild
+UpdateCTestConfiguration  from :/tmp/logisticsbuild/DartConfiguration.tcl
+Parse Config file:/tmp/logisticsbuild/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/logisticsbuild/DartConfiguration.tcl
+Parse Config file:/tmp/logisticsbuild/DartConfiguration.tcl
+Test project /tmp/logisticsbuild
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 98
+    Start 98: structural_resilient_logistics_tests
+
+98: Test command: /tmp/logisticsbuild/structural_resilient_logistics_tests
+98: Working Directory: /tmp/logisticsbuild
+98: Test timeout computed to be: 1500
+98: interruption mode=0 identity, ownership, idempotence PASS ticks=4
+98: interruption mode=1 identity, ownership, idempotence PASS ticks=10
+98: interruption mode=2 identity, ownership, idempotence PASS ticks=10
+98: interruption mode=3 identity, ownership, idempotence PASS ticks=34
+1/1 Test #98: structural_resilient_logistics_tests ...   Passed    0.05 sec
+
+The following tests passed:
+	structural_resilient_logistics_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.06 sec

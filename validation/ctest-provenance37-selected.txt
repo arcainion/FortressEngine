@@ -1,0 +1,14 @@
+Internal ctest changing into directory: /tmp/fe37build
+Test project /tmp/fe37build
+    Start 100: structural_staircase_tests
+1/4 Test #100: structural_staircase_tests ..........   Passed    0.10 sec
+    Start 114: structural_surface_debris_tests
+2/4 Test #114: structural_surface_debris_tests .....   Passed    0.02 sec
+    Start 116: structural_debris_disaster_tests
+3/4 Test #116: structural_debris_disaster_tests ....   Passed    0.04 sec
+    Start 117: structural_built_provenance_tests
+4/4 Test #117: structural_built_provenance_tests ...   Passed    0.12 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   0.28 sec

@@ -1,0 +1,8 @@
+Internal ctest changing into directory: /tmp/build358c6b2
+Test project /tmp/build358c6b2
+    Start 65: structural_rescue_lifecycle_tests
+1/1 Test #65: structural_rescue_lifecycle_tests ...   Passed    3.56 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   3.56 sec

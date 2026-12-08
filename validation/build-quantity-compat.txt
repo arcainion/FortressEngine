@@ -1,0 +1,8 @@
+[100%] Building CXX object CMakeFiles/structural_forge_tests.dir/tests/structural_forge.cpp.o
+[100%] Linking CXX executable structural_forge_tests
+[100%] Built target structural_forge_tests
+[  0%] Building CXX object CMakeFiles/structural_smelting_tests.dir/tests/structural_smelting.cpp.o
+gmake[3]: *** [CMakeFiles/structural_smelting_tests.dir/build.make:79: CMakeFiles/structural_smelting_tests.dir/tests/structural_smelting.cpp.o] Terminated
+gmake[2]: *** [CMakeFiles/Makefile2:4482: CMakeFiles/structural_smelting_tests.dir/all] Terminated
+gmake[1]: *** [CMakeFiles/Makefile2:4489: CMakeFiles/structural_smelting_tests.dir/rule] Terminated
+gmake: *** [Makefile:1830: structural_smelting_tests] Terminated

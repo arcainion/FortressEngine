@@ -1,0 +1,14 @@
+Internal ctest changing into directory: /tmp/buildkitchen
+Test project /tmp/buildkitchen
+    Start 86: structural_kitchen_tests
+1/1 Test #86: structural_kitchen_tests .........***Failed    0.01 sec
+4: n->solid(b)&&n->kitchenProgress==0&&n->kitchenOrders==1&&n->items.size()==1&&n->items[0].state==0
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.01 sec
+
+The following tests FAILED:
+	 86 - structural_kitchen_tests (Failed)
+Errors while running CTest

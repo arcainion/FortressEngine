@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="8"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="db339ffe83bf"
+	time="0"
+	timestamp="2026-12-06T02:53:09"
+	>
+	<testcase name="structural_construction_clearance_tests" classname="structural_construction_clearance_tests" time="0.243514" status="run">
+		<properties/>
+		<system-out>two blockers, one worker, no capacity wait, physical clearance, construction, checkpoint/replay PASS ticks=79
+</system-out>
+	</testcase>
+	<testcase name="structural_dynamic_staging_tests" classname="structural_dynamic_staging_tests" time="0.256308" status="run">
+		<properties/>
+		<system-out>staging collapse during clearance, reassignment, construction, checkpoint/replay PASS ticks=85
+kit haul staging collapse, original item identity, checkpoint/replay PASS ticks=40
+</system-out>
+	</testcase>
+	<testcase name="structural_resilient_logistics_tests" classname="structural_resilient_logistics_tests" time="0.0584977" status="run">
+		<properties/>
+		<system-out>interruption mode=0 identity, ownership, idempotence PASS ticks=4
+interruption mode=1 identity, ownership, idempotence PASS ticks=10
+interruption mode=2 identity, ownership, idempotence PASS ticks=10
+interruption mode=3 identity, ownership, idempotence PASS ticks=34
+</system-out>
+	</testcase>
+	<testcase name="structural_logistics_audit_tests" classname="structural_logistics_audit_tests" time="0.49018" status="run">
+		<properties/>
+		<system-out>interruption mode=0 identity, ownership, idempotence PASS ticks=4
+interruption mode=1 identity, ownership, idempotence PASS ticks=10
+interruption mode=2 identity, ownership, idempotence PASS ticks=10
+interruption mode=3 identity, ownership, idempotence PASS ticks=34
+three-input collapse, orphan audit, recovery and replay PASS ticks=75
+burial diagnostic: tick=9 solid=1 buried=1 item state=0 tile=274 source=274 reason=3 worker=274
+actual falling rock burial during kit haul, excavation, checkpoint and replay PASS ticks=29
+actual burial, rescue preemption, resource preservation, checkpoint and replay PASS ticks=23
+duplicate destination audit PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_staircase_tests" classname="structural_staircase_tests" time="0.135105" status="run">
+		<properties/>
+		<system-out>up/down/both, physical cross-level delivery, route removal, audit, checkpoint/replay PASS ticks=96
+stair kit haul staging collapse, original item identity, checkpoint/replay PASS ticks=40
+</system-out>
+	</testcase>
+	<testcase name="structural_infrastructure_tests" classname="structural_infrastructure_tests" time="0.018402" status="run">
+		<properties/>
+		<system-out>four infrastructure recipes, physical kits, audit, checkpoint/replay PASS ticks=85
+unsupported designation rejection, support loss, material preservation, recovery and checkpoint/replay PASS ticks=71
+</system-out>
+	</testcase>
+	<testcase name="structural_surface_navigation_tests" classname="structural_surface_navigation_tests" time="0.00648862" status="run">
+		<properties/>
+		<system-out>bridge-only physical delivery, support failure, permanent destruction, checkpoint/replay PASS ticks=57
+</system-out>
+	</testcase>
+	<testcase name="structural_surface_gravity_tests" classname="structural_surface_gravity_tests" time="0.00514292" status="run">
+		<properties/>
+		<system-out>bridge failure while carrying: worker and original item fall, damage, audit, checkpoint/replay PASS ticks=55
+</system-out>
+	</testcase>
+</testsuite>

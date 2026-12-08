@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="8"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="c5cc4bbee887"
+	time="0"
+	timestamp="2026-12-06T10:11:19"
+	>
+	<testcase name="physical_bridge_span_tests" classname="physical_bridge_span_tests" time="0.0196447" status="run">
+		<properties/>
+		<system-out>segment 3 completed
+segment 4 completed
+segment 5 completed
+three physical bridge kits, sequential deck staging, crossing, original cargo delivery, checkpoint and replay PASS tick=130
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_span_support_loss_tests" classname="physical_bridge_span_support_loss_tests" time="0.0222612" status="run">
+		<properties/>
+		<system-out>segment 3 completed
+segment 4 completed
+segment 5 completed
+opposing bank redundancy, loss of both banks, three salvaged kits and cargo identity PASS
+three physical bridge kits, sequential deck staging, crossing, original cargo delivery, checkpoint and replay PASS tick=131
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_span_coupled_tests" classname="physical_bridge_span_coupled_tests" time="0.173975" status="run">
+		<properties/>
+		<system-out>segment 3 completed
+segment 4 completed
+segment 5 completed
+three physical bridge kits, sequential deck staging, crossing, original cargo delivery, checkpoint and replay PASS tick=120
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_span_partial_tests" classname="physical_bridge_span_partial_tests" time="0.183247" status="run">
+		<properties/>
+		<system-out>segment 3 completed
+segment 4 completed
+segment 5 completed
+middle segment deconstructed; both independently supported ends retained; checkpoint PASS
+three physical bridge kits, sequential deck staging, crossing, original cargo delivery, checkpoint and replay PASS tick=120
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_automatic_tests" classname="physical_bridge_automatic_tests" time="0.0336621" status="run">
+		<properties/>
+		<system-out>completed=1
+completed=2
+completed=3
+completed=4
+provenance 2 rc=2 recipe=13 uid=4
+provenance 3 rc=2 recipe=13 uid=1
+provenance 4 rc=2 recipe=13 uid=2
+provenance 5 rc=2 recipe=13 uid=3
+maximum four-segment X-axis near-bank autonomous construction, four original kit UIDs, checkpoint and replay PASS tick=182
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_automatic_reverse_y_tests" classname="physical_bridge_automatic_reverse_y_tests" time="0.0333149" status="run">
+		<properties/>
+		<system-out>completed=1
+completed=2
+completed=3
+completed=4
+provenance 2 rc=2 recipe=13 uid=5
+provenance 3 rc=2 recipe=13 uid=4
+provenance 4 rc=2 recipe=13 uid=3
+provenance 5 rc=2 recipe=13 uid=2
+maximum four-segment Y-axis far-bank autonomous construction, four original kit UIDs, checkpoint and replay PASS tick=203
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_automatic_pier_tests" classname="physical_bridge_automatic_pier_tests" time="0.0513367" status="run">
+		<properties/>
+		<system-out>completed=1
+completed=2
+completed=3
+completed=4
+provenance 2 rc=2 recipe=13 uid=6
+provenance 3 rc=2 recipe=13 uid=4
+provenance 4 rc=2 recipe=13 uid=3
+provenance 5 rc=2 recipe=13 uid=5
+rebuild status=2 rc=2 uid=4 wanted=4 worker=2,0,4
+item 2 state=3 at=0,2,4
+physical column anchoring, original-kit reconstruction and loss of both banks PASS uid=4
+maximum four-segment X-axis pier and reconstruction autonomous construction, four original kit UIDs, checkpoint and replay PASS tick=299
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_atomic_tests" classname="physical_bridge_atomic_tests" time="0.111532" status="run">
+		<properties/>
+		<system-out>operation=0 rejected allocations=8 successful retries and unchanged checkpoint/journal PASS
+operation=1 rejected allocations=1 successful retries and unchanged checkpoint/journal PASS
+operation=2 rejected allocations=22 successful retries and unchanged checkpoint/journal PASS
+</system-out>
+	</testcase>
+</testsuite>

@@ -1,0 +1,17 @@
+﻿{
+    "version":  "0.35.8d.4d.2g.3d.73",
+    "feature":  157,
+    "abi":  1,
+    "status":  "WINDOWS_UNITY_PLATFORM_PASS",
+    "nativeBuild":  "PASS",
+    "ctest":  "PASS",
+    "nativeAbiAndReplay":  "PASS",
+    "foundationRecovery":  "PASS",
+    "unityPlayerBuild":  "PASS",
+    "unityPlayerRuntime":  "PASS",
+    "memorySmoke":  "PASS",
+    "dllSha256":  "A7AB033014C868D3975E8DE33E927BF6F6C45B4FC0F229DD7E40F772A14F10B2",
+    "playerDllSha256":  "A7AB033014C868D3975E8DE33E927BF6F6C45B4FC0F229DD7E40F772A14F10B2",
+    "failure":  null,
+    "evidence":  "D:\\DOWNLOADS\\FortressEngine\\qualification-win\\20261205-135242-774-0d596e57"
+}

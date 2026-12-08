@@ -1,0 +1,2 @@
+remote exclusive nutrition, checkpoint and replay PASS ticks=7
+stored reservation, actual collapse, excavation, consumption and destination release PASS

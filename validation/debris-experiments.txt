@@ -1,0 +1,2 @@
+dry original kit salvage, physical column removal, worker and original item fall, cascading platforms, checkpoint/replay PASS ticks=132
+wet original kit salvage, physical column removal, worker and original item fall, cascading platforms, checkpoint/replay PASS ticks=132

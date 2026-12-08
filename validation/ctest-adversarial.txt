@@ -1,0 +1,28 @@
+Internal ctest changing into directory: /tmp/v358c6a-build
+UpdateCTestConfiguration  from :/tmp/v358c6a-build/DartConfiguration.tcl
+Parse Config file:/tmp/v358c6a-build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/v358c6a-build/DartConfiguration.tcl
+Parse Config file:/tmp/v358c6a-build/DartConfiguration.tcl
+Test project /tmp/v358c6a-build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 62
+    Start 62: structural_rescue_adversarial_tests
+
+62: Test command: /tmp/v358c6a-build/structural_rescue_adversarial_tests
+62: Working Directory: /tmp/v358c6a-build
+62: Test timeout computed to be: 1500
+62: first=4096 resumed=8082 route=120
+62: alternative recovery ticks=131 health=3450 peak=4096 baseline health=3500 checkpoint and replay PASS
+1/1 Test #62: structural_rescue_adversarial_tests ...   Passed    0.21 sec
+
+The following tests passed:
+	structural_rescue_adversarial_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.21 sec

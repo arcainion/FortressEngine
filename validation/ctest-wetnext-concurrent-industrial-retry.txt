@@ -1,0 +1,43 @@
+Internal ctest changing into directory: /tmp/wetnextbuild
+UpdateCTestConfiguration  from :/tmp/wetnextbuild/DartConfiguration.tcl
+Parse Config file:/tmp/wetnextbuild/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/wetnextbuild/DartConfiguration.tcl
+Parse Config file:/tmp/wetnextbuild/DartConfiguration.tcl
+Test project /tmp/wetnextbuild
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 107
+    Start 107: structural_hydrology_tests
+
+107: Test command: /tmp/wetnextbuild/structural_hydrology_tests
+107: Working Directory: /tmp/wetnextbuild
+107: Test timeout computed to be: 1500
+107: public water landing, conservation, checkpoint/replay PASS depth=7
+107: concurrent persistent rescue interruption and replacement PASS ticks=20
+107: actual wet geological collapse, seven water units conserved, checkpoint/replay PASS ticks=1
+107: drained original flooded item recovered, malformed envelope 61 rejected, replay PASS ticks=7
+107: actual flooded worker evacuation, 101 tick conservation and replay PASS
+107: unsupported shallow escape rejected, supported alternative selected PASS (direct search fixture)
+107: public flood interrupts assigned rescuer, replacement and recovery PASS ticks=20
+107: flooded remote held input drained, original three inputs consumed, one kit produced, checkpoint/replay PASS
+107: incremental three wet cascades, moves=6, water=21, 1000 ticks audit/checkpoint/replay PASS
+107: full-scan three wet cascades, moves=6, water=21, 1000 ticks audit/checkpoint/replay PASS
+107: geological evacuation rejects unsupported exit PASS (direct fixture)
+107: 32x32x16, 16 workers, 10 flood/drain cycles, 210 water units, 1000 ticks PASS, mean step ms=0.0057049
+107: two actual simultaneous burials, repeated rescue flood interruption and recovery PASS ticks=12
+107: 67: !df_set_stairs(n,p[0],p[1],z)
+1/1 Test #107: structural_hydrology_tests .......***Failed    0.73 sec
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.73 sec
+
+The following tests FAILED:
+	107 - structural_hydrology_tests (Failed)
+Errors while running CTest
+Output from these tests are in: /tmp/wetnextbuild/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.

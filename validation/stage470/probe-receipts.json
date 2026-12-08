@@ -1,0 +1,92 @@
+[
+  {
+    "name": "scaled32-primary",
+    "side": 32,
+    "slot": 0,
+    "executable": "scaled_active_project",
+    "executable_sha256": "b570584cf979618b072a370f0756ecfce836fc53b3f611662f64f318586d4728",
+    "argv": [
+      "validation/stage470/linux-x86_64/scaled_active_project",
+      "validation/stage456/fixtures/topology_control.expected",
+      "32",
+      "0"
+    ],
+    "returncode": 0,
+    "log_sha256": "03c343b0133522249c4d25804cb36dd870fad8e03cd26bf45863eef42dd57a37"
+  },
+  {
+    "name": "scaled32-secondary",
+    "side": 32,
+    "slot": 1,
+    "executable": "scaled_secondary_project",
+    "executable_sha256": "56dd1afca796ad1f81ef42e71b0a5b10be8b8aea44b99667696d9010a66130fa",
+    "argv": [
+      "validation/stage470/linux-x86_64/scaled_secondary_project",
+      "validation/stage456/fixtures/topology_control.expected",
+      "32",
+      "1"
+    ],
+    "returncode": 0,
+    "log_sha256": "3f0288da3b4a6b6c25c3d7d157a108ac39d726061e9335b8d12f48d1976ab2ea"
+  },
+  {
+    "name": "scaled128-primary",
+    "side": 128,
+    "slot": 0,
+    "executable": "scaled_active_project",
+    "executable_sha256": "b570584cf979618b072a370f0756ecfce836fc53b3f611662f64f318586d4728",
+    "argv": [
+      "validation/stage470/linux-x86_64/scaled_active_project",
+      "validation/stage456/fixtures/topology_control.expected",
+      "128",
+      "0"
+    ],
+    "returncode": 0,
+    "log_sha256": "a1cb89c123a5a6c441a893a6444256c9b10051a59d82259844ee943f711a1a62"
+  },
+  {
+    "name": "scaled128-secondary",
+    "side": 128,
+    "slot": 1,
+    "executable": "scaled_secondary_project",
+    "executable_sha256": "56dd1afca796ad1f81ef42e71b0a5b10be8b8aea44b99667696d9010a66130fa",
+    "argv": [
+      "validation/stage470/linux-x86_64/scaled_secondary_project",
+      "validation/stage456/fixtures/topology_control.expected",
+      "128",
+      "1"
+    ],
+    "returncode": 0,
+    "log_sha256": "f6a194eaf67e757f8c2a17c53dd1b93bcc1f9e1530864d92a753fba6a7a24ea7"
+  },
+  {
+    "name": "scaled256-primary",
+    "side": 256,
+    "slot": 0,
+    "executable": "scaled_active_project",
+    "executable_sha256": "b570584cf979618b072a370f0756ecfce836fc53b3f611662f64f318586d4728",
+    "argv": [
+      "validation/stage470/linux-x86_64/scaled_active_project",
+      "validation/stage456/fixtures/topology_control.expected",
+      "256",
+      "0"
+    ],
+    "returncode": 0,
+    "log_sha256": "3baa79eb942cac639c681174bfe8d0165969fca422bb91375fc04c3ae118be97"
+  },
+  {
+    "name": "scaled256-secondary",
+    "side": 256,
+    "slot": 1,
+    "executable": "scaled_secondary_project",
+    "executable_sha256": "56dd1afca796ad1f81ef42e71b0a5b10be8b8aea44b99667696d9010a66130fa",
+    "argv": [
+      "validation/stage470/linux-x86_64/scaled_secondary_project",
+      "validation/stage456/fixtures/topology_control.expected",
+      "256",
+      "1"
+    ],
+    "returncode": 0,
+    "log_sha256": "69af2fb57ed91126f399a651dab48fa6a2634bcb7ae5451bda1553c2866f0f85"
+  }
+]

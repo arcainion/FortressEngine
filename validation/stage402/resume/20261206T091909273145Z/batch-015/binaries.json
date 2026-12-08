@@ -1,0 +1,8 @@
+{
+  "structural_surface_debris_tests": "a7fda711b22924818e482b272b1165ae43f2add20cfcbb68c674ecedb5796c56",
+  "structural_surface_gravity_tests": "f0a5beeb6b1d5458e0a86756c390a9c29b2aa365854263f3fab8a44cf9f267b4",
+  "structural_surface_navigation_tests": "9586bbd6cbe30be8f3aafb050826523bbdcc771679f33359ee48344adc39bf7c",
+  "structural_terrain_readiness_tests": "64072c6c5ad37f4be0347e9a4cad31bbbe7e9a5ad1564e87e87daaab3c798e8c",
+  "structural_tests": "114f1222d5633b7d3152d5259b549f06fb5cae83d8d738484870c7d58b2b75e6",
+  "structural_vertical_persistence_tests": "83cdd48308bec8ecd1e407d7e8539c2fbdb945b689f93d81a03def0d5d357bf2"
+}

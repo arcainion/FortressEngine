@@ -1,0 +1,8 @@
+[
+  "structural_industrial_planner_tests",
+  "structural_industrial_reconciliation_tests",
+  "structural_infrastructure_tests",
+  "structural_kitchen_tests",
+  "structural_local_readiness_tests",
+  "structural_local_terrain_tests"
+]

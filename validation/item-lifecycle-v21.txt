@@ -1,0 +1,1 @@
+legacy v10 migration, stable IDs, retired slots, duplicate ID rejection, save continuation and replay passed; reused=57 allocated=239

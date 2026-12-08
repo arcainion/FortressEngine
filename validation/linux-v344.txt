@@ -1,0 +1,76 @@
+Internal ctest changing into directory: /tmp/fort344actual
+Test project /tmp/fort344actual
+      Start  1: safe_thermal_route_tests
+      Start  2: environmental_telemetry_tests
+      Start  3: thermal_hazard_tests
+      Start  4: populated_thermal_tests
+ 1/35 Test  #3: thermal_hazard_tests .............   Passed    0.01 sec
+      Start  5: thermal_hydraulic_tests
+ 2/35 Test  #5: thermal_hydraulic_tests ..........   Passed    0.01 sec
+      Start  6: vapor_tests
+ 3/35 Test  #1: safe_thermal_route_tests .........   Passed    0.04 sec
+      Start  7: thermal_tests
+ 4/35 Test  #2: environmental_telemetry_tests ....   Passed    0.06 sec
+      Start  8: phase_tests
+ 5/35 Test  #4: populated_thermal_tests ..........   Passed    0.38 sec
+      Start  9: flood_hazard_tests
+ 6/35 Test  #9: flood_hazard_tests ...............   Passed    0.02 sec
+      Start 10: hydraulic_structure_tests
+ 7/35 Test  #6: vapor_tests ......................   Passed    0.49 sec
+      Start 11: populated_fluid_tests
+ 8/35 Test #11: populated_fluid_tests ............   Passed    0.08 sec
+      Start 12: fluid_tests
+ 9/35 Test #10: hydraulic_structure_tests ........   Passed    1.16 sec
+      Start 13: geology_tests
+10/35 Test  #8: phase_tests ......................   Passed    2.33 sec
+      Start 14: automation_tests
+11/35 Test #14: automation_tests .................   Passed    0.12 sec
+      Start 15: item_lifecycle_tests
+12/35 Test #15: item_lifecycle_tests .............   Passed    0.08 sec
+      Start 16: sustainability_recovery_tests
+13/35 Test #12: fluid_tests ......................   Passed    2.15 sec
+      Start 17: nutrition_tests
+14/35 Test #17: nutrition_tests ..................   Passed    0.26 sec
+      Start 18: production_recovery_tests
+15/35 Test #18: production_recovery_tests ........   Passed    0.01 sec
+      Start 19: farming_tests
+16/35 Test #19: farming_tests ....................   Passed    0.01 sec
+      Start 20: metallurgy_tests
+17/35 Test #20: metallurgy_tests .................   Passed    0.01 sec
+      Start 21: manufacturing_tests
+18/35 Test #21: manufacturing_tests ..............   Passed    0.01 sec
+      Start 22: construction_tests
+19/35 Test #22: construction_tests ...............   Passed    0.01 sec
+      Start 23: economy_tests
+20/35 Test #23: economy_tests ....................   Passed    0.04 sec
+      Start 24: navigation_policy_tests
+21/35 Test #24: navigation_policy_tests ..........   Passed    0.01 sec
+      Start 25: autonomous_portal_tests
+22/35 Test #25: autonomous_portal_tests ..........   Passed    0.01 sec
+      Start 26: portal_tests
+23/35 Test #13: geology_tests ....................   Passed    1.76 sec
+      Start 27: chunk_graph_tests
+24/35 Test #27: chunk_graph_tests ................   Passed    0.06 sec
+      Start 28: topology_tests
+25/35 Test #26: portal_tests .....................   Passed    0.27 sec
+      Start 29: resumable_tests
+26/35 Test #28: topology_tests ...................   Passed    0.01 sec
+      Start 30: incremental_tests
+27/35 Test #30: incremental_tests ................   Passed    0.01 sec
+      Start 31: connectivity_tests
+28/35 Test #29: resumable_tests ..................   Passed    0.03 sec
+      Start 32: scheduling_tests
+29/35 Test #31: connectivity_tests ...............   Passed    0.01 sec
+      Start 33: fortress_tests
+30/35 Test #33: fortress_tests ...................   Passed    0.00 sec
+      Start 34: replay_tests
+31/35 Test #34: replay_tests .....................   Passed    0.02 sec
+      Start 35: persistence_tests
+32/35 Test #35: persistence_tests ................   Passed    0.01 sec
+33/35 Test #32: scheduling_tests .................   Passed    0.07 sec
+34/35 Test  #7: thermal_tests ....................   Passed    3.73 sec
+35/35 Test #16: sustainability_recovery_tests ....   Passed   11.85 sec
+
+100% tests passed, 0 tests failed out of 35
+
+Total Test time (real) =  14.43 sec

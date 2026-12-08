@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="8"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="91f65f1837fe"
+	time="0"
+	timestamp="2026-12-06T06:05:50"
+	>
+	<testcase name="safe_thermal_route_tests" classname="safe_thermal_route_tests" time="0.0383997" status="run">
+		<properties/>
+		<system-out>Safe route detour, cooling recovery, bounded search, worker survival, conservation, save/load and replay passed
+Heated crop pause, cooling recovery and harvest passed
+Thermal manufacturing interruption, reservation release and cooking recovery passed
+</system-out>
+	</testcase>
+	<testcase name="nutrition_tests" classname="nutrition_tests" time="0.10943" status="run">
+		<properties/>
+		<system-out>8 dwarves survived 10000 ticks; harvests=754, consumed=144; physical consumption, unchanged legacy nutrition, reservation checkpoint and replay passed
+Deprivation test passed: no free nutrition
+</system-out>
+	</testcase>
+	<testcase name="construction_tests" classname="construction_tests" time="0.00671593" status="run">
+		<properties/>
+		<system-out>Wall and stone block completed by tick 239; no-material blocking, exact accounting, exclusive ownership, mid-carry restoration, replay and cancellation passed
+</system-out>
+	</testcase>
+	<testcase name="scheduling_tests" classname="scheduling_tests" time="0.0527641" status="run">
+		<properties/>
+		<system-out>Reservation uniqueness, navigation budget, save continuation and mining passed
+</system-out>
+	</testcase>
+	<testcase name="replay_tests" classname="replay_tests" time="0.0170332" status="run">
+		<properties/>
+		<system-out>Replay and chunk revisions passed
+</system-out>
+	</testcase>
+	<testcase name="persistence_tests" classname="persistence_tests" time="0.00963771" status="run">
+		<properties/>
+		<system-out>Canonical save, resumed replay, malformed input, chunk parity and edge padding passed
+</system-out>
+	</testcase>
+	<testcase name="structural_evacuation_tests" classname="structural_evacuation_tests" time="0.00356158" status="run">
+		<properties/>
+		<system-out>Emergency evacuation, collapse, conservation and replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_localized_evacuation_tests" classname="structural_localized_evacuation_tests" time="0.00365123" status="run">
+		<properties/>
+		<system-out>Emergency evacuation, collapse, conservation and replay PASS
+</system-out>
+	</testcase>
+</testsuite>

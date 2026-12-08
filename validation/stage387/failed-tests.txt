@@ -1,0 +1,2 @@
+structural_closure_disaster_collapse_sweep_tests
+structural_closure_safe_arrival_tests

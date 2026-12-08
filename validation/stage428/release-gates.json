@@ -1,0 +1,43 @@
+{
+  "version": "0.35.8d.4d.2g.4.23",
+  "status": "TARGETED_VALIDATED_REPLAY_SWEEP_PARTIAL_SERIES_OPEN",
+  "series_closed": false,
+  "feature": 193,
+  "abi": 1,
+  "checkpoint_envelope": 142,
+  "journal_command": 175,
+  "exports": 253,
+  "registered_native_tests": 484,
+  "linux_native_passed": 155,
+  "linux_native_failed": 0,
+  "linux_native_not_run": 329,
+  "prior_cases_rerun": 153,
+  "new_cases_passed": 2,
+  "native_replay_passed": 45,
+  "replay_fixtures": 363,
+  "native_replay_not_run_or_incomplete": 318,
+  "frozen_inputs": 1347,
+  "windows": "NOT_RUN",
+  "unity": "NOT_RUN",
+  "source_sha256": "c6b98bdc6af7169a19eb50fde9e53ccba81c6adb2f6797b5cf2139d8cf2a238a",
+  "linux_library_sha256": "7ffc58727276e5dd603adf7dd97838b61226dd29c11b665b36153148d75b56fa",
+  "qualification": {
+    "gravity_delivery": "PASS_2_ORIGINAL_KITS_18_TICKS",
+    "saturated_gravity_delivery": "PASS_32_CELL_CAP_STORED_ORE_PRESERVED",
+    "reservation_faults": "PASS_74",
+    "release_faults": "PASS_480",
+    "occupied_landing": "PASS_CONTROLLED_CANCEL",
+    "adoption": "PASS_CONTROLLED_JOURNAL_REPLAY",
+    "malformed_envelope_142_command_175": "PASS",
+    "complete_saturated_reconstruction": "FAIL_DIAGNOSTIC_1800_TICKS",
+    "alternate_survivor_no_donor": "NOT_RUN_NOT_SOLVED",
+    "bottom_up_interruption": "OPEN",
+    "native_abi_smoke": "PASS"
+  },
+  "limitations": [
+    "One donor required; one-level open shaft and safe reachable landing. One transfer and at most one dedicated private ledge; no full cancellation or whole-tick atomicity.",
+    "Dry temporary ore stockpile landing uses loose item stacking without consuming stored capacity. Landing rechecked at release, not held exclusively throughout trip.",
+    "Full saturated diagnostic remains blocked at deck stage 389 with UID 5 in buffer 376; kits 8/9 delivered but no bottom-up stair project.",
+    "Large-world performance, nutrition interruption, prospective-support buffer reclamation, Windows/Unity and remaining tests/replay not qualified."
+  ]
+}

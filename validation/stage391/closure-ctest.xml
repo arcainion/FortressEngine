@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="9"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="c99c64b0607a"
+	time="29"
+	timestamp="2026-12-06T00:19:30"
+	>
+	<testcase name="structural_closure_rollback_profile_small_tests" classname="structural_closure_rollback_profile_small_tests" time="0.258614" status="run">
+		<properties/>
+		<system-out>landed=1 buried=1 audited=1 same=1 restored=1 stage=1 tick=1 phases=6
+world=32x32x12 cells=12288 population=100 phases=6 checked_mean_ms=0.221 unchecked_mean_ms=0.073 checked_max_ms=0.447 setup_peak_RSS_KiB=7608 pair_peak_RSS_KiB=7608 final_process_peak_RSS_KiB=10272 canonical_checkpoint_bytes=468888 actual_burial=1 identical_checked_unchecked=1
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_rollback_profile_medium_tests" classname="structural_closure_rollback_profile_medium_tests" time="1.31154" status="run">
+		<properties/>
+		<system-out>landed=1 buried=1 audited=1 same=1 restored=1 stage=1 tick=1 phases=33
+world=64x64x16 cells=65536 population=500 phases=33 checked_mean_ms=0.373 unchecked_mean_ms=0.115 checked_max_ms=1.461 setup_peak_RSS_KiB=28180 pair_peak_RSS_KiB=28180 final_process_peak_RSS_KiB=41532 canonical_checkpoint_bytes=2490264 actual_burial=1 identical_checked_unchecked=1
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_rollback_profile_large_tests" classname="structural_closure_rollback_profile_large_tests" time="10.9458" status="run">
+		<properties/>
+		<system-out>landed=1 buried=1 audited=1 same=1 restored=1 stage=1 tick=1 phases=262
+world=128x128x32 cells=524288 population=1000 phases=262 checked_mean_ms=2.474 unchecked_mean_ms=0.195 checked_max_ms=13.623 setup_peak_RSS_KiB=214368 pair_peak_RSS_KiB=214368 final_process_peak_RSS_KiB=295344 canonical_checkpoint_bytes=19528088 actual_burial=1 identical_checked_unchecked=1
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_broad_egress_tests" classname="structural_closure_broad_egress_tests" time="2.02021" status="run">
+		<properties/>
+		<system-out>initial frozen feasible=1000 longest=30
+tick=16 safe=0 alive=1000
+tick=32 safe=48 alive=1000
+tick=45 safe=1000 alive=1000
+world=64 peak_frontier=0 peak_head=0 pending_ticks=0 continuation_checked=0
+broad egress safe=1000 alive=1000 remaining feasible=0 restoration_replay=PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_resumable_state_tests" classname="structural_closure_resumable_state_tests" time="0.0836965" status="run">
+		<properties/>
+		<system-out>activation / command 155 / envelope 123 / allocation rejection / unfinished frontier head=1 size=5 / malformed records / restored full-tick continuation PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_resumable_invalidation_tests" classname="structural_closure_resumable_invalidation_tests" time="0.00456847" status="run">
+		<properties/>
+		<system-out>directed flooded-origin escape / stale-edge rejection / fresh unreachable classification agrees with oracle-sealed / reopening / stale refuge invalidation PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_resumable_narrow_tests" classname="structural_closure_resumable_narrow_tests" time="0.658385" status="run">
+		<properties/>
+		<system-out>narrow tick=16 safe=200
+narrow tick=32 safe=789
+narrow tick=48 safe=997
+narrow tick=50 safe=1000
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_resumable_egress96_tests" classname="structural_closure_resumable_egress96_tests" time="4.25669" status="run">
+		<properties/>
+		<system-out>initial frozen feasible=1000 longest=46
+tick=16 safe=0 alive=1000
+tick=32 safe=0 alive=1000
+tick=48 safe=0 alive=1000
+tick=63 safe=1000 alive=1000
+world=96 peak_frontier=1 peak_head=0 pending_ticks=2 continuation_checked=0
+broad egress safe=1000 alive=1000 remaining feasible=0 restoration_replay=PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_resumable_egress128_tests" classname="structural_closure_resumable_egress128_tests" time="9.64521" status="run">
+		<properties/>
+		<system-out>initial frozen feasible=1000 longest=62
+tick=16 safe=0 alive=1000
+tick=32 safe=0 alive=1000
+tick=48 safe=0 alive=1000
+tick=64 safe=0 alive=1000
+tick=80 safe=492 alive=1000
+tick=86 safe=1000 alive=1000
+world=128 peak_frontier=4280 peak_head=4096 pending_ticks=3 continuation_checked=1
+broad egress safe=1000 alive=1000 remaining feasible=0 restoration_replay=PASS
+</system-out>
+	</testcase>
+</testsuite>

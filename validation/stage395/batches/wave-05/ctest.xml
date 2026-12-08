@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="16"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="db339ffe83bf"
+	time="5"
+	timestamp="2026-12-06T02:39:58"
+	>
+	<testcase name="structural_stacked_ascent_tests" classname="structural_stacked_ascent_tests" time="0.739761" status="run">
+		<properties/>
+		<system-out>tick 1 routes=1 vertical steps=1 worker z=2
+recovered=1 tick=15 workers=2 vertical steps=3 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_stacked_descent_tests" classname="structural_stacked_descent_tests" time="0.721557" status="run">
+		<properties/>
+		<system-out>tick 1 routes=1 vertical steps=1 worker z=6
+recovered=1 tick=15 workers=2 vertical steps=3 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_stacked_interruption_tests" classname="structural_stacked_interruption_tests" time="0.770092" status="run">
+		<properties/>
+		<system-out>tick 1 routes=1 vertical steps=1 worker z=2
+recovered=1 tick=15 workers=2 vertical steps=3 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_stacked_1000_tests" classname="structural_stacked_1000_tests" time="3.47723" status="run">
+		<properties/>
+		<system-out>tick 1 routes=2 vertical steps=2 worker z=2
+recovered=2 tick=15 workers=1000 vertical steps=6 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_reconstruction_policy_suppression_tests" classname="structural_reconstruction_policy_suppression_tests" time="0.512874" status="run">
+		<properties/>
+		<system-out>active carried kit cancelled tick=85 reconstructed tick=127 UID=1
+</system-out>
+	</testcase>
+	<testcase name="structural_reconstruction_policy_foundation_tests" classname="structural_reconstruction_policy_foundation_tests" time="0.649728" status="run">
+		<properties/>
+		<system-out>built wall and supported stair at 81
+tick 83 wall 0 stair 0 kit states 1,0
+tick 113 wall 0 stair 0 kit states 2,3
+tick 143 wall 1 stair 0 kit states 4,2
+wall restored tick=125 stair restored tick=159 original UIDs preserved
+</system-out>
+	</testcase>
+	<testcase name="structural_reconstruction_policy_activation_tests" classname="structural_reconstruction_policy_activation_tests" time="0.0434864" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="structural_reconstruction_policy_isolation_tests" classname="structural_reconstruction_policy_isolation_tests" time="0.0627744" status="run">
+		<properties/>
+		<system-out>independent site restored tick=131 suppressed site resumed tick=159 two original resources conserved
+</system-out>
+	</testcase>
+	<testcase name="structural_general_reconstruction_floor_tests" classname="structural_general_reconstruction_floor_tests" time="0.764364" status="run">
+		<properties/>
+		<system-out>built column and surface at 91
+tick 93 column 0 surface 0 states 1,0
+tick 123 column 0 surface 0 states 2,3
+tick 153 column 1 surface 0 states 4,2
+column restored tick=145 surface restored tick=179 original UIDs preserved
+</system-out>
+	</testcase>
+	<testcase name="structural_general_reconstruction_platform_tests" classname="structural_general_reconstruction_platform_tests" time="0.8353" status="run">
+		<properties/>
+		<system-out>built column and surface at 101
+tick 103 column 0 surface 0 states 1,0
+tick 133 column 0 surface 0 states 2,3
+tick 163 column 1 surface 0 states 4,2
+tick 193 column 1 surface 0 states 4,2
+column restored tick=155 surface restored tick=199 original UIDs preserved
+</system-out>
+	</testcase>
+	<testcase name="structural_general_reconstruction_bridge_tests" classname="structural_general_reconstruction_bridge_tests" time="0.555694" status="run">
+		<properties/>
+		<system-out>bridge built tick=46 restored=105 active haul cancelled at 64 UID 1; cancellation and navigation PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_general_reconstruction_activation_tests" classname="structural_general_reconstruction_activation_tests" time="0.036427" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="structural_lifecycle_initial_tests" classname="structural_lifecycle_initial_tests" time="0.416767" status="run">
+		<properties/>
+		<system-out>initial cancellation, active haul cancelled at 4, same-stage wall completed at 42 UID 1
+</system-out>
+	</testcase>
+	<testcase name="structural_lifecycle_repair_tests" classname="structural_lifecycle_repair_tests" time="0.505074" status="run">
+		<properties/>
+		<system-out>dependent floor permanently abandoned, column repaired, both kits preserved tick 165
+</system-out>
+	</testcase>
+	<testcase name="structural_lifecycle_stair_tests" classname="structural_lifecycle_stair_tests" time="0.0474633" status="run">
+		<properties/>
+		<system-out>removed stair permanently abandoned; staging reused as stockpile, UID 1 preserved
+</system-out>
+	</testcase>
+	<testcase name="structural_lifecycle_active_tests" classname="structural_lifecycle_active_tests" time="0.493784" status="run">
+		<properties/>
+		<system-out>bridge repair haul abandoned tick 54, new designation completed tick 107 with UID 1
+</system-out>
+	</testcase>
+</testsuite>

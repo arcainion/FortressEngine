@@ -1,0 +1,15 @@
+{
+  "library_sha256": "9151891df8cf12434e3dda00abc8ffab171113f49fcbb5ed09334e52453c2a35",
+  "batches": [
+    105,
+    105,
+    23,
+    18
+  ],
+  "batch_3": "TIMEOUT",
+  "passed": 251,
+  "total": 314,
+  "outstanding": 63,
+  "failed": 0,
+  "all_bridge_fixtures_passed": true
+}

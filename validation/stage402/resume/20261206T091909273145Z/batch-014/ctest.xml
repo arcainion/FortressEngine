@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="6"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="c5cc4bbee887"
+	time="0"
+	timestamp="2026-12-06T09:32:41"
+	>
+	<testcase name="structural_stockpile_collapse_tests" classname="structural_stockpile_collapse_tests" time="0.0514809" status="run">
+		<properties/>
+		<system-out>destination collapse, incoming cancellation, stored burial, excavation, redelivery, checkpoint and replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_stored_crafting_tests" classname="structural_stored_crafting_tests" time="0.0297229" status="run">
+		<properties/>
+		<system-out>actual source collapse, cancellation, buried checkpoint, excavation occupancy PASS
+stored stone reservation, pickup capacity, stone block, checkpoint and replay PASS ticks=61
+</system-out>
+	</testcase>
+	<testcase name="structural_smelting_tests" classname="structural_smelting_tests" time="0.596547" status="run">
+		<properties/>
+		<system-out>missing coal, contention, staging, collapse recovery, checkpoint and replay PASS ticks=84
+stored ore and coal, source capacity, held coal collapse, malformed held slot and replay PASS ticks=127
+</system-out>
+	</testcase>
+	<testcase name="structural_staircase_tests" classname="structural_staircase_tests" time="0.102407" status="run">
+		<properties/>
+		<system-out>up/down/both, physical cross-level delivery, route removal, audit, checkpoint/replay PASS ticks=96
+stair kit haul staging collapse, original item identity, checkpoint/replay PASS ticks=40
+</system-out>
+	</testcase>
+	<testcase name="structural_support_graph_tests" classname="structural_support_graph_tests" time="0.0103697" status="run">
+		<properties/>
+		<system-out>dry horizontal dependency, column provenance, cascading platforms, checkpoint/replay PASS ticks=128
+wet horizontal dependency, column provenance, cascading platforms, checkpoint/replay PASS ticks=129
+</system-out>
+	</testcase>
+	<testcase name="structural_stair_support_tests" classname="structural_stair_support_tests" time="0.159832" status="run">
+		<properties/>
+		<system-out>staircase collapse mode=0 original UID recovery/reuse, unaffected stair, checkpoint/replay PASS ticks=108
+staircase collapse mode=1 original UID recovery/reuse, unaffected stair, checkpoint/replay PASS ticks=155
+stacked up/down stairs lost foundation, both original kits fell; unsupported designation rejected, pending construction blocked and resumed after support repair; replay PASS
+reverse lookup: 16 of 256 certificates visited; 240 unaffected cache hits; reference comparison and bidirectional index audit PASS
+</system-out>
+	</testcase>
+</testsuite>

@@ -1,0 +1,28 @@
+Internal ctest changing into directory: /tmp/buildindustrial
+UpdateCTestConfiguration  from :/tmp/buildindustrial/DartConfiguration.tcl
+Parse Config file:/tmp/buildindustrial/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/buildindustrial/DartConfiguration.tcl
+Parse Config file:/tmp/buildindustrial/DartConfiguration.tcl
+Test project /tmp/buildindustrial
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 92
+    Start 92: structural_industrial_planner_tests
+
+92: Test command: /tmp/buildindustrial/structural_industrial_planner_tests
+92: Working Directory: /tmp/buildindustrial
+92: Test timeout computed to be: 1500
+92: autonomous prerequisite, shortage queue stability, production, checkpoint/replay PASS ticks=382
+92: buried inventory, workshop collapse, target removal, malformed checkpoint PASS
+1/1 Test #92: structural_industrial_planner_tests ...   Passed    0.92 sec
+
+The following tests passed:
+	structural_industrial_planner_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.92 sec

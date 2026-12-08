@@ -1,0 +1,14 @@
+Internal ctest changing into directory: /tmp/build358d4b
+Test project /tmp/build358d4b
+    Start 85: structural_nutrition_reservations_tests
+1/1 Test #85: structural_nutrition_reservations_tests ...***Failed    0.00 sec
+4: n->nutrition[0]==0&&n->nutrition[1]<0
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.01 sec
+
+The following tests FAILED:
+	 85 - structural_nutrition_reservations_tests (Failed)
+Errors while running CTest

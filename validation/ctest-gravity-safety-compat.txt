@@ -1,0 +1,81 @@
+Internal ctest changing into directory: /tmp/gravity2a
+Test project /tmp/gravity2a
+    Start 100: structural_staircase_tests
+Could not find executable /tmp/gravity2a/structural_staircase_tests
+Looked in the following places:
+/tmp/gravity2a/structural_staircase_tests
+/tmp/gravity2a/structural_staircase_tests
+/tmp/gravity2a/Release/structural_staircase_tests
+/tmp/gravity2a/Release/structural_staircase_tests
+/tmp/gravity2a/Debug/structural_staircase_tests
+/tmp/gravity2a/Debug/structural_staircase_tests
+/tmp/gravity2a/MinSizeRel/structural_staircase_tests
+/tmp/gravity2a/MinSizeRel/structural_staircase_tests
+/tmp/gravity2a/RelWithDebInfo/structural_staircase_tests
+/tmp/gravity2a/RelWithDebInfo/structural_staircase_tests
+/tmp/gravity2a/Deployment/structural_staircase_tests
+/tmp/gravity2a/Deployment/structural_staircase_tests
+/tmp/gravity2a/Development/structural_staircase_tests
+/tmp/gravity2a/Development/structural_staircase_tests
+tmp/gravity2a/structural_staircase_tests
+tmp/gravity2a/structural_staircase_tests
+tmp/gravity2a/Release/structural_staircase_tests
+tmp/gravity2a/Release/structural_staircase_tests
+tmp/gravity2a/Debug/structural_staircase_tests
+tmp/gravity2a/Debug/structural_staircase_tests
+tmp/gravity2a/MinSizeRel/structural_staircase_tests
+tmp/gravity2a/MinSizeRel/structural_staircase_tests
+tmp/gravity2a/RelWithDebInfo/structural_staircase_tests
+tmp/gravity2a/RelWithDebInfo/structural_staircase_tests
+tmp/gravity2a/Deployment/structural_staircase_tests
+tmp/gravity2a/Deployment/structural_staircase_tests
+tmp/gravity2a/Development/structural_staircase_tests
+tmp/gravity2a/Development/structural_staircase_tests
+Unable to find executable: /tmp/gravity2a/structural_staircase_tests
+1/4 Test #100: structural_staircase_tests .........***Not Run   0.00 sec
+    Start 101: structural_infrastructure_tests
+Could not find executable /tmp/gravity2a/structural_infrastructure_tests
+Looked in the following places:
+/tmp/gravity2a/structural_infrastructure_tests
+/tmp/gravity2a/structural_infrastructure_tests
+/tmp/gravity2a/Release/structural_infrastructure_tests
+/tmp/gravity2a/Release/structural_infrastructure_tests
+/tmp/gravity2a/Debug/structural_infrastructure_tests
+/tmp/gravity2a/Debug/structural_infrastructure_tests
+/tmp/gravity2a/MinSizeRel/structural_infrastructure_tests
+/tmp/gravity2a/MinSizeRel/structural_infrastructure_tests
+/tmp/gravity2a/RelWithDebInfo/structural_infrastructure_tests
+/tmp/gravity2a/RelWithDebInfo/structural_infrastructure_tests
+/tmp/gravity2a/Deployment/structural_infrastructure_tests
+/tmp/gravity2a/Deployment/structural_infrastructure_tests
+/tmp/gravity2a/Development/structural_infrastructure_tests
+/tmp/gravity2a/Development/structural_infrastructure_tests
+tmp/gravity2a/structural_infrastructure_tests
+tmp/gravity2a/structural_infrastructure_tests
+tmp/gravity2a/Release/structural_infrastructure_tests
+tmp/gravity2a/Release/structural_infrastructure_tests
+tmp/gravity2a/Debug/structural_infrastructure_tests
+tmp/gravity2a/Debug/structural_infrastructure_tests
+tmp/gravity2a/MinSizeRel/structural_infrastructure_tests
+tmp/gravity2a/MinSizeRel/structural_infrastructure_tests
+tmp/gravity2a/RelWithDebInfo/structural_infrastructure_tests
+tmp/gravity2a/RelWithDebInfo/structural_infrastructure_tests
+tmp/gravity2a/Deployment/structural_infrastructure_tests
+tmp/gravity2a/Deployment/structural_infrastructure_tests
+tmp/gravity2a/Development/structural_infrastructure_tests
+tmp/gravity2a/Development/structural_infrastructure_tests
+Unable to find executable: /tmp/gravity2a/structural_infrastructure_tests
+2/4 Test #101: structural_infrastructure_tests ....***Not Run   0.00 sec
+    Start 103: structural_surface_gravity_tests
+3/4 Test #103: structural_surface_gravity_tests ...   Passed    0.01 sec
+    Start 104: structural_gravity_safety_tests
+4/4 Test #104: structural_gravity_safety_tests ....   Passed    0.00 sec
+
+50% tests passed, 2 tests failed out of 4
+
+Total Test time (real) =   0.01 sec
+
+The following tests FAILED:
+	100 - structural_staircase_tests (Not Run)
+	101 - structural_infrastructure_tests (Not Run)
+Errors while running CTest

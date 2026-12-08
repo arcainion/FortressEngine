@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="6"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="fb79d2ea5dcf"
+	time="0"
+	timestamp="2026-12-06T22:31:35"
+	>
+	<testcase name="physical_bridge_managed_access_tests" classname="physical_bridge_managed_access_tests" time="0.0358705" status="run">
+		<properties/>
+		<system-out>pending lower stair checkpoint PASS
+lower stair UID=5
+upper stair UID=6
+count=4 pending=1 lower=1 upper=1 carried=1
+checkpoint and journal PASS tick=310
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_managed_access_contention_tests" classname="physical_bridge_managed_access_contention_tests" time="0.0406847" status="run">
+		<properties/>
+		<system-out>pending lower stair checkpoint PASS
+lower stair UID=5
+upper stair UID=6
+count=4 pending=1 lower=1 upper=1 carried=1
+checkpoint and journal PASS tick=405
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_managed_access_pause_tests" classname="physical_bridge_managed_access_pause_tests" time="0.0417135" status="run">
+		<properties/>
+		<system-out>pending lower stair checkpoint PASS
+pause cancelled pending stair; resumed demand
+lower stair UID=5
+upper stair UID=6
+count=4 pending=1 lower=1 upper=1 carried=1
+checkpoint and journal PASS tick=345
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_managed_access_thermal_tests" classname="physical_bridge_managed_access_thermal_tests" time="0.133054" status="run">
+		<properties/>
+		<system-out>completed segments=8
+thermal failures=2 remaining=6
+repaired segments=8 partial=1
+crossed ore=1 coal=1 iron=15
+checkpoint and journal PASS tick=934
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_managed_access_conflict_tests" classname="physical_bridge_managed_access_conflict_tests" time="0.0467198" status="run">
+		<properties/>
+		<system-out>pending lower stair checkpoint PASS
+second stage=1,2,4
+unsafe project cancelled
+lower stair UID=5
+upper stair UID=6
+count=4 pending=1 lower=1 upper=1 carried=1
+checkpoint and journal PASS tick=345
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_managed_access_support_loss_tests" classname="physical_bridge_managed_access_support_loss_tests" time="0.0319626" status="run">
+		<properties/>
+		<system-out>pending lower stair checkpoint PASS
+second stage=1,2,4
+unsafe project cancelled
+checkpoint and journal PASS tick=250
+</system-out>
+	</testcase>
+</testsuite>

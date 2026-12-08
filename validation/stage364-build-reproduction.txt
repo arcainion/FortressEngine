@@ -1,0 +1,19 @@
+Linux Release build (GCC 14.2.0, CMake 3.31.6, Ninja 1.12.1):
+cmake -S . -B build364 -G Ninja -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG'
+cmake --build build364 --target FortressEngine -j1
+cmake --build build364 --target structural_scheduled_operations_tests -j1
+mkdir -p validation/stage364-fixtures
+FE_EXTENDED_HYDRAULIC_FIXTURES="$PWD/validation/stage364-fixtures" ctest --test-dir build364 -R '^structural_scheduled_operations_' -V
+cmake --build build364 --target structural_operational_safety_tests structural_region_evacuation_tests -j2
+ctest --test-dir build364 -R '^structural_(operational_safety|region_evacuation)_' --output-on-failure -j2
+cmake --build build364 --target structural_scheduled_demolition_tests -j1
+ctest --test-dir build364 -R '^structural_scheduled_demolition_' --output-on-failure -j2
+# Actual selected compatibility run: reused feature-149 ABI-linked executables,
+# overriding RUNPATH to load the feature-151 shared library.
+LD_LIBRARY_PATH="$PWD/build364" ctest --test-dir /path/to/build62 -R "$(cat validation/stage357-abi-linked.regex)" --output-on-failure -j3 --timeout 60
+# To freshly compile those tests instead:
+cmake --build build364 --target $(cat validation/stage362-abi-targets.txt) -j3
+ctest --test-dir build364 -R "$(cat validation/stage357-abi-linked.regex)" --output-on-failure -j3 --timeout 60
+python validation/stage364-native-replay.py build364/libFortressEngine.so
+python validation/stage364-native-operations.py build364/libFortressEngine.so
+nm -D --defined-only build364/libFortressEngine.so | awk '$3 ~ /^df_/ {print $3}' | sort

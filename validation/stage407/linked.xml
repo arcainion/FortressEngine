@@ -1,0 +1,333 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="52"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="c5cc4bbee887"
+	time="24"
+	timestamp="2026-12-06T10:31:39"
+	>
+	<testcase name="safe_thermal_route_tests" classname="safe_thermal_route_tests" time="0.0501054" status="run">
+		<properties/>
+		<system-out>Safe route detour, cooling recovery, bounded search, worker survival, conservation, save/load and replay passed
+Heated crop pause, cooling recovery and harvest passed
+Thermal manufacturing interruption, reservation release and cooking recovery passed
+</system-out>
+	</testcase>
+	<testcase name="environmental_telemetry_tests" classname="environmental_telemetry_tests" time="0.0320348" status="run">
+		<properties/>
+		<system-out>first tick health 9656
+thermal escape, conservation, version 24 continuation and replay passed
+Successful evacuation, corrupt counters, drowning casualty passed
+Dynamic cached-route invalidation passed
+</system-out>
+	</testcase>
+	<testcase name="thermal_hazard_tests" classname="thermal_hazard_tests" time="0.0104722" status="run">
+		<properties/>
+		<system-out>first tick health 9656
+thermal escape, conservation, version 22 continuation and replay passed
+</system-out>
+	</testcase>
+	<testcase name="populated_thermal_tests" classname="populated_thermal_tests" time="0.370931" status="run">
+		<properties/>
+		<system-out>populated hydraulic boundaries and independent per-tick accounting passed
+populated initialization, occupied worker/stockpile/workshop deposits, empty rock formation, conservation, version 21 restore and replay passed
+</system-out>
+	</testcase>
+	<testcase name="thermal_hydraulic_tests" classname="thermal_hydraulic_tests" time="0.00827518" status="run">
+		<properties/>
+		<system-out>thermal source, pump, full outlet, drain, independent energy audit, v20 persistence and replay passed
+</system-out>
+	</testcase>
+	<testcase name="vapor_tests" classname="vapor_tests" time="0.288486" status="run">
+		<properties/>
+		<system-out>upward vapor transport, v18 migration, 500-tick conservation, continuation and replay passed
+</system-out>
+	</testcase>
+	<testcase name="thermal_tests" classname="thermal_tests" time="2.6542" status="run">
+		<properties/>
+		<system-out>cross_chunk_ticks=1000 tiles=65536 magma=7500 active=49368 probes=4096 energy=166116384 p95_ms=2.1324 max_ms=11.2521
+maximum_world_ticks=100 tiles=4194304 active=42707 probes=4096 energy=9835448576 p95_ms=2.02921 max_ms=13.8164
+thermal conduction, cold recovery, magma gravity and lateral flow, barrier, ledger, save/load, replay, invalid state rejection passed
+</system-out>
+	</testcase>
+	<testcase name="phase_tests" classname="phase_tests" time="1.28647" status="run">
+		<properties/>
+		<system-out>sealed evaporation, condensation, solidification, audit and replay passed
+v17 migration, shared capacity, water advection, external magma drain and malformed saves passed
+direct magma-water contact: steam and rock generated without separate heat command
+full solidification forms nontraversable persistent rock; excavation fails closed
+stress ticks=500 water=163 steam=2909 magma=0 rock=3072 energy=164961280 p95_ms=2.4693 max_ms=3.50815
+</system-out>
+	</testcase>
+	<testcase name="flood_hazard_tests" classname="flood_hazard_tests" time="0.0196885" status="run">
+		<properties/>
+		<system-out>submerged carried seed released, restored, drained and delivered; exact replay; health after 20 submerged ticks=8000
+trapped worker drowning and submerged corpse persistence passed
+multi-cell escape from full water passed
+wet farm pause, submerged workshop persistence, active manufacturing cancellation and cooking after drainage passed
+flooded nutritional reservation released, inaccessible supply excluded, drink recovered and consumed after drainage
+protected save version 14 migration to unrestricted version 16 passed
+</system-out>
+	</testcase>
+	<testcase name="hydraulic_structure_tests" classname="hydraulic_structure_tests" time="1.09438" status="run">
+		<properties/>
+		<system-out>closed barrier 100 ticks zero leakage; opened corridor flow; seven-unit lift and gravity return; volume 14; exact save/load and replay
+blocked and full outlet pauses pump; drain enables transfer; malformed structure saves rejected
+multi-step evacuation crossed equal-depth cell and reached shallow water, exact continuation
+seed=42 initial_reservoir_units=3038 dry_spawns=100 conservation_and_replay=PASS
+seed=43 initial_reservoir_units=3108 dry_spawns=100 conservation_and_replay=PASS
+seed=44 initial_reservoir_units=210 dry_spawns=100 conservation_and_replay=PASS
+seed=45 initial_reservoir_units=903 dry_spawns=100 conservation_and_replay=PASS
+seed=46 initial_reservoir_units=1323 dry_spawns=100 conservation_and_replay=PASS
+seed=47 initial_reservoir_units=1148 dry_spawns=100 conservation_and_replay=PASS
+seed=48 initial_reservoir_units=224 dry_spawns=100 conservation_and_replay=PASS
+seed=49 initial_reservoir_units=1841 dry_spawns=100 conservation_and_replay=PASS
+seed=50 initial_reservoir_units=1407 dry_spawns=100 con...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="populated_fluid_tests" classname="populated_fluid_tests" time="0.0528884" status="run">
+		<properties/>
+		<system-out>protected worker evacuation, dry farm, retained seed, persistent sources/drains, conservation and replay passed; added=109 removed=100 volume=9
+carried item released without loss on evacuation; full unoccupied tile connectivity restored by drain
+12/12 physical mining resources delivered under hydraulic activity by tick 177
+</system-out>
+	</testcase>
+	<testcase name="fluid_tests" classname="fluid_tests" time="1.11555" status="run">
+		<properties/>
+		<system-out>maximum_world_tiles=4194304 wet_units=6400 ticks=100 p95_ms=1.85164 max_ms=2.12042
+active_cross_chunk_tiles=32768 units=11200 ticks=100 p95_ms=0.692764 max_ms=8.7306
+sealed reservoir, gravity, lateral equalization, 500 flood-fill comparisons, source/drain conservation, save/load, replay, geological envelope and budget passed
+</system-out>
+	</testcase>
+	<testcase name="geology_tests" classname="geology_tests" time="1.47775" status="run">
+		<properties/>
+		<system-out>seed=42 iron=4736 coal=1714 cavern_tiles=1245 elevations=12 components=70
+seed=43 iron=3528 coal=1290 cavern_tiles=2443 elevations=13 components=74
+seed=44 iron=2676 coal=1398 cavern_tiles=2167 elevations=12 components=73
+seed=45 iron=3283 coal=1027 cavern_tiles=1695 elevations=14 components=74
+seed=46 iron=3062 coal=1507 cavern_tiles=1191 elevations=13 components=69
+seed=47 iron=2542 coal=1514 cavern_tiles=1870 elevations=15 components=81
+seed=48 iron=3916 coal=1622 cavern_tiles=957 elevations=13 components=74
+seed=49 iron=2825 coal=1167 cavern_tiles=1322 elevations=13 components=72
+seed=50 iron=3051 coal=1111 cavern_tiles=2099 elevations=10 components=80
+seed=51 iron=2641 coal=1540 cavern_tiles=2002 elevations=13 components=78
+maximum_tiles=4194304 generation_and_connectivity_ms=602.467
+10 distinct deterministic seeds, 1000 spawn checks, 2000 flood-fill comparisons, physical ore/coal extraction, profile persistence and replay passed
+</system-out>
+	</testcase>
+	<testcase name="automation_tests" classname="automation_tests" time="0.0607133" status="run">
+		<properties/>
+		<system-out>automation save/load, replay, startup provision guard and 8 survivors passed; edible remaining=610
+</system-out>
+	</testcase>
+	<testcase name="item_lifecycle_tests" classname="item_lifecycle_tests" time="0.0409045" status="run">
+		<properties/>
+		<system-out>legacy v10 migration, stable IDs, retired slots, duplicate ID rejection, save continuation and replay passed; reused=57 allocated=239
+</system-out>
+	</testcase>
+	<testcase name="sustainability_recovery_tests" classname="sustainability_recovery_tests" time="9.41798" status="run">
+		<properties/>
+		<system-out>tick=1000 alive=1000 harvests=216 consumed=1633 hungry=43 thirsty=0 critical_food=0 critical_drink=0 available_crops=65 meals=2356 drinks=2099 reservations=43 plant_orders=969 cook_orders=50 brew_orders=149
+tick=2000 alive=1000 harvests=443 consumed=3000 hungry=0 thirsty=0 critical_food=0 critical_drink=0 available_crops=16 meals=2105 drinks=1281 reservations=0 plant_orders=944 cook_orders=47 brew_orders=144
+tick=3000 alive=1000 harvests=1040 consumed=5000 hungry=0 thirsty=0 critical_food=0 critical_drink=0 available_crops=31 meals=1155 drinks=671 reservations=0 plant_orders=782 cook_orders=50 brew_orders=147
+tick=4000 alive=1000 harvests=3848 consumed=6826 hungry=71 thirsty=20 critical_food=0 critical_drink=0 available_crops=1198 meals=752 drinks=809 reservations=90 plant_orders=687 cook_orders=47 brew_orders=143
+active priority save/load continuation passed
+tick=5000 alive=1000 harvests=6985 consumed=8303 hungry=19 thirsty=30 critical_food=0 critical_drink=0 available_crops=2600 meals=1014 drinks=840 reserv...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="nutrition_tests" classname="nutrition_tests" time="0.130044" status="run">
+		<properties/>
+		<system-out>8 dwarves survived 10000 ticks; harvests=754, consumed=144; physical consumption, unchanged legacy nutrition, reservation checkpoint and replay passed
+Deprivation test passed: no free nutrition
+</system-out>
+	</testcase>
+	<testcase name="production_recovery_tests" classname="production_recovery_tests" time="0.0184772" status="run">
+		<properties/>
+		<system-out>Staged input worker death recovery, competing two-input orders, resource accounting and restored continuation passed at tick 497
+</system-out>
+	</testcase>
+	<testcase name="farming_tests" classname="farming_tests" time="0.00794964" status="run">
+		<properties/>
+		<system-out>One supplied seed, two competing plots, two crop cycles, one renewable seed, cancellation, growth checkpoint and replay passed at tick 410
+</system-out>
+	</testcase>
+	<testcase name="metallurgy_tests" classname="metallurgy_tests" time="0.00872983" status="run">
+		<properties/>
+		<system-out>Physical ore and coal to pickaxe, staged cancellation, save/load and replay passed at tick 765
+</system-out>
+	</testcase>
+	<testcase name="manufacturing_tests" classname="manufacturing_tests" time="0.00677991" status="run">
+		<properties/>
+		<system-out>Two-input recipe, missing-input blocking, staged cancellation, deterministic restoration and replay passed at tick 397
+</system-out>
+	</testcase>
+	<testcase name="construction_tests" classname="construction_tests" time="0.00843607" status="run">
+		<properties/>
+		<system-out>Wall and stone block completed by tick 239; no-material blocking, exact accounting, exclusive ownership, mid-carry restoration, replay and cancellation passed
+</system-out>
+	</testcase>
+	<testcase name="economy_tests" classname="economy_tests" time="0.027763" status="run">
+		<properties/>
+		<system-out>12/12 mining drops hauled by tick 177; full stockpile backlog and recovery, exclusive reservations, mid-carry save/load, replay, 10000-item snapshot and malformed save rejection passed
+</system-out>
+	</testcase>
+	<testcase name="navigation_policy_tests" classname="navigation_policy_tests" time="0.00488134" status="run">
+		<properties/>
+		<system-out>Small-world portal acceptance, unrelated removal retention, affected removal invalidation, restoration and large-population policy passed
+</system-out>
+	</testcase>
+	<testcase name="autonomous_portal_tests" classname="autonomous_portal_tests" time="0.00423254" status="run">
+		<properties/>
+		<system-out>Autonomous portal route accepted; v2 migration, explicit path restoration, addition retention, invalid path rejection and completion passed
+</system-out>
+	</testcase>
+	<testcase name="portal_tests" classname="portal_tests" time="0.131823" status="run">
+		<properties/>
+		<system-out>500 route comparisons; 477 reachable, valid and repeatable; budget and removal checks passed
+</system-out>
+	</testcase>
+	<testcase name="chunk_graph_tests" classname="chunk_graph_tests" time="0.0427858" status="run">
+		<properties/>
+		<system-out>Multi-chunk split/rejoin and 2000 oracle comparisons passed; three chunks relabelled
+</system-out>
+	</testcase>
+	<testcase name="topology_tests" classname="topology_tests" time="0.00571482" status="run">
+		<properties/>
+		<system-out>Topology split, rejoin, occupied tile protection, replay and restoration passed
+</system-out>
+	</testcase>
+	<testcase name="resumable_tests" classname="resumable_tests" time="0.0211985" status="run">
+		<properties/>
+		<system-out>Long corridor completed at tick 3060; mid-search restore matches; v1 migration passed
+</system-out>
+	</testcase>
+	<testcase name="incremental_tests" classname="incremental_tests" time="0.0119141" status="run">
+		<properties/>
+		<system-out>35 excavated tiles; one initial connectivity build; restored state agrees
+</system-out>
+	</testcase>
+	<testcase name="connectivity_tests" classname="connectivity_tests" time="0.0167138" status="run">
+		<properties/>
+		<system-out>Connectivity, stair invalidation, cancellation, typed job views and replay passed
+</system-out>
+	</testcase>
+	<testcase name="scheduling_tests" classname="scheduling_tests" time="0.0704879" status="run">
+		<properties/>
+		<system-out>Reservation uniqueness, navigation budget, save continuation and mining passed
+</system-out>
+	</testcase>
+	<testcase name="fortress_tests" classname="fortress_tests" time="0.00472775" status="run">
+		<properties/>
+		<system-out>ABI, invalid inputs, mining, recipes, deterministic snapshots passed
+</system-out>
+	</testcase>
+	<testcase name="replay_tests" classname="replay_tests" time="0.0212699" status="run">
+		<properties/>
+		<system-out>Replay and chunk revisions passed
+</system-out>
+	</testcase>
+	<testcase name="persistence_tests" classname="persistence_tests" time="0.0117468" status="run">
+		<properties/>
+		<system-out>Canonical save, resumed replay, malformed input, chunk parity and edge padding passed
+</system-out>
+	</testcase>
+	<testcase name="structural_world_tests" classname="structural_world_tests" time="0.00480568" status="run">
+		<properties/>
+		<system-out>Authoritative collapse, material conservation, navigation, mode guards, save/load and replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_schedule_tests" classname="structural_schedule_tests" time="0.266546" status="run">
+		<properties/>
+		<system-out>Incremental cross-chunk collapse, bounded operations, intermediate saves, edits, idle and replay PASS ticks=52
+</system-out>
+	</testcase>
+	<testcase name="populated_structural_tests" classname="populated_structural_tests" time="0.00533024" status="run">
+		<properties/>
+		<system-out>Populated impact, occupancy protection, conservation, save/load and replay PASS
+</system-out>
+	</testcase>
+	<testcase name="populated_structural_incremental_tests" classname="populated_structural_incremental_tests" time="1.50528" status="run">
+		<properties/>
+		<system-out>Incremental populated collapse retries, fatality, conservation, save/load and replay PASS ticks=129 hits=11 deaths=1 blocked=11 health_lost=10550
+</system-out>
+	</testcase>
+	<testcase name="structural_evacuation_tests" classname="structural_evacuation_tests" time="0.00550273" status="run">
+		<properties/>
+		<system-out>Emergency evacuation, collapse, conservation and replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_localized_tests" classname="structural_localized_tests" time="0.283671" status="run">
+		<properties/>
+		<system-out>Incremental populated collapse retries, fatality, conservation, save/load and replay PASS ticks=31 hits=11 deaths=1 blocked=21 health_lost=10060
+</system-out>
+	</testcase>
+	<testcase name="structural_localized_evacuation_tests" classname="structural_localized_evacuation_tests" time="0.00354981" status="run">
+		<properties/>
+		<system-out>Emergency evacuation, collapse, conservation and replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_cooldown_tests" classname="structural_cooldown_tests" time="2.01439" status="run">
+		<properties/>
+		<system-out>Incremental populated collapse retries, fatality, conservation, save/load and replay PASS ticks=119 hits=11 deaths=1 blocked=109 health_lost=10500
+</system-out>
+	</testcase>
+	<testcase name="structural_multi_candidate_tests" classname="structural_multi_candidate_tests" time="0.55956" status="run">
+		<properties/>
+		<system-out>multi-candidate cooldown PASS ticks=45 max_pending=2 hits=4,4,4 blocked=29
+</system-out>
+	</testcase>
+	<testcase name="structural_burial_world_tests" classname="structural_burial_world_tests" time="0.0580893" status="run">
+		<properties/>
+		<system-out>Burial, suspension, excavation, conservation, persistence, malformed record and replay PASS at tick 14
+</system-out>
+	</testcase>
+	<testcase name="structural_burial_survival_tests" classname="structural_burial_survival_tests" time="0.0702235" status="run">
+		<properties/>
+		<system-out>Burial survival, 250 HP loss, recovery, exactly-once death, persistence and replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_tests" classname="structural_rescue_tests" time="0.0107202" status="run">
+		<properties/>
+		<system-out>rescue PASS ticks=13 peak_search=7 travel=1 health=8400
+</system-out>
+	</testcase>
+	<testcase name="structural_concurrent_rescue_tests" classname="structural_concurrent_rescue_tests" time="0.0118436" status="run">
+		<properties/>
+		<system-out>3 3,0,4
+4 4,0,4
+recovered=2 peak=2
+rescue PASS ticks=14 peak_search=17 peak_jobs=2 travel=1 health=8350
+</system-out>
+	</testcase>
+	<testcase name="structural_persistent_rescue_tests" classname="structural_persistent_rescue_tests" time="0.0146517" status="run">
+		<properties/>
+		<system-out>3 3,0,4
+4 4,0,4
+recovered=2 peak=2
+rescue PASS ticks=13 peak_search=13 peak_frontiers=2 invalidation=1 malformed_rejected=1 peak_jobs=2 travel=1 health=8400
+</system-out>
+	</testcase>
+	<testcase name="structural_resource_burial_tests" classname="structural_resource_burial_tests" time="0.0035033" status="run">
+		<properties/>
+		<system-out>3 buried, 3 recovered, 4 unique items conserved; geological conservation, malformed save, checkpoint and journal replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_stockpile_tests" classname="structural_stockpile_tests" time="0.00483588" status="run">
+		<properties/>
+		<system-out>immediate protected destination, removal, burial, conservation, malformed save, checkpoint/replay PASS
+incremental protected destination, removal, burial, conservation, malformed save, checkpoint/replay PASS
+</system-out>
+	</testcase>
+	<testcase name="thermal_fairness_tests" classname="thermal_fairness_tests" time="1.39771" status="run">
+		<properties/>
+		<system-out>tick=20 legacy moved=275 fair moved=311 minimum fair hp=8571
+tick=40 legacy moved=285 fair moved=738 minimum fair hp=7829
+tick=64 legacy moved=285 fair moved=872 minimum fair hp=7194
+FAIR_THERMAL_EGRESS_PASS legacy bytes, all 1000 alive, canonical restore and replay
+</system-out>
+	</testcase>
+</testsuite>

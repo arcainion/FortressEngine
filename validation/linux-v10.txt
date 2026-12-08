@@ -1,0 +1,26 @@
+Internal ctest changing into directory: /tmp/fortress-v10-build
+Test project /tmp/fortress-v10-build
+      Start  1: portal_tests
+ 1/10 Test  #1: portal_tests .....................   Passed    0.39 sec
+      Start  2: chunk_graph_tests
+ 2/10 Test  #2: chunk_graph_tests ................   Passed    0.05 sec
+      Start  3: topology_tests
+ 3/10 Test  #3: topology_tests ...................   Passed    0.01 sec
+      Start  4: resumable_tests
+ 4/10 Test  #4: resumable_tests ..................   Passed    0.02 sec
+      Start  5: incremental_tests
+ 5/10 Test  #5: incremental_tests ................   Passed    0.01 sec
+      Start  6: connectivity_tests
+ 6/10 Test  #6: connectivity_tests ...............   Passed    0.01 sec
+      Start  7: scheduling_tests
+ 7/10 Test  #7: scheduling_tests .................   Passed    0.05 sec
+      Start  8: fortress_tests
+ 8/10 Test  #8: fortress_tests ...................   Passed    0.00 sec
+      Start  9: replay_tests
+ 9/10 Test  #9: replay_tests .....................   Passed    0.01 sec
+      Start 10: persistence_tests
+10/10 Test #10: persistence_tests ................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 10
+
+Total Test time (real) =   0.56 sec

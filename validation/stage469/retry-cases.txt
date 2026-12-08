@@ -1,0 +1,2 @@
+structural_closure_scan_atomicity_tests
+physical_bridge_recovery_liveness_publication_full_tests

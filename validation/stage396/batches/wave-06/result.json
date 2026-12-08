@@ -1,0 +1,33 @@
+{
+  "targets": [
+    "structural_debris_tests",
+    "structural_surface_debris_tests",
+    "structural_debris_impact_tests",
+    "structural_debris_disaster_tests",
+    "structural_hydraulic_debris_tests",
+    "structural_built_provenance_tests",
+    "structural_stair_support_tests",
+    "structural_dependency_propagation_tests"
+  ],
+  "returncode": 0,
+  "passed": [
+    "structural_debris_tests",
+    "structural_surface_debris_tests",
+    "structural_debris_impact_tests",
+    "structural_debris_disaster_tests",
+    "structural_hydraulic_debris_tests",
+    "structural_built_provenance_tests",
+    "structural_stair_support_tests",
+    "structural_dependency_propagation_tests"
+  ],
+  "expected": [
+    "structural_debris_tests",
+    "structural_surface_debris_tests",
+    "structural_debris_impact_tests",
+    "structural_debris_disaster_tests",
+    "structural_hydraulic_debris_tests",
+    "structural_built_provenance_tests",
+    "structural_stair_support_tests",
+    "structural_dependency_propagation_tests"
+  ]
+}

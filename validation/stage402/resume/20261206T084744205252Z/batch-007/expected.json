@@ -1,0 +1,18 @@
+[
+  "structural_rescue_capacity_8",
+  "structural_rescue_capacity_16",
+  "structural_rescue_capacity_32",
+  "structural_rescue_capacity_64",
+  "structural_stacked_ascent_tests",
+  "structural_stacked_descent_tests",
+  "structural_stacked_interruption_tests",
+  "structural_stacked_1000_tests",
+  "structural_strength_coupling_activation_tests",
+  "structural_strength_coupling_foundation_tests",
+  "structural_strength_coupling_burial_tests",
+  "structural_strength_coupling_fatal_tests",
+  "structural_thermal_coupling_activation_tests",
+  "structural_thermal_coupling_demolition_tests",
+  "structural_thermal_coupling_collapse_tests",
+  "structural_thermal_coupling_egress_tests"
+]

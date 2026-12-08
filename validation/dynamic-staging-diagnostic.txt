@@ -1,0 +1,4 @@
+type=1 state=0 tile=1060 dest=-1
+type=7 state=3 tile=1062 dest=-1
+type=4 state=4 tile=1043 dest=-1
+11: n->items.size()==3&&n->items[0].state==3&&n->items[1].state==3&&n->items[2].state==4

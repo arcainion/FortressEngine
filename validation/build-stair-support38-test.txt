@@ -1,0 +1,2 @@
+[1/2] Building CXX object CMakeFiles/structural_stair_support_tests.dir/tests/structural_stair_support.cpp.o
+[2/2] Linking CXX executable structural_stair_support_tests

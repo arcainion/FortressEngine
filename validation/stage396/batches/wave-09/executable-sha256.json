@@ -1,0 +1,10 @@
+{
+  "structural_emergency_access_tests": "1f163d06100ffac3c2c560b3e9f69153c76aec6ad55f0378a5fde2a1bba7dc8c",
+  "structural_corridor_access_tests": "51bc9c801f11dabe89823b2ea1486150a82b62272108660007a71e3241867f55",
+  "structural_rescue_ranking_tests": "b0d9721af650d882b087829352b3420d311ebd4d3788466cf1968cb0898907d9",
+  "structural_rescue_discovery_tests": "76d453cf18637806f1174260e0f30722819cd03803f2d0399642e9e1f6e6f288",
+  "structural_rescue_comparison_tests": "ba056049f484ab841fc8f11d8f6712754258b12ac6cfd8f5ff893477f87988bf",
+  "structural_vertical_rescue_tests": "06744b3f5f14802600970199141776476c02ac23893bffcbe73309a381462329",
+  "structural_vertical_persistence_tests": "6ed7da968f30362b2bd2871050da74240521abdd38a168303e8b0889f6e51c27",
+  "structural_rescue_adversarial_tests": "fefbdbc58217996d6cf5b7bbe3e5389387ff1112c48264a48807b27f4c626978"
+}

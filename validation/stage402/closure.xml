@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="25"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="c5cc4bbee887"
+	time="445"
+	timestamp="2026-12-06T08:24:14"
+	>
+	<testcase name="structural_closure_disaster_activation_tests" classname="structural_closure_disaster_activation_tests" time="0.0462212" status="run">
+		<properties/>
+		<system-out>envelope 121 / command 153 activation, fault rejection, idempotence and replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_disaster_vertical_tests" classname="structural_closure_disaster_vertical_tests" time="0.069556" status="run">
+		<properties/>
+		<system-out>carry stage tick=4 state=2 worker=1 tile=870 origin=870 connected=1
+after tick worker=6,6,4 steam=0 upper steam=7 state=0 escape steps=1
+vertical thermal interruption and original UID 1 stored tick=25
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_disaster_collapse_atomicity_tests" classname="structural_closure_disaster_collapse_atomicity_tests" time="0.011752" status="run">
+		<properties/>
+		<system-out>occupied impact allocation rejected; health before=10000 after=10000 checkpoint identical=1 burial committed=0
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_disaster_evac_atomicity_tests" classname="structural_closure_disaster_evac_atomicity_tests" time="0.166351" status="run">
+		<properties/>
+		<system-out>populated route reset allocation-free PASS
+evacuation allocation rejected at 0
+checkpoint=1 occupancy=1 counter=1 position=1
+evacuation allocation rejected at 1
+checkpoint=1 occupancy=1 counter=1 position=1
+evacuation allocation rejections=2 reached_success=1
+occupancy rebuild allocation rejected at 0
+occupancy rebuild allocation rejected at 1
+occupancy rebuild rejections=2 reached_success=1
+evacuation and index rebuild exhaustive allocation sweep and successful retry PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_disaster_collapse_sweep_tests" classname="structural_closure_disaster_collapse_sweep_tests" time="2.99738" status="run">
+		<properties/>
+		<system-out>collapse fault sweep rejected=57 changed=0 invalid_checkpoint=0 burial_mismatch=0 phase_mismatch=0 ownership=0 reached_success=1
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_disaster_shared_activation_tests" classname="structural_closure_disaster_shared_activation_tests" time="0.0512715" status="run">
+		<properties/>
+		<system-out>shared activation / allocation rejection / envelope 122 / journal 154 / directed escape / sealed exact infeasibility / zero budget PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_integrated_tests" classname="structural_closure_integrated_tests" time="0.900233" status="run">
+		<properties/>
+		<system-out>wet magma burial tick=2 autonomous rescue tick=26 pre-industry items=0
+uid=1 state=4 type=4 tile=1145 heat=300
+uid=2 state=4 type=4 tile=1398 heat=296
+uid=3 state=4 type=2 tile=1140 heat=0
+uid=4 state=4 type=5 tile=1140 heat=0
+uid=5 state=2 type=6 tile=1159 heat=299
+bank rock=0 bank magma=0 bank water=0
+fall=146 magma-exposed input heat=991 bank=186 bridge=228 smelt=223 items=5
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_static_service_tests" classname="structural_closure_static_service_tests" time="0.198994" status="run">
+		<properties/>
+		<system-out>static tick=20 full search service=335
+static tick=40 full search service=714
+static tick=63 full search service=1000
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_safe_arrival_tests" classname="structural_closure_safe_arrival_tests" time="0.44814" status="run">
+		<properties/>
+		<system-out>exact frozen geometry tick=0 not-yet-arrived feasible=1000 infeasible=0 safe-distance-zero=0 longest feasible distance=13
+tick=20 initial exposed=1000 ever safe=856 alive=1000
+exact frozen geometry tick=20 not-yet-arrived feasible=144 infeasible=0 safe-distance-zero=0 longest feasible distance=6
+tick=26 initial exposed=1000 ever safe=1000 alive=1000
+safe arrival finish=26 remaining=0 remaining with route in fresh 256-node search=0 without route=0
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_rollback_profile_small_tests" classname="structural_closure_rollback_profile_small_tests" time="0.231195" status="run">
+		<properties/>
+		<system-out>landed=1 buried=1 audited=1 same=1 restored=1 stage=1 tick=1 phases=6
+world=32x32x12 cells=12288 population=100 phases=6 checked_mean_ms=0.075 unchecked_mean_ms=0.047 checked_max_ms=0.126 setup_peak_RSS_KiB=7052 pair_peak_RSS_KiB=7052 final_process_peak_RSS_KiB=11840 canonical_checkpoint_bytes=468888 actual_burial=1 identical_checked_unchecked=1
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_rollback_profile_medium_tests" classname="structural_closure_rollback_profile_medium_tests" time="1.24769" status="run">
+		<properties/>
+		<system-out>landed=1 buried=1 audited=1 same=1 restored=1 stage=1 tick=1 phases=33
+world=64x64x16 cells=65536 population=500 phases=33 checked_mean_ms=0.099 unchecked_mean_ms=0.071 checked_max_ms=0.349 setup_peak_RSS_KiB=26000 pair_peak_RSS_KiB=26000 final_process_peak_RSS_KiB=38800 canonical_checkpoint_bytes=2490264 actual_burial=1 identical_checked_unchecked=1
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_rollback_profile_large_tests" classname="structural_closure_rollback_profile_large_tests" time="9.5944" status="run">
+		<properties/>
+		<system-out>landed=1 buried=1 audited=1 same=1 restored=1 stage=1 tick=1 phases=262
+world=128x128x32 cells=524288 population=1000 phases=262 checked_mean_ms=0.113 unchecked_mean_ms=0.100 checked_max_ms=1.374 setup_peak_RSS_KiB=199472 pair_peak_RSS_KiB=199472 final_process_peak_RSS_KiB=288792 canonical_checkpoint_bytes=19528088 actual_burial=1 identical_checked_unchecked=1
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_broad_egress_tests" classname="structural_closure_broad_egress_tests" time="1.57534" status="run">
+		<properties/>
+		<system-out>initial frozen feasible=1000 longest=30
+tick=16 safe=0 alive=1000
+tick=32 safe=48 alive=1000
+tick=45 safe=1000 alive=1000
+world=64 peak_frontier=0 peak_head=0 pending_ticks=0 continuation_checked=0
+broad egress safe=1000 alive=1000 remaining feasible=0 restoration_replay=PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_resumable_state_tests" classname="structural_closure_resumable_state_tests" time="0.0779802" status="run">
+		<properties/>
+		<system-out>activation / command 155 / envelope 123 / allocation rejection / unfinished frontier head=1 size=5 / malformed records / restored full-tick continuation PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_resumable_invalidation_tests" classname="structural_closure_resumable_invalidation_tests" time="0.00308948" status="run">
+		<properties/>
+		<system-out>directed flooded-origin escape / stale-edge rejection / fresh unreachable classification agrees with oracle-sealed / reopening / stale refuge invalidation PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_resumable_narrow_tests" classname="structural_closure_resumable_narrow_tests" time="0.62439" status="run">
+		<properties/>
+		<system-out>narrow tick=16 safe=200
+narrow tick=32 safe=789
+narrow tick=48 safe=997
+narrow tick=50 safe=1000
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_resumable_egress96_tests" classname="structural_closure_resumable_egress96_tests" time="3.1857" status="run">
+		<properties/>
+		<system-out>initial frozen feasible=1000 longest=46
+tick=16 safe=0 alive=1000
+tick=32 safe=0 alive=1000
+tick=48 safe=0 alive=1000
+tick=63 safe=1000 alive=1000
+world=96 peak_frontier=1 peak_head=0 pending_ticks=2 continuation_checked=0
+broad egress safe=1000 alive=1000 remaining feasible=0 restoration_replay=PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_resumable_egress128_tests" classname="structural_closure_resumable_egress128_tests" time="7.96498" status="run">
+		<properties/>
+		<system-out>initial frozen feasible=1000 longest=62
+tick=16 safe=0 alive=1000
+tick=32 safe=0 alive=1000
+tick=48 safe=0 alive=1000
+tick=64 safe=0 alive=1000
+tick=80 safe=492 alive=1000
+tick=86 safe=1000 alive=1000
+world=128 peak_frontier=4280 peak_head=4096 pending_ticks=3 continuation_checked=1
+broad egress safe=1000 alive=1000 remaining feasible=0 restoration_replay=PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_max_world_rollback_tests" classname="structural_closure_max_world_rollback_tests" time="97.7656" status="run">
+		<properties/>
+		<system-out>max-world setup phases=2071 stage=4 cursor=2195196
+landed=1 buried=1 audited=1 same=1 restored=1 stage=1 tick=1 phases=1
+world=256x256x64 cells=4194304 population=1000 phases=1 checked_mean_ms=19.847 unchecked_mean_ms=0.147 checked_max_ms=19.847 setup_peak_RSS_KiB=1339908 pair_peak_RSS_KiB=1339908 final_process_peak_RSS_KiB=1997608 canonical_checkpoint_bytes=155318680 actual_burial=1 identical_checked_unchecked=1
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_multi_region_egress_tests" classname="structural_closure_multi_region_egress_tests" time="1.67589" status="run">
+		<properties/>
+		<system-out>initial feasible left=500 right=500 longest=15
+tick=16 safe_left=24 safe_right=0 alive=1000
+tick=32 safe_left=500 safe_right=0 alive=1000
+tick=45 safe_left=500 safe_right=500 alive=1000
+multi-region safe=1000 alive=1000 restoration_replay=PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_scan_atomicity_tests" classname="structural_closure_scan_atomicity_tests" time="86.1796" status="run">
+		<properties/>
+		<system-out>scan stage=1 rejected=4 equivalence_and_retry=PASS
+scan stage=2 rejected=5 equivalence_and_retry=PASS
+scan stage=3 rejected=5 equivalence_and_retry=PASS
+scan stage=4 rejected=4 equivalence_and_retry=PASS
+scan-only stages=4 allocation_rejections=18
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_max_scan_profile_tests" classname="structural_closure_max_scan_profile_tests" time="95.9972" status="run">
+		<properties/>
+		<system-out>max scan phases=3 optimized_mean_ms=0.212 deep_copy_mean_ms=9.089 peak_process_RSS_KiB=2301080 identical=PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_chunk_rollback_isolation_tests" classname="structural_closure_chunk_rollback_isolation_tests" time="0.0360977" status="run">
+		<properties/>
+		<system-out>cross-chunk terrain isolation, detach rejections=2, rollback and public chunk export PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_dense_rollback_isolation_tests" classname="structural_closure_dense_rollback_isolation_tests" time="0.00219177" status="run">
+		<properties/>
+		<system-out>dense cross-page isolation, detach rejection, assign rejections=4, DSU rollback isolation PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_repeated_max_profile_tests" classname="structural_closure_repeated_max_profile_tests" time="134.708" status="run">
+		<properties/>
+		<system-out>repeated-profile preparation phases=2071 lattice_payload_bytes=33554432 navigation_label_bytes=16777216
+landing_sample=1 ms=0.974437 requested_new_bytes=26057952
+landing_sample=2 ms=0.919735 requested_new_bytes=26057952
+landing_sample=3 ms=0.646353 requested_new_bytes=26057952
+landing_sample=4 ms=0.656309 requested_new_bytes=26057952
+landing_sample=5 ms=0.549617 requested_new_bytes=26057952
+landing_sample=6 ms=0.633454 requested_new_bytes=26057952
+landing_sample=7 ms=0.584991 requested_new_bytes=26057952
+landing_sample=8 ms=0.509347 requested_new_bytes=26057952
+landing_sample=9 ms=0.467794 requested_new_bytes=26057952
+landing_sample=10 ms=0.443888 requested_new_bytes=26057952
+landing_sample=11 ms=0.438611 requested_new_bytes=26057952
+landing_sample=12 ms=0.453092 requested_new_bytes=26057952
+landing_sample=13 ms=0.549898 requested_new_bytes=26057952
+landing_sample=14 ms=0.466523 requested_new_bytes=26057952
+landing_sample=15 ms=0.510779 requested_new_bytes=26057952
+landing_sample=16 ms=0.762599 requested_new_...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+</testsuite>

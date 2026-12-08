@@ -1,0 +1,43 @@
+{
+  "version": "0.35.8d.4d.2g.4.36",
+  "status": "TARGETED_VALIDATED_REPLAY_SWEEP_PARTIAL_SERIES_OPEN",
+  "series_closed": false,
+  "feature": 204,
+  "abi": 1,
+  "checkpoint_envelope": 153,
+  "journal_command": 187,
+  "exports": 265,
+  "registered_native_tests": 505,
+  "linux_native_passed": 170,
+  "linux_native_failed": 0,
+  "linux_native_not_run": 335,
+  "prior_cases_rerun": 169,
+  "new_cases_passed": 1,
+  "native_replay_passed": 126,
+  "replay_fixtures": 383,
+  "native_replay_not_run_or_incomplete": 257,
+  "frozen_inputs": 1407,
+  "windows": "NOT_RUN",
+  "unity": "NOT_RUN",
+  "source_sha256": "4854b6c668bc0985a327635cf0dfe7da249dbd9c29061bfa50acc3d1b7169fcc",
+  "linux_library_sha256": "7b1080149c5e72a6fdfa5bec456253ad3768bce7b4acb51170ff7827d7c29de8",
+  "qualification": {
+    "natural_stair_capacity_exhaustion": "PASS_CONTROLLED_14_15_16_PAIRS",
+    "overbooked_pending_checkpoint": "REJECTED",
+    "journaled_slot_release": "PASS_16_TO_14",
+    "autonomous_capacity_refill": "PASS_PUBLIC_ABI_89_TICKS_PUBLICATION_114_TICKS_REFILL",
+    "unchanged_final_barrier_diagnostic": "FAIL_160_TICKS",
+    "relaxed_static_graph": "138_CELLS_47_BARRIERS_POCKET_UNREACHABLE_AT_OBSERVATION",
+    "environmental_support_loss_atomicity": "OPEN",
+    "complete_reconstruction_after_capacity_release": "OPEN",
+    "large_world_rollback": "NOT_RUN",
+    "native_abi_smoke": "PASS"
+  },
+  "limitations": [
+    "16 pre-existing natural stair pairs prepared in controlled terrain before recording; new two-stage project selected and carved by normal simulation ticks.",
+    "Relaxed diagnostic is static and ignores stage/transit bounds and combined-footprint constraints; no claim of global physical infeasibility or new wider search.",
+    "Capacity invariant applies to dynamic routes; no format or ABI version change.",
+    "Two interrupted qualification batches supplemented by explicit reruns. 335 native and 257 replay cases not qualified in this increment.",
+    "Environmental collapse, full reconstruction after release, large-world rollback and Windows/Unity remain open."
+  ]
+}

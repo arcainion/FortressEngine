@@ -1,0 +1,3 @@
+cross_chunk_ticks=1000 tiles=65536 magma=7500 active=49368 probes=4096 energy=166116384 p95_ms=1.62862 max_ms=6.72941
+maximum_world_ticks=100 tiles=4194304 active=42707 probes=4096 energy=9835448576 p95_ms=1.60968 max_ms=2.04917
+thermal conduction, cold recovery, magma gravity and lateral flow, barrier, ledger, save/load, replay, invalid state rejection passed

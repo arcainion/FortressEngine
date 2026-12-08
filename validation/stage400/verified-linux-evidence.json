@@ -1,0 +1,13 @@
+{
+  "registered": 390,
+  "passed": 390,
+  "fresh": 8,
+  "retained": 382,
+  "failed_or_incomplete": [],
+  "outstanding": [],
+  "pending_targets": [],
+  "native_test_gate_pass": true,
+  "qualification_basis": "8 fresh group cases; 382 retained unaffected cases, exactly one test-only input delta verified; no full fresh suite",
+  "retained_replay": "296/296 (v3d.94; not rerun)",
+  "replay_and_platform_gates_separate": true
+}

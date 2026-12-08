@@ -1,0 +1,8 @@
+{
+  "structural_recipe_readiness_tests": "7591e7d584660addbbb6adc6e3bf2bbdcf598b8e07c6d9757ef2637f4ff0688e",
+  "structural_rescue_ablation_tests": "6b897236b4f4002d79b2128f6e36844758cc3e39ac2422ba9c57f3dd66b49755",
+  "structural_rescue_adaptive_tests": "3720f3d2e5f1b74a8a4929c5b7965fa41a6488aa9b9f8a2c67c762fec8ece94c",
+  "structural_rescue_adversarial_tests": "be3da0afe753fbfa11d05a6be9aa6be8ab742fe9b5117505a83f6d7de8f39b20",
+  "structural_rescue_combined_tests": "8b2ad3cdff209bf42571651830f4d2dee1828cc8e1c756e07dc7805745eb124e",
+  "structural_rescue_comparison_tests": "500d47663530f309b6b6c003af392201d5eaa2205777ae3e072be75ed6db8cdd"
+}

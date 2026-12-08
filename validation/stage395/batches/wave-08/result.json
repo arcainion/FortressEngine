@@ -1,0 +1,37 @@
+{
+  "targets": [
+    "structural_cost_aware_access_tests",
+    "structural_fair_access_tests",
+    "structural_durable_access_tests",
+    "structural_precise_access_tests"
+  ],
+  "returncode": 0,
+  "passed": [
+    "structural_cost_aware_access_tests",
+    "structural_cost_aware_access_legacy_tests",
+    "structural_cost_aware_access_budget_tests",
+    "structural_fair_access_tests",
+    "structural_fair_access_routes_tests",
+    "structural_fair_access_fresh_group_tests",
+    "structural_durable_access_exhausted_tests",
+    "structural_durable_access_reset_tests",
+    "structural_durable_access_events_tests",
+    "structural_precise_access_flow_tests",
+    "structural_precise_access_worker_tests",
+    "structural_precise_access_1000_tests"
+  ],
+  "expected": [
+    "structural_cost_aware_access_tests",
+    "structural_cost_aware_access_legacy_tests",
+    "structural_cost_aware_access_budget_tests",
+    "structural_fair_access_tests",
+    "structural_fair_access_routes_tests",
+    "structural_fair_access_fresh_group_tests",
+    "structural_durable_access_exhausted_tests",
+    "structural_durable_access_reset_tests",
+    "structural_durable_access_events_tests",
+    "structural_precise_access_flow_tests",
+    "structural_precise_access_worker_tests",
+    "structural_precise_access_1000_tests"
+  ]
+}

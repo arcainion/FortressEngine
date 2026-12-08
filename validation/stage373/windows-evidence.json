@@ -1,0 +1,35 @@
+{
+  "source_release": "0.35.8d.4d.2g.3d.72a",
+  "run": "20261205-123044-421-f1ac2e41",
+  "evidence_type": "USER_SUPPLIED_TEXT_LOGS",
+  "native_build": "PASS_LOG_EVIDENCE",
+  "linked_executables": 187,
+  "preflight_targets": 6,
+  "ctest_pass": 307,
+  "ctest_seconds_sum": 640.38,
+  "ctest_wall_seconds": 353.18,
+  "native_exports": 213,
+  "native_replay": 237,
+  "managed_replay": 237,
+  "managed_layouts": 39,
+  "managed_fields": 274,
+  "unity_build": "PASS_LOG_EVIDENCE",
+  "unity_runtime": "PASS_LOG_EVIDENCE",
+  "memory": {
+    "status": "NOT_QUALIFIED",
+    "reason": "No new Win32 samples; old zero readings are unusable."
+  },
+  "aggregate_status_json": "NOT_SUPPLIED",
+  "dll_hash_identity": "NOT_INDEPENDENTLY_VERIFIED",
+  "logs_sha256": {
+    "cmake-version.log": "ac8c1089e5cc4e4dbc1fd390cfe01f86dbff168b2ac982466739889deca2dd08",
+    "configure.log": "a8ad24e16051c194449c7ed17bce2334deda18df321999aa6e503b8d40b5a37a",
+    "portability-preflight-build.log": "e7293f5fd236261744e2479fa4f1b8f09bd011431a521268024af33d02b85cce",
+    "build(1).log": "ddd99da9ef59c02151de544f9db028fe82f6e45f8b5271f1a09babccb2444a8f",
+    "native-ctest.log": "1843ee32520f910c6bfc5b195a3c9c2ffc3955554c4d74eece2dbab502aa8a3e",
+    "native-consumer.log": "5ec428625e4f46b5449615f983203163e5c80f4a1d3008aeedb7b6de597467c6",
+    "unity-create.log": "4ca9ccd15e370f629dd1813aae6fb6e7f696be983c3d4c68033574a869de7a33",
+    "unity-build.log": "7cd3cbf26f67c5019f58a53737f09749d3f6919b4b84e01488c3865f019b3f4c",
+    "unity-runtime.log": "f8e9c2aced0ac3d3e58317054201b50f432023c395c46c90b51ceff76592db97"
+  }
+}

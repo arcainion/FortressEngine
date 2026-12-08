@@ -1,0 +1,7 @@
+interruption mode=0 identity, ownership, idempotence PASS ticks=4
+interruption mode=1 identity, ownership, idempotence PASS ticks=10
+interruption mode=2 identity, ownership, idempotence PASS ticks=10
+interruption mode=3 identity, ownership, idempotence PASS ticks=34
+three-input collapse, orphan audit, recovery and replay PASS ticks=75
+burial diagnostic: tick=10 solid=1 buried=1 item state=0 tile=1058 source=1058 reason=1 worker=1058
+15: n->solid(source)&&n->burial->buried(1)&&n->items[0].uid==uid&&n->items[0].state==0&&n->items[0].tile==source&&n->logistics[0].reason==3

@@ -1,0 +1,14 @@
+Internal ctest changing into directory: /tmp/debris2build
+Test project /tmp/debris2build
+    Start 100: structural_staircase_tests
+1/4 Test #100: structural_staircase_tests .........   Passed    0.10 sec
+    Start 101: structural_infrastructure_tests
+2/4 Test #101: structural_infrastructure_tests ....   Passed    0.02 sec
+    Start 103: structural_surface_gravity_tests
+3/4 Test #103: structural_surface_gravity_tests ...   Passed    0.00 sec
+    Start 104: structural_gravity_safety_tests
+4/4 Test #104: structural_gravity_safety_tests ....   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   0.12 sec

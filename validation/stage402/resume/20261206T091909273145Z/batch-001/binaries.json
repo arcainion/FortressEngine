@@ -1,0 +1,8 @@
+{
+  "structural_hazard_evacuation_tests": "e24371913d092a3e704101c00d6868eb9e7124a8d6258f2e4c112dc2c25f5b70",
+  "structural_hazard_provenance_tests": "a61c43f1cf529965ae218f3529cba0a576a0b7ed10d336aab97a5cf5d995e11b",
+  "structural_precise_access_tests": "33eab8a2fbab5de9fb74431cf243c27197a6a1cba8af4be38609d4126fc4086f",
+  "structural_rescue_stress": "1daf09034c3168d321da0fc9ac6d2da214f21c6ab113cd2a0c2000f445c6f69c",
+  "structural_scheduled_operations_tests": "4155ae1a7cfcb02e5d35fcd87149486f231ca01c414dd5e536e9043bb6f03a1b",
+  "structural_adaptive_access_tests": "cd0de88ce1ea3b8fc5abe98ab05d89fe9efe112be823a8b7f3f62384e3c7310f"
+}

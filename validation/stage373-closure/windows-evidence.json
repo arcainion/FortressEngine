@@ -1,0 +1,129 @@
+{
+  "release": "0.35.8d.4d.2g.3d.73",
+  "run": "20261205-135242-774-0d596e57",
+  "classification": "PLATFORM_EXECUTION_VALIDATED_FROM_SUPPLIED_EVIDENCE",
+  "native_build": "PASS_LOG_EVIDENCE",
+  "linked_executables": 188,
+  "preflight_targets": 6,
+  "primary_warnings": {
+    "native-preflight-build.log": {
+      "C4458": 13,
+      "C4456": 7,
+      "C4267": 4,
+      "C4389": 1,
+      "C4244": 3
+    },
+    "portability-preflight-build.log": {
+      "C4267": 2
+    },
+    "build.log": {
+      "C4267": 5
+    }
+  },
+  "ctest_pass": 307,
+  "ctest_wall_seconds": 356.84,
+  "ctest_sum_seconds": 647.0,
+  "native_exports": 213,
+  "native_replays": 237,
+  "managed_replays": 237,
+  "managed_layouts": 39,
+  "managed_fields": 274,
+  "foundation": {
+    "wall": 133,
+    "bridge": 178,
+    "recovered": 193,
+    "health": 3550,
+    "disabledHealth": 3500,
+    "retainedUIDs": 5,
+    "checkpoints": 2,
+    "replays": 2
+  },
+  "unity_build": "PASS_LOG_EVIDENCE",
+  "unity_runtime": "PASS_LOG_AND_PROOF_EVIDENCE",
+  "memory": {
+    "status": "PASS",
+    "samples": [
+      [
+        10,
+        208224256,
+        146776064
+      ],
+      [
+        20,
+        208224256,
+        146784256
+      ],
+      [
+        30,
+        211017728,
+        149266432
+      ],
+      [
+        40,
+        211017728,
+        149250048
+      ],
+      [
+        50,
+        211017728,
+        149250048
+      ],
+      [
+        60,
+        211017728,
+        149250048
+      ],
+      [
+        70,
+        211017728,
+        149250048
+      ],
+      [
+        80,
+        211017728,
+        149250048
+      ],
+      [
+        90,
+        211017728,
+        149233664
+      ],
+      [
+        100,
+        211017728,
+        149262336
+      ],
+      [
+        101,
+        208293888,
+        146956288
+      ]
+    ],
+    "growth_bytes": 2793472,
+    "limit_bytes": 67108864,
+    "baseline_private_bytes": 208224256,
+    "peak_private_bytes": 211017728,
+    "final_private_bytes": 208293888,
+    "net_growth_bytes": 69632
+  },
+  "aggregate_status": "PASS_RECORDED",
+  "dll_identity": "EQUAL_RECORDED_HASHES",
+  "dll_hashes": {
+    "native": "a7ab033014c868d3975e8de33e927bf6f6c45b4fc0f229dd7e40f772a14f10b2",
+    "player": "a7ab033014c868d3975e8de33e927bf6f6c45b4fc0f229dd7e40f772a14f10b2"
+  },
+  "logs_sha256": {
+    "cmake-version.log": "ac8c1089e5cc4e4dbc1fd390cfe01f86dbff168b2ac982466739889deca2dd08",
+    "configure.log": "ab867a9ed9c7378e42235b96e61313e233afd1a065efde9570962c1e4e7c54c8",
+    "native-preflight-build.log": "fa70b09e2de8cfce931a16c9cd42dcc64442e99219c30253776d063531af272a",
+    "portability-preflight-build.log": "05e7dac965e305db96ac9918cc12735a4de17e36e443ef92d453d60ff03acbc7",
+    "build.log": "97fcac7813d726fff5c79e71b9ceda12d8d589e06e6ab04c11aa905bf665114c",
+    "native-ctest.log": "019f4f1c9375283126b3d30d68ed91f52f3c7baa283a6a009bc3ea95935c2dc5",
+    "native-consumer.log": "202c2b2b865680bea4b903994423f1e247a89c05c1d5d5ec1762eebb78d4dc6e",
+    "foundation-acceptance.log": "e3e5812f9af7a0442b1250ec183820e7b5952413afd672d629f6cc02be71a9d7",
+    "unity-create.log": "377f08407f2a126c59a6dc58942a14708290066556c9599ffe7dd825292827c8",
+    "unity-build.log": "a4959145a320ce45fba574667ec67086063add25a30b7819b0b73612cd7d9e79",
+    "unity-runtime.log": "bc86525a8c593098576b0974e84fac8bf11fdfcbe015051c98e7a980c704b7b3",
+    "unity-runtime-pass.txt": "a03e80cacfdad0a9e449ec43bf945e8a3188649316edc648d68da8e270efca94"
+  }
+}

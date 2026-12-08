@@ -1,0 +1,92 @@
+--- a/src/engine.cpp
++++ b/src/engine.cpp
+@@ -511,9 +511,15 @@
+  struct Route {
+   using Node=std::array<int,3>;
+   int start=-1,goal=-1; uint32_t pops=0; bool hierarchical=false;
+-  std::priority_queue<Node,std::vector<Node>,std::greater<Node>> open;
++  struct OpenQueue : std::priority_queue<Node,std::vector<Node>,std::greater<Node>> {
++   void clear() noexcept { this->c.clear(); }
++  };
++  OpenQueue open;
+   std::map<int,std::pair<int,int>> seen; // cost, parent
+   std::vector<int> path;
++  // Empty std::map construction can allocate a sentinel on MSVC.
++  // Clear existing containers without constructing a temporary Route.
++  void reset() noexcept { open.clear(); seen.clear(); path.clear(); start=goal=-1; pops=0; hierarchical=false; }
+  };
+  std::vector<Route> routes;
+  // Physical economy is opt-in via the first stockpile designation. Legacy inventory stays separate.
+@@ -895,7 +901,7 @@
+   return true;}
+  void release_build(size_t i){int a=building[i];if(a<0)return;auto& b=builds.at(a);
+   for(int id:{b.item,b.second})if(id>=0){auto& item=items[id];if(item.state==6){auto& d=dwarves[i];item.tile=index(d.x,d.y,d.z);}item.state=0;item.worker=0;item.destination=-1;if((!unrestrictedFluid&&!structuralHauling)||pass(items[id].tile)){looseItems.insert(id);material_insert(items[id].type,id);}}
+-  int kind=b.kind;b=Build{};b.kind=kind;building[i]=-1;routes[i]=Route{};if(dwarves[i].activity==7)dwarves[i].activity=0;
++  int kind=b.kind;b=Build{};b.kind=kind;building[i]=-1;routes[i].reset();if(dwarves[i].activity==7)dwarves[i].activity=0;
+  }
+  bool construct(size_t i,int a){auto& d=dwarves[i];int target=building[i];
+   if(target<0){if(builds.empty()||budget<=0||(s.tick+d.id)%5!=0)return false;
+@@ -1056,7 +1062,7 @@
+  void drop_haul(size_t i,uint32_t reason=1){int id=hauling[i];if(id<0)return;log_phase(i,4,reason);auto& item=items[id];release_smelt(item.destination);
+   if(item.destination==kitchen)kitchenProgress=0;auto ws=structuralWorkshops.find(item.destination);if(ws!=structuralWorkshops.end()){ws->second.progress=0;ws->second.activeAuto=false;}
+   if(item.state==2){auto& d=dwarves[i];int a=index(d.x,d.y,d.z);if(structuralHauling)relocate_structural_item(id,a);else item.tile=a;}
+-  if(!structuralHauling||(structuralStockpiles.count(item.destination)&&pass(item.destination)))free_destination_insert(item.destination);item.state=item.storedInput&&structuralStockpiles.count(item.tile)?3:0;item.storedInput=false;item.worker=0;item.destination=-1;if((!unrestrictedFluid&&!structuralHauling)||pass(items[id].tile)){if(item.state==0)looseItems.insert(id);material_insert(items[id].type,id);}hauling[i]=-1;routes[i]=Route{};
++  if(!structuralHauling||(structuralStockpiles.count(item.destination)&&pass(item.destination)))free_destination_insert(item.destination);item.state=item.storedInput&&structuralStockpiles.count(item.tile)?3:0;item.storedInput=false;item.worker=0;item.destination=-1;if((!unrestrictedFluid&&!structuralHauling)||pass(items[id].tile)){if(item.state==0)looseItems.insert(id);material_insert(items[id].type,id);}hauling[i]=-1;routes[i].reset();
+  }
+  // Reconcile assignments before rescue or worker decisions without creating items.
+  void reconcile_hauling(){if(!resilientLogistics)return;for(size_t i=0;i<hauling.size();++i){if(hauling[i]<0)continue;const auto& d=dwarves[i];const auto& v=items[hauling[i]];int a=index(d.x,d.y,d.z);bool heldDisconnected=false;if(surfaceNavigation){auto held=smeltHeld.equal_range(v.destination);for(auto h=held.first;h!=held.second;++h){if(!connected(items[h->second].tile,v.destination)){heldDisconnected=true;break;}}}if(!d.health||(burial&&burial->buried(uint32_t(i+1)))||!pass(a)||!pass(v.tile)||!pass(v.destination)||!structuralStockpiles.count(v.destination)||heldDisconnected||(surfaceNavigation&&(!connected(a,v.tile)||!connected(v.tile,v.destination))))drop_haul(i,!d.health?4:(burial&&burial->buried(uint32_t(i+1)))?3:1);}}
+@@ -1214,7 +1220,7 @@
+  int chunk(int a)const {auto p=pos(a);return (p[2]/16*tiles.ny+p[1]/16)*tiles.nx+p[0]/16;}
+  void offer(int a){if(!owners.count(a))available[chunk(a)].insert(a);}
+  void remove_offer(int a){auto it=available.find(chunk(a));if(it!=available.end()){it->second.erase(a);if(it->second.empty())available.erase(it);}}
+- void release(size_t i){int a=tasks[i].target;if(a>=0){owners.erase(a);if(designated.count(a))offer(a);}tasks[i]={};routes[i]=Route{};}
++ void release(size_t i){int a=tasks[i].target;if(a>=0){owners.erase(a);if(designated.count(a))offer(a);}tasks[i]={};routes[i].reset();}
+  void reserve(size_t i,int a){owners.emplace(a,i);remove_offer(a);tasks[i].target=a;}
+  void rebuild_jobs(){for(int a:designated)offer(a);for(size_t i=0;i<tasks.size();++i)if(tasks[i].target>=0){owners.emplace(tasks[i].target,i);remove_offer(tasks[i].target);}}
+  // Local DSU within each chunk; global DSU over local region representatives.
+@@ -1571,7 +1577,7 @@
+   for(size_t i=0;i<dwarves.size();++i){auto& d=dwarves[i];d.x=x0+int(i%size_t(x1-x0));d.y=y0+int((i/size_t(x1-x0))%size_t(y1-y0));d.z=base;}
+  }
+  // A nutritional reservation is exclusive and persists as item state 9.
+- void release_nutrition(size_t i){int id=nutrition[i];if(id<0)return;auto& v=items[id];v.state=(structuralNutritionReservations&&v.destination==v.tile&&structuralStockpiles.count(v.tile))?3:0;v.worker=0;v.destination=-1;if((!unrestrictedFluid&&!structuralNutritionReservations)||pass(v.tile)){if(v.state==0)looseItems.insert(id);material_insert(v.type,id);}nutrition[i]=-1;routes[i]=Route{};}
++ void release_nutrition(size_t i){int id=nutrition[i];if(id<0)return;auto& v=items[id];v.state=(structuralNutritionReservations&&v.destination==v.tile&&structuralStockpiles.count(v.tile))?3:0;v.worker=0;v.destination=-1;if((!unrestrictedFluid&&!structuralNutritionReservations)||pass(v.tile)){if(v.state==0)looseItems.insert(id);material_insert(v.type,id);}nutrition[i]=-1;routes[i].reset();}
+  bool nourish(size_t i){auto& d=dwarves[i];int a=index(d.x,d.y,d.z),id=nutrition[i];
+   if(id<0){if(d.drink>=3000&&d.food>=3000)return false;int best=-1,dist=0;
+    // Prefer thirst relief, then meals, then raw crops. Rotate bounded probes.
+@@ -2163,7 +2169,8 @@
+      inserted=dest.first->second.insert(i).second;
+      release_nutrition(i);drop_haul(i);release_build(i);release(i);
+     }catch(...){if(inserted)dest.first->second.erase(i);if(dest.second&&dest.first->second.empty())structuralOccupancy.erase(dest.first);throw;}
+-    routes[i]={};auto p=pos(a);d.x=p[0];d.y=p[1];d.z=p[2];entry->second.erase(i);++structuralEscapes;break;
++    // release() already reset the route; commit without further allocation.
++    auto p=pos(a);d.x=p[0];d.y=p[1];d.z=p[2];entry->second.erase(i);++structuralEscapes;break;
+    }
+   }
+  }
+--- a/tests/structural_closure_disaster.cpp
++++ b/tests/structural_closure_disaster.cpp
+@@ -39,6 +39,12 @@
+ // held task. The cap fails closed if no successful execution is reached.
+ static int evacuation_atomicity387(){
+  constexpr int sweep_limit=64;
++ // A populated route reset must not allocate, even on libraries with sentinels.
++ DFWorld::Route route;route.start=1;route.goal=2;route.pops=3;route.hierarchical=true;
++ route.open.push({1,2,3});route.seen.emplace(1,std::make_pair(0,-1));route.path.push_back(2);
++ fail_after=0;route.reset();bool untouched=fail_after==0;fail_after=-1;
++ CHECK(untouched&&route.start==-1&&route.goal==-1&&route.pops==0&&!route.hierarchical&&route.open.empty()&&route.seen.empty()&&route.path.empty());
++ std::cout<<"populated route reset allocation-free PASS"<<std::endl;
+  DFConfig c{16,16,8,1,42};int rejected=0;bool done=false;
+  std::vector<uint8_t> expected_evacuation;
+  for(int f=0;f<sweep_limit;++f){
+@@ -50,7 +56,10 @@
+   const bool injected=fail_after<0;fail_after=-1;CHECK(failed==injected);
+   if(failed){
+    ++rejected;std::cout<<"evacuation allocation rejected at "<<f<<std::endl;
+-   CHECK(snap(n)==cp&&n->structuralOccupancy==occupancy&&n->structuralEscapes==escapes);
++   const bool same_cp=snap(n)==cp, same_occupancy=n->structuralOccupancy==occupancy, same_counter=n->structuralEscapes==escapes;
++   const auto& rejected_worker=n->dwarves[0];const bool same_position=n->index(rejected_worker.x,rejected_worker.y,rejected_worker.z)==a;
++   std::cout<<"checkpoint="<<same_cp<<" occupancy="<<same_occupancy<<" counter="<<same_counter<<" position="<<same_position<<std::endl;
++   CHECK(same_cp&&same_occupancy&&same_counter&&same_position);
+    CHECK(checkpoint(n));
+    n->structural_evacuate(a); // retry on the very same rejected world
+   }

@@ -1,0 +1,5 @@
+# Rollback memory acceptance review
+
+The retained v3d.94 30-trial profile reports maximum requested scalar-new traffic of 26,057,952 bytes (24.85 MiB). Because the counter sums every successful scalar allocation during the structural phase, peak simultaneously-live *new requested scalar allocation payload* cannot exceed that sum for the measured transaction. This is less than the proposed 256 MiB budget by a factor of about 10.3. This does not measure allocator overhead, retained/pre-existing allocations, other allocation APIs, peak process RSS attributable to rollback, or other collapse geometries. The peak comparison-process RSS includes other worlds and checkpoints and cannot be used as an incremental rollback measurement.
+
+Recommendation: retain the scoped allocation-traffic result as passing evidence for the proposed scalar payload metric, but do not promote it to a total live-memory acceptance pass. No new memory instrumentation or performance execution was undertaken in this increment. Formal memory budget definition/disposition remains open.

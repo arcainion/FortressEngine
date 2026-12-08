@@ -1,0 +1,5 @@
+# v0.34.2 — Environmental qualification increment
+
+Based on the cumulative v0.34.1 archive. No production engine or ABI changes: feature 34, save envelope 24, journal 51 remain unchanged. Expanded environmental_telemetry.cpp tests successful evacuation counters, checksummed invalid evacuation counter rejection, trapped drowning damage and exclusive drowning fatality, and a hazard introduced on an active hauling route. The latter verifies exactly one cached-route invalidation on the next tick and full worker health. Existing independent conservation audits also run for the new drowning and routing scenarios. Linux Release CTest: 35/35 passed, 13.83 seconds (4 workers). Logs in validation/.
+
+REGRESSION_VALIDATED, not RELEASE_QUALIFIED. Independent magma, steam and mixed casualty cases and replay of each newly added scenario remain outstanding. Windows/Unity and dense thermal stress not executed. Next: dense environmental stress with telemetry enabled, plus remaining casualty regressions; neither blocks independent structural development.

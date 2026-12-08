@@ -1,0 +1,34 @@
+#include <string>
+#define FE_SCHEDULED_DEMOLITION_NO_MAIN
+#include "structural_scheduled_demolition.cpp"
+#undef FE_SCHEDULED_DEMOLITION_NO_MAIN
+static bool egress_modes68(DFWorld* n){return !df_enable_resilient_demolition(n)&&!df_enable_demolition_evacuation(n)&&!df_enable_region_evacuation(n)&&!df_enable_operational_demolition(n)&&!df_enable_production_demolition(n)&&!df_enable_egress_demolition(n);}
+static void stage68(DFWorld* n,size_t i,int x,int y,int z){n->release(i);n->drop_haul(i);n->release_build(i);n->release_nutrition(i);auto& d=n->dwarves[i];d.x=x;d.y=y;d.z=z;d.food=d.drink=d.sleep=d.social=d.stamina=10000;}
+static int at68(DFWorld* n,size_t i){auto& d=n->dwarves[i];return n->index(d.x,d.y,d.z);}
+static int corridor68(){
+ DFConfig c{16,16,8,2,42};World w(df_create(&c),df_destroy);CHECK(w);auto n=w.get();CHECK(init(n)&&egress_modes68(n));int x=7,y=7,z=n->dwarves[0].z,a=n->index(x,y,z),b=n->index(x+1,y,z);
+ for(int xx:{x,x+1}){int t=n->index(xx,y,z);CHECK(!df_designate_structural_stair(n,xx,y,z,3,1)&&!df_supply_structural_item(n,4,1,1,z));for(int k=0;k<300&&!live(n,t);++k)CHECK(run_ticks(n,1));CHECK(live(n,t));}
+ CHECK(!df_place_wall(n,x-1,y,z)&&!df_place_wall(n,x,y-1,z+1)&&!df_place_wall(n,x,y+1,z));stage68(n,0,x,y,z);stage68(n,1,x+5,y,z);n->dwarves[1].sleep=0;
+ CHECK(!df_queue_structural_demolition(n,x,y,z)&&!df_queue_structural_demolition(n,x+1,y,z));auto cp=snap(n);w.reset(df_load(cp.data(),cp.size()));CHECK(w);n=w.get();CHECK(!df_journal_begin(n)&&!df_enable_hazard_evacuation(n)&&!df_enable_hazard_evacuation(n)&&df_journal_count(n)==1);
+ CHECK(run_ticks(n,1)&&at68(n,0)==b&&live(n,a)&&live(n,b));DFPoint route[2]{};CHECK(df_copy_evacuation_route(n,1,nullptr,0)==2&&df_copy_evacuation_route(n,1,route,2)==2&&n->index(route[0].x,route[0].y,route[0].z)==b);int exit=n->index(route[1].x,route[1].y,route[1].z);CHECK(!n->demolitionJobs.count(exit));DFPoint sentinel{999,999,999};CHECK(df_copy_evacuation_route(n,1,&sentinel,1)==-1&&sentinel.x==999);
+ auto mid=snap(n);CHECK(mid[4]==110&&checkpoint(n));World r(df_load(mid.data(),mid.size()),df_destroy);CHECK(r&&snap(r.get())==mid);for(auto e:std::array<std::pair<int,uint32_t>,5>{{{12,1001},{16,0},{20,257},{24,UINT32_MAX},{28,uint32_t(b)}}}){auto bad=mid;overwrite(bad,e.first,e.second);CHECK(!df_load(bad.data(),bad.size()));}
+ CHECK(write_extended_fixture(n,cp,"hazard_route_midpoint"));
+ CHECK(run_ticks(n,1)&&run_ticks(r.get(),1)&&snap(n)==snap(r.get())&&at68(n,0)==exit&&df_copy_evacuation_route(n,1,nullptr,0)==0);int escaped=n->s.tick;
+ // Independent replay from the persisted route: block its chosen destination
+ // and require live revalidation before any further movement.
+ World blocked(df_load(mid.data(),mid.size()),df_destroy);CHECK(blocked&&!df_journal_begin(blocked.get()));CHECK(!df_place_wall(blocked.get(),route[1].x,route[1].y,route[1].z));CHECK(run_ticks(blocked.get(),1)&&at68(blocked.get(),0)!=exit&&blocked->dwarves[0].health&&checkpoint(blocked.get())&&replay(blocked.get(),mid)&&write_extended_fixture(blocked.get(),mid,"hazard_route_invalidated"));
+ // Wet cached exit: the route service must reject it even at depth one.
+ // Controlled helper test on an independent restored checkpoint, before flow.
+ World wet(df_load(mid.data(),mid.size()),df_destroy);CHECK(wet&&!df_add_water(wet.get(),route[1].x,route[1].y,route[1].z)&&wet->tiles[exit].water==1);collect_demolition_hazards(wet.get());wet->escapeBudget=4096;CHECK(wet->evacuate_hazard(0,b)&&at68(wet.get(),0)!=exit&&wet->dwarves[0].health);std::cout<<"wet cached destination rejected before hydrology step\n";
+ for(int t=0;t<100&&!n->demolitionJobs.empty();++t)CHECK(run_ticks(n,1));CHECK(n->demolitionJobs.empty()&&!live(n,a)&&!live(n,b)&&n->items.size()==2&&checkpoint(n)&&replay(n,cp)&&write_extended_fixture(n,cp,"hazard_route_complete"));
+ std::cout<<"persisted two-node remaining route, exit tick "<<escaped<<", both demolished "<<n->s.tick<<", blocked cached exit rejected\n";return 0;
+}
+static int dependent68(){
+ DFConfig c{16,16,8,2,42};World w(df_create(&c),df_destroy);CHECK(w);auto n=w.get();CHECK(init(n)&&egress_modes68(n));int x=7,y=7,z=n->dwarves[0].z,a=n->index(x,y,z),upper=n->index(x,y,z+1);
+ CHECK(!df_place_wall(n,x-1,y,z)&&stairs(n,x-2,y,z)&&stairs(n,x-2,y,z+1));CHECK(!df_designate_structural_infrastructure(n,x,y,z,3,4)&&!df_supply_structural_item(n,4,1,1,z));for(int t=0;t<300&&!infra_live(n,a,4);++t)CHECK(run_ticks(n,1));CHECK(infra_live(n,a,4));
+ CHECK(!df_designate_structural_infrastructure(n,x,y,z+1,1,1)&&!df_supply_structural_item(n,4,1,1,z));for(int t=0;t<400&&!infra_live(n,upper,1);++t)CHECK(run_ticks(n,1));CHECK(infra_live(n,upper,1));stage68(n,0,x,y,z+1);stage68(n,1,x-2,y,z);CHECK(!df_queue_structural_demolition(n,x,y,z));auto cp=snap(n);w.reset(df_load(cp.data(),cp.size()));CHECK(w);n=w.get();CHECK(!df_journal_begin(n)&&!df_enable_hazard_evacuation(n));DFDeconstructionImpact impact{};CHECK(df_preview_structural_deconstruction_details(n,x,y,z,&impact,nullptr,0)>=2&&impact.dependent_losses==1&&impact.workers_affected==1);
+ CHECK(run_ticks(n,1)&&at68(n,0)!=upper&&n->dwarves[0].health&&infra_live(n,a,4)&&infra_live(n,upper,1));int escaped=n->s.tick;CHECK(!df_preview_structural_deconstruction(n,x,y,z,&impact)&&impact.dependent_losses==1&&impact.workers_affected==0);CHECK(n->demolitionJobs.count(a));
+ CHECK(!df_queue_structural_demolition(n,x,y,z+1));for(int t=0;t<200&&!n->demolitionJobs.empty();++t)CHECK(run_ticks(n,1));CHECK(n->demolitionJobs.empty()&&!infra_live(n,a,4)&&!infra_live(n,upper,1)&&n->items.size()==2&&checkpoint(n)&&replay(n,cp)&&write_extended_fixture(n,cp,"hazard_dependent_floor"));std::cout<<"dependent floor occupant evacuated at tick "<<escaped<<", structural guard retained support until floor removed, finished "<<n->s.tick<<"\n";return 0;
+}
+static int activation68(){DFConfig c{16,16,8,1,42};World w(df_create(&c),df_destroy);CHECK(w);auto n=w.get();CHECK(df_enable_hazard_evacuation(nullptr)==-1&&df_enable_hazard_evacuation(n)==-2&&general(n));auto initial=snap(n);CHECK(!df_journal_begin(n)&&!df_enable_fatal_recovery(n)&&!df_enable_structural_history(n)&&!df_enable_scheduled_demolition(n)&&egress_modes68(n)&&!df_enable_hazard_evacuation(n));int jc=df_journal_count(n);CHECK(df_enable_populated_thermal(n)==-2&&df_journal_count(n)==jc);CHECK(!df_enable_hazard_evacuation(n)&&df_journal_count(n)==jc&&snap(n)[4]==110&&checkpoint(n)&&df_copy_evacuation_route(n,1,nullptr,0)==0&&df_copy_evacuation_route(n,0,nullptr,0)==-1);DFCommand bad{0,141,1,0,0};CHECK(!df_replay(initial.data(),initial.size(),&bad,1,0));CHECK(replay(n,initial)&&write_extended_fixture(n,initial,"hazard_evacuation_activation"));return 0;}
+int main(int argc,char** argv){std::string mode=argc>1?argv[1]:"corridor";return mode=="dependent"?dependent68():mode=="activation"?activation68():corridor68();}

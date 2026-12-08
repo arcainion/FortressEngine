@@ -1,0 +1,8 @@
+{
+  "rescue_frontier_tests": "d5a80fad9aa899f4a8ebac398d56dafc1132c7523791858977fd925d27e98b09",
+  "rescue_reservations_tests": "af34bda198ddaed66dff1593f0df4d3574501211226120fb14321cf1fbfcc297",
+  "structural_built_provenance_tests": "689e391ee89db4ff056af0fd79d0260bd72a977b56c6d8f0b435eb4948e74831",
+  "structural_burial_ledger_tests": "add42d4168242455742d774468c43d62c7515426d6d0a113b9e2edf392046e08",
+  "structural_clearance_index_tests": "e73d0a527e48dbefc9928cfbc9159da47fe17946b5b775c6fbaa482feb269775",
+  "structural_component_material_tests": "9fec574802705b539d540cc44336cb16a033c9676d6beef55152e92aeb7c1eec"
+}

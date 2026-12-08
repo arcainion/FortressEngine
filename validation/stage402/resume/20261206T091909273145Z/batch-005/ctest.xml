@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="6"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="c5cc4bbee887"
+	time="6"
+	timestamp="2026-12-06T09:25:09"
+	>
+	<testcase name="structural_disaster_tests" classname="structural_disaster_tests" time="0.0187606" status="run">
+		<properties/>
+		<system-out>two impacts, carrier rescue, stored recovery, redelivery, conservation and replay PASS ticks=46 p95_ms=0.020241 max_ms=0.048884
+</system-out>
+	</testcase>
+	<testcase name="structural_dynamic_staging_tests" classname="structural_dynamic_staging_tests" time="0.21491" status="run">
+		<properties/>
+		<system-out>staging collapse during clearance, reassignment, construction, checkpoint/replay PASS ticks=85
+kit haul staging collapse, original item identity, checkpoint/replay PASS ticks=40
+</system-out>
+	</testcase>
+	<testcase name="structural_debris_tests" classname="structural_debris_tests" time="0.0180335" status="run">
+		<properties/>
+		<system-out>salvage 2,0,3 worker 2,0,3
+target 195 state 4 tile 194 carried 1 worker 2,0,3 health 9500
+original salvage transported and reused in second column PASS ticks=164
+second column destruction, same kit UID, malformed association and replay PASS ticks=165
+dry original kit salvage, physical column removal, worker and original item fall, cascading platforms, checkpoint/replay PASS ticks=165
+wet original kit salvage, physical column removal, worker and original item fall, cascading platforms, checkpoint/replay PASS ticks=132
+</system-out>
+	</testcase>
+	<testcase name="structural_debris_impact_tests" classname="structural_debris_impact_tests" time="0.015105" status="run">
+		<properties/>
+		<system-out>mode=0 victim=1 cargo state=1 tile=211 bottom=211 buried=0 hp=9750
+legacy non-impact behavior PASS tick=33
+mode=1 victim=1 cargo state=0 tile=211 bottom=211 buried=1 hp=8700
+post-rescue cargo=3 kit=3 tick=50
+original recovered floor kit reused in bridge and released again PASS
+debris burial, autonomous rescue and original cargo recovery PASS tick=88
+</system-out>
+	</testcase>
+	<testcase name="structural_dependency_propagation_tests" classname="structural_dependency_propagation_tests" time="0.166175" status="run">
+		<properties/>
+		<system-out>localized live wall/stair/floor/column support: one candidate, three skipped; cold/warm canonical equivalence PASS
+vertical chunk 0/1 staircase collapse; both original kits landed; checkpoint/replay PASS
+constructed staircase debris buried hauling worker; autonomous rescue, original cargo stockpiles and exact masonry reuse PASS ticks=79
+constructed wall debris buried hauling worker; autonomous rescue, original cargo stockpiles and exact masonry reuse PASS ticks=77
+cross-chunk surface certificate chain invalidated, unrelated bridge survives, original kits and cold/warm replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_emergency_access_tests" classname="structural_emergency_access_tests" time="6.35245" status="run">
+		<properties/>
+		<system-out>after impact: enabled=0 obstruct=0 progress=0 victim=0 worker=0 tick=1
+after impact: enabled=1 obstruct=1 progress=0 victim=0 worker=0 tick=1
+after impact: enabled=1 obstruct=0 progress=1 victim=1 worker=2 tick=1
+autonomous access recovery, interruption and exact checkpoint continuation tick=33 pop=2 PASS
+after impact: enabled=1 obstruct=0 progress=1 victim=1 worker=2 tick=1
+autonomous access recovery, interruption and exact checkpoint continuation tick=66 pop=512 PASS
+</system-out>
+	</testcase>
+</testsuite>

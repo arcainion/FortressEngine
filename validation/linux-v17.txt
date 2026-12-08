@@ -1,0 +1,42 @@
+Internal ctest changing into directory: /tmp/v17/build
+Test project /tmp/v17/build
+      Start  1: production_recovery_tests
+ 1/18 Test  #1: production_recovery_tests ........   Passed    0.00 sec
+      Start  2: farming_tests
+ 2/18 Test  #2: farming_tests ....................   Passed    0.00 sec
+      Start  3: metallurgy_tests
+ 3/18 Test  #3: metallurgy_tests .................   Passed    0.01 sec
+      Start  4: manufacturing_tests
+ 4/18 Test  #4: manufacturing_tests ..............   Passed    0.00 sec
+      Start  5: construction_tests
+ 5/18 Test  #5: construction_tests ...............   Passed    0.00 sec
+      Start  6: economy_tests
+ 6/18 Test  #6: economy_tests ....................   Passed    0.02 sec
+      Start  7: navigation_policy_tests
+ 7/18 Test  #7: navigation_policy_tests ..........   Passed    0.00 sec
+      Start  8: autonomous_portal_tests
+ 8/18 Test  #8: autonomous_portal_tests ..........   Passed    0.00 sec
+      Start  9: portal_tests
+ 9/18 Test  #9: portal_tests .....................   Passed    0.11 sec
+      Start 10: chunk_graph_tests
+10/18 Test #10: chunk_graph_tests ................   Passed    0.04 sec
+      Start 11: topology_tests
+11/18 Test #11: topology_tests ...................   Passed    0.00 sec
+      Start 12: resumable_tests
+12/18 Test #12: resumable_tests ..................   Passed    0.02 sec
+      Start 13: incremental_tests
+13/18 Test #13: incremental_tests ................   Passed    0.01 sec
+      Start 14: connectivity_tests
+14/18 Test #14: connectivity_tests ...............   Passed    0.01 sec
+      Start 15: scheduling_tests
+15/18 Test #15: scheduling_tests .................   Passed    0.07 sec
+      Start 16: fortress_tests
+16/18 Test #16: fortress_tests ...................   Passed    0.00 sec
+      Start 17: replay_tests
+17/18 Test #17: replay_tests .....................   Passed    0.04 sec
+      Start 18: persistence_tests
+18/18 Test #18: persistence_tests ................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 18
+
+Total Test time (real) =   0.37 sec

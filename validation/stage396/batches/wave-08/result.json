@@ -1,0 +1,33 @@
+{
+  "targets": [
+    "structural_local_readiness_tests",
+    "structural_recipe_readiness_tests",
+    "structural_feasibility_tests",
+    "structural_clearance_index_tests",
+    "structural_extended_hydraulic_tests",
+    "structural_hydraulic_budget_tests",
+    "structural_terrain_readiness_tests",
+    "structural_local_terrain_tests"
+  ],
+  "returncode": 0,
+  "passed": [
+    "structural_local_readiness_tests",
+    "structural_recipe_readiness_tests",
+    "structural_feasibility_tests",
+    "structural_clearance_index_tests",
+    "structural_extended_hydraulic_tests",
+    "structural_hydraulic_budget_tests",
+    "structural_terrain_readiness_tests",
+    "structural_local_terrain_tests"
+  ],
+  "expected": [
+    "structural_local_readiness_tests",
+    "structural_recipe_readiness_tests",
+    "structural_feasibility_tests",
+    "structural_clearance_index_tests",
+    "structural_extended_hydraulic_tests",
+    "structural_hydraulic_budget_tests",
+    "structural_terrain_readiness_tests",
+    "structural_local_terrain_tests"
+  ]
+}

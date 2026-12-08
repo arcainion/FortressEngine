@@ -1,0 +1,12 @@
+{
+  "physical_bridge_natural_geometry_atomic_tests": 0,
+  "physical_bridge_capacity_protection_tests": 0,
+  "physical_bridge_undermined_collapse_tests": 0,
+  "physical_bridge_replacement_complete_tests": 0,
+  "physical_bridge_capacity_frontier_tests": 0,
+  "physical_bridge_footing_restore_tests": 0,
+  "physical_bridge_mixed_frontier_tests": 0,
+  "physical_bridge_mixed_frontier_publication_atomic_tests": 0,
+  "physical_bridge_mixed_frontier_horizontal_atomic_tests": 0,
+  "physical_bridge_mixed_frontier_vertical_atomic_tests": 0
+}

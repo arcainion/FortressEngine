@@ -1,0 +1,27 @@
+# v0.35.8d.4d.2g.4.52 — Concurrent disaster interruption and transaction hardening
+
+Status: TARGETED_VALIDATED_CONCURRENT_DISASTER_PARTIAL_SERIES_OPEN. Baseline v4.51: 1,533 frozen input SHA-256 values matched. Feature 219, ABI 1, opt-in checkpoint envelope 168 (same payload size as 167), activation journal command 203, 282 exports. Activate `df_enable_concurrent_disaster_recovery` / `EnableConcurrentDisasterRecovery()` after concurrent topology recovery. Historical envelopes retain the old behavior.
+
+## Production changes
+
+Previously dead/buried terrain owners were cleared at tick entry only; a new interruption during structural, thermal, gravity or worker phases could leave stale ownership until the following tick. The new opt-in policy releases only interrupted project ownership, retaining its original pin and deferral state. It reconciles before worker scheduling, before each terrain access dispatch, and at the final tick boundary. Geological footing failure no longer unconditionally clears both project records in this policy; after ordinary terrain mutation it drops records failing structural record validation, retaining the rest for ordinary live route safety checks. Structural record validity is not a guarantee of navigable connectivity. No new serialized fields or public layout changes. The existing serial two-slot architecture and capacity accounting are retained.
+
+## Executed evidence and limitations
+
+Tests start with the previously retained `topology_control.expected` dual-project checkpoint at tick 509. Controlled primary/secondary low-health and nutrition preparation occurs before recording. Primary dies at 510, ownership is released on that tick, and the peer assignment remains; kit 5 installed but kit 4 remains uninstalled at 1160. In the secondary death control, the survivor installs both original kits by 721; no replacement excavation assignment is observed in either death-only fixture. A separate scoped impact test applies the production structural impact/burial operation and places rock before recording; it retains the peer assignment and both kits are eventually installed at 674 after rescue. This is not an actual in-tick rockfall test.
+
+The actual structural-collapse fixture prepares unsupported roof rock above and around worker 1 before recording. Production structural phases drop rock, bury worker 1 at tick 510 (health 8859), release its assignment, preserve both pins and invalidate the peer route. Worker 2 autonomously receives kit 4's replacement excavation at tick 519 and kit 4 is installed by tick 1160. Kit 5 remains uninstalled and the buried worker is not recovered alive in the observation window. Initial assertion requiring the peer route to survive this geometry failed; the diagnostic proves that both route records were cleared because the changed environment invalidated peer progress. The final test asserts actual burial, preserved goals at interruption, replacement-worker assignment and original kit 4 installation, not full dual reconstruction. No post-recording worker relocation. All four recorded scenarios replay byte-identically.
+
+Scoped geological phase test preconditions an eligible installed natural footing with exposure dose and heat before direct phase execution. Footing 36 fails; stair pair 132 removed; both original route records retained. The initial fixture filter erroneously excluded all installed foundations because the engine globally reserves them; corrected. This is not end-to-end proof of successful post-footing peer traversal. Scope includes selective route-record preservation, not general topology liveness.
+
+Allocation injection: secondary publication with peer active rejects 240 allocations, primary physical carve with peer active rejects 717, activation journal rejects 1. Each checks canonical snapshot preservation and same-world retry (activation checks unchanged journal and then successful activation). These scoped sweeps do not establish whole-tick atomicity or memory bounds.
+
+## Qualification
+
+Clang C++17 `-O1 -DNDEBUG` production shared library and direct test executables compiled. Configured CTest executed 12/12 selected cases (seven new and five historical topology); 558 registered cases not freshly run. Independent shared-library replay 111/111 selected (107 historical, four new), 314 retained fixtures not run. ABI consumer 282 exports, 100 checkpoint cycles, 20,000 paired and 10,000 continuous ticks. C/C# audit 282 signatures, 39 layouts, 274 fields. Synthetic platform evidence auditor 14/14, not actual Windows/Unity qualification. 1,546 current frozen inputs, 570 registered CTest cases, 425 replay fixtures. Historical natural-access feature assertion updated to 219; suite not freshly run. See validation/stage457 for logs, inventories and release gates.
+
+## Remaining closure targets
+
+Complete both original repair objectives after actual burial and replacement while preserving or safely replanning peer work. Fix mutual topology deferral deadlock, arbitrary-goal fairness and sustained hazard interruptions. Extend fault sweeps to secondary carve and hazard-replacement phases. Then large-world rollback memory and latency, complete native and replay sweeps, Windows/MSVC and licensed Unity qualification. No formal series closure yet.
+
+Next v4.53: close the integrated concurrent disaster reconstruction gap before large-world rollback qualification, without adding unrelated gameplay features.

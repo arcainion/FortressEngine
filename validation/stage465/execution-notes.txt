@@ -1,0 +1,1 @@
+Four outer replay timeouts (exit 124); only individual PASS receipts counted. Full queue child timeout exit 1. Sustainability child timeout twice. No direct atomicity retry, new resource or conflict qualification. No production change, Windows/MSVC or Unity execution.

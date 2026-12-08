@@ -1,0 +1,10 @@
+Internal ctest changing into directory: /tmp/build2g
+Test project /tmp/build2g
+    Start 100: structural_staircase_tests
+1/2 Test #100: structural_staircase_tests ........   Passed    0.12 sec
+    Start 101: structural_infrastructure_tests
+2/2 Test #101: structural_infrastructure_tests ...   Passed    0.02 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.14 sec

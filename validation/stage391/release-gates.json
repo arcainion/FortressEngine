@@ -1,0 +1,87 @@
+{
+  "version": "0.35.8d.4d.2g.3d.91",
+  "status": "CLOSURE_MAX_WORLD_AND_MULTI_REGION_VALIDATED_QUALIFICATION_OPEN",
+  "series": "OPEN",
+  "scope_frozen_to_closure": true,
+  "production_feature_freeze": false,
+  "feature": 173,
+  "abi": 1,
+  "envelope": 123,
+  "journal_command": 155,
+  "native_exports": 231,
+  "source_sha256": "47d6d19cb5d5363aa0701a2b0c7e0df2f16b5cddeb163cecc08581ee47afcff5",
+  "linux_library_sha256": "975aee5b5d64422c0c3a18732ee9cb666c1eab3c0bfed3c992a51753a8bcc905",
+  "production_source_and_library_byte_identical_to_v390": true,
+  "native_build": "PASS_SELECTED_GCC14_2_RELEASE_O1_NDEBUG",
+  "full_native_build": "INTERRUPTED_AFTER_72_OF_410_STEPS",
+  "registered_tests": 385,
+  "fresh_passed": 113,
+  "failed": 0,
+  "timed_out": 0,
+  "not_rerun": 272,
+  "prior_source_and_library_identical_passed": 138,
+  "carried_not_reexecuted": 77,
+  "newly_covered_prior_outstanding": 50,
+  "new_tests_passed": 2,
+  "combined_distinct_evidence_passed": 190,
+  "combined_evidence_outstanding": 195,
+  "combined_evidence_not_full_current_execution": true,
+  "native_consumer": "PASS",
+  "retained_replay_passed": 296,
+  "retained_replay_total": 296,
+  "sustained_ticks": 30000,
+  "checkpoint_cycles": 100,
+  "managed_source_signature_audit": 231,
+  "managed_layout_source_audit": {
+    "structures": 39,
+    "fields": 274
+  },
+  "max_world_rollback": {
+    "status": "PASS_SCOPED_LANDING_CORRECTNESS",
+    "world": [
+      256,
+      256,
+      64
+    ],
+    "cells": 4194304,
+    "population": 1000,
+    "preparation_phases": 2071,
+    "measured_phases": 1,
+    "protected_ms": 535.982,
+    "unprotected_ms": 0.204,
+    "peak_process_rss_KiB": 2064536,
+    "checkpoint_bytes": 155318680,
+    "performance_suitability": "OPEN_NO_AGREED_SLA"
+  },
+  "multi_region_egress": {
+    "status": "PASS_TESTED_GEOMETRY",
+    "world": [
+      64,
+      64,
+      12
+    ],
+    "population": 1000,
+    "safe_arrivals": 1000,
+    "alive": 1000,
+    "completion_tick": 45,
+    "max_ticks": 128,
+    "left_at_tick32": 500,
+    "right_at_tick32": 0,
+    "global_equal_latency_not_proven": true
+  },
+  "batch_runner": {
+    "registry_groups": 187,
+    "smoke": "PASS",
+    "resume": "PASS",
+    "full_execution": "NOT_RUN"
+  },
+  "windows_msvc": "NOT_RUN",
+  "unity_player": "NOT_RUN",
+  "remaining": [
+    "272 tests not freshly executed, of which 77 have retained v3d.90 evidence on identical source and library",
+    "195 registered cases without passing evidence in combined v3d.90 and v3d.91 batches",
+    "maximum-world rollback latency and memory suitability; no agreed budget",
+    "Windows/MSVC and licensed Unity player qualification",
+    "formal production freeze and series closure"
+  ]
+}

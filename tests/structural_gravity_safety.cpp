@@ -1,0 +1,11 @@
+#define main previous_main
+#include "structural_hauling.cpp"
+#undef main
+int main(){
+ DFConfig c{8,8,8,2,42};World w(df_create(&c),df_destroy);CHECK(w);auto n=w.get();CHECK(!df_enable_populated_structural(n)&&!df_enable_incremental_structural(n)&&!df_enable_structural_evacuation(n)&&!df_enable_structural_hauling(n)&&!df_enable_structural_nutrition(n)&&!df_enable_destructible_stockpiles(n)&&!df_enable_dynamic_construction_staging(n)&&!df_enable_resilient_logistics(n)&&!df_enable_logistics_audit(n)&&!df_enable_surface_navigation(n)&&!df_enable_surface_gravity(n));
+ int z=n->dwarves[0].z;CHECK(z>0);int a=-1;for(int y=1;y<7&&a<0;++y)for(int x=1;x<7;++x){int b=n->index(x,y,z);if(n->walkable(b)&&n->solid(n->index(x,y,z-1))){a=b;break;}}CHECK(a>=0);auto p=n->pos(a);CHECK(!df_designate_structural_stockpile(n,p[0],p[1],z));CHECK(!df_supply_structural_item(n,7,p[0],p[1],z));for(int t=0;t<200&&n->items[0].state!=3;++t)CHECK(!df_step(n,1));CHECK(n->items[0].state==3);CHECK(!df_supply_structural_item(n,7,p[0],p[1],z));auto uid0=n->items[0].uid,uid1=n->items[1].uid;
+ // Deliberately position both workers on the same supported cell and inject rescue reservations to isolate cancellation.
+ for(auto& d:n->dwarves){d.x=p[0];d.y=p[1];d.z=z;d.health=10000;}
+ n->rescueWorker=1;n->rescueVictim=2;n->rescueProgress=1;n->rescueBusy=0;CHECK(n->rescueJobs.reserve({1,2,uint32_t(a),1}));n->rescueWorked.insert(1);
+ CHECK(!df_fluid_excavate(n,p[0],p[1],z-1));int landing=n->gravity_landing(a);CHECK(landing>=0&&landing!=a);auto q=n->pos(landing);n->resolve_surface_gravity();for(auto& d:n->dwarves)CHECK(d.z==q[2]&&d.health==10000-250*(z-q[2]));CHECK(!n->rescueWorker&&!n->rescueVictim&&!n->rescueProgress&&n->rescueJobs.size()==0&&n->rescueBusy==SIZE_MAX&&n->rescueWorked.empty());CHECK(n->items[0].uid==uid0&&n->items[1].uid==uid1);for(auto& v:n->items)CHECK(v.state==0&&v.tile==landing&&!v.worker&&v.destination==-1);CHECK(n->freeStockpiles.count(a)&&indexes(n)&&!df_audit_logistics(n));auto cp=snap(n);CHECK(!cp.empty());n->resolve_surface_gravity();CHECK(snap(n)==cp);World r(df_load(cp.data(),cp.size()),df_destroy);CHECK(r&&snap(r.get())==cp);auto bad=cp;bad.back()^=1;CHECK(!df_load(bad.data(),bad.size()));std::cout<<"simultaneous falling, stored and loose inventory, injected rescue cancellation, audit, idempotence and checkpoint PASS\n";return 0;
+}

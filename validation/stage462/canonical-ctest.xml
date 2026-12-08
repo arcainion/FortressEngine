@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-clang++"
+	tests="2"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="3f22886cddcc"
+	time="18"
+	timestamp="2026-12-08T08:19:06"
+	>
+	<testcase name="terrain_commit_resource_intermediate_canonical_tests" classname="terrain_commit_resource_intermediate_canonical_tests" time="1.8206" status="run">
+		<properties/>
+		<system-out>world created and activated
+barrier prepared
+mode,cells,workers,sample,ms,peak_requested_bytes,total_requested_bytes,allocation_calls,retained_new_bytes
+actual_horizontal_commit,65536,25,0,0.043073,2314976,2314976,65,119008
+PASS cells=65536 samples=1 allocation_positions=2 calls=65 canonical_restore_and_retry=PASS
+</system-out>
+	</testcase>
+	<testcase name="terrain_commit_resource_medium_canonical_tests" classname="terrain_commit_resource_medium_canonical_tests" time="16.3294" status="run">
+		<properties/>
+		<system-out>world created and activated
+barrier prepared
+mode,cells,workers,sample,ms,peak_requested_bytes,total_requested_bytes,allocation_calls,retained_new_bytes
+actual_horizontal_commit,524288,100,0,0.177422,4897600,4897600,164,119944
+PASS cells=524288 samples=1 allocation_positions=2 calls=164 canonical_restore_and_retry=PASS
+</system-out>
+	</testcase>
+</testsuite>

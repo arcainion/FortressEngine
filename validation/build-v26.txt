@@ -1,0 +1,871 @@
+[  1%] Building CXX object CMakeFiles/FortressEngine.dir/src/engine.cpp.o
+[  2%] Linking CXX shared library libFortressEngine.so
+[  2%] Built target FortressEngine
+[  3%] Building CXX object CMakeFiles/populated_fluid_stress.dir/tests/populated_fluid_stress.cpp.o
+[  5%] Building CXX object CMakeFiles/populated_fluid_tests.dir/tests/populated_fluid.cpp.o
+[  7%] Building CXX object CMakeFiles/hydraulic_structure_stress.dir/tests/hydraulic_structure_stress.cpp.o
+[  7%] Building CXX object CMakeFiles/hydraulic_structure_tests.dir/tests/hydraulic_structures.cpp.o
+[  9%] Building CXX object CMakeFiles/fluid_tests.dir/tests/fluid.cpp.o
+[ 10%] Building CXX object CMakeFiles/geology_tests.dir/tests/geology.cpp.o
+[ 11%] Building CXX object CMakeFiles/geological_economy_stress.dir/tests/geological_economy.cpp.o
+[ 13%] Building CXX object CMakeFiles/automation_tests.dir/tests/automation.cpp.o
+In file included from /usr/include/c++/14/algorithm:60,
+                 from /mnt/data/v26/FortressEngine/tests/populated_fluid_stress.cpp:2:
+In static member function 'static _Up* std::__copy_move<_IsMove, true, std::random_access_iterator_tag>::__copy_m(_Tp*, _Tp*, _Up*) [with _Tp = DFFarm; _Up = DFFarm; bool _IsMove = false]',
+    inlined from '_OI std::__copy_move_a2(_II, _II, _OI) [with bool _IsMove = false; _II = DFFarm*; _OI = DFFarm*]' at /usr/include/c++/14/bits/stl_algobase.h:521:30,
+    inlined from '_OI std::__copy_move_a1(_II, _II, _OI) [with bool _IsMove = false; _II = DFFarm*; _OI = DFFarm*]' at /usr/include/c++/14/bits/stl_algobase.h:548:42,
+    inlined from '_OI std::__copy_move_a(_II, _II, _OI) [with bool _IsMove = false; _II = DFFarm*; _OI = DFFarm*]' at /usr/include/c++/14/bits/stl_algobase.h:555:31,
+    inlined from '_OI std::copy(_II, _II, _OI) [with _II = DFFarm*; _OI = DFFarm*]' at /usr/include/c++/14/bits/stl_algobase.h:651:7,
+    inlined from 'static _ForwardIterator std::__uninitialized_copy<true>::__uninit_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = DFFarm*; _ForwardIterator = DFFarm*]' at /usr/include/c++/14/bits/stl_uninitialized.h:147:27,
+    inlined from '_ForwardIterator std::uninitialized_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = DFFarm*; _ForwardIterator = DFFarm*]' at /usr/include/c++/14/bits/stl_uninitialized.h:185:15,
+    inlined from '_ForwardIterator std::__uninitialized_copy_a(_InputIterator, _InputIterator, _ForwardIterator, allocator<_Tp>&) [with _InputIterator = DFFarm*; _ForwardIterator = DFFarm*; _Tp = DFFarm]' at /usr/include/c++/14/bits/stl_uninitialized.h:373:37,
+    inlined from 'std::vector<_Tp, _Alloc>& std::vector<_Tp, _Alloc>::operator=(const std::vector<_Tp, _Alloc>&) [with _Tp = DFFarm; _Alloc = std::allocator<DFFarm>]' at /usr/include/c++/14/bits/vector.tcc:257:35,
+    inlined from 'int main(int, char**)' at /mnt/data/v26/FortressEngine/tests/populated_fluid_stress.cpp:17:123:
+/usr/include/c++/14/bits/stl_algobase.h:452:30: warning: 'void* __builtin_memcpy(void*, const void*, long unsigned int)' writing between 29 and 28000 bytes into a region of size 0 overflows the destination [-Wstringop-overflow=]
+  452 |             __builtin_memmove(__result, __first, sizeof(_Tp) * _Num);
+      |             ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/c++/14/bits/c++allocator.h:33,
+                 from /usr/include/c++/14/bits/allocator.h:46,
+                 from /usr/include/c++/14/string:43,
+                 from /usr/include/c++/14/bits/locale_classes.h:40,
+                 from /usr/include/c++/14/bits/ios_base.h:41,
+                 from /usr/include/c++/14/ios:44,
+                 from /usr/include/c++/14/ostream:40,
+                 from /usr/include/c++/14/iostream:41,
+                 from /mnt/data/v26/FortressEngine/tests/populated_fluid_stress.cpp:4:
+In member function '_Tp* std::__new_allocator<_Tp>::allocate(size_type, const void*) [with _Tp = DFFarm]',
+    inlined from 'static _Tp* std::allocator_traits<std::allocator<_CharT> >::allocate(allocator_type&, size_type) [with _Tp = DFFarm]' at /usr/include/c++/14/bits/alloc_traits.h:515:28,
+    inlined from 'std::_Vector_base<_Tp, _Alloc>::pointer std::_Vector_base<_Tp, _Alloc>::_M_allocate(std::size_t) [with _Tp = DFFarm; _Alloc = std::allocator<DFFarm>]' at /usr/include/c++/14/bits/stl_vector.h:380:33,
+    inlined from 'void std::_Vector_base<_Tp, _Alloc>::_M_create_storage(std::size_t) [with _Tp = DFFarm; _Alloc = std::allocator<DFFarm>]' at /usr/include/c++/14/bits/stl_vector.h:398:44,
+    inlined from 'std::_Vector_base<_Tp, _Alloc>::_Vector_base(std::size_t, const allocator_type&) [with _Tp = DFFarm; _Alloc = std::allocator<DFFarm>]' at /usr/include/c++/14/bits/stl_vector.h:334:26,
+    inlined from 'std::vector<_Tp, _Alloc>::vector(size_type, const allocator_type&) [with _Tp = DFFarm; _Alloc = std::allocator<DFFarm>]' at /usr/include/c++/14/bits/stl_vector.h:557:47,
+    inlined from 'int main(int, char**)' at /mnt/data/v26/FortressEngine/tests/populated_fluid_stress.cpp:16:41:
+/usr/include/c++/14/bits/new_allocator.h:151:55: note: at offset 28000 into destination object of size 28000 allocated by 'operator new'
+  151 |         return static_cast<_Tp*>(_GLIBCXX_OPERATOR_NEW(__n * sizeof(_Tp)));
+      |                                                       ^
+/usr/include/c++/14/bits/new_allocator.h:151:55: note: at offset 28000 into destination object of size 28000 allocated by 'operator new'
+In static member function 'static _Up* std::__copy_move<_IsMove, true, std::random_access_iterator_tag>::__copy_m(_Tp*, _Tp*, _Up*) [with _Tp = DFDwarf; _Up = DFDwarf; bool _IsMove = false]',
+    inlined from '_OI std::__copy_move_a2(_II, _II, _OI) [with bool _IsMove = false; _II = DFDwarf*; _OI = DFDwarf*]' at /usr/include/c++/14/bits/stl_algobase.h:521:30,
+    inlined from '_OI std::__copy_move_a1(_II, _II, _OI) [with bool _IsMove = false; _II = DFDwarf*; _OI = DFDwarf*]' at /usr/include/c++/14/bits/stl_algobase.h:548:42,
+    inlined from '_OI std::__copy_move_a(_II, _II, _OI) [with bool _IsMove = false; _II = DFDwarf*; _OI = DFDwarf*]' at /usr/include/c++/14/bits/stl_algobase.h:555:31,
+    inlined from '_OI std::copy(_II, _II, _OI) [with _II = DFDwarf*; _OI = DFDwarf*]' at /usr/include/c++/14/bits/stl_algobase.h:651:7,
+    inlined from 'static _ForwardIterator std::__uninitialized_copy<true>::__uninit_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = DFDwarf*; _ForwardIterator = DFDwarf*]' at /usr/include/c++/14/bits/stl_uninitialized.h:147:27,
+    inlined from '_ForwardIterator std::uninitialized_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = DFDwarf*; _ForwardIterator = DFDwarf*]' at /usr/include/c++/14/bits/stl_uninitialized.h:185:15,
+    inlined from '_ForwardIterator std::__uninitialized_copy_a(_InputIterator, _InputIterator, _ForwardIterator, allocator<_Tp>&) [with _InputIterator = DFDwarf*; _ForwardIterator = DFDwarf*; _Tp = DFDwarf]' at /usr/include/c++/14/bits/stl_uninitialized.h:373:37,
+    inlined from 'std::vector<_Tp, _Alloc>& std::vector<_Tp, _Alloc>::operator=(const std::vector<_Tp, _Alloc>&) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/vector.tcc:257:35,
+    inlined from 'int main(int, char**)' at /mnt/data/v26/FortressEngine/tests/populated_fluid_stress.cpp:16:577:
+/usr/include/c++/14/bits/stl_algobase.h:452:30: warning: 'void* __builtin_memcpy(void*, const void*, long unsigned int)' writing between 69 and 68000 bytes into a region of size 0 overflows the destination [-Wstringop-overflow=]
+  452 |             __builtin_memmove(__result, __first, sizeof(_Tp) * _Num);
+      |             ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In member function '_Tp* std::__new_allocator<_Tp>::allocate(size_type, const void*) [with _Tp = DFDwarf]',
+    inlined from 'static _Tp* std::allocator_traits<std::allocator<_CharT> >::allocate(allocator_type&, size_type) [with _Tp = DFDwarf]' at /usr/include/c++/14/bits/alloc_traits.h:515:28,
+    inlined from 'std::_Vector_base<_Tp, _Alloc>::pointer std::_Vector_base<_Tp, _Alloc>::_M_allocate(std::size_t) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/stl_vector.h:380:33,
+    inlined from 'void std::_Vector_base<_Tp, _Alloc>::_M_create_storage(std::size_t) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/stl_vector.h:398:44,
+    inlined from 'std::_Vector_base<_Tp, _Alloc>::_Vector_base(std::size_t, const allocator_type&) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/stl_vector.h:334:26,
+    inlined from 'std::vector<_Tp, _Alloc>::vector(size_type, const allocator_type&) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/stl_vector.h:557:47,
+    inlined from 'int main(int, char**)' at /mnt/data/v26/FortressEngine/tests/populated_fluid_stress.cpp:16:82:
+/usr/include/c++/14/bits/new_allocator.h:151:55: note: at offset 68000 into destination object of size 68000 allocated by 'operator new'
+  151 |         return static_cast<_Tp*>(_GLIBCXX_OPERATOR_NEW(__n * sizeof(_Tp)));
+      |                                                       ^
+/usr/include/c++/14/bits/new_allocator.h:151:55: note: at offset 68000 into destination object of size 68000 allocated by 'operator new'
+[ 14%] Linking CXX executable populated_fluid_stress
+[ 14%] Built target populated_fluid_stress
+[ 15%] Building CXX object CMakeFiles/item_lifecycle_tests.dir/tests/item_lifecycle.cpp.o
+In file included from /usr/include/c++/14/algorithm:60,
+                 from /mnt/data/v26/FortressEngine/tests/hydraulic_structure_stress.cpp:2:
+In static member function 'static _Up* std::__copy_move<_IsMove, true, std::random_access_iterator_tag>::__copy_m(_Tp*, _Tp*, _Up*) [with _Tp = DFFarm; _Up = DFFarm; bool _IsMove = false]',
+    inlined from '_OI std::__copy_move_a2(_II, _II, _OI) [with bool _IsMove = false; _II = DFFarm*; _OI = DFFarm*]' at /usr/include/c++/14/bits/stl_algobase.h:521:30,
+    inlined from '_OI std::__copy_move_a1(_II, _II, _OI) [with bool _IsMove = false; _II = DFFarm*; _OI = DFFarm*]' at /usr/include/c++/14/bits/stl_algobase.h:548:42,
+    inlined from '_OI std::__copy_move_a(_II, _II, _OI) [with bool _IsMove = false; _II = DFFarm*; _OI = DFFarm*]' at /usr/include/c++/14/bits/stl_algobase.h:555:31,
+    inlined from '_OI std::copy(_II, _II, _OI) [with _II = DFFarm*; _OI = DFFarm*]' at /usr/include/c++/14/bits/stl_algobase.h:651:7,
+    inlined from 'static _ForwardIterator std::__uninitialized_copy<true>::__uninit_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = DFFarm*; _ForwardIterator = DFFarm*]' at /usr/include/c++/14/bits/stl_uninitialized.h:147:27,
+    inlined from '_ForwardIterator std::uninitialized_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = DFFarm*; _ForwardIterator = DFFarm*]' at /usr/include/c++/14/bits/stl_uninitialized.h:185:15,
+    inlined from '_ForwardIterator std::__uninitialized_copy_a(_InputIterator, _InputIterator, _ForwardIterator, allocator<_Tp>&) [with _InputIterator = DFFarm*; _ForwardIterator = DFFarm*; _Tp = DFFarm]' at /usr/include/c++/14/bits/stl_uninitialized.h:373:37,
+    inlined from 'std::vector<_Tp, _Alloc>& std::vector<_Tp, _Alloc>::operator=(const std::vector<_Tp, _Alloc>&) [with _Tp = DFFarm; _Alloc = std::allocator<DFFarm>]' at /usr/include/c++/14/bits/vector.tcc:257:35,
+    inlined from 'int main(int, char**)' at /mnt/data/v26/FortressEngine/tests/hydraulic_structure_stress.cpp:17:123:
+/usr/include/c++/14/bits/stl_algobase.h:452:30: warning: 'void* __builtin_memcpy(void*, const void*, long unsigned int)' writing between 29 and 28000 bytes into a region of size 0 overflows the destination [-Wstringop-overflow=]
+  452 |             __builtin_memmove(__result, __first, sizeof(_Tp) * _Num);
+      |             ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/c++/14/bits/c++allocator.h:33,
+                 from /usr/include/c++/14/bits/allocator.h:46,
+                 from /usr/include/c++/14/string:43,
+                 from /usr/include/c++/14/bits/locale_classes.h:40,
+                 from /usr/include/c++/14/bits/ios_base.h:41,
+                 from /usr/include/c++/14/ios:44,
+                 from /usr/include/c++/14/ostream:40,
+                 from /usr/include/c++/14/iostream:41,
+                 from /mnt/data/v26/FortressEngine/tests/hydraulic_structure_stress.cpp:4:
+In member function '_Tp* std::__new_allocator<_Tp>::allocate(size_type, const void*) [with _Tp = DFFarm]',
+    inlined from 'static _Tp* std::allocator_traits<std::allocator<_CharT> >::allocate(allocator_type&, size_type) [with _Tp = DFFarm]' at /usr/include/c++/14/bits/alloc_traits.h:515:28,
+    inlined from 'std::_Vector_base<_Tp, _Alloc>::pointer std::_Vector_base<_Tp, _Alloc>::_M_allocate(std::size_t) [with _Tp = DFFarm; _Alloc = std::allocator<DFFarm>]' at /usr/include/c++/14/bits/stl_vector.h:380:33,
+    inlined from 'void std::_Vector_base<_Tp, _Alloc>::_M_create_storage(std::size_t) [with _Tp = DFFarm; _Alloc = std::allocator<DFFarm>]' at /usr/include/c++/14/bits/stl_vector.h:398:44,
+    inlined from 'std::_Vector_base<_Tp, _Alloc>::_Vector_base(std::size_t, const allocator_type&) [with _Tp = DFFarm; _Alloc = std::allocator<DFFarm>]' at /usr/include/c++/14/bits/stl_vector.h:334:26,
+    inlined from 'std::vector<_Tp, _Alloc>::vector(size_type, const allocator_type&) [with _Tp = DFFarm; _Alloc = std::allocator<DFFarm>]' at /usr/include/c++/14/bits/stl_vector.h:557:47,
+    inlined from 'int main(int, char**)' at /mnt/data/v26/FortressEngine/tests/hydraulic_structure_stress.cpp:16:41:
+/usr/include/c++/14/bits/new_allocator.h:151:55: note: at offset 28000 into destination object of size 28000 allocated by 'operator new'
+  151 |         return static_cast<_Tp*>(_GLIBCXX_OPERATOR_NEW(__n * sizeof(_Tp)));
+      |                                                       ^
+/usr/include/c++/14/bits/new_allocator.h:151:55: note: at offset 28000 into destination object of size 28000 allocated by 'operator new'
+In static member function 'static _Up* std::__copy_move<_IsMove, true, std::random_access_iterator_tag>::__copy_m(_Tp*, _Tp*, _Up*) [with _Tp = DFDwarf; _Up = DFDwarf; bool _IsMove = false]',
+    inlined from '_OI std::__copy_move_a2(_II, _II, _OI) [with bool _IsMove = false; _II = DFDwarf*; _OI = DFDwarf*]' at /usr/include/c++/14/bits/stl_algobase.h:521:30,
+    inlined from '_OI std::__copy_move_a1(_II, _II, _OI) [with bool _IsMove = false; _II = DFDwarf*; _OI = DFDwarf*]' at /usr/include/c++/14/bits/stl_algobase.h:548:42,
+    inlined from '_OI std::__copy_move_a(_II, _II, _OI) [with bool _IsMove = false; _II = DFDwarf*; _OI = DFDwarf*]' at /usr/include/c++/14/bits/stl_algobase.h:555:31,
+    inlined from '_OI std::copy(_II, _II, _OI) [with _II = DFDwarf*; _OI = DFDwarf*]' at /usr/include/c++/14/bits/stl_algobase.h:651:7,
+    inlined from 'static _ForwardIterator std::__uninitialized_copy<true>::__uninit_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = DFDwarf*; _ForwardIterator = DFDwarf*]' at /usr/include/c++/14/bits/stl_uninitialized.h:147:27,
+    inlined from '_ForwardIterator std::uninitialized_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = DFDwarf*; _ForwardIterator = DFDwarf*]' at /usr/include/c++/14/bits/stl_uninitialized.h:185:15,
+    inlined from '_ForwardIterator std::__uninitialized_copy_a(_InputIterator, _InputIterator, _ForwardIterator, allocator<_Tp>&) [with _InputIterator = DFDwarf*; _ForwardIterator = DFDwarf*; _Tp = DFDwarf]' at /usr/include/c++/14/bits/stl_uninitialized.h:373:37,
+    inlined from 'std::vector<_Tp, _Alloc>& std::vector<_Tp, _Alloc>::operator=(const std::vector<_Tp, _Alloc>&) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/vector.tcc:257:35,
+    inlined from 'int main(int, char**)' at /mnt/data/v26/FortressEngine/tests/hydraulic_structure_stress.cpp:16:577:
+/usr/include/c++/14/bits/stl_algobase.h:452:30: warning: 'void* __builtin_memcpy(void*, const void*, long unsigned int)' writing between 69 and 68000 bytes into a region of size 0 overflows the destination [-Wstringop-overflow=]
+  452 |             __builtin_memmove(__result, __first, sizeof(_Tp) * _Num);
+      |             ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In member function '_Tp* std::__new_allocator<_Tp>::allocate(size_type, const void*) [with _Tp = DFDwarf]',
+    inlined from 'static _Tp* std::allocator_traits<std::allocator<_CharT> >::allocate(allocator_type&, size_type) [with _Tp = DFDwarf]' at /usr/include/c++/14/bits/alloc_traits.h:515:28,
+    inlined from 'std::_Vector_base<_Tp, _Alloc>::pointer std::_Vector_base<_Tp, _Alloc>::_M_allocate(std::size_t) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/stl_vector.h:380:33,
+    inlined from 'void std::_Vector_base<_Tp, _Alloc>::_M_create_storage(std::size_t) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/stl_vector.h:398:44,
+    inlined from 'std::_Vector_base<_Tp, _Alloc>::_Vector_base(std::size_t, const allocator_type&) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/stl_vector.h:334:26,
+    inlined from 'std::vector<_Tp, _Alloc>::vector(size_type, const allocator_type&) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/stl_vector.h:557:47,
+    inlined from 'int main(int, char**)' at /mnt/data/v26/FortressEngine/tests/hydraulic_structure_stress.cpp:16:82:
+/usr/include/c++/14/bits/new_allocator.h:151:55: note: at offset 68000 into destination object of size 68000 allocated by 'operator new'
+  151 |         return static_cast<_Tp*>(_GLIBCXX_OPERATOR_NEW(__n * sizeof(_Tp)));
+      |                                                       ^
+/usr/include/c++/14/bits/new_allocator.h:151:55: note: at offset 68000 into destination object of size 68000 allocated by 'operator new'
+[ 17%] Linking CXX executable hydraulic_structure_stress
+[ 17%] Built target hydraulic_structure_stress
+[ 18%] Linking CXX executable automation_tests
+[ 19%] Building CXX object CMakeFiles/long_horizon_stress.dir/tests/long_horizon.cpp.o
+[ 19%] Built target automation_tests
+[ 21%] Building CXX object CMakeFiles/sustainability_stress.dir/tests/sustainability.cpp.o
+[ 22%] Linking CXX executable populated_fluid_tests
+[ 22%] Built target populated_fluid_tests
+[ 23%] Building CXX object CMakeFiles/nutrition_stress.dir/tests/nutrition_stress.cpp.o
+[ 25%] Linking CXX executable hydraulic_structure_tests
+[ 26%] Linking CXX executable geology_tests
+[ 26%] Built target hydraulic_structure_tests
+[ 27%] Building CXX object CMakeFiles/nutrition_tests.dir/tests/nutrition.cpp.o
+[ 28%] Linking CXX executable geological_economy_stress
+[ 28%] Built target geology_tests
+[ 30%] Building CXX object CMakeFiles/farming_stress.dir/tests/farming_stress.cpp.o
+[ 30%] Built target geological_economy_stress
+[ 31%] Building CXX object CMakeFiles/production_recovery_tests.dir/tests/production_recovery.cpp.o
+[ 32%] Linking CXX executable item_lifecycle_tests
+[ 34%] Linking CXX executable nutrition_stress
+[ 34%] Built target item_lifecycle_tests
+[ 35%] Building CXX object CMakeFiles/farming_tests.dir/tests/farming.cpp.o
+[ 36%] Linking CXX executable fluid_tests
+[ 36%] Built target nutrition_stress
+[ 38%] Building CXX object CMakeFiles/metallurgy_tests.dir/tests/metallurgy.cpp.o
+[ 38%] Built target fluid_tests
+[ 39%] Building CXX object CMakeFiles/manufacturing_tests.dir/tests/manufacturing.cpp.o
+[ 40%] Linking CXX executable production_recovery_tests
+[ 40%] Built target production_recovery_tests
+[ 42%] Building CXX object CMakeFiles/construction_tests.dir/tests/construction.cpp.o
+[ 43%] Linking CXX executable farming_stress
+[ 44%] Linking CXX executable long_horizon_stress
+[ 46%] Linking CXX executable sustainability_stress
+In file included from /usr/include/c++/14/vector:62,
+                 from /mnt/data/v26/FortressEngine/tests/nutrition.cpp:2:
+In static member function 'static _Up* std::__copy_move<_IsMove, true, std::random_access_iterator_tag>::__copy_m(_Tp*, _Tp*, _Up*) [with _Tp = DFDwarf; _Up = DFDwarf; bool _IsMove = false]',
+    inlined from '_OI std::__copy_move_a2(_II, _II, _OI) [with bool _IsMove = false; _II = DFDwarf*; _OI = DFDwarf*]' at /usr/include/c++/14/bits/stl_algobase.h:521:30,
+    inlined from '_OI std::__copy_move_a1(_II, _II, _OI) [with bool _IsMove = false; _II = DFDwarf*; _OI = DFDwarf*]' at /usr/include/c++/14/bits/stl_algobase.h:548:42,
+    inlined from '_OI std::__copy_move_a(_II, _II, _OI) [with bool _IsMove = false; _II = DFDwarf*; _OI = DFDwarf*]' at /usr/include/c++/14/bits/stl_algobase.h:555:31,
+    inlined from '_OI std::copy(_II, _II, _OI) [with _II = DFDwarf*; _OI = DFDwarf*]' at /usr/include/c++/14/bits/stl_algobase.h:651:7,
+    inlined from 'static _ForwardIterator std::__uninitialized_copy<true>::__uninit_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = DFDwarf*; _ForwardIterator = DFDwarf*]' at /usr/include/c++/14/bits/stl_uninitialized.h:147:27,
+    inlined from '_ForwardIterator std::uninitialized_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = DFDwarf*; _ForwardIterator = DFDwarf*]' at /usr/include/c++/14/bits/stl_uninitialized.h:185:15,
+    inlined from '_ForwardIterator std::__uninitialized_copy_a(_InputIterator, _InputIterator, _ForwardIterator, allocator<_Tp>&) [with _InputIterator = DFDwarf*; _ForwardIterator = DFDwarf*; _Tp = DFDwarf]' at /usr/include/c++/14/bits/stl_uninitialized.h:373:37,
+    inlined from 'std::vector<_Tp, _Alloc>& std::vector<_Tp, _Alloc>::operator=(const std::vector<_Tp, _Alloc>&) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/vector.tcc:257:35,
+    inlined from 'int main()' at /mnt/data/v26/FortressEngine/tests/nutrition.cpp:16:277:
+/usr/include/c++/14/bits/stl_algobase.h:452:30: warning: 'void* __builtin_memcpy(void*, const void*, long unsigned int)' writing between 69 and 544 bytes into a region of size 0 overflows the destination [-Wstringop-overflow=]
+  452 |             __builtin_memmove(__result, __first, sizeof(_Tp) * _Num);
+      |             ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/c++/14/bits/c++allocator.h:33,
+                 from /usr/include/c++/14/bits/allocator.h:46,
+                 from /usr/include/c++/14/vector:63:
+In member function '_Tp* std::__new_allocator<_Tp>::allocate(size_type, const void*) [with _Tp = DFDwarf]',
+    inlined from 'static _Tp* std::allocator_traits<std::allocator<_Tp1> >::allocate(allocator_type&, size_type) [with _Tp = DFDwarf]' at /usr/include/c++/14/bits/alloc_traits.h:515:28,
+    inlined from 'std::_Vector_base<_Tp, _Alloc>::pointer std::_Vector_base<_Tp, _Alloc>::_M_allocate(std::size_t) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/stl_vector.h:380:33,
+    inlined from 'void std::_Vector_base<_Tp, _Alloc>::_M_create_storage(std::size_t) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/stl_vector.h:398:44,
+    inlined from 'std::_Vector_base<_Tp, _Alloc>::_Vector_base(std::size_t, const allocator_type&) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/stl_vector.h:334:26,
+    inlined from 'std::vector<_Tp, _Alloc>::vector(size_type, const allocator_type&) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/stl_vector.h:557:47,
+    inlined from 'int main()' at /mnt/data/v26/FortressEngine/tests/nutrition.cpp:15:120:
+/usr/include/c++/14/bits/new_allocator.h:151:55: note: at offset 544 into destination object of size 544 allocated by 'operator new'
+  151 |         return static_cast<_Tp*>(_GLIBCXX_OPERATOR_NEW(__n * sizeof(_Tp)));
+      |                                                       ^
+/usr/include/c++/14/bits/new_allocator.h:151:55: note: at offset 544 into destination object of size 544 allocated by 'operator new'
+[ 46%] Built target farming_stress
+[ 46%] Built target sustainability_stress
+[ 46%] Built target long_horizon_stress
+[ 47%] Building CXX object CMakeFiles/economy_stress.dir/tests/economy_stress.cpp.o
+[ 48%] Linking CXX executable farming_tests
+[ 50%] Building CXX object CMakeFiles/economy_tests.dir/tests/economy.cpp.o
+[ 51%] Building CXX object CMakeFiles/navigation_policy_tests.dir/tests/navigation_policy.cpp.o
+[ 51%] Built target farming_tests
+[ 52%] Linking CXX executable nutrition_tests
+[ 53%] Building CXX object CMakeFiles/autonomous_portal_tests.dir/tests/autonomous_portal.cpp.o
+[ 53%] Built target nutrition_tests
+[ 55%] Linking CXX executable construction_tests
+[ 56%] Building CXX object CMakeFiles/portal_tests.dir/tests/portal.cpp.o
+[ 56%] Built target construction_tests
+[ 57%] Building CXX object CMakeFiles/removal_benchmark.dir/tests/removal_benchmark.cpp.o
+[ 59%] Linking CXX executable economy_stress
+[ 59%] Built target economy_stress
+[ 60%] Linking CXX executable metallurgy_tests
+[ 61%] Building CXX object CMakeFiles/chunk_graph_tests.dir/tests/chunk_graph.cpp.o
+[ 63%] Linking CXX executable manufacturing_tests
+[ 64%] Linking CXX executable navigation_policy_tests
+[ 64%] Built target metallurgy_tests
+[ 65%] Linking CXX executable autonomous_portal_tests
+[ 65%] Built target manufacturing_tests
+[ 67%] Building CXX object CMakeFiles/topology_tests.dir/tests/topology.cpp.o
+[ 67%] Built target navigation_policy_tests
+[ 68%] Building CXX object CMakeFiles/navigation_stress.dir/tests/navigation_stress.cpp.o
+[ 69%] Linking CXX executable removal_benchmark
+[ 69%] Built target autonomous_portal_tests
+[ 71%] Building CXX object CMakeFiles/resumable_tests.dir/tests/resumable.cpp.o
+[ 72%] Building CXX object CMakeFiles/incremental_tests.dir/tests/incremental.cpp.o
+[ 73%] Linking CXX executable portal_tests
+[ 75%] Linking CXX executable economy_tests
+[ 75%] Built target removal_benchmark
+[ 76%] Building CXX object CMakeFiles/connectivity_tests.dir/tests/connectivity.cpp.o
+[ 76%] Built target portal_tests
+[ 76%] Built target economy_tests
+[ 77%] Building CXX object CMakeFiles/scheduling_tests.dir/tests/scheduling.cpp.o
+[ 78%] Building CXX object CMakeFiles/scalability_benchmark.dir/tests/scalability.cpp.o
+[ 80%] Linking CXX executable incremental_tests
+[ 80%] Built target incremental_tests
+[ 81%] Linking CXX executable resumable_tests
+[ 82%] Linking CXX executable topology_tests
+[ 84%] Building CXX object CMakeFiles/fortress_tests.dir/tests/test.cpp.o
+[ 85%] Linking CXX executable chunk_graph_tests
+[ 86%] Linking CXX executable scheduling_tests
+[ 86%] Built target resumable_tests
+[ 86%] Built target topology_tests
+[ 88%] Building CXX object CMakeFiles/fortress_benchmark.dir/tests/benchmark.cpp.o
+[ 88%] Built target chunk_graph_tests
+[ 89%] Linking CXX executable connectivity_tests
+[ 90%] Building CXX object CMakeFiles/replay_tests.dir/tests/replay.cpp.o
+[ 90%] Built target scheduling_tests
+[ 92%] Building CXX object CMakeFiles/persistence_tests.dir/tests/persistence.cpp.o
+[ 93%] Linking CXX executable navigation_stress
+[ 93%] Built target connectivity_tests
+[ 94%] Linking CXX executable fortress_tests
+[ 94%] Built target navigation_stress
+[ 96%] Linking CXX executable scalability_benchmark
+[ 96%] Built target fortress_tests
+[ 97%] Linking CXX executable fortress_benchmark
+[ 97%] Built target scalability_benchmark
+[ 97%] Built target fortress_benchmark
+[ 98%] Linking CXX executable replay_tests
+[ 98%] Built target replay_tests
+[100%] Linking CXX executable persistence_tests
+[100%] Built target persistence_tests
+[  2%] Built target FortressEngine
+[  3%] Building CXX object CMakeFiles/flood_hazard_tests.dir/tests/flood_hazards.cpp.o
+[  6%] Built target populated_fluid_tests
+[  8%] Built target geological_economy_stress
+[ 11%] Built target hydraulic_structure_tests
+[ 14%] Built target hydraulic_structure_stress
+[ 19%] Built target fluid_tests
+[ 17%] Built target populated_fluid_stress
+[ 21%] Built target geology_tests
+[ 24%] Built target automation_tests
+[ 26%] Built target nutrition_tests
+[ 29%] Built target long_horizon_stress
+[ 32%] Built target sustainability_stress
+[ 34%] Built target item_lifecycle_tests
+[ 37%] Built target farming_stress
+[ 39%] Built target farming_tests
+[ 42%] Built target nutrition_stress
+[ 44%] Built target manufacturing_tests
+[ 47%] Built target production_recovery_tests
+[ 50%] Built target metallurgy_tests
+[ 52%] Built target construction_tests
+[ 55%] Built target economy_tests
+[ 57%] Built target economy_stress
+[ 60%] Built target autonomous_portal_tests
+[ 62%] Built target navigation_policy_tests
+[ 65%] Built target chunk_graph_tests
+[ 67%] Built target removal_benchmark
+[ 70%] Built target portal_tests
+[ 73%] Built target topology_tests
+[ 75%] Built target resumable_tests
+[ 78%] Built target incremental_tests
+[ 80%] Built target connectivity_tests
+[ 83%] Built target fortress_tests
+[ 85%] Built target navigation_stress
+[ 88%] Built target fortress_benchmark
+[ 91%] Built target scalability_benchmark
+[ 93%] Built target scheduling_tests
+[ 96%] Built target replay_tests
+[ 98%] Built target persistence_tests
+[100%] Linking CXX executable flood_hazard_tests
+[100%] Built target flood_hazard_tests
+[  2%] Built target FortressEngine
+[  3%] Building CXX object CMakeFiles/flood_hazard_stress.dir/tests/flood_hazard_stress.cpp.o
+[  5%] Building CXX object CMakeFiles/flood_hazard_tests.dir/tests/flood_hazards.cpp.o
+[  7%] Built target hydraulic_structure_tests
+[ 10%] Built target populated_fluid_tests
+[ 12%] Built target hydraulic_structure_stress
+[ 15%] Built target geological_economy_stress
+[ 17%] Built target populated_fluid_stress
+[ 20%] Built target fluid_tests
+[ 22%] Built target automation_tests
+[ 25%] Built target item_lifecycle_tests
+[ 30%] Built target long_horizon_stress
+[ 30%] Built target sustainability_stress
+[ 32%] Built target geology_tests
+[ 35%] Built target production_recovery_tests
+[ 37%] Built target nutrition_tests
+[ 40%] Built target nutrition_stress
+[ 42%] Built target farming_stress
+[ 45%] Built target farming_tests
+[ 47%] Built target metallurgy_tests
+[ 50%] Built target economy_stress
+[ 52%] Built target manufacturing_tests
+[ 55%] Built target construction_tests
+[ 57%] Built target navigation_policy_tests
+[ 60%] Built target portal_tests
+[ 63%] Built target economy_tests
+[ 65%] Built target autonomous_portal_tests
+[ 67%] Built target chunk_graph_tests
+[ 70%] Built target removal_benchmark
+[ 72%] Built target navigation_stress
+[ 75%] Built target topology_tests
+[ 77%] Built target resumable_tests
+[ 80%] Built target connectivity_tests
+[ 82%] Built target incremental_tests
+[ 85%] Built target scheduling_tests
+[ 87%] Built target scalability_benchmark
+[ 90%] Built target replay_tests
+[ 92%] Built target fortress_benchmark
+[ 95%] Built target fortress_tests
+[ 97%] Built target persistence_tests
+[ 98%] Linking CXX executable flood_hazard_tests
+[ 98%] Built target flood_hazard_tests
+In file included from /usr/include/c++/14/algorithm:60,
+                 from /mnt/data/v26/FortressEngine/tests/flood_hazard_stress.cpp:2:
+In static member function 'static _Up* std::__copy_move<_IsMove, true, std::random_access_iterator_tag>::__copy_m(_Tp*, _Tp*, _Up*) [with _Tp = DFFarm; _Up = DFFarm; bool _IsMove = false]',
+    inlined from '_OI std::__copy_move_a2(_II, _II, _OI) [with bool _IsMove = false; _II = DFFarm*; _OI = DFFarm*]' at /usr/include/c++/14/bits/stl_algobase.h:521:30,
+    inlined from '_OI std::__copy_move_a1(_II, _II, _OI) [with bool _IsMove = false; _II = DFFarm*; _OI = DFFarm*]' at /usr/include/c++/14/bits/stl_algobase.h:548:42,
+    inlined from '_OI std::__copy_move_a(_II, _II, _OI) [with bool _IsMove = false; _II = DFFarm*; _OI = DFFarm*]' at /usr/include/c++/14/bits/stl_algobase.h:555:31,
+    inlined from '_OI std::copy(_II, _II, _OI) [with _II = DFFarm*; _OI = DFFarm*]' at /usr/include/c++/14/bits/stl_algobase.h:651:7,
+    inlined from 'static _ForwardIterator std::__uninitialized_copy<true>::__uninit_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = DFFarm*; _ForwardIterator = DFFarm*]' at /usr/include/c++/14/bits/stl_uninitialized.h:147:27,
+    inlined from '_ForwardIterator std::uninitialized_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = DFFarm*; _ForwardIterator = DFFarm*]' at /usr/include/c++/14/bits/stl_uninitialized.h:185:15,
+    inlined from '_ForwardIterator std::__uninitialized_copy_a(_InputIterator, _InputIterator, _ForwardIterator, allocator<_Tp>&) [with _InputIterator = DFFarm*; _ForwardIterator = DFFarm*; _Tp = DFFarm]' at /usr/include/c++/14/bits/stl_uninitialized.h:373:37,
+    inlined from 'std::vector<_Tp, _Alloc>& std::vector<_Tp, _Alloc>::operator=(const std::vector<_Tp, _Alloc>&) [with _Tp = DFFarm; _Alloc = std::allocator<DFFarm>]' at /usr/include/c++/14/bits/vector.tcc:257:35,
+    inlined from 'int main(int, char**)' at /mnt/data/v26/FortressEngine/tests/flood_hazard_stress.cpp:17:123:
+/usr/include/c++/14/bits/stl_algobase.h:452:30: warning: 'void* __builtin_memcpy(void*, const void*, long unsigned int)' writing between 29 and 28000 bytes into a region of size 0 overflows the destination [-Wstringop-overflow=]
+  452 |             __builtin_memmove(__result, __first, sizeof(_Tp) * _Num);
+      |             ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/c++/14/bits/c++allocator.h:33,
+                 from /usr/include/c++/14/bits/allocator.h:46,
+                 from /usr/include/c++/14/string:43,
+                 from /usr/include/c++/14/bits/locale_classes.h:40,
+                 from /usr/include/c++/14/bits/ios_base.h:41,
+                 from /usr/include/c++/14/ios:44,
+                 from /usr/include/c++/14/ostream:40,
+                 from /usr/include/c++/14/iostream:41,
+                 from /mnt/data/v26/FortressEngine/tests/flood_hazard_stress.cpp:4:
+In member function '_Tp* std::__new_allocator<_Tp>::allocate(size_type, const void*) [with _Tp = DFFarm]',
+    inlined from 'static _Tp* std::allocator_traits<std::allocator<_CharT> >::allocate(allocator_type&, size_type) [with _Tp = DFFarm]' at /usr/include/c++/14/bits/alloc_traits.h:515:28,
+    inlined from 'std::_Vector_base<_Tp, _Alloc>::pointer std::_Vector_base<_Tp, _Alloc>::_M_allocate(std::size_t) [with _Tp = DFFarm; _Alloc = std::allocator<DFFarm>]' at /usr/include/c++/14/bits/stl_vector.h:380:33,
+    inlined from 'void std::_Vector_base<_Tp, _Alloc>::_M_create_storage(std::size_t) [with _Tp = DFFarm; _Alloc = std::allocator<DFFarm>]' at /usr/include/c++/14/bits/stl_vector.h:398:44,
+    inlined from 'std::_Vector_base<_Tp, _Alloc>::_Vector_base(std::size_t, const allocator_type&) [with _Tp = DFFarm; _Alloc = std::allocator<DFFarm>]' at /usr/include/c++/14/bits/stl_vector.h:334:26,
+    inlined from 'std::vector<_Tp, _Alloc>::vector(size_type, const allocator_type&) [with _Tp = DFFarm; _Alloc = std::allocator<DFFarm>]' at /usr/include/c++/14/bits/stl_vector.h:557:47,
+    inlined from 'int main(int, char**)' at /mnt/data/v26/FortressEngine/tests/flood_hazard_stress.cpp:16:41:
+/usr/include/c++/14/bits/new_allocator.h:151:55: note: at offset 28000 into destination object of size 28000 allocated by 'operator new'
+  151 |         return static_cast<_Tp*>(_GLIBCXX_OPERATOR_NEW(__n * sizeof(_Tp)));
+      |                                                       ^
+/usr/include/c++/14/bits/new_allocator.h:151:55: note: at offset 28000 into destination object of size 28000 allocated by 'operator new'
+In static member function 'static _Up* std::__copy_move<_IsMove, true, std::random_access_iterator_tag>::__copy_m(_Tp*, _Tp*, _Up*) [with _Tp = DFDwarf; _Up = DFDwarf; bool _IsMove = false]',
+    inlined from '_OI std::__copy_move_a2(_II, _II, _OI) [with bool _IsMove = false; _II = DFDwarf*; _OI = DFDwarf*]' at /usr/include/c++/14/bits/stl_algobase.h:521:30,
+    inlined from '_OI std::__copy_move_a1(_II, _II, _OI) [with bool _IsMove = false; _II = DFDwarf*; _OI = DFDwarf*]' at /usr/include/c++/14/bits/stl_algobase.h:548:42,
+    inlined from '_OI std::__copy_move_a(_II, _II, _OI) [with bool _IsMove = false; _II = DFDwarf*; _OI = DFDwarf*]' at /usr/include/c++/14/bits/stl_algobase.h:555:31,
+    inlined from '_OI std::copy(_II, _II, _OI) [with _II = DFDwarf*; _OI = DFDwarf*]' at /usr/include/c++/14/bits/stl_algobase.h:651:7,
+    inlined from 'static _ForwardIterator std::__uninitialized_copy<true>::__uninit_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = DFDwarf*; _ForwardIterator = DFDwarf*]' at /usr/include/c++/14/bits/stl_uninitialized.h:147:27,
+    inlined from '_ForwardIterator std::uninitialized_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = DFDwarf*; _ForwardIterator = DFDwarf*]' at /usr/include/c++/14/bits/stl_uninitialized.h:185:15,
+    inlined from '_ForwardIterator std::__uninitialized_copy_a(_InputIterator, _InputIterator, _ForwardIterator, allocator<_Tp>&) [with _InputIterator = DFDwarf*; _ForwardIterator = DFDwarf*; _Tp = DFDwarf]' at /usr/include/c++/14/bits/stl_uninitialized.h:373:37,
+    inlined from 'std::vector<_Tp, _Alloc>& std::vector<_Tp, _Alloc>::operator=(const std::vector<_Tp, _Alloc>&) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/vector.tcc:257:35,
+    inlined from 'int main(int, char**)' at /mnt/data/v26/FortressEngine/tests/flood_hazard_stress.cpp:16:577:
+/usr/include/c++/14/bits/stl_algobase.h:452:30: warning: 'void* __builtin_memcpy(void*, const void*, long unsigned int)' writing between 69 and 68000 bytes into a region of size 0 overflows the destination [-Wstringop-overflow=]
+  452 |             __builtin_memmove(__result, __first, sizeof(_Tp) * _Num);
+      |             ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In member function '_Tp* std::__new_allocator<_Tp>::allocate(size_type, const void*) [with _Tp = DFDwarf]',
+    inlined from 'static _Tp* std::allocator_traits<std::allocator<_CharT> >::allocate(allocator_type&, size_type) [with _Tp = DFDwarf]' at /usr/include/c++/14/bits/alloc_traits.h:515:28,
+    inlined from 'std::_Vector_base<_Tp, _Alloc>::pointer std::_Vector_base<_Tp, _Alloc>::_M_allocate(std::size_t) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/stl_vector.h:380:33,
+    inlined from 'void std::_Vector_base<_Tp, _Alloc>::_M_create_storage(std::size_t) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/stl_vector.h:398:44,
+    inlined from 'std::_Vector_base<_Tp, _Alloc>::_Vector_base(std::size_t, const allocator_type&) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/stl_vector.h:334:26,
+    inlined from 'std::vector<_Tp, _Alloc>::vector(size_type, const allocator_type&) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/stl_vector.h:557:47,
+    inlined from 'int main(int, char**)' at /mnt/data/v26/FortressEngine/tests/flood_hazard_stress.cpp:16:82:
+/usr/include/c++/14/bits/new_allocator.h:151:55: note: at offset 68000 into destination object of size 68000 allocated by 'operator new'
+  151 |         return static_cast<_Tp*>(_GLIBCXX_OPERATOR_NEW(__n * sizeof(_Tp)));
+      |                                                       ^
+/usr/include/c++/14/bits/new_allocator.h:151:55: note: at offset 68000 into destination object of size 68000 allocated by 'operator new'
+[100%] Linking CXX executable flood_hazard_stress
+[100%] Built target flood_hazard_stress
+[  2%] Built target FortressEngine
+[  5%] Built target flood_hazard_stress
+[  6%] Building CXX object CMakeFiles/flood_hazard_tests.dir/tests/flood_hazards.cpp.o
+[  8%] Built target hydraulic_structure_stress
+[ 11%] Built target hydraulic_structure_tests
+[ 13%] Built target populated_fluid_stress
+[ 16%] Built target geological_economy_stress
+[ 18%] Built target fluid_tests
+[ 21%] Built target populated_fluid_tests
+[ 23%] Built target automation_tests
+[ 26%] Built target geology_tests
+[ 28%] Built target nutrition_stress
+[ 31%] Built target sustainability_stress
+[ 33%] Built target item_lifecycle_tests
+[ 36%] Built target nutrition_tests
+[ 38%] Built target long_horizon_stress
+[ 41%] Built target production_recovery_tests
+[ 43%] Built target farming_tests
+[ 46%] Built target metallurgy_tests
+[ 48%] Built target farming_stress
+[ 53%] Built target navigation_policy_tests
+[ 56%] Built target economy_stress
+[ 53%] Built target manufacturing_tests
+[ 58%] Built target construction_tests
+[ 61%] Built target autonomous_portal_tests
+[ 63%] Built target economy_tests
+[ 66%] Built target portal_tests
+[ 68%] Built target chunk_graph_tests
+[ 71%] Built target resumable_tests
+[ 73%] Built target removal_benchmark
+[ 76%] Built target incremental_tests
+[ 78%] Built target navigation_stress
+[ 81%] Built target topology_tests
+[ 83%] Built target fortress_tests
+[ 86%] Built target connectivity_tests
+[ 88%] Built target fortress_benchmark
+[ 91%] Built target scalability_benchmark
+[ 93%] Built target persistence_tests
+[ 96%] Built target scheduling_tests
+[ 98%] Built target replay_tests
+[100%] Linking CXX executable flood_hazard_tests
+[100%] Built target flood_hazard_tests
+[  1%] Building CXX object CMakeFiles/FortressEngine.dir/src/engine.cpp.o
+[  2%] Linking CXX shared library libFortressEngine.so
+[  2%] Built target FortressEngine
+[  3%] Linking CXX executable hydraulic_structure_stress
+[  6%] Building CXX object CMakeFiles/flood_hazard_stress.dir/tests/flood_hazard_stress.cpp.o
+[  6%] Linking CXX executable hydraulic_structure_tests
+[  7%] Linking CXX executable geological_economy_stress
+[  8%] Linking CXX executable flood_hazard_tests
+[ 10%] Linking CXX executable fluid_tests
+[ 11%] Linking CXX executable populated_fluid_stress
+[ 12%] Linking CXX executable populated_fluid_tests
+[ 13%] Built target flood_hazard_tests
+[ 15%] Built target hydraulic_structure_tests
+[ 16%] Built target populated_fluid_tests
+[ 17%] Built target populated_fluid_stress
+[ 18%] Built target hydraulic_structure_stress
+[ 20%] Built target geological_economy_stress
+[ 21%] Built target fluid_tests
+[ 22%] Linking CXX executable automation_tests
+[ 23%] Linking CXX executable geology_tests
+[ 25%] Linking CXX executable long_horizon_stress
+[ 26%] Linking CXX executable item_lifecycle_tests
+[ 27%] Linking CXX executable nutrition_stress
+[ 28%] Linking CXX executable sustainability_stress
+[ 30%] Linking CXX executable nutrition_tests
+[ 31%] Built target nutrition_stress
+[ 32%] Built target automation_tests
+[ 33%] Linking CXX executable farming_stress
+[ 35%] Linking CXX executable production_recovery_tests
+[ 36%] Built target long_horizon_stress
+[ 37%] Built target nutrition_tests
+[ 38%] Built target geology_tests
+[ 40%] Built target sustainability_stress
+[ 41%] Built target item_lifecycle_tests
+[ 42%] Linking CXX executable metallurgy_tests
+[ 43%] Linking CXX executable farming_tests
+[ 45%] Built target farming_stress
+[ 46%] Linking CXX executable economy_stress
+[ 47%] Linking CXX executable construction_tests
+[ 48%] Linking CXX executable manufacturing_tests
+[ 50%] Built target production_recovery_tests
+[ 51%] Linking CXX executable economy_tests
+[ 52%] Built target metallurgy_tests
+[ 53%] Built target construction_tests
+[ 55%] Linking CXX executable navigation_policy_tests
+[ 56%] Built target manufacturing_tests
+[ 57%] Built target economy_stress
+[ 58%] Linking CXX executable autonomous_portal_tests
+[ 60%] Linking CXX executable portal_tests
+[ 61%] Built target farming_tests
+[ 62%] Linking CXX executable chunk_graph_tests
+[ 63%] Linking CXX executable removal_benchmark
+[ 65%] Linking CXX executable topology_tests
+[ 66%] Built target economy_tests
+[ 68%] Built target navigation_policy_tests
+[ 68%] Built target portal_tests
+[ 70%] Linking CXX executable navigation_stress
+[ 71%] Built target topology_tests
+[ 72%] Built target chunk_graph_tests
+[ 73%] Built target autonomous_portal_tests
+[ 75%] Linking CXX executable connectivity_tests
+[ 76%] Linking CXX executable resumable_tests
+[ 77%] Linking CXX executable incremental_tests
+[ 78%] Built target removal_benchmark
+[ 80%] Linking CXX executable scheduling_tests
+[ 81%] Linking CXX executable scalability_benchmark
+[ 82%] Linking CXX executable fortress_tests
+[ 83%] Built target navigation_stress
+[ 85%] Linking CXX executable fortress_benchmark
+[ 86%] Built target connectivity_tests
+[ 87%] Built target resumable_tests
+[ 88%] Built target incremental_tests
+[ 90%] Built target scheduling_tests
+[ 91%] Linking CXX executable replay_tests
+[ 92%] Linking CXX executable persistence_tests
+[ 93%] Built target scalability_benchmark
+[ 95%] Built target fortress_tests
+[ 96%] Built target fortress_benchmark
+[ 97%] Built target replay_tests
+[ 98%] Built target persistence_tests
+In file included from /usr/include/c++/14/algorithm:60,
+                 from /mnt/data/v26/FortressEngine/tests/flood_hazard_stress.cpp:2:
+In static member function 'static _Up* std::__copy_move<_IsMove, true, std::random_access_iterator_tag>::__copy_m(_Tp*, _Tp*, _Up*) [with _Tp = DFFarm; _Up = DFFarm; bool _IsMove = false]',
+    inlined from '_OI std::__copy_move_a2(_II, _II, _OI) [with bool _IsMove = false; _II = DFFarm*; _OI = DFFarm*]' at /usr/include/c++/14/bits/stl_algobase.h:521:30,
+    inlined from '_OI std::__copy_move_a1(_II, _II, _OI) [with bool _IsMove = false; _II = DFFarm*; _OI = DFFarm*]' at /usr/include/c++/14/bits/stl_algobase.h:548:42,
+    inlined from '_OI std::__copy_move_a(_II, _II, _OI) [with bool _IsMove = false; _II = DFFarm*; _OI = DFFarm*]' at /usr/include/c++/14/bits/stl_algobase.h:555:31,
+    inlined from '_OI std::copy(_II, _II, _OI) [with _II = DFFarm*; _OI = DFFarm*]' at /usr/include/c++/14/bits/stl_algobase.h:651:7,
+    inlined from 'static _ForwardIterator std::__uninitialized_copy<true>::__uninit_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = DFFarm*; _ForwardIterator = DFFarm*]' at /usr/include/c++/14/bits/stl_uninitialized.h:147:27,
+    inlined from '_ForwardIterator std::uninitialized_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = DFFarm*; _ForwardIterator = DFFarm*]' at /usr/include/c++/14/bits/stl_uninitialized.h:185:15,
+    inlined from '_ForwardIterator std::__uninitialized_copy_a(_InputIterator, _InputIterator, _ForwardIterator, allocator<_Tp>&) [with _InputIterator = DFFarm*; _ForwardIterator = DFFarm*; _Tp = DFFarm]' at /usr/include/c++/14/bits/stl_uninitialized.h:373:37,
+    inlined from 'std::vector<_Tp, _Alloc>& std::vector<_Tp, _Alloc>::operator=(const std::vector<_Tp, _Alloc>&) [with _Tp = DFFarm; _Alloc = std::allocator<DFFarm>]' at /usr/include/c++/14/bits/vector.tcc:257:35,
+    inlined from 'int main(int, char**)' at /mnt/data/v26/FortressEngine/tests/flood_hazard_stress.cpp:19:123:
+/usr/include/c++/14/bits/stl_algobase.h:452:30: warning: 'void* __builtin_memcpy(void*, const void*, long unsigned int)' writing between 29 and 28000 bytes into a region of size 0 overflows the destination [-Wstringop-overflow=]
+  452 |             __builtin_memmove(__result, __first, sizeof(_Tp) * _Num);
+      |             ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/c++/14/bits/c++allocator.h:33,
+                 from /usr/include/c++/14/bits/allocator.h:46,
+                 from /usr/include/c++/14/string:43,
+                 from /usr/include/c++/14/bits/locale_classes.h:40,
+                 from /usr/include/c++/14/bits/ios_base.h:41,
+                 from /usr/include/c++/14/ios:44,
+                 from /usr/include/c++/14/ostream:40,
+                 from /usr/include/c++/14/iostream:41,
+                 from /mnt/data/v26/FortressEngine/tests/flood_hazard_stress.cpp:4:
+In member function '_Tp* std::__new_allocator<_Tp>::allocate(size_type, const void*) [with _Tp = DFFarm]',
+    inlined from 'static _Tp* std::allocator_traits<std::allocator<_CharT> >::allocate(allocator_type&, size_type) [with _Tp = DFFarm]' at /usr/include/c++/14/bits/alloc_traits.h:515:28,
+    inlined from 'std::_Vector_base<_Tp, _Alloc>::pointer std::_Vector_base<_Tp, _Alloc>::_M_allocate(std::size_t) [with _Tp = DFFarm; _Alloc = std::allocator<DFFarm>]' at /usr/include/c++/14/bits/stl_vector.h:380:33,
+    inlined from 'void std::_Vector_base<_Tp, _Alloc>::_M_create_storage(std::size_t) [with _Tp = DFFarm; _Alloc = std::allocator<DFFarm>]' at /usr/include/c++/14/bits/stl_vector.h:398:44,
+    inlined from 'std::_Vector_base<_Tp, _Alloc>::_Vector_base(std::size_t, const allocator_type&) [with _Tp = DFFarm; _Alloc = std::allocator<DFFarm>]' at /usr/include/c++/14/bits/stl_vector.h:334:26,
+    inlined from 'std::vector<_Tp, _Alloc>::vector(size_type, const allocator_type&) [with _Tp = DFFarm; _Alloc = std::allocator<DFFarm>]' at /usr/include/c++/14/bits/stl_vector.h:557:47,
+    inlined from 'int main(int, char**)' at /mnt/data/v26/FortressEngine/tests/flood_hazard_stress.cpp:16:41:
+/usr/include/c++/14/bits/new_allocator.h:151:55: note: at offset 28000 into destination object of size 28000 allocated by 'operator new'
+  151 |         return static_cast<_Tp*>(_GLIBCXX_OPERATOR_NEW(__n * sizeof(_Tp)));
+      |                                                       ^
+/usr/include/c++/14/bits/new_allocator.h:151:55: note: at offset 28000 into destination object of size 28000 allocated by 'operator new'
+In static member function 'static _Up* std::__copy_move<_IsMove, true, std::random_access_iterator_tag>::__copy_m(_Tp*, _Tp*, _Up*) [with _Tp = DFDwarf; _Up = DFDwarf; bool _IsMove = false]',
+    inlined from '_OI std::__copy_move_a2(_II, _II, _OI) [with bool _IsMove = false; _II = DFDwarf*; _OI = DFDwarf*]' at /usr/include/c++/14/bits/stl_algobase.h:521:30,
+    inlined from '_OI std::__copy_move_a1(_II, _II, _OI) [with bool _IsMove = false; _II = DFDwarf*; _OI = DFDwarf*]' at /usr/include/c++/14/bits/stl_algobase.h:548:42,
+    inlined from '_OI std::__copy_move_a(_II, _II, _OI) [with bool _IsMove = false; _II = DFDwarf*; _OI = DFDwarf*]' at /usr/include/c++/14/bits/stl_algobase.h:555:31,
+    inlined from '_OI std::copy(_II, _II, _OI) [with _II = DFDwarf*; _OI = DFDwarf*]' at /usr/include/c++/14/bits/stl_algobase.h:651:7,
+    inlined from 'static _ForwardIterator std::__uninitialized_copy<true>::__uninit_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = DFDwarf*; _ForwardIterator = DFDwarf*]' at /usr/include/c++/14/bits/stl_uninitialized.h:147:27,
+    inlined from '_ForwardIterator std::uninitialized_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = DFDwarf*; _ForwardIterator = DFDwarf*]' at /usr/include/c++/14/bits/stl_uninitialized.h:185:15,
+    inlined from '_ForwardIterator std::__uninitialized_copy_a(_InputIterator, _InputIterator, _ForwardIterator, allocator<_Tp>&) [with _InputIterator = DFDwarf*; _ForwardIterator = DFDwarf*; _Tp = DFDwarf]' at /usr/include/c++/14/bits/stl_uninitialized.h:373:37,
+    inlined from 'std::vector<_Tp, _Alloc>& std::vector<_Tp, _Alloc>::operator=(const std::vector<_Tp, _Alloc>&) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/vector.tcc:257:35,
+    inlined from 'int main(int, char**)' at /mnt/data/v26/FortressEngine/tests/flood_hazard_stress.cpp:18:344:
+/usr/include/c++/14/bits/stl_algobase.h:452:30: warning: 'void* __builtin_memcpy(void*, const void*, long unsigned int)' writing between 69 and 68000 bytes into a region of size 0 overflows the destination [-Wstringop-overflow=]
+  452 |             __builtin_memmove(__result, __first, sizeof(_Tp) * _Num);
+      |             ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In member function '_Tp* std::__new_allocator<_Tp>::allocate(size_type, const void*) [with _Tp = DFDwarf]',
+    inlined from 'static _Tp* std::allocator_traits<std::allocator<_CharT> >::allocate(allocator_type&, size_type) [with _Tp = DFDwarf]' at /usr/include/c++/14/bits/alloc_traits.h:515:28,
+    inlined from 'std::_Vector_base<_Tp, _Alloc>::pointer std::_Vector_base<_Tp, _Alloc>::_M_allocate(std::size_t) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/stl_vector.h:380:33,
+    inlined from 'void std::_Vector_base<_Tp, _Alloc>::_M_create_storage(std::size_t) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/stl_vector.h:398:44,
+    inlined from 'std::_Vector_base<_Tp, _Alloc>::_Vector_base(std::size_t, const allocator_type&) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/stl_vector.h:334:26,
+    inlined from 'std::vector<_Tp, _Alloc>::vector(size_type, const allocator_type&) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/stl_vector.h:557:47,
+    inlined from 'int main(int, char**)' at /mnt/data/v26/FortressEngine/tests/flood_hazard_stress.cpp:16:82:
+/usr/include/c++/14/bits/new_allocator.h:151:55: note: at offset 68000 into destination object of size 68000 allocated by 'operator new'
+  151 |         return static_cast<_Tp*>(_GLIBCXX_OPERATOR_NEW(__n * sizeof(_Tp)));
+      |                                                       ^
+/usr/include/c++/14/bits/new_allocator.h:151:55: note: at offset 68000 into destination object of size 68000 allocated by 'operator new'
+[100%] Linking CXX executable flood_hazard_stress
+[100%] Built target flood_hazard_stress
+[  1%] Building CXX object CMakeFiles/FortressEngine.dir/src/engine.cpp.o
+[  2%] Linking CXX shared library libFortressEngine.so
+[  2%] Built target FortressEngine
+[  3%] Linking CXX executable populated_fluid_tests
+[  5%] Linking CXX executable hydraulic_structure_stress
+[  6%] Building CXX object CMakeFiles/flood_hazard_stress.dir/tests/flood_hazard_stress.cpp.o
+[  7%] Building CXX object CMakeFiles/flood_hazard_tests.dir/tests/flood_hazards.cpp.o
+[  8%] Linking CXX executable hydraulic_structure_tests
+[ 10%] Linking CXX executable fluid_tests
+[ 11%] Linking CXX executable geological_economy_stress
+[ 12%] Linking CXX executable populated_fluid_stress
+[ 13%] Built target hydraulic_structure_tests
+[ 15%] Linking CXX executable geology_tests
+[ 16%] Built target populated_fluid_stress
+[ 17%] Built target hydraulic_structure_stress
+[ 18%] Built target geological_economy_stress
+[ 20%] Built target populated_fluid_tests
+[ 21%] Built target fluid_tests
+[ 22%] Linking CXX executable automation_tests
+[ 23%] Linking CXX executable item_lifecycle_tests
+[ 25%] Linking CXX executable sustainability_stress
+[ 26%] Linking CXX executable long_horizon_stress
+[ 27%] Built target geology_tests
+[ 28%] Linking CXX executable nutrition_stress
+[ 30%] Linking CXX executable nutrition_tests
+[ 31%] Built target sustainability_stress
+[ 32%] Built target nutrition_stress
+[ 33%] Linking CXX executable farming_stress
+[ 35%] Built target automation_tests
+[ 36%] Built target item_lifecycle_tests
+[ 37%] Linking CXX executable production_recovery_tests
+[ 38%] Linking CXX executable farming_tests
+[ 40%] Built target long_horizon_stress
+[ 41%] Linking CXX executable metallurgy_tests
+[ 42%] Built target nutrition_tests
+[ 43%] Linking CXX executable manufacturing_tests
+[ 45%] Built target farming_stress
+[ 46%] Linking CXX executable construction_tests
+[ 47%] Linking CXX executable economy_stress
+[ 48%] Built target construction_tests
+[ 50%] Built target production_recovery_tests
+[ 51%] Built target manufacturing_tests
+[ 52%] Built target metallurgy_tests
+[ 53%] Linking CXX executable economy_tests
+[ 55%] Linking CXX executable navigation_policy_tests
+[ 56%] Built target farming_tests
+[ 57%] Linking CXX executable autonomous_portal_tests
+[ 58%] Built target economy_stress
+[ 60%] Linking CXX executable portal_tests
+[ 61%] Linking CXX executable removal_benchmark
+[ 62%] Built target economy_tests
+[ 63%] Built target autonomous_portal_tests
+[ 65%] Linking CXX executable chunk_graph_tests
+[ 66%] Built target portal_tests
+[ 67%] Built target navigation_policy_tests
+[ 68%] Linking CXX executable topology_tests
+[ 70%] Linking CXX executable resumable_tests
+[ 71%] Built target chunk_graph_tests
+[ 72%] Linking CXX executable incremental_tests
+[ 73%] Linking CXX executable navigation_stress
+[ 75%] Linking CXX executable connectivity_tests
+[ 76%] Built target removal_benchmark
+[ 77%] Built target topology_tests
+[ 78%] Built target resumable_tests
+[ 80%] Built target incremental_tests
+[ 81%] Linking CXX executable scheduling_tests
+[ 82%] Linking CXX executable scalability_benchmark
+[ 83%] Linking CXX executable fortress_tests
+[ 85%] Linking CXX executable fortress_benchmark
+[ 86%] Built target navigation_stress
+[ 87%] Built target connectivity_tests
+[ 88%] Built target scalability_benchmark
+[ 90%] Linking CXX executable replay_tests
+[ 91%] Built target scheduling_tests
+[ 92%] Built target fortress_tests
+[ 93%] Linking CXX executable persistence_tests
+[ 95%] Built target replay_tests
+[ 96%] Built target fortress_benchmark
+In file included from /usr/include/c++/14/algorithm:60,
+                 from /mnt/data/v26/FortressEngine/tests/flood_hazard_stress.cpp:2:
+In static member function 'static _Up* std::__copy_move<_IsMove, true, std::random_access_iterator_tag>::__copy_m(_Tp*, _Tp*, _Up*) [with _Tp = DFDwarf; _Up = DFDwarf; bool _IsMove = false]',
+    inlined from '_OI std::__copy_move_a2(_II, _II, _OI) [with bool _IsMove = false; _II = DFDwarf*; _OI = DFDwarf*]' at /usr/include/c++/14/bits/stl_algobase.h:521:30,
+    inlined from '_OI std::__copy_move_a1(_II, _II, _OI) [with bool _IsMove = false; _II = DFDwarf*; _OI = DFDwarf*]' at /usr/include/c++/14/bits/stl_algobase.h:548:42,
+    inlined from '_OI std::__copy_move_a(_II, _II, _OI) [with bool _IsMove = false; _II = DFDwarf*; _OI = DFDwarf*]' at /usr/include/c++/14/bits/stl_algobase.h:555:31,
+    inlined from '_OI std::copy(_II, _II, _OI) [with _II = DFDwarf*; _OI = DFDwarf*]' at /usr/include/c++/14/bits/stl_algobase.h:651:7,
+    inlined from 'static _ForwardIterator std::__uninitialized_copy<true>::__uninit_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = DFDwarf*; _ForwardIterator = DFDwarf*]' at /usr/include/c++/14/bits/stl_uninitialized.h:147:27,
+    inlined from '_ForwardIterator std::uninitialized_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = DFDwarf*; _ForwardIterator = DFDwarf*]' at /usr/include/c++/14/bits/stl_uninitialized.h:185:15,
+    inlined from '_ForwardIterator std::__uninitialized_copy_a(_InputIterator, _InputIterator, _ForwardIterator, allocator<_Tp>&) [with _InputIterator = DFDwarf*; _ForwardIterator = DFDwarf*; _Tp = DFDwarf]' at /usr/include/c++/14/bits/stl_uninitialized.h:373:37,
+    inlined from 'std::vector<_Tp, _Alloc>& std::vector<_Tp, _Alloc>::operator=(const std::vector<_Tp, _Alloc>&) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/vector.tcc:257:35,
+    inlined from 'int main(int, char**)' at /mnt/data/v26/FortressEngine/tests/flood_hazard_stress.cpp:19:344:
+/usr/include/c++/14/bits/stl_algobase.h:452:30: warning: 'void* __builtin_memcpy(void*, const void*, long unsigned int)' writing between 69 and 68000 bytes into a region of size 0 overflows the destination [-Wstringop-overflow=]
+  452 |             __builtin_memmove(__result, __first, sizeof(_Tp) * _Num);
+      |             ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /usr/include/x86_64-linux-gnu/c++/14/bits/c++allocator.h:33,
+                 from /usr/include/c++/14/bits/allocator.h:46,
+                 from /usr/include/c++/14/string:43,
+                 from /usr/include/c++/14/bits/locale_classes.h:40,
+                 from /usr/include/c++/14/bits/ios_base.h:41,
+                 from /usr/include/c++/14/ios:44,
+                 from /usr/include/c++/14/ostream:40,
+                 from /usr/include/c++/14/iostream:41,
+                 from /mnt/data/v26/FortressEngine/tests/flood_hazard_stress.cpp:4:
+In member function '_Tp* std::__new_allocator<_Tp>::allocate(size_type, const void*) [with _Tp = DFDwarf]',
+    inlined from 'static _Tp* std::allocator_traits<std::allocator<_CharT> >::allocate(allocator_type&, size_type) [with _Tp = DFDwarf]' at /usr/include/c++/14/bits/alloc_traits.h:515:28,
+    inlined from 'std::_Vector_base<_Tp, _Alloc>::pointer std::_Vector_base<_Tp, _Alloc>::_M_allocate(std::size_t) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/stl_vector.h:380:33,
+    inlined from 'void std::_Vector_base<_Tp, _Alloc>::_M_create_storage(std::size_t) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/stl_vector.h:398:44,
+    inlined from 'std::_Vector_base<_Tp, _Alloc>::_Vector_base(std::size_t, const allocator_type&) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/stl_vector.h:334:26,
+    inlined from 'std::vector<_Tp, _Alloc>::vector(size_type, const allocator_type&) [with _Tp = DFDwarf; _Alloc = std::allocator<DFDwarf>]' at /usr/include/c++/14/bits/stl_vector.h:557:47,
+    inlined from 'int main(int, char**)' at /mnt/data/v26/FortressEngine/tests/flood_hazard_stress.cpp:17:82:
+/usr/include/c++/14/bits/new_allocator.h:151:55: note: at offset 68000 into destination object of size 68000 allocated by 'operator new'
+  151 |         return static_cast<_Tp*>(_GLIBCXX_OPERATOR_NEW(__n * sizeof(_Tp)));
+      |                                                       ^
+/usr/include/c++/14/bits/new_allocator.h:151:55: note: at offset 68000 into destination object of size 68000 allocated by 'operator new'
+[ 97%] Built target persistence_tests
+[ 98%] Linking CXX executable flood_hazard_tests
+[ 98%] Built target flood_hazard_tests
+[100%] Linking CXX executable flood_hazard_stress
+[100%] Built target flood_hazard_stress
+[  2%] Built target FortressEngine
+[  5%] Built target flood_hazard_stress
+[  7%] Built target hydraulic_structure_stress
+[  8%] Building CXX object CMakeFiles/flood_hazard_tests.dir/tests/flood_hazards.cpp.o
+[ 11%] Built target hydraulic_structure_tests
+[ 13%] Built target fluid_tests
+[ 16%] Built target populated_fluid_tests
+[ 18%] Built target populated_fluid_stress
+[ 21%] Built target geological_economy_stress
+[ 23%] Built target automation_tests
+[ 26%] Built target geology_tests
+[ 28%] Built target item_lifecycle_tests
+[ 31%] Built target long_horizon_stress
+[ 33%] Built target sustainability_stress
+[ 36%] Built target nutrition_stress
+[ 38%] Built target nutrition_tests
+[ 41%] Built target farming_stress
+[ 43%] Built target production_recovery_tests
+[ 46%] Built target farming_tests
+[ 48%] Built target manufacturing_tests
+[ 51%] Built target metallurgy_tests
+[ 53%] Built target construction_tests
+[ 56%] Built target economy_stress
+[ 58%] Built target economy_tests
+[ 61%] Built target navigation_policy_tests
+[ 63%] Built target autonomous_portal_tests
+[ 66%] Built target portal_tests
+[ 71%] Built target chunk_graph_tests
+[ 71%] Built target removal_benchmark
+[ 73%] Built target topology_tests
+[ 76%] Built target resumable_tests
+[ 78%] Built target navigation_stress
+[ 81%] Built target incremental_tests
+[ 86%] Built target connectivity_tests
+[ 86%] Built target scheduling_tests
+[ 88%] Built target scalability_benchmark
+[ 93%] Built target fortress_benchmark
+[ 95%] Built target fortress_tests
+[ 96%] Built target replay_tests
+[ 98%] Built target persistence_tests
+[100%] Linking CXX executable flood_hazard_tests
+[100%] Built target flood_hazard_tests
+[  1%] Building CXX object CMakeFiles/FortressEngine.dir/src/engine.cpp.o
+[  2%] Linking CXX shared library libFortressEngine.so
+[  2%] Built target FortressEngine
+[  3%] Linking CXX executable flood_hazard_stress
+[  5%] Linking CXX executable hydraulic_structure_tests
+[  6%] Linking CXX executable flood_hazard_tests
+[  7%] Linking CXX executable hydraulic_structure_stress
+[ 10%] Built target hydraulic_structure_stress
+[ 10%] Built target hydraulic_structure_tests
+[ 11%] Built target flood_hazard_stress
+[ 12%] Built target flood_hazard_tests
+[ 13%] Linking CXX executable populated_fluid_stress
+[ 15%] Linking CXX executable fluid_tests
+[ 17%] Linking CXX executable populated_fluid_tests
+[ 17%] Linking CXX executable geological_economy_stress
+[ 18%] Built target populated_fluid_tests
+[ 20%] Built target geological_economy_stress
+[ 21%] Built target populated_fluid_stress
+[ 22%] Built target fluid_tests
+[ 23%] Linking CXX executable geology_tests
+[ 26%] Linking CXX executable automation_tests
+[ 26%] Linking CXX executable item_lifecycle_tests
+[ 27%] Linking CXX executable long_horizon_stress
+[ 30%] Built target geology_tests
+[ 30%] Built target item_lifecycle_tests
+[ 31%] Built target automation_tests
+[ 32%] Built target long_horizon_stress
+[ 33%] Linking CXX executable nutrition_stress
+[ 35%] Linking CXX executable sustainability_stress
+[ 36%] Linking CXX executable farming_stress
+[ 37%] Linking CXX executable nutrition_tests
+[ 38%] Built target nutrition_stress
+[ 40%] Built target sustainability_stress
+[ 41%] Built target farming_stress
+[ 42%] Built target nutrition_tests
+[ 43%] Linking CXX executable production_recovery_tests
+[ 45%] Linking CXX executable farming_tests
+[ 46%] Linking CXX executable metallurgy_tests
+[ 47%] Linking CXX executable manufacturing_tests
+[ 50%] Built target metallurgy_tests
+[ 50%] Built target farming_tests
+[ 51%] Built target production_recovery_tests
+[ 52%] Built target manufacturing_tests
+[ 53%] Linking CXX executable construction_tests
+[ 55%] Linking CXX executable economy_tests
+[ 56%] Linking CXX executable economy_stress
+[ 57%] Linking CXX executable navigation_policy_tests
+[ 58%] Built target economy_stress
+[ 60%] Built target construction_tests
+[ 61%] Built target economy_tests
+[ 63%] Linking CXX executable portal_tests
+[ 63%] Linking CXX executable autonomous_portal_tests
+[ 65%] Linking CXX executable removal_benchmark
+[ 66%] Built target navigation_policy_tests
+[ 67%] Linking CXX executable chunk_graph_tests
+[ 68%] Built target removal_benchmark
+[ 70%] Built target portal_tests
+[ 71%] Built target autonomous_portal_tests
+[ 73%] Linking CXX executable topology_tests
+[ 73%] Linking CXX executable navigation_stress
+[ 75%] Linking CXX executable resumable_tests
+[ 76%] Built target chunk_graph_tests
+[ 77%] Linking CXX executable incremental_tests
+[ 78%] Built target navigation_stress
+[ 80%] Built target topology_tests
+[ 81%] Built target resumable_tests
+[ 82%] Linking CXX executable connectivity_tests
+[ 83%] Linking CXX executable scheduling_tests
+[ 85%] Linking CXX executable scalability_benchmark
+[ 86%] Built target incremental_tests
+[ 87%] Linking CXX executable fortress_tests
+[ 88%] Built target connectivity_tests
+[ 91%] Built target scalability_benchmark
+[ 91%] Built target scheduling_tests
+[ 92%] Linking CXX executable fortress_benchmark
+[ 93%] Linking CXX executable replay_tests
+[ 95%] Linking CXX executable persistence_tests
+[ 96%] Built target fortress_tests
+[ 97%] Built target fortress_benchmark
+[100%] Built target persistence_tests
+[100%] Built target replay_tests
+[  2%] Built target FortressEngine
+[  6%] Building CXX object CMakeFiles/flood_hazard_tests.dir/tests/flood_hazards.cpp.o
+[  6%] Built target hydraulic_structure_tests
+[  8%] Built target flood_hazard_stress
+[ 11%] Built target hydraulic_structure_stress
+[ 13%] Built target populated_fluid_tests
+[ 16%] Built target populated_fluid_stress
+[ 18%] Built target fluid_tests
+[ 21%] Built target automation_tests
+[ 23%] Built target geology_tests
+[ 26%] Built target geological_economy_stress
+[ 28%] Built target item_lifecycle_tests
+[ 31%] Built target long_horizon_stress
+[ 33%] Built target sustainability_stress
+[ 36%] Built target nutrition_tests
+[ 38%] Built target nutrition_stress
+[ 41%] Built target farming_stress
+[ 43%] Built target production_recovery_tests
+[ 46%] Built target metallurgy_tests
+[ 48%] Built target farming_tests
+[ 51%] Built target manufacturing_tests
+[ 53%] Built target economy_stress
+[ 56%] Built target construction_tests
+[ 58%] Built target economy_tests
+[ 63%] Built target autonomous_portal_tests
+[ 63%] Built target navigation_policy_tests
+[ 66%] Built target portal_tests
+[ 71%] Built target removal_benchmark
+[ 71%] Built target chunk_graph_tests
+[ 73%] Built target topology_tests
+[ 76%] Built target navigation_stress
+[ 78%] Built target resumable_tests
+[ 81%] Built target incremental_tests
+[ 86%] Built target scheduling_tests
+[ 86%] Built target connectivity_tests
+[ 88%] Built target scalability_benchmark
+[ 91%] Built target fortress_benchmark
+[ 93%] Built target fortress_tests
+[ 96%] Built target replay_tests
+[ 98%] Built target persistence_tests
+[100%] Linking CXX executable flood_hazard_tests
+[100%] Built target flood_hazard_tests

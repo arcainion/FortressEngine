@@ -1,0 +1,27 @@
+Internal ctest changing into directory: /tmp/build358d3
+UpdateCTestConfiguration  from :/tmp/build358d3/DartConfiguration.tcl
+Parse Config file:/tmp/build358d3/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/build358d3/DartConfiguration.tcl
+Parse Config file:/tmp/build358d3/DartConfiguration.tcl
+Test project /tmp/build358d3
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 83
+    Start 83: structural_disaster_tests
+
+83: Test command: /tmp/build358d3/structural_disaster_tests
+83: Working Directory: /tmp/build358d3
+83: Test timeout computed to be: 1500
+83: two impacts, carrier rescue, stored recovery, redelivery, conservation and replay PASS ticks=46 p95_ms=0.028522 max_ms=0.050745
+1/1 Test #83: structural_disaster_tests ........   Passed    0.02 sec
+
+The following tests passed:
+	structural_disaster_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.02 sec

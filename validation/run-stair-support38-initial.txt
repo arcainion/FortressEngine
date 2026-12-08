@@ -1,0 +1,3 @@
+staircase collapse mode=0 original UID recovery/reuse, unaffected stair, checkpoint/replay PASS ticks=108
+staircase collapse mode=1 original UID recovery/reuse, unaffected stair, checkpoint/replay PASS ticks=155
+reverse lookup: 16 of 256 certificates visited; 240 unaffected cache hits; reference comparison and bidirectional index audit PASS

@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "stamp": {
+    "input_digest": "fdbe456dcd09ad1162b500939a5f9b3a821e5fbf34d108de3f77d35ca3e6c1b3",
+    "library_digest": "c53bb761f7a77a5a6e0255850753d592d53b9a6406fcf1faf741cc225ca22309",
+    "binary_digest": "588ef4b3bdb98ec67851a7e54c2b6e8612198200f7261c95784a9839720f2566",
+    "tests": [
+      "structural_stair_reconstruction_collapse_tests",
+      "structural_stair_reconstruction_removal_tests",
+      "structural_stair_reconstruction_activation_tests",
+      "structural_stair_reconstruction_emergency_tests",
+      "structural_stair_reconstruction_dependent_tests"
+    ]
+  },
+  "passed": [
+    "structural_stair_reconstruction_collapse_tests",
+    "structural_stair_reconstruction_removal_tests",
+    "structural_stair_reconstruction_activation_tests",
+    "structural_stair_reconstruction_emergency_tests",
+    "structural_stair_reconstruction_dependent_tests"
+  ],
+  "returncode": 0,
+  "junit_digest": "73317700e4f1db533be738de2e7469f43652e537827f1200365f3cf67dce47a3"
+}

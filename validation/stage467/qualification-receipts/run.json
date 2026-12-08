@@ -1,0 +1,24 @@
+{
+  "inventory_sha256": "25782440dee4955b1f58b6f4361f83080a9f15965ca4e0d90a21c640728534e8",
+  "shared_library_sha256": "a0cea4e73a9ab67f50f50d181bfe109927743a27343cc008a325e9e794714439",
+  "timeout_seconds": 90.0,
+  "jobs": 1,
+  "requested": [
+    "structural_closure_rollback_profile_small_tests",
+    "structural_closure_rollback_profile_medium_tests",
+    "structural_closure_rollback_profile_large_tests",
+    "structural_closure_broad_egress_tests",
+    "structural_closure_resumable_state_tests",
+    "structural_closure_resumable_invalidation_tests",
+    "structural_closure_resumable_narrow_tests",
+    "structural_closure_resumable_egress96_tests",
+    "structural_closure_resumable_egress128_tests",
+    "structural_closure_max_world_rollback_tests",
+    "structural_closure_multi_region_egress_tests",
+    "structural_closure_scan_atomicity_tests",
+    "structural_closure_max_scan_profile_tests",
+    "structural_closure_chunk_rollback_isolation_tests",
+    "structural_closure_dense_rollback_isolation_tests",
+    "structural_closure_repeated_max_profile_tests"
+  ]
+}

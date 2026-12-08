@@ -1,0 +1,4 @@
+[ 33%] Built target FortressEngine
+[ 66%] Building CXX object CMakeFiles/structural_persistent_rescue_tests.dir/tests/structural_persistent_rescue.cpp.o
+[100%] Linking CXX executable structural_persistent_rescue_tests
+[100%] Built target structural_persistent_rescue_tests

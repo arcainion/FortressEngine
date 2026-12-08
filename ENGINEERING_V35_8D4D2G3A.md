@@ -1,0 +1,11 @@
+# v0.35.8d.4d.2g.3a — Generalized support graph
+
+Baseline: v0.35.8d.4d.2g.3. Feature 84, ABI 1, envelope 63, journal 89.
+
+Production: opt-in `df_enable_support_graph` at tick zero after foundation support. Deterministic visited-set search over solid horizontal/downward edges to Z=0; completed surface horizontal adjacency can reach a valid anchor. Destroyed column targets are persisted and excluded from support search. Existing infrastructure query reports status 3 for destroyed columns. Envelope 63 wraps 62, stores sorted destroyed column coordinates, validates count/uniqueness/completed-column provenance and final graph support. Nested support validation is deferred only within the validated outer graph envelope. Unity activation wrapper added.
+
+Qualification: Release -O1 -DNDEBUG. Dry 128 ticks and wet 129 ticks public-command column construction, loss of vertical support with lateral connection surviving, two physical platforms, final anchor excavation, persistent column and surface destruction, ownership audit, byte-identical checkpoints, valid-checksum malformed checkpoint rejection, journal replay; wet branch conserves seven water units. Final CTest 13/13 selected suites, 2.83 seconds. Native library loaded; exports ABI 1 and feature 84. Initial failed test staging layouts retained in logs.
+
+Limitations: connectivity only, no load/strength/span budgets. Solid graph may travel through natural terrain horizontally; not a dedicated beam system. Full search on demand, no incremental graph caching. Column failure records permanent provenance and excludes the cell from graph support but does not independently remove solid terrain, which remains subject to geological physics. Natural walkability and gravity still use immediate solid support. Dedicated worker/item falling from this new platform cascade, disconnected cycle fixture, graph-enabled rescue/industrial recovery and public rejection of isolated construction remain unqualified. Prior compatibility tests do not activate graph mode. Full 109-suite run, Windows and Unity runtime not executed. Cross-version replay not qualified.
+
+Next: graph-aware physical column failure/landing, localized support invalidation, then multi-cell bridges with controlled spans and construction staging.

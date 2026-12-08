@@ -1,0 +1,6 @@
+[100%] Building CXX object CMakeFiles/structural_graph_failure_tests.dir/tests/structural_graph_failure.cpp.o
+Linking CXX executable structural_graph_failure_tests
+Built target structural_graph_failure_tests
+Building CXX object CMakeFiles/structural_graph_cache_tests.dir/tests/structural_graph_cache.cpp.o
+Linking CXX executable structural_graph_cache_tests
+Built target structural_graph_cache_tests

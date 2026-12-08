@@ -1,0 +1,8 @@
+Internal ctest changing into directory: /tmp/build358c5b
+Test project /tmp/build358c5b
+    Start 52: rescue_frontier_tests
+1/1 Test #52: rescue_frontier_tests ............   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.01 sec

@@ -1,0 +1,12 @@
+{
+  "baseline_archive": "FortressEngine-0.35.8d.4d.2g.3d.71.zip",
+  "baseline_sha256": "b06b32aac9b400609509572e83ccd3cb7e19ffe500e9cb4a32ef7da746ed8fd5",
+  "retained_files": 3315,
+  "existing_source_changes": [
+    "CMakeLists.txt",
+    "Unity/Assets/FortressEngine/Scripts/FortressSimulation.cs"
+  ],
+  "engine_sha256": "c2ad5c4eb1085ee014b3aa4aa2a7d28a2e10f411c4ab20412d0cbe08738a3eb8",
+  "header_sha256": "554794f908934936e7f781f16c4049b3b673472866bba7ec9d2119480f8d9392",
+  "pinvoke_sha256": "a5fe50ed99172f009d1fc7cb1a11e3674e243674a6ce2dc6797edccb30338dec"
+}

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="12"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="db339ffe83bf"
+	time="23"
+	timestamp="2026-12-06T02:41:24"
+	>
+	<testcase name="structural_cost_aware_access_tests" classname="structural_cost_aware_access_tests" time="0.495578" status="run">
+		<properties/>
+		<system-out>weighted=1 worker=3 walls=1 remaining cost=12 progress=0 probes=41
+rescue tick=15
+</system-out>
+	</testcase>
+	<testcase name="structural_cost_aware_access_legacy_tests" classname="structural_cost_aware_access_legacy_tests" time="0.676038" status="run">
+		<properties/>
+		<system-out>weighted=0 worker=2 walls=2 remaining cost=20 progress=1 probes=89
+rescue tick=22
+</system-out>
+	</testcase>
+	<testcase name="structural_cost_aware_access_budget_tests" classname="structural_cost_aware_access_budget_tests" time="2.17614" status="run">
+		<properties/>
+		<system-out>first probes=4096 cursor=5 active=0
+safety evaluations=842 reused=496
+tick=2 cursor=10 probes=4096 active=0
+tick=3 cursor=15 probes=4096 active=0
+tick=4 cursor=5 probes=4096 active=1
+deferred victim rescued tick=15
+</system-out>
+	</testcase>
+	<testcase name="structural_fair_access_tests" classname="structural_fair_access_tests" time="0.742501" status="run">
+		<properties/>
+		<system-out>tick=2 attempts=128 cursor=6,129 probes=256
+tick=3 fair attempts=3 fair admissions=1 legacy attempts=128 legacy admissions=0 active=1
+recovered tick=14
+</system-out>
+	</testcase>
+	<testcase name="structural_fair_access_routes_tests" classname="structural_fair_access_routes_tests" time="2.58937" status="run">
+		<properties/>
+		<system-out>route comparisons=80 builds=46 hits=248 invalidations=44 chunk checks=48
+</system-out>
+	</testcase>
+	<testcase name="structural_fair_access_fresh_group_tests" classname="structural_fair_access_fresh_group_tests" time="0.142822" status="run">
+		<properties/>
+		<system-out>fresh crowded group=511 fair probes=256 legacy probes=639 fair pops=32 legacy pops=32
+</system-out>
+	</testcase>
+	<testcase name="structural_durable_access_exhausted_tests" classname="structural_durable_access_exhausted_tests" time="0.76827" status="run">
+		<properties/>
+		<system-out>exhausted at tick=10 nodes=304
+first crowded tick=11 cursor=129 attempts=128 pending=0
+after exhaustion tick=12 restarts=0 attempts=3 active=1 worker=132
+victim recovered tick=23
+</system-out>
+	</testcase>
+	<testcase name="structural_durable_access_reset_tests" classname="structural_durable_access_reset_tests" time="0.703569" status="run">
+		<properties/>
+		<system-out>first crowded tick=2 cursor=129 attempts=128 pending=28
+after geometry reset tick=3 restarts=1 attempts=3 active=1 worker=132
+victim recovered tick=14
+</system-out>
+	</testcase>
+	<testcase name="structural_durable_access_events_tests" classname="structural_durable_access_events_tests" time="1.44642" status="run">
+		<properties/>
+		<system-out>tracked route chunks= 32 changed chunk visits=1 route builds=1
+two changed chunks: 2 visits, 2 rebuilds
+</system-out>
+	</testcase>
+	<testcase name="structural_precise_access_flow_tests" classname="structural_precise_access_flow_tests" time="4.18436" status="run">
+		<properties/>
+		<system-out>distant internal flow: target cooldown preserved, wakeups=0
+same-chunk remote flow: victim=30 xy=16,32 precise retained; coarse cleared; checks=6
+overflow: 4096 recorded events, subsequent local event conservatively wakes target PASS
+hydraulic wake tick=12 victim=30 internal wakeups=2 both modes wake local target
+</system-out>
+	</testcase>
+	<testcase name="structural_precise_access_worker_tests" classname="structural_precise_access_worker_tests" time="3.83389" status="run">
+		<properties/>
+		<system-out>worker arrival wake tick=15 victim=30 origin=22,42 arrived=22,41 wakeups=2 hauling=-1
+</system-out>
+	</testcase>
+	<testcase name="structural_precise_access_1000_tests" classname="structural_precise_access_1000_tests" time="14.5356" status="run">
+		<properties/>
+		<system-out>priority: incoming 11 ticks protected resident 10 ticks; equal deadline admitted, exhausted=28
+workers=1000 wake tick=11 victim=30 woken=2 retained=1 peak=64
+recovery tick=53 living=1000 wakes=2 priority deferrals=0 evictions=28 admitted=1
+</system-out>
+	</testcase>
+</testsuite>

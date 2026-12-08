@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="12"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="a41f95ce5e74"
+	time="73"
+	timestamp="2026-12-05T00:34:34"
+	>
+	<testcase name="structural_region_evacuation_corridor_tests" classname="structural_region_evacuation_corridor_tests" time="0.141225" status="run">
+		<properties/>
+		<system-out>two-site exit at 83, both demolished at 94
+</system-out>
+	</testcase>
+	<testcase name="structural_region_evacuation_queue_tests" classname="structural_region_evacuation_queue_tests" time="22.5789" status="run">
+		<properties/>
+		<system-out>built 65 of 65 at tick 159
+64-site queue remaining 0 peak 64 elapsed 61
+</system-out>
+	</testcase>
+	<testcase name="structural_operational_safety_rescue_tests" classname="structural_operational_safety_rescue_tests" time="0.541007" status="run">
+		<properties/>
+		<system-out>exact general access worker 2 victim 1 cancellation predicted and rejected; original reservation recovered victim at tick 333
+</system-out>
+	</testcase>
+	<testcase name="structural_operational_safety_haul_tests" classname="structural_operational_safety_haul_tests" time="0.107019" status="run">
+		<properties/>
+		<system-out>haul preview count 1 at tick 48
+natural carried cargo UID 2 worker 2 protected tick 48; delivered 51; safe demolition after delivery; actual counterfactual cancellation confirmed
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_operations_haul_tests" classname="structural_scheduled_operations_haul_tests" time="0.145302" status="run">
+		<properties/>
+		<system-out>old scheduled commit interrupted active haul; operational mode deferred at tick 49; delivery 53 demolition 57
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_operations_nutrition_tests" classname="structural_scheduled_operations_nutrition_tests" time="0.13645" status="run">
+		<properties/>
+		<system-out>two actual nutrition reservations at 47 protected, consumed 50; old guard cancelled both
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_operations_mixed_tests" classname="structural_scheduled_operations_mixed_tests" time="0.108266" status="run">
+		<properties/>
+		<system-out>mixed losses at 47: haul worker 3 UID 3 and nutrition worker 1 UID 2; demolition after service at 51
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduling_closure_fairness_tests" classname="structural_scheduling_closure_fairness_tests" time="0.100284" status="run">
+		<properties/>
+		<system-out>occupied target rejections per worker legacy=2 closure=1; independently reserved safe wall committed at tick 136; blocked stairs retained
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduling_closure_batch_tests" classname="structural_scheduling_closure_batch_tests" time="3.54395" status="run">
+		<properties/>
+		<system-out>hazard batch 8 clones, snapshots legacy=8 closure=1; mean ms legacy=288.292 closure=166.207
+cursor survives checkpoint and deletion of previous target; next batch begins at its successor; 9 jobs retained
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduling_closure_hazard_tests" classname="structural_scheduling_closure_hazard_tests" time="0.621001" status="run">
+		<properties/>
+		<system-out>nonempty hazard sets identical with independent clones; dependent worker evacuated at 146; three safe demolitions complete at 163
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduling_closure_queue_tests" classname="structural_scheduling_closure_queue_tests" time="67.7929" status="run">
+		<properties/>
+		<system-out>built 65 of 65 at tick 159
+queue tick 160 pending 64 reserved 64 previews 0
+queue tick 170 pending 61 reserved 61 previews 2
+queue tick 180 pending 46 reserved 46 previews 2
+queue tick 190 pending 36 reserved 36 previews 3
+queue tick 200 pending 17 reserved 17 previews 2
+queue tick 210 pending 9 reserved 9 previews 1
+queue tick 220 pending 0 reserved 0 previews 1
+64-site queue remaining 0 peak 64 elapsed 61
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduling_closure_activation_tests" classname="structural_scheduling_closure_activation_tests" time="0.0421013" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+</testsuite>

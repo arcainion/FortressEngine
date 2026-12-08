@@ -1,0 +1,5 @@
+localized live wall/stair/floor/column support: one check, three hits; cold/warm canonical equivalence PASS
+vertical chunk 0/1 staircase collapse; both original kits landed; checkpoint/replay PASS
+constructed staircase debris buried hauling worker; autonomous rescue, original cargo stockpiles and exact masonry reuse PASS ticks=79
+constructed wall debris buried hauling worker; autonomous rescue, original cargo stockpiles and exact masonry reuse PASS ticks=77
+cross-chunk surface certificate chain invalidated, unrelated bridge survives, original kits and cold/warm replay PASS

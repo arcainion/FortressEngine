@@ -1,0 +1,14 @@
+{
+  "inventory_sha256": "99431f406ad6b2b629870cc4f2c2c5b591532a1dd50daf5010adf62763ba7898",
+  "shared_library_sha256": "a0cea4e73a9ab67f50f50d181bfe109927743a27343cc008a325e9e794714439",
+  "timeout_seconds": 120.0,
+  "jobs": 2,
+  "requested": [
+    "physical_bridge_geological_recovery_tests",
+    "physical_bridge_geological_atomic_tests",
+    "physical_bridge_geological_slow_tests",
+    "physical_bridge_geological_downfault_tests",
+    "physical_bridge_geological_downpublish_tests",
+    "physical_bridge_geological_capacity_tests"
+  ]
+}

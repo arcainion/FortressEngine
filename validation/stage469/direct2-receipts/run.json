@@ -1,0 +1,28 @@
+{
+  "inventory_sha256": "f321eeae4e075a9f17bc0efd7a1f59de5fb8e94cfd3828b7b329c8eeca7525d7",
+  "shared_library_sha256": "a0cea4e73a9ab67f50f50d181bfe109927743a27343cc008a325e9e794714439",
+  "timeout_seconds": 90.0,
+  "jobs": 3,
+  "requested": [
+    "physical_bridge_footing_restore_tests",
+    "physical_bridge_mixed_frontier_tests",
+    "physical_bridge_mixed_frontier_publication_atomic_tests",
+    "physical_bridge_mixed_frontier_horizontal_atomic_tests",
+    "physical_bridge_mixed_frontier_vertical_atomic_tests",
+    "physical_bridge_mixed_direction_recovery_tests",
+    "physical_bridge_mixed_direction_recovery_three_tests",
+    "physical_bridge_mixed_direction_recovery_publishfault_tests",
+    "physical_bridge_mixed_direction_recovery_firstfault_tests",
+    "physical_bridge_mixed_direction_recovery_secondfault_tests",
+    "physical_bridge_mixed_direction_recovery_thirdfault_tests",
+    "physical_bridge_deep_downward_recovery_tests",
+    "physical_bridge_deep_downward_recovery_four_tests",
+    "physical_bridge_deep_downward_recovery_dormant_tests",
+    "physical_bridge_deep_downward_recovery_publishfault_tests",
+    "physical_bridge_deep_downward_recovery_fourfault_tests",
+    "physical_bridge_fair_goal_recovery_tests",
+    "physical_bridge_fair_goal_recovery_competition_tests",
+    "physical_bridge_fair_goal_recovery_replacement_tests",
+    "physical_bridge_fair_goal_recovery_fault_tests"
+  ]
+}

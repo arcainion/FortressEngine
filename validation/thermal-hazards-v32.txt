@@ -1,0 +1,2 @@
+first tick health 9656
+thermal escape, conservation, version 22 continuation and replay passed

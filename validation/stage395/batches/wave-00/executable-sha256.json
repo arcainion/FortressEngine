@@ -1,0 +1,6 @@
+{
+  "structural_frontier_compaction_tests": "4d4dd6021f60f9b39eff69b624525383fa3d7818dac0b8e99a883435914d8eef",
+  "structural_scheduled_demolition_tests": "bc860b0ddeb9494f5fa3c8703ba3548e8dff788572edadf0c3ab200fd33c899a",
+  "structural_dynamic_access_tests": "77f0bb760e3df1391b690e64d8da649c240f583f526d837bf627fc47562b52db",
+  "structural_access_safety_tests": "52a3912cb071865e6a60e01a7d192b0aa9a462331d7b9ae9fcca18c050f2730b"
+}

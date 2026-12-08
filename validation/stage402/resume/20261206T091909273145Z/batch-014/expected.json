@@ -1,0 +1,8 @@
+[
+  "structural_smelting_tests",
+  "structural_stair_support_tests",
+  "structural_staircase_tests",
+  "structural_stockpile_collapse_tests",
+  "structural_stored_crafting_tests",
+  "structural_support_graph_tests"
+]

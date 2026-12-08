@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="1"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="db339ffe83bf"
+	time="105"
+	timestamp="2026-12-06T02:48:57"
+	>
+	<testcase name="structural_closure_max_scan_profile_tests" classname="structural_closure_max_scan_profile_tests" time="105.197" status="run">
+		<properties/>
+		<system-out>max scan phases=3 optimized_mean_ms=0.133 deep_copy_mean_ms=1.914 peak_process_RSS_KiB=2301004 identical=PASS
+</system-out>
+	</testcase>
+</testsuite>

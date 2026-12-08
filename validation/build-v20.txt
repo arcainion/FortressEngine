@@ -1,0 +1,34 @@
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/f20
+[  3%] Built target FortressEngine
+[  6%] Built target automation_tests
+[ 10%] Built target farming_stress
+[ 12%] Building CXX object CMakeFiles/sustainability_stress.dir/tests/sustainability.cpp.o
+[ 15%] Built target farming_tests
+[ 18%] Built target metallurgy_tests
+[ 22%] Built target nutrition_tests
+[ 25%] Built target production_recovery_tests
+[ 29%] Built target nutrition_stress
+[ 32%] Built target construction_tests
+[ 36%] Built target economy_tests
+[ 39%] Built target manufacturing_tests
+[ 43%] Built target autonomous_portal_tests
+[ 46%] Built target navigation_policy_tests
+[ 50%] Built target economy_stress
+[ 53%] Built target removal_benchmark
+[ 56%] Built target portal_tests
+[ 60%] Built target topology_tests
+[ 63%] Built target navigation_stress
+[ 67%] Built target chunk_graph_tests
+[ 70%] Built target resumable_tests
+[ 74%] Built target incremental_tests
+[ 77%] Built target connectivity_tests
+[ 81%] Built target scalability_benchmark
+[ 84%] Built target fortress_tests
+[ 87%] Built target scheduling_tests
+[ 91%] Built target replay_tests
+[ 94%] Built target fortress_benchmark
+[ 98%] Built target persistence_tests
+[100%] Linking CXX executable sustainability_stress
+[100%] Built target sustainability_stress

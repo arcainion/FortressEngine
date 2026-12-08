@@ -1,0 +1,8 @@
+df_enable_debris_impact export verified
+df_enable_surface_debris export verified
+df_save export verified
+df_load export verified
+df_replay export verified
+df_audit_logistics export verified
+df_get_structural_impact export verified
+ABI 1 feature 92

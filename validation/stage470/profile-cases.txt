@@ -1,0 +1,3 @@
+structural_closure_max_world_rollback_tests
+structural_closure_max_scan_profile_tests
+structural_closure_repeated_max_profile_tests

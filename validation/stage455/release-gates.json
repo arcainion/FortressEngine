@@ -1,0 +1,40 @@
+{
+  "version": "0.35.8d.4d.2g.4.50",
+  "status": "TARGETED_VALIDATED_CONCURRENT_RECONSTRUCTION_PARTIAL_SERIES_OPEN",
+  "series_closed": false,
+  "feature": 217,
+  "abi": 1,
+  "checkpoint_envelope": 166,
+  "journal_commands": [
+    201
+  ],
+  "exports": 280,
+  "registered_native_tests": 558,
+  "linux_native_passed": 5,
+  "linux_native_not_run": 553,
+  "linux_release_optimized_build": "INTERRUPTED",
+  "linux_O0_build": "PASS",
+  "replay_fixtures": 416,
+  "native_replay_passed": 15,
+  "native_replay_not_run": 401,
+  "frozen_inputs": 1517,
+  "windows": "NOT_RUN",
+  "unity": "NOT_RUN",
+  "source_sha256": "6fa651b45e7f54074055452765cf30c84e1908813f499ae9426cca768df943ae",
+  "linux_library_sha256": "e4196ffa0cd36ebce143ef25adedcb95cf830fee3e2c93655a47cfc12196c69d",
+  "qualification": {
+    "dual_active_admission": "PASS",
+    "distinct_workers_excavated": "PASS",
+    "hazard_isolation_one_tick": "PASS",
+    "capacity_rejection": "PASS",
+    "dual_slot_cancellation": "PASS",
+    "malformed_duplicate_worker_goal_overcommit": "PASS",
+    "activation_allocation_rollback": "PASS",
+    "two_worker_two_kit_reconstruction_separate_placement": "PASS",
+    "both_workers_excavate_and_both_goals_complete_same_run": "OPEN",
+    "physical_partial_fixture": "kit 5 installed; kit 4 unreachable/deferred at tick 999",
+    "native_abi_smoke": "PASS",
+    "full_concurrent_transaction_fault_sweeps": "OPEN",
+    "large_world_rollback": "OPEN"
+  }
+}

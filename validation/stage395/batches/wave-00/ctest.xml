@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="36"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="db339ffe83bf"
+	time="69"
+	timestamp="2026-12-06T02:35:33"
+	>
+	<testcase name="structural_dynamic_access_tests" classname="structural_dynamic_access_tests" time="0.529903" status="run">
+		<properties/>
+		<system-out>alternative=0 tick=2 recheck visits=11 attempts=1 admissions=1 alternative probes=0 alternative admissions=0 legacy active=0
+recovered tick=13
+</system-out>
+	</testcase>
+	<testcase name="structural_dynamic_access_alternative_tests" classname="structural_dynamic_access_alternative_tests" time="0.55395" status="run">
+		<properties/>
+		<system-out>alternative=1 tick=2 recheck visits=11 attempts=1 admissions=1 alternative probes=36 alternative admissions=1 legacy active=0
+recovered tick=13
+</system-out>
+	</testcase>
+	<testcase name="structural_dynamic_access_512_tests" classname="structural_dynamic_access_512_tests" time="1.18885" status="run">
+		<properties/>
+		<system-out>large recovered=2 peak=2 resumed=2 tick=26
+512 original kits stored tick=152
+</system-out>
+	</testcase>
+	<testcase name="structural_dynamic_access_structure_tests" classname="structural_dynamic_access_structure_tests" time="1.00304" status="run">
+		<properties/>
+		<system-out>actual stair=4561 worker=2 tile=4561 tick=56
+structural replacement=1 recovered=2 tick=80
+</system-out>
+	</testcase>
+	<testcase name="structural_dynamic_access_saturation_tests" classname="structural_dynamic_access_saturation_tests" time="4.46887" status="run">
+		<properties/>
+		<system-out>saturation tick1 probes=4096 cursor=32 frontiers=32
+saturation frontier storage nodes=1664 logical compact node bytes=13312 node capacity bytes=16384 visited bitmap capacity bytes=6144
+settled/origin records=1024 heap records=640 previous logical index+heap bytes=18432 compact logical index+heap bytes=4608 index vector capacity bytes=2048
+saturation tick2 probes=4093 resumed=32 active=1
+saturation victim36 recovered tick=13
+</system-out>
+	</testcase>
+	<testcase name="structural_dynamic_access_integrated_tests" classname="structural_dynamic_access_integrated_tests" time="3.49956" status="run">
+		<properties/>
+		<system-out>integrated tick=172 pending=0 rescued=2 industrial overlap=1 construction overlap=1 peak=2
+</system-out>
+	</testcase>
+	<testcase name="structural_access_safety_tests" classname="structural_access_safety_tests" time="2.30601" status="run">
+		<properties/>
+		<system-out>certificate builds=6 hits=212 invalidations=4 chunk checks=8 cached=2
+</system-out>
+	</testcase>
+	<testcase name="structural_access_safety_capacity_tests" classname="structural_access_safety_capacity_tests" time="0.118199" status="run">
+		<properties/>
+		<system-out>cache capacity=1024 builds=1296 evicted=1024 remaining=272
+</system-out>
+	</testcase>
+	<testcase name="structural_access_safety_integrated_tests" classname="structural_access_safety_integrated_tests" time="3.81754" status="run">
+		<properties/>
+		<system-out>before collapse tick=84 excavator=2 tile=18207 stair=18207 held=8 construction=1
+integrated collapse recovered=2 replacement=1 pending=0 tick=249
+</system-out>
+	</testcase>
+	<testcase name="structural_access_safety_repeated_tests" classname="structural_access_safety_repeated_tests" time="3.96466" status="run">
+		<properties/>
+		<system-out>before collapse tick=190 excavator=3 tile=18201 stair=18207 held=8 construction=1
+replacement candidate tick=191 worker=2 tile=18207 other=18207 progress=0
+replacement candidate tick=192 worker=2 tile=18207 other=18207 progress=1
+second collapse tick=193 worker=2
+integrated collapse recovered=3 replacement=1 pending=0 tick=369
+</system-out>
+	</testcase>
+	<testcase name="structural_access_safety_differential_tests" classname="structural_access_safety_differential_tests" time="8.17141" status="run">
+		<properties/>
+		<system-out>differential comparisons=2525 positive=500 negative=2025 hits=2181 builds=344 invalidations=319
+</system-out>
+	</testcase>
+	<testcase name="structural_fair_access_repeated_tests" classname="structural_fair_access_repeated_tests" time="4.04991" status="run">
+		<properties/>
+		<system-out>before collapse tick=190 excavator=3 tile=18201 stair=18207 held=8 construction=1
+replacement candidate tick=191 worker=2 tile=18207 other=18207 progress=0
+replacement candidate tick=192 worker=2 tile=18207 other=18207 progress=1
+second collapse tick=193 worker=2
+integrated collapse recovered=3 replacement=1 pending=0 tick=369
+</system-out>
+	</testcase>
+	<testcase name="structural_durable_access_repeated_tests" classname="structural_durable_access_repeated_tests" time="4.29709" status="run">
+		<properties/>
+		<system-out>before collapse tick=190 excavator=2 tile=18207 stair=18207 held=8 construction=1
+replacement candidate tick=191 worker=3 tile=18201 other=18201 progress=0
+replacement candidate tick=192 worker=3 tile=18201 other=18201 progress=1
+second collapse tick=193 worker=3
+integrated collapse recovered=3 replacement=1 pending=0 tick=369
+</system-out>
+	</testcase>
+	<testcase name="structural_durable_access_saturation_tests" classname="structural_durable_access_saturation_tests" time="4.51385" status="run">
+		<properties/>
+		<system-out>saturation tick1 probes=4096 cursor=32 frontiers=32
+saturation frontier storage nodes=1664 logical compact node bytes=13312 node capacity bytes=16384 visited bitmap capacity bytes=6144
+settled/origin records=1888 heap records=640 previous logical index+heap bytes=25344 compact logical index+heap bytes=6336 index vector capacity bytes=4096
+saturation tick2 probes=4093 resumed=32 active=1
+saturation victim36 recovered tick=13
+</system-out>
+	</testcase>
+	<testcase name="structural_frontier_compaction_tests" classname="structural_frontier_compaction_tests" time="1.07968" status="run">
+		<properties/>
+		<system-out>exhausted nodes=304 released visited entries=304 unique approach tiles=176 initial index visits=304 warm index rebuilds=0 mask builds=3 mask hits=11 chunk checks=12 local geometry reset PASS tick=14
+</system-out>
+	</testcase>
+	<testcase name="structural_frontier_route_boundary_tests" classname="structural_frontier_route_boundary_tests" time="3.92123" status="run">
+		<properties/>
+		<system-out>active route blocked before next excavation step; independent route advanced; both recovered tick=35
+</system-out>
+	</testcase>
+	<testcase name="structural_frontier_triple_interruption_tests" classname="structural_frontier_triple_interruption_tests" time="9.40796" status="run">
+		<properties/>
+		<system-out>triple alignment tick=331 progress=1 industry=342 construction=327 excavator=2
+triple collapse tick=332 original victim plus three interrupted workers buried; total=6
+triple recovery tick=629 recovered=6 pending=0 replacement=1 construction UID=12 state=0
+triple physical material recovery complete tick=790 walls=12 water=9
+</system-out>
+	</testcase>
+	<testcase name="structural_frontier_bitmap_differential_tests" classname="structural_frontier_bitmap_differential_tests" time="0.0315211" status="run">
+		<properties/>
+		<system-out>bitmap differential cases=80 exact expansions=11973 peak nodes=572 node bytes=8 bitmap bytes=192
+</system-out>
+	</testcase>
+	<testcase name="structural_immediate_access_tests" classname="structural_immediate_access_tests" time="4.2585" status="run">
+		<properties/>
+		<system-out>wall edit cancelled route immediately; independent route advanced; both recovered tick=35
+</system-out>
+	</testcase>
+	<testcase name="structural_immediate_access_water_tests" classname="structural_immediate_access_water_tests" time="2.98503" status="run">
+		<properties/>
+		<system-out>same-tick flood and repair cancelled route; independent route advanced; both recovered tick=29
+</system-out>
+	</testcase>
+	<testcase name="structural_immediate_access_triple_tests" classname="structural_immediate_access_triple_tests" time="8.37392" status="run">
+		<properties/>
+		<system-out>triple alignment tick=331 progress=1 industry=342 construction=327 excavator=2
+triple collapse tick=332 original victim plus three interrupted workers buried; total=6
+triple recovery tick=629 recovered=6 pending=0 replacement=1 construction UID=12 state=0
+triple physical material recovery complete tick=790 walls=12 water=9
+</system-out>
+	</testcase>
+	<testcase name="structural_managed_access_triple_tests" classname="structural_managed_access_triple_tests" time="8.58564" status="run">
+		<properties/>
+		<system-out>triple alignment tick=331 progress=1 industry=342 construction=327 excavator=2
+triple collapse tick=332 original victim plus three interrupted workers buried; total=6
+triple recovery tick=629 recovered=6 pending=0 replacement=1 construction UID=12 state=0
+triple physical material recovery complete tick=790 walls=12 water=9
+</system-out>
+	</testcase>
+	<testcase name="structural_cooled_access_triple_tests" classname="structural_cooled_access_triple_tests" time="8.81166" status="run">
+		<properties/>
+		<system-out>triple alignment tick=331 progress=1 industry=342 construction=327 excavator=2
+triple collapse tick=332 original victim plus three interrupted workers buried; total=6
+triple recovery tick=629 recovered=6 pending=0 replacement=1 construction UID=12 state=0
+triple physical material recovery complete tick=790 walls=12 water=9
+</system-out>
+	</testcase>
+	<testcase name="structural_adaptive_access_triple_tests" classname="structural_adaptive_access_triple_tests" time="9.03767" status="run">
+		<properties/>
+		<system-out>triple alignment tick=331 progress=1 industry=342 construction=327 excavator=2
+triple collapse tick=332 original victim plus three interrupted workers buried; total=6
+triple recovery tick=629 recovered=6 pending=0 replacement=1 construction UID=12 state=0
+triple physical material recovery complete tick=790 walls=12 water=9
+</system-out>
+	</testcase>
+	<testcase name="structural_reactive_access_triple_tests" classname="structural_reactive_access_triple_tests" time="10.1976" status="run">
+		<properties/>
+		<system-out>triple alignment tick=331 progress=1 industry=342 construction=327 excavator=2
+triple collapse tick=332 original victim plus three interrupted workers buried; total=6
+triple recovery tick=629 recovered=6 pending=0 replacement=1 construction UID=12 state=0
+triple physical material recovery complete tick=790 walls=12 water=9
+</system-out>
+	</testcase>
+	<testcase name="structural_precise_access_triple_tests" classname="structural_precise_access_triple_tests" time="10.5353" status="run">
+		<properties/>
+		<system-out>triple alignment tick=331 progress=1 industry=342 construction=327 excavator=2
+triple collapse tick=332 original victim plus three interrupted workers buried; total=6
+triple recovery tick=629 recovered=6 pending=0 replacement=1 construction UID=12 state=0
+triple physical material recovery complete tick=790 walls=12 water=9
+</system-out>
+	</testcase>
+	<testcase name="structural_vertical_triple_tests" classname="structural_vertical_triple_tests" time="9.88181" status="run">
+		<properties/>
+		<system-out>triple alignment tick=331 progress=1 industry=342 construction=327 excavator=2
+triple collapse tick=332 original victim plus three interrupted workers buried; total=6
+triple recovery tick=629 recovered=6 pending=0 replacement=1 construction UID=12 state=0
+triple physical material recovery complete tick=790 walls=12 water=9
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_demolition_wall_tests" classname="structural_scheduled_demolition_wall_tests" time="0.184375" status="run">
+		<properties/>
+		<system-out>queued 37 cancelled at 51 completed 65 uid=1, no internal journal command
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_demolition_dependents_tests" classname="structural_scheduled_demolition_dependents_tests" time="0.211265" status="run">
+		<properties/>
+		<system-out>unsafe column deferred; floor removed 108 column removed 120
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_demolition_stale_tests" classname="structural_scheduled_demolition_stale_tests" time="0.145035" status="run">
+		<properties/>
+		<system-out>destroyed target invalidates scheduled job, rebuilt UID remains live; six malformed saves rejected
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_demolition_guard_tests" classname="structural_scheduled_demolition_guard_tests" time="0.0997249" status="run">
+		<properties/>
+		<system-out>commit safety rejected newly occupied bridge at tick 51 (occupancy staged at progress four); history unchanged
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_demolition_rescue_tests" classname="structural_scheduled_demolition_rescue_tests" time="1.06195" status="run">
+		<properties/>
+		<system-out>active rescue protected until recovery tick 333, scheduled stair demolition completed at 341
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_demolition_faces_tests" classname="structural_scheduled_demolition_faces_tests" time="0.260476" status="run">
+		<properties/>
+		<system-out>legacy nearest face blocked; alternative dry face selected, probes=247
+autonomous completion tick 51
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_demolition_budget_tests" classname="structural_scheduled_demolition_budget_tests" time="0.347927" status="run">
+		<properties/>
+		<system-out>preview budget preserves progress four, completion tick 54
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_demolition_page_tests" classname="structural_scheduled_demolition_page_tests" time="0.20312" status="run">
+		<properties/>
+		<system-out>four matching events paginated across six global events, cursor monotonic
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_demolition_contention_tests" classname="structural_scheduled_demolition_contention_tests" time="2.33787" status="run">
+		<properties/>
+		<system-out>nine physical jobs: eight committed on first tick, retained ninth progress four and completed on next tick 561; legacy reset progress
+</system-out>
+	</testcase>
+</testsuite>

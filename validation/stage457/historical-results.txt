@@ -1,0 +1,5 @@
+control 0
+cancel 0
+hazard 0
+physical 0
+dormant 0

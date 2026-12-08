@@ -1,0 +1,2 @@
+mode=0 workers=64 jobs=24 completed=16 pending=8 alive=64 embedded=16 loose=8 tick=500 first_all_complete=-1 elapsed_ms=103
+legacy ready pending=8 ready in first 16 probe window=0

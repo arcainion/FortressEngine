@@ -1,0 +1,3 @@
+Safe route detour, cooling recovery, bounded search, worker survival, conservation, save/load and replay passed
+Heated crop pause, cooling recovery and harvest passed
+Thermal manufacturing interruption, reservation release and cooking recovery passed

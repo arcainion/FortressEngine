@@ -1,0 +1,13 @@
+closed barrier 100 ticks zero leakage; opened corridor flow; seven-unit lift and gravity return; volume 14; exact save/load and replay
+blocked and full outlet pauses pump; drain enables transfer; malformed structure saves rejected
+multi-step evacuation crossed equal-depth cell and reached shallow water, exact continuation
+seed=42 initial_reservoir_units=3038 dry_spawns=100 conservation_and_replay=PASS
+seed=43 initial_reservoir_units=3108 dry_spawns=100 conservation_and_replay=PASS
+seed=44 initial_reservoir_units=210 dry_spawns=100 conservation_and_replay=PASS
+seed=45 initial_reservoir_units=903 dry_spawns=100 conservation_and_replay=PASS
+seed=46 initial_reservoir_units=1323 dry_spawns=100 conservation_and_replay=PASS
+seed=47 initial_reservoir_units=1148 dry_spawns=100 conservation_and_replay=PASS
+seed=48 initial_reservoir_units=224 dry_spawns=100 conservation_and_replay=PASS
+seed=49 initial_reservoir_units=1841 dry_spawns=100 conservation_and_replay=PASS
+seed=50 initial_reservoir_units=1407 dry_spawns=100 conservation_and_replay=PASS
+seed=51 initial_reservoir_units=1596 dry_spawns=100 conservation_and_replay=PASS

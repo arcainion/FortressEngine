@@ -1,0 +1,10 @@
+{
+  "inventory_sha256": "e14739643528f544c5ad43343d64f580118c95ac39c8224313f439c93088fc88",
+  "shared_library_sha256": "aaad2a2264cc2565d9c54e69184d5313751c1b4eed8767d7c534c2e04ed2c38b",
+  "timeout_seconds": 10.0,
+  "jobs": 2,
+  "requested": [
+    "structural_tests",
+    "rescue_frontier_tests"
+  ]
+}

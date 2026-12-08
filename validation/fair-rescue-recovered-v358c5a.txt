@@ -1,0 +1,10 @@
+Internal ctest changing into directory: /tmp/v358c5fix
+Test project /tmp/v358c5fix
+    Start 49: structural_rescue_tests
+1/2 Test #49: structural_rescue_tests ..............   Passed    0.01 sec
+    Start 51: structural_concurrent_rescue_tests
+2/2 Test #51: structural_concurrent_rescue_tests ...   Passed    0.02 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.03 sec

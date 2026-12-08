@@ -1,0 +1,4 @@
+staircase collapse mode=0 original UID recovery/reuse, unaffected stair, checkpoint/replay PASS ticks=108
+staircase collapse mode=1 original UID recovery/reuse, unaffected stair, checkpoint/replay PASS ticks=155
+stacked up/down stairs lost foundation, both original kits fell; unsupported designation rejected, pending construction blocked and resumed after support repair; replay PASS
+reverse lookup: 16 of 256 certificates visited; 240 unaffected cache hits; reference comparison and bidirectional index audit PASS

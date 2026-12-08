@@ -1,0 +1,6 @@
+Building CXX object CMakeFiles/structural_rescue_gravity_tests.dir/tests/structural_rescue_gravity.cpp.o
+Linking CXX executable structural_rescue_gravity_tests
+Built target structural_rescue_gravity_tests
+Building CXX object CMakeFiles/structural_surface_debris_tests.dir/tests/structural_surface_debris.cpp.o
+Linking CXX executable structural_surface_debris_tests
+Built target structural_surface_debris_tests

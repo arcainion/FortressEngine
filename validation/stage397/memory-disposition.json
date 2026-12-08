@@ -1,0 +1,10 @@
+{
+  "source": "validation/stage394/repeated-profile.log",
+  "execution": "RETAINED_NOT_RERUN",
+  "trials": 30,
+  "maximum_requested_scalar_new_bytes": 26057952,
+  "proposed_bytes": 268435456,
+  "scoped_payload_bound": "PASS",
+  "total_incremental_live_memory": "OPEN",
+  "note": "Total requested scalar payload bounds the new live scalar payload only; does not measure allocator metadata, non-scalar allocation APIs or retained memory. No memory policy waiver inferred."
+}

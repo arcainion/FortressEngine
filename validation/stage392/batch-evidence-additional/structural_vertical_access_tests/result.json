@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "stamp": {
+    "input_digest": "fdbe456dcd09ad1162b500939a5f9b3a821e5fbf34d108de3f77d35ca3e6c1b3",
+    "library_digest": "c53bb761f7a77a5a6e0255850753d592d53b9a6406fcf1faf741cc225ca22309",
+    "binary_digest": "de86a0567f6aa8e3ed35dba6100ea47e55440f0f41a44a7ecee78f55b0e92072",
+    "tests": [
+      "structural_vertical_ascent_tests",
+      "structural_vertical_descent_tests",
+      "structural_vertical_physical_tests",
+      "structural_vertical_512_tests",
+      "structural_vertical_wake_tests"
+    ]
+  },
+  "passed": [
+    "structural_vertical_ascent_tests",
+    "structural_vertical_descent_tests",
+    "structural_vertical_physical_tests",
+    "structural_vertical_512_tests",
+    "structural_vertical_wake_tests"
+  ],
+  "returncode": 0,
+  "junit_digest": "3f57777b5ae34013c2677158d9742b7c65849ef39628d644d2faa08ba9105a0f"
+}

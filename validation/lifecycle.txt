@@ -1,0 +1,2 @@
+never_assigned=82 never_assigned_deaths=82 assigned_deaths=8 observed_frontier_losses=33 full_reservation_ticks=195
+recovered=10 deaths=90 frontiers=8 saturated_ticks=15 discovery_ticks=16 peak=4096 p95_ms=14.1498 max_ms=19.2453 checkpoint/replay PASS

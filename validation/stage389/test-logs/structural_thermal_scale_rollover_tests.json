@@ -1,0 +1,1 @@
+{"name": "structural_thermal_scale_rollover_tests", "status": "PASS", "returncode": 0, "seconds": 1.949, "kind": "current-build", "command": ["/tmp/fe88/build/structural_thermal_scale_tests", "rollover"]}

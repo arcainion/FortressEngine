@@ -1,0 +1,2 @@
+[1/2] Building CXX object CMakeFiles/structural_failure_worklist_tests.dir/tests/structural_failure_worklist.cpp.o
+[2/2] Linking CXX executable structural_failure_worklist_tests

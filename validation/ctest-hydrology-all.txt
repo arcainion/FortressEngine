@@ -1,0 +1,20 @@
+Internal ctest changing into directory: /tmp/fort-hydro
+Test project /tmp/fort-hydro
+    Start 100: structural_staircase_tests
+1/7 Test #100: structural_staircase_tests ...........   Passed    0.10 sec
+    Start 101: structural_infrastructure_tests
+2/7 Test #101: structural_infrastructure_tests ......   Passed    0.02 sec
+    Start 103: structural_surface_gravity_tests
+3/7 Test #103: structural_surface_gravity_tests .....   Passed    0.00 sec
+    Start 104: structural_gravity_safety_tests
+4/7 Test #104: structural_gravity_safety_tests ......   Passed    0.00 sec
+    Start 105: structural_emergency_gravity_tests
+5/7 Test #105: structural_emergency_gravity_tests ...   Passed    0.04 sec
+    Start 106: structural_rescue_gravity_tests
+6/7 Test #106: structural_rescue_gravity_tests ......   Passed    0.01 sec
+    Start 107: structural_hydrology_tests
+7/7 Test #107: structural_hydrology_tests ...........   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 7
+
+Total Test time (real) =   0.18 sec

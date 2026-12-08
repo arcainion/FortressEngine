@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="8"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="db339ffe83bf"
+	time="0"
+	timestamp="2026-12-06T02:55:06"
+	>
+	<testcase name="structural_debris_tests" classname="structural_debris_tests" time="0.0179844" status="run">
+		<properties/>
+		<system-out>salvage 2,0,3 worker 2,0,3
+target 195 state 4 tile 194 carried 1 worker 2,0,3 health 9500
+original salvage transported and reused in second column PASS ticks=164
+second column destruction, same kit UID, malformed association and replay PASS ticks=165
+dry original kit salvage, physical column removal, worker and original item fall, cascading platforms, checkpoint/replay PASS ticks=165
+wet original kit salvage, physical column removal, worker and original item fall, cascading platforms, checkpoint/replay PASS ticks=132
+</system-out>
+	</testcase>
+	<testcase name="structural_surface_debris_tests" classname="structural_surface_debris_tests" time="0.0247999" status="run">
+		<properties/>
+		<system-out>original floor and platform kits released, conserved and replayed PASS
+reuse cycle=0 target=196 carried=1 worker=3,0,3 hp=9500 tick=145
+item 0 state 0 tile 194
+item 1 state 4 tile 195
+item 2 state 0 tile 195
+reuse cycle=1 target=198 carried=1 worker=5,0,3 hp=9500 tick=171
+item 0 state 0 tile 194
+item 1 state 4 tile 195
+item 2 state 4 tile 197
+two new floors constructed from original salvage and destroyed, no new items, checkpoint/replay PASS ticks=172
+dry original column/floor/platform kits salvaged, physical column removal, worker and original item fall, cascading platforms, checkpoint/replay PASS ticks=172
+original floor and platform kits released, conserved and replayed PASS
+wet original column/floor/platform kits salvaged, physical column removal, worker and original item fall, cascading platforms, checkpoint/replay PASS ticks=122
+physical floor and bridge salvage, original UIDs, audit and replay PASS ticks=64
+</system-out>
+	</testcase>
+	<testcase name="structural_debris_impact_tests" classname="structural_debris_impact_tests" time="0.0146482" status="run">
+		<properties/>
+		<system-out>mode=0 victim=1 cargo state=1 tile=211 bottom=211 buried=0 hp=9750
+legacy non-impact behavior PASS tick=33
+mode=1 victim=1 cargo state=0 tile=211 bottom=211 buried=1 hp=8700
+post-rescue cargo=3 kit=3 tick=50
+original recovered floor kit reused in bridge and released again PASS
+debris burial, autonomous rescue and original cargo recovery PASS tick=88
+</system-out>
+	</testcase>
+	<testcase name="structural_debris_disaster_tests" classname="structural_debris_disaster_tests" time="0.0425445" status="run">
+		<properties/>
+		<system-out>wet impact mode=0 depth=7 hits=0 damage=0 original cargo recovered; checkpoint/replay PASS tick=17
+wet impact mode=1 depth=7 hits=1 damage=1000 original cargo recovered; checkpoint/replay PASS tick=17
+wet impact mode=1 depth=3 hits=1 damage=1000 original cargo recovered; checkpoint/replay PASS tick=17
+assigned 2 victim 4 at 259 tick 6
+actual debris burial interrupts assigned rescuer; replacement and two living recoveries PASS tick=22
+debris-buried industrial worker; three original inputs consumed after rescue, one output, checkpoint/replay PASS tick=98
+fatal wet impact; simultaneous kit deduplication, original cargo ownership and checkpoint PASS (health fixture)
+</system-out>
+	</testcase>
+	<testcase name="structural_hydraulic_debris_tests" classname="structural_hydraulic_debris_tests" time="0.210383" status="run">
+		<properties/>
+		<system-out>hydraulic burial depth=3 recovered=1 water=3 tick=28 original cargo and kit, checkpoint/replay PASS
+hydraulic burial depth=7 recovered=1 water=7 tick=28 original cargo and kit, checkpoint/replay PASS
+saturated displacement volume: injury-only fallback, water conserved, replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_built_provenance_tests" classname="structural_built_provenance_tests" time="0.161864" status="run">
+		<properties/>
+		<system-out>provenance mode wet=0 wall support failure, up/down/both salvage, repeated removal, reused kit, malformed envelope and replay PASS ticks=179
+provenance mode wet=1 wall support failure, up/down/both salvage, repeated removal, reused kit, malformed envelope and replay PASS ticks=179
+</system-out>
+	</testcase>
+	<testcase name="structural_stair_support_tests" classname="structural_stair_support_tests" time="0.222581" status="run">
+		<properties/>
+		<system-out>staircase collapse mode=0 original UID recovery/reuse, unaffected stair, checkpoint/replay PASS ticks=108
+staircase collapse mode=1 original UID recovery/reuse, unaffected stair, checkpoint/replay PASS ticks=155
+stacked up/down stairs lost foundation, both original kits fell; unsupported designation rejected, pending construction blocked and resumed after support repair; replay PASS
+reverse lookup: 16 of 256 certificates visited; 240 unaffected cache hits; reference comparison and bidirectional index audit PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_dependency_propagation_tests" classname="structural_dependency_propagation_tests" time="0.251802" status="run">
+		<properties/>
+		<system-out>localized live wall/stair/floor/column support: one candidate, three skipped; cold/warm canonical equivalence PASS
+vertical chunk 0/1 staircase collapse; both original kits landed; checkpoint/replay PASS
+constructed staircase debris buried hauling worker; autonomous rescue, original cargo stockpiles and exact masonry reuse PASS ticks=79
+constructed wall debris buried hauling worker; autonomous rescue, original cargo stockpiles and exact masonry reuse PASS ticks=77
+cross-chunk surface certificate chain invalidated, unrelated bridge survives, original kits and cold/warm replay PASS
+</system-out>
+	</testcase>
+</testsuite>

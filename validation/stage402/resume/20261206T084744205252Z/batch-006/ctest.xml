@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="16"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="c5cc4bbee887"
+	time="5"
+	timestamp="2026-12-06T08:54:37"
+	>
+	<testcase name="structural_reconstruction_policy_suppression_tests" classname="structural_reconstruction_policy_suppression_tests" time="0.505211" status="run">
+		<properties/>
+		<system-out>active carried kit cancelled tick=85 reconstructed tick=127 UID=1
+</system-out>
+	</testcase>
+	<testcase name="structural_reconstruction_policy_foundation_tests" classname="structural_reconstruction_policy_foundation_tests" time="0.683169" status="run">
+		<properties/>
+		<system-out>built wall and supported stair at 81
+tick 83 wall 0 stair 0 kit states 1,0
+tick 113 wall 0 stair 0 kit states 2,3
+tick 143 wall 1 stair 0 kit states 4,2
+wall restored tick=125 stair restored tick=159 original UIDs preserved
+</system-out>
+	</testcase>
+	<testcase name="structural_reconstruction_policy_activation_tests" classname="structural_reconstruction_policy_activation_tests" time="0.0472921" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="structural_reconstruction_policy_isolation_tests" classname="structural_reconstruction_policy_isolation_tests" time="0.0584375" status="run">
+		<properties/>
+		<system-out>independent site restored tick=131 suppressed site resumed tick=159 two original resources conserved
+</system-out>
+	</testcase>
+	<testcase name="structural_lifecycle_initial_tests" classname="structural_lifecycle_initial_tests" time="0.461534" status="run">
+		<properties/>
+		<system-out>initial cancellation, active haul cancelled at 4, same-stage wall completed at 42 UID 1
+</system-out>
+	</testcase>
+	<testcase name="structural_lifecycle_repair_tests" classname="structural_lifecycle_repair_tests" time="0.541106" status="run">
+		<properties/>
+		<system-out>dependent floor permanently abandoned, column repaired, both kits preserved tick 165
+</system-out>
+	</testcase>
+	<testcase name="structural_lifecycle_stair_tests" classname="structural_lifecycle_stair_tests" time="0.0476516" status="run">
+		<properties/>
+		<system-out>removed stair permanently abandoned; staging reused as stockpile, UID 1 preserved
+</system-out>
+	</testcase>
+	<testcase name="structural_lifecycle_active_tests" classname="structural_lifecycle_active_tests" time="0.496009" status="run">
+		<properties/>
+		<system-out>bridge repair haul abandoned tick 54, new designation completed tick 107 with UID 1
+</system-out>
+	</testcase>
+	<testcase name="structural_production_safety_smelt_tests" classname="structural_production_safety_smelt_tests" time="0.146121" status="run">
+		<properties/>
+		<system-out>two-input smelting reservation tick 48 completion 96 demolition 66
+</system-out>
+	</testcase>
+	<testcase name="structural_production_safety_masonry_tests" classname="structural_production_safety_masonry_tests" time="0.156304" status="run">
+		<properties/>
+		<system-out>three-input masonry reservation tick 48 completion 92 demolition 67
+</system-out>
+	</testcase>
+	<testcase name="structural_production_safety_support_tests" classname="structural_production_safety_support_tests" time="0.572398" status="run">
+		<properties/>
+		<system-out>support preview count 2 impacts 0,0,0 at 59
+construction kit protected until completion at 91; ordered demolition at 115
+</system-out>
+	</testcase>
+	<testcase name="structural_production_safety_activation_tests" classname="structural_production_safety_activation_tests" time="0.0557566" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="structural_item_enthalpy_activation_tests" classname="structural_item_enthalpy_activation_tests" time="0.342031" status="run">
+		<properties/>
+		<system-out>initial energy=586 heated item=623 cooled=301 four malformed saves rejected
+</system-out>
+	</testcase>
+	<testcase name="structural_item_enthalpy_industry_tests" classname="structural_item_enthalpy_industry_tests" time="0.735207" status="run">
+		<properties/>
+		<system-out>held item UID=2 enthalpy=623 interrupted tick=4 original inputs consumed, iron UID=3 tick=83 product enthalpy=294
+</system-out>
+	</testcase>
+	<testcase name="structural_item_enthalpy_disaster_tests" classname="structural_item_enthalpy_disaster_tests" time="0.95875" status="run">
+		<properties/>
+		<system-out>uid=1 state=4 type=4 tile=1145 heat=300
+uid=2 state=4 type=4 tile=1398 heat=295
+uid=3 state=4 type=2 tile=1140 heat=0
+uid=4 state=4 type=5 tile=1140 heat=0
+uid=5 state=3 type=6 tile=1159 heat=298
+bank rock=0 bank magma=0 bank water=0
+fall=94 magma-exposed input heat=1051 bank=148 bridge=187 smelt=168 items=5
+</system-out>
+	</testcase>
+	<testcase name="structural_item_enthalpy_basalt_tests" classname="structural_item_enthalpy_basalt_tests" time="0.0472246" status="run">
+		<properties/>
+		<system-out>basalt harvested tick=7 rock units=7 raw stone UID=1 enthalpy=573 total energy conserved
+</system-out>
+	</testcase>
+</testsuite>

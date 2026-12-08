@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="23"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="a41f95ce5e74"
+	time="33"
+	timestamp="2026-12-05T00:29:30"
+	>
+	<testcase name="structural_terrain_readiness_tests" classname="structural_terrain_readiness_tests" time="5.09035" status="run">
+		<properties/>
+		<system-out>blocked stairs: ready=32 terrain visits=32 builds=1 candidates=0 hits=512
+all 32 original kits embedded after foundation repair, warm reservation round trip, tick=86 PASS
+partial water invalidation, live physical clearance, original construction kit embedded tick=45 PASS
+third structure built tick=210 face=13132
+pickup window 226 223,-1
+pickup window 230 213,-1
+pickup window 238 -1,220
+pickup window 245 -1,225
+pickup window 248 -1,230
+pickup window 255 -1,215
+pickup window 256 223,-1
+pickup window 257 218,-1
+pickup window 264 213,-1
+pickup window 267 228,-1
+pickup window 268 -1,220
+pickup window 281 -1,225
+pickup window 282 -1,230
+pickup window 283 -1,215
+pickup window 285 218,-1
+pickup window 286 223,-1
+pickup window 298 213,220
+three structures pickup tick=298 victims=213,220
+actual third rescuer candidate=157 tick=299 peak=2 first buried=1
+active surface-aware rescue frontier restored; malformed parent with valid checksums rejected
+actual three collapse recovery tick=599 pending=0 alive=512 recovered=3 pea...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="structural_local_terrain_tests" classname="structural_local_terrain_tests" time="1.87877" status="run">
+		<properties/>
+		<system-out>local terrain: 16 initial evaluations, 0 unrelated water evaluations, four per local edit, hits=24 dependencies=38
+16 original constructions completed; 100 clean worklist syncs skipped; local support collapse detected at tick=81 PASS
+cross-chunk positive and negative eligibility, actual remote anchor destruction and local repair PASS
+changed chunks: 2 of 16 revision visits, 4 affected of 8 ordinals, stale reservation release, 8 original kits completed at tick=46 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_emergency_access_tests" classname="structural_emergency_access_tests" time="6.32934" status="run">
+		<properties/>
+		<system-out>after impact: enabled=0 obstruct=0 progress=0 victim=0 worker=0 tick=1
+after impact: enabled=1 obstruct=1 progress=0 victim=0 worker=0 tick=1
+after impact: enabled=1 obstruct=0 progress=1 victim=1 worker=2 tick=1
+autonomous access recovery, interruption and exact checkpoint continuation tick=33 pop=2 PASS
+after impact: enabled=1 obstruct=0 progress=1 victim=1 worker=2 tick=1
+autonomous access recovery, interruption and exact checkpoint continuation tick=66 pop=512 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_corridor_access_tests" classname="structural_corridor_access_tests" time="22.7708" status="run">
+		<properties/>
+		<system-out>after repair tick=6 count=2 worker2=24,20 health=8700 jobs=0
+1:2:0
+3:4:6
+corridor pop=4 interrupted=1 peak=2 five walls opened, two victims recovered tick=39 storage tick=133 PASS
+corridor pop=512 interrupted=0 peak=2 five walls opened, two victims recovered tick=33 storage tick=84 PASS
+capacity peak 8, ninth admitted=1 rescued=9 tick=23
+</system-out>
+	</testcase>
+	<testcase name="structural_general_access_tests" classname="structural_general_access_tests" time="2.57192" status="run">
+		<properties/>
+		<system-out>initial general records=2 probes=906
+victim=1 worker=2 steps=4 walls=2
+victim=3 worker=4 steps=4 walls=2
+recovered=2 tick=25 remaining=0
+bent corridor pop=4 four walls, two victims, storage tick=96 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_general_access_512_tests" classname="structural_general_access_512_tests" time="1.16212" status="run">
+		<properties/>
+		<system-out>initial general records=2 probes=906
+victim=1 worker=2 steps=4 walls=2
+victim=3 worker=4 steps=4 walls=2
+recovered=2 tick=25 remaining=0
+bent corridor pop=512 four walls, two victims, storage tick=151 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_cost_aware_access_512_tests" classname="structural_cost_aware_access_512_tests" time="0.855393" status="run">
+		<properties/>
+		<system-out>initial general records=2 probes=482
+victim=1 worker=2 steps=4 walls=2
+victim=3 worker=4 steps=4 walls=2
+recovered=2 tick=25 remaining=0
+bent corridor pop=512 four walls, two victims, storage tick=151 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_general_access_interruption_tests" classname="structural_general_access_interruption_tests" time="0.898243" status="run">
+		<properties/>
+		<system-out>interrupt worker=2 tick=7 at 17,14
+replacement=1 rescued=2 tick=43
+</system-out>
+	</testcase>
+	<testcase name="structural_cost_aware_access_tests" classname="structural_cost_aware_access_tests" time="0.422243" status="run">
+		<properties/>
+		<system-out>weighted=1 worker=3 walls=1 remaining cost=12 progress=0 probes=41
+rescue tick=15
+</system-out>
+	</testcase>
+	<testcase name="structural_cost_aware_access_legacy_tests" classname="structural_cost_aware_access_legacy_tests" time="0.530186" status="run">
+		<properties/>
+		<system-out>weighted=0 worker=2 walls=2 remaining cost=20 progress=1 probes=89
+rescue tick=22
+</system-out>
+	</testcase>
+	<testcase name="structural_cost_aware_access_budget_tests" classname="structural_cost_aware_access_budget_tests" time="1.65716" status="run">
+		<properties/>
+		<system-out>first probes=4096 cursor=5 active=0
+safety evaluations=842 reused=496
+tick=2 cursor=10 probes=4096 active=0
+tick=3 cursor=15 probes=4096 active=0
+tick=4 cursor=5 probes=4096 active=1
+deferred victim rescued tick=15
+</system-out>
+	</testcase>
+	<testcase name="structural_persistent_access_tests" classname="structural_persistent_access_tests" time="1.90182" status="run">
+		<properties/>
+		<system-out>tick1 pending=15 pops=488 probes=1957 active=1
+tick2 resumed=14 reset=1 p1=32 p2=64
+victim16 rescued tick=12
+</system-out>
+	</testcase>
+	<testcase name="structural_persistent_access_512_tests" classname="structural_persistent_access_512_tests" time="0.904528" status="run">
+		<properties/>
+		<system-out>large recovered=2 peak=2 resumed=2 tick=26
+512 original kits stored tick=152
+</system-out>
+	</testcase>
+	<testcase name="structural_persistent_access_interruption_tests" classname="structural_persistent_access_interruption_tests" time="0.70861" status="run">
+		<properties/>
+		<system-out>active worker=3 tick=5
+interruption replacement=1 recovered=2 tick=32
+</system-out>
+	</testcase>
+	<testcase name="structural_persistent_access_structure_tests" classname="structural_persistent_access_structure_tests" time="0.694466" status="run">
+		<properties/>
+		<system-out>actual stair=4561 worker=2 tile=4561 tick=56
+structural replacement=1 recovered=2 tick=80
+</system-out>
+	</testcase>
+	<testcase name="structural_persistent_access_saturation_tests" classname="structural_persistent_access_saturation_tests" time="3.29077" status="run">
+		<properties/>
+		<system-out>saturation tick1 probes=4096 cursor=32 frontiers=32
+saturation tick2 probes=4093 resumed=32 active=1
+saturation victim36 recovered tick=13
+</system-out>
+	</testcase>
+	<testcase name="structural_dynamic_access_tests" classname="structural_dynamic_access_tests" time="0.428457" status="run">
+		<properties/>
+		<system-out>alternative=0 tick=2 recheck visits=11 attempts=1 admissions=1 alternative probes=0 alternative admissions=0 legacy active=0
+recovered tick=13
+</system-out>
+	</testcase>
+	<testcase name="structural_dynamic_access_alternative_tests" classname="structural_dynamic_access_alternative_tests" time="0.406153" status="run">
+		<properties/>
+		<system-out>alternative=1 tick=2 recheck visits=11 attempts=1 admissions=1 alternative probes=36 alternative admissions=1 legacy active=0
+recovered tick=13
+</system-out>
+	</testcase>
+	<testcase name="structural_dynamic_access_512_tests" classname="structural_dynamic_access_512_tests" time="0.946263" status="run">
+		<properties/>
+		<system-out>large recovered=2 peak=2 resumed=2 tick=26
+512 original kits stored tick=152
+</system-out>
+	</testcase>
+	<testcase name="structural_dynamic_access_structure_tests" classname="structural_dynamic_access_structure_tests" time="0.790848" status="run">
+		<properties/>
+		<system-out>actual stair=4561 worker=2 tile=4561 tick=56
+structural replacement=1 recovered=2 tick=80
+</system-out>
+	</testcase>
+	<testcase name="structural_dynamic_access_saturation_tests" classname="structural_dynamic_access_saturation_tests" time="3.44747" status="run">
+		<properties/>
+		<system-out>saturation tick1 probes=4096 cursor=32 frontiers=32
+saturation frontier storage nodes=1664 logical compact node bytes=13312 node capacity bytes=16384 visited bitmap capacity bytes=6144
+settled/origin records=1024 heap records=640 previous logical index+heap bytes=18432 compact logical index+heap bytes=4608 index vector capacity bytes=2048
+saturation tick2 probes=4093 resumed=32 active=1
+saturation victim36 recovered tick=13
+</system-out>
+	</testcase>
+	<testcase name="structural_dynamic_access_integrated_tests" classname="structural_dynamic_access_integrated_tests" time="2.79571" status="run">
+		<properties/>
+		<system-out>integrated tick=172 pending=0 rescued=2 industrial overlap=1 construction overlap=1 peak=2
+</system-out>
+	</testcase>
+	<testcase name="structural_durable_access_saturation_tests" classname="structural_durable_access_saturation_tests" time="3.52179" status="run">
+		<properties/>
+		<system-out>saturation tick1 probes=4096 cursor=32 frontiers=32
+saturation frontier storage nodes=1664 logical compact node bytes=13312 node capacity bytes=16384 visited bitmap capacity bytes=6144
+settled/origin records=1888 heap records=640 previous logical index+heap bytes=25344 compact logical index+heap bytes=6336 index vector capacity bytes=4096
+saturation tick2 probes=4093 resumed=32 active=1
+saturation victim36 recovered tick=13
+</system-out>
+	</testcase>
+</testsuite>

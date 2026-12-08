@@ -1,0 +1,6 @@
+original floor and platform kits released, conserved and replayed PASS
+reuse cycle=0 target=195 carried=0 worker=2,0,3 hp=9500 tick=422
+item 0 state 0 tile 194
+item 1 state 0 tile 194
+item 2 state 0 tile 195
+33: carried&&n->surfaceKits.count(target)

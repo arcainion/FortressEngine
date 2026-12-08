@@ -1,0 +1,30 @@
+Internal ctest changing into directory: /tmp/emergencygravity
+UpdateCTestConfiguration  from :/tmp/emergencygravity/DartConfiguration.tcl
+Parse Config file:/tmp/emergencygravity/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/emergencygravity/DartConfiguration.tcl
+Parse Config file:/tmp/emergencygravity/DartConfiguration.tcl
+Test project /tmp/emergencygravity
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 105
+    Start 105: structural_emergency_gravity_tests
+
+105: Test command: /tmp/emergencygravity/structural_emergency_gravity_tests
+105: Working Directory: /tmp/emergencygravity
+105: Test timeout computed to be: 1500
+105: 6: !df_place_wall(n,q[0],q[1],q[2]-1)
+1/1 Test #105: structural_emergency_gravity_tests ...***Failed    0.01 sec
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.01 sec
+
+The following tests FAILED:
+	105 - structural_emergency_gravity_tests (Failed)
+Errors while running CTest
+Output from these tests are in: /tmp/emergencygravity/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.

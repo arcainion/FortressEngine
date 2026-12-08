@@ -1,0 +1,2156 @@
+{
+  "safe_thermal_route_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0786627,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "environmental_telemetry_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0621781,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "thermal_hazard_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0214681,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "populated_thermal_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.439397,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "thermal_hydraulic_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0308567,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "vapor_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.299882,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "thermal_tests": [
+    {
+      "status": "PASS",
+      "seconds": 3.49973,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "phase_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.5261,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "flood_hazard_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.014914,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "hydraulic_structure_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.32994,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "populated_fluid_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0698233,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "fluid_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.27855,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "geology_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.82104,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "automation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.055278,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "item_lifecycle_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0580335,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "sustainability_recovery_tests": [
+    {
+      "status": "PASS",
+      "seconds": 11.5784,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "nutrition_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.149922,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "production_recovery_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0272195,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "farming_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0059914,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "metallurgy_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00714139,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "manufacturing_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00599195,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "construction_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00608878,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "economy_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0225368,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "navigation_policy_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00408889,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "autonomous_portal_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00354387,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "portal_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.152937,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "chunk_graph_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0339988,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "topology_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00527148,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "resumable_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0186738,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "incremental_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0320597,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "connectivity_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0217596,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "scheduling_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.120239,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "fortress_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00418758,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "replay_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0170476,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "persistence_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0100378,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "structural_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0256355,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "structural_world_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00369553,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "structural_schedule_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.36028,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "populated_structural_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00568197,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "populated_structural_incremental_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.76918,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "structural_evacuation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00448833,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "structural_localized_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.365015,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "structural_localized_evacuation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00650498,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "structural_cooldown_tests": [
+    {
+      "status": "PASS",
+      "seconds": 2.41612,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "structural_multi_candidate_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.805769,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "structural_burial_ledger_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00385128,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "structural_burial_world_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0792518,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "structural_burial_survival_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0945958,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "structural_rescue_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0104639,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "rescue_reservations_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00225467,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "structural_concurrent_rescue_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0110131,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "rescue_frontier_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00467928,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "structural_persistent_rescue_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0170618,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "structural_resource_burial_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00381121,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "structural_stockpile_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0053288,
+      "evidence": "stage371-light-results.xml"
+    }
+  ],
+  "structural_rescue_ranking_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0031415,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_rescue_discovery_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0109156,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_rescue_comparison_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00418586,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_vertical_rescue_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00183252,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_vertical_persistence_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00498223,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_rescue_stress_100": [
+    {
+      "status": "PASS",
+      "seconds": 0.487909,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_rescue_stress_500": [
+    {
+      "status": "PASS",
+      "seconds": 0.53674,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_rescue_stress_1000": [
+    {
+      "status": "PASS",
+      "seconds": 0.601776,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_rescue_adversarial_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.155046,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_rescue_saturation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.06344,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_rescue_combined_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.33857,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_rescue_lifecycle_tests": [
+    {
+      "status": "PASS",
+      "seconds": 2.56661,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_rescue_capacity_8": [
+    {
+      "status": "PASS",
+      "seconds": 0.424777,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_rescue_capacity_16": [
+    {
+      "status": "PASS",
+      "seconds": 0.702057,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_rescue_capacity_32": [
+    {
+      "status": "PASS",
+      "seconds": 0.925677,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_rescue_capacity_64": [
+    {
+      "status": "PASS",
+      "seconds": 0.969405,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_rescue_adaptive_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.23671,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_rescue_deadline_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.03178,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_rescue_localized_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0807129,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_rescue_cooldown_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0141071,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_rescue_ablation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.953886,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_resource_accessibility_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00461517,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_resource_spatial_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.276466,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_hauling_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.181751,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_hauling_emergency_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00775354,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_hauling_integrated_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0164087,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_stockpile_collapse_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0565947,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_disaster_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0286513,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_nutrition_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00964187,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_nutrition_reservations_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0440986,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_kitchen_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0180645,
+      "evidence": "stage371-direct1-results.xml"
+    }
+  ],
+  "structural_hazard_provenance_causes_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.743654,
+      "evidence": "stage371-closure-results.xml"
+    }
+  ],
+  "structural_hazard_provenance_details_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.107458,
+      "evidence": "stage371-closure-results.xml"
+    }
+  ],
+  "structural_hazard_provenance_rescue_tests": [
+    {
+      "status": "PASS",
+      "seconds": 4.90461,
+      "evidence": "stage371-closure-results.xml"
+    }
+  ],
+  "structural_production_safety_smelt_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.135158,
+      "evidence": "stage371-closure-results.xml"
+    }
+  ],
+  "structural_production_safety_masonry_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.134547,
+      "evidence": "stage371-closure-results.xml"
+    }
+  ],
+  "structural_production_safety_support_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.508372,
+      "evidence": "stage371-closure-results.xml"
+    }
+  ],
+  "structural_production_safety_activation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0394532,
+      "evidence": "stage371-closure-results.xml"
+    }
+  ],
+  "structural_egress_safety_peers_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.126257,
+      "evidence": "stage371-closure-results.xml"
+    }
+  ],
+  "structural_egress_safety_single_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.126348,
+      "evidence": "stage371-closure-results.xml"
+    }
+  ],
+  "structural_egress_safety_activation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0389131,
+      "evidence": "stage371-closure-results.xml"
+    }
+  ],
+  "structural_egress_safety_scheduled_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.326267,
+      "evidence": "stage371-closure-results.xml"
+    }
+  ],
+  "structural_emergency_closure_fatal_tests": [
+    {
+      "status": "PASS",
+      "seconds": 4.68361,
+      "evidence": "stage371-closure-results.xml"
+    }
+  ],
+  "structural_emergency_closure_dependent_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.6331,
+      "evidence": "stage371-closure-results.xml"
+    }
+  ],
+  "structural_emergency_closure_activation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0625964,
+      "evidence": "stage371-closure-results.xml"
+    }
+  ],
+  "structural_hazard_evacuation_corridor_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.570825,
+      "evidence": "stage371-closure-results.xml"
+    }
+  ],
+  "structural_hazard_evacuation_dependent_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.554091,
+      "evidence": "stage371-closure-results.xml"
+    }
+  ],
+  "structural_hazard_evacuation_activation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0389939,
+      "evidence": "stage371-closure-results.xml"
+    }
+  ],
+  "structural_integrated_disaster_industrial_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.801912,
+      "evidence": "stage371-closure-results.xml"
+    }
+  ],
+  "structural_integrated_disaster_fatal_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.253491,
+      "evidence": "stage371-closure-results.xml"
+    }
+  ],
+  "structural_integrated_disaster_survive_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.250152,
+      "evidence": "stage371-closure-results.xml"
+    }
+  ],
+  "structural_integrated_disaster_route_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0982384,
+      "evidence": "stage371-closure-results.xml"
+    }
+  ],
+  "structural_integrated_disaster_activation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0368104,
+      "evidence": "stage371-closure-results.xml"
+    }
+  ],
+  "structural_workshops_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.055716,
+      "evidence": "stage371-group01-results.xml"
+    }
+  ],
+  "structural_stored_crafting_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0388779,
+      "evidence": "stage371-group01-results.xml"
+    }
+  ],
+  "structural_smelting_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.632198,
+      "evidence": "stage371-group01-results.xml"
+    }
+  ],
+  "structural_forge_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.185251,
+      "evidence": "stage371-group01-results.xml"
+    }
+  ],
+  "structural_quantity_crafting_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.842782,
+      "evidence": "stage371-group01-results.xml"
+    }
+  ],
+  "structural_industrial_planner_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.657712,
+      "evidence": "stage371-group01-results.xml"
+    }
+  ],
+  "structural_industrial_reconciliation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.780675,
+      "evidence": "stage371-group01-results.xml"
+    }
+  ],
+  "structural_physical_construction_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.109066,
+      "evidence": "stage371-group01-results.xml"
+    }
+  ],
+  "structural_construction_orientation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0604694,
+      "evidence": "stage371-group02-results.xml"
+    }
+  ],
+  "structural_construction_clearance_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.201876,
+      "evidence": "stage371-group02-results.xml"
+    }
+  ],
+  "structural_dynamic_staging_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.21906,
+      "evidence": "stage371-group02-results.xml"
+    }
+  ],
+  "structural_resilient_logistics_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0443578,
+      "evidence": "stage371-group02-results.xml"
+    }
+  ],
+  "structural_logistics_audit_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.407609,
+      "evidence": "stage371-group02-results.xml"
+    }
+  ],
+  "structural_staircase_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0990283,
+      "evidence": "stage371-group02-results.xml"
+    }
+  ],
+  "structural_infrastructure_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.015673,
+      "evidence": "stage371-group02-results.xml"
+    }
+  ],
+  "structural_surface_navigation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00498521,
+      "evidence": "stage371-group02-results.xml"
+    }
+  ],
+  "structural_surface_gravity_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00463428,
+      "evidence": "stage371-group03-results.xml"
+    }
+  ],
+  "structural_gravity_safety_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00311784,
+      "evidence": "stage371-group03-results.xml"
+    }
+  ],
+  "structural_emergency_gravity_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0437794,
+      "evidence": "stage371-group03-results.xml"
+    }
+  ],
+  "structural_rescue_gravity_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00624726,
+      "evidence": "stage371-group03-results.xml"
+    }
+  ],
+  "structural_hydrology_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.866763,
+      "evidence": "stage371-group03-results.xml"
+    }
+  ],
+  "structural_foundation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.00880423,
+      "evidence": "stage371-group03-results.xml"
+    }
+  ],
+  "structural_support_graph_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0101924,
+      "evidence": "stage371-group03-results.xml"
+    }
+  ],
+  "structural_graph_failure_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.011521,
+      "evidence": "stage371-group03-results.xml"
+    }
+  ],
+  "structural_graph_cache_tests": [
+    {
+      "status": "PASS",
+      "seconds": 2.29405,
+      "evidence": "stage371-group04-results.xml"
+    }
+  ],
+  "structural_graph_recovery_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0247417,
+      "evidence": "stage371-group04-results.xml"
+    }
+  ],
+  "structural_debris_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0185144,
+      "evidence": "stage371-group04-results.xml"
+    }
+  ],
+  "structural_surface_debris_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0215816,
+      "evidence": "stage371-group04-results.xml"
+    }
+  ],
+  "structural_debris_impact_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0134383,
+      "evidence": "stage371-group04-results.xml"
+    }
+  ],
+  "structural_debris_disaster_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0398038,
+      "evidence": "stage371-group04-results.xml"
+    }
+  ],
+  "structural_hydraulic_debris_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.171454,
+      "evidence": "stage371-group04-results.xml"
+    }
+  ],
+  "structural_built_provenance_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.124529,
+      "evidence": "stage371-group04-results.xml"
+    }
+  ],
+  "structural_stair_support_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.164674,
+      "evidence": "stage371-group05-results.xml"
+    }
+  ],
+  "structural_dependency_propagation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.162387,
+      "evidence": "stage371-group05-results.xml"
+    }
+  ],
+  "structural_failure_worklist_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.78348,
+      "evidence": "stage371-group05-results.xml"
+    }
+  ],
+  "structural_construction_scheduling_tests": [
+    {
+      "status": "PASS",
+      "seconds": 4.96596,
+      "evidence": "stage371-group05-results.xml"
+    }
+  ],
+  "structural_component_material_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.90794,
+      "evidence": "stage371-group05-results.xml"
+    }
+  ],
+  "structural_indexed_material_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.33217,
+      "evidence": "stage371-group05-results.xml"
+    }
+  ],
+  "structural_scalable_workshop_tests": [
+    {
+      "status": "PASS",
+      "seconds": 8.3386,
+      "evidence": "stage371-group05-results.xml"
+    }
+  ],
+  "structural_ready_workshop_tests": [
+    {
+      "status": "PASS",
+      "seconds": 2.49433,
+      "evidence": "stage371-group05-results.xml"
+    }
+  ],
+  "structural_component_readiness_tests": [
+    {
+      "status": "PASS",
+      "seconds": 2.54591,
+      "evidence": "stage371-group06-results.xml"
+    }
+  ],
+  "structural_event_readiness_tests": [
+    {
+      "status": "PASS",
+      "seconds": 11.1526,
+      "evidence": "stage371-group06-results.xml"
+    }
+  ],
+  "structural_local_readiness_tests": [
+    {
+      "status": "FAIL",
+      "seconds": 0.00525417,
+      "evidence": "stage371-group06-results.xml"
+    },
+    {
+      "status": "PASS",
+      "seconds": 3.29951,
+      "evidence": "stage371-local-readiness-retry-results.xml"
+    }
+  ],
+  "structural_recipe_readiness_tests": [
+    {
+      "status": "PASS",
+      "seconds": 8.4493,
+      "evidence": "stage371-group06-results.xml"
+    }
+  ],
+  "structural_feasibility_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.65833,
+      "evidence": "stage371-group06-results.xml"
+    }
+  ],
+  "structural_clearance_index_tests": [
+    {
+      "status": "PASS",
+      "seconds": 11.6354,
+      "evidence": "stage371-group06-results.xml"
+    }
+  ],
+  "structural_extended_hydraulic_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.182607,
+      "evidence": "stage371-group06-results.xml"
+    }
+  ],
+  "structural_hydraulic_budget_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.07074,
+      "evidence": "stage371-group06-results.xml"
+    }
+  ],
+  "structural_terrain_readiness_tests": [
+    {
+      "status": "PASS",
+      "seconds": 5.09035,
+      "evidence": "stage371-group07-results.xml"
+    }
+  ],
+  "structural_local_terrain_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.87877,
+      "evidence": "stage371-group07-results.xml"
+    }
+  ],
+  "structural_emergency_access_tests": [
+    {
+      "status": "PASS",
+      "seconds": 6.32934,
+      "evidence": "stage371-group07-results.xml"
+    }
+  ],
+  "structural_corridor_access_tests": [
+    {
+      "status": "PASS",
+      "seconds": 22.7708,
+      "evidence": "stage371-group07-results.xml"
+    }
+  ],
+  "structural_general_access_tests": [
+    {
+      "status": "PASS",
+      "seconds": 2.57192,
+      "evidence": "stage371-group07-results.xml"
+    }
+  ],
+  "structural_general_access_512_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.16212,
+      "evidence": "stage371-group07-results.xml"
+    }
+  ],
+  "structural_cost_aware_access_512_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.855393,
+      "evidence": "stage371-group07-results.xml"
+    }
+  ],
+  "structural_general_access_interruption_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.898243,
+      "evidence": "stage371-group07-results.xml"
+    }
+  ],
+  "structural_cost_aware_access_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.422243,
+      "evidence": "stage371-group07-results.xml"
+    }
+  ],
+  "structural_cost_aware_access_legacy_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.530186,
+      "evidence": "stage371-group07-results.xml"
+    }
+  ],
+  "structural_cost_aware_access_budget_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.65716,
+      "evidence": "stage371-group07-results.xml"
+    }
+  ],
+  "structural_persistent_access_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.90182,
+      "evidence": "stage371-group07-results.xml"
+    }
+  ],
+  "structural_persistent_access_512_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.904528,
+      "evidence": "stage371-group07-results.xml"
+    }
+  ],
+  "structural_persistent_access_interruption_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.70861,
+      "evidence": "stage371-group07-results.xml"
+    }
+  ],
+  "structural_persistent_access_structure_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.694466,
+      "evidence": "stage371-group07-results.xml"
+    }
+  ],
+  "structural_persistent_access_saturation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 3.29077,
+      "evidence": "stage371-group07-results.xml"
+    }
+  ],
+  "structural_dynamic_access_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.428457,
+      "evidence": "stage371-group07-results.xml"
+    }
+  ],
+  "structural_dynamic_access_alternative_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.406153,
+      "evidence": "stage371-group07-results.xml"
+    }
+  ],
+  "structural_dynamic_access_512_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.946263,
+      "evidence": "stage371-group07-results.xml"
+    }
+  ],
+  "structural_dynamic_access_structure_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.790848,
+      "evidence": "stage371-group07-results.xml"
+    }
+  ],
+  "structural_dynamic_access_saturation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 3.44747,
+      "evidence": "stage371-group07-results.xml"
+    }
+  ],
+  "structural_dynamic_access_integrated_tests": [
+    {
+      "status": "PASS",
+      "seconds": 2.79571,
+      "evidence": "stage371-group07-results.xml"
+    }
+  ],
+  "structural_durable_access_saturation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 3.52179,
+      "evidence": "stage371-group07-results.xml"
+    }
+  ],
+  "structural_access_safety_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.68742,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_access_safety_capacity_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0964119,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_access_safety_integrated_tests": [
+    {
+      "status": "PASS",
+      "seconds": 2.96956,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_access_safety_repeated_tests": [
+    {
+      "status": "PASS",
+      "seconds": 3.30626,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_access_safety_differential_tests": [
+    {
+      "status": "PASS",
+      "seconds": 6.36853,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_fair_access_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.544407,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_fair_access_routes_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.89438,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_fair_access_fresh_group_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.115436,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_fair_access_repeated_tests": [
+    {
+      "status": "PASS",
+      "seconds": 3.17359,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_durable_access_exhausted_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.577161,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_durable_access_reset_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.534283,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_durable_access_events_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.17091,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_durable_access_repeated_tests": [
+    {
+      "status": "PASS",
+      "seconds": 3.3292,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_frontier_compaction_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.816194,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_frontier_route_boundary_tests": [
+    {
+      "status": "PASS",
+      "seconds": 3.24349,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_frontier_triple_interruption_tests": [
+    {
+      "status": "PASS",
+      "seconds": 7.6265,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_frontier_bitmap_differential_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.030984,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_immediate_access_tests": [
+    {
+      "status": "PASS",
+      "seconds": 3.25137,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_immediate_access_water_tests": [
+    {
+      "status": "PASS",
+      "seconds": 2.80085,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_immediate_access_triple_tests": [
+    {
+      "status": "PASS",
+      "seconds": 7.58139,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_managed_access_capacity_tests": [
+    {
+      "status": "PASS",
+      "seconds": 13.5346,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_managed_access_internal_water_tests": [
+    {
+      "status": "PASS",
+      "seconds": 2.83037,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_managed_access_triple_tests": [
+    {
+      "status": "PASS",
+      "seconds": 7.78965,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_cooled_access_tests": [
+    {
+      "status": "PASS",
+      "seconds": 12.7664,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_cooled_access_1000_tests": [
+    {
+      "status": "PASS",
+      "seconds": 13.418,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_cooled_access_triple_tests": [
+    {
+      "status": "PASS",
+      "seconds": 7.81393,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_adaptive_access_tests": [
+    {
+      "status": "PASS",
+      "seconds": 12.8509,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_adaptive_access_1000_tests": [
+    {
+      "status": "PASS",
+      "seconds": 13.3126,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_adaptive_access_triple_tests": [
+    {
+      "status": "PASS",
+      "seconds": 7.75826,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_reactive_access_flow_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.76435,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_reactive_access_worker_tests": [
+    {
+      "status": "PASS",
+      "seconds": 2.81664,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_reactive_access_triple_tests": [
+    {
+      "status": "PASS",
+      "seconds": 8.13443,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_precise_access_triple_tests": [
+    {
+      "status": "PASS",
+      "seconds": 8.18418,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_vertical_triple_tests": [
+    {
+      "status": "PASS",
+      "seconds": 8.35334,
+      "evidence": "stage371-group08-results.xml"
+    }
+  ],
+  "structural_precise_access_flow_tests": [
+    {
+      "status": "PASS",
+      "seconds": 3.16652,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_precise_access_worker_tests": [
+    {
+      "status": "PASS",
+      "seconds": 2.89548,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_precise_access_1000_tests": [
+    {
+      "status": "PASS",
+      "seconds": 15.2807,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_vertical_ascent_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.655246,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_vertical_descent_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.746464,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_vertical_physical_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.54501,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_vertical_512_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.34928,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_vertical_wake_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.28122,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_stacked_ascent_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.834162,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_stacked_descent_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.80369,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_stacked_interruption_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.767116,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_stacked_1000_tests": [
+    {
+      "status": "PASS",
+      "seconds": 3.53937,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_mixed_level_ascent_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.666017,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_mixed_level_descent_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.662047,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_mixed_level_repair_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.798528,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_mixed_level_drain_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.679876,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_mixed_level_saturation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 2.66899,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_extended_approach_ascent_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.743595,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_extended_approach_descent_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.812693,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_extended_approach_repair_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.854416,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_extended_approach_delayed_drain_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.934586,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_extended_approach_queue_tests": [
+    {
+      "status": "PASS",
+      "seconds": 4.51599,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_extended_approach_budget_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.63867,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_extended_approach_wake_tests": [
+    {
+      "status": "PASS",
+      "seconds": 7.98274,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_complete_prefix_replacement_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.772538,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_complete_prefix_physical_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.907503,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_complete_prefix_activation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.114021,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_complete_prefix_dense_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.647956,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_complete_prefix_budget_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.46776,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_indexed_prefix_queue_tests": [
+    {
+      "status": "PASS",
+      "seconds": 4.23708,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_indexed_prefix_burial_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.991745,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_indexed_prefix_fatal_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.715505,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_indexed_prefix_activation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.127438,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_indexed_prefix_rebuild_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.177763,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_indexed_prefix_cached_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.679349,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_indexed_prefix_contention_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.947862,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_stair_reconstruction_collapse_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.317231,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_stair_reconstruction_removal_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.285787,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_stair_reconstruction_activation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0390302,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_stair_reconstruction_emergency_tests": [
+    {
+      "status": "PASS",
+      "seconds": 2.22965,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_stair_reconstruction_dependent_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.62127,
+      "evidence": "stage371-group09-results.xml"
+    }
+  ],
+  "structural_reconstruction_policy_suppression_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.496546,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_reconstruction_policy_foundation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.64776,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_reconstruction_policy_activation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0436367,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_reconstruction_policy_isolation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.059055,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_general_reconstruction_floor_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.836009,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_general_reconstruction_platform_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.912971,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_general_reconstruction_bridge_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.548371,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_general_reconstruction_activation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0434846,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_lifecycle_initial_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.416055,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_lifecycle_repair_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.485075,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_lifecycle_stair_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0482999,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_lifecycle_active_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.515617,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_deconstruction_wall_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0784278,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_deconstruction_stair_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0807424,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_deconstruction_floor_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.394996,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_deconstruction_platform_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.506853,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_deconstruction_bridge_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.602661,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_deconstruction_column_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.940289,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_deconstruction_preview_column_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.154635,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_deconstruction_preview_bridge_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.142559,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_deconstruction_preview_occupancy_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0392383,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_deconstruction_preview_rescue_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.397285,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_history_wall_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0686544,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_history_dependents_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.084395,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_history_malformed_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.114586,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_history_bank_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0464354,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_history_stairs_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.647209,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_scheduled_demolition_wall_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.135343,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_scheduled_demolition_dependents_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.167229,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_scheduled_demolition_stale_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0989673,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_scheduled_demolition_guard_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0804927,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_scheduled_demolition_rescue_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.522117,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_scheduled_demolition_faces_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0916672,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_scheduled_demolition_budget_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.117311,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_scheduled_demolition_page_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0747104,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_scheduled_demolition_contention_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.3503,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_demolition_evacuation_evac_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0890858,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_demolition_evacuation_replace_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.132461,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_demolition_evacuation_index_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.245869,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_demolition_evacuation_queue_tests": [
+    {
+      "status": "PASS",
+      "seconds": 1.30725,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_demolition_evacuation_haul_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0795533,
+      "evidence": "stage371-group10-results.xml"
+    }
+  ],
+  "structural_region_evacuation_corridor_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.141225,
+      "evidence": "stage371-group11-results.xml"
+    }
+  ],
+  "structural_region_evacuation_queue_tests": [
+    {
+      "status": "PASS",
+      "seconds": 22.5789,
+      "evidence": "stage371-group11-results.xml"
+    }
+  ],
+  "structural_operational_safety_rescue_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.541007,
+      "evidence": "stage371-group11-results.xml"
+    }
+  ],
+  "structural_operational_safety_haul_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.107019,
+      "evidence": "stage371-group11-results.xml"
+    }
+  ],
+  "structural_scheduled_operations_haul_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.145302,
+      "evidence": "stage371-group11-results.xml"
+    }
+  ],
+  "structural_scheduled_operations_nutrition_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.13645,
+      "evidence": "stage371-group11-results.xml"
+    }
+  ],
+  "structural_scheduled_operations_mixed_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.108266,
+      "evidence": "stage371-group11-results.xml"
+    }
+  ],
+  "structural_scheduling_closure_fairness_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.100284,
+      "evidence": "stage371-group11-results.xml"
+    }
+  ],
+  "structural_scheduling_closure_batch_tests": [
+    {
+      "status": "PASS",
+      "seconds": 3.54395,
+      "evidence": "stage371-group11-results.xml"
+    }
+  ],
+  "structural_scheduling_closure_hazard_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.621001,
+      "evidence": "stage371-group11-results.xml"
+    }
+  ],
+  "structural_scheduling_closure_queue_tests": [
+    {
+      "status": "PASS",
+      "seconds": 67.7929,
+      "evidence": "stage371-group11-results.xml"
+    }
+  ],
+  "structural_scheduling_closure_activation_tests": [
+    {
+      "status": "PASS",
+      "seconds": 0.0421013,
+      "evidence": "stage371-group11-results.xml"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="12"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="c5cc4bbee887"
+	time="70"
+	timestamp="2026-12-06T09:21:23"
+	>
+	<testcase name="structural_managed_access_capacity_tests" classname="structural_managed_access_capacity_tests" time="13.4658" status="run">
+		<properties/>
+		<system-out>tick=1 live=32 evictions=0 deferrals=0 saved=0 victim1 cursor=73
+tick=6 live=44 evictions=0 deferrals=0 saved=0 victim1 cursor=73
+tick=11 live=64 evictions=3 deferrals=0 saved=1 victim1 cursor=0
+cap=64 evictions=194 deferrals=81 admitted=1 recovered tick=59
+</system-out>
+	</testcase>
+	<testcase name="structural_managed_access_internal_water_tests" classname="structural_managed_access_internal_water_tests" time="2.88577" status="run">
+		<properties/>
+		<system-out>internal water cancellation tick=8 independent progress=4 water=1
+both recovered tick=30
+</system-out>
+	</testcase>
+	<testcase name="structural_cooled_access_tests" classname="structural_cooled_access_tests" time="12.8056" status="run">
+		<properties/>
+		<system-out>priority eviction=1 exhausted candidates=28 preserved cursor=73
+workers=73 peak=64 peak cooling=7 legacy evictions=70 cooled evictions=10 cooldown deferrals=86
+living workers=73 recovery tick=53 legacy recovery=59 admitted=1 total evictions=26
+</system-out>
+	</testcase>
+	<testcase name="structural_cooled_access_1000_tests" classname="structural_cooled_access_1000_tests" time="13.2111" status="run">
+		<properties/>
+		<system-out>priority eviction=1 exhausted candidates=28 preserved cursor=73
+workers=1000 peak=64 peak cooling=7 legacy evictions=70 cooled evictions=10 cooldown deferrals=86
+living workers=1000 recovery tick=53 legacy recovery=64 admitted=1 total evictions=26
+</system-out>
+	</testcase>
+	<testcase name="structural_reactive_access_flow_tests" classname="structural_reactive_access_flow_tests" time="1.88047" status="run">
+		<properties/>
+		<system-out>distant internal flow: target cooldown preserved, wakeups=0
+hydraulic wake tick=12 victim=30 internal wakeups=2 legacy cooldown preserved
+</system-out>
+	</testcase>
+	<testcase name="structural_reactive_access_worker_tests" classname="structural_reactive_access_worker_tests" time="2.75567" status="run">
+		<properties/>
+		<system-out>worker arrival wake tick=15 victim=30 origin=22,42 arrived=22,41 wakeups=2 hauling=-1
+</system-out>
+	</testcase>
+	<testcase name="structural_region_evacuation_corridor_tests" classname="structural_region_evacuation_corridor_tests" time="0.146385" status="run">
+		<properties/>
+		<system-out>two-site exit at 83, both demolished at 94
+</system-out>
+	</testcase>
+	<testcase name="structural_region_evacuation_queue_tests" classname="structural_region_evacuation_queue_tests" time="22.7497" status="run">
+		<properties/>
+		<system-out>built 65 of 65 at tick 159
+64-site queue remaining 0 peak 64 elapsed 61
+</system-out>
+	</testcase>
+	<testcase name="structural_operational_safety_rescue_tests" classname="structural_operational_safety_rescue_tests" time="0.567028" status="run">
+		<properties/>
+		<system-out>exact general access worker 2 victim 1 cancellation predicted and rejected; original reservation recovered victim at tick 333
+</system-out>
+	</testcase>
+	<testcase name="structural_operational_safety_haul_tests" classname="structural_operational_safety_haul_tests" time="0.108425" status="run">
+		<properties/>
+		<system-out>haul preview count 1 at tick 48
+natural carried cargo UID 2 worker 2 protected tick 48; delivered 51; safe demolition after delivery; actual counterfactual cancellation confirmed
+</system-out>
+	</testcase>
+	<testcase name="structural_phase_atomic_mixed_tests" classname="structural_phase_atomic_mixed_tests" time="0.0772019" status="run">
+		<properties/>
+		<system-out>phase swap rejected allocations=5 fullDepth=0
+</system-out>
+	</testcase>
+	<testcase name="structural_phase_atomic_full_tests" classname="structural_phase_atomic_full_tests" time="0.132371" status="run">
+		<properties/>
+		<system-out>phase swap rejected allocations=9 fullDepth=1
+</system-out>
+	</testcase>
+</testsuite>

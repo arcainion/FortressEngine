@@ -1,0 +1,126 @@
+{
+  "release": "0.35.8d.4d.2g.3d.73",
+  "classification": "PLATFORM_EXECUTION_VALIDATED_CLOSURE_PENDING",
+  "baseline": "0.35.8d.4d.2g.3d.72a",
+  "baseline_sha256": "160838fded4f776b7214320328bdb3513c67de70d6bc53380f8634806c05f5c3",
+  "feature": 157,
+  "abi": 1,
+  "exports": 213,
+  "save_envelope": 112,
+  "journal_command": 143,
+  "registered_tests": 307,
+  "current_linux_registered_pass": 63,
+  "current_linux_registered_not_rerun": 244,
+  "current_linux_retained_replay_pass": 237,
+  "initial_consumer_exit": 135,
+  "retry_consumer_exit": 0,
+  "current_linux_foundation_acceptance": "PASS",
+  "foundation_collapse_tick": 83,
+  "foundation_burial_tick": 84,
+  "wall_restored_tick": 133,
+  "bridge_restored_tick": 178,
+  "victim_recovered_tick": 193,
+  "victim_health_basis_points": 3550,
+  "disabled_victim_health_basis_points": 3500,
+  "original_uids_retained": 5,
+  "foundation_comparative_checkpoints": 2,
+  "foundation_comparative_journal_replays": 2,
+  "previous_windows_registered_pass": 307,
+  "previous_windows_native_replay_pass": 237,
+  "previous_unity_replay_pass": 237,
+  "previous_windows_memory": "UNUSABLE_ZERO_VALUES",
+  "current_windows": "PASS_SUPPLIED_LOG_EVIDENCE",
+  "current_unity": "PASS_SUPPLIED_LOG_AND_PROOF_EVIDENCE",
+  "current_windows_memory_smoke": "PASS_SUPPLIED_LOG_EVIDENCE",
+  "memory_smoke_limit_bytes": 67108864,
+  "thermal_coupling": "UNSUPPORTED_SCOPE_DECISION_OUTSTANDING",
+  "baseline_files_retained": 3391,
+  "candidate_archive_sha256": "b80ffe7aff33fdea83247c923ee148762536170c9e165e60c7cc429d4fb8924c",
+  "current_windows_registered_pass": 307,
+  "current_windows_native_replay_pass": 237,
+  "current_unity_replay_pass": 237,
+  "current_windows_foundation_acceptance": "PASS_SUPPLIED_LOG_EVIDENCE",
+  "windows_run": "20261205-135242-774-0d596e57",
+  "windows_memory": {
+    "status": "PASS",
+    "samples": [
+      [
+        10,
+        208224256,
+        146776064
+      ],
+      [
+        20,
+        208224256,
+        146784256
+      ],
+      [
+        30,
+        211017728,
+        149266432
+      ],
+      [
+        40,
+        211017728,
+        149250048
+      ],
+      [
+        50,
+        211017728,
+        149250048
+      ],
+      [
+        60,
+        211017728,
+        149250048
+      ],
+      [
+        70,
+        211017728,
+        149250048
+      ],
+      [
+        80,
+        211017728,
+        149250048
+      ],
+      [
+        90,
+        211017728,
+        149233664
+      ],
+      [
+        100,
+        211017728,
+        149262336
+      ],
+      [
+        101,
+        208293888,
+        146956288
+      ]
+    ],
+    "growth_bytes": 2793472,
+    "limit_bytes": 67108864,
+    "baseline_private_bytes": 208224256,
+    "peak_private_bytes": 211017728,
+    "final_private_bytes": 208293888,
+    "net_growth_bytes": 69632
+  },
+  "current_windows_aggregate_status": "NOT_SUPPLIED",
+  "current_windows_dll_identity": "NOT_INDEPENDENTLY_VERIFIED",
+  "current_windows_dll_hashes": null,
+  "current_windows_linked_executables": 188,
+  "current_windows_primary_warning_occurrences": 35,
+  "current_windows_obsolete_unity_api_warning": "ABSENT_IN_SUPPLIED_BUILD_LOG",
+  "current_windows_alternative_search_warning": "ABSENT_IN_SUPPLIED_BUILD_LOG",
+  "closure_blockers": [
+    "Final aggregate qualification-status.json and recorded DLL SHA-256 equality not supplied; actual DLL binaries not supplied",
+    "Structural-thermal coupling unsupported; explicit deferral not approved"
+  ],
+  "production_feature_freeze": "RETAINED",
+  "local_reexecution_this_increment": "EVIDENCE_AUDIT_ONLY",
+  "candidate_files_retained": 3438,
+  "final_series_closed": false,
+  "next_feature_family": "0.35.8d.4d.2g.4 \u2014 generalized multi-cell physical bridges, after closure"
+}

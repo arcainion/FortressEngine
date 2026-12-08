@@ -1,0 +1,27 @@
+Internal ctest changing into directory: /tmp/build358d2
+UpdateCTestConfiguration  from :/tmp/build358d2/DartConfiguration.tcl
+Parse Config file:/tmp/build358d2/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/build358d2/DartConfiguration.tcl
+Parse Config file:/tmp/build358d2/DartConfiguration.tcl
+Test project /tmp/build358d2
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 82
+    Start 82: structural_stockpile_collapse_tests
+
+82: Test command: /tmp/build358d2/structural_stockpile_collapse_tests
+82: Working Directory: /tmp/build358d2
+82: Test timeout computed to be: 1500
+82: destination collapse, incoming cancellation, stored burial, excavation, redelivery, checkpoint and replay PASS
+1/1 Test #82: structural_stockpile_collapse_tests ...   Passed    0.06 sec
+
+The following tests passed:
+	structural_stockpile_collapse_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.06 sec

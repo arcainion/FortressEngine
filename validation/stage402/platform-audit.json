@@ -1,0 +1,14 @@
+{
+  "version": "0.35.8d.4d.2g.3d.101",
+  "native_ctest_passed": 390,
+  "native_replay_passed": 296,
+  "windows_native": "PASS_RECORDED",
+  "unity": "PASS_RECORDED",
+  "memory_smoke": "PASS_RECORDED",
+  "total_rollback_memory": "OPEN",
+  "series_closed": false,
+  "evidence_integrity": "PASS",
+  "note": "Consistency audit of returned records; not independent execution or cryptographic attestation.",
+  "managed_replay_passed": 296,
+  "private_memory_growth_bytes": 102400
+}

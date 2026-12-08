@@ -1,0 +1,2 @@
+[1/2] Building CXX object CMakeFiles/structural_quantity_crafting_tests.dir/tests/structural_quantity_crafting.cpp.o
+[2/2] Linking CXX executable structural_quantity_crafting_tests

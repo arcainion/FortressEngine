@@ -1,0 +1,1 @@
+g++ -std=c++17 -O1 -DNDEBUG -Iinclude -Isrc validation/stage398/rollback-memory-linux.cpp -Wl,--wrap=malloc -Wl,--wrap=free -o /tmp/fe102-memory

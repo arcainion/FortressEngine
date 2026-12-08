@@ -1,0 +1,30 @@
+# v0.35.8d.4d.2g.4.23 — autonomous inter-component material delivery
+
+Status: TARGETED_VALIDATED / REPLAY_SWEEP_PARTIAL / SERIES_OPEN. C ABI 1, feature 193, 253 exports, checkpoint envelope 142, activation journal command 175. Additive `df_enable_gravity_material_delivery` requires bottom-up recovery and surface gravity. Older modes and save envelopes are retained.
+
+## Production changes
+A donor worker reserves an unclaimed physical masonry kit and a grounded transfer ledge using the ordinary exclusive haul reservation. A bounded 16-cell Manhattan search around accessible spare materials can designate a private ledge even at the 32-cell clearance cap. There is at most one transfer in flight and at most one additional private ledge. Existing ordinary storage can also serve as the ledge. The worker walks the normal source and destination routes; on arrival the engine rechecks the exact adjacent shaft, one-level gravity landing, dry/safe terrain, absence of living workers or reservations at the landing, and the isolated recipient's original repair demand and local spare deficit. The release is a sideways placement followed synchronously by the existing `gravity_landing` calculation and normal item relocation. It preserves the UID and publishes the item as loose. No worker can walk into the unsupported shaft. The private ledge is retired on release or cancellation; journaled user adoption preserves the ledge as ordinary storage. At full clearance capacity a dry occupied autonomous stockpile may receive a loose kit only if it contains unreserved ordinary stored ore (and optionally unclaimed loose kits); the stored ore retains its physical state and slot. This is not extra stored inventory capacity. The transfer record is checkpointed and audited against normal haul ownership. Successful-release rollback uses a DFWorld backup; allocation preflight precedes reservation publication.
+
+## Fresh evidence
+- `gravity_delivery`: initial post-disaster checkpoint, no added kits or user-designated ledge. Donor worker 1, source 432, auto ledge 433, shaft 434, landing 338. UIDs 8 and 9 arrive after 9 and 18 ticks. Every tick checkpoint round-trips. Replay and audit pass. The reservation sweep rejects 74 allocations and the successful-release sweep rejects 480; unchanged checkpoints and same-world retry pass. Malformed envelope 142 and nonzero activation command are rejected. Controlled occupied landing cancels without releasing kit into shaft; private ledge removed, kit retained at donor. Journaled adoption replay and preservation pass.
+- `gravity_saturated_delivery`: original controlled 32-cell cap fixture. Both original spare kits delivered to tile 338 after 9 and 18 ticks without exceeding cap or changing stored ore identity/state/slot; replay passes. This is a scoped delivery test, not complete reconstruction.
+- `gravity_exchange`: extended 1800-tick original saturated diagnostic still fails complete reconstruction. Both spare kits are now in worker 2's component and all original supports are restored, but deck target 390 stage 389 and unrelated target 471 remain blocked. Original deck kit UID 5 is still buffered at 376. No eligible staircase project was published. Both workers survive. Explicit food/drink, cooling and additional permanent stockpiles supplied in this diagnostic as in v4.22. Retained failed trace; excluded from registered passing counts.
+- Native: 155/484 passed, 329 not run; 153/153 previous selected, 2/2 new. Fresh replay 45/363, 318 not run. ABI probe 253 exports, paired 20000 ticks, continuous 10000 ticks, 100 checkpoint cycles. Source-level C/C# 253 signatures, 39 structures, 274 fields. Windows and licensed Unity NOT_RUN.
+
+## Limitations
+Only one active transfer, one-level existing open shaft and a living donor with access to the spare kit are supported. The lone isolated survivor without an available donor is not solved; no fresh end-to-end alternate-survivor run with the new mode was conducted. Temporary ledge provisioning uses a separate single reservation from the 32 clearance cells. Landing occupancy is revalidated rather than exclusively reserved for the entire journey; competing terrain or worker movement may cancel the delivery. Only dry unreserved ore buffers are allowed as occupied landing sites. No general occupied-buffer delivery, multi-level shaft excavation, or material lift is implemented. Allocation fault sweeps qualify reservation publication and successful release, not every cancellation, user-adoption, gravity or whole-tick operation. Complete large-world memory, bottom-up interruption, nutrition interruption, prospective-support buffer reclamation and full native/replay/platform suites remain open. The bounded per-kit neighbourhood and route preflight have not been performance-qualified at scale.
+
+## Reproduction
+```
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS_RELEASE="-O1 -DNDEBUG" -DFE_PLATFORM_QUALIFICATION=ON
+cmake --build build --target FortressEngine
+cmake --build build --target physical_bridge_atomic_tests fortress_platform_probe
+ctest --test-dir build -R '^physical_bridge_gravity_.*_tests$' --output-on-failure
+build/fortress_platform_probe
+python validation/stage428/replay-batch.py build/libFortressEngine.so validation/stage428/replay-inputs.txt
+# Known nonzero diagnostic:
+build/physical_bridge_atomic_tests gravity_exchange validation/stage423/fixtures/fair_exchange.initial
+```
+
+## Recommended next target — v4.24
+Reclaim or physically drain prospective staircase footprint and staging cells from saturated clearance owners without violating incoming or industrial reservations. Qualify the recovery of the original buffered UID 5 and target 390, using the two already delivered spare kits. Establish autonomous alternate-component access for the lone survivor when no donor remains (only if a physically feasible route exists); qualify bottom-up interruption and cancellation, scoped release fallback atomicity, nutrition interruption, large-world transactions and outstanding native/replay/platform gates. Keep series open.

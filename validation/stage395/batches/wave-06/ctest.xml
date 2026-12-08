@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="16"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="db339ffe83bf"
+	time="2"
+	timestamp="2026-12-06T02:40:04"
+	>
+	<testcase name="structural_deconstruction_preview_column_tests" classname="structural_deconstruction_preview_column_tests" time="0.176089" status="run">
+		<properties/>
+		<system-out>staged worker on dependent floor: predicted affected workers=1
+dependent loss predicted=1; guard rejected unchanged; ordered floor then column deconstruction conserved both UIDs
+</system-out>
+	</testcase>
+	<testcase name="structural_deconstruction_preview_bridge_tests" classname="structural_deconstruction_preview_bridge_tests" time="0.171422" status="run">
+		<properties/>
+		<system-out>bridge preview one falling item, zero predicted worker or dependent losses; guard matched legacy command and salvage tick continuation
+</system-out>
+	</testcase>
+	<testcase name="structural_deconstruction_preview_occupancy_tests" classname="structural_deconstruction_preview_occupancy_tests" time="0.043366" status="run">
+		<properties/>
+		<system-out>actual occupied bridge preview and guard rejected; cargo delivered
+</system-out>
+	</testcase>
+	<testcase name="structural_deconstruction_preview_rescue_tests" classname="structural_deconstruction_preview_rescue_tests" time="0.508346" status="run">
+		<properties/>
+		<system-out>active rescue cancellation predicted and rejected; original reservation recovered victim at tick 333
+</system-out>
+	</testcase>
+	<testcase name="structural_production_safety_smelt_tests" classname="structural_production_safety_smelt_tests" time="0.182024" status="run">
+		<properties/>
+		<system-out>two-input smelting reservation tick 48 completion 96 demolition 66
+</system-out>
+	</testcase>
+	<testcase name="structural_production_safety_masonry_tests" classname="structural_production_safety_masonry_tests" time="0.196297" status="run">
+		<properties/>
+		<system-out>three-input masonry reservation tick 48 completion 92 demolition 67
+</system-out>
+	</testcase>
+	<testcase name="structural_production_safety_support_tests" classname="structural_production_safety_support_tests" time="0.713817" status="run">
+		<properties/>
+		<system-out>support preview count 2 impacts 0,0,0 at 59
+construction kit protected until completion at 91; ordered demolition at 115
+</system-out>
+	</testcase>
+	<testcase name="structural_production_safety_activation_tests" classname="structural_production_safety_activation_tests" time="0.0442377" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="structural_egress_safety_peers_tests" classname="structural_egress_safety_peers_tests" time="0.183744" status="run">
+		<properties/>
+		<system-out>egress rows 4 at 46
+10 1 2 6,7,5
+10 2 1 8,7,5
+11 1 1141 4,7,4
+12 2 1401 8,7,5
+</system-out>
+	</testcase>
+	<testcase name="structural_egress_safety_single_tests" classname="structural_egress_safety_single_tests" time="0.169252" status="run">
+		<properties/>
+		<system-out>egress rows 1 at 48
+11 1 1141 4,7,4
+</system-out>
+	</testcase>
+	<testcase name="structural_egress_safety_activation_tests" classname="structural_egress_safety_activation_tests" time="0.0436183" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="structural_egress_safety_scheduled_tests" classname="structural_egress_safety_scheduled_tests" time="0.484676" status="run">
+		<properties/>
+		<system-out>egress rows 1 at 48
+11 1 1141 4,7,4
+scheduled demolition retained for ten ticks until redundant egress added
+scheduled demolition completed at 63
+</system-out>
+	</testcase>
+	<testcase name="structural_thermal_coupling_activation_tests" classname="structural_thermal_coupling_activation_tests" time="0.309162" status="run">
+		<properties/>
+		<system-out>activation, phase rejection, dry route detour/cooling, water and energy conservation, six malformed saves PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_thermal_coupling_demolition_tests" classname="structural_thermal_coupling_demolition_tests" time="0.42363" status="run">
+		<properties/>
+		<system-out>active demolition interrupted; hot target held through tick 42; cooled demolition completed tick 49; heat damage 82; UID 1 retained
+</system-out>
+	</testcase>
+	<testcase name="structural_thermal_coupling_collapse_tests" classname="structural_thermal_coupling_collapse_tests" time="0.297987" status="run">
+		<properties/>
+		<system-out>collapse tick=2 buried=1 heat landing=7762 source=2901
+cooled rescue tick=26 buried=0 hp=7800
+actual hot geological collapse, recovery held through 5, autonomous cooled victim recovery PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_thermal_coupling_egress_tests" classname="structural_thermal_coupling_egress_tests" time="0.153031" status="run">
+		<properties/>
+		<system-out>hot redundant egress losses=4
+hot redundant egress rejected; cooled redundant egress accepted PASS
+</system-out>
+	</testcase>
+</testsuite>

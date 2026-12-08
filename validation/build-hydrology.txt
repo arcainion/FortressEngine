@@ -1,0 +1,18 @@
+[  0%] Building CXX object CMakeFiles/structural_hydrology_tests.dir/tests/structural_hydrology.cpp.o
+In file included from /mnt/data/hydro_next/FortressEngine/tests/structural_hydrology.cpp:2:
+/mnt/data/hydro_next/FortressEngine/tests/structural_rescue_gravity.cpp:1:9: warning: "main" redefined
+    1 | #define main previous_main
+      |         ^~~~
+/mnt/data/hydro_next/FortressEngine/tests/structural_hydrology.cpp:1:9: note: this is the location of the previous definition
+    1 | #define main rescue_gravity_main
+      |         ^~~~
+/mnt/data/hydro_next/FortressEngine/tests/structural_hydrology.cpp:6:5: error: redefinition of 'int main()'
+    6 | int main(){return flooded();}
+      |     ^~~~
+/mnt/data/hydro_next/FortressEngine/tests/structural_rescue_gravity.cpp:20:5: note: 'int main()' previously defined here
+   20 | int main(){if(rescue_case()||flooded_fixture())return 1;return directional_stairs();}
+      |     ^~~~
+gmake[3]: *** [CMakeFiles/structural_hydrology_tests.dir/build.make:79: CMakeFiles/structural_hydrology_tests.dir/tests/structural_hydrology.cpp.o] Error 1
+gmake[2]: *** [CMakeFiles/Makefile2:5106: CMakeFiles/structural_hydrology_tests.dir/all] Error 2
+gmake[1]: *** [CMakeFiles/Makefile2:5113: CMakeFiles/structural_hydrology_tests.dir/rule] Error 2
+gmake: *** [Makefile:2064: structural_hydrology_tests] Error 2

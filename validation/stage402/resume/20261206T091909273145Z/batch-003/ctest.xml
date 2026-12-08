@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="6"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="c5cc4bbee887"
+	time="12"
+	timestamp="2026-12-06T09:22:58"
+	>
+	<testcase name="structural_burial_ledger_tests" classname="structural_burial_ledger_tests" time="0.00183541" status="run">
+		<properties/>
+		<system-out>Burial ledger identity, deterministic ordering, damage, recovery and malformed-state rejection PASS
+</system-out>
+	</testcase>
+	<testcase name="rescue_reservations_tests" classname="rescue_reservations_tests" time="0.00162323" status="run">
+		<properties/>
+		<system-out>reservation conflicts, independent progress, restore and cancellation PASS
+</system-out>
+	</testcase>
+	<testcase name="rescue_frontier_tests" classname="rescue_frontier_tests" time="0.00440558" status="run">
+		<properties/>
+		<system-out>PASS: 6000 expansions across two ticks, cached 5999-step route, malformed state rejected, unreachable distinguished
+</system-out>
+	</testcase>
+	<testcase name="structural_built_provenance_tests" classname="structural_built_provenance_tests" time="0.131194" status="run">
+		<properties/>
+		<system-out>provenance mode wet=0 wall support failure, up/down/both salvage, repeated removal, reused kit, malformed envelope and replay PASS ticks=179
+provenance mode wet=1 wall support failure, up/down/both salvage, repeated removal, reused kit, malformed envelope and replay PASS ticks=179
+</system-out>
+	</testcase>
+	<testcase name="structural_component_material_tests" classname="structural_component_material_tests" time="0.820136" status="run">
+		<properties/>
+		<system-out>component mode=0 unreachable original items=288 wall=0 industry completed=0 simultaneous reservations=0 tick=20 checkpoint/replay PASS
+component mode=1 unreachable original items=288 wall=1 industry completed=1 simultaneous reservations=1 tick=102 checkpoint/replay PASS
+component merge: initially unreachable UID 1 consumed after excavation, original/restored continuation and journal PASS tick=78
+</system-out>
+	</testcase>
+	<testcase name="structural_clearance_index_tests" classname="structural_clearance_index_tests" time="11.143" status="run">
+		<properties/>
+		<system-out>clearance: 32 initial registry visits, 20 idle ticks with zero candidate visits; two blockers inserted, moved and delivered, warm registry visits=32 local updates=20 tick=65
+32 exact original construction kits embedded; 32 membership removals, no registry rebuild; both blockers stored, replay and restore PASS tick=157
+warm index staging insertion, actual staging collapse and rekey, blocker delivered and original kit built: four membership keys, zero full scans tick=60
+mixed structural pickup tick=199 victims=166,180
+mixed structural recovery tick=339 alive=512 pending=0 peak rescue=2 original construction UID=16 state=4
+mixed structural pickup tick=199 victims=166,180
+mixed structural recovery tick=339 alive=512 pending=0 peak rescue=2 original construction UID=16 state=0
+wet follow-on: all six remaining masonry kits reused, original interrupted UID=16 embedded, tick=480 water=10
+</system-out>
+	</testcase>
+</testsuite>

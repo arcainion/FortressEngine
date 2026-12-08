@@ -1,0 +1,3 @@
+100 dwarves, mean=0.977678 ms, p95=1.52498 ms, max=2.92356 ms, expansions=794984, jobs remaining=125
+500 dwarves, mean=1.3899 ms, p95=2.04123 ms, max=4.4155 ms, expansions=1030888, jobs remaining=120
+1000 dwarves, mean=1.37126 ms, p95=2.24584 ms, max=5.03097 ms, expansions=1003857, jobs remaining=120

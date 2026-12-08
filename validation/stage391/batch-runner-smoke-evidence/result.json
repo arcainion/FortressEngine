@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "stamp": {
+    "input_digest": "91b30a460f3924d8f5bfd316186fc8286892b8b68cec8c297280e03d4b5b08ea",
+    "library_digest": "66a49fe1f577143e3873fff79eec0ea81884c0151f4d21cc1f29d7aa7ef5c582",
+    "binary_digest": "057d5c91aab3ee79e51ac0417bb47b07a99cdb3b3501143e0728ca80c70cd953",
+    "tests": [
+      "rescue_frontier_tests"
+    ]
+  },
+  "passed": [
+    "rescue_frontier_tests"
+  ],
+  "returncode": 0,
+  "junit_digest": "f115b29b36941c32a1057d710f35c4aa41ec518f003f3fa53475b01e89836832"
+}

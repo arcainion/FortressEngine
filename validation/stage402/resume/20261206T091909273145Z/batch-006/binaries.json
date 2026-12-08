@@ -1,0 +1,8 @@
+{
+  "structural_emergency_gravity_tests": "ac8104e458acc6b7a89d98d5065a6fc96d7385c6ae3a18fff51aadc4e991112b",
+  "structural_event_readiness_tests": "20dc53a25309132f87452142d778a3b5b6d051de23a04f9a0b57439a0e07bbec",
+  "structural_extended_hydraulic_tests": "fed8f3fdc45c7f9b3b97d7e46b322feb2bf33d6a26c9a2469edb68c1a856b506",
+  "structural_failure_worklist_tests": "dcd5d8d1ef3eb155d8cb6149bc2f9fa9056f207e882029251a9ea5a537a9600c",
+  "structural_feasibility_tests": "7d92c16d3fae42c457c173b6a55a6ce21addbadefc4b5109c8de1ab24fce6fea",
+  "structural_forge_tests": "b211f11648ca64cd416bc75acb101410729058f10294f8cc544c7230925b894a"
+}

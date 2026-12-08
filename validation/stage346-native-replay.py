@@ -1,0 +1,20 @@
+"""Replay retained feature-132 vertical and new stacked fixtures through the actual shared library."""
+import ctypes as C
+import importlib.util
+from pathlib import Path
+import struct,sys
+root=Path(__file__).parent
+spec=importlib.util.spec_from_file_location('replay_helpers',root/'fe317-compare-replay.py')
+h=importlib.util.module_from_spec(spec);spec.loader.exec_module(h)
+lib=h.engine(sys.argv[1]);assert lib.df_feature_version()==133
+lib.df_enable_stacked_access.argtypes=[C.c_void_p];lib.df_enable_stacked_access.restype=C.c_int32
+assert lib.df_enable_stacked_access(None)==-1
+count=0
+for directory in (root/'stage345-fixtures',root/'stage346-fixtures'):
+ for source in sorted(directory.glob('*.initial')):
+    initial=source.read_bytes();expected=source.with_suffix('.expected').read_bytes();raw=source.with_suffix('.journal').read_bytes();tick,n=struct.unpack_from('<II',raw)
+    assert len(raw)==8+n*20
+    commands=(h.Command*n)(*(h.Command(*r) for r in struct.iter_unpack('<Iiiii',raw[8:])))
+    assert h.replay(lib,initial,commands,tick)==expected,source.stem
+    count+=1;print(f'{source.stem}: {n} commands {tick} ticks byte-identical PASS',flush=True)
+print(f'{count} native-library fixtures PASS; ABI 1, feature 133')

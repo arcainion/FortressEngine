@@ -1,0 +1,8 @@
+[  0%] Building CXX object CMakeFiles/structural_hauling_emergency_tests.dir/tests/structural_hauling_emergency.cpp.o
+[100%] Linking CXX executable structural_hauling_emergency_tests
+[100%] Built target structural_hauling_emergency_tests
+[  0%] Building CXX object CMakeFiles/structural_hauling_tests.dir/tests/structural_hauling.cpp.o
+gmake[3]: *** [CMakeFiles/structural_hauling_tests.dir/build.make:79: CMakeFiles/structural_hauling_tests.dir/tests/structural_hauling.cpp.o] Terminated
+gmake[2]: *** [CMakeFiles/Makefile2:4129: CMakeFiles/structural_hauling_tests.dir/all] Terminated
+gmake[1]: *** [CMakeFiles/Makefile2:4136: CMakeFiles/structural_hauling_tests.dir/rule] Terminated
+gmake: *** [Makefile:1700: structural_hauling_tests] Terminated

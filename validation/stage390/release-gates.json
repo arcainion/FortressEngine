@@ -1,0 +1,69 @@
+{
+  "version": "0.35.8d.4d.2g.3d.90",
+  "status": "CLOSURE_RESUMABLE_EGRESS_128_TARGETED_VALIDATED_QUALIFICATION_OPEN",
+  "series": "OPEN",
+  "production_feature_freeze": false,
+  "feature": 173,
+  "abi": 1,
+  "envelope": 123,
+  "journal_command": 155,
+  "native_exports": 231,
+  "source_sha256": "47d6d19cb5d5363aa0701a2b0c7e0df2f16b5cddeb163cecc08581ee47afcff5",
+  "linux_library_sha256": "975aee5b5d64422c0c3a18732ee9cb666c1eab3c0bfed3c992a51753a8bcc905",
+  "native_build": "PASS_SELECTED_GCC_RELEASE_O1_NDEBUG",
+  "full_native_build": "NOT_RUN_COMPLETE",
+  "registered_tests": 383,
+  "passed": 138,
+  "failed": 0,
+  "timed_out": 0,
+  "error": 0,
+  "not_rerun": 245,
+  "retained_replay_passed": 296,
+  "retained_replay_total": 296,
+  "native_consumer": "PASS",
+  "sustained_ticks": 30000,
+  "checkpoint_cycles": 100,
+  "managed_signatures_source_audit": 231,
+  "managed_layout_source_audit": {
+    "structures": 39,
+    "fields": 274
+  },
+  "windows_msvc": "NOT_RUN",
+  "unity_player": "NOT_RUN",
+  "whole_coupled_structural_phase_fault_sweep": {
+    "status": "PASS",
+    "rejected_allocations": 51
+  },
+  "integrated_disaster_acceptance": "PASS",
+  "rollback_profiles": "PASS_3_SCOPED_PROFILES",
+  "evacuation": {
+    "status": "PASS_TESTED_REGIONS",
+    "workers": 1000,
+    "safe_arrival_ticks": {
+      "32x32x12": 50,
+      "64x64x12": 45,
+      "96x96x12": 63,
+      "128x128x12": 86
+    },
+    "max_ticks": 128,
+    "max_frontier_observed": 4280,
+    "max_expanded_before_suspension": 4096,
+    "all_survived": true,
+    "older_shared_mode_small_world_ticks": 26,
+    "explicit_opt_in_required": true,
+    "max_discovery_nodes": 65536,
+    "max_refuge_seeds": 16,
+    "persistent_path_hints": 1,
+    "max_expansions_per_tick": 4096,
+    "unreachable_classification": "FRESH_SINGLE_PHASE_EXHAUSTIVE_SEARCH_ONLY_ORIGIN_SCOPED",
+    "resumed_exhausted_classification": "HISTORICAL_NOT_PROOF_OF_INFEASIBILITY"
+  },
+  "remaining": [
+    "complete 383-case native qualification against final production source",
+    "Windows/MSVC and licensed Unity player gates",
+    "maximum-config rollback latency and memory",
+    "general multi-region and extremely long path service beyond tested scenarios; frontier/path cap and allocations not exhaustively qualified",
+    "whole tick atomicity not established",
+    "formal freeze and closure"
+  ]
+}

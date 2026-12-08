@@ -1,0 +1,4 @@
+mixed wall/column/stair/floor collapse; platform/bridge survive; ordered full-scan equivalence on every edit and 10 ticks PASS
+populated construction completed=16 tick=220
+populated world 64x32x8 workers=64 alive=64 16 constructed structures, 8 support edits: worklist visits=18 full-scan visits=378 opt_ns=162585 ref_ns=137176; 20 post-edit ticks and replay equivalent PASS
+24-construction pressure (500 ticks): completed=16 pending=8 living=64 loose=8 reserved=0 carried=0 stored=0 embedded=16; pending ownership and checkpoint/replay PASS

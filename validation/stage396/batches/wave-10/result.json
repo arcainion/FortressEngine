@@ -1,0 +1,33 @@
+{
+  "targets": [
+    "structural_rescue_saturation_tests",
+    "structural_rescue_combined_tests",
+    "structural_rescue_lifecycle_tests",
+    "structural_rescue_adaptive_tests",
+    "structural_rescue_deadline_tests",
+    "structural_rescue_localized_tests",
+    "structural_rescue_cooldown_tests",
+    "structural_rescue_ablation_tests"
+  ],
+  "returncode": 0,
+  "passed": [
+    "structural_rescue_saturation_tests",
+    "structural_rescue_combined_tests",
+    "structural_rescue_lifecycle_tests",
+    "structural_rescue_adaptive_tests",
+    "structural_rescue_deadline_tests",
+    "structural_rescue_localized_tests",
+    "structural_rescue_cooldown_tests",
+    "structural_rescue_ablation_tests"
+  ],
+  "expected": [
+    "structural_rescue_saturation_tests",
+    "structural_rescue_combined_tests",
+    "structural_rescue_lifecycle_tests",
+    "structural_rescue_adaptive_tests",
+    "structural_rescue_deadline_tests",
+    "structural_rescue_localized_tests",
+    "structural_rescue_cooldown_tests",
+    "structural_rescue_ablation_tests"
+  ]
+}

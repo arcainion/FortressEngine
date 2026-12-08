@@ -1,0 +1,3 @@
+Building CXX object CMakeFiles/structural_debris_impact_tests.dir/tests/structural_debris_impact.cpp.o
+Linking CXX executable structural_debris_impact_tests
+Built target structural_debris_impact_tests

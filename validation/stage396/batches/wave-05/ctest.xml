@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="8"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="db339ffe83bf"
+	time="0"
+	timestamp="2026-12-06T02:54:07"
+	>
+	<testcase name="structural_gravity_safety_tests" classname="structural_gravity_safety_tests" time="0.00354623" status="run">
+		<properties/>
+		<system-out>simultaneous falling, stored and loose inventory, injected rescue cancellation, audit, idempotence and checkpoint PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_emergency_gravity_tests" classname="structural_emergency_gravity_tests" time="0.0444658" status="run">
+		<properties/>
+		<system-out>valid-checksum malformed envelope 60 rejected
+original three inputs consumed, one masonry kit produced, ticks=163
+remote held input fall, transaction cancellation, checkpoint/replay PASS
+fatal impact, original resource and death reason, checkpoint PASS (health fixture)
+reserved input fall, ownership and replay PASS
+supported disconnected held input, autonomous recovery and replay PASS ticks=123
+world bottom and flooded landing predicate PASS (water fixture)
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_gravity_tests" classname="structural_rescue_gravity_tests" time="0.00763868" status="run">
+		<properties/>
+		<system-out>actual rescue interruption and replacement PASS ticks=20
+worker and original resource flooded landing PASS (injected water depth, no replay)
+gravity-enabled physical directional staircase delivery PASS ticks=70
+</system-out>
+	</testcase>
+	<testcase name="structural_hydrology_tests" classname="structural_hydrology_tests" time="0.968906" status="run">
+		<properties/>
+		<system-out>public water landing, conservation, checkpoint/replay PASS depth=7
+concurrent persistent rescue interruption and replacement PASS ticks=20
+actual wet geological collapse, seven water units conserved, checkpoint/replay PASS ticks=1
+drained original flooded item recovered, malformed envelope 61 rejected, replay PASS ticks=7
+actual flooded worker evacuation, 101 tick conservation and replay PASS
+unsupported shallow escape rejected, supported alternative selected PASS (direct search fixture)
+public flood interrupts assigned rescuer, replacement and recovery PASS ticks=20
+flooded remote held input drained, original three inputs consumed, one kit produced, checkpoint/replay PASS
+incremental three wet cascades, moves=6, water=21, 1000 ticks audit/checkpoint/replay PASS
+full-scan three wet cascades, moves=6, water=21, 1000 ticks audit/checkpoint/replay PASS
+geological evacuation rejects unsupported exit PASS (direct fixture)
+32x32x16, 16 workers, 10 flood/drain cycles, 210 water units, 1000 ticks PASS, mean step ms=0...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="structural_foundation_tests" classname="structural_foundation_tests" time="0.00880838" status="run">
+		<properties/>
+		<system-out>dry deep foundation removal: bridge failure while carrying, original worker/item landing, malformed checkpoint, audit and replay PASS ticks=55
+physical column/platform, disconnected chain and dependent surface destruction PASS ticks=74
+wet deep foundation removal: bridge failure while carrying, original worker/item landing, malformed checkpoint, audit and replay PASS ticks=55
+</system-out>
+	</testcase>
+	<testcase name="structural_support_graph_tests" classname="structural_support_graph_tests" time="0.012908" status="run">
+		<properties/>
+		<system-out>dry horizontal dependency, column provenance, cascading platforms, checkpoint/replay PASS ticks=128
+wet horizontal dependency, column provenance, cascading platforms, checkpoint/replay PASS ticks=129
+</system-out>
+	</testcase>
+	<testcase name="structural_graph_failure_tests" classname="structural_graph_failure_tests" time="0.0125126" status="run">
+		<properties/>
+		<system-out>dry physical column removal, worker and original item fall, cascading platforms, checkpoint/replay PASS ticks=132
+wet physical column removal, worker and original item fall, cascading platforms, checkpoint/replay PASS ticks=132
+</system-out>
+	</testcase>
+	<testcase name="structural_graph_recovery_tests" classname="structural_graph_recovery_tests" time="0.0272022" status="run">
+		<properties/>
+		<system-out>graph-enabled public-command recovery scenarios
+concurrent persistent rescue interruption and replacement PASS ticks=20
+public flood interrupts assigned rescuer, replacement and recovery PASS ticks=20
+two actual simultaneous burials, repeated rescue flood interruption and recovery PASS ticks=12
+two concurrent industrial transactions recovered, six original inputs consumed, two kits produced PASS ticks=141
+</system-out>
+	</testcase>
+</testsuite>

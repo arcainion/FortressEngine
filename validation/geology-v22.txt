@@ -1,0 +1,12 @@
+seed=42 iron=4736 coal=1714 cavern_tiles=1245 elevations=12 components=70
+seed=43 iron=3528 coal=1290 cavern_tiles=2443 elevations=13 components=74
+seed=44 iron=2676 coal=1398 cavern_tiles=2167 elevations=12 components=73
+seed=45 iron=3283 coal=1027 cavern_tiles=1695 elevations=14 components=74
+seed=46 iron=3062 coal=1507 cavern_tiles=1191 elevations=13 components=69
+seed=47 iron=2542 coal=1514 cavern_tiles=1870 elevations=15 components=81
+seed=48 iron=3916 coal=1622 cavern_tiles=957 elevations=13 components=74
+seed=49 iron=2825 coal=1167 cavern_tiles=1322 elevations=13 components=72
+seed=50 iron=3051 coal=1111 cavern_tiles=2099 elevations=10 components=80
+seed=51 iron=2641 coal=1540 cavern_tiles=2002 elevations=13 components=78
+maximum_tiles=4194304 generation_and_connectivity_ms=610.146
+10 distinct deterministic seeds, 1000 spawn checks, 2000 flood-fill comparisons, physical ore/coal extraction, profile persistence and replay passed

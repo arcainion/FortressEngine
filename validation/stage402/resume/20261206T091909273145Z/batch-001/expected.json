@@ -1,0 +1,19 @@
+[
+  "structural_hazard_evacuation_corridor_tests",
+  "structural_hazard_evacuation_dependent_tests",
+  "structural_hazard_evacuation_activation_tests",
+  "structural_hazard_provenance_causes_tests",
+  "structural_hazard_provenance_details_tests",
+  "structural_hazard_provenance_rescue_tests",
+  "structural_precise_access_flow_tests",
+  "structural_precise_access_worker_tests",
+  "structural_precise_access_1000_tests",
+  "structural_rescue_stress_100",
+  "structural_rescue_stress_500",
+  "structural_rescue_stress_1000",
+  "structural_scheduled_operations_haul_tests",
+  "structural_scheduled_operations_nutrition_tests",
+  "structural_scheduled_operations_mixed_tests",
+  "structural_adaptive_access_tests",
+  "structural_adaptive_access_1000_tests"
+]

@@ -1,0 +1,8 @@
+capacity legacy=64 expanded=256 257th rejected, stripped envelope and malformed count rejected PASS
+warm insertions=100 additional pool examinations=0; split/merge and checkpoint replay PASS
+batch=64 mixed=0 remaining=0 alive=512 tick=142 maxHeld=0 snapshotVisits=7232 candidateVisits=64
+batch 64 full fixture elapsed ms=1164
+batch=128 mixed=0 remaining=0 alive=512 tick=145 maxHeld=0 snapshotVisits=15744 candidateVisits=128
+batch 128 full fixture elapsed ms=1507
+batch=256 mixed=1 remaining=0 alive=512 tick=601 maxHeld=256 snapshotVisits=148992 candidateVisits=4656
+batch 256 full fixture elapsed ms=5657

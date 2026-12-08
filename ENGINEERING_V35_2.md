@@ -1,0 +1,9 @@
+# v0.35.2 — Authoritative structural terrain integration
+
+Baseline: exact FortressEngine-0.35.1.zip. Native feature 36; ABI 1 retained. New opt-in df_enable_structural and df_get_structural_stats APIs, journal 53, save envelope 26 (24 bytes including cumulative 64-bit displacement count). Unity wrappers added, not runtime-tested.
+
+Dry, zero-population worlds only: no economy, stairs, designations, fluid mode, or non-geological material. Walls and df_fluid_excavate are supported. Structural mode rejects incompatible activation and designation commands. Foundation-connected six-face support is computed from authoritative ChunkGrid each tick. Unsupported blocks move down one cell in bottom-up order, up to 4096 moves per tick. Material, hardness and ore travel with each block; temperature remains a spatial field. Chunk revision and topology updates are emitted for source and destination. This is connectivity-based gameplay stability, not mechanical stress, rigid-body fracture or force simulation.
+
+Qualification: Linux Release native library compiled, standalone structural_tests and authoritative structural_world_tests passed (2/2). The latter verifies support removal, two falling blocks, exact geological inventory, navigation, incompatible mode guards, exact save/load continuation and command replay. See validation/configure-v352.txt, build-v352.txt and structural-world-v352.txt. Full existing regressions, malformed-save stress, large-grid performance, Windows and Unity runtime have not been qualified. The full-grid support scan is not bounded; only displacement count is bounded. No populated, thermal or fluid cave-in interactions. Nutritional recovery remains in the cumulative source with previous qualification gaps unchanged.
+
+Next: incremental structural support scheduling and large-world qualification, then populated occupancy-safe collapse.

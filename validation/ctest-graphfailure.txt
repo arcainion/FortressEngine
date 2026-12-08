@@ -1,0 +1,28 @@
+Internal ctest changing into directory: /tmp/graphfailurebuild
+UpdateCTestConfiguration  from :/tmp/graphfailurebuild/DartConfiguration.tcl
+Parse Config file:/tmp/graphfailurebuild/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/graphfailurebuild/DartConfiguration.tcl
+Parse Config file:/tmp/graphfailurebuild/DartConfiguration.tcl
+Test project /tmp/graphfailurebuild
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 110
+    Start 110: structural_graph_failure_tests
+
+110: Test command: /tmp/graphfailurebuild/structural_graph_failure_tests
+110: Working Directory: /tmp/graphfailurebuild
+110: Test timeout computed to be: 1500
+110: dry horizontal dependency, column provenance, cascading platforms, checkpoint/replay PASS ticks=129
+110: wet horizontal dependency, column provenance, cascading platforms, checkpoint/replay PASS ticks=129
+1/1 Test #110: structural_graph_failure_tests ...   Passed    0.02 sec
+
+The following tests passed:
+	structural_graph_failure_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.02 sec

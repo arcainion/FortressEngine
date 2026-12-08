@@ -1,0 +1,178 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1738,3 +1738,8 @@
+ if(BUILD_TESTING)
+  add_test(NAME physical_bridge_transit_replan_tests COMMAND physical_bridge_atomic_tests transit_replan "${CMAKE_CURRENT_SOURCE_DIR}/validation/stage435/fixtures/turning_terrain.initial")
+ endif()
++
++# v4.36 exact natural-stair capacity and overbooked checkpoint rejection.
++if(BUILD_TESTING)
++ add_test(NAME physical_bridge_terrain_capacity_tests COMMAND physical_bridge_atomic_tests terrain_capacity "${CMAKE_CURRENT_SOURCE_DIR}/validation/stage437/fixtures/staged_double.initial")
++endif()
+--- a/Qualify-WindowsUnity.ps1
++++ b/Qualify-WindowsUnity.ps1
+@@ -23,9 +23,9 @@
+ New-Item -ItemType Directory -Path $run | Out-Null
+ $build = Join-Path $run 'native-build'
+ $statePath = Join-Path $run 'qualification-status.json'
+-$state = [ordered]@{ version='0.35.8d.4d.2g.4.35'; feature=204; abi=1; status='IN_PROGRESS'; nativeBuild='NOT_RUN'; ctest='NOT_RUN'; nativeAbiAndReplay='NOT_RUN'; foundationRecovery='NOT_RUN'; unityPlayerBuild='NOT_RUN'; unityPlayerRuntime='NOT_RUN'; memorySmoke='NOT_RUN'; sourceSha256=$null; dllSha256=$null; playerDllSha256=$null; failure=$null; evidence=$run; frozenInputsBefore='NOT_RUN'; frozenInputsAfter='NOT_RUN'; manifestSha256=$null; registrySha256=$null; nativeOnly=[bool]$NativeOnly; jobs=$Jobs; testJobs=$TestJobs }
+-$manifestPath = Join-Path $root 'validation/stage440/freeze-manifest.json'
+-$registryPath = Join-Path $root 'validation/stage440/registry.json'
++$state = [ordered]@{ version='0.35.8d.4d.2g.4.36'; feature=204; abi=1; status='IN_PROGRESS'; nativeBuild='NOT_RUN'; ctest='NOT_RUN'; nativeAbiAndReplay='NOT_RUN'; foundationRecovery='NOT_RUN'; unityPlayerBuild='NOT_RUN'; unityPlayerRuntime='NOT_RUN'; memorySmoke='NOT_RUN'; sourceSha256=$null; dllSha256=$null; playerDllSha256=$null; failure=$null; evidence=$run; frozenInputsBefore='NOT_RUN'; frozenInputsAfter='NOT_RUN'; manifestSha256=$null; registrySha256=$null; nativeOnly=[bool]$NativeOnly; jobs=$Jobs; testJobs=$TestJobs }
++$manifestPath = Join-Path $root 'validation/stage441/freeze-manifest.json'
++$registryPath = Join-Path $root 'validation/stage441/registry.json'
+ $expectedManifest = '5f83dffed2f335456e1eaec7a77b989f7b1c55a0181daaaec91fe33ed6daee96'
+ $expectedRegistry = '15bffb41910215da265949ba1362ae067d874ee99fd035ea6a791a9500c35428'
+ $receipts = New-Object System.Collections.ArrayList
+@@ -35,7 +35,7 @@
+     if ($mh -ne $expectedManifest -or $rh -ne $expectedRegistry) { throw 'Freeze manifest or registry hash mismatch.' }
+     $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+     $entries = @($manifest.inputs.PSObject.Properties)
+-    if ($entries.Count -ne 1401) { throw 'Unexpected frozen input count.' }
++    if ($entries.Count -ne 1407) { throw 'Unexpected frozen input count.' }
+     foreach ($entry in $entries) {
+         $file = Join-Path $root $entry.Name
+         if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -ne $entry.Value) { throw "Frozen input differs: $($entry.Name)" }
+@@ -62,10 +62,10 @@
+     $paths += (Join-Path $root 'validation/stage421/fixtures/project.checkpoint')
+     $paths += (Join-Path $root 'validation/stage422/fixtures/replacement.checkpoint')
+     $paths += (Join-Path $root 'validation/stage422/fixtures/source_upper.checkpoint')
+-    $paths += (Join-Path $root 'validation/stage440/registry.json')
+-    $paths += (Join-Path $root 'validation/stage440/audit-platform-evidence.py')
+-    $paths += (Join-Path $root 'validation/stage440/test-platform-audit.py')
+-    $paths += (Join-Path $root 'validation/stage440/replay-batch.py')
++    $paths += (Join-Path $root 'validation/stage441/registry.json')
++    $paths += (Join-Path $root 'validation/stage441/audit-platform-evidence.py')
++    $paths += (Join-Path $root 'validation/stage441/test-platform-audit.py')
++    $paths += (Join-Path $root 'validation/stage441/replay-batch.py')
+     $actual = @($paths | ForEach-Object { $_.Substring($root.TrimEnd('\','/').Length+1).Replace('\','/') } | Sort-Object -Unique)
+     $expected = @($entries | ForEach-Object { $_.Name } | Sort-Object)
+     if ($actual.Count -ne $expected.Count -or @(Compare-Object -ReferenceObject $expected -DifferenceObject $actual -CaseSensitive).Count -ne 0) { throw 'Frozen input inventory differs.' }
+@@ -152,11 +152,11 @@
+     Invoke-Logged $ctest @('--test-dir',$build,'-C','Release','--output-on-failure','--no-tests=error','--timeout','900','-j',[string]$TestJobs,'--output-junit',$junit) (Join-Path $run 'native-ctest.log')
+     [xml]$results = Get-Content -LiteralPath $junit -Raw
+     $cases = @($results.SelectNodes('//testcase'))
+-    if ($cases.Count -ne 504 -or @($cases | Where-Object { $_.status -ne 'run' }).Count -ne 0 -or @($cases | ForEach-Object { $_.name } | Sort-Object -Unique).Count -ne 504 -or @($results.SelectNodes('//testcase/failure | //testcase/error | //testcase/skipped')).Count -ne 0) { throw 'The complete 504-case native CTest gate did not pass.' }
++    if ($cases.Count -ne 505 -or @($cases | Where-Object { $_.status -ne 'run' }).Count -ne 0 -or @($cases | ForEach-Object { $_.name } | Sort-Object -Unique).Count -ne 505 -or @($results.SelectNodes('//testcase/failure | //testcase/error | //testcase/skipped')).Count -ne 0) { throw 'The complete 505-case native CTest gate did not pass.' }
+     $registry = Get-Content -LiteralPath $registryPath -Raw | ConvertFrom-Json
+     $expectedTests = @($registry.PSObject.Properties | ForEach-Object { $_.Value } | Sort-Object)
+     $actualTests = @($cases | ForEach-Object { [string]$_.name } | Sort-Object)
+-    if ($expectedTests.Count -ne 504 -or @(Compare-Object -ReferenceObject $expectedTests -DifferenceObject $actualTests -CaseSensitive).Count -ne 0) { throw 'CTest names differ from the frozen 504-test inventory.' }
++    if ($expectedTests.Count -ne 505 -or @(Compare-Object -ReferenceObject $expectedTests -DifferenceObject $actualTests -CaseSensitive).Count -ne 0) { throw 'CTest names differ from the frozen 505-test inventory.' }
+     $state.ctest='PASS'; Write-State
+     $state.nativeAbiAndReplay='RUNNING'; Write-State
+     $nativeLog = Join-Path $run 'native-consumer.log'
+@@ -164,7 +164,7 @@
+     Require-LogText $nativeLog 'ALL_NATIVE_EXPORTS_PASS 265'
+     Require-LogText $nativeLog 'NATIVE_ABI_SMOKE_PASS'
+     Require-LogText $nativeLog 'CONTINUOUS_SIMULATION_PASS 10000 ticks'
+-    Require-LogText $nativeLog 'RETAINED_REPLAY_PASS 381/381'
++    Require-LogText $nativeLog 'RETAINED_REPLAY_PASS 383/383'
+     $state.nativeAbiAndReplay='PASS'; Write-State
+     $state.foundationRecovery='RUNNING'; Write-State
+     $foundationLog = Join-Path $run 'foundation-acceptance.log'
+@@ -209,7 +209,7 @@
+     $runtimeLog = Join-Path $run 'unity-runtime.log'
+     Invoke-UnityProcess $player @('-batchmode','-nographics','-logFile',$runtimeLog,'-feFixtureRoot',(Join-Path $root 'validation'),'-feEvidence',$runtimeProof) $runtimeLog
+     Require-LogText $runtimeProof 'UNITY_WINDOWS_PLAYER_PASS'
+-    foreach ($marker in @('MANAGED_LAYOUT_PASS 39 structures 274 fields','UNITY_LIFECYCLE_PASS','MANAGED_GUARD_SNAPSHOT_PASS','MANAGED_ROUTE_HISTORY_PASS','MANAGED_STRUCTURAL_THERMAL_PASS','MANAGED_STRUCTURAL_PHASES_PASS','MANAGED_STRUCTURAL_MAGMA_PASS','MANAGED_STRUCTURAL_STRENGTH_PASS','MANAGED_ITEM_ENTHALPY_PASS','MANAGED_BASALT_RECOVERY_PASS','MANAGED_BASALT_PROVENANCE_PASS','MANAGED_FAIR_THERMAL_EGRESS_PASS','MANAGED_SHARED_THERMAL_EGRESS_PASS','MANAGED_RESUMABLE_THERMAL_EGRESS_PASS','MANAGED_RETAINED_REPLAY_PASS 381/381','MANAGED_SUSTAINED_PASS 20000 ticks','MANAGED_CONTINUOUS_PASS 10000 additional ticks','WINDOWS_MEMORY_SMOKE_PASS samples=11','UNITY_WINDOWS_PLAYER_PASS')) { Require-LogText $runtimeLog $marker }
++    foreach ($marker in @('MANAGED_LAYOUT_PASS 39 structures 274 fields','UNITY_LIFECYCLE_PASS','MANAGED_GUARD_SNAPSHOT_PASS','MANAGED_ROUTE_HISTORY_PASS','MANAGED_STRUCTURAL_THERMAL_PASS','MANAGED_STRUCTURAL_PHASES_PASS','MANAGED_STRUCTURAL_MAGMA_PASS','MANAGED_STRUCTURAL_STRENGTH_PASS','MANAGED_ITEM_ENTHALPY_PASS','MANAGED_BASALT_RECOVERY_PASS','MANAGED_BASALT_PROVENANCE_PASS','MANAGED_FAIR_THERMAL_EGRESS_PASS','MANAGED_SHARED_THERMAL_EGRESS_PASS','MANAGED_RESUMABLE_THERMAL_EGRESS_PASS','MANAGED_RETAINED_REPLAY_PASS 383/383','MANAGED_SUSTAINED_PASS 20000 ticks','MANAGED_CONTINUOUS_PASS 10000 additional ticks','WINDOWS_MEMORY_SMOKE_PASS samples=11','UNITY_WINDOWS_PLAYER_PASS')) { Require-LogText $runtimeLog $marker }
+     Require-LogText $runtimeProof 'memory_smoke=PASS'
+     Require-LogText $runtimeProof 'coupled_heat=PASS'
+     Require-LogText $runtimeProof 'coupled_phases=PASS'
+--- a/src/engine.cpp
++++ b/src/engine.cpp
+@@ -2339,7 +2339,8 @@
+  bool terrain_access_record_valid() const {
+   const auto& q=terrainAccessDig;
+   bool hasRoute=q.route[0]>=0;if(transitTerrainRecovery&&!hasRoute&&std::any_of(q.faces.begin(),q.faces.end(),[](int a){return a!=-1;}))return false;if(q.upward&&(!stagedTerrainRecovery||!hasRoute))return false;for(int a:q.route)if(a!=-1&&!hasRoute)return false;
+-  if(hasRoute&&!terrain_turning_shape(q))return false;
++  // Persisted dynamic projects reserve capacity for every remaining carve.
++  if(hasRoute&&(!terrain_turning_shape(q)||!terrain_stair_capacity(q)))return false;
+   if(q.wall==-1)return q.face==-1&&q.far==-1&&q.kit1==-1&&q.kit2==-1&&!q.worker&&!q.progress;
+   if(!terrainAccessRecovery||q.wall<0||q.face<0||q.far<0||q.wall>=int(tiles.size())||q.face>=int(tiles.size())||q.far>=int(tiles.size())||q.worker<1||q.worker>int(dwarves.size())||q.progress<0||q.progress>=10||q.kit1<0||q.kit2<=q.kit1||q.kit2>=int(items.size()))return false;
+   auto p=pos(q.wall),a=pos(q.face),b=pos(q.far);
+--- a/tests/physical_bridge_atomic.cpp
++++ b/tests/physical_bridge_atomic.cpp
+@@ -19,6 +19,22 @@
+ static World restore(const std::vector<uint8_t>& b){return World(df_load(b.data(),uint32_t(b.size())),df_destroy);}
+ static bool modes(DFWorld* n){return !df_enable_populated_structural(n)&&!df_enable_incremental_structural(n)&&!df_enable_structural_evacuation(n)&&!df_enable_structural_hauling(n)&&!df_enable_structural_nutrition(n)&&!df_enable_destructible_stockpiles(n)&&!df_enable_dynamic_construction_staging(n)&&!df_enable_resilient_logistics(n)&&!df_enable_logistics_audit(n)&&!df_enable_surface_navigation(n)&&!df_enable_surface_gravity(n)&&!df_enable_foundation_support(n)&&!df_enable_support_graph(n)&&!df_enable_structural_debris(n)&&!df_enable_surface_debris(n);}
+ int main(int argc,char** argv){
++ if(argc==3&&std::string(argv[1])=="terrain_capacity"){
++  std::ifstream f(argv[2],std::ios::binary);std::vector<uint8_t> base((std::istreambuf_iterator<char>(f)),{});auto w=restore(base);CHECK(w&&w->exclusiveTerrainRecovery&&!w->stagedTerrainRecovery);
++  CHECK(!df_enable_staged_terrain_recovery(w.get())&&!df_enable_dynamic_terrain_recovery(w.get())&&!df_enable_transit_terrain_recovery(w.get()));
++  auto d=w->dwarves[1];int origin=w->index(d.x,d.y,d.z);int budget=4096;w->budget=20000;auto route=w->find_terrain_access(1,origin,budget);CHECK(route.wall>=0&&route.upward);unsigned required=0;for(unsigned j=0;j<4;++j)required+=(route.upward>>j)&1u;std::cout<<"initial route=";for(int a:route.route)std::cout<<a<<",";std::cout<<" mask="<<route.upward<<"\n";CHECK(required==2);
++  std::vector<int> placed;
++  for(int y=2;y<=6&&placed.size()<16;++y)for(int x=0;x<4&&placed.size()<16;++x){int a=w->index(x,y,1),b=w->neighbors(a)[5];if(!w->solid(a)||!w->solid(b)||!w->natural_stair_footing(a)||w->itemsByTile.count(a)||w->itemsByTile.count(b)||w->tiles[a].designation||w->tiles[b].designation||w->bridge_footprint(a)||w->bridge_footprint(b)||w->bridge_column_site(a)||w->bridge_column_site(b)||w->construction_owned(a)||w->construction_owned(b)||w->tiles[a].water||w->tiles[b].water||w->magma[a]||w->magma[b]||w->rock[a]||w->rock[b])continue;
++   for(int v:{a,b}){w->excavate_phase_rock(v);auto& t=w->tiles[v];t.material=t.hardness=t.ore=0;t.stairs=(v==a?2:3);w->tiles.changed(v);}w->naturalStairs.insert(a);w->topology_added(a);w->topology_added(b);w->structural_restart();CHECK(w->natural_pair_valid(a));placed.push_back(a);
++   if(placed.size()==14||placed.size()==15||placed.size()==16){auto cp=snap(w.get());auto r=restore(cp);CHECK(r&&snap(r.get())==cp&&!df_audit_logistics(r.get()));std::cout<<"valid persisted pairs="<<placed.size()<<" route capacity="<<r->terrain_stair_capacity(route)<<"\n";CHECK(r->terrain_stair_capacity(route)==(placed.size()==14));}
++  }
++  CHECK(placed.size()==16);CHECK(!w->natural_stair_candidate(route.route[0]));auto full=snap(w.get());CHECK(restore(full));
++  w->terrainAccessDig=route;auto over=snap(w.get());CHECK(!over.empty()&&!restore(over));w->terrainAccessDig={};CHECK(snap(w.get())==full);
++  CHECK(!df_journal_begin(w.get()));for(int k=0;k<2;++k){int a=placed[k],b=w->neighbors(a)[5];auto p=w->pos(w->neighbors(a)[4]);CHECK(!df_fluid_excavate(w.get(),p[0],p[1],p[2])&&!w->naturalStairs.count(a)&&!w->tiles[a].stairs&&!w->tiles[b].stairs&&!df_audit_logistics(w.get()));CHECK(w->naturalStairs.size()==size_t(15-k));}
++  CHECK(w->terrain_stair_capacity(route));auto released=snap(w.get());CHECK(restore(released));std::vector<DFCommand> journal(df_journal_count(w.get()));CHECK(df_journal_copy(w.get(),journal.data(),journal.size())==int(journal.size()));World replay(df_replay(full.data(),full.size(),journal.data(),journal.size(),w->s.tick),df_destroy);CHECK(replay&&snap(replay.get())==released);std::cout<<"capacity 16 -> 15 -> 14; overbooked checkpoint rejected; release replay PASS\n";
++  if(const char* prefix=std::getenv("FE_BRIDGE_FIXTURE")){auto write=[&](const char* ext,const std::vector<uint8_t>& b){std::ofstream out(std::string(prefix)+ext,std::ios::binary);out.write(reinterpret_cast<const char*>(b.data()),b.size());return bool(out);};Writer j;j.u(w->s.tick);j.u(uint32_t(journal.size()));for(auto c:journal)j.words(c);CHECK(write(".initial",full)&&write(".expected",released)&&write(".journal",j.b));}
++  budget=4096;w->budget=20000;auto after=w->find_terrain_access(1,origin,budget);std::cout<<"post-release planner route="<<after.wall<<" mask="<<after.upward<<" origin="<<origin<<"\n";return 0;
++ }
+  if(argc==3&&(std::string(argv[1])=="turning_terrain"||std::string(argv[1])=="exclusive_terrain")){
+   bool exclusive=std::string(argv[1])=="exclusive_terrain";
+   std::ifstream f(argv[2],std::ios::binary);std::vector<uint8_t> base((std::istreambuf_iterator<char>(f)),{});auto w=restore(base);CHECK(w&&w->clearanceAwareRecovery&&w->bridge_disaster_pending());int span=w->bridgePlans.begin()->first,z=w->pos(span)[2];
+@@ -96,7 +112,14 @@
+       auto expected=snap(reference.get());int rejects=0;bool done=false;for(int k=0;k<8192;++k){auto u=restore(before);CHECK(u);bool threw=false,ok=false;fail_after=k;try{ok=op(u.get());}catch(const std::bad_alloc&){threw=true;}bool injected=fail_after<0;fail_after=-1;if(threw){++rejects;CHECK(injected&&snap(u.get())==before&&!df_audit_logistics(u.get()));CHECK(op(u.get()));}else CHECK(ok);CHECK(snap(u.get())==expected&&!df_audit_logistics(u.get()));if(!injected){done=true;break;}}CHECK(done&&rejects>0);sweptReplacement=true;std::cout<<"transit replacement allocation rejections="<<rejects<<" unchanged and retry PASS\n";
+     }}
+     CHECK(!df_step(t.get(),1)&&!df_audit_logistics(t.get()));auto cp=snap(t.get());CHECK(restore(cp)&&snap(restore(cp).get())==cp);auto q=t->terrainAccessDig;if(q.wall>=0&&std::find(q.route.begin(),q.route.end(),blocked)==q.route.end()&&!selected){selected=true;for(int a:q.route)if(a>=0)alt.push_back(a);std::cout<<"blocked later barrier="<<blocked<<" replacement=";for(int a:alt)std::cout<<a<<",";std::cout<<" tick="<<step+1<<"\n";}auto d=t->dwarves[1];if(selected&&t->connected(t->index(d.x,d.y,d.z),pocket)&&t->solid(blocked)&&!t->solid(first)){recovered=true;break;}}
+-   if(!recovered){std::cout<<"later barrier "<<blocked<<" not recovered in "<<step<<" ticks\n";continue;}auto expected=snap(t.get());std::vector<DFCommand> cmds(df_journal_count(t.get()));CHECK(df_journal_copy(t.get(),cmds.data(),cmds.size())==int(cmds.size()));World rp(df_replay(interrupted.data(),interrupted.size(),cmds.data(),cmds.size(),t->s.tick),df_destroy);CHECK(rp&&snap(rp.get())==expected);if(const char* prefix=std::getenv("FE_BRIDGE_FIXTURE")){auto write=[&](const char* ext,const std::vector<uint8_t>& bytes){std::ofstream out(std::string(prefix)+ext,std::ios::binary);out.write(reinterpret_cast<const char*>(bytes.data()),bytes.size());return bool(out);};Writer j;j.u(t->s.tick);j.u(uint32_t(cmds.size()));for(auto c:cmds)j.words(c);CHECK(write(".initial",interrupted)&&write(".expected",expected)&&write(".journal",j.b));}std::cout<<"later-stage material access restored in "<<step+1<<" ticks; original excavation preserved; replay PASS\n";}
++   if(!recovered){std::cout<<"later barrier "<<blocked<<" not recovered in "<<step<<" ticks\n";
++    if(noClearance){auto dv=t->dwarves[1];int at=t->index(dv.x,dv.y,dv.z);std::set<int> seen{at};std::vector<int> queue{at};std::set<int> reachableBarriers;
++     // Relaxed static graph: admit every currently safe wall and open walking cell,
++     // ignore stage/transit bounds, permit hypothetical natural upward carves and
++     // ignore combined footprint constraints. Not a proof across future terrain edits.
++     for(size_t h=0;h<queue.size();++h){int a=queue[h];auto ns=t->neighbors(a);auto visit=[&](int b){if(b>=0&&seen.insert(b).second)queue.push_back(b);};for(int k=0;k<4;++k){int b=ns[k];if(b>=0&&((t->salvage_open(b)&&t->walkable(b))||t->terrain_access_barrier(b))){if(t->solid(b))reachableBarriers.insert(b);visit(b);}}for(int k=4;k<6;++k){int b=ns[k];if(b>=0&&t->salvage_open(b)&&t->walkable(b)&&((!t->solid(a)&&t->edge(a,b,k))||(k==5&&t->natural_stair_candidate(a))))visit(b);}}
++     std::cout<<"relaxed static reachability origin="<<at<<" pocket="<<pocket<<" visited="<<seen.size()<<" reachable safe barriers="<<reachableBarriers.size()<<" pocket_reachable="<<seen.count(pocket)<<" hot="<<t->temperature(blocked)<<" alternate_379_safe="<<t->terrain_access_barrier(379)<<" alternate_overhead_stockpile="<<t->structuralStockpiles.count(t->neighbors(379)[5])<<"\n";}
++    continue;}auto expected=snap(t.get());std::vector<DFCommand> cmds(df_journal_count(t.get()));CHECK(df_journal_copy(t.get(),cmds.data(),cmds.size())==int(cmds.size()));World rp(df_replay(interrupted.data(),interrupted.size(),cmds.data(),cmds.size(),t->s.tick),df_destroy);CHECK(rp&&snap(rp.get())==expected);if(const char* prefix=std::getenv("FE_BRIDGE_FIXTURE")){auto write=[&](const char* ext,const std::vector<uint8_t>& bytes){std::ofstream out(std::string(prefix)+ext,std::ios::binary);out.write(reinterpret_cast<const char*>(bytes.data()),bytes.size());return bool(out);};Writer j;j.u(t->s.tick);j.u(uint32_t(cmds.size()));for(auto c:cmds)j.words(c);CHECK(write(".initial",interrupted)&&write(".expected",expected)&&write(".journal",j.b));}std::cout<<"later-stage material access restored in "<<step+1<<" ticks; original excavation preserved; replay PASS\n";}
+   CHECK(recovered);if(transit&&!noClearance)CHECK(sweptReplacement);return 0;
+  }
+ 
+--- a/validation/platform/FortressPlatformSmoke.cs
++++ b/validation/platform/FortressPlatformSmoke.cs
+@@ -63,9 +63,9 @@
+         finally { Native.df_destroy(world); }
+     }
+     static void VerifyFixtures(string root) {
+-        // All 381 retained triples are exercised via managed P/Invoke, not a subprocess.
++        // All 383 retained triples are exercised via managed P/Invoke, not a subprocess.
+         string[] paths = Directory.GetFiles(root, "*.initial", SearchOption.AllDirectories);
+-        Array.Sort(paths, StringComparer.Ordinal); Check(paths.Length == 381, "fixture count");
++        Array.Sort(paths, StringComparer.Ordinal); Check(paths.Length == 383, "fixture count");
+         foreach (string p in paths) {
+             byte[] initial = File.ReadAllBytes(p), expected = File.ReadAllBytes(Path.ChangeExtension(p,".expected"));
+             Native.Command[] commands = Journal(Path.ChangeExtension(p,".journal"), out uint tick);
+@@ -75,7 +75,7 @@
+             finally { Native.df_destroy(world); }
+             Debug.Log("MANAGED_FIXTURE_PASS " + p);
+         }
+-        Debug.Log("MANAGED_RETAINED_REPLAY_PASS 381/381");
++        Debug.Log("MANAGED_RETAINED_REPLAY_PASS 383/383");
+     }
+     static void GuardedSnapshot(FortressSimulation sim, string root) {
+         string path = Path.Combine(root,"stage363-fixtures","operational_haul_protection.initial");
+@@ -236,7 +236,7 @@
+             Destroy(sim.gameObject);
+         } catch(Exception e) { Fail(e); yield break; }
+         yield return null; // allow actual Unity OnDestroy to release the component's native handle
+-        try { File.WriteAllText(evidence,"UNITY_WINDOWS_PLAYER_PASS\nfeature=204\nabi=1\nlayouts=39\nfields=274\nfixtures=381\npaired_ticks=20000\ncontinuous_ticks=10000\nmemory_smoke=PASS\nmemory_samples=11\ncoupled_heat=PASS\ncoupled_phases=PASS\ncoupled_magma=PASS\ncoupled_strength=PASS\nitem_enthalpy=PASS\nbasalt_recovery=PASS\nbasalt_provenance=PASS\nfair_thermal_egress=PASS\nshared_thermal_egress=PASS\n"); Debug.Log("UNITY_WINDOWS_PLAYER_PASS"); Application.Quit(0); }
++        try { File.WriteAllText(evidence,"UNITY_WINDOWS_PLAYER_PASS\nfeature=204\nabi=1\nlayouts=39\nfields=274\nfixtures=383\npaired_ticks=20000\ncontinuous_ticks=10000\nmemory_smoke=PASS\nmemory_samples=11\ncoupled_heat=PASS\ncoupled_phases=PASS\ncoupled_magma=PASS\ncoupled_strength=PASS\nitem_enthalpy=PASS\nbasalt_recovery=PASS\nbasalt_provenance=PASS\nfair_thermal_egress=PASS\nshared_thermal_egress=PASS\n"); Debug.Log("UNITY_WINDOWS_PLAYER_PASS"); Application.Quit(0); }
+         catch(Exception e) { Fail(e); }
+     }
+     static void Fail(Exception e){Debug.LogException(e);Application.Quit(1);}
+--- a/validation/platform/native_probe.cpp
++++ b/validation/platform/native_probe.cpp
+@@ -39,7 +39,7 @@
+ static Bytes read(const fs::path& p){std::ifstream f(p,std::ios::binary);check(bool(f),"fixture open");Bytes b((std::istreambuf_iterator<char>(f)),{});check(!f.bad()&&!b.empty(),"fixture read");return b;}
+ static fs::path ext(fs::path p,const char* s){p.replace_extension(s);return p;}
+ static void fixtures(const fs::path& root){
+- std::vector<fs::path> paths;for(auto& e:fs::recursive_directory_iterator(root))if(e.is_regular_file()&&e.path().extension()==".initial")paths.push_back(e.path());std::sort(paths.begin(),paths.end());check(paths.size()==381,"retained fixture count differs from frozen corpus");
++ std::vector<fs::path> paths;for(auto& e:fs::recursive_directory_iterator(root))if(e.is_regular_file()&&e.path().extension()==".initial")paths.push_back(e.path());std::sort(paths.begin(),paths.end());check(paths.size()==383,"retained fixture count differs from frozen corpus");
+  size_t passed=0;for(auto& p:paths){try{auto a=read(p),j=read(ext(p,".journal")),expected=read(ext(p,".expected"));uint32_t tick=u32(j,0),n=u32(j,4);check(n<=1000000&&j.size()==8+size_t(n)*20,"journal size");std::vector<DFCommand> cmds(n);for(size_t i=0;i<n;++i){size_t s=8+i*20;cmds[i]={u32(j,s),i32(j,s+4),i32(j,s+8),i32(j,s+12),i32(j,s+16)};}World w(df_replay(a.data(),static_cast<uint32_t>(a.size()),cmds.data(),static_cast<int32_t>(n),tick),df_destroy);check(bool(w),"replay");check(save(w.get())==expected,"replay bytes");check(df_audit_logistics(w.get())==0,"replay logistics");auto restored=load(expected);check(save(restored.get())==expected,"canonical restore");check(df_audit_logistics(restored.get())==0,"restore logistics");++passed;std::cout<<"PASS "<<fs::relative(p,root).generic_string()<<std::endl;}catch(const std::exception& e){std::cerr<<"FAIL "<<p.string()<<": "<<e.what()<<std::endl;throw;}}
+  std::cout<<"RETAINED_REPLAY_PASS "<<passed<<"/"<<paths.size()<<std::endl;
+ }

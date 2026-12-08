@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="8"
+	failures="1"
+	disabled="0"
+	skipped="0"
+	hostname="a41f95ce5e74"
+	time="22"
+	timestamp="2026-12-05T00:28:27"
+	>
+	<testcase name="structural_component_readiness_tests" classname="structural_component_readiness_tests" time="2.54591" status="run">
+		<properties/>
+		<system-out>legacy nutrition: no reservation at tick 1
+indexed nutrition: 192 isolated, 4 original provisions consumed, tick=8 candidate visits=6 checkpoint and replay PASS
+workshop components: 24 isolated, 1 local, 32 warm queries, reservation and split/merge PASS tick=32
+incremental destinations=24 extra scans=0; two internal moves extra pool scans=0 PASS
+mixed disaster candidate worker=238 tick=42 held=32
+mixed disaster: alive=512 pending=0 assigned=1 recovered=1 tick=183
+blocked workshop comparison: legacy candidates=65536 indexed candidates=0 group build visits=128 single-run ms=6.22253/2.12308 authoritative inner bytes identical
+</system-out>
+	</testcase>
+	<testcase name="structural_event_readiness_tests" classname="structural_event_readiness_tests" time="11.1526" status="run">
+		<properties/>
+		<system-out>idle 128 orders / 128 workers / 20 ticks: snapshot=128 component=128 ready=128 candidates=0 hits=511
+quantity transition: 2/3 inputs blocked, 3/3 enabled 128 orders; one exclusive transaction completed at tick 147; replay PASS
+cross-component internal relocation round trip: readiness transferred, original UID preserved, zero extra material pool visits PASS
+workshop components: 24 isolated, 1 local, 32 warm queries, reservation and split/merge PASS tick=32
+mixed disaster candidate worker=238 tick=42 held=32
+mixed disaster: alive=512 pending=0 assigned=1 recovered=1 tick=183
+blocked workshop comparison: legacy candidates=65536 indexed candidates=0 group build visits=128 single-run ms=6.35756/1.89827 authoritative inner bytes identical
+concurrent collapse candidate tick=187 active victims=2
+concurrent collapse: alive=512 pending=0 rescues=2 peak rescue jobs=1 tick=398
+</system-out>
+	</testcase>
+	<testcase name="structural_local_readiness_tests" classname="structural_local_readiness_tests" time="0.00525417" status="fail">
+		<failure message="Failed"/>
+		<properties/>
+		<system-out>15: n-&gt;readyWorkshopBuildVisits==initialVisits+15
+</system-out>
+	</testcase>
+	<testcase name="structural_recipe_readiness_tests" classname="structural_recipe_readiness_tests" time="8.4493" status="run">
+		<properties/>
+		<system-out>recipe buckets: 32 initial + 56 affected visits across five event groups; reference 160 event visits
+membership insertion and completion: original registry scans=32 changed keys=2 remaining=32 tick=29
+multi-site pickup tick=251 victims=161,171
+multi-site rescuer candidate tick=252 rescuer=182 victim=162 peak=2
+multi-site recovery: alive=512 pending=0 peak rescue jobs=3 recovered=3 tick=511
+multi-site pickup tick=251 victims=161,171
+multi-site rescuer candidate tick=252 rescuer=182 victim=162 peak=2
+multi-site recovery: alive=512 pending=0 peak rescue jobs=3 recovered=3 tick=511
+</system-out>
+	</testcase>
+	<testcase name="structural_feasibility_tests" classname="structural_feasibility_tests" time="1.65833" status="run">
+		<properties/>
+		<system-out>reservation bucket: removal 0 readiness visits; release 8 versus full group 16; two incremental updates
+16 orders completed tick=94
+pending support: 200 warm checks, isolated support failure, physical clearance, repair and original kit reuse tick=125
+remote surface: cross-chunk positive certificate invalidated by anchor collapse; negative certificate invalidated by repair; original kit completed tick=89
+</system-out>
+	</testcase>
+	<testcase name="structural_clearance_index_tests" classname="structural_clearance_index_tests" time="11.6354" status="run">
+		<properties/>
+		<system-out>clearance: 32 initial registry visits, 20 idle ticks with zero candidate visits; two blockers inserted, moved and delivered, warm registry visits=32 local updates=20 tick=65
+32 exact original construction kits embedded; 32 membership removals, no registry rebuild; both blockers stored, replay and restore PASS tick=157
+warm index staging insertion, actual staging collapse and rekey, blocker delivered and original kit built: four membership keys, zero full scans tick=60
+mixed structural pickup tick=199 victims=166,180
+mixed structural recovery tick=339 alive=512 pending=0 peak rescue=2 original construction UID=16 state=4
+mixed structural pickup tick=199 victims=166,180
+mixed structural recovery tick=339 alive=512 pending=0 peak rescue=2 original construction UID=16 state=0
+wet follow-on: all six remaining masonry kits reused, original interrupted UID=16 embedded, tick=480 water=10
+</system-out>
+	</testcase>
+	<testcase name="structural_extended_hydraulic_tests" classname="structural_extended_hydraulic_tests" time="0.182607" status="run">
+		<properties/>
+		<system-out>extended=0 sealed=0 burial=0 volume=10 tick=9 PASS
+recovery tick=18 health=8550 buried=0 recovered=1
+extended=1 sealed=0 burial=1 volume=10 tick=18 PASS
+partial-capacity failed preflight leaves authoritative bytes unchanged
+extended=1 sealed=1 burial=0 volume=9 tick=9 PASS
+stair rescue face: victim=2 assigned=4 tick=41
+stair collapse recovery: replacement=1 recovered=2 tick=48
+all three original physical items stored tick=72 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_hydraulic_budget_tests" classname="structural_hydraulic_budget_tests" time="1.07074" status="run">
+		<properties/>
+		<system-out>budget: visits=4096 probes=24566 partial=1 unallocated=2; failed plan byte-identical; exact final-cell success; volume=30683 PASS
+competing capacity population=2: first landing buried, second injury-only; volume=24 hits=2; original UIDs, checkpoint/replay PASS
+competing capacity population=512: first landing buried, second injury-only; volume=24 hits=2; original UIDs, checkpoint/replay PASS
+competing recovery tick=76 burial=0 rescues=1 states=3,3 volume=24
+branching: 64 varied plans exact; saturated reference probes=24576 new probes=23639; median reference us=1331.3 new us=540.414 PASS
+</system-out>
+	</testcase>
+</testsuite>

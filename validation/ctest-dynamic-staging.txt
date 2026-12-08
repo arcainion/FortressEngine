@@ -1,0 +1,28 @@
+Internal ctest changing into directory: /tmp/stagebuild
+UpdateCTestConfiguration  from :/tmp/stagebuild/DartConfiguration.tcl
+Parse Config file:/tmp/stagebuild/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/stagebuild/DartConfiguration.tcl
+Parse Config file:/tmp/stagebuild/DartConfiguration.tcl
+Test project /tmp/stagebuild
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 97
+    Start 97: structural_dynamic_staging_tests
+
+97: Test command: /tmp/stagebuild/structural_dynamic_staging_tests
+97: Working Directory: /tmp/stagebuild
+97: Test timeout computed to be: 1500
+97: staging collapse during clearance, reassignment, construction, checkpoint/replay PASS ticks=85
+97: kit haul staging collapse, original item identity, checkpoint/replay PASS ticks=40
+1/1 Test #97: structural_dynamic_staging_tests ...   Passed    0.25 sec
+
+The following tests passed:
+	structural_dynamic_staging_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.26 sec

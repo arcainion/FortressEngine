@@ -1,0 +1,16 @@
+physical kit transport, construction, checkpoint and replay PASS ticks=30
+target collapse, cancellation, kit preservation, excavation and replay PASS ticks=38
+chain tick=1000 solid=0 items=8 clear=0
+workshop 1045 recipe=7 orders=1 progress=0
+workshop 1047 recipe=3 orders=0 progress=0
+workshop 1048 recipe=4 orders=0 progress=0
+workshop 1049 recipe=6 orders=0 progress=0
+item 1 state=4 tile=1047 dest=-1
+item 1 state=4 tile=1047 dest=-1
+item 2 state=4 tile=1048 dest=-1
+item 5 state=4 tile=1048 dest=-1
+item 3 state=4 tile=1049 dest=-1
+item 3 state=4 tile=1049 dest=-1
+item 6 state=4 tile=1049 dest=-1
+item 4 state=0 tile=1046 dest=-1
+17: n->solid(site+1)&&!n->structuralWorkshops.at(site).orders&&n->items.size()==8

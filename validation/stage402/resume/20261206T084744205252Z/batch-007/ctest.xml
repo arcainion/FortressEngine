@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="16"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="c5cc4bbee887"
+	time="10"
+	timestamp="2026-12-06T08:55:25"
+	>
+	<testcase name="structural_rescue_capacity_8" classname="structural_rescue_capacity_8" time="0.407183" status="run">
+		<properties/>
+		<system-out>8,1,99,9,8,4096,1.3377,5.35
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_capacity_16" classname="structural_rescue_capacity_16" time="0.5986" status="run">
+		<properties/>
+		<system-out>16,17,83,33,16,4096,1.75934,4.00873
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_capacity_32" classname="structural_rescue_capacity_32" time="1.06459" status="run">
+		<properties/>
+		<system-out>32,25,75,57,32,4096,2.52133,11.4896
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_capacity_64" classname="structural_rescue_capacity_64" time="0.940568" status="run">
+		<properties/>
+		<system-out>64,39,61,87,58,4096,2.20111,13.8254
+</system-out>
+	</testcase>
+	<testcase name="structural_stacked_ascent_tests" classname="structural_stacked_ascent_tests" time="0.843314" status="run">
+		<properties/>
+		<system-out>tick 1 routes=1 vertical steps=1 worker z=2
+recovered=1 tick=15 workers=2 vertical steps=3 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_stacked_descent_tests" classname="structural_stacked_descent_tests" time="0.781224" status="run">
+		<properties/>
+		<system-out>tick 1 routes=1 vertical steps=1 worker z=6
+recovered=1 tick=15 workers=2 vertical steps=3 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_stacked_interruption_tests" classname="structural_stacked_interruption_tests" time="0.786478" status="run">
+		<properties/>
+		<system-out>tick 1 routes=1 vertical steps=1 worker z=2
+recovered=1 tick=15 workers=2 vertical steps=3 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_stacked_1000_tests" classname="structural_stacked_1000_tests" time="3.65282" status="run">
+		<properties/>
+		<system-out>tick 1 routes=2 vertical steps=2 worker z=2
+recovered=2 tick=15 workers=1000 vertical steps=6 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_thermal_coupling_activation_tests" classname="structural_thermal_coupling_activation_tests" time="0.239804" status="run">
+		<properties/>
+		<system-out>activation, phase rejection, dry route detour/cooling, water and energy conservation, six malformed saves PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_thermal_coupling_demolition_tests" classname="structural_thermal_coupling_demolition_tests" time="0.347943" status="run">
+		<properties/>
+		<system-out>active demolition interrupted; hot target held through tick 42; cooled demolition completed tick 49; heat damage 82; UID 1 retained
+</system-out>
+	</testcase>
+	<testcase name="structural_thermal_coupling_collapse_tests" classname="structural_thermal_coupling_collapse_tests" time="0.220337" status="run">
+		<properties/>
+		<system-out>collapse tick=2 buried=1 heat landing=7762 source=2901
+cooled rescue tick=26 buried=0 hp=7800
+actual hot geological collapse, recovery held through 5, autonomous cooled victim recovery PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_thermal_coupling_egress_tests" classname="structural_thermal_coupling_egress_tests" time="0.113224" status="run">
+		<properties/>
+		<system-out>hot redundant egress losses=4
+hot redundant egress rejected; cooled redundant egress accepted PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_strength_coupling_activation_tests" classname="structural_strength_coupling_activation_tests" time="0.11044" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="structural_strength_coupling_foundation_tests" classname="structural_strength_coupling_foundation_tests" time="0.104683" status="run">
+		<properties/>
+		<system-out>foundation dose=65 failure tick=94 failures=1 live=0 bridge=0 control=1,1
+</system-out>
+	</testcase>
+	<testcase name="structural_strength_coupling_burial_tests" classname="structural_strength_coupling_burial_tests" time="0.251516" status="run">
+		<properties/>
+		<system-out>burial=2 recovery=26 additional heat loss=253 hot deadline=119 hp=7547 control hp=7800
+</system-out>
+	</testcase>
+	<testcase name="structural_strength_coupling_fatal_tests" classname="structural_strength_coupling_fatal_tests" time="0.104058" status="run">
+		<properties/>
+		<system-out>thermal burial death tick=5 hp=0 control=1286 extra heat=1286 thermal deaths=1 burial deaths=1
+</system-out>
+	</testcase>
+</testsuite>

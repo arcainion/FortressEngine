@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="8"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="db339ffe83bf"
+	time="2"
+	timestamp="2026-12-06T02:52:12"
+	>
+	<testcase name="structural_stored_crafting_tests" classname="structural_stored_crafting_tests" time="0.0324151" status="run">
+		<properties/>
+		<system-out>actual source collapse, cancellation, buried checkpoint, excavation occupancy PASS
+stored stone reservation, pickup capacity, stone block, checkpoint and replay PASS ticks=61
+</system-out>
+	</testcase>
+	<testcase name="structural_smelting_tests" classname="structural_smelting_tests" time="0.756177" status="run">
+		<properties/>
+		<system-out>missing coal, contention, staging, collapse recovery, checkpoint and replay PASS ticks=84
+stored ore and coal, source capacity, held coal collapse, malformed held slot and replay PASS ticks=127
+</system-out>
+	</testcase>
+	<testcase name="structural_forge_tests" classname="structural_forge_tests" time="0.209769" status="run">
+		<properties/>
+		<system-out>forge: missing coal, contention, staging, collapse recovery, checkpoint and replay PASS ticks=74
+</system-out>
+	</testcase>
+	<testcase name="structural_quantity_crafting_tests" classname="structural_quantity_crafting_tests" time="1.01679" status="run">
+		<properties/>
+		<system-out>quantity, contention, collapse, capacity failure, checkpoint/replay PASS ticks=88
+ore-to-pickaxe chain PASS ticks=177
+</system-out>
+	</testcase>
+	<testcase name="structural_industrial_planner_tests" classname="structural_industrial_planner_tests" time="0.824686" status="run">
+		<properties/>
+		<system-out>autonomous prerequisite, shortage queue stability, production, checkpoint/replay PASS ticks=382
+buried inventory, workshop collapse, target removal, malformed checkpoint PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_industrial_reconciliation_tests" classname="structural_industrial_reconciliation_tests" time="0.855079" status="run">
+		<properties/>
+		<system-out>autonomous prerequisite, shortage queue stability, production, checkpoint/replay PASS ticks=382
+buried inventory, workshop collapse, target removal, malformed checkpoint PASS
+balance, burial redirection, manual preservation, active auto and replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_physical_construction_tests" classname="structural_physical_construction_tests" time="0.128222" status="run">
+		<properties/>
+		<system-out>physical kit transport, construction, checkpoint and replay PASS ticks=30
+target collapse, cancellation, kit preservation, excavation and replay PASS ticks=38
+autonomous raw materials to wall, conservation and replay PASS ticks=164
+</system-out>
+	</testcase>
+	<testcase name="structural_construction_orientation_tests" classname="structural_construction_orientation_tests" time="0.0776641" status="run">
+		<properties/>
+		<system-out>direction=0 staging=1044 target=1060 collapse, recovery, malformed target, replay PASS ticks=46
+direction=1 staging=1059 target=1060 collapse, recovery, malformed target, replay PASS ticks=37
+direction=2 staging=1061 target=1060 collapse, recovery, malformed target, replay PASS ticks=37
+direction=3 staging=1044 target=1060 collapse, recovery, malformed target, replay PASS ticks=46
+direction=4 staging=1076 target=1060 collapse, recovery, malformed target, replay PASS ticks=37
+</system-out>
+	</testcase>
+</testsuite>

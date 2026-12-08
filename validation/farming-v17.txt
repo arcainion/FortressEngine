@@ -1,0 +1,1 @@
+One supplied seed, two competing plots, two crop cycles, one renewable seed, cancellation, growth checkpoint and replay passed at tick 410

@@ -1,0 +1,12 @@
+{
+  "status": "PROPOSED_NOT_AGREED",
+  "max_world_scan_p95_ms": 10,
+  "max_world_landing_p95_ms": 50,
+  "additional_rollback_peak_memory_MiB": 256,
+  "scan_samples_min": 100,
+  "independent_landing_samples_min": 30,
+  "observed_protected_landing_ms": 90.99,
+  "observed_samples": 1,
+  "isolated_rollback_memory": "NOT_MEASURED",
+  "percentile_qualification": "NOT_RUN"
+}

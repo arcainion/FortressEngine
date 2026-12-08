@@ -1,0 +1,41 @@
+{
+  "version": "0.35.8d.4d.2g.4.17",
+  "status": "TARGETED_VALIDATED_REPLAY_SWEEP_PARTIAL_SERIES_OPEN",
+  "series_closed": false,
+  "source_sha256": "708c9bbc59dab235e19b36c422292477159ad2e2879b24a804ff86f1cb62abea",
+  "linux_library_sha256": "638880756af14944732ea6f1008dbef905b9656fd048441735067c1034cef583",
+  "feature": 187,
+  "abi": 1,
+  "checkpoint_envelope": 136,
+  "journal_command": 169,
+  "exports": 247,
+  "registered_native_tests": 467,
+  "linux_native_passed": 148,
+  "linux_native_failed": 0,
+  "linux_native_not_run": 319,
+  "prior_cases_rerun": 143,
+  "new_cases_passed": 5,
+  "native_replay_passed": 32,
+  "replay_fixtures": 350,
+  "native_replay_not_run_or_incomplete": 318,
+  "frozen_inputs": 1308,
+  "windows": "NOT_RUN",
+  "unity": "NOT_RUN",
+  "qualification": {
+    "controlled_cap_exchange": "PASS",
+    "physical_drain_ticks": 21,
+    "drain_reservation_allocation_rejections": 36,
+    "replacement_reservation_allocation_rejections": 51,
+    "replacement_tick": 318,
+    "source_upper_retarget_tick": 299,
+    "no_alternate_controlled": "PASS",
+    "native_abi_smoke": "PASS",
+    "large_world_rollback": "NOT_RUN"
+  },
+  "limitations": [
+    "Cap fixture begins from controlled checkpoint-valid 32 occupied cells owned by an incomplete unrelated span; actual simulation ticks free one cell, then the production publication helper is invoked directly. No user adoption. Does not prove fully autonomous scheduler-driven reconstruction at the cap or general multi-span deadlock resolution. Permanent destination required; legacy ownership is not eligible for exchange.",
+    "Reservation allocation tests cover preflight and commit, not subsequent physical movement or whole-tick rollback. No-alternate case uses controlled unavailable-worker state; complete single-worker bridge reconstruction not demonstrated.",
+    "Source-reserved retarget is exercised end to end; separate fault sweep for this exact state not executed.",
+    "319 historical native and 318 replay cases not rerun; large-world latency/peak rollback memory and Windows/Unity NOT_RUN."
+  ]
+}

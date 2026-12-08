@@ -1,0 +1,8 @@
+Internal ctest changing into directory: /tmp/build357c
+Test project /tmp/build357c
+    Start 44: structural_cooldown_tests
+1/1 Test #44: structural_cooldown_tests ........   Passed    2.19 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   2.20 sec

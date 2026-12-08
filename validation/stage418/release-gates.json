@@ -1,0 +1,41 @@
+{
+  "version": "0.35.8d.4d.2g.4.13",
+  "status": "TARGETED_VALIDATED_REPLAY_SWEEP_PARTIAL_SERIES_OPEN",
+  "series_closed": false,
+  "source_sha256": "d82532c80e2fdf7b9397094291dae8f311d30ad5ba430e712652a689c0f853c1",
+  "linux_library_sha256": "313ab4ad5197b1446301b8a3eebb8f2c09e8869beee44637200918f8e6355762",
+  "feature": 183,
+  "abi": 1,
+  "checkpoint_envelope": 132,
+  "journal_command": 165,
+  "exports": 243,
+  "registered_native_tests": 447,
+  "linux_native_passed": 128,
+  "linux_native_failed": 0,
+  "linux_native_not_run": 319,
+  "prior_cases_rerun": 125,
+  "new_cases_passed": 3,
+  "native_replay_passed": 38,
+  "replay_fixtures": 342,
+  "native_replay_not_run_or_incomplete": 304,
+  "frozen_inputs": 1277,
+  "windows": "NOT_RUN",
+  "unity": "NOT_RUN",
+  "qualification": {
+    "clearance_tick": 650,
+    "industry_tick": 730,
+    "clearance_publication_allocation_rejections": 37,
+    "repeat_scheduler_idempotent": "PASS",
+    "native_abi_smoke": "PASS",
+    "cancelled_worker_replacement": "DIAGNOSTIC_FAILED",
+    "large_world_rollback": "NOT_RUN",
+    "published_upper_haul_retarget": "OPEN"
+  },
+  "limitations": [
+    "Clearance provision bounded to safe same-level sites within Manhattan radius four; at most one designation per pass; no autonomous excavation, multi-level access or stockpile reclamation.",
+    "Existing open shaft, two spare kits and thermal cooling remain fixture inputs.",
+    "No isolated saturation test or universal minimal-access proof; integrated fixtures build exactly one stair pair and repeated scheduler on available capacity is byte-identical.",
+    "Cancellation replacement criterion failed: prior worker reacquired the same kit. No production change for worker replacement.",
+    "304 replay fixtures and 319 native cases not freshly run; Windows/Unity not run."
+  ]
+}

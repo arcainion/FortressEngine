@@ -1,0 +1,22 @@
+[
+  "structural_persistent_access_tests",
+  "structural_persistent_access_512_tests",
+  "structural_persistent_access_interruption_tests",
+  "structural_persistent_access_structure_tests",
+  "structural_persistent_access_saturation_tests",
+  "structural_scheduling_closure_fairness_tests",
+  "structural_scheduling_closure_batch_tests",
+  "structural_scheduling_closure_hazard_tests",
+  "structural_scheduling_closure_queue_tests",
+  "structural_scheduling_closure_activation_tests",
+  "structural_stair_reconstruction_collapse_tests",
+  "structural_stair_reconstruction_removal_tests",
+  "structural_stair_reconstruction_activation_tests",
+  "structural_stair_reconstruction_emergency_tests",
+  "structural_stair_reconstruction_dependent_tests",
+  "structural_vertical_ascent_tests",
+  "structural_vertical_descent_tests",
+  "structural_vertical_physical_tests",
+  "structural_vertical_512_tests",
+  "structural_vertical_wake_tests"
+]

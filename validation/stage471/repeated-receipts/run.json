@@ -1,0 +1,9 @@
+{
+  "inventory_sha256": "f0fcda8698f98ea23d07dc424b8f2d8745e74bcb3c3c73c96b48177b60fe245b",
+  "shared_library_sha256": "a0cea4e73a9ab67f50f50d181bfe109927743a27343cc008a325e9e794714439",
+  "timeout_seconds": 900.0,
+  "jobs": 1,
+  "requested": [
+    "structural_closure_repeated_max_profile_tests"
+  ]
+}

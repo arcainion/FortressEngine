@@ -1,0 +1,7 @@
+# v0.3 engineering increment
+
+ABI 1 and canonical save format 1 retained. Feature version 3.
+
+Capture a checkpoint with df_save, then call df_journal_begin without intervening commands. Copy successful commands with df_journal_count/copy and record the final tick. df_replay creates a new owned world from that checkpoint and commands, in order, through the requested tick. Journal is opt-in, capped at one million commands; it is not embedded in save format 1. Persist checkpoint, command records and final tick in the host if desired; no standalone journal file format yet. Revision counters are transient, start at 1 on creation/load, and consumers must invalidate on handle replacement. Single-thread ownership remains mandatory.
+
+Unity: attach FortressChunkView and assign a material supporting vertex colors. This is a selected-level surface-quad renderer, not a full voxel renderer. Existing simulation still copies the full legacy layer for debug compatibility. Windows and Unity runtime not tested. No path-result cache; generation-stamped workspace reuses cost/first/stamp arrays, with bounded A* unchanged. Native regression tests cover original behavior, persistence, replay and revisions. Benchmark is a small smoke workload, not a scale qualification; the initial 64-dwarf/100-tick benchmark exceeded the execution budget and was reduced. No speedup claim without controlled baseline. Next: indexed reservations, bounded job assignment, reachability, path caching, performance qualification.

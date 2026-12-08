@@ -1,0 +1,41 @@
+{
+  "registered": 390,
+  "passed": 102,
+  "failed": 0,
+  "not_rerun": 288,
+  "batches": {
+    "core": {
+      "passed": 11,
+      "failed": 0
+    },
+    "linked": {
+      "passed": 52,
+      "failed": 0
+    },
+    "isolation": {
+      "passed": 2,
+      "failed": 0
+    },
+    "max-world": {
+      "passed": 1,
+      "failed": 0
+    },
+    "retained": {
+      "passed": 11,
+      "failed": 0
+    },
+    "graph": {
+      "passed": 1,
+      "failed": 0
+    },
+    "extra": {
+      "passed": 23,
+      "failed": 0
+    },
+    "repeated-profile": {
+      "passed": 1,
+      "failed": 0,
+      "execution": "Direct Release executable of registered command, not CTest XML"
+    }
+  }
+}

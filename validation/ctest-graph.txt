@@ -1,0 +1,27 @@
+Internal ctest changing into directory: /tmp/graphbuild
+UpdateCTestConfiguration  from :/tmp/graphbuild/DartConfiguration.tcl
+Parse Config file:/tmp/graphbuild/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/graphbuild/DartConfiguration.tcl
+Parse Config file:/tmp/graphbuild/DartConfiguration.tcl
+Test project /tmp/graphbuild
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 109
+    Start 109: structural_support_graph_tests
+
+109: Test command: /tmp/graphbuild/structural_support_graph_tests
+109: Working Directory: /tmp/graphbuild
+109: Test timeout computed to be: 1500
+109: 15: !df_designate_structural_infrastructure(n,3,0,z+1,1,2)
+1/1 Test #109: structural_support_graph_tests ...***Failed    0.00 sec
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.01 sec
+
+The following tests FAILED:
+	109 - structural_support_graph_tests (Failed)

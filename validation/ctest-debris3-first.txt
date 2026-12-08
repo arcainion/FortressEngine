@@ -1,0 +1,14 @@
+Internal ctest changing into directory: /tmp/debris3build
+Test project /tmp/debris3build
+    Start 110: structural_graph_failure_tests
+1/4 Test #110: structural_graph_failure_tests ....   Passed    0.01 sec
+    Start 111: structural_graph_cache_tests
+2/4 Test #111: structural_graph_cache_tests ......   Passed    1.97 sec
+    Start 113: structural_debris_tests
+3/4 Test #113: structural_debris_tests ...........   Passed    0.02 sec
+    Start 114: structural_surface_debris_tests
+4/4 Test #114: structural_surface_debris_tests ...   Passed    0.02 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   2.03 sec

@@ -1,0 +1,3 @@
+Building CXX object CMakeFiles/structural_staircase_tests.dir/tests/structural_staircase.cpp.o
+Linking CXX executable structural_staircase_tests
+Built target structural_staircase_tests

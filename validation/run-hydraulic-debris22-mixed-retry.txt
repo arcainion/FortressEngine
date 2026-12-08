@@ -1,0 +1,7 @@
+clearance: 32 initial registry visits, 20 idle ticks with zero candidate visits; two blockers inserted, moved and delivered, warm registry visits=32 local updates=20 tick=65
+32 exact original construction kits embedded; 32 membership removals, no registry rebuild; both blockers stored, replay and restore PASS tick=157
+warm index staging insertion, actual staging collapse and rekey, blocker delivered and original kit built: four membership keys, zero full scans tick=60
+mixed structural pickup tick=199 victims=166,180
+mixed structural recovery tick=339 alive=512 pending=0 peak rescue=2 original construction UID=16 state=4
+mixed structural pickup tick=199 victims=166,180
+mixed structural recovery tick=339 alive=512 pending=0 peak rescue=2 original construction UID=16 state=0

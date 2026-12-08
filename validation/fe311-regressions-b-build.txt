@@ -1,0 +1,6 @@
+[1/6] Building CXX object CMakeFiles/structural_resilient_logistics_tests.dir/tests/structural_resilient_logistics.cpp.o
+[2/6] Building CXX object CMakeFiles/structural_logistics_audit_tests.dir/tests/structural_logistics_audit.cpp.o
+[3/6] Linking CXX executable structural_resilient_logistics_tests
+[4/6] Linking CXX executable structural_logistics_audit_tests
+[5/6] Building CXX object CMakeFiles/structural_debris_disaster_tests.dir/tests/structural_debris_disaster.cpp.o
+[6/6] Linking CXX executable structural_debris_disaster_tests

@@ -1,0 +1,11 @@
+{
+  "compiler": "clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)\nTarget: x86_64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /usr/local/swift/usr/bin",
+  "flags": "-std=c++17 -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize -DDF_BUILD -Iinclude",
+  "translation_unit": "tests/large_world_terrain_commit_profile.cpp",
+  "translation_unit_sha256": "d873d1b14694a63aca8f2bda0fa2b3e477cc4b51f10daa65d5f65fccffd5ed02",
+  "engine_sha256": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+  "executable": "validation/stage466/linux-x86_64/large_world_terrain_commit_profile",
+  "executable_sha256": "71e8143bab180c5e69a6ebaf70049a6269fde3bb29b7e44352a99e4c5b39155a",
+  "compile_exit": 0,
+  "linkage": "direct test includes engine.cpp; not linked to frozen shared library"
+}

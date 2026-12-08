@@ -1,0 +1,1 @@
+12/12 mining drops hauled by tick 177; full stockpile backlog and recovery, exclusive reservations, mid-carry save/load, replay, 10000-item snapshot and malformed save rejection passed

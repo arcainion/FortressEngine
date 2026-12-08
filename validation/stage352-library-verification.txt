@@ -1,0 +1,8 @@
+Original shared library build exit code: 0
+Feature: 139
+ABI: 1
+Library SHA256: ac7eb372629cd70b452776ce38530657a1e7cb5f6e474a6ba352c9d77d2e6d11
+Old exports retained: 181 of 181
+New exports: 184
+New names: ['df_enable_reconstruction_policy', 'df_get_reconstruction_enabled', 'df_set_reconstruction_enabled']
+	libFortressEngine.so => /mnt/data/build52/libFortressEngine.so (0x00007f4cbef16000)

@@ -1,0 +1,5 @@
+original three inputs consumed, one masonry kit produced, ticks=163
+remote held input fall, transaction cancellation, checkpoint/replay PASS
+fatal impact, original resource and death reason, checkpoint PASS (health fixture)
+reserved input fall, ownership and replay PASS
+world bottom and flooded landing predicate PASS (water fixture)

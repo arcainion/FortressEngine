@@ -1,0 +1,265 @@
+{
+  "library_sha256": "a0cea4e73a9ab67f50f50d181bfe109927743a27343cc008a325e9e794714439",
+  "source_sha256": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+  "prior_native_passed": 69,
+  "new_native_passed": 37,
+  "cumulative_native_passed": 106,
+  "native_remaining": 483,
+  "prior_replay_passed": 150,
+  "new_replay_passed": 173,
+  "cumulative_replay_passed": 323,
+  "replay_remaining": 110,
+  "replay_batches": [
+    {
+      "log": "replay-batch1.log",
+      "sha256": "3b492416fe8c8caf53a5b3761b59663d43c2bf842f23af1ac9038e1779d5c803",
+      "requested": 50,
+      "completed": 44,
+      "counts": {
+        "PASS": 44,
+        "FAIL": 0,
+        "TIMEOUT": 0
+      },
+      "missing_receipts": 6,
+      "outer_exit": 124
+    },
+    {
+      "log": "replay-batch2.log",
+      "sha256": "096e7c4002508bdf2452dd743ea7c3fbcaad73c11bbba933e80343006cc2a1d2",
+      "requested": 100,
+      "completed": 50,
+      "counts": {
+        "PASS": 50,
+        "FAIL": 0,
+        "TIMEOUT": 0
+      },
+      "missing_receipts": 50,
+      "outer_exit": 124
+    },
+    {
+      "log": "replay-batch3.log",
+      "sha256": "93eb2f875f5de65f77760ac381d0082947c2c2cfd9b9d1089c71f7d6db6b282f",
+      "requested": 75,
+      "completed": 42,
+      "counts": {
+        "PASS": 42,
+        "FAIL": 0,
+        "TIMEOUT": 0
+      },
+      "missing_receipts": 33,
+      "outer_exit": 124
+    },
+    {
+      "log": "replay-batch4.log",
+      "sha256": "d96d6024f9c1a36d33323f80acf117e905a76f833e956a2d3ae48bac9eae1e3b",
+      "requested": 65,
+      "completed": 37,
+      "counts": {
+        "PASS": 37,
+        "FAIL": 0,
+        "TIMEOUT": 0
+      },
+      "missing_receipts": 28,
+      "outer_exit": 124
+    }
+  ],
+  "native_results": [
+    {
+      "name": "thermal_hazard_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "thermal_hydraulic_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "environmental_telemetry_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "safe_thermal_route_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "vapor_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "populated_thermal_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "flood_hazard_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "populated_fluid_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "phase_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "hydraulic_structure_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "automation_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "item_lifecycle_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "fluid_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "nutrition_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "production_recovery_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "farming_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "metallurgy_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "manufacturing_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "construction_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "economy_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "navigation_policy_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "autonomous_portal_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "portal_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "chunk_graph_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "topology_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "resumable_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "incremental_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "connectivity_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "thermal_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "fortress_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "replay_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "persistence_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "populated_structural_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "scheduling_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "geology_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "populated_structural_incremental_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "thermal_fairness_tests",
+      "status": "PASS",
+      "returncode": 0
+    },
+    {
+      "name": "sustainability_recovery_tests",
+      "status": "TIMEOUT",
+      "returncode": null
+    },
+    {
+      "name": "sustainability_recovery_tests",
+      "status": "TIMEOUT",
+      "returncode": null
+    }
+  ],
+  "full_queue_receipt": "TIMEOUT stage370-fixtures/closure_full_queue.initial",
+  "full_queue_batch_exit": 1
+}

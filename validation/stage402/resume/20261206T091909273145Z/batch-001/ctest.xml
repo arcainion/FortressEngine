@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="17"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="c5cc4bbee887"
+	time="54"
+	timestamp="2026-12-06T09:19:47"
+	>
+	<testcase name="structural_rescue_stress_100" classname="structural_rescue_stress_100" time="0.456201" status="run">
+		<properties/>
+		<system-out>100,10,300,10,0,10,8,0,0,94625,118,0.040271,0.144498,PASS,PASS,PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_stress_500" classname="structural_rescue_stress_500" time="0.499682" status="run">
+		<properties/>
+		<system-out>500,50,300,50,0,50,8,25,69,413590,1780,0.160141,0.777051,PASS,PASS,PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_stress_1000" classname="structural_rescue_stress_1000" time="0.656828" status="run">
+		<properties/>
+		<system-out>1000,100,300,100,0,100,8,27,133,680490,6494,0.426863,1.73704,PASS,PASS,PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_adaptive_access_tests" classname="structural_adaptive_access_tests" time="12.466" status="run">
+		<properties/>
+		<system-out>priority: incoming 11 ticks protected resident 10 ticks; equal deadline admitted, exhausted=28
+workers=73 wake tick=11 victim=30 woken=2 retained=1 peak=64
+recovery tick=53 living=73 wakes=2 priority deferrals=0 evictions=28 admitted=1
+</system-out>
+	</testcase>
+	<testcase name="structural_adaptive_access_1000_tests" classname="structural_adaptive_access_1000_tests" time="13.388" status="run">
+		<properties/>
+		<system-out>priority: incoming 11 ticks protected resident 10 ticks; equal deadline admitted, exhausted=28
+workers=1000 wake tick=11 victim=30 woken=2 retained=1 peak=64
+recovery tick=53 living=1000 wakes=2 priority deferrals=0 evictions=28 admitted=1
+</system-out>
+	</testcase>
+	<testcase name="structural_precise_access_flow_tests" classname="structural_precise_access_flow_tests" time="3.14599" status="run">
+		<properties/>
+		<system-out>distant internal flow: target cooldown preserved, wakeups=0
+same-chunk remote flow: victim=30 xy=16,32 precise retained; coarse cleared; checks=6
+overflow: 4096 recorded events, subsequent local event conservatively wakes target PASS
+hydraulic wake tick=12 victim=30 internal wakeups=2 both modes wake local target
+</system-out>
+	</testcase>
+	<testcase name="structural_precise_access_worker_tests" classname="structural_precise_access_worker_tests" time="2.77925" status="run">
+		<properties/>
+		<system-out>worker arrival wake tick=15 victim=30 origin=22,42 arrived=22,41 wakeups=2 hauling=-1
+</system-out>
+	</testcase>
+	<testcase name="structural_precise_access_1000_tests" classname="structural_precise_access_1000_tests" time="13.9052" status="run">
+		<properties/>
+		<system-out>priority: incoming 11 ticks protected resident 10 ticks; equal deadline admitted, exhausted=28
+workers=1000 wake tick=11 victim=30 woken=2 retained=1 peak=64
+recovery tick=53 living=1000 wakes=2 priority deferrals=0 evictions=28 admitted=1
+</system-out>
+	</testcase>
+	<testcase name="structural_hazard_provenance_causes_tests" classname="structural_hazard_provenance_causes_tests" time="0.755006" status="run">
+		<properties/>
+		<system-out>direct excavation 7, dependent loss 9, stair removal 8, intentional demolition 6; original foundation/stair UIDs rebuilt ticks 125,159; nested history 105 in envelope 104
+</system-out>
+	</testcase>
+	<testcase name="structural_hazard_provenance_details_tests" classname="structural_hazard_provenance_details_tests" time="0.109354" status="run">
+		<properties/>
+		<system-out>predicted 3 details, dependent floor UID 2, worker 1 fall one level; actual collapse and fall confirmed
+</system-out>
+	</testcase>
+	<testcase name="structural_hazard_provenance_rescue_tests" classname="structural_hazard_provenance_rescue_tests" time="4.9084" status="run">
+		<properties/>
+		<system-out>rescue active at 368 worker 20,14,5 foundation 20,14,4
+preview 5 losses 2 workers 1 rescue 1
+actual fall=1 recovered=415 foundation=457 stairs=513 health=6650,9750
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_operations_haul_tests" classname="structural_scheduled_operations_haul_tests" time="0.161511" status="run">
+		<properties/>
+		<system-out>old scheduled commit interrupted active haul; operational mode deferred at tick 49; delivery 53 demolition 57
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_operations_nutrition_tests" classname="structural_scheduled_operations_nutrition_tests" time="0.131729" status="run">
+		<properties/>
+		<system-out>two actual nutrition reservations at 47 protected, consumed 50; old guard cancelled both
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduled_operations_mixed_tests" classname="structural_scheduled_operations_mixed_tests" time="0.105247" status="run">
+		<properties/>
+		<system-out>mixed losses at 47: haul worker 3 UID 3 and nutrition worker 1 UID 2; demolition after service at 51
+</system-out>
+	</testcase>
+	<testcase name="structural_hazard_evacuation_corridor_tests" classname="structural_hazard_evacuation_corridor_tests" time="0.548457" status="run">
+		<properties/>
+		<system-out>wet cached destination rejected before hydrology step
+persisted two-node remaining route, exit tick 83, both demolished 94, blocked cached exit rejected
+</system-out>
+	</testcase>
+	<testcase name="structural_hazard_evacuation_dependent_tests" classname="structural_hazard_evacuation_dependent_tests" time="0.539292" status="run">
+		<properties/>
+		<system-out>dependent floor occupant evacuated at tick 92, structural guard retained support until floor removed, finished 109
+</system-out>
+	</testcase>
+	<testcase name="structural_hazard_evacuation_activation_tests" classname="structural_hazard_evacuation_activation_tests" time="0.0382809" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+</testsuite>

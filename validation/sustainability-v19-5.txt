@@ -1,0 +1,12 @@
+tick=1000 alive=1000 harvests=212 consumed=1586 hungry=90 thirsty=0 critical_food=0 critical_drink=0 available_crops=50 meals=4362 drinks=4105 reservations=90 plant_orders=967 cook_orders=49 brew_orders=149
+tick=2000 alive=1000 harvests=434 consumed=3000 hungry=0 thirsty=0 critical_food=0 critical_drink=0 available_crops=2 meals=4101 drinks=3286 reservations=0 plant_orders=952 cook_orders=49 brew_orders=147
+tick=3000 alive=1000 harvests=773 consumed=5000 hungry=0 thirsty=0 critical_food=0 critical_drink=0 available_crops=57 meals=3174 drinks=2499 reservations=0 plant_orders=938 cook_orders=49 brew_orders=144
+tick=4000 alive=1000 harvests=1215 consumed=6824 hungry=50 thirsty=4 critical_food=0 critical_drink=0 available_crops=100 meals=2405 drinks=1794 reservations=54 plant_orders=949 cook_orders=48 brew_orders=147
+tick=5000 alive=1000 harvests=1706 consumed=8139 hungry=48 thirsty=29 critical_food=0 critical_drink=0 available_crops=130 meals=2285 drinks=1034 reservations=72 plant_orders=870 cook_orders=50 brew_orders=146
+tick=6000 alive=1000 harvests=2827 consumed=10251 hungry=0 thirsty=22 critical_food=0 critical_drink=0 available_crops=676 meals=1542 drinks=272 reservations=22 plant_orders=824 cook_orders=49 brew_orders=146
+tick=7000 alive=957 harvests=4248 consumed=12080 hungry=46 thirsty=369 critical_food=0 critical_drink=0 available_crops=1225 meals=792 drinks=0 reservations=79 plant_orders=838 cook_orders=46 brew_orders=139
+tick=8000 alive=762 harvests=5930 consumed=13138 hungry=19 thirsty=43 critical_food=0 critical_drink=0 available_crops=1809 meals=840 drinks=0 reservations=57 plant_orders=719 cook_orders=48 brew_orders=138
+tick=9000 alive=762 harvests=7923 consumed=14523 hungry=0 thirsty=51 critical_food=0 critical_drink=0 available_crops=2705 meals=566 drinks=0 reservations=40 plant_orders=700 cook_orders=45 brew_orders=144
+tick=10000 alive=762 harvests=10156 consumed=16105 hungry=0 thirsty=52 critical_food=0 critical_drink=0 available_crops=3851 meals=73 drinks=0 reservations=36 plant_orders=701 cook_orders=50 brew_orders=141
+startup per dwarf per type=5; 1000 dwarves, 1000 plots, 200 stations, 10000 ticks; alive=762, first death tick=6604, harvests=10156, consumed=16105, mean=0.176614 ms, p95=0.353142 ms, max=17.5725 ms; sampled accounting passed
+exit=2

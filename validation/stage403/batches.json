@@ -1,0 +1,101 @@
+[
+  {
+    "targets": [
+      "structural_basalt_provenance_tests",
+      "structural_dynamic_access_tests",
+      "structural_extended_approach_tests",
+      "structural_indexed_prefix_tests"
+    ],
+    "cases": 28,
+    "report": "validation/stage402/resume/20261206T084744205252Z/batch-001/ctest.xml",
+    "exit": 0
+  },
+  {
+    "targets": [
+      "structural_basalt_recovery_tests",
+      "structural_deconstruction_tests",
+      "structural_phase_coupling_tests",
+      "structural_complete_prefix_tests"
+    ],
+    "cases": 23,
+    "report": "validation/stage402/resume/20261206T084744205252Z/batch-002/ctest.xml",
+    "exit": 0
+  },
+  {
+    "targets": [
+      "structural_demolition_evacuation_tests",
+      "structural_history_tests",
+      "structural_integrated_disaster_tests",
+      "structural_mixed_level_access_tests"
+    ],
+    "cases": 20,
+    "report": "validation/stage402/resume/20261206T084744205252Z/batch-003/ctest.xml",
+    "exit": 0
+  },
+  {
+    "targets": [
+      "structural_persistent_access_tests",
+      "structural_scheduling_closure_tests",
+      "structural_stair_reconstruction_tests",
+      "structural_vertical_access_tests"
+    ],
+    "cases": 20,
+    "report": "validation/stage402/resume/20261206T084744205252Z/batch-004/ctest.xml",
+    "exit": 0
+  },
+  {
+    "targets": [
+      "structural_deconstruction_preview_tests",
+      "structural_egress_safety_tests",
+      "structural_general_access_tests",
+      "structural_general_reconstruction_tests"
+    ],
+    "cases": 16,
+    "report": "validation/stage402/resume/20261206T084744205252Z/batch-005/ctest.xml",
+    "exit": 0
+  },
+  {
+    "targets": [
+      "structural_item_enthalpy_tests",
+      "structural_lifecycle_tests",
+      "structural_production_safety_tests",
+      "structural_reconstruction_policy_tests"
+    ],
+    "cases": 16,
+    "report": "validation/stage402/resume/20261206T084744205252Z/batch-006/ctest.xml",
+    "exit": 0
+  },
+  {
+    "targets": [
+      "structural_rescue_capacity_tests",
+      "structural_stacked_access_tests",
+      "structural_strength_coupling_tests",
+      "structural_thermal_coupling_tests"
+    ],
+    "cases": 16,
+    "report": "validation/stage402/resume/20261206T084744205252Z/batch-007/ctest.xml",
+    "exit": 0
+  },
+  {
+    "targets": [
+      "structural_thermal_egress_tests",
+      "structural_thermal_safety_tests",
+      "structural_thermal_scale_tests",
+      "structural_basalt_logistics_tests"
+    ],
+    "cases": 15,
+    "report": "validation/stage402/resume/20261206T084744205252Z/batch-008/ctest.xml",
+    "exit": 0
+  },
+  {
+    "targets": [
+      "structural_cost_aware_access_tests",
+      "structural_durable_access_tests",
+      "structural_emergency_closure_tests",
+      "structural_fair_access_tests"
+    ],
+    "cases": 12,
+    "report": "validation/stage402/resume/20261206T084744205252Z/batch-009/ctest.xml",
+    "exit": 0
+  }
+]

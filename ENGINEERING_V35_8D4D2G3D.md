@@ -1,0 +1,9 @@
+# v0.35.8d.4d.2g.3d — Targeted column material recovery
+
+Baseline: v0.35.8d.4d.2g.3c. Feature 87, ABI 1, opt-in journal command 90, envelope 64.
+
+`df_enable_structural_debris` requires graph support and tick zero. Completed recipe-14 columns associate their target with the original stable structural item slot (UID retained). When newly destroyed, the retired kit returns to loose inventory at the cleared column tile; spatial and accessible indexes are updated and ordinary gravity processes it. Destruction records prevent repeated salvage. Envelope 64 wraps 63, stores sorted target/item associations, validates checksum, count, target, type, completed-column association and unique active retired input. Older saves retain old behaviour; historical provenance is not inferred. No new material UID is allocated. Unity activation wrapper added; not compiled in Unity.
+
+Executed Release (-O1 -DNDEBUG): structural_debris_tests (dry and wet, 132 ticks each), structural_graph_failure_tests, structural_graph_cache_tests; 3/3 passed. Shared library compiled and exported feature 87 and activation. Logs in validation/debris* and validation/*debris*. Dry and wet experiments verify kit UID, retired-to-loose transition, landing, worker/carried item fall, audit, conservation of water, checkpoint/replay and malformed envelope rejection. Other 14 previously selected suites were not rebuilt in this increment. Full 113-suite qualification not executed.
+
+Scope: full-kit salvage abstraction, not fractured debris or mechanical mass model; columns only. No new burial mechanics or direct graph-induced burial experiment, no dedicated salvage hauling/reuse or repeated construction-cycle experiment, no material provenance for platforms or other recipes. No cache benchmark or localized navigation change. Legacy graph mode remains unchanged. Windows/Unity execution not performed.

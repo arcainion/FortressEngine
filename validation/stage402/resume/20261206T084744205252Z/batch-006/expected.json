@@ -1,0 +1,18 @@
+[
+  "structural_item_enthalpy_activation_tests",
+  "structural_item_enthalpy_industry_tests",
+  "structural_item_enthalpy_disaster_tests",
+  "structural_item_enthalpy_basalt_tests",
+  "structural_lifecycle_initial_tests",
+  "structural_lifecycle_repair_tests",
+  "structural_lifecycle_stair_tests",
+  "structural_lifecycle_active_tests",
+  "structural_production_safety_smelt_tests",
+  "structural_production_safety_masonry_tests",
+  "structural_production_safety_support_tests",
+  "structural_production_safety_activation_tests",
+  "structural_reconstruction_policy_suppression_tests",
+  "structural_reconstruction_policy_foundation_tests",
+  "structural_reconstruction_policy_activation_tests",
+  "structural_reconstruction_policy_isolation_tests"
+]

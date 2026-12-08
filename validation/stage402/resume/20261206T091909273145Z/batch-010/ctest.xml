@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="6"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="c5cc4bbee887"
+	time="4"
+	timestamp="2026-12-06T09:29:20"
+	>
+	<testcase name="structural_nutrition_tests" classname="structural_nutrition_tests" time="0.00404869" status="run">
+		<properties/>
+		<system-out>local meal and drink, retirement, checkpoint, replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_nutrition_reservations_tests" classname="structural_nutrition_reservations_tests" time="0.0224008" status="run">
+		<properties/>
+		<system-out>remote exclusive nutrition, checkpoint and replay PASS ticks=7
+stored reservation, actual collapse, excavation, consumption and destination release PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_quantity_crafting_tests" classname="structural_quantity_crafting_tests" time="0.927444" status="run">
+		<properties/>
+		<system-out>quantity, contention, collapse, capacity failure, checkpoint/replay PASS ticks=88
+ore-to-pickaxe chain PASS ticks=177
+</system-out>
+	</testcase>
+	<testcase name="structural_physical_construction_tests" classname="structural_physical_construction_tests" time="0.122656" status="run">
+		<properties/>
+		<system-out>physical kit transport, construction, checkpoint and replay PASS ticks=30
+target collapse, cancellation, kit preservation, excavation and replay PASS ticks=38
+autonomous raw materials to wall, conservation and replay PASS ticks=164
+</system-out>
+	</testcase>
+	<testcase name="structural_logistics_audit_tests" classname="structural_logistics_audit_tests" time="0.42202" status="run">
+		<properties/>
+		<system-out>interruption mode=0 identity, ownership, idempotence PASS ticks=4
+interruption mode=1 identity, ownership, idempotence PASS ticks=10
+interruption mode=2 identity, ownership, idempotence PASS ticks=10
+interruption mode=3 identity, ownership, idempotence PASS ticks=34
+three-input collapse, orphan audit, recovery and replay PASS ticks=75
+burial diagnostic: tick=9 solid=1 buried=1 item state=0 tile=274 source=274 reason=3 worker=274
+actual falling rock burial during kit haul, excavation, checkpoint and replay PASS ticks=29
+actual burial, rescue preemption, resource preservation, checkpoint and replay PASS ticks=23
+duplicate destination audit PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_ready_workshop_tests" classname="structural_ready_workshop_tests" time="2.57516" status="run">
+		<properties/>
+		<system-out>destination index: 25 destinations, 32 warm queries no additional scans; reservation, warm release insertion, removal, split/merge and recovery PASS tick=24 visits=100 hits=35
+reservation release and original stair kit reuse PASS tick=65
+industrial 256 orders: remaining=0 alive=512 peakHeld=512 tick=631 restoredAbove448=1
+</system-out>
+	</testcase>
+</testsuite>

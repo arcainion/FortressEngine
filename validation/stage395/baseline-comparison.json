@@ -1,0 +1,10 @@
+{
+  "baseline_zip_sha256": "ff9dd9a124272b1d8de82171f5f382582ecae9051ad0844072b6799dbe229f75",
+  "changed_baseline_files": [
+    "FortressEngine/ENGINEERING_ROADMAP.md",
+    "FortressEngine/Qualify-WindowsUnity.ps1",
+    "FortressEngine/README.md"
+  ],
+  "missing_baseline_files": [],
+  "all_other_baseline_files_byte_identical": true
+}

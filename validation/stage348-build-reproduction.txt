@@ -1,0 +1,11 @@
+Linux GCC 14.2.0, Ninja, CMake, C++17. From the source root:
+  cmake -S . -B build348 -G Ninja -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG'
+  cmake --build build348 --target FortressEngine -j1
+  cmake --build build348 --target structural_extended_approach_tests -j1
+  cmake --build build348 --target structural_mixed_level_access_tests -j1
+  mkdir -p validation/stage348-fixtures
+  FE_EXTENDED_HYDRAULIC_FIXTURES="$PWD/validation/stage348-fixtures" ctest --test-dir build348 -R '^structural_extended_approach_' -V
+  ctest --test-dir build348 -R '^structural_mixed_level_' -V
+  python validation/stage348-native-replay.py build348/libFortressEngine.so
+  nm -D --defined-only build348/libFortressEngine.so | awk '$3 ~ /^df_/ {print $3}' | sort
+Initial test builds were invoked separately; two Ninja invocations overlapped, resulting in a recoverable Ninja log warning, not a compiler failure. Use the sequential commands above for reproduction.

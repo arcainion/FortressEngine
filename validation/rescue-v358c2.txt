@@ -1,0 +1,1 @@
+rescue PASS ticks=13 peak_search=7 travel=1 health=8400

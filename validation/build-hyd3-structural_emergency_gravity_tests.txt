@@ -1,0 +1,5 @@
+[100%] Building CXX object CMakeFiles/structural_emergency_gravity_tests.dir/tests/structural_emergency_gravity.cpp.o
+gmake[3]: *** [CMakeFiles/structural_emergency_gravity_tests.dir/build.make:79: CMakeFiles/structural_emergency_gravity_tests.dir/tests/structural_emergency_gravity.cpp.o] Terminated
+gmake[2]: *** [CMakeFiles/Makefile2:5042: CMakeFiles/structural_emergency_gravity_tests.dir/all] Terminated
+gmake[1]: *** [CMakeFiles/Makefile2:5049: CMakeFiles/structural_emergency_gravity_tests.dir/rule] Terminated
+gmake: *** [Makefile:2038: structural_emergency_gravity_tests] Terminated

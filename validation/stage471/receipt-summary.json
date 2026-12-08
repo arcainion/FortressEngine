@@ -1,0 +1,530 @@
+{
+  "library_sha256": "a0cea4e73a9ab67f50f50d181bfe109927743a27343cc008a325e9e794714439",
+  "source_sha256": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+  "cumulative_replay_passed": 433,
+  "prior_native_passed": 309,
+  "new_native_passed": 44,
+  "combined_registered_passed": 353,
+  "native_remaining": 236,
+  "groups": {
+    "landing": {
+      "requested": 1,
+      "passed": 1,
+      "missing": [],
+      "rows": [
+        {
+          "name": "structural_closure_max_world_rollback_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "24447c23292ddf7680c1c0418d92c29d3a08e834568e402a949f6fd3314e0b1a",
+          "command": [
+            "/tmp/fe66/build/structural_closure_qualification_tests",
+            "256",
+            "64",
+            "1000"
+          ],
+          "seconds": 122.67762
+        }
+      ]
+    },
+    "repeated": {
+      "requested": 1,
+      "passed": 1,
+      "missing": [],
+      "rows": [
+        {
+          "name": "structural_closure_repeated_max_profile_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "24447c23292ddf7680c1c0418d92c29d3a08e834568e402a949f6fd3314e0b1a",
+          "command": [
+            "/tmp/fe66/build/structural_closure_qualification_tests",
+            "repeat394"
+          ],
+          "seconds": 181.29699
+        }
+      ]
+    },
+    "batch1": {
+      "requested": 24,
+      "passed": 24,
+      "missing": [],
+      "rows": [
+        {
+          "name": "structural_extended_approach_ascent_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "bf7b8db790d90e098530b4426cb35a0b0294fc695d2d1c7fe7d723c95d45fdbe",
+          "command": [
+            "/tmp/fe66/build/structural_extended_approach_tests"
+          ],
+          "seconds": 0.924998
+        },
+        {
+          "name": "structural_extended_approach_descent_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "bf7b8db790d90e098530b4426cb35a0b0294fc695d2d1c7fe7d723c95d45fdbe",
+          "command": [
+            "/tmp/fe66/build/structural_extended_approach_tests",
+            "down"
+          ],
+          "seconds": 0.923108
+        },
+        {
+          "name": "structural_extended_approach_repair_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "bf7b8db790d90e098530b4426cb35a0b0294fc695d2d1c7fe7d723c95d45fdbe",
+          "command": [
+            "/tmp/fe66/build/structural_extended_approach_tests",
+            "repair"
+          ],
+          "seconds": 0.973271
+        },
+        {
+          "name": "structural_extended_approach_delayed_drain_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "bf7b8db790d90e098530b4426cb35a0b0294fc695d2d1c7fe7d723c95d45fdbe",
+          "command": [
+            "/tmp/fe66/build/structural_extended_approach_tests",
+            "drain"
+          ],
+          "seconds": 1.073869
+        },
+        {
+          "name": "structural_extended_approach_queue_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "bf7b8db790d90e098530b4426cb35a0b0294fc695d2d1c7fe7d723c95d45fdbe",
+          "command": [
+            "/tmp/fe66/build/structural_extended_approach_tests",
+            "queue"
+          ],
+          "seconds": 5.39121
+        },
+        {
+          "name": "structural_extended_approach_budget_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "bf7b8db790d90e098530b4426cb35a0b0294fc695d2d1c7fe7d723c95d45fdbe",
+          "command": [
+            "/tmp/fe66/build/structural_extended_approach_tests",
+            "budget"
+          ],
+          "seconds": 1.778838
+        },
+        {
+          "name": "structural_extended_approach_wake_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "bf7b8db790d90e098530b4426cb35a0b0294fc695d2d1c7fe7d723c95d45fdbe",
+          "command": [
+            "/tmp/fe66/build/structural_extended_approach_tests",
+            "wake"
+          ],
+          "seconds": 9.78654
+        },
+        {
+          "name": "structural_complete_prefix_replacement_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "7fdd4b3a397ada2bf17e9ad9191aa677cd0ec0a4225ff8c5602fc7a99a32e226",
+          "command": [
+            "/tmp/fe66/build/structural_complete_prefix_tests"
+          ],
+          "seconds": 0.925607
+        },
+        {
+          "name": "structural_complete_prefix_physical_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "7fdd4b3a397ada2bf17e9ad9191aa677cd0ec0a4225ff8c5602fc7a99a32e226",
+          "command": [
+            "/tmp/fe66/build/structural_complete_prefix_tests",
+            "physical"
+          ],
+          "seconds": 1.231977
+        },
+        {
+          "name": "structural_complete_prefix_activation_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "7fdd4b3a397ada2bf17e9ad9191aa677cd0ec0a4225ff8c5602fc7a99a32e226",
+          "command": [
+            "/tmp/fe66/build/structural_complete_prefix_tests",
+            "activation"
+          ],
+          "seconds": 0.172768
+        },
+        {
+          "name": "structural_complete_prefix_dense_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "7fdd4b3a397ada2bf17e9ad9191aa677cd0ec0a4225ff8c5602fc7a99a32e226",
+          "command": [
+            "/tmp/fe66/build/structural_complete_prefix_tests",
+            "dense"
+          ],
+          "seconds": 0.877176
+        },
+        {
+          "name": "structural_complete_prefix_budget_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "7fdd4b3a397ada2bf17e9ad9191aa677cd0ec0a4225ff8c5602fc7a99a32e226",
+          "command": [
+            "/tmp/fe66/build/structural_complete_prefix_tests",
+            "budget"
+          ],
+          "seconds": 1.934365
+        },
+        {
+          "name": "structural_indexed_prefix_queue_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "c177a879077aaa25557e6c13b5f59fd0c43e9ff9c5dba2a0e9d8ef40ad92aa52",
+          "command": [
+            "/tmp/fe66/build/structural_indexed_prefix_tests",
+            "queue"
+          ],
+          "seconds": 5.372328
+        },
+        {
+          "name": "structural_indexed_prefix_burial_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "c177a879077aaa25557e6c13b5f59fd0c43e9ff9c5dba2a0e9d8ef40ad92aa52",
+          "command": [
+            "/tmp/fe66/build/structural_indexed_prefix_tests",
+            "burial"
+          ],
+          "seconds": 1.226911
+        },
+        {
+          "name": "structural_indexed_prefix_fatal_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "c177a879077aaa25557e6c13b5f59fd0c43e9ff9c5dba2a0e9d8ef40ad92aa52",
+          "command": [
+            "/tmp/fe66/build/structural_indexed_prefix_tests",
+            "fatal"
+          ],
+          "seconds": 0.929146
+        },
+        {
+          "name": "structural_indexed_prefix_activation_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "c177a879077aaa25557e6c13b5f59fd0c43e9ff9c5dba2a0e9d8ef40ad92aa52",
+          "command": [
+            "/tmp/fe66/build/structural_indexed_prefix_tests",
+            "activation"
+          ],
+          "seconds": 0.173594
+        },
+        {
+          "name": "structural_indexed_prefix_rebuild_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "c177a879077aaa25557e6c13b5f59fd0c43e9ff9c5dba2a0e9d8ef40ad92aa52",
+          "command": [
+            "/tmp/fe66/build/structural_indexed_prefix_tests",
+            "rebuild"
+          ],
+          "seconds": 0.277448
+        },
+        {
+          "name": "structural_indexed_prefix_cached_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "c177a879077aaa25557e6c13b5f59fd0c43e9ff9c5dba2a0e9d8ef40ad92aa52",
+          "command": [
+            "/tmp/fe66/build/structural_indexed_prefix_tests",
+            "cached"
+          ],
+          "seconds": 0.929011
+        },
+        {
+          "name": "structural_indexed_prefix_contention_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "c177a879077aaa25557e6c13b5f59fd0c43e9ff9c5dba2a0e9d8ef40ad92aa52",
+          "command": [
+            "/tmp/fe66/build/structural_indexed_prefix_tests",
+            "contention"
+          ],
+          "seconds": 1.238803
+        },
+        {
+          "name": "structural_stair_reconstruction_collapse_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "fb6fa471a155788669c1b1a109244a7a296e14b68275a06cef2702d7e1785c30",
+          "command": [
+            "/tmp/fe66/build/structural_stair_reconstruction_tests",
+            "collapse"
+          ],
+          "seconds": 0.624567
+        },
+        {
+          "name": "structural_stair_reconstruction_removal_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "fb6fa471a155788669c1b1a109244a7a296e14b68275a06cef2702d7e1785c30",
+          "command": [
+            "/tmp/fe66/build/structural_stair_reconstruction_tests",
+            "removal"
+          ],
+          "seconds": 0.557853
+        },
+        {
+          "name": "structural_stair_reconstruction_activation_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "fb6fa471a155788669c1b1a109244a7a296e14b68275a06cef2702d7e1785c30",
+          "command": [
+            "/tmp/fe66/build/structural_stair_reconstruction_tests",
+            "activation"
+          ],
+          "seconds": 0.075534
+        },
+        {
+          "name": "structural_stair_reconstruction_emergency_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "fb6fa471a155788669c1b1a109244a7a296e14b68275a06cef2702d7e1785c30",
+          "command": [
+            "/tmp/fe66/build/structural_stair_reconstruction_tests",
+            "emergency"
+          ],
+          "seconds": 2.88999
+        },
+        {
+          "name": "structural_stair_reconstruction_dependent_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "fb6fa471a155788669c1b1a109244a7a296e14b68275a06cef2702d7e1785c30",
+          "command": [
+            "/tmp/fe66/build/structural_stair_reconstruction_tests",
+            "dependent"
+          ],
+          "seconds": 2.608494
+        }
+      ]
+    },
+    "batch2": {
+      "requested": 18,
+      "passed": 18,
+      "missing": [],
+      "rows": [
+        {
+          "name": "structural_reconstruction_policy_suppression_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "a0bca7b2f7127161d299135ed6e5590575c60302fbaddf8c4f675ef22c1573b2",
+          "command": [
+            "/tmp/fe66/build/structural_reconstruction_policy_tests",
+            "suppression"
+          ],
+          "seconds": 0.682902
+        },
+        {
+          "name": "structural_reconstruction_policy_foundation_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "a0bca7b2f7127161d299135ed6e5590575c60302fbaddf8c4f675ef22c1573b2",
+          "command": [
+            "/tmp/fe66/build/structural_reconstruction_policy_tests",
+            "foundation"
+          ],
+          "seconds": 0.876583
+        },
+        {
+          "name": "structural_reconstruction_policy_activation_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "a0bca7b2f7127161d299135ed6e5590575c60302fbaddf8c4f675ef22c1573b2",
+          "command": [
+            "/tmp/fe66/build/structural_reconstruction_policy_tests",
+            "activation"
+          ],
+          "seconds": 0.071741
+        },
+        {
+          "name": "structural_reconstruction_policy_isolation_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "a0bca7b2f7127161d299135ed6e5590575c60302fbaddf8c4f675ef22c1573b2",
+          "command": [
+            "/tmp/fe66/build/structural_reconstruction_policy_tests",
+            "isolation"
+          ],
+          "seconds": 0.120981
+        },
+        {
+          "name": "structural_general_reconstruction_floor_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "5d33e095ae08d2402cf52daf02348eb314351a882452ae3b30e18a5d68624e38",
+          "command": [
+            "/tmp/fe66/build/structural_general_reconstruction_tests",
+            "floor"
+          ],
+          "seconds": 0.874392
+        },
+        {
+          "name": "structural_general_reconstruction_platform_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "5d33e095ae08d2402cf52daf02348eb314351a882452ae3b30e18a5d68624e38",
+          "command": [
+            "/tmp/fe66/build/structural_general_reconstruction_tests",
+            "platform"
+          ],
+          "seconds": 0.972816
+        },
+        {
+          "name": "structural_general_reconstruction_bridge_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "5d33e095ae08d2402cf52daf02348eb314351a882452ae3b30e18a5d68624e38",
+          "command": [
+            "/tmp/fe66/build/structural_general_reconstruction_tests",
+            "bridge"
+          ],
+          "seconds": 0.674243
+        },
+        {
+          "name": "structural_general_reconstruction_activation_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "5d33e095ae08d2402cf52daf02348eb314351a882452ae3b30e18a5d68624e38",
+          "command": [
+            "/tmp/fe66/build/structural_general_reconstruction_tests",
+            "activation"
+          ],
+          "seconds": 0.07293
+        },
+        {
+          "name": "structural_lifecycle_initial_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "30b7bde8b426cd341fc37d300621b1d705148773071eaed29a9857b48b94f3ce",
+          "command": [
+            "/tmp/fe66/build/structural_lifecycle_tests",
+            "initial"
+          ],
+          "seconds": 0.521461
+        },
+        {
+          "name": "structural_lifecycle_repair_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "30b7bde8b426cd341fc37d300621b1d705148773071eaed29a9857b48b94f3ce",
+          "command": [
+            "/tmp/fe66/build/structural_lifecycle_tests",
+            "repair"
+          ],
+          "seconds": 0.621946
+        },
+        {
+          "name": "structural_lifecycle_stair_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "30b7bde8b426cd341fc37d300621b1d705148773071eaed29a9857b48b94f3ce",
+          "command": [
+            "/tmp/fe66/build/structural_lifecycle_tests",
+            "stair"
+          ],
+          "seconds": 0.120909
+        },
+        {
+          "name": "structural_lifecycle_active_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "30b7bde8b426cd341fc37d300621b1d705148773071eaed29a9857b48b94f3ce",
+          "command": [
+            "/tmp/fe66/build/structural_lifecycle_tests",
+            "active"
+          ],
+          "seconds": 0.621688
+        },
+        {
+          "name": "structural_deconstruction_wall_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "d7feeb6f7919f48c8e3fa54954eee0067751ad10d27e1bcd8585ee55da7fb2bc",
+          "command": [
+            "/tmp/fe66/build/structural_deconstruction_tests",
+            "wall"
+          ],
+          "seconds": 0.121172
+        },
+        {
+          "name": "structural_deconstruction_stair_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "d7feeb6f7919f48c8e3fa54954eee0067751ad10d27e1bcd8585ee55da7fb2bc",
+          "command": [
+            "/tmp/fe66/build/structural_deconstruction_tests",
+            "stair"
+          ],
+          "seconds": 0.121129
+        },
+        {
+          "name": "structural_deconstruction_floor_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "d7feeb6f7919f48c8e3fa54954eee0067751ad10d27e1bcd8585ee55da7fb2bc",
+          "command": [
+            "/tmp/fe66/build/structural_deconstruction_tests",
+            "floor"
+          ],
+          "seconds": 0.471557
+        },
+        {
+          "name": "structural_deconstruction_platform_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "d7feeb6f7919f48c8e3fa54954eee0067751ad10d27e1bcd8585ee55da7fb2bc",
+          "command": [
+            "/tmp/fe66/build/structural_deconstruction_tests",
+            "platform"
+          ],
+          "seconds": 0.571787
+        },
+        {
+          "name": "structural_deconstruction_bridge_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "d7feeb6f7919f48c8e3fa54954eee0067751ad10d27e1bcd8585ee55da7fb2bc",
+          "command": [
+            "/tmp/fe66/build/structural_deconstruction_tests",
+            "bridge"
+          ],
+          "seconds": 0.623828
+        },
+        {
+          "name": "structural_deconstruction_column_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "d7feeb6f7919f48c8e3fa54954eee0067751ad10d27e1bcd8585ee55da7fb2bc",
+          "command": [
+            "/tmp/fe66/build/structural_deconstruction_tests",
+            "column"
+          ],
+          "seconds": 0.983421
+        }
+      ]
+    }
+  },
+  "standalone_probes": {
+    "scaled_autonomous_32": {
+      "returncode": 0,
+      "passed": true,
+      "log_sha256": "8212b66071962543f000496f7dd4ae5657d3717c4d453069931802db8280ccc0"
+    }
+  }
+}

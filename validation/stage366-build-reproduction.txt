@@ -1,0 +1,12 @@
+# Linux native Release; GCC 14.2.0 / CMake 3.31.6 / Ninja 1.12.1
+cmake -S . -B build366 -G Ninja -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG'
+cmake --build build366 --target FortressEngine structural_egress_safety_tests -j2
+mkdir -p validation/stage366-fixtures
+FE_EXTENDED_HYDRAULIC_FIXTURES="$PWD/validation/stage366-fixtures" ctest --test-dir build366 -R '^structural_egress_safety_' -V
+cmake --build build366 --target $(cat validation/stage362-abi-targets.txt) -j3
+ctest --test-dir build366 -R "$(cat validation/stage357-abi-linked.regex)" --output-on-failure -j3 --timeout 60
+cmake --build build366 --target structural_production_safety_tests structural_scheduled_operations_tests -j2
+ctest --test-dir build366 -R '^(structural_production_safety_|structural_scheduled_operations_)' --output-on-failure -j2
+python validation/stage366-native-egress.py build366/libFortressEngine.so
+python validation/stage366-native-replay.py build366/libFortressEngine.so
+nm -D --defined-only build366/libFortressEngine.so | awk '$3 ~ /^df_/ {print $3}' | sort

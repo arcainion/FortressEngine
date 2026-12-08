@@ -1,0 +1,10 @@
+{
+  "structural_hazard_provenance_tests": "fb78a4745dd84337db6b2836fb6d80543805aa7d6b63f7afd02f7b0f410d91d8",
+  "structural_scheduled_operations_tests": "2d304f98e98bd1ca10c4769062d8596efbf991750820303c6e9cb619e2329c36",
+  "structural_emergency_closure_tests": "9242a978e9e930811eeb5dbfb784e54317897b7fc1f0c4cd4178fc7a684a2834",
+  "structural_closure_qualification_tests": "9afdb744762869a3be85dbfd99fc6b816504f7f04f222726ec87635ea2495a3c",
+  "structural_hazard_evacuation_tests": "959f56b8b13896d03ba3d50f02ac25ba8faaed372272f2352118758ec72b7c07",
+  "structural_basalt_logistics_tests": "627ba19b95306d513d494222a1a56873c98a4db49f095b8c9d17616ad5f7e092",
+  "structural_managed_access_tests": "4c33fbfb93805dd87a7a6ff4b730c440088f50c580d0a35a71bd179638ab3bd2",
+  "structural_cooled_access_tests": "362e6d58ac927748b06751204538fec5bb9c3d39f34a74507e0322cf59a128cc"
+}

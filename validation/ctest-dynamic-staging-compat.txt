@@ -1,0 +1,81 @@
+Internal ctest changing into directory: /tmp/stagebuild
+Test project /tmp/stagebuild
+    Start 94: structural_physical_construction_tests
+Could not find executable /tmp/stagebuild/structural_physical_construction_tests
+Looked in the following places:
+/tmp/stagebuild/structural_physical_construction_tests
+/tmp/stagebuild/structural_physical_construction_tests
+/tmp/stagebuild/Release/structural_physical_construction_tests
+/tmp/stagebuild/Release/structural_physical_construction_tests
+/tmp/stagebuild/Debug/structural_physical_construction_tests
+/tmp/stagebuild/Debug/structural_physical_construction_tests
+/tmp/stagebuild/MinSizeRel/structural_physical_construction_tests
+/tmp/stagebuild/MinSizeRel/structural_physical_construction_tests
+/tmp/stagebuild/RelWithDebInfo/structural_physical_construction_tests
+/tmp/stagebuild/RelWithDebInfo/structural_physical_construction_tests
+/tmp/stagebuild/Deployment/structural_physical_construction_tests
+/tmp/stagebuild/Deployment/structural_physical_construction_tests
+/tmp/stagebuild/Development/structural_physical_construction_tests
+/tmp/stagebuild/Development/structural_physical_construction_tests
+tmp/stagebuild/structural_physical_construction_tests
+tmp/stagebuild/structural_physical_construction_tests
+tmp/stagebuild/Release/structural_physical_construction_tests
+tmp/stagebuild/Release/structural_physical_construction_tests
+tmp/stagebuild/Debug/structural_physical_construction_tests
+tmp/stagebuild/Debug/structural_physical_construction_tests
+tmp/stagebuild/MinSizeRel/structural_physical_construction_tests
+tmp/stagebuild/MinSizeRel/structural_physical_construction_tests
+tmp/stagebuild/RelWithDebInfo/structural_physical_construction_tests
+tmp/stagebuild/RelWithDebInfo/structural_physical_construction_tests
+tmp/stagebuild/Deployment/structural_physical_construction_tests
+tmp/stagebuild/Deployment/structural_physical_construction_tests
+tmp/stagebuild/Development/structural_physical_construction_tests
+tmp/stagebuild/Development/structural_physical_construction_tests
+Unable to find executable: /tmp/stagebuild/structural_physical_construction_tests
+1/4 Test #94: structural_physical_construction_tests ......***Not Run   0.00 sec
+    Start 95: structural_construction_orientation_tests
+Could not find executable /tmp/stagebuild/structural_construction_orientation_tests
+Looked in the following places:
+/tmp/stagebuild/structural_construction_orientation_tests
+/tmp/stagebuild/structural_construction_orientation_tests
+/tmp/stagebuild/Release/structural_construction_orientation_tests
+/tmp/stagebuild/Release/structural_construction_orientation_tests
+/tmp/stagebuild/Debug/structural_construction_orientation_tests
+/tmp/stagebuild/Debug/structural_construction_orientation_tests
+/tmp/stagebuild/MinSizeRel/structural_construction_orientation_tests
+/tmp/stagebuild/MinSizeRel/structural_construction_orientation_tests
+/tmp/stagebuild/RelWithDebInfo/structural_construction_orientation_tests
+/tmp/stagebuild/RelWithDebInfo/structural_construction_orientation_tests
+/tmp/stagebuild/Deployment/structural_construction_orientation_tests
+/tmp/stagebuild/Deployment/structural_construction_orientation_tests
+/tmp/stagebuild/Development/structural_construction_orientation_tests
+/tmp/stagebuild/Development/structural_construction_orientation_tests
+tmp/stagebuild/structural_construction_orientation_tests
+tmp/stagebuild/structural_construction_orientation_tests
+tmp/stagebuild/Release/structural_construction_orientation_tests
+tmp/stagebuild/Release/structural_construction_orientation_tests
+tmp/stagebuild/Debug/structural_construction_orientation_tests
+tmp/stagebuild/Debug/structural_construction_orientation_tests
+tmp/stagebuild/MinSizeRel/structural_construction_orientation_tests
+tmp/stagebuild/MinSizeRel/structural_construction_orientation_tests
+tmp/stagebuild/RelWithDebInfo/structural_construction_orientation_tests
+tmp/stagebuild/RelWithDebInfo/structural_construction_orientation_tests
+tmp/stagebuild/Deployment/structural_construction_orientation_tests
+tmp/stagebuild/Deployment/structural_construction_orientation_tests
+tmp/stagebuild/Development/structural_construction_orientation_tests
+tmp/stagebuild/Development/structural_construction_orientation_tests
+Unable to find executable: /tmp/stagebuild/structural_construction_orientation_tests
+2/4 Test #95: structural_construction_orientation_tests ...***Not Run   0.00 sec
+    Start 96: structural_construction_clearance_tests
+3/4 Test #96: structural_construction_clearance_tests .....   Passed    0.23 sec
+    Start 97: structural_dynamic_staging_tests
+4/4 Test #97: structural_dynamic_staging_tests ............   Passed    0.27 sec
+
+50% tests passed, 2 tests failed out of 4
+
+Total Test time (real) =   0.50 sec
+
+The following tests FAILED:
+	 94 - structural_physical_construction_tests (Not Run)
+	 95 - structural_construction_orientation_tests (Not Run)
+Errors while running CTest

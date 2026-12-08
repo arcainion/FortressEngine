@@ -1,0 +1,2 @@
+[1/2] Building CXX object CMakeFiles/structural_ready_workshop_tests.dir/tests/structural_ready_workshops.cpp.o
+[2/2] Linking CXX executable structural_ready_workshop_tests

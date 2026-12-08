@@ -1,0 +1,10 @@
+{
+  "structural_adaptive_access_tests": "bcc7518feeaa38028e0ee4aab4571248e444221fb0f9b9c6cd2bd45423152275",
+  "structural_reactive_access_tests": "e2f89699a52bc78b09d06ad6927cd15b06d3781737d7a410fe3b202cc6d8e697",
+  "structural_region_evacuation_tests": "83ff6e39dd36bcd4f4a5a51493372649299d931c947e315d85f6ba5bfcd33f34",
+  "structural_operational_safety_tests": "9cf677861e61b5d4c8192bff779c669e9da86f3ef8756d76e71d17d0b8be7e2a",
+  "structural_tests": "114f1222d5633b7d3152d5259b549f06fb5cae83d8d738484870c7d58b2b75e6",
+  "structural_burial_ledger_tests": "add42d4168242455742d774468c43d62c7515426d6d0a113b9e2edf392046e08",
+  "rescue_reservations_tests": "af34bda198ddaed66dff1593f0df4d3574501211226120fb14321cf1fbfcc297",
+  "rescue_frontier_tests": "d5a80fad9aa899f4a8ebac398d56dafc1132c7523791858977fd925d27e98b09"
+}

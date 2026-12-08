@@ -1,0 +1,18 @@
+[
+  "structural_deconstruction_preview_column_tests",
+  "structural_deconstruction_preview_bridge_tests",
+  "structural_deconstruction_preview_occupancy_tests",
+  "structural_deconstruction_preview_rescue_tests",
+  "structural_egress_safety_peers_tests",
+  "structural_egress_safety_single_tests",
+  "structural_egress_safety_activation_tests",
+  "structural_egress_safety_scheduled_tests",
+  "structural_general_access_tests",
+  "structural_general_access_512_tests",
+  "structural_cost_aware_access_512_tests",
+  "structural_general_access_interruption_tests",
+  "structural_general_reconstruction_floor_tests",
+  "structural_general_reconstruction_platform_tests",
+  "structural_general_reconstruction_bridge_tests",
+  "structural_general_reconstruction_activation_tests"
+]

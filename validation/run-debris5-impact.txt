@@ -1,0 +1,6 @@
+mode=0 victim=1 cargo state=1 tile=211 bottom=211 buried=0 hp=9750
+legacy non-impact behavior PASS tick=33
+mode=1 victim=1 cargo state=0 tile=211 bottom=211 buried=1 hp=8700
+post-rescue cargo=3 kit=3 tick=50
+original recovered floor kit reused in bridge and released again PASS
+debris burial, autonomous rescue and original cargo recovery PASS tick=88

@@ -1,0 +1,14 @@
+original floor and platform kits released, conserved and replayed PASS
+reuse cycle=0 target=196 carried=1 worker=3,0,3 hp=9500 tick=145
+item 0 state 0 tile 194
+item 1 state 4 tile 195
+item 2 state 0 tile 195
+reuse cycle=1 target=198 carried=1 worker=5,0,3 hp=9500 tick=171
+item 0 state 0 tile 194
+item 1 state 4 tile 195
+item 2 state 4 tile 197
+two new floors constructed from original salvage and destroyed, no new items, checkpoint/replay PASS ticks=172
+dry original column/floor/platform kits salvaged, physical column removal, worker and original item fall, cascading platforms, checkpoint/replay PASS ticks=172
+original floor and platform kits released, conserved and replayed PASS
+wet original column/floor/platform kits salvaged, physical column removal, worker and original item fall, cascading platforms, checkpoint/replay PASS ticks=122
+physical floor and bridge salvage, original UIDs, audit and replay PASS ticks=64

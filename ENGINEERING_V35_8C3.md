@@ -1,0 +1,2 @@
+# v0.35.8c.3 — Concurrent reservation foundation
+Added standalone C++17 RescueReservations, unique worker/victim/tile ownership, independent progress, cancellation and canonical word serialization with caller-supplied validation. Direct GCC Release test passed. CMake target registered. No DFWorld integration or native ABI/save changes. Concurrent autonomous movement, shared budget, urgency and world replay remain outstanding. Existing engine source unchanged.

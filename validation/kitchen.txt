@@ -1,0 +1,2 @@
+kitchen transport, collapse, recovery, transformation, checkpoint and replay PASS ticks=50
+produced meal consumption and retirement PASS

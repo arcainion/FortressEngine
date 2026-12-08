@@ -1,0 +1,3 @@
+component mode=0 unreachable original items=288 wall=0 industry completed=0 simultaneous reservations=0 tick=20 checkpoint/replay PASS
+component mode=1 unreachable original items=288 wall=1 industry completed=1 simultaneous reservations=1 tick=102 checkpoint/replay PASS
+component merge: initially unreachable UID 1 consumed after excavation, original/restored continuation and journal PASS tick=78

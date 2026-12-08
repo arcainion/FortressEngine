@@ -1,0 +1,10 @@
+Internal ctest changing into directory: /tmp/buildreconcile
+Test project /tmp/buildreconcile
+    Start 92: structural_industrial_planner_tests
+1/2 Test #92: structural_industrial_planner_tests ..........   Passed    0.89 sec
+    Start 93: structural_industrial_reconciliation_tests
+2/2 Test #93: structural_industrial_reconciliation_tests ...   Passed    0.96 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   1.85 sec

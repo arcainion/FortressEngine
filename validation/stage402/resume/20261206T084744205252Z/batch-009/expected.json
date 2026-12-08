@@ -1,0 +1,14 @@
+[
+  "structural_cost_aware_access_tests",
+  "structural_cost_aware_access_legacy_tests",
+  "structural_cost_aware_access_budget_tests",
+  "structural_durable_access_exhausted_tests",
+  "structural_durable_access_reset_tests",
+  "structural_durable_access_events_tests",
+  "structural_emergency_closure_fatal_tests",
+  "structural_emergency_closure_dependent_tests",
+  "structural_emergency_closure_activation_tests",
+  "structural_fair_access_tests",
+  "structural_fair_access_routes_tests",
+  "structural_fair_access_fresh_group_tests"
+]

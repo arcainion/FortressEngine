@@ -1,0 +1,4 @@
+#include "rescue_reservations.h"
+#include <iostream>
+#define CHECK(x) do {if(!(x)){std::cerr<<#x<<'\n';return 1;}}while(0)
+int main(){using namespace fortress; RescueReservations q;CHECK(q.reserve({1,3,20,0}));CHECK(q.reserve({2,4,10,0}));CHECK(!q.reserve({5,3,30,0}));CHECK(!q.reserve({5,6,20,0}));CHECK(!q.reserve({1,6,30,0}));CHECK(!q.reserve({3,6,30,0}));CHECK(!q.advance(20,2));CHECK(q.advance(10,1));CHECK(q.advance(20,2));auto v=q.encode();auto valid=[](RescueReservation r){return r.worker<=6&&r.victim<=6&&r.tile<64&&r.progress<=2;};CHECK(RescueReservations::decode(v,valid).encode()==v);v[7]=4;bool rejected=false;try{RescueReservations::decode(v,valid);}catch(const std::invalid_argument&){rejected=true;}CHECK(rejected);CHECK(q.cancel(20));CHECK(q.reserve({5,3,30,0}));std::cout<<"reservation conflicts, independent progress, restore and cancellation PASS\n";}

@@ -1,0 +1,8 @@
+{
+  "structural_rescue_cooldown_tests": "3b6d554e6df0c9e5d4c187cd2b1450bd2ac33af90332a9c8fd584239df1da536",
+  "structural_rescue_deadline_tests": "15817c1b4629471c8b5bcacb03486c3b1a26df6c8c3047a0249ddfe59619533c",
+  "structural_rescue_discovery_tests": "003cf61a6eca3fb3ef222d3ac0663babf5e3bc6ec6413d1140fe8f01a95d8466",
+  "structural_rescue_gravity_tests": "16a444f60f4c3e8190d97d5f179010e75c6e2d632c95df690f0b71adccd41ede",
+  "structural_rescue_lifecycle_tests": "63e20375275163732f09ba082d407b71666f77cde2654ce83631140d633656ce",
+  "structural_rescue_localized_tests": "45faaf12f13ff597007797a1b858c6d776d5a7513e8067161e1535313c290cc4"
+}

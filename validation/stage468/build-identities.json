@@ -1,0 +1,101 @@
+{
+  "engine_sha256": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+  "library_sha256": "a0cea4e73a9ab67f50f50d181bfe109927743a27343cc008a325e9e794714439",
+  "compiler": "clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)\nTarget: x86_64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /usr/local/swift/usr/bin",
+  "flags": "-O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize; CMake adds target-specific flags; probes use -std=c++17",
+  "executables": {
+    "structural_tests": {
+      "path": "validation/stage468/linux-x86_64/structural_tests",
+      "sha256": "024f2b055ade87af6280a5e1e5e71176161974c833935f20282e338e0bcbba76",
+      "source_hashes": {
+        "tests/structural.cpp": "b3e7a488eca15f8eef904cce83559c6a1b8271ca0d049b734cdf71bc470ae639",
+        "include/structural.h": "ab4d0a895f0dc23bb50063de14edcf0e00d306ddb60ad7dd2c39835d6647b622"
+      },
+      "linkage": "standalone header",
+      "historical_reused": false
+    },
+    "structural_burial_ledger_tests": {
+      "path": "validation/stage468/linux-x86_64/structural_burial_ledger_tests",
+      "sha256": "3f2247c4d2969c3361913ca5918b561406874d3db58a7e655588f4de6ac7b316",
+      "source_hashes": {
+        "tests/burial.cpp": "b390bb203bb54b718330e9552311a70a06dbbf08ebc0c7bbd3d4e77996786105",
+        "include/burial.h": "c4c62ab43a34810b29035f2ae4e444aff066e3a12a177857bad125250e7ec017",
+        "include/structural.h": "ab4d0a895f0dc23bb50063de14edcf0e00d306ddb60ad7dd2c39835d6647b622"
+      },
+      "linkage": "standalone header",
+      "historical_reused": false
+    },
+    "rescue_reservations_tests": {
+      "path": "validation/stage468/linux-x86_64/rescue_reservations_tests",
+      "sha256": "cbda8723d62545035648cc00be8170fd57d4e78c2066d5bebce533e79dce5b95",
+      "source_hashes": {
+        "tests/rescue_reservations.cpp": "976cf8f04882533f04175ac8108ed41bb4c7101067207ae9e7d60c30061c1f87",
+        "include/rescue_reservations.h": "dd06c21a15720459cfdd9c560b60d4113a8bc28f395c134255fbc6ca8e361871"
+      },
+      "linkage": "standalone header",
+      "historical_reused": false
+    },
+    "rescue_frontier_tests": {
+      "path": "validation/stage468/linux-x86_64/rescue_frontier_tests",
+      "sha256": "dcfc44d3dfd77f1d8380184f55afbb4f529d0c48e6bb9fce193b6fa6d88164ff",
+      "source_hashes": {
+        "tests/rescue_frontier.cpp": "91b84e98f11335ded5875486b3964dae9d72bf8cc49826b769c7879daeb4508a",
+        "include/rescue_frontier.h": "03729783fb57892ddde3107d161fd648599ce64c93dd2c61409b2511ce42e35b"
+      },
+      "linkage": "standalone header",
+      "historical_reused": false
+    },
+    "concurrent_topology_recovery_tests": {
+      "path": "validation/stage468/linux-x86_64/concurrent_topology_recovery_tests",
+      "sha256": "f09c5562811cff412511efba0625aa2e3596ebbd90febbe7febbf770b52d64a2",
+      "source_hashes": {
+        "tests/concurrent_topology_recovery.cpp": "659ea5b68f7f19dfbf61e7a70eea865d63024d0aa668baa2b0cbe0c983098341",
+        "src/engine.cpp": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf"
+      },
+      "linkage": "direct engine source",
+      "historical_reused": false
+    },
+    "recovery_liveness_tests": {
+      "path": "validation/stage468/linux-x86_64/recovery_liveness_tests",
+      "sha256": "aec8338920253261658522d2cccf07ee50f45175aeb9d6bd0305114d025dd6eb",
+      "source_hashes": {
+        "tests/recovery_liveness.cpp": "fd7c0ec876efdc5dddc5a02c14cb06ab660c1f5c8df5b032b11426d74218e895",
+        "src/engine.cpp": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf"
+      },
+      "linkage": "direct engine source",
+      "historical_reused": false
+    },
+    "checkpoint_envelope_probe": {
+      "path": "validation/stage468/linux-x86_64/checkpoint_envelope_probe",
+      "sha256": "59281e6a1454b8fc8193cc7e2ca81b5886e0026a453b294eeb82715c0817f77e",
+      "source_hashes": {
+        "validation/stage468/checkpoint-envelope-probe.cpp": "597a6b73ab5e56645067008414716b3b20b280031cf16eee283bd012a0c58e01",
+        "validation/stage467/checkpoint-phase-probe.cpp": "2e08131b61cd4f98cbb29753c0bcb1038c78e1855dbd7e41bbc294ccf885dbce",
+        "include/fortress.h": "55543047b6f4002a098fac60314438cf6282fdcdd8eff7f42b458083f26155dd"
+      },
+      "linkage": "frozen library",
+      "historical_reused": false
+    },
+    "scoped_canonical_carve": {
+      "path": "validation/stage468/linux-x86_64/scoped_canonical_carve",
+      "sha256": "6f7c3b1cdbdd21930bce3aff37fae05773021d2a1dd625c07b9bbde48092abe4",
+      "source_hashes": {
+        "validation/stage468/scoped-canonical-carve.cpp": "9ee17217decd1b70d3f8baaab86581c499e1a10404ff37b419c41ba10cfb9158",
+        "tests/large_world_terrain_commit_profile.cpp": "d873d1b14694a63aca8f2bda0fa2b3e477cc4b51f10daa65d5f65fccffd5ed02",
+        "src/engine.cpp": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf"
+      },
+      "linkage": "direct engine source",
+      "historical_reused": false
+    },
+    "structural_closure_qualification_tests": {
+      "path": "validation/stage467/linux-x86_64/structural_closure_qualification_tests",
+      "sha256": "24447c23292ddf7680c1c0418d92c29d3a08e834568e402a949f6fd3314e0b1a",
+      "source_hashes": {
+        "tests/structural_closure_qualification.cpp": "16ad948b164e8dd6035edfb0787e70c08b232581de873ce92e7dcbeab0a4fb56",
+        "src/engine.cpp": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf"
+      },
+      "linkage": "direct engine source",
+      "historical_reused": true
+    }
+  }
+}

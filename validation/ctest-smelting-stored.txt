@@ -1,0 +1,28 @@
+Internal ctest changing into directory: /tmp/buildsmelt
+UpdateCTestConfiguration  from :/tmp/buildsmelt/DartConfiguration.tcl
+Parse Config file:/tmp/buildsmelt/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/buildsmelt/DartConfiguration.tcl
+Parse Config file:/tmp/buildsmelt/DartConfiguration.tcl
+Test project /tmp/buildsmelt
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 89
+    Start 89: structural_smelting_tests
+
+89: Test command: /tmp/buildsmelt/structural_smelting_tests
+89: Working Directory: /tmp/buildsmelt
+89: Test timeout computed to be: 1500
+89: missing coal, contention, staging, collapse recovery, checkpoint and replay PASS ticks=84
+89: stored ore and coal, source capacity, held coal collapse, malformed held slot and replay PASS ticks=127
+1/1 Test #89: structural_smelting_tests ........   Passed    0.76 sec
+
+The following tests passed:
+	structural_smelting_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.76 sec

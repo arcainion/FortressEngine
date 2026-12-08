@@ -1,0 +1,8 @@
+[
+  "structural_rescue_cooldown_tests",
+  "structural_rescue_deadline_tests",
+  "structural_rescue_discovery_tests",
+  "structural_rescue_gravity_tests",
+  "structural_rescue_lifecycle_tests",
+  "structural_rescue_localized_tests"
+]

@@ -1,0 +1,1 @@
+{"name": "structural_closure_max_world_rollback_tests", "status": "PASS", "returncode": 0, "executable_sha256": "24447c23292ddf7680c1c0418d92c29d3a08e834568e402a949f6fd3314e0b1a", "command": ["/tmp/fe66/build/structural_closure_qualification_tests", "256", "64", "1000"], "seconds": 122.67762}

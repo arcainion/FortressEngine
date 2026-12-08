@@ -1,0 +1,67 @@
+[  0%] Building CXX object CMakeFiles/FortressEngine.dir/src/engine.cpp.o
+/mnt/data/v355actual/FortressEngine/src/engine.cpp: In member function 'bool DFWorld::structural_impact(int)':
+/mnt/data/v355actual/FortressEngine/src/engine.cpp:619:3: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  619 |   if(!populatedStructural)return false;bool occupied=false;
+      |   ^~
+/mnt/data/v355actual/FortressEngine/src/engine.cpp:619:40: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  619 |   if(!populatedStructural)return false;bool occupied=false;
+      |                                        ^~~~
+/mnt/data/v355actual/FortressEngine/src/engine.cpp:621:3: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  621 |   if(occupied)++impact.blocked;return occupied;
+      |   ^~
+/mnt/data/v355actual/FortressEngine/src/engine.cpp:621:32: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  621 |   if(occupied)++impact.blocked;return occupied;
+      |                                ^~~~~~
+[ 50%] Linking CXX shared library libFortressEngine.so
+[ 50%] Built target FortressEngine
+[ 50%] Building CXX object CMakeFiles/populated_structural_incremental_tests.dir/tests/populated_structural_incremental.cpp.o
+[100%] Linking CXX executable populated_structural_incremental_tests
+[100%] Built target populated_structural_incremental_tests
+[ 33%] Built target FortressEngine
+[ 66%] Building CXX object CMakeFiles/populated_structural_tests.dir/tests/populated_structural.cpp.o
+[100%] Linking CXX executable populated_structural_tests
+[100%] Built target populated_structural_tests
+[ 33%] Built target FortressEngine
+[ 66%] Building CXX object CMakeFiles/structural_schedule_tests.dir/tests/structural_schedule.cpp.o
+[100%] Linking CXX executable structural_schedule_tests
+[100%] Built target structural_schedule_tests
+[ 33%] Built target FortressEngine
+[ 66%] Building CXX object CMakeFiles/structural_world_tests.dir/tests/structural_world.cpp.o
+[100%] Linking CXX executable structural_world_tests
+[100%] Built target structural_world_tests
+[ 50%] Building CXX object CMakeFiles/structural_tests.dir/tests/structural.cpp.o
+[100%] Linking CXX executable structural_tests
+[100%] Built target structural_tests
+[ 50%] Built target FortressEngine
+[ 50%] Building CXX object CMakeFiles/populated_structural_incremental_tests.dir/tests/populated_structural_incremental.cpp.o
+[100%] Linking CXX executable populated_structural_incremental_tests
+[100%] Built target populated_structural_incremental_tests
+[  0%] Building CXX object CMakeFiles/FortressEngine.dir/src/engine.cpp.o
+/mnt/data/v355actual/FortressEngine/src/engine.cpp: In member function 'bool DFWorld::structural_impact(int)':
+/mnt/data/v355actual/FortressEngine/src/engine.cpp:619:3: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  619 |   if(!populatedStructural)return false;bool occupied=false;
+      |   ^~
+/mnt/data/v355actual/FortressEngine/src/engine.cpp:619:40: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  619 |   if(!populatedStructural)return false;bool occupied=false;
+      |                                        ^~~~
+/mnt/data/v355actual/FortressEngine/src/engine.cpp:621:3: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  621 |   if(occupied)++impact.blocked;return occupied;
+      |   ^~
+/mnt/data/v355actual/FortressEngine/src/engine.cpp:621:32: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  621 |   if(occupied)++impact.blocked;return occupied;
+      |                                ^~~~~~
+[ 50%] Linking CXX shared library libFortressEngine.so
+[ 50%] Built target FortressEngine
+[ 50%] Building CXX object CMakeFiles/populated_structural_incremental_tests.dir/tests/populated_structural_incremental.cpp.o
+[100%] Linking CXX executable populated_structural_incremental_tests
+[100%] Built target populated_structural_incremental_tests
+[ 33%] Built target FortressEngine
+[ 66%] Linking CXX executable populated_structural_tests
+[100%] Built target populated_structural_tests
+[ 33%] Built target FortressEngine
+[ 66%] Linking CXX executable structural_schedule_tests
+[100%] Built target structural_schedule_tests
+[ 33%] Built target FortressEngine
+[ 66%] Linking CXX executable structural_world_tests
+[100%] Built target structural_world_tests
+[100%] Built target structural_tests

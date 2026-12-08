@@ -1,0 +1,17 @@
+GCC 14.2.0, Linux, Release -O1 -DNDEBUG, CMake/Ninja.
+From source root:
+ cmake -S . -B build353 -G Ninja -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG'
+ cmake --build build353 --target FortressEngine -j1
+ cmake --build build353 --target structural_general_reconstruction_tests -j1
+ mkdir -p validation/stage353-fixtures
+ FE_EXTENDED_HYDRAULIC_FIXTURES="$PWD/validation/stage353-fixtures" ctest --test-dir build353 -R '^structural_general_reconstruction_' -V
+ # Reuse ABI-linked test executables from v3d.51, explicitly select new library:
+ LD_LIBRARY_PATH="$PWD/build353" ldd /path/to/build351/fortress_tests
+ LD_LIBRARY_PATH="$PWD/build353" ctest --test-dir /path/to/build351 -R "$(cat validation/stage353-abi-linked.regex)" --output-on-failure -j3 --timeout 60
+ # Alternatively rebuild those targets against current source.
+ cmake --build build353 --target structural_reconstruction_policy_tests -j1
+ ctest --test-dir build353 -R '^structural_reconstruction_policy_' --output-on-failure
+ cmake --build build353 --target structural_surface_debris_tests -j1
+ ctest --test-dir build353 -R '^structural_surface_debris_tests$' --output-on-failure
+ python validation/stage353-native-replay.py build353/libFortressEngine.so
+ nm -D --defined-only build353/libFortressEngine.so | awk '$3 ~ /^df_/ {print $3}' | sort

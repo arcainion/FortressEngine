@@ -1,0 +1,144 @@
+Internal ctest changing into directory: /tmp/buildquantity
+Test project /tmp/buildquantity
+    Start 86: structural_kitchen_tests
+Could not find executable /tmp/buildquantity/structural_kitchen_tests
+Looked in the following places:
+/tmp/buildquantity/structural_kitchen_tests
+/tmp/buildquantity/structural_kitchen_tests
+/tmp/buildquantity/Release/structural_kitchen_tests
+/tmp/buildquantity/Release/structural_kitchen_tests
+/tmp/buildquantity/Debug/structural_kitchen_tests
+/tmp/buildquantity/Debug/structural_kitchen_tests
+/tmp/buildquantity/MinSizeRel/structural_kitchen_tests
+/tmp/buildquantity/MinSizeRel/structural_kitchen_tests
+/tmp/buildquantity/RelWithDebInfo/structural_kitchen_tests
+/tmp/buildquantity/RelWithDebInfo/structural_kitchen_tests
+/tmp/buildquantity/Deployment/structural_kitchen_tests
+/tmp/buildquantity/Deployment/structural_kitchen_tests
+/tmp/buildquantity/Development/structural_kitchen_tests
+/tmp/buildquantity/Development/structural_kitchen_tests
+tmp/buildquantity/structural_kitchen_tests
+tmp/buildquantity/structural_kitchen_tests
+tmp/buildquantity/Release/structural_kitchen_tests
+tmp/buildquantity/Release/structural_kitchen_tests
+tmp/buildquantity/Debug/structural_kitchen_tests
+tmp/buildquantity/Debug/structural_kitchen_tests
+tmp/buildquantity/MinSizeRel/structural_kitchen_tests
+tmp/buildquantity/MinSizeRel/structural_kitchen_tests
+tmp/buildquantity/RelWithDebInfo/structural_kitchen_tests
+tmp/buildquantity/RelWithDebInfo/structural_kitchen_tests
+tmp/buildquantity/Deployment/structural_kitchen_tests
+tmp/buildquantity/Deployment/structural_kitchen_tests
+tmp/buildquantity/Development/structural_kitchen_tests
+tmp/buildquantity/Development/structural_kitchen_tests
+1/6 Test #86: structural_kitchen_tests .............***Not Run   0.00 sec
+    Start 87: structural_workshops_tests
+Could not find executable /tmp/buildquantity/structural_workshops_tests
+Looked in the following places:
+/tmp/buildquantity/structural_workshops_tests
+/tmp/buildquantity/structural_workshops_tests
+/tmp/buildquantity/Release/structural_workshops_tests
+/tmp/buildquantity/Release/structural_workshops_tests
+/tmp/buildquantity/Debug/structural_workshops_tests
+/tmp/buildquantity/Debug/structural_workshops_tests
+/tmp/buildquantity/MinSizeRel/structural_workshops_tests
+/tmp/buildquantity/MinSizeRel/structural_workshops_tests
+/tmp/buildquantity/RelWithDebInfo/structural_workshops_tests
+/tmp/buildquantity/RelWithDebInfo/structural_workshops_tests
+/tmp/buildquantity/Deployment/structural_workshops_tests
+/tmp/buildquantity/Deployment/structural_workshops_tests
+/tmp/buildquantity/Development/structural_workshops_tests
+/tmp/buildquantity/Development/structural_workshops_tests
+tmp/buildquantity/structural_workshops_tests
+tmp/buildquantity/structural_workshops_tests
+tmp/buildquantity/Release/structural_workshops_tests
+tmp/buildquantity/Release/structural_workshops_tests
+tmp/buildquantity/Debug/structural_workshops_tests
+tmp/buildquantity/Debug/structural_workshops_tests
+tmp/buildquantity/MinSizeRel/structural_workshops_tests
+tmp/buildquantity/MinSizeRel/structural_workshops_tests
+tmp/buildquantity/RelWithDebInfo/structural_workshops_tests
+tmp/buildquantity/RelWithDebInfo/structural_workshops_tests
+tmp/buildquantity/Deployment/structural_workshops_tests
+tmp/buildquantity/Deployment/structural_workshops_tests
+tmp/buildquantity/Development/structural_workshops_tests
+tmp/buildquantity/Development/structural_workshops_tests
+2/6 Test #87: structural_workshops_tests ...........***Not Run   0.00 sec
+    Start 88: structural_stored_crafting_tests
+Could not find executable /tmp/buildquantity/structural_stored_crafting_tests
+Looked in the following places:
+/tmp/buildquantity/structural_stored_crafting_tests
+/tmp/buildquantity/structural_stored_crafting_tests
+/tmp/buildquantity/Release/structural_stored_crafting_tests
+/tmp/buildquantity/Release/structural_stored_crafting_tests
+/tmp/buildquantity/Debug/structural_stored_crafting_tests
+/tmp/buildquantity/Debug/structural_stored_crafting_tests
+/tmp/buildquantity/MinSizeRel/structural_stored_crafting_tests
+/tmp/buildquantity/MinSizeRel/structural_stored_crafting_tests
+/tmp/buildquantity/RelWithDebInfo/structural_stored_crafting_tests
+/tmp/buildquantity/RelWithDebInfo/structural_stored_crafting_tests
+/tmp/buildquantity/Deployment/structural_stored_crafting_tests
+/tmp/buildquantity/Deployment/structural_stored_crafting_tests
+/tmp/buildquantity/Development/structural_stored_crafting_tests
+/tmp/buildquantity/Development/structural_stored_crafting_tests
+tmp/buildquantity/structural_stored_crafting_tests
+tmp/buildquantity/structural_stored_crafting_tests
+tmp/buildquantity/Release/structural_stored_crafting_tests
+tmp/buildquantity/Release/structural_stored_crafting_tests
+tmp/buildquantity/Debug/structural_stored_crafting_tests
+tmp/buildquantity/Debug/structural_stored_crafting_tests
+tmp/buildquantity/MinSizeRel/structural_stored_crafting_tests
+tmp/buildquantity/MinSizeRel/structural_stored_crafting_tests
+tmp/buildquantity/RelWithDebInfo/structural_stored_crafting_tests
+tmp/buildquantity/RelWithDebInfo/structural_stored_crafting_tests
+tmp/buildquantity/Deployment/structural_stored_crafting_tests
+tmp/buildquantity/Deployment/structural_stored_crafting_tests
+tmp/buildquantity/Development/structural_stored_crafting_tests
+tmp/buildquantity/Development/structural_stored_crafting_tests
+3/6 Test #88: structural_stored_crafting_tests .....***Not Run   0.00 sec
+    Start 89: structural_smelting_tests
+Could not find executable /tmp/buildquantity/structural_smelting_tests
+Looked in the following places:
+/tmp/buildquantity/structural_smelting_tests
+/tmp/buildquantity/structural_smelting_tests
+/tmp/buildquantity/Release/structural_smelting_tests
+/tmp/buildquantity/Release/structural_smelting_tests
+/tmp/buildquantity/Debug/structural_smelting_tests
+/tmp/buildquantity/Debug/structural_smelting_tests
+/tmp/buildquantity/MinSizeRel/structural_smelting_tests
+/tmp/buildquantity/MinSizeRel/structural_smelting_tests
+/tmp/buildquantity/RelWithDebInfo/structural_smelting_tests
+/tmp/buildquantity/RelWithDebInfo/structural_smelting_tests
+/tmp/buildquantity/Deployment/structural_smelting_tests
+/tmp/buildquantity/Deployment/structural_smelting_tests
+/tmp/buildquantity/Development/structural_smelting_tests
+/tmp/buildquantity/Development/structural_smelting_tests
+tmp/buildquantity/structural_smelting_tests
+tmp/buildquantity/structural_smelting_tests
+tmp/buildquantity/Release/structural_smelting_tests
+tmp/buildquantity/Release/structural_smelting_tests
+tmp/buildquantity/Debug/structural_smelting_tests
+tmp/buildquantity/Debug/structural_smelting_tests
+tmp/buildquantity/MinSizeRel/structural_smelting_tests
+tmp/buildquantity/MinSizeRel/structural_smelting_tests
+tmp/buildquantity/RelWithDebInfo/structural_smelting_tests
+tmp/buildquantity/RelWithDebInfo/structural_smelting_tests
+tmp/buildquantity/Deployment/structural_smelting_tests
+tmp/buildquantity/Deployment/structural_smelting_tests
+tmp/buildquantity/Development/structural_smelting_tests
+tmp/buildquantity/Development/structural_smelting_tests
+4/6 Test #89: structural_smelting_tests ............***Not Run   0.00 sec
+    Start 90: structural_forge_tests
+5/6 Test #90: structural_forge_tests ...............   Passed    0.26 sec
+    Start 91: structural_quantity_crafting_tests
+6/6 Test #91: structural_quantity_crafting_tests ...   Passed    2.07 sec
+
+33% tests passed, 4 tests failed out of 6
+
+Total Test time (real) =   2.35 sec
+
+The following tests FAILED:
+	 86 - structural_kitchen_tests (Not Run)
+	 87 - structural_workshops_tests (Not Run)
+	 88 - structural_stored_crafting_tests (Not Run)
+	 89 - structural_smelting_tests (Not Run)

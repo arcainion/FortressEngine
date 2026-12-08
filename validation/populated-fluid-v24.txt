@@ -1,0 +1,3 @@
+protected worker evacuation, dry farm, retained seed, persistent sources/drains, conservation and replay passed; added=109 removed=100 volume=9
+carried item released without loss on evacuation; full unoccupied tile connectivity restored by drain
+12/12 physical mining resources delivered under hydraulic activity by tick 177

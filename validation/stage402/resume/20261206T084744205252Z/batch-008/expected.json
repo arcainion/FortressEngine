@@ -1,0 +1,17 @@
+[
+  "structural_thermal_egress_steam_tests",
+  "structural_thermal_egress_vertical_tests",
+  "structural_thermal_egress_interrupt_tests",
+  "structural_thermal_egress_recycled_tests",
+  "structural_thermal_safety_column_tests",
+  "structural_thermal_safety_stair_tests",
+  "structural_thermal_safety_floor_tests",
+  "structural_thermal_safety_atomic_tests",
+  "structural_thermal_scale_rollover_tests",
+  "structural_thermal_scale_100_tests",
+  "structural_thermal_scale_500_tests",
+  "structural_thermal_scale_1000_tests",
+  "structural_basalt_logistics_activation_tests",
+  "structural_basalt_logistics_transport_tests",
+  "structural_basalt_logistics_egress_tests"
+]

@@ -1,0 +1,14 @@
+[100%] Building CXX object CMakeFiles/structural_foundation_tests.dir/tests/structural_foundation.cpp.o
+[100%] Linking CXX executable structural_foundation_tests
+[100%] Built target structural_foundation_tests
+[  0%] Building CXX object CMakeFiles/structural_support_graph_tests.dir/tests/structural_support_graph.cpp.o
+[100%] Linking CXX executable structural_support_graph_tests
+[100%] Built target structural_support_graph_tests
+[  0%] Building CXX object CMakeFiles/structural_graph_failure_tests.dir/tests/structural_graph_failure.cpp.o
+[100%] Linking CXX executable structural_graph_failure_tests
+[100%] Built target structural_graph_failure_tests
+[  0%] Building CXX object CMakeFiles/structural_emergency_gravity_tests.dir/tests/structural_emergency_gravity.cpp.o
+gmake[3]: *** [CMakeFiles/structural_emergency_gravity_tests.dir/build.make:79: CMakeFiles/structural_emergency_gravity_tests.dir/tests/structural_emergency_gravity.cpp.o] Terminated
+gmake[2]: *** [CMakeFiles/Makefile2:5066: CMakeFiles/structural_emergency_gravity_tests.dir/all] Terminated
+gmake[1]: *** [CMakeFiles/Makefile2:5073: CMakeFiles/structural_emergency_gravity_tests.dir/rule] Terminated
+gmake: *** [Makefile:2038: structural_emergency_gravity_tests] Terminated

@@ -1,0 +1,33 @@
+{
+  "targets": [
+    "structural_hauling_emergency_tests",
+    "structural_hauling_integrated_tests",
+    "structural_stockpile_collapse_tests",
+    "structural_disaster_tests",
+    "structural_nutrition_tests",
+    "structural_nutrition_reservations_tests",
+    "structural_kitchen_tests",
+    "structural_workshops_tests"
+  ],
+  "returncode": 0,
+  "passed": [
+    "structural_hauling_emergency_tests",
+    "structural_hauling_integrated_tests",
+    "structural_stockpile_collapse_tests",
+    "structural_disaster_tests",
+    "structural_nutrition_tests",
+    "structural_nutrition_reservations_tests",
+    "structural_kitchen_tests",
+    "structural_workshops_tests"
+  ],
+  "expected": [
+    "structural_hauling_emergency_tests",
+    "structural_hauling_integrated_tests",
+    "structural_stockpile_collapse_tests",
+    "structural_disaster_tests",
+    "structural_nutrition_tests",
+    "structural_nutrition_reservations_tests",
+    "structural_kitchen_tests",
+    "structural_workshops_tests"
+  ]
+}

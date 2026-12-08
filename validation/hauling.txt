@@ -1,0 +1,1 @@
+structural collection, carrying, relocation, delivery, removal, checkpoint and replay PASS ticks=31

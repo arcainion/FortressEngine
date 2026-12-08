@@ -1,0 +1,33 @@
+{
+  "targets": [
+    "structural_stored_crafting_tests",
+    "structural_smelting_tests",
+    "structural_forge_tests",
+    "structural_quantity_crafting_tests",
+    "structural_industrial_planner_tests",
+    "structural_industrial_reconciliation_tests",
+    "structural_physical_construction_tests",
+    "structural_construction_orientation_tests"
+  ],
+  "returncode": 0,
+  "passed": [
+    "structural_stored_crafting_tests",
+    "structural_smelting_tests",
+    "structural_forge_tests",
+    "structural_quantity_crafting_tests",
+    "structural_industrial_planner_tests",
+    "structural_industrial_reconciliation_tests",
+    "structural_physical_construction_tests",
+    "structural_construction_orientation_tests"
+  ],
+  "expected": [
+    "structural_stored_crafting_tests",
+    "structural_smelting_tests",
+    "structural_forge_tests",
+    "structural_quantity_crafting_tests",
+    "structural_industrial_planner_tests",
+    "structural_industrial_reconciliation_tests",
+    "structural_physical_construction_tests",
+    "structural_construction_orientation_tests"
+  ]
+}

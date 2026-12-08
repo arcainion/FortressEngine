@@ -1,0 +1,2 @@
+[1/2] Building CXX object CMakeFiles/structural_component_material_tests.dir/tests/structural_component_material.cpp.o
+[2/2] Linking CXX executable structural_component_material_tests

@@ -1,0 +1,2 @@
+stage427/fixtures/bottom_single1.initial
+stage427/fixtures/bottom_single2_supplied.initial

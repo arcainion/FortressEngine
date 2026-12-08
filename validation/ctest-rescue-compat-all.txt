@@ -1,0 +1,18 @@
+Internal ctest changing into directory: /tmp/fort-rescue-next
+Test project /tmp/fort-rescue-next
+    Start 100: structural_staircase_tests
+1/6 Test #100: structural_staircase_tests ...........   Passed    0.13 sec
+    Start 101: structural_infrastructure_tests
+2/6 Test #101: structural_infrastructure_tests ......   Passed    0.02 sec
+    Start 103: structural_surface_gravity_tests
+3/6 Test #103: structural_surface_gravity_tests .....   Passed    0.00 sec
+    Start 104: structural_gravity_safety_tests
+4/6 Test #104: structural_gravity_safety_tests ......   Passed    0.00 sec
+    Start 105: structural_emergency_gravity_tests
+5/6 Test #105: structural_emergency_gravity_tests ...   Passed    0.05 sec
+    Start 106: structural_rescue_gravity_tests
+6/6 Test #106: structural_rescue_gravity_tests ......   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 6
+
+Total Test time (real) =   0.21 sec

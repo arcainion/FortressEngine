@@ -1,0 +1,2 @@
+Incremental populated collapse retries, fatality, conservation, save/load and replay PASS ticks=129 hits=11 deaths=1 blocked=11 health_lost=10550
+

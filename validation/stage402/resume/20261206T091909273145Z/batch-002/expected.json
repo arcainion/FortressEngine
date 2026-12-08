@@ -1,0 +1,14 @@
+[
+  "structural_cooled_access_tests",
+  "structural_cooled_access_1000_tests",
+  "structural_managed_access_capacity_tests",
+  "structural_managed_access_internal_water_tests",
+  "structural_operational_safety_rescue_tests",
+  "structural_operational_safety_haul_tests",
+  "structural_phase_atomic_mixed_tests",
+  "structural_phase_atomic_full_tests",
+  "structural_reactive_access_flow_tests",
+  "structural_reactive_access_worker_tests",
+  "structural_region_evacuation_corridor_tests",
+  "structural_region_evacuation_queue_tests"
+]

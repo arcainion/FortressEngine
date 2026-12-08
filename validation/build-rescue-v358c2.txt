@@ -1,0 +1,15 @@
+[ 33%] Built target FortressEngine
+[ 66%] Building CXX object CMakeFiles/structural_rescue_tests.dir/tests/structural_rescue.cpp.o
+[100%] Linking CXX executable structural_rescue_tests
+[100%] Built target structural_rescue_tests
+[ 33%] Built target FortressEngine
+[ 66%] Building CXX object CMakeFiles/structural_burial_world_tests.dir/tests/structural_burial_world.cpp.o
+[100%] Linking CXX executable structural_burial_world_tests
+[100%] Built target structural_burial_world_tests
+[ 50%] Built target FortressEngine
+[100%] Building CXX object CMakeFiles/structural_burial_survival_tests.dir/tests/structural_burial_survival.cpp.o
+[100%] Linking CXX executable structural_burial_survival_tests
+[100%] Built target structural_burial_survival_tests
+[ 50%] Building CXX object CMakeFiles/structural_burial_ledger_tests.dir/tests/burial.cpp.o
+[100%] Linking CXX executable structural_burial_ledger_tests
+[100%] Built target structural_burial_ledger_tests

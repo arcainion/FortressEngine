@@ -1,0 +1,12 @@
+tick=1000 alive=701 harvests=179 consumed=174
+tick=2000 alive=0 harvests=236 consumed=223
+tick=3000 alive=0 harvests=236 consumed=223
+tick=4000 alive=0 harvests=236 consumed=223
+tick=5000 alive=0 harvests=236 consumed=223
+tick=6000 alive=0 harvests=236 consumed=223
+tick=7000 alive=0 harvests=236 consumed=223
+tick=8000 alive=0 harvests=236 consumed=223
+tick=9000 alive=0 harvests=236 consumed=223
+tick=10000 alive=0 harvests=236 consumed=223
+1000 dwarves, 1000 plots, 200 stations, 10000 ticks; alive=0, first death tick=888, harvests=236, consumed=223, mean=0.0271525 ms, p95=0.073339 ms, max=2.04702 ms; sampled accounting passed
+exit=2

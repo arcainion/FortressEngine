@@ -1,0 +1,15 @@
+# Fresh Linux Release compilation; use separate non-streaming build commands.
+cmake -S . -B build367 -G Ninja -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG'
+cmake --build build367 --target FortressEngine -j1
+cmake --build build367 --target structural_emergency_closure_tests -j1
+mkdir -p validation/stage367-fixtures
+FE_EXTENDED_HYDRAULIC_FIXTURES="$PWD/validation/stage367-fixtures" ctest --test-dir build367 -R '^structural_emergency_closure_' -V
+cmake --build build367 --target structural_stair_reconstruction_tests -j1
+cmake --build build367 --target structural_indexed_prefix_tests -j1
+ctest --test-dir build367 -R '^structural_(stair_reconstruction_.*|indexed_prefix_(fatal|burial))_tests$' --output-on-failure -j2 --timeout 90
+# Actual release run reused ABI-linked executables from build66 with new library. Fresh build alternative:
+cmake --build build367 --target $(cat validation/stage362-abi-targets.txt) -j2
+ctest --test-dir build367 -R "$(cat validation/stage357-abi-linked.regex)" --output-on-failure -j3 --timeout 90
+python validation/stage367-native-replay.py "$PWD/build367/libFortressEngine.so"
+nm -D --defined-only build367/libFortressEngine.so | awk '$3 ~ /^df_/ {print $3}' | sort > validation/stage367-native-exports.txt
+comm -23 validation/stage366-native-exports.txt validation/stage367-native-exports.txt

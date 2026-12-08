@@ -1,0 +1,13 @@
+From cumulative source root (GCC 14.2.0, CMake/Ninja, C++17):
+  cmake -S . -B build351 -G Ninja -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG'
+  cmake --build build351 --target FortressEngine -j1
+  cmake --build build351 --target structural_stair_reconstruction_tests -j1
+  # build ABI-linked tests and selected direct-source tests:
+  targets=$(grep 'target_link_libraries(.*FortressEngine' CMakeLists.txt | sed -E 's/.*target_link_libraries\(([^ ]+).*/\1/' | sort -u | tr '\n' ' ')
+  cmake --build build351 --target $targets structural_indexed_prefix_tests structural_complete_prefix_tests structural_stair_support_tests -j2
+  mkdir -p validation/stage351-fixtures
+  FE_EXTENDED_HYDRAULIC_FIXTURES="$PWD/validation/stage351-fixtures" ctest --test-dir build351 -R '^structural_stair_reconstruction_' -V
+  # exact 64 previous test names in stage351-selected-previous.regex
+  ctest --test-dir build351 -R "$(cat validation/stage351-selected-previous.regex)" --output-on-failure -j3 --timeout 60
+  python validation/stage351-native-replay.py build351/libFortressEngine.so
+  nm -D --defined-only build351/libFortressEngine.so | awk '$3 ~ /^df_/ {print $3}' | sort

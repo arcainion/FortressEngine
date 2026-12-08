@@ -1,0 +1,2 @@
+[1/2] Building CXX object CMakeFiles/structural_scalable_workshop_tests.dir/tests/structural_scalable_workshops.cpp.o
+[2/2] Linking CXX executable structural_scalable_workshop_tests

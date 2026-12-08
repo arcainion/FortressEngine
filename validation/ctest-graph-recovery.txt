@@ -1,0 +1,31 @@
+Internal ctest changing into directory: /tmp/graphcachebuild
+UpdateCTestConfiguration  from :/tmp/graphcachebuild/DartConfiguration.tcl
+Parse Config file:/tmp/graphcachebuild/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/graphcachebuild/DartConfiguration.tcl
+Parse Config file:/tmp/graphcachebuild/DartConfiguration.tcl
+Test project /tmp/graphcachebuild
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 112
+    Start 112: structural_graph_recovery_tests
+
+112: Test command: /tmp/graphcachebuild/structural_graph_recovery_tests
+112: Working Directory: /tmp/graphcachebuild
+112: Test timeout computed to be: 1500
+112: graph-enabled public-command recovery scenarios
+112: concurrent persistent rescue interruption and replacement PASS ticks=20
+112: public flood interrupts assigned rescuer, replacement and recovery PASS ticks=20
+112: two actual simultaneous burials, repeated rescue flood interruption and recovery PASS ticks=12
+112: two concurrent industrial transactions recovered, six original inputs consumed, two kits produced PASS ticks=141
+1/1 Test #112: structural_graph_recovery_tests ...   Passed    0.03 sec
+
+The following tests passed:
+	structural_graph_recovery_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.03 sec

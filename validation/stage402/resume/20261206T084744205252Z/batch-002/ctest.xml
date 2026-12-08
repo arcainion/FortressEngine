@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="23"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="c5cc4bbee887"
+	time="10"
+	timestamp="2026-12-06T08:49:46"
+	>
+	<testcase name="structural_complete_prefix_replacement_tests" classname="structural_complete_prefix_replacement_tests" time="0.761476" status="run">
+		<properties/>
+		<system-out>queued endpoint accepted at exact allowance=10
+alternative helper any=1 boundary=1
+replacement admitted tick=2
+replacement rescue recovered tick=19 vertical movements=3
+</system-out>
+	</testcase>
+	<testcase name="structural_complete_prefix_physical_tests" classname="structural_complete_prefix_physical_tests" time="0.954144" status="run">
+		<properties/>
+		<system-out>designation 16,4 rc=0 supported=1
+construction site 16,4 tick=51 built=1
+designation 16,5 rc=0 supported=1
+construction site 16,5 tick=140 built=1
+designation 20,5 rc=0 supported=1
+construction site 20,5 tick=227 built=1
+designation 20,6 rc=0 supported=1
+construction site 20,6 tick=315 built=1
+physical offset rescue tick=333 four kits preserved
+</system-out>
+	</testcase>
+	<testcase name="structural_complete_prefix_activation_tests" classname="structural_complete_prefix_activation_tests" time="0.179459" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="structural_complete_prefix_dense_tests" classname="structural_complete_prefix_dense_tests" time="0.723931" status="run">
+		<properties/>
+		<system-out>dense prefix counted operations new=579 legacy=579
+dense prefix recovered tick=18
+</system-out>
+	</testcase>
+	<testcase name="structural_complete_prefix_budget_tests" classname="structural_complete_prefix_budget_tests" time="1.56589" status="run">
+		<properties/>
+		<system-out>budget first tick probes=3808 cursor=33
+legacy cursor=29 legacy probes=3348
+budget peak=3808 recovered tick=17 assigned worker65=1
+</system-out>
+	</testcase>
+	<testcase name="structural_deconstruction_wall_tests" classname="structural_deconstruction_wall_tests" time="0.0761122" status="run">
+		<properties/>
+		<system-out>final tick=71 live=1 item state=4 tile=1144
+wall original UID reused at tick 71
+</system-out>
+	</testcase>
+	<testcase name="structural_deconstruction_stair_tests" classname="structural_deconstruction_stair_tests" time="0.0865116" status="run">
+		<properties/>
+		<system-out>final tick=71 live=1 item state=4 tile=1144
+stair original UID reused at tick 71
+</system-out>
+	</testcase>
+	<testcase name="structural_deconstruction_floor_tests" classname="structural_deconstruction_floor_tests" time="0.378601" status="run">
+		<properties/>
+		<system-out>final tick=127 live=1 item state=4 tile=1398 stage=1398
+surface kind 1 removed tick 91 rebuilt 127 original UID 2 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_deconstruction_platform_tests" classname="structural_deconstruction_platform_tests" time="0.519588" status="run">
+		<properties/>
+		<system-out>final tick=147 live=1 item state=4 tile=1398 stage=1398
+surface kind 2 removed tick 101 rebuilt 147 original UID 2 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_deconstruction_bridge_tests" classname="structural_deconstruction_bridge_tests" time="0.571869" status="run">
+		<properties/>
+		<system-out>final tick=92 live=1 item state=4 tile=1398 stage=1398
+bridge rebuilt tick 92, actual loaded traversal and occupied rejection, delivered UID 2 at tick 96
+surface kind 3 removed tick 46 rebuilt 96 original UID 1 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_deconstruction_column_tests" classname="structural_deconstruction_column_tests" time="0.856474" status="run">
+		<properties/>
+		<system-out>column deconstruction releases site, dependent floor retains repair; both restored tick 179
+</system-out>
+	</testcase>
+	<testcase name="structural_phase_coupling_activation_tests" classname="structural_phase_coupling_activation_tests" time="0.0715512" status="run">
+		<properties/>
+		<system-out>dry upgrade, atomic wet rejection, magma rejection and malformed phase envelope PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_phase_coupling_advection_tests" classname="structural_phase_coupling_advection_tests" time="0.0663452" status="run">
+		<properties/>
+		<system-out>exact advection enthalpy=746 model units
+actual flow tick=1 receiving water=2 receiving energy=3103
+</system-out>
+	</testcase>
+	<testcase name="structural_phase_coupling_vapor_tests" classname="structural_phase_coupling_vapor_tests" time="0.0876651" status="run">
+		<properties/>
+		<system-out>evaporation=2 transported vapor=1 tick=2
+condensation=1 tick=4; mass and latent energy conserved PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_phase_coupling_collapse_tests" classname="structural_phase_coupling_collapse_tests" time="0.247399" status="run">
+		<properties/>
+		<system-out>wet geological fall tick=2 liquid=3 vapor=0 hot rubble=7605
+wet collapse cooled rescue tick=28 health=7698
+</system-out>
+	</testcase>
+	<testcase name="structural_phase_coupling_vapor_fall_tests" classname="structural_phase_coupling_vapor_fall_tests" time="0.045105" status="run">
+		<properties/>
+		<system-out>actual fall into liquid/vapor: prior liquid=4 vapor=1 landing tick=3; final vapor=3; no phase trapped in solid PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_phase_coupling_displacement_tests" classname="structural_phase_coupling_displacement_tests" time="0.0154973" status="run">
+		<properties/>
+		<system-out>thermal headroom rejection atomic; 3 units committed after cooling; mass, energy, burial and ownership PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_basalt_recovery_activation_tests" classname="structural_basalt_recovery_activation_tests" time="0.054259" status="run">
+		<properties/>
+		<system-out>BASALT_ACTIVATION_PASS version=118
+</system-out>
+	</testcase>
+	<testcase name="structural_basalt_recovery_aggregation_tests" classname="structural_basalt_recovery_aggregation_tests" time="0.12904" status="run">
+		<properties/>
+		<system-out>BASALT_AGGREGATION_PASS uid=1 units=7 energy=281 total mass/energy retained
+BASALT_AGGREGATE_CONSUMPTION_PASS harvested=7 consumed=7 product=2
+</system-out>
+	</testcase>
+	<testcase name="structural_basalt_recovery_reconstruct_tests" classname="structural_basalt_recovery_reconstruct_tests" time="0.871758" status="run">
+		<properties/>
+		<system-out>clearance=100 bank=133 bridge=174 smelt=166 control tick=745 rock=1 items=6
+BASALT_OBSTRUCTION_RECOVERY_PASS original UIDs 1-4 retained, one fragment, one iron
+</system-out>
+	</testcase>
+	<testcase name="structural_basalt_recovery_hotkit_tests" classname="structural_basalt_recovery_hotkit_tests" time="0.538196" status="run">
+		<properties/>
+		<system-out>HOT_INSTALLED_KIT_PASS heat=613 completed tick=49 uid=1
+</system-out>
+	</testcase>
+	<testcase name="structural_basalt_recovery_rescue_tests" classname="structural_basalt_recovery_rescue_tests" time="0.265537" status="run">
+		<properties/>
+		<system-out>basalt burial=9 recovered=34 buried=0 health=7727 harvested=7 items=1
+</system-out>
+	</testcase>
+	<testcase name="structural_basalt_recovery_bridge_tests" classname="structural_basalt_recovery_bridge_tests" time="1.49719" status="run">
+		<properties/>
+		<system-out>clearance=112 bank=147 bridge=188 smelt=248 control tick=750 rock=1 items=6
+BASALT_BRIDGE_DEPENDENCY_PASS original UIDs 1-4 retained, one fragment, one iron
+</system-out>
+	</testcase>
+</testsuite>

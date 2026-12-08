@@ -1,0 +1,143 @@
+--- a/src/engine.cpp
++++ b/src/engine.cpp
+@@ -39,6 +39,33 @@
+  RollbackOwned(RollbackOwned&&) noexcept=default;
+  RollbackOwned& operator=(RollbackOwned&&) noexcept=default;
+ };
++// Dense lattice and navigation state: share bounded pages in a rollback image.
++// Page indices are linear tile indices; serialization remains unchanged.
++// Copying the directory can allocate, but never modifies its source.
++template<class T> class RollbackPages {
++ static constexpr size_t pageSize=4096;
++ using Page=std::array<T,pageSize>;
++ std::vector<std::shared_ptr<Page>> pages;
++ size_t count=0;
++public:
++ RollbackPages()=default;
++ RollbackPages(const RollbackPages&)=default;
++ RollbackPages& operator=(const RollbackPages&)=default;
++ RollbackPages(RollbackPages&& other) noexcept {swap(other);}
++ RollbackPages& operator=(RollbackPages&& other) noexcept {if(this!=&other){clear();swap(other);}return *this;}
++ void clear() noexcept {pages.clear();count=0;}
++ explicit RollbackPages(size_t n,T value=T{}) {assign(n,value);}
++ size_t size() const noexcept {return count;}
++ bool empty() const noexcept {return count==0;}
++ void swap(RollbackPages& other) noexcept {pages.swap(other.pages);std::swap(count,other.count);}
++ void assign(size_t n,T value){RollbackPages next;next.pages.reserve((n+pageSize-1)/pageSize);for(size_t i=0;i<n;i+=pageSize){auto p=std::make_shared<Page>();p->fill(value);next.pages.push_back(std::move(p));}next.count=n;swap(next);}
++ void resize(size_t n){if(n==count)return;RollbackPages next(n);for(size_t i=0;i<std::min(n,count);++i)next[i]=std::as_const(*this)[i];swap(next);}
++ const T& operator[](size_t i)const noexcept{return (*pages[i/pageSize])[i%pageSize];}
++ void prepare(size_t i){auto& p=pages[i/pageSize];if(!p.unique())p=std::make_shared<Page>(*p);}
++ T& operator[](size_t i){prepare(i);return (*pages[i/pageSize])[i%pageSize];}
++ // Test/diagnostic identity only; does not expose mutable page storage.
++ const void* page_identity(size_t i)const noexcept{return pages[i/pageSize].get();}
++};
+ struct DFWorld {
+  // Experimental isolated thermofluid state; temperature = energy / (8 + magma depth).
+  static constexpr uint32_t ambientEnergy=8*293, thermalBudget=4096, maxThermalEnergy=1000000;
+@@ -436,11 +463,11 @@
+  uint64_t thermalFailures=0,buriedThermalLost=0;
+  int thermalFailedSite=-1; // transient, never serialized
+ 
+- std::vector<uint8_t> coupledHot; // derived from the energy lattice
++ RollbackPages<uint8_t> coupledHot; // derived from the energy lattice
+  bool coupledHeatChanged=false;
+  bool thermalEnabled=false, phaseEnabled=false, vaporTransport=false, populatedThermal=false, thermalHazards=false, safeThermalRoutes=false;
+- std::vector<uint8_t> steam, rock; uint64_t evaporated=0, condensed=0; uint32_t rockVolume=0;
+- std::vector<uint32_t> heat; std::vector<uint8_t> magma;
++ RollbackPages<uint8_t> steam, rock; uint64_t evaporated=0, condensed=0; uint32_t rockVolume=0;
++ RollbackPages<uint32_t> heat; RollbackPages<uint8_t> magma;
+  std::set<int> thermalActive;
+  int thermalCursor=-1; uint32_t thermalProbes=0, magmaVolume=0;
+  uint64_t thermalEnergy=0, energyAdded=0, energyRemoved=0, magmaAdded=0, magmaRemoved=0;
+@@ -1191,14 +1218,14 @@
+  void reserve(size_t i,int a){owners.emplace(a,i);remove_offer(a);tasks[i].target=a;}
+  void rebuild_jobs(){for(int a:designated)offer(a);for(size_t i=0;i<tasks.size();++i)if(tasks[i].target>=0){owners.emplace(tasks[i].target,i);remove_offer(tasks[i].target);}}
+  // Local DSU within each chunk; global DSU over local region representatives.
+- std::vector<int> local, components;
++ RollbackPages<int> local, components;
+  std::vector<std::vector<int>> boundary, regions;
+  std::set<int> dirtyChunks;
+  bool connectivityDirty=true;
+  DFNavStats nav{};
+  DFGraphStats graph{};
+- static int find_root(std::vector<int>& v,int a){while(v[a]>=0){int p=v[a];if(v[p]>=0)v[a]=v[p];a=p;}return a;}
+- static void merge(std::vector<int>& v,int a,int b){a=find_root(v,a);b=find_root(v,b);if(a==b)return;if(v[a]>v[b])std::swap(a,b);v[a]+=v[b];v[b]=a;}
++ static int find_root(RollbackPages<int>& v,int a){const auto& read=std::as_const(v);while(read[a]>=0){int p=read[a];if(read[p]>=0)v[a]=read[p];a=p;}return a;}
++ static void merge(RollbackPages<int>& v,int a,int b){a=find_root(v,a);b=find_root(v,b);if(a==b)return;if(v[a]>v[b])std::swap(a,b);v[a]+=v[b];v[b]=a;}
+  int root(int a){return find_root(components,find_root(local,a));}
+  void join(int a,int b){a=root(a);b=root(b);if(a==b)return;merge(components,a,b);--nav.components;}
+  bool on_boundary(int a){auto ns=neighbors(a);for(int b:ns)if(b>=0&&chunk(b)!=chunk(a))return true;return false;}
+@@ -1910,6 +1937,9 @@
+   heat[a]-=q;thermalEnergy-=q;energyRemoved+=q;rockVolume-=rock[a];rock[a]=0;thermal_touch(a);
+  }
+  void coupled_phase_fall(int a,int b){int depth=tiles[b].water;
++  // Detach all pages needed by the narrow swap before committing any phase
++  // mass or membership changes. Failure here changes storage identity only.
++  for(int v:{a,b}){heat.prepare(v);steam.prepare(v);magma.prepare(v);if(coupledMagma)rock.prepare(v);coupledHot.prepare(v);}
+   // Preflight allocating memberships before exchanging phase mass. The enclosing
+   // structural impact and topology updates are separate transaction boundaries.
+   std::array<std::pair<std::set<int>*,int>,7> inserted{};size_t count=0;
+@@ -2211,7 +2241,7 @@
+  }
+  void structural_step_with_rollback(){
+   // Tile payloads are shared until first mutable access to each chunk.
+-  // All other authoritative state is still copied for whole-phase rollback.
++  // Thermal and DSU pages also share payloads; other state retains deep rollback.
+   DFWorld backup(*this);
+   // Preserve capacity contracts relied upon by allocation-free edit hooks.
+   backup.tiles.changedChunks.reserve(tiles.changedChunks.capacity());
+@@ -3436,14 +3466,14 @@
+ // historical, not a living occupancy reservation or a simulated corpse item.
+ int32_t DF_CALL df_enable_structural_thermal(DFWorld* w){
+  if(!w)return -1;if(w->coupledHeat)return 0;if(!w->schedulingClosure||!w->populatedStructural||!w->unrestrictedFluid||w->thermalEnabled)return -2;
+- try{std::vector<uint32_t> heat(w->tiles.size(),DFWorld::ambientEnergy);std::vector<uint8_t> magma(w->tiles.size()),steam(w->tiles.size()),hot(w->tiles.size());if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
++ try{RollbackPages<uint32_t> heat(w->tiles.size(),DFWorld::ambientEnergy);RollbackPages<uint8_t> magma(w->tiles.size()),steam(w->tiles.size()),hot(w->tiles.size());if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
+   w->heat.swap(heat);w->magma.swap(magma);w->steam.swap(steam);w->coupledHot.swap(hot);w->thermalEnergy=uint64_t(w->tiles.size())*DFWorld::ambientEnergy;w->coupledHeat=w->thermalEnabled=w->thermalHazards=w->safeThermalRoutes=w->telemetry=true;
+   for(auto& r:w->routes)if(!r.hierarchical)r=DFWorld::Route{};if(w->recording)w->journal.push_back({w->s.tick,144,0,0,0});return 0;}catch(...){return -3;}
+ }
+ int32_t DF_CALL df_enable_structural_phases(DFWorld* w){
+  if(!w)return -1;if(!w->coupledHeat)return -2;if(w->phaseEnabled)return 0;
+  if(w->fluidVolume||!w->wet.empty()||w->magmaVolume)return -2;
+- try{std::vector<uint8_t> rock(w->tiles.size());if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
++ try{RollbackPages<uint8_t> rock(w->tiles.size());if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
+   w->rock.swap(rock);w->phaseEnabled=w->vaporTransport=true;
+   if(w->recording)w->journal.push_back({w->s.tick,145,0,0,0});return 0;}catch(...){return -3;}
+ }
+@@ -3866,7 +3896,7 @@
+  if(w->basaltRecovery){put64(w->basaltHarvested);put64(w->basaltRecycled);for(const auto& v:w->items)e.u(v.basaltUnits);}
+  if(w->basaltProvenance){put64(w->basaltTransferTotal);e.u(uint32_t(w->basaltTransfers.size()));for(size_t i=0;i<w->basaltTransfers.size();++i)for(uint32_t v:w->basalt_transfer_at(i))e.u(v);}
+  if(w->resumableThermalEgress){e.u(uint32_t(w->thermalSeeds.size()));e.u(uint32_t(w->thermalDiscovery.size()));e.u(uint32_t(w->thermalDiscoveryHead));e.u(uint32_t(w->thermalPathHint.size()));for(int a:w->thermalSeeds)e.u(uint32_t(a));for(size_t i=0;i<w->thermalDiscovery.size();++i){e.u(uint32_t(w->thermalDiscovery[i]));e.u(uint32_t(w->thermalDiscoveryParents[i]));}for(int a:w->thermalPathHint)e.u(uint32_t(a));}
+- for(uint32_t v:w->heat)e.u(v);if(w->phaseEnabled)for(size_t a=0;a<w->steam.size();++a)e.u(w->steam[a]|(w->coupledMagma?(uint32_t(w->magma[a])<<3)|(uint32_t(w->rock[a])<<6):0));size_t offset=e.b.size();e.b.resize(offset+inner);int rc=hazard_save(w,e.b.data()+offset,inner);if(rc)return rc;e.u(checksum(e.b.data(),e.b.size()));if(e.b.size()!=size)return -3;std::copy(e.b.begin(),e.b.end(),out);return 0;}catch(...){return -3;}
++ for(size_t a=0;a<w->heat.size();++a)e.u(w->heat[a]);if(w->phaseEnabled)for(size_t a=0;a<w->steam.size();++a)e.u(w->steam[a]|(w->coupledMagma?(uint32_t(w->magma[a])<<3)|(uint32_t(w->rock[a])<<6):0));size_t offset=e.b.size();e.b.resize(offset+inner);int rc=hazard_save(w,e.b.data()+offset,inner);if(rc)return rc;e.u(checksum(e.b.data(),e.b.size()));if(e.b.size()!=size)return -3;std::copy(e.b.begin(),e.b.end(),out);return 0;}catch(...){return -3;}
+ }
+ DFWorld* DF_CALL df_load(const uint8_t* data,uint32_t len){
+  if(!data||len<8)return nullptr;try{Reader r{data,len};require(r.u()==0x46534644);auto version=r.u();if(version!=113&&version!=114&&version!=115&&version!=116&&version!=117&&version!=118&&version!=119&&version!=120&&version!=121&&version!=122&&version!=123)return hazard_load(data,len);bool basalt=version>=118,itemHeat=version>=117,strength=version>=116,melt=version>=115,phase=version>=114;auto inner=r.u(),count=r.u(),cursor=r.u();require(count<=4194304&&inner>=84&&uint64_t(inner)+152+4ull*count+(phase?16+4ull*count:0)+(melt?16:0)<=len&&(cursor==UINT32_MAX||cursor<count));Reader tail{data+len-4,4};require(tail.u()==checksum(data,len-4));auto read64=[&](){uint64_t v=r.u();return v|(uint64_t(r.u())<<32);};auto added=read64(),removed=read64();DFEnvironmentalStats env{};
+@@ -3980,7 +4010,7 @@
+ int32_t DF_CALL df_enable_thermal(DFWorld* w){if(!w)return -1;if(w->hydraulicDebrisBurial)return -2;if(w->thermalEnabled)return 0;
+  if(!w->fluidEnabled||w->populatedFluid||!w->dwarves.empty()||!w->stockpiles.empty()||!w->wet.empty())return -2;
+  for(auto h:w->hydraulic)if(h.second!=2)return -2;
+- try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}std::vector<uint32_t> heat(w->tiles.size(),DFWorld::ambientEnergy);std::vector<uint8_t> magma(w->tiles.size(),0);w->heat.swap(heat);w->magma.swap(magma);w->thermalEnergy=uint64_t(w->tiles.size())*DFWorld::ambientEnergy;w->thermalEnabled=true;if(w->recording)w->journal.push_back({w->s.tick,41,0,0,0});return 0;}catch(...){return -3;}}
++ try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}RollbackPages<uint32_t> heat(w->tiles.size(),DFWorld::ambientEnergy);RollbackPages<uint8_t> magma(w->tiles.size(),0);w->heat.swap(heat);w->magma.swap(magma);w->thermalEnergy=uint64_t(w->tiles.size())*DFWorld::ambientEnergy;w->thermalEnabled=true;if(w->recording)w->journal.push_back({w->s.tick,41,0,0,0});return 0;}catch(...){return -3;}}
+ // Atomic initialization from a dry unrestricted hydrology world. Existing water
+ // must be drained first, so the ambient-energy baseline remains exact.
+ int32_t DF_CALL df_enable_populated_thermal(DFWorld* w){
+@@ -3989,8 +4019,8 @@
+  if(w->structuralEnabled||w->thermalEnabled||!w->unrestrictedFluid||!w->wet.empty())return -2;
+  try{
+   if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
+-  std::vector<uint32_t> heat(w->tiles.size(),DFWorld::ambientEnergy);
+-  std::vector<uint8_t> magma(w->tiles.size()),steam(w->tiles.size()),rock(w->tiles.size());
++  RollbackPages<uint32_t> heat(w->tiles.size(),DFWorld::ambientEnergy);
++  RollbackPages<uint8_t> magma(w->tiles.size()),steam(w->tiles.size()),rock(w->tiles.size());
+   w->heat.swap(heat);w->magma.swap(magma);w->steam.swap(steam);w->rock.swap(rock);
+   w->thermalEnergy=uint64_t(w->tiles.size())*DFWorld::ambientEnergy;
+   w->thermalEnabled=w->phaseEnabled=w->vaporTransport=w->populatedThermal=true;
+@@ -4014,7 +4044,7 @@
+ int32_t DF_CALL df_get_thermal_tile(const DFWorld* w,int32_t x,int32_t y,int32_t z,DFThermalTile* out){if(!w||!out)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(!w->thermalEnabled)return -2;*out={w->heat[a],uint32_t(w->temperature(a)),w->magma[a]};return 0;}
+ int32_t DF_CALL df_copy_thermal_layer(const DFWorld* w,int32_t z,DFThermalTile* out,int32_t cap){if(!w||!out||z<0||z>=w->c.levels||cap<w->c.width*w->c.height)return -1;if(!w->thermalEnabled)return -2;int n=w->c.width*w->c.height;for(int i=0;i<n;++i){int a=z*n+i;out[i]={w->heat[a],uint32_t(w->temperature(a)),w->magma[a]};}return n;}
+ int32_t DF_CALL df_get_thermal_stats(const DFWorld* w,DFThermalStats* out){if(!w||!out)return -1;*out={w->thermalEnabled?1u:0u,w->thermalProbes,uint32_t(w->thermalActive.size()),w->magmaVolume,w->thermalEnergy,w->energyAdded,w->energyRemoved,w->magmaAdded,w->magmaRemoved};return 0;}
+-int32_t DF_CALL df_enable_phases(DFWorld* w){if(!w)return -1;if(w->phaseEnabled)return 0;if(w->coupledHeat||!w->thermalEnabled||w->magmaVolume||w->fluidVolume)return -2;try{std::vector<uint8_t> a(w->tiles.size()),b(w->tiles.size());if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->steam.swap(a);w->rock.swap(b);w->phaseEnabled=true;if(w->recording)w->journal.push_back({w->s.tick,46,0,0,0});return 0;}catch(...){return -3;}}
++int32_t DF_CALL df_enable_phases(DFWorld* w){if(!w)return -1;if(w->phaseEnabled)return 0;if(w->coupledHeat||!w->thermalEnabled||w->magmaVolume||w->fluidVolume)return -2;try{RollbackPages<uint8_t> a(w->tiles.size()),b(w->tiles.size());if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->steam.swap(a);w->rock.swap(b);w->phaseEnabled=true;if(w->recording)w->journal.push_back({w->s.tick,46,0,0,0});return 0;}catch(...){return -3;}}
+ int32_t DF_CALL df_enable_vapor_transport(DFWorld* w){if(!w)return -1;if(w->vaporTransport)return 0;if(!w->phaseEnabled)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,47,0,0,0});}w->vaporTransport=true;return 0;}catch(...){return -3;}}
+ int32_t DF_CALL df_get_phase_tile(const DFWorld* w,int32_t x,int32_t y,int32_t z,DFPhaseTile* out){if(!w||!out)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(!w->phaseEnabled)return -2;*out={uint32_t(w->tiles[a].water),w->magma[a],w->steam[a],w->rock[a],w->latent(a)};return 0;}
+ int32_t DF_CALL df_copy_phase_layer(const DFWorld* w,int32_t z,DFPhaseTile* out,int32_t cap){if(!w||!out||z<0||z>=w->c.levels||cap<w->c.width*w->c.height)return -1;if(!w->phaseEnabled)return -2;int n=w->c.width*w->c.height;for(int i=0;i<n;++i){int a=z*n+i;out[i]={uint32_t(w->tiles[a].water),w->magma[a],w->steam[a],w->rock[a],w->latent(a)};}return n;}

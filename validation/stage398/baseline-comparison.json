@@ -1,0 +1,26 @@
+{
+  "baseline_files": 5212,
+  "missing": [],
+  "changed": [
+    "FortressEngine/ENGINEERING_ROADMAP.md"
+  ],
+  "new_files": [
+    "validation/stage398/source-and-library.sha256",
+    "validation/stage398/memory-profile.log",
+    "validation/stage398/platform-audit-selftest.log",
+    "validation/stage398/memory-profile.disposition",
+    "validation/stage398/memory-profile-timeout.disposition",
+    "validation/stage398/release-gates.json",
+    "validation/stage398/verified-linux-evidence.json",
+    "validation/stage398/memory-build-command.txt",
+    "validation/stage398/memory-build.log",
+    "validation/stage398/rollback-memory-linux.cpp",
+    "validation/stage398/memory-profile-timeout.log",
+    "validation/stage398/memory-build.exit",
+    "validation/stage398/rollback-memory-linux-attempt.cpp",
+    "validation/stage398/memory-build-initial.log",
+    "validation/stage398/memory-build-initial.exit",
+    "ENGINEERING_V35_8D4D2G3D98.md"
+  ],
+  "frozen_inputs_unchanged": true
+}

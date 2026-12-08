@@ -1,0 +1,1 @@
+two blockers, one worker, no capacity wait, physical clearance, construction, checkpoint/replay PASS ticks=79

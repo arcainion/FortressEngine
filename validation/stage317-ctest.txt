@@ -1,0 +1,16 @@
+Internal ctest changing into directory: /tmp/fe317build
+Test project /tmp/fe317build
+    Start  93: structural_industrial_reconciliation_tests
+1/5 Test  #93: structural_industrial_reconciliation_tests ...   Passed    0.74 sec
+    Start 116: structural_debris_disaster_tests
+2/5 Test #116: structural_debris_disaster_tests .............   Passed    0.04 sec
+    Start 125: structural_ready_workshop_tests
+3/5 Test #125: structural_ready_workshop_tests ..............   Passed    2.46 sec
+    Start 126: structural_component_readiness_tests
+4/5 Test #126: structural_component_readiness_tests .........   Passed    2.64 sec
+    Start 127: structural_event_readiness_tests
+5/5 Test #127: structural_event_readiness_tests .............   Passed   11.58 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) =  17.46 sec

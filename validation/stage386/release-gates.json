@@ -1,0 +1,55 @@
+{
+  "version": "0.35.8d.4d.2g.3d.86",
+  "status": "CLOSURE_THERMAL_EGRESS_AND_IMPACT_TARGETED_VALIDATED",
+  "series": "OPEN",
+  "feature_freeze": false,
+  "feature": 170,
+  "abi": 1,
+  "envelope": 121,
+  "journal_command": 153,
+  "native_exports": 229,
+  "production_build": "PASS_GCC_RELEASE_O1_NDEBUG",
+  "registered_tests": 368,
+  "selected_passed": 75,
+  "not_rerun": 293,
+  "selected_batches": [
+    52,
+    20,
+    3
+  ],
+  "replay_batches": [
+    290,
+    3
+  ],
+  "retained_replay_passed": 293,
+  "retained_replay_total": 293,
+  "native_consumer": "PASS",
+  "binding_audit": "PASS",
+  "managed_structures": 39,
+  "managed_fields": 274,
+  "checkpoint_cycles": 100,
+  "sustained_ticks": 30000,
+  "fairness_population": 1000,
+  "fairness_ticks": 64,
+  "escape_probe_budget": 4096,
+  "legacy_moved": [
+    275,
+    285,
+    285
+  ],
+  "fair_moved": [
+    311,
+    738,
+    872
+  ],
+  "fair_min_health": 7194,
+  "fair_workers_alive": 1000,
+  "evacuation_fairness": "IMPROVED_MOVEMENT_COVERAGE_SAFE_ARRIVAL_AND_BOUNDED_SERVICE_OPEN",
+  "integrated_multilevel_egress": "PASS_STAGED_STEAM_PLUS_SENSIBLE_HEAT_ACTIVE_HAUL_FULL_TICKS",
+  "occupied_impact_first_allocation_rollback": "PASS_BYTE_IDENTICAL",
+  "whole_collapse_atomicity": "NOT_QUALIFIED",
+  "integrated_acceptance": "NOT_RUN_COMBINED_SCENARIO",
+  "windows": "NOT_RUN",
+  "unity": "NOT_RUN",
+  "evidence": "Only tests run against final source or final shared library count toward fresh qualification. Intermediate logs retained separately. All 290 inherited and 3 new replay paths passed against final library."
+}

@@ -1,0 +1,8 @@
+[100%] Building CXX object CMakeFiles/structural_logistics_audit_tests.dir/tests/structural_logistics_audit.cpp.o
+[100%] Linking CXX executable structural_logistics_audit_tests
+[100%] Built target structural_logistics_audit_tests
+[100%] Building CXX object CMakeFiles/structural_dynamic_staging_tests.dir/tests/structural_dynamic_staging.cpp.o
+gmake[3]: *** [CMakeFiles/structural_dynamic_staging_tests.dir/build.make:79: CMakeFiles/structural_dynamic_staging_tests.dir/tests/structural_dynamic_staging.cpp.o] Terminated
+gmake[2]: *** [CMakeFiles/Makefile2:4765: CMakeFiles/structural_dynamic_staging_tests.dir/all] Terminated
+gmake[1]: *** [CMakeFiles/Makefile2:4772: CMakeFiles/structural_dynamic_staging_tests.dir/rule] Terminated
+gmake: *** [Makefile:1934: structural_dynamic_staging_tests] Terminated

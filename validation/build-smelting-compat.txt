@@ -1,0 +1,10 @@
+[  0%] Building CXX object CMakeFiles/structural_stored_crafting_tests.dir/tests/structural_stored_crafting.cpp.o
+[100%] Linking CXX executable structural_stored_crafting_tests
+[100%] Built target structural_stored_crafting_tests
+[  0%] Building CXX object CMakeFiles/structural_kitchen_tests.dir/tests/structural_kitchen.cpp.o
+gmake[3]: *** wait: No child processes.  Stop.
+gmake[3]: *** Waiting for unfinished jobs....
+gmake[3]: *** wait: No child processes.  Stop.
+gmake[2]: *** [CMakeFiles/Makefile2:4380: CMakeFiles/structural_kitchen_tests.dir/all] Error 2
+gmake[1]: *** [CMakeFiles/Makefile2:4387: CMakeFiles/structural_kitchen_tests.dir/rule] Terminated
+gmake: *** [Makefile:1791: structural_kitchen_tests] Terminated

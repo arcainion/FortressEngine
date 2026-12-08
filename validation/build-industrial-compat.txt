@@ -1,0 +1,8 @@
+[  0%] Building CXX object CMakeFiles/structural_quantity_crafting_tests.dir/tests/structural_quantity_crafting.cpp.o
+[100%] Linking CXX executable structural_quantity_crafting_tests
+[100%] Built target structural_quantity_crafting_tests
+[  0%] Building CXX object CMakeFiles/structural_forge_tests.dir/tests/structural_forge.cpp.o
+gmake[3]: *** [CMakeFiles/structural_forge_tests.dir/build.make:79: CMakeFiles/structural_forge_tests.dir/tests/structural_forge.cpp.o] Terminated
+gmake[2]: *** [CMakeFiles/Makefile2:4517: CMakeFiles/structural_forge_tests.dir/all] Terminated
+gmake[1]: *** [CMakeFiles/Makefile2:4524: CMakeFiles/structural_forge_tests.dir/rule] Terminated
+gmake: *** [Makefile:1843: structural_forge_tests] Terminated

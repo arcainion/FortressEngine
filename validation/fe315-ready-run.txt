@@ -1,0 +1,3 @@
+destination index: 25 destinations, 32 warm queries no additional scans; reservation, warm release insertion, removal, split/merge and recovery PASS tick=24 visits=100 hits=35
+reservation release and original stair kit reuse PASS tick=65
+industrial 256 orders: remaining=0 alive=512 peakHeld=512 tick=631 restoredAbove448=1

@@ -1,0 +1,9 @@
+# v0.35.3 — Incremental structural scheduler
+
+Status: UNIT_VALIDATED; maximum-size stable terrain scan measured. Based on exact v0.35.2 archive. Existing nutrition recovery retained unchanged.
+
+Opt in with `df_enable_structural` followed by `df_enable_incremental_structural`. Feature 37, ABI 1, journal 54, outer save envelope 27 wrapping 26. Legacy mode unchanged. Dry isolated worlds only.
+
+Stages: 0 idle, 1 clear marks, 2 seed foundation, 3 BFS frontier, 4 bottom-up collapse scan. Each tick processes at most 4096 cells/expanded nodes (six neighbor checks per BFS operation). Edits restart analysis; movement restarts analysis after the current tick, avoiding persistent stale classifications. Stable worlds idle. Whole-world incremental scan, not localized dirty-region propagation. Full-grid stats query remains synchronous. Frontier capacity allocated during activation/load. Save stores marks, frontier, cursor, head, last operation count; loader validates analysis frontier by reconstruction, scan/idle by full support comparison, and checks cleared prefix during reset. Loading and saving are not bounded tick operations. Max-world saves not tested. A continuous stream of edits can starve analysis; repeated small collapses may require many scans. No populated, fluid, stair, or thermal interactions. No mechanical stress model. No Windows/Unity execution.
+
+Tests: all 3 structural CTest suites pass (0.29s), cross-chunk collapse across x=15/16, per-tick save restore, edit restart, idle, deterministic replay, corrupt stage rejection. Maximum world stable terrain scan: 4,194,304 tiles, 2,561 ticks, max 4,096 operations, 2,097,408 supported, zero unsupported, zero displacements, P95 0.181187 ms, max 1.03245 ms. Exit 0. Timing excludes initialization, save/load, synchronous stats and rendering. Full native regression and dense collapse latency not qualified.

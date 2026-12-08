@@ -1,0 +1,1 @@
+PASS: 6000 expansions across two ticks, cached 5999-step route, malformed state rejected, unreachable distinguished

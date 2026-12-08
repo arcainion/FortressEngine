@@ -1,0 +1,2 @@
+salvage 2,0,3 worker 2,0,3
+26: carried&&n->items[0].state==4&&n->items[0].uid==kitUid&&n->columnKits.at(target)==0

@@ -1,0 +1,1 @@
+thermal source, pump, full outlet, drain, independent energy audit, v20 persistence and replay passed

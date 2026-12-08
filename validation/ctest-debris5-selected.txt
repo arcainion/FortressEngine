@@ -1,0 +1,24 @@
+Internal ctest changing into directory: /tmp/fe-next
+Test project /tmp/fe-next
+    Start 106: structural_rescue_gravity_tests
+1/9 Test #106: structural_rescue_gravity_tests ...   Passed    0.01 sec
+    Start 108: structural_foundation_tests
+2/9 Test #108: structural_foundation_tests .......   Passed    0.01 sec
+    Start 109: structural_support_graph_tests
+3/9 Test #109: structural_support_graph_tests ....   Passed    0.01 sec
+    Start 110: structural_graph_failure_tests
+4/9 Test #110: structural_graph_failure_tests ....   Passed    0.01 sec
+    Start 111: structural_graph_cache_tests
+5/9 Test #111: structural_graph_cache_tests ......   Passed    2.19 sec
+    Start 112: structural_graph_recovery_tests
+6/9 Test #112: structural_graph_recovery_tests ...   Passed    0.03 sec
+    Start 113: structural_debris_tests
+7/9 Test #113: structural_debris_tests ...........   Passed    0.02 sec
+    Start 114: structural_surface_debris_tests
+8/9 Test #114: structural_surface_debris_tests ...   Passed    0.02 sec
+    Start 115: structural_debris_impact_tests
+9/9 Test #115: structural_debris_impact_tests ....   Passed    0.02 sec
+
+100% tests passed, 0 tests failed out of 9
+
+Total Test time (real) =   2.32 sec

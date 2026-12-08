@@ -1,0 +1,7 @@
+component mode=2 unreachable original items=288 wall=1 industry completed=1 simultaneous reservations=1 tick=102 checkpoint/replay PASS
+component merge: initially unreachable UID 1 consumed after excavation, original/restored continuation and journal PASS tick=78
+ordinary haul indexed=0 state=0 tick=20 index visits=0 hits=0 incremental removals=0 checkpoint/replay PASS
+ordinary haul indexed=1 state=3 tick=22 index visits=97 hits=33 incremental removals=1 checkpoint/replay PASS
+warm index split/merge and supply invalidation PASS
+construction clearance: two original blockers hauled past 24 isolated destinations, original UID 3 embedded, tick=53 PASS
+populated mixed workers=512 remaining=0 output=16 alive=512 concurrent=1 tick=161 index visits=16 hits=15 incremental removals=16

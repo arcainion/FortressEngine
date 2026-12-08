@@ -1,0 +1,3 @@
+Building CXX object CMakeFiles/structural_gravity_safety_tests.dir/tests/structural_gravity_safety.cpp.o
+Linking CXX executable structural_gravity_safety_tests
+Built target structural_gravity_safety_tests

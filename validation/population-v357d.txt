@@ -1,0 +1,6 @@
+population=100 ticks=200 placed=34 escapes=23 moves=34 hits=0 deaths=0 blocked=0 peak_queue=0 max_ops=4096 p95_ms=0.119134 max_ms=0.253923 conservation=PASS replay=PASS checkpoint=PASS
+exit=0
+population=500 ticks=200 placed=167 escapes=158 moves=167 hits=0 deaths=0 blocked=0 peak_queue=0 max_ops=4096 p95_ms=0.171289 max_ms=0.770019 conservation=PASS replay=PASS checkpoint=PASS
+exit=0
+population=1000 ticks=200 placed=334 escapes=320 moves=334 hits=0 deaths=0 blocked=0 peak_queue=0 max_ops=4096 p95_ms=0.307476 max_ms=3.1902 conservation=PASS replay=PASS checkpoint=PASS
+exit=0

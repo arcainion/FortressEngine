@@ -1,0 +1,4 @@
+[1/4] Building CXX object CMakeFiles/structural_emergency_gravity_tests.dir/tests/structural_emergency_gravity.cpp.o
+[2/4] Linking CXX executable structural_emergency_gravity_tests
+[3/4] Building CXX object CMakeFiles/structural_graph_recovery_tests.dir/tests/structural_hydrology.cpp.o
+[4/4] Linking CXX executable structural_graph_recovery_tests

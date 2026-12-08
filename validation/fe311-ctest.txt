@@ -1,0 +1,20 @@
+Internal ctest changing into directory: /tmp/fe311build
+Test project /tmp/fe311build
+    Start  96: structural_construction_clearance_tests
+1/7 Test  #96: structural_construction_clearance_tests ....   Passed    0.20 sec
+    Start  98: structural_resilient_logistics_tests
+2/7 Test  #98: structural_resilient_logistics_tests .......   Passed    0.04 sec
+    Start  99: structural_logistics_audit_tests
+3/7 Test  #99: structural_logistics_audit_tests ...........   Passed    0.49 sec
+    Start 116: structural_debris_disaster_tests
+4/7 Test #116: structural_debris_disaster_tests ...........   Passed    0.04 sec
+    Start 118: structural_stair_support_tests
+5/7 Test #118: structural_stair_support_tests .............   Passed    0.19 sec
+    Start 120: structural_failure_worklist_tests
+6/7 Test #120: structural_failure_worklist_tests ..........   Passed    1.98 sec
+    Start 121: structural_construction_scheduling_tests
+7/7 Test #121: structural_construction_scheduling_tests ...   Passed    5.32 sec
+
+100% tests passed, 0 tests failed out of 7
+
+Total Test time (real) =   8.28 sec

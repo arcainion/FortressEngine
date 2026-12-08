@@ -1,0 +1,526 @@
+{
+  "library_sha256": "a0cea4e73a9ab67f50f50d181bfe109927743a27343cc008a325e9e794714439",
+  "source_sha256": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+  "cumulative_replay_passed": 433,
+  "prior_native_passed": 227,
+  "new_native_passed": 41,
+  "combined_registered_passed": 268,
+  "native_remaining": 321,
+  "groups": {
+    "retry": {
+      "requested": 2,
+      "passed": 2,
+      "missing": [],
+      "rows": [
+        {
+          "name": "physical_bridge_recovery_liveness_publication_full_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "aec8338920253261658522d2cccf07ee50f45175aeb9d6bd0305114d025dd6eb",
+          "command": [
+            "/tmp/fe64/bin/recovery_liveness_tests",
+            "/tmp/fe64/FortressEngine/validation/stage457/fixtures/disaster_death.initial",
+            "death_publication_full"
+          ],
+          "seconds": 10.767315
+        },
+        {
+          "name": "structural_closure_scan_atomicity_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "24447c23292ddf7680c1c0418d92c29d3a08e834568e402a949f6fd3314e0b1a",
+          "command": [
+            "/tmp/fe64/bin/structural_closure_qualification_tests",
+            "scan392"
+          ],
+          "seconds": 106.828567
+        }
+      ]
+    },
+    "direct": {
+      "requested": 19,
+      "passed": 19,
+      "missing": [],
+      "rows": [
+        {
+          "name": "physical_bridge_global_stair_cancel_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "d47d252f0662da91be48e55cdf869128814727bb22b019c462592f82b6f94b9d",
+          "command": [
+            "/tmp/fe64/build/global_stair_reservations_tests",
+            "/tmp/fe64/FortressEngine/validation/stage452/fixtures/deep_three.initial",
+            "cancel"
+          ],
+          "seconds": 0.173528
+        },
+        {
+          "name": "physical_bridge_global_stair_fault_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "d47d252f0662da91be48e55cdf869128814727bb22b019c462592f82b6f94b9d",
+          "command": [
+            "/tmp/fe64/build/global_stair_reservations_tests",
+            "/tmp/fe64/FortressEngine/validation/stage452/fixtures/deep_three.initial",
+            "fault"
+          ],
+          "seconds": 0.070841
+        },
+        {
+          "name": "physical_bridge_global_stair_physical_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "d47d252f0662da91be48e55cdf869128814727bb22b019c462592f82b6f94b9d",
+          "command": [
+            "/tmp/fe64/build/global_stair_reservations_tests",
+            "/tmp/fe64/FortressEngine/validation/stage452/fixtures/deep_three.initial",
+            "physical"
+          ],
+          "seconds": 1.42797
+        },
+        {
+          "name": "physical_bridge_concurrent_terrain_control_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "b25015592438a31402e5e8ec991b2a8b0e57635062ce0b3c17e29c8fe2153824",
+          "command": [
+            "/tmp/fe64/build/concurrent_terrain_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage453/fixtures/fair_competition.initial",
+            "control"
+          ],
+          "seconds": 0.178136
+        },
+        {
+          "name": "physical_bridge_global_stair_hazard_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "d47d252f0662da91be48e55cdf869128814727bb22b019c462592f82b6f94b9d",
+          "command": [
+            "/tmp/fe64/build/global_stair_reservations_tests",
+            "/tmp/fe64/FortressEngine/validation/stage453/fixtures/fair_replacement.initial",
+            "hazard"
+          ],
+          "seconds": 1.575849
+        },
+        {
+          "name": "physical_bridge_concurrent_terrain_cancel_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "b25015592438a31402e5e8ec991b2a8b0e57635062ce0b3c17e29c8fe2153824",
+          "command": [
+            "/tmp/fe64/build/concurrent_terrain_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage453/fixtures/fair_competition.initial",
+            "cancel"
+          ],
+          "seconds": 0.224067
+        },
+        {
+          "name": "physical_bridge_global_stair_admission_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "d47d252f0662da91be48e55cdf869128814727bb22b019c462592f82b6f94b9d",
+          "command": [
+            "/tmp/fe64/build/global_stair_reservations_tests",
+            "/tmp/fe64/FortressEngine/validation/stage452/fixtures/deep_four.initial",
+            "admission"
+          ],
+          "seconds": 1.936658
+        },
+        {
+          "name": "physical_bridge_concurrent_terrain_hazard_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "b25015592438a31402e5e8ec991b2a8b0e57635062ce0b3c17e29c8fe2153824",
+          "command": [
+            "/tmp/fe64/build/concurrent_terrain_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage453/fixtures/fair_competition.initial",
+            "hazard"
+          ],
+          "seconds": 0.180183
+        },
+        {
+          "name": "physical_bridge_concurrent_terrain_reconstruct_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "b25015592438a31402e5e8ec991b2a8b0e57635062ce0b3c17e29c8fe2153824",
+          "command": [
+            "/tmp/fe64/build/concurrent_terrain_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage453/fixtures/fair_competition.initial",
+            "reconstruct"
+          ],
+          "seconds": 1.588096
+        },
+        {
+          "name": "physical_bridge_integrated_disaster_collapse_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "3bf9a432351aeb5533edb5b891028ae334f15dd62857491c1635918de6757fb8",
+          "command": [
+            "/tmp/fe64/build/integrated_disaster_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage457/fixtures/disaster_collapse.initial",
+            "collapse"
+          ],
+          "seconds": 3.688189
+        },
+        {
+          "name": "physical_bridge_integrated_disaster_resume_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "3bf9a432351aeb5533edb5b891028ae334f15dd62857491c1635918de6757fb8",
+          "command": [
+            "/tmp/fe64/build/integrated_disaster_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage457/fixtures/disaster_collapse.expected",
+            "resume"
+          ],
+          "seconds": 2.234835
+        },
+        {
+          "name": "physical_bridge_concurrent_terrain_physical_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "b25015592438a31402e5e8ec991b2a8b0e57635062ce0b3c17e29c8fe2153824",
+          "command": [
+            "/tmp/fe64/build/concurrent_terrain_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage453/fixtures/fair_competition.initial",
+            "physical"
+          ],
+          "seconds": 5.093444
+        },
+        {
+          "name": "physical_bridge_integrated_disaster_resume_publication_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "3bf9a432351aeb5533edb5b891028ae334f15dd62857491c1635918de6757fb8",
+          "command": [
+            "/tmp/fe64/build/integrated_disaster_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage457/fixtures/disaster_collapse.expected",
+            "resume_publication"
+          ],
+          "seconds": 1.337594
+        },
+        {
+          "name": "physical_bridge_integrated_disaster_hazard_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "3bf9a432351aeb5533edb5b891028ae334f15dd62857491c1635918de6757fb8",
+          "command": [
+            "/tmp/fe64/build/integrated_disaster_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage456/fixtures/topology_control.expected",
+            "hazard"
+          ],
+          "seconds": 1.665603
+        },
+        {
+          "name": "physical_bridge_sustained_peer_primary_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "a06cefc077630d3d70198a57d4de291f75be75e6c96e8a0785850ec910523a84",
+          "command": [
+            "/tmp/fe64/build/sustained_peer_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage456/fixtures/topology_control.expected",
+            "primary"
+          ],
+          "seconds": 1.982637
+        },
+        {
+          "name": "physical_bridge_sustained_peer_secondary_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "a06cefc077630d3d70198a57d4de291f75be75e6c96e8a0785850ec910523a84",
+          "command": [
+            "/tmp/fe64/build/sustained_peer_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage456/fixtures/topology_control.expected",
+            "secondary"
+          ],
+          "seconds": 1.479868
+        },
+        {
+          "name": "physical_bridge_sustained_peer_secondary_hold_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "a06cefc077630d3d70198a57d4de291f75be75e6c96e8a0785850ec910523a84",
+          "command": [
+            "/tmp/fe64/build/sustained_peer_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage456/fixtures/topology_control.expected",
+            "secondary_hold"
+          ],
+          "seconds": 0.923618
+        },
+        {
+          "name": "physical_bridge_integrated_disaster_secondary_carve_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "3bf9a432351aeb5533edb5b891028ae334f15dd62857491c1635918de6757fb8",
+          "command": [
+            "/tmp/fe64/build/integrated_disaster_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage456/fixtures/topology_control.expected",
+            "secondary_carve"
+          ],
+          "seconds": 5.79852
+        },
+        {
+          "name": "physical_bridge_sustained_peer_primary_hold_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "a06cefc077630d3d70198a57d4de291f75be75e6c96e8a0785850ec910523a84",
+          "command": [
+            "/tmp/fe64/build/sustained_peer_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage456/fixtures/topology_control.expected",
+            "primary_hold"
+          ],
+          "seconds": 2.859126
+        }
+      ]
+    },
+    "direct2": {
+      "requested": 20,
+      "passed": 20,
+      "missing": [],
+      "rows": [
+        {
+          "name": "physical_bridge_mixed_frontier_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "563ff497748bba04e654e4b3c718bcf08392f88968df0601649a8d516848b214",
+          "command": [
+            "/tmp/fe64/build/natural_frontier_restore_tests",
+            "/tmp/fe64/FortressEngine/validation/stage441/fixtures/capacity_release.expected",
+            "mixed"
+          ],
+          "seconds": 3.646346
+        },
+        {
+          "name": "physical_bridge_mixed_frontier_publication_atomic_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "563ff497748bba04e654e4b3c718bcf08392f88968df0601649a8d516848b214",
+          "command": [
+            "/tmp/fe64/build/natural_frontier_restore_tests",
+            "/tmp/fe64/FortressEngine/validation/stage441/fixtures/capacity_release.expected",
+            "mixed",
+            "publication"
+          ],
+          "seconds": 4.342028
+        },
+        {
+          "name": "physical_bridge_footing_restore_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "563ff497748bba04e654e4b3c718bcf08392f88968df0601649a8d516848b214",
+          "command": [
+            "/tmp/fe64/build/natural_frontier_restore_tests",
+            "/tmp/fe64/FortressEngine/validation/stage441/fixtures/capacity_release.expected"
+          ],
+          "seconds": 4.492995
+        },
+        {
+          "name": "physical_bridge_mixed_direction_recovery_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "06e42e7dd88b1c488f5fadfb8fa829e1b11a44ae5c7140736e96372625676b65",
+          "command": [
+            "/tmp/fe64/build/mixed_direction_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage448/fixtures/multistage_descent.initial"
+          ],
+          "seconds": 0.933901
+        },
+        {
+          "name": "physical_bridge_mixed_direction_recovery_three_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "06e42e7dd88b1c488f5fadfb8fa829e1b11a44ae5c7140736e96372625676b65",
+          "command": [
+            "/tmp/fe64/build/mixed_direction_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage448/fixtures/multistage_descent.initial",
+            "three"
+          ],
+          "seconds": 1.584282
+        },
+        {
+          "name": "physical_bridge_mixed_direction_recovery_publishfault_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "06e42e7dd88b1c488f5fadfb8fa829e1b11a44ae5c7140736e96372625676b65",
+          "command": [
+            "/tmp/fe64/build/mixed_direction_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage448/fixtures/multistage_descent.initial",
+            "publishfault"
+          ],
+          "seconds": 1.125747
+        },
+        {
+          "name": "physical_bridge_mixed_frontier_horizontal_atomic_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "563ff497748bba04e654e4b3c718bcf08392f88968df0601649a8d516848b214",
+          "command": [
+            "/tmp/fe64/build/natural_frontier_restore_tests",
+            "/tmp/fe64/FortressEngine/validation/stage441/fixtures/capacity_release.expected",
+            "mixed",
+            "horizontal"
+          ],
+          "seconds": 5.903593
+        },
+        {
+          "name": "physical_bridge_mixed_frontier_vertical_atomic_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "563ff497748bba04e654e4b3c718bcf08392f88968df0601649a8d516848b214",
+          "command": [
+            "/tmp/fe64/build/natural_frontier_restore_tests",
+            "/tmp/fe64/FortressEngine/validation/stage441/fixtures/capacity_release.expected",
+            "mixed",
+            "vertical"
+          ],
+          "seconds": 5.953206
+        },
+        {
+          "name": "physical_bridge_mixed_direction_recovery_firstfault_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "06e42e7dd88b1c488f5fadfb8fa829e1b11a44ae5c7140736e96372625676b65",
+          "command": [
+            "/tmp/fe64/build/mixed_direction_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage448/fixtures/multistage_descent.initial",
+            "firstfault"
+          ],
+          "seconds": 6.172998
+        },
+        {
+          "name": "physical_bridge_mixed_direction_recovery_secondfault_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "06e42e7dd88b1c488f5fadfb8fa829e1b11a44ae5c7140736e96372625676b65",
+          "command": [
+            "/tmp/fe64/build/mixed_direction_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage448/fixtures/multistage_descent.initial",
+            "secondfault"
+          ],
+          "seconds": 6.100594
+        },
+        {
+          "name": "physical_bridge_deep_downward_recovery_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "6c97baf9ec0ad88e1ae8e8b6134481e933083d96393734d1889c3727f334b837",
+          "command": [
+            "/tmp/fe64/build/deep_downward_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage448/fixtures/multistage_hazard.initial"
+          ],
+          "seconds": 1.479826
+        },
+        {
+          "name": "physical_bridge_mixed_direction_recovery_thirdfault_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "06e42e7dd88b1c488f5fadfb8fa829e1b11a44ae5c7140736e96372625676b65",
+          "command": [
+            "/tmp/fe64/build/mixed_direction_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage448/fixtures/multistage_descent.initial",
+            "thirdfault"
+          ],
+          "seconds": 6.352465
+        },
+        {
+          "name": "physical_bridge_deep_downward_recovery_four_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "6c97baf9ec0ad88e1ae8e8b6134481e933083d96393734d1889c3727f334b837",
+          "command": [
+            "/tmp/fe64/build/deep_downward_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage448/fixtures/multistage_hazard.initial",
+            "four"
+          ],
+          "seconds": 2.032807
+        },
+        {
+          "name": "physical_bridge_deep_downward_recovery_dormant_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "6c97baf9ec0ad88e1ae8e8b6134481e933083d96393734d1889c3727f334b837",
+          "command": [
+            "/tmp/fe64/build/deep_downward_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage448/fixtures/multistage_hazard.initial",
+            "dormant"
+          ],
+          "seconds": 2.080534
+        },
+        {
+          "name": "physical_bridge_deep_downward_recovery_publishfault_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "6c97baf9ec0ad88e1ae8e8b6134481e933083d96393734d1889c3727f334b837",
+          "command": [
+            "/tmp/fe64/build/deep_downward_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage448/fixtures/multistage_hazard.initial",
+            "publishfault"
+          ],
+          "seconds": 1.681424
+        },
+        {
+          "name": "physical_bridge_fair_goal_recovery_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "84a7b435c09b75db7913a1de113ab305b032e1f8572425ac85e604ae4738495c",
+          "command": [
+            "/tmp/fe64/build/fair_goal_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage452/fixtures/deep_three.initial"
+          ],
+          "seconds": 2.432504
+        },
+        {
+          "name": "physical_bridge_fair_goal_recovery_competition_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "84a7b435c09b75db7913a1de113ab305b032e1f8572425ac85e604ae4738495c",
+          "command": [
+            "/tmp/fe64/build/fair_goal_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage452/fixtures/deep_three.initial",
+            "competition"
+          ],
+          "seconds": 3.390793
+        },
+        {
+          "name": "physical_bridge_fair_goal_recovery_replacement_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "84a7b435c09b75db7913a1de113ab305b032e1f8572425ac85e604ae4738495c",
+          "command": [
+            "/tmp/fe64/build/fair_goal_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage452/fixtures/deep_three.initial",
+            "replacement"
+          ],
+          "seconds": 1.577332
+        },
+        {
+          "name": "physical_bridge_deep_downward_recovery_fourfault_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "6c97baf9ec0ad88e1ae8e8b6134481e933083d96393734d1889c3727f334b837",
+          "command": [
+            "/tmp/fe64/build/deep_downward_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage448/fixtures/multistage_hazard.initial",
+            "fourfault"
+          ],
+          "seconds": 6.802754
+        },
+        {
+          "name": "physical_bridge_fair_goal_recovery_fault_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "84a7b435c09b75db7913a1de113ab305b032e1f8572425ac85e604ae4738495c",
+          "command": [
+            "/tmp/fe64/build/fair_goal_recovery_tests",
+            "/tmp/fe64/FortressEngine/validation/stage452/fixtures/deep_three.initial",
+            "fault"
+          ],
+          "seconds": 3.786851
+        }
+      ]
+    }
+  },
+  "standalone_probes": {
+    "active-project": true,
+    "full-retry256": true
+  }
+}

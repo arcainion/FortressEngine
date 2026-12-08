@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="6"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="c5cc4bbee887"
+	time="31"
+	timestamp="2026-12-06T09:23:54"
+	>
+	<testcase name="structural_construction_orientation_tests" classname="structural_construction_orientation_tests" time="0.0617038" status="run">
+		<properties/>
+		<system-out>direction=0 staging=1044 target=1060 collapse, recovery, malformed target, replay PASS ticks=46
+direction=1 staging=1059 target=1060 collapse, recovery, malformed target, replay PASS ticks=37
+direction=2 staging=1061 target=1060 collapse, recovery, malformed target, replay PASS ticks=37
+direction=3 staging=1044 target=1060 collapse, recovery, malformed target, replay PASS ticks=46
+direction=4 staging=1076 target=1060 collapse, recovery, malformed target, replay PASS ticks=37
+</system-out>
+	</testcase>
+	<testcase name="structural_construction_clearance_tests" classname="structural_construction_clearance_tests" time="0.194405" status="run">
+		<properties/>
+		<system-out>two blockers, one worker, no capacity wait, physical clearance, construction, checkpoint/replay PASS ticks=79
+</system-out>
+	</testcase>
+	<testcase name="structural_debris_disaster_tests" classname="structural_debris_disaster_tests" time="0.0387397" status="run">
+		<properties/>
+		<system-out>wet impact mode=0 depth=7 hits=0 damage=0 original cargo recovered; checkpoint/replay PASS tick=17
+wet impact mode=1 depth=7 hits=1 damage=1000 original cargo recovered; checkpoint/replay PASS tick=17
+wet impact mode=1 depth=3 hits=1 damage=1000 original cargo recovered; checkpoint/replay PASS tick=17
+assigned 2 victim 4 at 259 tick 6
+actual debris burial interrupts assigned rescuer; replacement and two living recoveries PASS tick=22
+debris-buried industrial worker; three original inputs consumed after rescue, one output, checkpoint/replay PASS tick=98
+fatal wet impact; simultaneous kit deduplication, original cargo ownership and checkpoint PASS (health fixture)
+</system-out>
+	</testcase>
+	<testcase name="structural_construction_scheduling_tests" classname="structural_construction_scheduling_tests" time="4.9804" status="run">
+		<properties/>
+		<system-out>mode=0 workers=64 jobs=24 completed=16 pending=8 alive=64 embedded=16 loose=8 tick=500 first_all_complete=-1 elapsed_ms=104
+legacy ready pending=8 ready in first 16 probe window=0
+mode=1 workers=64 jobs=24 completed=24 pending=0 alive=64 embedded=24 loose=0 tick=65 first_all_complete=65 elapsed_ms=16
+exact staging-kit provenance 24/24 PASS
+mode=1 workers=128 jobs=32 completed=32 pending=0 alive=128 embedded=32 loose=0 tick=89 first_all_complete=89 elapsed_ms=45
+exact staging-kit provenance 32/32 PASS
+mode=1 workers=256 jobs=64 completed=64 pending=0 alive=256 embedded=64 loose=0 tick=135 first_all_complete=135 elapsed_ms=181
+exact staging-kit provenance 64/64 PASS
+mode=1 workers=512 jobs=64 completed=64 pending=0 alive=512 embedded=64 loose=0 tick=140 first_all_complete=140 elapsed_ms=221
+exact staging-kit provenance 64/64 PASS
+staging preference selected UID 2 over distant UID 1; support loss released active UID 1, checkpoint continuation and autonomous reuse after repair PASS tick=100
+</system-out>
+	</testcase>
+	<testcase name="structural_component_readiness_tests" classname="structural_component_readiness_tests" time="2.59238" status="run">
+		<properties/>
+		<system-out>legacy nutrition: no reservation at tick 1
+indexed nutrition: 192 isolated, 4 original provisions consumed, tick=8 candidate visits=6 checkpoint and replay PASS
+workshop components: 24 isolated, 1 local, 32 warm queries, reservation and split/merge PASS tick=32
+incremental destinations=24 extra scans=0; two internal moves extra pool scans=0 PASS
+mixed disaster candidate worker=238 tick=42 held=32
+mixed disaster: alive=512 pending=0 assigned=1 recovered=1 tick=183
+blocked workshop comparison: legacy candidates=65536 indexed candidates=0 group build visits=128 single-run ms=6.98493/1.90881 authoritative inner bytes identical
+</system-out>
+	</testcase>
+	<testcase name="structural_corridor_access_tests" classname="structural_corridor_access_tests" time="23.4772" status="run">
+		<properties/>
+		<system-out>after repair tick=6 count=2 worker2=24,20 health=8700 jobs=0
+1:2:0
+3:4:6
+corridor pop=4 interrupted=1 peak=2 five walls opened, two victims recovered tick=39 storage tick=133 PASS
+corridor pop=512 interrupted=0 peak=2 five walls opened, two victims recovered tick=33 storage tick=84 PASS
+capacity peak 8, ninth admitted=1 rescued=9 tick=23
+</system-out>
+	</testcase>
+</testsuite>

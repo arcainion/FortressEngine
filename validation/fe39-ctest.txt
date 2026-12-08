@@ -1,0 +1,20 @@
+Internal ctest changing into directory: /tmp/fe39build
+Test project /tmp/fe39build
+    Start 105: structural_emergency_gravity_tests
+1/7 Test #105: structural_emergency_gravity_tests ........   Passed    0.05 sec
+    Start 111: structural_graph_cache_tests
+2/7 Test #111: structural_graph_cache_tests ..............   Passed    2.21 sec
+    Start 112: structural_graph_recovery_tests
+3/7 Test #112: structural_graph_recovery_tests ...........   Passed    0.03 sec
+    Start 116: structural_debris_disaster_tests
+4/7 Test #116: structural_debris_disaster_tests ..........   Passed    0.04 sec
+    Start 117: structural_built_provenance_tests
+5/7 Test #117: structural_built_provenance_tests .........   Passed    0.13 sec
+    Start 118: structural_stair_support_tests
+6/7 Test #118: structural_stair_support_tests ............   Passed    0.17 sec
+    Start 119: structural_dependency_propagation_tests
+7/7 Test #119: structural_dependency_propagation_tests ...   Passed    0.18 sec
+
+100% tests passed, 0 tests failed out of 7
+
+Total Test time (real) =   2.81 sec

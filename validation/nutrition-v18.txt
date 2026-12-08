@@ -1,0 +1,2 @@
+8 dwarves survived 10000 ticks; harvests=754, consumed=144; physical consumption, unchanged legacy nutrition, reservation checkpoint and replay passed
+Deprivation test passed: no free nutrition

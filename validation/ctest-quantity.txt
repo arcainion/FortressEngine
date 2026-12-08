@@ -1,0 +1,28 @@
+Internal ctest changing into directory: /tmp/buildquantity
+UpdateCTestConfiguration  from :/tmp/buildquantity/DartConfiguration.tcl
+Parse Config file:/tmp/buildquantity/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/buildquantity/DartConfiguration.tcl
+Parse Config file:/tmp/buildquantity/DartConfiguration.tcl
+Test project /tmp/buildquantity
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 91
+    Start 91: structural_quantity_crafting_tests
+
+91: Test command: /tmp/buildquantity/structural_quantity_crafting_tests
+91: Working Directory: /tmp/buildquantity
+91: Test timeout computed to be: 1500
+91: quantity, contention, collapse, capacity failure, checkpoint/replay PASS ticks=88
+91: ore-to-pickaxe chain PASS ticks=177
+1/1 Test #91: structural_quantity_crafting_tests ...   Passed    1.04 sec
+
+The following tests passed:
+	structural_quantity_crafting_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   1.05 sec

@@ -1,0 +1,6 @@
+{
+  "structural_deconstruction_preview_tests": "cbffcbe6aef0a9ced56b269a013983c3ed579dfb760abf7d72b45b673a2cd011",
+  "structural_production_safety_tests": "7d3d7cf253dc8aa0149d78177c04fd76aff99112d359fb966097cc45b2a5d286",
+  "structural_egress_safety_tests": "3a6c6cc1520d842901cd74e0152a245850324c8220ddd9533ed754d2c1324e68",
+  "structural_thermal_coupling_tests": "12f89ee66167be2f406d21637ee7a3cddd0c751fdca3b752ae0a93b480f7b2d1"
+}

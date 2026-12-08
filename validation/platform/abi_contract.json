@@ -1,0 +1,1975 @@
+{
+  "functions": [
+    "df_abandon_structural_construction",
+    "df_abi_version",
+    "df_add_heat",
+    "df_add_magma",
+    "df_add_water",
+    "df_audit_logistics",
+    "df_cancel_mine",
+    "df_cancel_structural_demolition",
+    "df_cancel_terrain_access_project",
+    "df_cancel_wall",
+    "df_chunk_revisions",
+    "df_connected",
+    "df_copy_basalt_transfers",
+    "df_copy_chunk",
+    "df_copy_construction",
+    "df_copy_demolition_jobs",
+    "df_copy_dwarves",
+    "df_copy_evacuation_route",
+    "df_copy_farms",
+    "df_copy_items",
+    "df_copy_job_details",
+    "df_copy_jobs",
+    "df_copy_layer",
+    "df_copy_phase_layer",
+    "df_copy_stockpiles",
+    "df_copy_structural_history",
+    "df_copy_structural_site_history",
+    "df_copy_thermal_layer",
+    "df_copy_workshops",
+    "df_create",
+    "df_create_profile",
+    "df_deconstruct_structural_construction",
+    "df_designate_bridge_span",
+    "df_designate_farm",
+    "df_designate_mine",
+    "df_designate_stockpile",
+    "df_designate_stonework",
+    "df_designate_structural_infrastructure",
+    "df_designate_structural_kitchen",
+    "df_designate_structural_stair",
+    "df_designate_structural_stockpile",
+    "df_designate_structural_wall",
+    "df_designate_structural_workshop",
+    "df_designate_wall",
+    "df_destroy",
+    "df_drain_magma",
+    "df_drain_water",
+    "df_enable_access_reassignment",
+    "df_enable_adaptive_access",
+    "df_enable_adaptive_rescue",
+    "df_enable_automatic_bridge_spans",
+    "df_enable_automatic_salvage_access",
+    "df_enable_basalt_logistics",
+    "df_enable_basalt_provenance",
+    "df_enable_basalt_recovery",
+    "df_enable_bottom_up_recovery",
+    "df_enable_built_kit_provenance",
+    "df_enable_burial",
+    "df_enable_burial_survival",
+    "df_enable_capacity_aware_terrain_recovery",
+    "df_enable_cascading_bridge_recovery",
+    "df_enable_clearance_aware_recovery",
+    "df_enable_clearance_lifecycle",
+    "df_enable_complete_prefix_access",
+    "df_enable_component_bridge_recovery",
+    "df_enable_component_material_scheduling",
+    "df_enable_component_readiness_scheduling",
+    "df_enable_concurrent_disaster_recovery",
+    "df_enable_concurrent_rescue",
+    "df_enable_concurrent_terrain_recovery",
+    "df_enable_concurrent_topology_recovery",
+    "df_enable_cooled_access",
+    "df_enable_corridor_access",
+    "df_enable_corridor_terrain_recovery",
+    "df_enable_cost_aware_access",
+    "df_enable_cross_claim_recovery",
+    "df_enable_cross_level_recovery",
+    "df_enable_debris_impact",
+    "df_enable_deep_descent_recovery",
+    "df_enable_demolition_evacuation",
+    "df_enable_dependency_deck_recovery",
+    "df_enable_destructible_stockpiles",
+    "df_enable_downward_terrain_recovery",
+    "df_enable_durable_access",
+    "df_enable_dynamic_access",
+    "df_enable_dynamic_construction_staging",
+    "df_enable_dynamic_terrain_recovery",
+    "df_enable_egress_demolition",
+    "df_enable_emergency_access",
+    "df_enable_environmental_telemetry",
+    "df_enable_exclusive_terrain_recovery",
+    "df_enable_exhaustion_recovery",
+    "df_enable_extended_approach",
+    "df_enable_extended_hydraulic_displacement",
+    "df_enable_fair_access",
+    "df_enable_fair_clearance_recovery",
+    "df_enable_fair_construction_scheduling",
+    "df_enable_fair_goal_recovery",
+    "df_enable_fair_thermal_egress",
+    "df_enable_fatal_recovery",
+    "df_enable_flooded_debris_impact",
+    "df_enable_foundation_support",
+    "df_enable_frontier_terrain_recovery",
+    "df_enable_general_access",
+    "df_enable_general_reconstruction",
+    "df_enable_generalized_frontier_recovery",
+    "df_enable_geological_degradation",
+    "df_enable_global_stair_reservations",
+    "df_enable_gravity_material_delivery",
+    "df_enable_hardened_deck_recovery",
+    "df_enable_hazard_evacuation",
+    "df_enable_hydraulic_debris_burial",
+    "df_enable_hydrology",
+    "df_enable_immediate_access",
+    "df_enable_impact_recovery",
+    "df_enable_incremental_structural",
+    "df_enable_indexed_material_scheduling",
+    "df_enable_indexed_prefix_access",
+    "df_enable_industrial_reconciliation",
+    "df_enable_item_enthalpy",
+    "df_enable_localized_structural",
+    "df_enable_logistics_audit",
+    "df_enable_long_horizon",
+    "df_enable_managed_access",
+    "df_enable_managed_salvage_projects",
+    "df_enable_mixed_direction_recovery",
+    "df_enable_mixed_level_access",
+    "df_enable_multistage_downward_recovery",
+    "df_enable_natural_stair_recovery",
+    "df_enable_nutrition_recovery",
+    "df_enable_operational_demolition",
+    "df_enable_persistent_access",
+    "df_enable_persistent_rescue",
+    "df_enable_phases",
+    "df_enable_physical_nutrition",
+    "df_enable_pinned_goal_recovery",
+    "df_enable_populated_hydrology",
+    "df_enable_populated_structural",
+    "df_enable_populated_thermal",
+    "df_enable_precise_access",
+    "df_enable_production_demolition",
+    "df_enable_project_clearance",
+    "df_enable_reactive_access",
+    "df_enable_reconstruction_policy",
+    "df_enable_recovery_liveness",
+    "df_enable_region_evacuation",
+    "df_enable_rescue",
+    "df_enable_rescue_pathfinding",
+    "df_enable_resilient_demolition",
+    "df_enable_resilient_logistics",
+    "df_enable_resilient_salvage_projects",
+    "df_enable_resumable_thermal_egress",
+    "df_enable_safe_thermal_routes",
+    "df_enable_saturated_horizontal_recovery",
+    "df_enable_saturated_stair_recovery",
+    "df_enable_scalable_workshop_scheduling",
+    "df_enable_scheduled_demolition",
+    "df_enable_scheduling_closure",
+    "df_enable_shared_thermal_egress",
+    "df_enable_stacked_access",
+    "df_enable_staged_terrain_recovery",
+    "df_enable_stair_reconstruction",
+    "df_enable_staircase_support",
+    "df_enable_structural",
+    "df_enable_structural_cooldown",
+    "df_enable_structural_debris",
+    "df_enable_structural_evacuation",
+    "df_enable_structural_hauling",
+    "df_enable_structural_history",
+    "df_enable_structural_history_causes",
+    "df_enable_structural_magma",
+    "df_enable_structural_nutrition",
+    "df_enable_structural_nutrition_reservations",
+    "df_enable_structural_phases",
+    "df_enable_structural_strength",
+    "df_enable_structural_thermal",
+    "df_enable_support_graph",
+    "df_enable_surface_debris",
+    "df_enable_surface_gravity",
+    "df_enable_surface_navigation",
+    "df_enable_survivable_bridge_recovery",
+    "df_enable_terrain_access_recovery",
+    "df_enable_thermal",
+    "df_enable_thermal_hazards",
+    "df_enable_transactional_support_salvage",
+    "df_enable_transit_terrain_recovery",
+    "df_enable_turning_terrain_recovery",
+    "df_enable_unrestricted_hydrology",
+    "df_enable_vapor_transport",
+    "df_enable_vertical_access",
+    "df_feature_version",
+    "df_fluid_excavate",
+    "df_get_basalt_recovery_stats",
+    "df_get_basalt_units",
+    "df_get_bridge_span",
+    "df_get_bridge_span_intent",
+    "df_get_built_kit",
+    "df_get_burial_stats",
+    "df_get_burial_worker",
+    "df_get_buried_count",
+    "df_get_column_kit_accounting",
+    "df_get_concurrent_rescue_count",
+    "df_get_config",
+    "df_get_construction_provenance",
+    "df_get_crop",
+    "df_get_deferred_collapse",
+    "df_get_economy_stats",
+    "df_get_environmental_stats",
+    "df_get_flood_stats",
+    "df_get_fluid_stats",
+    "df_get_foundation_support",
+    "df_get_generation_profile",
+    "df_get_graph_stats",
+    "df_get_hydraulic_boundary",
+    "df_get_item_energy_stats",
+    "df_get_item_enthalpy",
+    "df_get_natural_stair_available",
+    "df_get_nav_stats",
+    "df_get_nutrition_stats",
+    "df_get_phase_stats",
+    "df_get_phase_tile",
+    "df_get_portal_work_stats",
+    "df_get_recipe",
+    "df_get_reconstruction_enabled",
+    "df_get_rescue_search_ops",
+    "df_get_rescue_stats",
+    "df_get_stats",
+    "df_get_structural_escapes",
+    "df_get_structural_impact",
+    "df_get_structural_infrastructure",
+    "df_get_structural_schedule",
+    "df_get_structural_stats",
+    "df_get_structural_strength_stats",
+    "df_get_surface",
+    "df_get_thermal_stats",
+    "df_get_thermal_tile",
+    "df_get_tile",
+    "df_get_work_stats",
+    "df_guarded_structural_deconstruction",
+    "df_harvest_partial_basalt",
+    "df_journal_begin",
+    "df_journal_copy",
+    "df_journal_count",
+    "df_load",
+    "df_material_name",
+    "df_operational_guarded_deconstruction",
+    "df_page_structural_site_history",
+    "df_physical_nutrition",
+    "df_place_wall",
+    "df_plan_route",
+    "df_preview_structural_deconstruction",
+    "df_preview_structural_deconstruction_details",
+    "df_preview_structural_reservation_losses",
+    "df_queue_forging",
+    "df_queue_masonry_kit",
+    "df_queue_plant",
+    "df_queue_production",
+    "df_queue_recipe",
+    "df_queue_smelting",
+    "df_queue_stone_block",
+    "df_queue_structural_demolition",
+    "df_queue_structural_meals",
+    "df_queue_structural_recipe",
+    "df_remove_heat",
+    "df_remove_stairs",
+    "df_remove_structural_stockpile",
+    "df_replay",
+    "df_salvage_bridge_segment",
+    "df_save",
+    "df_save_size",
+    "df_seed_geological_reservoirs",
+    "df_set_auto_production",
+    "df_set_bridge_span_intent",
+    "df_set_coal_deposit",
+    "df_set_hydraulic_boundary",
+    "df_set_natural_stair_reservation",
+    "df_set_reconstruction_enabled",
+    "df_set_rescue_capacity",
+    "df_set_stairs",
+    "df_set_structural_inventory_target",
+    "df_step",
+    "df_supply_provision",
+    "df_supply_seed",
+    "df_supply_structural_item"
+  ],
+  "layouts": [
+    {
+      "native": "DFBurialStats",
+      "managed": "BurialStats",
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "field": "health_lost",
+          "offset": 0,
+          "type": "ulong"
+        },
+        {
+          "field": "deaths",
+          "offset": 8,
+          "type": "ulong"
+        }
+      ]
+    },
+    {
+      "native": "DFBurialWorker",
+      "managed": "BurialWorker",
+      "size": 24,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "id",
+          "offset": 0,
+          "type": "uint"
+        },
+        {
+          "field": "buried",
+          "offset": 4,
+          "type": "uint"
+        },
+        {
+          "field": "x",
+          "offset": 8,
+          "type": "int"
+        },
+        {
+          "field": "y",
+          "offset": 12,
+          "type": "int"
+        },
+        {
+          "field": "z",
+          "offset": 16,
+          "type": "int"
+        },
+        {
+          "field": "health",
+          "offset": 20,
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "native": "DFCommand",
+      "managed": "Command",
+      "size": 20,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "tick",
+          "offset": 0,
+          "type": "uint"
+        },
+        {
+          "field": "kind",
+          "offset": 4,
+          "type": "int"
+        },
+        {
+          "field": "a",
+          "offset": 8,
+          "type": "int"
+        },
+        {
+          "field": "b",
+          "offset": 12,
+          "type": "int"
+        },
+        {
+          "field": "c",
+          "offset": 16,
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "native": "DFConfig",
+      "managed": "Config",
+      "size": 20,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "width",
+          "offset": 0,
+          "type": "int"
+        },
+        {
+          "field": "height",
+          "offset": 4,
+          "type": "int"
+        },
+        {
+          "field": "levels",
+          "offset": 8,
+          "type": "int"
+        },
+        {
+          "field": "dwarves",
+          "offset": 12,
+          "type": "int"
+        },
+        {
+          "field": "seed",
+          "offset": 16,
+          "type": "uint"
+        }
+      ]
+    },
+    {
+      "native": "DFConstruction",
+      "managed": "Construction",
+      "size": 36,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "id",
+          "offset": 0,
+          "type": "int"
+        },
+        {
+          "field": "x",
+          "offset": 4,
+          "type": "int"
+        },
+        {
+          "field": "y",
+          "offset": 8,
+          "type": "int"
+        },
+        {
+          "field": "z",
+          "offset": 12,
+          "type": "int"
+        },
+        {
+          "field": "worker",
+          "offset": 16,
+          "type": "int"
+        },
+        {
+          "field": "item",
+          "offset": 20,
+          "type": "int"
+        },
+        {
+          "field": "progress",
+          "offset": 24,
+          "type": "int"
+        },
+        {
+          "field": "total",
+          "offset": 28,
+          "type": "int"
+        },
+        {
+          "field": "kind",
+          "offset": 32,
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "native": "DFCrop",
+      "managed": "Crop",
+      "size": 28,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "kind",
+          "offset": 0,
+          "type": "int"
+        },
+        {
+          "field": "seed",
+          "offset": 4,
+          "type": "int"
+        },
+        {
+          "field": "product",
+          "offset": 8,
+          "type": "int"
+        },
+        {
+          "field": "plant_ticks",
+          "offset": 12,
+          "type": "int"
+        },
+        {
+          "field": "growth_ticks",
+          "offset": 16,
+          "type": "int"
+        },
+        {
+          "field": "product_count",
+          "offset": 20,
+          "type": "int"
+        },
+        {
+          "field": "seed_count",
+          "offset": 24,
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "native": "DFDeconstructionDetail",
+      "managed": "DeconstructionDetail",
+      "size": 32,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "kind",
+          "offset": 0,
+          "type": "uint"
+        },
+        {
+          "field": "id",
+          "offset": 4,
+          "type": "int"
+        },
+        {
+          "field": "x",
+          "offset": 8,
+          "type": "int"
+        },
+        {
+          "field": "y",
+          "offset": 12,
+          "type": "int"
+        },
+        {
+          "field": "z",
+          "offset": 16,
+          "type": "int"
+        },
+        {
+          "field": "to_x",
+          "offset": 20,
+          "type": "int"
+        },
+        {
+          "field": "to_y",
+          "offset": 24,
+          "type": "int"
+        },
+        {
+          "field": "to_z",
+          "offset": 28,
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "native": "DFDeconstructionImpact",
+      "managed": "DeconstructionImpact",
+      "size": 16,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "dependent_losses",
+          "offset": 0,
+          "type": "uint"
+        },
+        {
+          "field": "workers_affected",
+          "offset": 4,
+          "type": "uint"
+        },
+        {
+          "field": "rescue_assignments_lost",
+          "offset": 8,
+          "type": "uint"
+        },
+        {
+          "field": "falling_items",
+          "offset": 12,
+          "type": "uint"
+        }
+      ]
+    },
+    {
+      "native": "DFDeconstructionReservationLoss",
+      "managed": "DeconstructionReservationLoss",
+      "size": 28,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "kind",
+          "offset": 0,
+          "type": "uint"
+        },
+        {
+          "field": "worker",
+          "offset": 4,
+          "type": "uint"
+        },
+        {
+          "field": "subject",
+          "offset": 8,
+          "type": "uint"
+        },
+        {
+          "field": "x",
+          "offset": 12,
+          "type": "int"
+        },
+        {
+          "field": "y",
+          "offset": 16,
+          "type": "int"
+        },
+        {
+          "field": "z",
+          "offset": 20,
+          "type": "int"
+        },
+        {
+          "field": "progress",
+          "offset": 24,
+          "type": "uint"
+        }
+      ]
+    },
+    {
+      "native": "DFDemolitionJob",
+      "managed": "DemolitionJob",
+      "size": 28,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "x",
+          "offset": 0,
+          "type": "int"
+        },
+        {
+          "field": "y",
+          "offset": 4,
+          "type": "int"
+        },
+        {
+          "field": "z",
+          "offset": 8,
+          "type": "int"
+        },
+        {
+          "field": "recipe",
+          "offset": 12,
+          "type": "int"
+        },
+        {
+          "field": "uid",
+          "offset": 16,
+          "type": "int"
+        },
+        {
+          "field": "worker",
+          "offset": 20,
+          "type": "uint"
+        },
+        {
+          "field": "progress",
+          "offset": 24,
+          "type": "uint"
+        }
+      ]
+    },
+    {
+      "native": "DFDwarf",
+      "managed": "Dwarf",
+      "size": 68,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "id",
+          "offset": 0,
+          "type": "int"
+        },
+        {
+          "field": "x",
+          "offset": 4,
+          "type": "int"
+        },
+        {
+          "field": "y",
+          "offset": 8,
+          "type": "int"
+        },
+        {
+          "field": "z",
+          "offset": 12,
+          "type": "int"
+        },
+        {
+          "field": "food",
+          "offset": 16,
+          "type": "int"
+        },
+        {
+          "field": "drink",
+          "offset": 20,
+          "type": "int"
+        },
+        {
+          "field": "sleep",
+          "offset": 24,
+          "type": "int"
+        },
+        {
+          "field": "social",
+          "offset": 28,
+          "type": "int"
+        },
+        {
+          "field": "work",
+          "offset": 32,
+          "type": "int"
+        },
+        {
+          "field": "health",
+          "offset": 36,
+          "type": "int"
+        },
+        {
+          "field": "stamina",
+          "offset": 40,
+          "type": "int"
+        },
+        {
+          "field": "mood",
+          "offset": 44,
+          "type": "int"
+        },
+        {
+          "field": "stress",
+          "offset": 48,
+          "type": "int"
+        },
+        {
+          "field": "mining",
+          "offset": 52,
+          "type": "int"
+        },
+        {
+          "field": "crafting",
+          "offset": 56,
+          "type": "int"
+        },
+        {
+          "field": "farming",
+          "offset": 60,
+          "type": "int"
+        },
+        {
+          "field": "activity",
+          "offset": 64,
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "native": "DFEconomyStats",
+      "managed": "EconomyStats",
+      "size": 68,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "enabled",
+          "offset": 0,
+          "type": "uint"
+        },
+        {
+          "field": "allocated",
+          "offset": 4,
+          "type": "uint"
+        },
+        {
+          "field": "retired",
+          "offset": 8,
+          "type": "uint"
+        },
+        {
+          "field": "live",
+          "offset": 12,
+          "type": "uint"
+        },
+        {
+          "field": "last_id",
+          "offset": 16,
+          "type": "uint"
+        },
+        {
+          "field": "reused",
+          "offset": 20,
+          "type": "uint"
+        },
+        {
+          "field": "harvested",
+          "offset": 24,
+          "type": "uint"
+        },
+        {
+          "field": "food_consumed",
+          "offset": 28,
+          "type": "uint"
+        },
+        {
+          "field": "drink_consumed",
+          "offset": 32,
+          "type": "uint"
+        },
+        {
+          "field": "completed_wall",
+          "offset": 36,
+          "type": "uint"
+        },
+        {
+          "field": "completed_stone",
+          "offset": 40,
+          "type": "uint"
+        },
+        {
+          "field": "completed_kit",
+          "offset": 44,
+          "type": "uint"
+        },
+        {
+          "field": "completed_smelt",
+          "offset": 48,
+          "type": "uint"
+        },
+        {
+          "field": "completed_forge",
+          "offset": 52,
+          "type": "uint"
+        },
+        {
+          "field": "completed_plant",
+          "offset": 56,
+          "type": "uint"
+        },
+        {
+          "field": "completed_cook",
+          "offset": 60,
+          "type": "uint"
+        },
+        {
+          "field": "completed_brew",
+          "offset": 64,
+          "type": "uint"
+        }
+      ]
+    },
+    {
+      "native": "DFEnvironmentalStats",
+      "managed": "EnvironmentalStats",
+      "size": 112,
+      "alignment": 8,
+      "fields": [
+        {
+          "field": "temperature_damage",
+          "offset": 0,
+          "type": "ulong"
+        },
+        {
+          "field": "magma_damage",
+          "offset": 8,
+          "type": "ulong"
+        },
+        {
+          "field": "steam_damage",
+          "offset": 16,
+          "type": "ulong"
+        },
+        {
+          "field": "drowning_damage",
+          "offset": 24,
+          "type": "ulong"
+        },
+        {
+          "field": "actual_health_lost",
+          "offset": 32,
+          "type": "ulong"
+        },
+        {
+          "field": "thermal_deaths",
+          "offset": 40,
+          "type": "ulong"
+        },
+        {
+          "field": "magma_deaths",
+          "offset": 48,
+          "type": "ulong"
+        },
+        {
+          "field": "steam_deaths",
+          "offset": 56,
+          "type": "ulong"
+        },
+        {
+          "field": "drowning_deaths",
+          "offset": 64,
+          "type": "ulong"
+        },
+        {
+          "field": "mixed_deaths",
+          "offset": 72,
+          "type": "ulong"
+        },
+        {
+          "field": "evacuation_attempts",
+          "offset": 80,
+          "type": "ulong"
+        },
+        {
+          "field": "evacuation_steps",
+          "offset": 88,
+          "type": "ulong"
+        },
+        {
+          "field": "evacuation_failures",
+          "offset": 96,
+          "type": "ulong"
+        },
+        {
+          "field": "route_invalidations",
+          "offset": 104,
+          "type": "ulong"
+        }
+      ]
+    },
+    {
+      "native": "DFFarm",
+      "managed": "Farm",
+      "size": 28,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "id",
+          "offset": 0,
+          "type": "int"
+        },
+        {
+          "field": "x",
+          "offset": 4,
+          "type": "int"
+        },
+        {
+          "field": "y",
+          "offset": 8,
+          "type": "int"
+        },
+        {
+          "field": "z",
+          "offset": 12,
+          "type": "int"
+        },
+        {
+          "field": "state",
+          "offset": 16,
+          "type": "int"
+        },
+        {
+          "field": "remaining",
+          "offset": 20,
+          "type": "int"
+        },
+        {
+          "field": "item",
+          "offset": 24,
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "native": "DFFloodStats",
+      "managed": "FloodStats",
+      "size": 28,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "enabled",
+          "offset": 0,
+          "type": "uint"
+        },
+        {
+          "field": "endangered",
+          "offset": 4,
+          "type": "uint"
+        },
+        {
+          "field": "submerged",
+          "offset": 8,
+          "type": "uint"
+        },
+        {
+          "field": "submerged_items",
+          "offset": 12,
+          "type": "uint"
+        },
+        {
+          "field": "wet_farms",
+          "offset": 16,
+          "type": "uint"
+        },
+        {
+          "field": "flooded_workshops",
+          "offset": 20,
+          "type": "uint"
+        },
+        {
+          "field": "flooded_stockpiles",
+          "offset": 24,
+          "type": "uint"
+        }
+      ]
+    },
+    {
+      "native": "DFFluidStats",
+      "managed": "FluidStats",
+      "size": 32,
+      "alignment": 8,
+      "fields": [
+        {
+          "field": "enabled",
+          "offset": 0,
+          "type": "uint"
+        },
+        {
+          "field": "volume",
+          "offset": 4,
+          "type": "uint"
+        },
+        {
+          "field": "wet_cells",
+          "offset": 8,
+          "type": "uint"
+        },
+        {
+          "field": "probes",
+          "offset": 12,
+          "type": "uint"
+        },
+        {
+          "field": "added",
+          "offset": 16,
+          "type": "ulong"
+        },
+        {
+          "field": "removed",
+          "offset": 24,
+          "type": "ulong"
+        }
+      ]
+    },
+    {
+      "native": "DFGraphStats",
+      "managed": "GraphStats",
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "field": "tiles_relabelled",
+          "offset": 0,
+          "type": "ulong"
+        },
+        {
+          "field": "chunks_rebuilt",
+          "offset": 8,
+          "type": "ulong"
+        },
+        {
+          "field": "portal_edges",
+          "offset": 16,
+          "type": "ulong"
+        }
+      ]
+    },
+    {
+      "native": "DFItem",
+      "managed": "Item",
+      "size": 36,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "id",
+          "offset": 0,
+          "type": "int"
+        },
+        {
+          "field": "type",
+          "offset": 4,
+          "type": "int"
+        },
+        {
+          "field": "quantity",
+          "offset": 8,
+          "type": "int"
+        },
+        {
+          "field": "x",
+          "offset": 12,
+          "type": "int"
+        },
+        {
+          "field": "y",
+          "offset": 16,
+          "type": "int"
+        },
+        {
+          "field": "z",
+          "offset": 20,
+          "type": "int"
+        },
+        {
+          "field": "state",
+          "offset": 24,
+          "type": "int"
+        },
+        {
+          "field": "worker",
+          "offset": 28,
+          "type": "int"
+        },
+        {
+          "field": "destination",
+          "offset": 32,
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "native": "DFJob",
+      "managed": "Job",
+      "size": 28,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "id",
+          "offset": 0,
+          "type": "int"
+        },
+        {
+          "field": "x",
+          "offset": 4,
+          "type": "int"
+        },
+        {
+          "field": "y",
+          "offset": 8,
+          "type": "int"
+        },
+        {
+          "field": "z",
+          "offset": 12,
+          "type": "int"
+        },
+        {
+          "field": "worker",
+          "offset": 16,
+          "type": "int"
+        },
+        {
+          "field": "progress",
+          "offset": 20,
+          "type": "int"
+        },
+        {
+          "field": "total",
+          "offset": 24,
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "native": "DFJobDetail",
+      "managed": "JobDetail",
+      "size": 44,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "kind",
+          "offset": 0,
+          "type": "int"
+        },
+        {
+          "field": "id",
+          "offset": 4,
+          "type": "int"
+        },
+        {
+          "field": "state",
+          "offset": 8,
+          "type": "int"
+        },
+        {
+          "field": "worker",
+          "offset": 12,
+          "type": "int"
+        },
+        {
+          "field": "x",
+          "offset": 16,
+          "type": "int"
+        },
+        {
+          "field": "y",
+          "offset": 20,
+          "type": "int"
+        },
+        {
+          "field": "z",
+          "offset": 24,
+          "type": "int"
+        },
+        {
+          "field": "progress",
+          "offset": 28,
+          "type": "int"
+        },
+        {
+          "field": "total",
+          "offset": 32,
+          "type": "int"
+        },
+        {
+          "field": "remaining",
+          "offset": 36,
+          "type": "int"
+        },
+        {
+          "field": "recipe",
+          "offset": 40,
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "native": "DFNavStats",
+      "managed": "NavStats",
+      "size": 12,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "components",
+          "offset": 0,
+          "type": "uint"
+        },
+        {
+          "field": "rebuilds",
+          "offset": 4,
+          "type": "uint"
+        },
+        {
+          "field": "rejected",
+          "offset": 8,
+          "type": "uint"
+        }
+      ]
+    },
+    {
+      "native": "DFNutritionStats",
+      "managed": "NutritionStats",
+      "size": 48,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "alive",
+          "offset": 0,
+          "type": "int"
+        },
+        {
+          "field": "hungry",
+          "offset": 4,
+          "type": "int"
+        },
+        {
+          "field": "thirsty",
+          "offset": 8,
+          "type": "int"
+        },
+        {
+          "field": "critical_food",
+          "offset": 12,
+          "type": "int"
+        },
+        {
+          "field": "critical_drink",
+          "offset": 16,
+          "type": "int"
+        },
+        {
+          "field": "crops",
+          "offset": 20,
+          "type": "int"
+        },
+        {
+          "field": "meals",
+          "offset": 24,
+          "type": "int"
+        },
+        {
+          "field": "drinks",
+          "offset": 28,
+          "type": "int"
+        },
+        {
+          "field": "nutrition_reserved",
+          "offset": 32,
+          "type": "int"
+        },
+        {
+          "field": "planting_orders",
+          "offset": 36,
+          "type": "int"
+        },
+        {
+          "field": "cooking_orders",
+          "offset": 40,
+          "type": "int"
+        },
+        {
+          "field": "brewing_orders",
+          "offset": 44,
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "native": "DFPhaseStats",
+      "managed": "PhaseStats",
+      "size": 88,
+      "alignment": 8,
+      "fields": [
+        {
+          "field": "enabled",
+          "offset": 0,
+          "type": "uint"
+        },
+        {
+          "field": "water",
+          "offset": 4,
+          "type": "uint"
+        },
+        {
+          "field": "magma",
+          "offset": 8,
+          "type": "uint"
+        },
+        {
+          "field": "steam",
+          "offset": 12,
+          "type": "uint"
+        },
+        {
+          "field": "rock",
+          "offset": 16,
+          "type": "uint"
+        },
+        {
+          "field": "sensible",
+          "offset": 24,
+          "type": "ulong"
+        },
+        {
+          "field": "latent",
+          "offset": 32,
+          "type": "ulong"
+        },
+        {
+          "field": "water_added",
+          "offset": 40,
+          "type": "ulong"
+        },
+        {
+          "field": "water_removed",
+          "offset": 48,
+          "type": "ulong"
+        },
+        {
+          "field": "magma_added",
+          "offset": 56,
+          "type": "ulong"
+        },
+        {
+          "field": "magma_removed",
+          "offset": 64,
+          "type": "ulong"
+        },
+        {
+          "field": "evaporated",
+          "offset": 72,
+          "type": "ulong"
+        },
+        {
+          "field": "condensed",
+          "offset": 80,
+          "type": "ulong"
+        }
+      ]
+    },
+    {
+      "native": "DFPhaseTile",
+      "managed": "PhaseTile",
+      "size": 20,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "water",
+          "offset": 0,
+          "type": "uint"
+        },
+        {
+          "field": "magma",
+          "offset": 4,
+          "type": "uint"
+        },
+        {
+          "field": "steam",
+          "offset": 8,
+          "type": "uint"
+        },
+        {
+          "field": "rock",
+          "offset": 12,
+          "type": "uint"
+        },
+        {
+          "field": "latent",
+          "offset": 16,
+          "type": "uint"
+        }
+      ]
+    },
+    {
+      "native": "DFPoint",
+      "managed": "Point",
+      "size": 12,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "x",
+          "offset": 0,
+          "type": "int"
+        },
+        {
+          "field": "y",
+          "offset": 4,
+          "type": "int"
+        },
+        {
+          "field": "z",
+          "offset": 8,
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "native": "DFPortalWorkStats",
+      "managed": "PortalWorkStats",
+      "size": 16,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "attempts",
+          "offset": 0,
+          "type": "uint"
+        },
+        {
+          "field": "accepted",
+          "offset": 4,
+          "type": "uint"
+        },
+        {
+          "field": "fallbacks",
+          "offset": 8,
+          "type": "uint"
+        },
+        {
+          "field": "operations",
+          "offset": 12,
+          "type": "uint"
+        }
+      ]
+    },
+    {
+      "native": "DFRecipe",
+      "managed": "Recipe",
+      "size": 20,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "kind",
+          "offset": 0,
+          "type": "int"
+        },
+        {
+          "field": "first",
+          "offset": 4,
+          "type": "int"
+        },
+        {
+          "field": "second",
+          "offset": 8,
+          "type": "int"
+        },
+        {
+          "field": "output",
+          "offset": 12,
+          "type": "int"
+        },
+        {
+          "field": "ticks",
+          "offset": 16,
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "native": "DFRescueStats",
+      "managed": "RescueStats",
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "field": "recovered",
+          "offset": 0,
+          "type": "ulong"
+        },
+        {
+          "field": "victim",
+          "offset": 8,
+          "type": "uint"
+        },
+        {
+          "field": "worker",
+          "offset": 12,
+          "type": "uint"
+        },
+        {
+          "field": "progress",
+          "offset": 16,
+          "type": "uint"
+        },
+        {
+          "field": "reserved",
+          "offset": 20,
+          "type": "uint"
+        }
+      ]
+    },
+    {
+      "native": "DFRouteStats",
+      "managed": "RouteStats",
+      "size": 20,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "operations",
+          "offset": 0,
+          "type": "uint"
+        },
+        {
+          "field": "regions_expanded",
+          "offset": 4,
+          "type": "uint"
+        },
+        {
+          "field": "tiles_expanded",
+          "offset": 8,
+          "type": "uint"
+        },
+        {
+          "field": "portals",
+          "offset": 12,
+          "type": "uint"
+        },
+        {
+          "field": "required",
+          "offset": 16,
+          "type": "uint"
+        }
+      ]
+    },
+    {
+      "native": "DFStats",
+      "managed": "Stats",
+      "size": 44,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "tick",
+          "offset": 0,
+          "type": "uint"
+        },
+        {
+          "field": "food",
+          "offset": 4,
+          "type": "int"
+        },
+        {
+          "field": "drink",
+          "offset": 8,
+          "type": "int"
+        },
+        {
+          "field": "stone",
+          "offset": 12,
+          "type": "int"
+        },
+        {
+          "field": "iron_ore",
+          "offset": 16,
+          "type": "int"
+        },
+        {
+          "field": "coal",
+          "offset": 20,
+          "type": "int"
+        },
+        {
+          "field": "iron_bar",
+          "offset": 24,
+          "type": "int"
+        },
+        {
+          "field": "pickaxe",
+          "offset": 28,
+          "type": "int"
+        },
+        {
+          "field": "raw_meat",
+          "offset": 32,
+          "type": "int"
+        },
+        {
+          "field": "meals",
+          "offset": 36,
+          "type": "int"
+        },
+        {
+          "field": "pending",
+          "offset": 40,
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "native": "DFStockpile",
+      "managed": "Stockpile",
+      "size": 20,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "id",
+          "offset": 0,
+          "type": "int"
+        },
+        {
+          "field": "x",
+          "offset": 4,
+          "type": "int"
+        },
+        {
+          "field": "y",
+          "offset": 8,
+          "type": "int"
+        },
+        {
+          "field": "z",
+          "offset": 12,
+          "type": "int"
+        },
+        {
+          "field": "occupied",
+          "offset": 16,
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "native": "DFStructuralHistoryEvent",
+      "managed": "StructuralHistoryEvent",
+      "size": 28,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "tick",
+          "offset": 0,
+          "type": "uint"
+        },
+        {
+          "field": "kind",
+          "offset": 4,
+          "type": "uint"
+        },
+        {
+          "field": "x",
+          "offset": 8,
+          "type": "int"
+        },
+        {
+          "field": "y",
+          "offset": 12,
+          "type": "int"
+        },
+        {
+          "field": "z",
+          "offset": 16,
+          "type": "int"
+        },
+        {
+          "field": "recipe",
+          "offset": 20,
+          "type": "int"
+        },
+        {
+          "field": "uid",
+          "offset": 24,
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "native": "DFStructuralImpact",
+      "managed": "StructuralImpact",
+      "size": 32,
+      "alignment": 8,
+      "fields": [
+        {
+          "field": "hits",
+          "offset": 0,
+          "type": "ulong"
+        },
+        {
+          "field": "health_lost",
+          "offset": 8,
+          "type": "ulong"
+        },
+        {
+          "field": "deaths",
+          "offset": 16,
+          "type": "ulong"
+        },
+        {
+          "field": "blocked",
+          "offset": 24,
+          "type": "ulong"
+        }
+      ]
+    },
+    {
+      "native": "DFStructuralSchedule",
+      "managed": "StructuralSchedule",
+      "size": 20,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "enabled",
+          "offset": 0,
+          "type": "uint"
+        },
+        {
+          "field": "stage",
+          "offset": 4,
+          "type": "uint"
+        },
+        {
+          "field": "operations",
+          "offset": 8,
+          "type": "uint"
+        },
+        {
+          "field": "cursor",
+          "offset": 12,
+          "type": "uint"
+        },
+        {
+          "field": "frontier",
+          "offset": 16,
+          "type": "uint"
+        }
+      ]
+    },
+    {
+      "native": "DFStructuralStats",
+      "managed": "StructuralStats",
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "field": "enabled",
+          "offset": 0,
+          "type": "uint"
+        },
+        {
+          "field": "supported",
+          "offset": 4,
+          "type": "uint"
+        },
+        {
+          "field": "unsupported",
+          "offset": 8,
+          "type": "uint"
+        },
+        {
+          "field": "reserved",
+          "offset": 12,
+          "type": "uint"
+        },
+        {
+          "field": "displacements",
+          "offset": 16,
+          "type": "ulong"
+        }
+      ]
+    },
+    {
+      "native": "DFThermalStats",
+      "managed": "ThermalStats",
+      "size": 56,
+      "alignment": 8,
+      "fields": [
+        {
+          "field": "enabled",
+          "offset": 0,
+          "type": "uint"
+        },
+        {
+          "field": "probes",
+          "offset": 4,
+          "type": "uint"
+        },
+        {
+          "field": "active_cells",
+          "offset": 8,
+          "type": "uint"
+        },
+        {
+          "field": "magma_volume",
+          "offset": 12,
+          "type": "uint"
+        },
+        {
+          "field": "energy",
+          "offset": 16,
+          "type": "ulong"
+        },
+        {
+          "field": "energy_added",
+          "offset": 24,
+          "type": "ulong"
+        },
+        {
+          "field": "energy_removed",
+          "offset": 32,
+          "type": "ulong"
+        },
+        {
+          "field": "magma_added",
+          "offset": 40,
+          "type": "ulong"
+        },
+        {
+          "field": "magma_removed",
+          "offset": 48,
+          "type": "ulong"
+        }
+      ]
+    },
+    {
+      "native": "DFThermalTile",
+      "managed": "ThermalTile",
+      "size": 12,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "energy",
+          "offset": 0,
+          "type": "uint"
+        },
+        {
+          "field": "temperature",
+          "offset": 4,
+          "type": "uint"
+        },
+        {
+          "field": "magma",
+          "offset": 8,
+          "type": "uint"
+        }
+      ]
+    },
+    {
+      "native": "DFTile",
+      "managed": "Tile",
+      "size": 28,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "material",
+          "offset": 0,
+          "type": "int"
+        },
+        {
+          "field": "hardness",
+          "offset": 4,
+          "type": "int"
+        },
+        {
+          "field": "water",
+          "offset": 8,
+          "type": "int"
+        },
+        {
+          "field": "temperature",
+          "offset": 12,
+          "type": "int"
+        },
+        {
+          "field": "ore",
+          "offset": 16,
+          "type": "int"
+        },
+        {
+          "field": "designation",
+          "offset": 20,
+          "type": "int"
+        },
+        {
+          "field": "stairs",
+          "offset": 24,
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "native": "DFWorkStats",
+      "managed": "WorkStats",
+      "size": 20,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "searches",
+          "offset": 0,
+          "type": "uint"
+        },
+        {
+          "field": "expansions",
+          "offset": 4,
+          "type": "uint"
+        },
+        {
+          "field": "cache_hits",
+          "offset": 8,
+          "type": "uint"
+        },
+        {
+          "field": "deferred",
+          "offset": 12,
+          "type": "uint"
+        },
+        {
+          "field": "candidates",
+          "offset": 16,
+          "type": "uint"
+        }
+      ]
+    }
+  ],
+  "signature_count": 284,
+  "record_count": 39,
+  "field_count": 274
+}

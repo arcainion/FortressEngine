@@ -1,0 +1,72 @@
+{
+  "disaster": {
+    "compiler": "clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)\nTarget: x86_64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /usr/local/swift/usr/bin",
+    "flags": "-std=c++17 -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize -DDF_BUILD -Iinclude",
+    "target": "structural_closure_disaster_tests",
+    "translation_unit": "tests/structural_closure_disaster.cpp",
+    "translation_unit_sha256": "05efd634e7cc4434d5ad3669e1d10116fae2fe8b285213bb6df82f79fb18125b",
+    "engine_sha256": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+    "executable": "validation/stage467/linux-x86_64/structural_closure_disaster_tests",
+    "executable_sha256": "149d34d3590df814fee181f881ac482d46dc74dafbd85314dcb01d02f1c594d0",
+    "compile_exit": 0,
+    "inventory": "ctest-inventory.json",
+    "case_list": "structural_closure_disaster_tests-cases.txt",
+    "linkage": "direct engine source, not linked to shared library"
+  },
+  "qualification": {
+    "compiler": "clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)\nTarget: x86_64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /usr/local/swift/usr/bin",
+    "flags": "-std=c++17 -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize -DDF_BUILD -Iinclude",
+    "target": "structural_closure_qualification_tests",
+    "translation_unit": "tests/structural_closure_qualification.cpp",
+    "translation_unit_sha256": "16ad948b164e8dd6035edfb0787e70c08b232581de873ce92e7dcbeab0a4fb56",
+    "engine_sha256": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+    "executable": "validation/stage467/linux-x86_64/structural_closure_qualification_tests",
+    "executable_sha256": "24447c23292ddf7680c1c0418d92c29d3a08e834568e402a949f6fd3314e0b1a",
+    "compile_exit": 0,
+    "inventory": "ctest-inventory.json",
+    "case_list": "structural_closure_qualification_tests-cases.txt",
+    "linkage": "direct engine source, not linked to shared library"
+  },
+  "geology": {
+    "compiler": "clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)\nTarget: x86_64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /usr/local/swift/usr/bin",
+    "flags": "-std=c++17 -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize -DDF_BUILD -Iinclude",
+    "target": "geological_recovery_tests",
+    "translation_unit": "tests/geological_recovery.cpp",
+    "translation_unit_sha256": "26f3c49297381f2f0b0d5ed01109bd6909a0ce5a771fc2ce4bc0229cea4e6ebc",
+    "engine_sha256": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+    "executable": "validation/stage467/linux-x86_64/geological_recovery_tests",
+    "executable_sha256": "d6a7afc588ae0a9025c107052da3a88c44f62250818e6ca6db8a1e3d78950fd6",
+    "compile_exit": 0,
+    "inventory": "geology-inventory.json",
+    "case_list": "geology-cases.txt",
+    "linkage": "direct engine source, not linked to shared library"
+  },
+  "integrated": {
+    "compiler": "clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)\nTarget: x86_64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /usr/local/swift/usr/bin",
+    "flags": "-std=c++17 -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize -DDF_BUILD -Iinclude",
+    "target": "structural_closure_integrated_tests",
+    "translation_unit": "tests/structural_closure_integrated.cpp",
+    "translation_unit_sha256": "feb545e62dbd7938ddf831d69e1c356ae0fd6f2c3413e8610790d657e7b361fc",
+    "engine_sha256": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+    "executable": "validation/stage467/linux-x86_64/structural_closure_integrated_tests",
+    "executable_sha256": "936b88717dce3396c1147be8d811f256f5d9f0c0c2a6be7167164795609b84d7",
+    "compile_exit": 0,
+    "inventory": "integrated-inventory.json",
+    "case_list": "integrated-cases.txt",
+    "linkage": "direct engine source, not linked to shared library"
+  },
+  "concurrent": {
+    "compiler": "clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)\nTarget: x86_64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /usr/local/swift/usr/bin",
+    "flags": "-std=c++17 -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize -DDF_BUILD -Iinclude",
+    "target": "concurrent_disaster_recovery_tests",
+    "translation_unit": "tests/concurrent_disaster_recovery.cpp",
+    "translation_unit_sha256": "b87d125cebe108bec70bf8e58275012d4976b53c525803b46ae22fb0182c1b51",
+    "engine_sha256": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+    "executable": "validation/stage467/linux-x86_64/concurrent_disaster_recovery_tests",
+    "executable_sha256": "52feca49131c7d4657702e233fda12403897ec2ae175f3f6725d4b9e2c8d8662",
+    "compile_exit": 0,
+    "inventory": "concurrent-inventory.json",
+    "case_list": "concurrent-cases.txt",
+    "linkage": "direct engine source, not linked to shared library"
+  }
+}

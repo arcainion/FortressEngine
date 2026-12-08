@@ -1,0 +1,8 @@
+[
+  "structural_emergency_gravity_tests",
+  "structural_event_readiness_tests",
+  "structural_extended_hydraulic_tests",
+  "structural_failure_worklist_tests",
+  "structural_feasibility_tests",
+  "structural_forge_tests"
+]

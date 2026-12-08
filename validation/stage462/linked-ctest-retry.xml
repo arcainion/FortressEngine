@@ -1,0 +1,752 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-clang++"
+	tests="62"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="3f22886cddcc"
+	time="3"
+	timestamp="2026-12-08T08:13:55"
+	>
+	<testcase name="structural_burial_survival_tests" classname="structural_burial_survival_tests" time="0.0698642" status="run">
+		<properties/>
+		<system-out>Burial survival, 250 HP loss, recovery, exactly-once death, persistence and replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_tests" classname="structural_rescue_tests" time="0.0109846" status="run">
+		<properties/>
+		<system-out>rescue PASS ticks=13 peak_search=7 travel=1 health=8400
+</system-out>
+	</testcase>
+	<testcase name="structural_concurrent_rescue_tests" classname="structural_concurrent_rescue_tests" time="0.0129195" status="run">
+		<properties/>
+		<system-out>3 3,0,4
+4 4,0,4
+recovered=2 peak=2
+rescue PASS ticks=14 peak_search=17 peak_jobs=2 travel=1 health=8350
+</system-out>
+	</testcase>
+	<testcase name="structural_persistent_rescue_tests" classname="structural_persistent_rescue_tests" time="0.0147594" status="run">
+		<properties/>
+		<system-out>3 3,0,4
+4 4,0,4
+recovered=2 peak=2
+rescue PASS ticks=13 peak_search=13 peak_frontiers=2 invalidation=1 malformed_rejected=1 peak_jobs=2 travel=1 health=8400
+</system-out>
+	</testcase>
+	<testcase name="structural_resource_burial_tests" classname="structural_resource_burial_tests" time="0.00461389" status="run">
+		<properties/>
+		<system-out>3 buried, 3 recovered, 4 unique items conserved; geological conservation, malformed save, checkpoint and journal replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_stockpile_tests" classname="structural_stockpile_tests" time="0.00573518" status="run">
+		<properties/>
+		<system-out>immediate protected destination, removal, burial, conservation, malformed save, checkpoint/replay PASS
+incremental protected destination, removal, burial, conservation, malformed save, checkpoint/replay PASS
+</system-out>
+	</testcase>
+	<testcase name="thermal_fairness_tests" classname="thermal_fairness_tests" time="1.67666" status="run">
+		<properties/>
+		<system-out>tick=20 legacy moved=275 fair moved=311 minimum fair hp=8571
+tick=40 legacy moved=285 fair moved=738 minimum fair hp=7829
+tick=64 legacy moved=285 fair moved=872 minimum fair hp=7194
+FAIR_THERMAL_EGRESS_PASS legacy bytes, all 1000 alive, canonical restore and replay
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_span_tests" classname="physical_bridge_span_tests" time="0.0174876" status="run">
+		<properties/>
+		<system-out>segment 3 completed
+segment 4 completed
+segment 5 completed
+three physical bridge kits, sequential deck staging, crossing, original cargo delivery, checkpoint and replay PASS tick=130
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_span_support_loss_tests" classname="physical_bridge_span_support_loss_tests" time="0.0208843" status="run">
+		<properties/>
+		<system-out>segment 3 completed
+segment 4 completed
+segment 5 completed
+opposing bank redundancy, loss of both banks, three salvaged kits and cargo identity PASS
+three physical bridge kits, sequential deck staging, crossing, original cargo delivery, checkpoint and replay PASS tick=131
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_span_coupled_tests" classname="physical_bridge_span_coupled_tests" time="0.166102" status="run">
+		<properties/>
+		<system-out>segment 3 completed
+segment 4 completed
+segment 5 completed
+three physical bridge kits, sequential deck staging, crossing, original cargo delivery, checkpoint and replay PASS tick=120
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_span_thermal_failure_tests" classname="physical_bridge_span_thermal_failure_tests" time="0.197014" status="run">
+		<properties/>
+		<system-out>segment 3 completed
+segment 4 completed
+segment 5 completed
+thermal failures=1 deck=1 control=2 ends=2,2
+damage provenance=4 original=2 current=2
+three physical bridge kits, sequential deck staging, crossing, original cargo delivery, checkpoint and replay PASS tick=124
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_span_thermal_repair_tests" classname="physical_bridge_span_thermal_repair_tests" time="0.220454" status="run">
+		<properties/>
+		<system-out>segment 3 completed
+segment 4 completed
+segment 5 completed
+thermal failures=1 deck=3 control=2 ends=2,2
+damage provenance=3 original=2 current=2
+cooled original heat=330
+pre-repair item 2 state=1 at=4,0,3
+pre-repair item 4 state=3 at=6,0,4
+pre-repair item 5 state=0 at=7,0,4
+repair=2 rebuilt=2 expected=2
+three physical bridge kits, sequential deck staging, crossing, original cargo delivery, checkpoint and replay PASS tick=184
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_span_partial_tests" classname="physical_bridge_span_partial_tests" time="0.179585" status="run">
+		<properties/>
+		<system-out>segment 3 completed
+segment 4 completed
+segment 5 completed
+middle segment deconstructed; both independently supported ends retained; checkpoint PASS
+three physical bridge kits, sequential deck staging, crossing, original cargo delivery, checkpoint and replay PASS tick=120
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_automatic_tests" classname="physical_bridge_automatic_tests" time="0.0357872" status="run">
+		<properties/>
+		<system-out>completed=1
+completed=2
+completed=3
+completed=4
+provenance 2 rc=2 recipe=13 uid=4
+provenance 3 rc=2 recipe=13 uid=1
+provenance 4 rc=2 recipe=13 uid=2
+provenance 5 rc=2 recipe=13 uid=3
+maximum four-segment X-axis near-bank autonomous construction, four original kit UIDs, checkpoint and replay PASS tick=182
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_automatic_reverse_y_tests" classname="physical_bridge_automatic_reverse_y_tests" time="0.0345084" status="run">
+		<properties/>
+		<system-out>completed=1
+completed=2
+completed=3
+completed=4
+provenance 2 rc=2 recipe=13 uid=5
+provenance 3 rc=2 recipe=13 uid=4
+provenance 4 rc=2 recipe=13 uid=3
+provenance 5 rc=2 recipe=13 uid=2
+maximum four-segment Y-axis far-bank autonomous construction, four original kit UIDs, checkpoint and replay PASS tick=203
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_automatic_pier_tests" classname="physical_bridge_automatic_pier_tests" time="0.052115" status="run">
+		<properties/>
+		<system-out>completed=1
+completed=2
+completed=3
+completed=4
+provenance 2 rc=2 recipe=13 uid=6
+provenance 3 rc=2 recipe=13 uid=4
+provenance 4 rc=2 recipe=13 uid=3
+provenance 5 rc=2 recipe=13 uid=5
+rebuild status=2 rc=2 uid=4 wanted=4 worker=2,0,4
+item 2 state=3 at=0,2,4
+physical column anchoring, original-kit reconstruction and loss of both banks PASS uid=4
+maximum four-segment X-axis pier and reconstruction autonomous construction, four original kit UIDs, checkpoint and replay PASS tick=299
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_lifecycle_tests" classname="physical_bridge_lifecycle_tests" time="0.0602237" status="run">
+		<properties/>
+		<system-out>first phase ticks=222 left=1 right=4
+rebuilt=1 wanted=1 count=4 pending=0 status=2
+retired deck removal, original-kit recovery and reactivation PASS uid=1
+pause/drain/retire/reactivate lifecycle eight unique original kits, audit, restore and replay PASS tick=598
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_concurrent_tests" classname="physical_bridge_concurrent_tests" time="0.0221433" status="run">
+		<properties/>
+		<system-out>first phase ticks=181 left=4 right=4
+two-worker two-span competing logistics eight unique original kits, audit, restore and replay PASS tick=194
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_spare_kit_tests" classname="physical_bridge_spare_kit_tests" time="0.0658203" status="run">
+		<properties/>
+		<system-out>first phase ticks=222 left=1 right=4
+explicit salvage preserves provenance; legacy deconstruction and explicit abandonment remove it PASS
+rebuilt=1 wanted=1 count=4 pending=0 status=2
+item 9 state=0 at=0,0,4
+retired deck removal, original-kit recovery and reactivation PASS uid=1
+competing spare kit remains unconsumed PASS
+pause/drain/retire/reactivate lifecycle eight unique original kits, audit, restore and replay PASS tick=591
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_reserved_kit_tests" classname="physical_bridge_reserved_kit_tests" time="0.0809862" status="run">
+		<properties/>
+		<system-out>first phase ticks=222 left=1 right=4
+explicit salvage preserves provenance; legacy deconstruction and explicit abandonment remove it PASS
+abandonment releases original-kit claim PASS
+competing wall waits for unprotected kit, consumes UID 9; protected bridge UID 1 remains live
+rebuilt=1 wanted=1 count=4 pending=0 status=2
+retired deck removal, original-kit recovery and reactivation PASS uid=1
+pause/drain/retire/reactivate lifecycle eight unique original kits, audit, restore and replay PASS tick=715
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_retired_damage_tests" classname="physical_bridge_retired_damage_tests" time="0.040347" status="run">
+		<properties/>
+		<system-out>first phase ticks=181 left=4 right=4
+retired damaged span suppresses repair, independent span remains live, active unsupported span safely waits for bank restoration
+two-worker two-span competing logistics eight unique original kits, audit, restore and replay PASS tick=314
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_worker_replacement_tests" classname="physical_bridge_worker_replacement_tests" time="0.010003" status="run">
+		<properties/>
+		<system-out>owner=2 pos=0,1,4 other=0,0,4 item=0,5,4
+after interruption item state=0 worker=0
+replacement=1 built uid=1 recipe=13
+checkpoint and journal PASS tick=52
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_carry_interruption_tests" classname="physical_bridge_carry_interruption_tests" time="0.0187226" status="run">
+		<properties/>
+		<system-out>interruption stage=carrying owner=2 at 0,5,4 other=1,0,4
+after carrying fall item state=10 worker=0 z=3 fallen worker z=3
+resumed construction replacement=0 uid=1 recipe=13
+checkpoint and journal PASS tick=55
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_install_interruption_tests" classname="physical_bridge_install_interruption_tests" time="0.0195393" status="run">
+		<properties/>
+		<system-out>interruption stage=installation owner=2 at 1,0,4 other=0,1,4
+active installation interrupted state=0 worker=0
+resumed construction replacement=0 uid=1 recipe=13
+checkpoint and journal PASS tick=54
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_pier_thermal_failure_tests" classname="physical_bridge_pier_thermal_failure_tests" time="0.0284014" status="run">
+		<properties/>
+		<system-out>pier failures=1 pier provenance=4 uid=1 remaining decks=0
+checkpoint and journal PASS tick=204
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_bank_thermal_recovery_tests" classname="physical_bridge_bank_thermal_recovery_tests" time="0.0313769" status="run">
+		<properties/>
+		<system-out>bank failures=1 provenance=4 uid=1 decks=4
+restored bank status=2 uid=1 decks=4
+worker 1 at 2,0,3 health=10000
+worker 2 at 4,0,4 health=9750
+checkpoint and journal PASS tick=269
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_carry_replacement_tests" classname="physical_bridge_carry_replacement_tests" time="0.0353689" status="run">
+		<properties/>
+		<system-out>interruption stage=carrying owner=2 at 0,6,4 other=0,0,4
+thermal interruption state=0 worker=0
+replacement worker=1 acquired original UID 1
+resumed construction replacement=1 uid=1 recipe=13
+checkpoint and journal PASS tick=59
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_install_replacement_tests" classname="physical_bridge_install_replacement_tests" time="0.0220096" status="run">
+		<properties/>
+		<system-out>interruption stage=installation owner=2 at 1,0,4 other=0,1,4
+thermal interruption state=0 worker=0
+replacement worker=1 acquired original UID 1
+resumed construction replacement=1 uid=1 recipe=13
+checkpoint and journal PASS tick=51
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_dual_bank_recovery_tests" classname="physical_bridge_dual_bank_recovery_tests" time="0.0812869" status="run">
+		<properties/>
+		<system-out>lostNear=1 lostFar=1 decks=0
+bank states=2,2 uids=1,2 wanted=1,2
+reconstructed decks=4
+deck 2 uid=6 want=6
+deck 3 uid=3 want=3
+deck 4 uid=4 want=4
+deck 5 uid=5 want=5
+checkpoint and journal PASS tick=500
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_bank_claim_tests" classname="physical_bridge_bank_claim_tests" time="0.0493439" status="run">
+		<properties/>
+		<system-out>bank kit 1 remains live under competing wall demand
+wall UID=6 rebuilt bank UID=1
+checkpoint and journal PASS tick=534
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_industry_recovery_tests" classname="physical_bridge_industry_recovery_tests" time="0.0424862" status="run">
+		<properties/>
+		<system-out>completed segments=8
+crossed ore=1 coal=1 iron=11
+checkpoint and journal PASS tick=612
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_carry_fall_replacement_tests" classname="physical_bridge_carry_fall_replacement_tests" time="0.0247764" status="run">
+		<properties/>
+		<system-out>carrier=3 fell from level 4 to 3 original kit at level 3 state=10
+replacement=2 last carrier=2 installed UID=1
+checkpoint and journal PASS tick=51
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_autonomous_salvage_access_tests" classname="physical_bridge_autonomous_salvage_access_tests" time="0.0359388" status="run">
+		<properties/>
+		<system-out>pending lower stair checkpoint PASS
+lower stair UID=6
+upper stair UID=5
+count=4 pending=1 lower=1 upper=1 carried=1
+checkpoint and journal PASS tick=320
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_salvage_access_contention_tests" classname="physical_bridge_salvage_access_contention_tests" time="0.0336225" status="run">
+		<properties/>
+		<system-out>pending lower stair checkpoint PASS
+lower stair UID=5
+upper stair UID=6
+count=4 pending=1 lower=1 upper=1 carried=1
+checkpoint and journal PASS tick=390
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_thermal_serial_access_tests" classname="physical_bridge_thermal_serial_access_tests" time="0.185375" status="run">
+		<properties/>
+		<system-out>completed segments=8
+thermal failures=2 remaining=6
+repaired segments=8 partial=1
+crossed ore=1 coal=1 iron=15
+checkpoint and journal PASS tick=945
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_managed_access_tests" classname="physical_bridge_managed_access_tests" time="0.0359253" status="run">
+		<properties/>
+		<system-out>pending lower stair checkpoint PASS
+lower stair UID=5
+upper stair UID=6
+count=4 pending=1 lower=1 upper=1 carried=1
+checkpoint and journal PASS tick=310
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_managed_access_contention_tests" classname="physical_bridge_managed_access_contention_tests" time="0.0356922" status="run">
+		<properties/>
+		<system-out>pending lower stair checkpoint PASS
+lower stair UID=5
+upper stair UID=6
+count=4 pending=1 lower=1 upper=1 carried=1
+checkpoint and journal PASS tick=405
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_managed_access_pause_tests" classname="physical_bridge_managed_access_pause_tests" time="0.0448898" status="run">
+		<properties/>
+		<system-out>pending lower stair checkpoint PASS
+pause cancelled pending stair; resumed demand
+lower stair UID=5
+upper stair UID=6
+count=4 pending=1 lower=1 upper=1 carried=1
+checkpoint and journal PASS tick=345
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_managed_access_thermal_tests" classname="physical_bridge_managed_access_thermal_tests" time="0.160632" status="run">
+		<properties/>
+		<system-out>completed segments=8
+thermal failures=2 remaining=6
+repaired segments=8 partial=1
+crossed ore=1 coal=1 iron=15
+checkpoint and journal PASS tick=934
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_managed_access_conflict_tests" classname="physical_bridge_managed_access_conflict_tests" time="0.0466797" status="run">
+		<properties/>
+		<system-out>pending lower stair checkpoint PASS
+second stage=1,2,4
+unsafe project cancelled
+lower stair UID=5
+upper stair UID=6
+count=4 pending=1 lower=1 upper=1 carried=1
+checkpoint and journal PASS tick=345
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_managed_access_support_loss_tests" classname="physical_bridge_managed_access_support_loss_tests" time="0.0365648" status="run">
+		<properties/>
+		<system-out>pending lower stair checkpoint PASS
+second stage=1,2,4
+unsafe project cancelled
+checkpoint and journal PASS tick=250
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_resilient_access_retarget_tests" classname="physical_bridge_resilient_access_retarget_tests" time="0.230813" status="run">
+		<properties/>
+		<system-out>initial project lower=314 first=409 second=398 kits=5,6
+retarget lower=314 first=409 second=422 cancelled=0
+final count=4 retarget=1 cancelled=1 carried=1 project=4294967295
+reconstructed original UID=3 stairs=5,6 replacement stage=422
+checkpoint and journal PASS tick=278
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_resilient_access_collapse_tests" classname="physical_bridge_resilient_access_collapse_tests" time="0.248041" status="run">
+		<properties/>
+		<system-out>initial project lower=314 first=409 second=398 kits=5,6
+retarget lower=314 first=409 second=422 cancelled=0
+final count=4 retarget=1 cancelled=1 carried=1 project=4294967295
+reconstructed original UID=3 stairs=5,6 replacement stage=422
+checkpoint and journal PASS tick=284
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_resilient_access_alternate_tests" classname="physical_bridge_resilient_access_alternate_tests" time="0.261931" status="run">
+		<properties/>
+		<system-out>initial project lower=302 first=397 second=410 kits=5,6
+retarget lower=301 first=396 second=385 cancelled=1
+final count=4 retarget=1 cancelled=1 carried=1 project=4294967295
+reconstructed original UID=2 stairs=5,6 replacement stage=385
+checkpoint and journal PASS tick=300
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_resilient_access_worker_tests" classname="physical_bridge_resilient_access_worker_tests" time="0.0937851" status="run">
+		<properties/>
+		<system-out>initial project lower=314 first=409 second=398 kits=5,6
+stair carrier=2 at 0,5,4 kit=5
+interrupted carrier state=0 worker=0
+replacement=1
+worker recovery count=4 replacement=1
+checkpoint and journal PASS tick=300
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_support_bank_salvage_tests" classname="physical_bridge_support_bank_salvage_tests" time="0.331405" status="run">
+		<properties/>
+		<system-out>workers before remove: 4,4 top=4
+support destroyed, state=4 deck=4
+project lower=338 kits=6,7
+final support=2 UID=1 decks=4 project=1 carried=1
+checkpoint and journal PASS tick=373
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_support_pier_salvage_tests" classname="physical_bridge_support_pier_salvage_tests" time="0.320911" status="run">
+		<properties/>
+		<system-out>workers before remove: 4,4 top=4
+support destroyed, state=4 deck=4
+project lower=314 kits=6,7
+final support=2 UID=1 decks=4 project=1 carried=1
+checkpoint and journal PASS tick=364
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_support_active_cancel_tests" classname="physical_bridge_support_active_cancel_tests" time="0.0689738" status="run">
+		<properties/>
+		<system-out>active haul UID=5 worker=1
+cancelled original carrier, state=0 worker=0
+checkpoint and journal PASS tick=303
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_combined_disaster_tests" classname="physical_bridge_combined_disaster_tests" time="0.915404" status="run">
+		<properties/>
+		<system-out>after disaster supports=0 decks=0
+recovery t=0 supports=0 decks=0 project=255 competing=0
+worker 1 1,1,4 health=10000
+worker 2 5,1,3 health=9709
+item 1 2,0,3 state=0 worker=0
+item 2 4,0,3 state=0 worker=0
+item 3 7,0,3 state=0 worker=0
+item 4 3,0,3 state=0 worker=0
+item 5 4,0,3 state=0 worker=0
+item 6 6,0,3 state=0 worker=0
+item 7 5,0,3 state=0 worker=0
+item 8 0,4,4 state=0 worker=0
+item 9 0,4,4 state=0 worker=0
+support 2 state=4 uid=1
+support 4 state=4 uid=2
+support 7 state=4 uid=3
+recovery t=200 supports=1 decks=0 project=255 competing=1
+worker 1 5,0,3 health=10000
+worker 2 6,0,3 health=9709
+item 2 5,0,3 state=2 worker=1
+item 3 6,0,3 state=2 worker=2
+item 4 3,0,3 state=0 worker=0
+item 5 0,7,4 state=3 worker=0
+item 6 6,0,3 state=0 worker=0
+item 7 5,0,3 state=0 worker=0
+support 2 state=2 uid=1
+support 4 state=4 uid=2
+support 7 state=4 uid=3
+recovery t=400 supports=3 decks=3 project=255 competing=1
+worker 1 1,7,4 health=10000
+worker 2 5,0,4 health=9709
+item 6 5,0,4 state=2 worker=2
+support 2 state=2 uid=1
+suppo...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_source_cancel_tests" classname="physical_bridge_source_cancel_tests" time="0.107749" status="run">
+		<properties/>
+		<system-out>active haul UID=5 worker=1
+cancelled original carrier, state=0 worker=0
+checkpoint and journal PASS tick=323
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_upper_cancel_tests" classname="physical_bridge_upper_cancel_tests" time="0.11702" status="run">
+		<properties/>
+		<system-out>active haul UID=6 worker=1
+cancelled original carrier, state=0 worker=0
+checkpoint and journal PASS tick=298
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_active_retarget_tests" classname="physical_bridge_active_retarget_tests" time="0.235274" status="run">
+		<properties/>
+		<system-out>initial project lower=314 first=409 second=398 kits=5,6
+active lower carrier=1 kit=5
+retarget lower=314 first=409 second=422 cancelled=0
+final count=4 retarget=1 cancelled=1 carried=1 project=4294967295
+reconstructed original UID=3 stairs=5,6 replacement stage=422
+checkpoint and journal PASS tick=278
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_clearance_recovery_tests" classname="physical_bridge_clearance_recovery_tests" time="0.688652" status="run">
+		<properties/>
+		<system-out>after disaster supports=0 decks=0
+recovery t=0 supports=0 decks=0 project=255 competing=0
+worker 1 1,1,4 health=10000
+worker 2 5,1,3 health=9709
+item 1 2,0,3 state=0 worker=0
+item 2 4,0,3 state=0 worker=0
+item 3 7,0,3 state=0 worker=0
+item 4 3,0,3 state=0 worker=0
+item 5 4,0,3 state=0 worker=0
+item 6 6,0,3 state=0 worker=0
+item 7 5,0,3 state=0 worker=0
+item 8 0,4,4 state=0 worker=0
+item 9 0,4,4 state=0 worker=0
+support 2 state=4 uid=1
+support 4 state=4 uid=2
+support 7 state=4 uid=3
+recovery t=200 supports=3 decks=1 project=255 competing=1
+worker 1 3,2,3 health=10000
+worker 2 3,0,4 health=9709
+item 5 3,0,4 state=2 worker=2
+item 6 4,1,3 state=3 worker=0
+item 7 3,1,3 state=3 worker=0
+support 2 state=2 uid=1
+support 4 state=2 uid=2
+support 7 state=2 uid=3
+final supports=3 decks=4 first support=53 first deck=168
+autonomous clearance 3,1,3 occupied=0
+autonomous clearance 4,1,3 occupied=0
+physical stair components=2
+checkpoint and journal PASS tick=650
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_clearance_industry_tests" classname="physical_bridge_clearance_industry_tests" time="0.730013" status="run">
+		<properties/>
+		<system-out>after disaster supports=0 decks=0
+recovery t=0 supports=0 decks=0 project=255 competing=0
+worker 1 1,1,4 health=10000
+worker 2 5,1,3 health=9709
+item 1 2,0,3 state=0 worker=0
+item 2 4,0,3 state=0 worker=0
+item 3 7,0,3 state=0 worker=0
+item 4 3,0,3 state=0 worker=0
+item 5 4,0,3 state=0 worker=0
+item 6 6,0,3 state=0 worker=0
+item 7 5,0,3 state=0 worker=0
+item 8 0,4,4 state=0 worker=0
+item 9 0,4,4 state=0 worker=0
+item 10 0,0,4 state=0 worker=0
+item 11 0,0,4 state=0 worker=0
+support 2 state=4 uid=1
+support 4 state=4 uid=2
+support 7 state=4 uid=3
+recovery t=200 supports=3 decks=1 project=255 competing=1
+worker 1 3,2,3 health=10000
+worker 2 3,0,4 health=9709
+item 5 3,0,4 state=2 worker=2
+item 6 3,1,3 state=3 worker=0
+item 7 4,1,3 state=3 worker=0
+item 10 0,0,4 state=0 worker=0
+item 11 0,0,4 state=0 worker=0
+support 2 state=2 uid=1
+support 4 state=2 uid=2
+support 7 state=2 uid=3
+final supports=3 decks=4 first support=53 first deck=168
+autonomous clearance 3,1,3 occupied=1
+autonomous clearance 4,1,3 occupied=1
+physi...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_cancel_replacement_tests" classname="physical_bridge_cancel_replacement_tests" time="0.108213" status="run">
+		<properties/>
+		<system-out>active haul UID=5 worker=2
+cancelled original carrier, state=0 worker=0
+cancelled carrier=2 replacement=1 kit=5
+checkpoint and journal PASS tick=318
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_published_upper_retarget_tests" classname="physical_bridge_published_upper_retarget_tests" time="0.283513" status="run">
+		<properties/>
+		<system-out>active haul UID=6 worker=2
+upper stage=398 carrier=2
+moved=1 retained=1 bridge=4
+checkpoint and journal PASS tick=294
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_clearance_lifecycle_tests" classname="physical_bridge_clearance_lifecycle_tests" time="0.731519" status="run">
+		<properties/>
+		<system-out>after disaster supports=0 decks=0
+recovery t=0 supports=0 decks=0 project=255 competing=0
+worker 1 1,1,4 health=10000
+worker 2 5,1,3 health=9709
+item 1 2,0,3 state=0 worker=0
+item 2 4,0,3 state=0 worker=0
+item 3 7,0,3 state=0 worker=0
+item 4 3,0,3 state=0 worker=0
+item 5 4,0,3 state=0 worker=0
+item 6 6,0,3 state=0 worker=0
+item 7 5,0,3 state=0 worker=0
+item 8 0,4,4 state=0 worker=0
+item 9 0,4,4 state=0 worker=0
+support 2 state=4 uid=1
+support 4 state=4 uid=2
+support 7 state=4 uid=3
+recovery t=200 supports=3 decks=1 project=255 competing=1
+worker 1 3,2,3 health=10000
+worker 2 3,0,4 health=9709
+item 5 3,0,4 state=2 worker=2
+item 6 4,1,3 state=3 worker=0
+item 7 3,1,3 state=3 worker=0
+support 2 state=2 uid=1
+support 4 state=2 uid=2
+support 7 state=2 uid=3
+final supports=3 decks=4 first support=53 first deck=168
+autonomous clearance 3,1,3 occupied=0
+autonomous clearance 4,1,3 occupied=0
+physical stair components=2
+peak owned clearance=2 saturation observed=1 remaining=2
+user adoption PASS
+empty clearance retired, ...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_clearance_lifecycle_industry_tests" classname="physical_bridge_clearance_lifecycle_industry_tests" time="0.702236" status="run">
+		<properties/>
+		<system-out>after disaster supports=0 decks=0
+recovery t=0 supports=0 decks=0 project=255 competing=0
+worker 1 1,1,4 health=10000
+worker 2 5,1,3 health=9709
+item 1 2,0,3 state=0 worker=0
+item 2 4,0,3 state=0 worker=0
+item 3 7,0,3 state=0 worker=0
+item 4 3,0,3 state=0 worker=0
+item 5 4,0,3 state=0 worker=0
+item 6 6,0,3 state=0 worker=0
+item 7 5,0,3 state=0 worker=0
+item 8 0,4,4 state=0 worker=0
+item 9 0,4,4 state=0 worker=0
+item 10 0,0,4 state=0 worker=0
+item 11 0,0,4 state=0 worker=0
+support 2 state=4 uid=1
+support 4 state=4 uid=2
+support 7 state=4 uid=3
+recovery t=200 supports=3 decks=1 project=255 competing=1
+worker 1 3,2,3 health=10000
+worker 2 3,0,4 health=9709
+item 5 3,0,4 state=2 worker=2
+item 6 3,1,3 state=3 worker=0
+item 7 4,1,3 state=3 worker=0
+item 10 0,0,4 state=0 worker=0
+item 11 0,0,4 state=0 worker=0
+support 2 state=2 uid=1
+support 4 state=2 uid=2
+support 7 state=2 uid=3
+final supports=3 decks=4 first support=53 first deck=168
+autonomous clearance 3,1,3 occupied=1
+autonomous clearance 4,1,3 occupied=1
+physi...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_project_clearance_tests" classname="physical_bridge_project_clearance_tests" time="0.751434" status="run">
+		<properties/>
+		<system-out>after disaster supports=0 decks=0
+recovery t=0 supports=0 decks=0 project=255 competing=0
+worker 1 1,1,4 health=10000
+worker 2 5,1,3 health=9709
+item 1 2,0,3 state=0 worker=0
+item 2 4,0,3 state=0 worker=0
+item 3 7,0,3 state=0 worker=0
+item 4 3,0,3 state=0 worker=0
+item 5 4,0,3 state=0 worker=0
+item 6 6,0,3 state=0 worker=0
+item 7 5,0,3 state=0 worker=0
+item 8 0,4,4 state=0 worker=0
+item 9 0,4,4 state=0 worker=0
+support 2 state=4 uid=1
+support 4 state=4 uid=2
+support 7 state=4 uid=3
+recovery t=200 supports=3 decks=1 project=255 competing=1
+worker 1 3,2,3 health=10000
+worker 2 3,0,4 health=9709
+item 5 3,0,4 state=2 worker=2
+item 6 4,1,3 state=3 worker=0
+item 7 3,1,3 state=3 worker=0
+support 2 state=2 uid=1
+support 4 state=2 uid=2
+support 7 state=2 uid=3
+final supports=3 decks=4 first support=53 first deck=168
+autonomous clearance 3,1,3 occupied=0
+autonomous clearance 4,1,3 occupied=0
+physical stair components=2
+peak owned clearance=2 saturation observed=1 remaining=2
+user adoption PASS
+empty clearance retired, ...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_project_clearance_industry_tests" classname="physical_bridge_project_clearance_industry_tests" time="0.744983" status="run">
+		<properties/>
+		<system-out>after disaster supports=0 decks=0
+recovery t=0 supports=0 decks=0 project=255 competing=0
+worker 1 1,1,4 health=10000
+worker 2 5,1,3 health=9709
+item 1 2,0,3 state=0 worker=0
+item 2 4,0,3 state=0 worker=0
+item 3 7,0,3 state=0 worker=0
+item 4 3,0,3 state=0 worker=0
+item 5 4,0,3 state=0 worker=0
+item 6 6,0,3 state=0 worker=0
+item 7 5,0,3 state=0 worker=0
+item 8 0,4,4 state=0 worker=0
+item 9 0,4,4 state=0 worker=0
+item 10 0,0,4 state=0 worker=0
+item 11 0,0,4 state=0 worker=0
+support 2 state=4 uid=1
+support 4 state=4 uid=2
+support 7 state=4 uid=3
+recovery t=200 supports=3 decks=1 project=255 competing=1
+worker 1 3,2,3 health=10000
+worker 2 3,0,4 health=9709
+item 5 3,0,4 state=2 worker=2
+item 6 3,1,3 state=3 worker=0
+item 7 4,1,3 state=3 worker=0
+item 10 0,0,4 state=0 worker=0
+item 11 0,0,4 state=0 worker=0
+support 2 state=2 uid=1
+support 4 state=2 uid=2
+support 7 state=2 uid=3
+final supports=3 decks=4 first support=53 first deck=168
+autonomous clearance 3,1,3 occupied=1
+autonomous clearance 4,1,3 occupied=1
+physi...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_source_upper_retarget_tests" classname="physical_bridge_source_upper_retarget_tests" time="0.282443" status="run">
+		<properties/>
+		<system-out>active haul UID=6 worker=2
+upper stage=398 carrier=2
+moved=1 retained=1 bridge=4
+checkpoint and journal PASS tick=299
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_exhaustion_replacement_tests" classname="physical_bridge_exhaustion_replacement_tests" time="0.111016" status="run">
+		<properties/>
+		<system-out>active haul UID=5 worker=2
+cancelled original carrier, state=0 worker=0
+cancelled carrier=2 replacement=1 kit=5
+checkpoint and journal PASS tick=318
+</system-out>
+	</testcase>
+</testsuite>

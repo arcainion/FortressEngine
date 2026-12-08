@@ -1,0 +1,2 @@
+[1/2] Building CXX object CMakeFiles/structural_graph_recovery_tests.dir/tests/structural_hydrology.cpp.o
+[2/2] Linking CXX executable structural_graph_recovery_tests

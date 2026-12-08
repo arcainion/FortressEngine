@@ -1,0 +1,1 @@
+missing stair rejection, vertical movement, excavation and recovery PASS

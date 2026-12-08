@@ -1,0 +1,13 @@
+{
+  "inventory_sha256": "0a19fea8e2e56a8a7fcd8b1526559533909492bfda7770b554312c97461d54a0",
+  "shared_library_sha256": "a0cea4e73a9ab67f50f50d181bfe109927743a27343cc008a325e9e794714439",
+  "timeout_seconds": 90.0,
+  "jobs": 2,
+  "requested": [
+    "physical_bridge_concurrent_topology_control_tests",
+    "physical_bridge_concurrent_topology_cancel_tests",
+    "physical_bridge_concurrent_topology_hazard_tests",
+    "physical_bridge_concurrent_topology_physical_tests",
+    "physical_bridge_concurrent_topology_dormant_tests"
+  ]
+}

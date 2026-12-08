@@ -1,0 +1,33 @@
+{
+  "version": "0.35.8d.4d.2g.3d.84",
+  "status": "CLOSURE_THERMAL_EGRESS_TARGETED_VALIDATED",
+  "series": "OPEN",
+  "feature": 168,
+  "abi": 1,
+  "envelope": 120,
+  "journal_command": 152,
+  "native_exports": 228,
+  "registered_tests": 360,
+  "selected_passed": 54,
+  "not_rerun": 306,
+  "retained_replay_passed": 288,
+  "retained_replay_total": 288,
+  "replay_batches": [
+    286,
+    2
+  ],
+  "native_consumer": "PASS",
+  "export_set_unchanged": "PASS",
+  "steam_only_egress": "PASS_STAGED_CANONICAL_FULL_TICK",
+  "steam_haul_interruption": "PASS_STAGED_CANONICAL_FULL_TICK",
+  "adversarial_vertical_egress": "PASS_DIRECT_ROUTINE_FULL_TICK_INTEGRATION_OPEN",
+  "legacy_recycled_slot_allocation_rejections": 3,
+  "recycled_slot_safety": "PASS_LEGACY_ONLY_STRUCTURAL_RECYCLING_NOT_SUPPORTED",
+  "whole_collapse_atomicity": "NOT_QUALIFIED",
+  "provenance_rollover": "NOT_RUN",
+  "large_population_thermal_profile": "NOT_RUN",
+  "integrated_acceptance": "NOT_RUN",
+  "windows": "NOT_RUN",
+  "unity": "NOT_RUN",
+  "binding_audit": "PASS"
+}

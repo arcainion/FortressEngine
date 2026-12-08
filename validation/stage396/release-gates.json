@@ -1,0 +1,188 @@
+{
+  "version": "0.35.8d.4d.2g.3d.96",
+  "status": "CLOSURE_NATIVE_QUALIFIED_PLATFORM_ACCEPTANCE_OPEN",
+  "series": "OPEN",
+  "scope_frozen_to_closure": true,
+  "production_feature_freeze": false,
+  "feature": 173,
+  "abi": 1,
+  "envelope": 123,
+  "journal_command": 155,
+  "native_exports": 231,
+  "source_sha256": "aca24cfe9aa25fdf13202ff77b04eb505dc23fe957208847a1a9d1522962d72f",
+  "baseline_source_sha256": "aca24cfe9aa25fdf13202ff77b04eb505dc23fe957208847a1a9d1522962d72f",
+  "linux_library_sha256": "66a376f6da65aade11ae5e0242e625d7fed87fda2534dae042ed1688f6d48aef",
+  "native_build": "RETAINED_VERIFIED_LIBRARY_SELECTED_TEST_BUILD_PASS",
+  "registered_tests": 390,
+  "fresh_passed": 107,
+  "failed": 0,
+  "retained_replay_passed": 296,
+  "retained_replay_total": 296,
+  "sustained_ticks": 30000,
+  "checkpoint_cycles": 100,
+  "collapse_atomicity": {
+    "injected_rejections": 57,
+    "changed_checkpoints": 0,
+    "unrestorable_checkpoints": 0,
+    "burial_mismatch": 0,
+    "phase_mismatch": 0,
+    "ownership_failures": 0,
+    "successful_retry": "PASS",
+    "status": "PASS_SCOPED"
+  },
+  "scan_atomicity": {
+    "injected_rejections": 18,
+    "status": "PASS"
+  },
+  "phase_atomicity": {
+    "mixed": 5,
+    "full_depth": 9,
+    "status": "PASS"
+  },
+  "dense_page_isolation": {
+    "detach_rejections": 1,
+    "assign_rejections": 4,
+    "dsu_path_compression": "PASS"
+  },
+  "maximum_world_landing": {
+    "world": [
+      256,
+      256,
+      64
+    ],
+    "population": 1000,
+    "single_protected_ms": 3.956,
+    "single_unprotected_ms": 0.17,
+    "previous_v393_protected_ms": 90.99,
+    "peak_process_rss_kib": 1997412,
+    "checkpoint_bytes": 155318680,
+    "correctness": "PASS_SCOPED"
+  },
+  "repeated_profile": {
+    "scan": {
+      "samples": 100,
+      "mean_ms": 0.068,
+      "p95_ms": 0.081,
+      "max_ms": 0.175,
+      "max_requested_new_bytes": 128000
+    },
+    "landing": {
+      "samples": 30,
+      "mean_ms": 0.561,
+      "p95_ms": 0.824,
+      "max_ms": 1.113,
+      "max_requested_new_bytes": 26057952
+    }
+  },
+  "repeated_profile_note": "100 consecutive mark-reset phases and 30 separately cloned transactions from one canonical landing prestate; clone preparation excluded; actual burial and ownership each, complete checkpoint/control comparison and restoration first/last. Scalar new requested bytes sum is a bounded allocation traffic metric, not measured live heap peak or isolated RSS. Concurrent compilation/test workloads and warm allocator may affect latency.",
+  "performance_thresholds": "PROPOSED_NOT_AGREED",
+  "managed_signature_audit": 231,
+  "managed_structures": 39,
+  "managed_fields": 274,
+  "windows_msvc": "NOT_RUN",
+  "unity_player": "NOT_RUN",
+  "remaining": [
+    "Review complete native evidence",
+    "Formal disposition of proposed memory budget",
+    "Windows/MSVC and licensed Unity runtime qualification",
+    "Formal closure audit"
+  ],
+  "production_freeze_candidate": true,
+  "production_source_unchanged": true,
+  "library_unchanged": true,
+  "retained_passed": 283,
+  "combined_passed": 390,
+  "failed_or_incomplete": 0,
+  "not_rerun_this_increment": 283,
+  "not_qualified": 0,
+  "pending_executable_groups": 0,
+  "prior_evidence_not_counted_as_fresh": true,
+  "evidence_register": "validation/stage396/evidence-register.json",
+  "freeze_manifest": "validation/stage396/freeze-manifest.json",
+  "replay_execution": "RETAINED_FROM_V394_NOT_RERUN",
+  "performance_execution": "RETAINED_FROM_V394_NOT_RERUN",
+  "native_full_gate": "PASS_COMBINED_MATCHING_INPUT_EVIDENCE",
+  "batches": [
+    {
+      "name": "wave-00",
+      "passed": 19,
+      "expected": 20,
+      "returncode": 8
+    },
+    {
+      "name": "wave-01",
+      "passed": 12,
+      "expected": 12,
+      "returncode": 0
+    },
+    {
+      "name": "wave-02",
+      "passed": 8,
+      "expected": 8,
+      "returncode": 0
+    },
+    {
+      "name": "wave-03",
+      "passed": 8,
+      "expected": 8,
+      "returncode": 0
+    },
+    {
+      "name": "wave-04",
+      "passed": 8,
+      "expected": 8,
+      "returncode": 0
+    },
+    {
+      "name": "wave-05",
+      "passed": 8,
+      "expected": 8,
+      "returncode": 0
+    },
+    {
+      "name": "wave-06",
+      "passed": 8,
+      "expected": 8,
+      "returncode": 0
+    },
+    {
+      "name": "wave-07",
+      "passed": 8,
+      "expected": 8,
+      "returncode": 0
+    },
+    {
+      "name": "wave-08",
+      "passed": 8,
+      "expected": 8,
+      "returncode": 0
+    },
+    {
+      "name": "wave-09",
+      "passed": 8,
+      "expected": 8,
+      "returncode": 0
+    },
+    {
+      "name": "wave-10",
+      "passed": 8,
+      "expected": 8,
+      "returncode": 0
+    },
+    {
+      "name": "wave-11",
+      "passed": 3,
+      "expected": 3,
+      "returncode": 0
+    },
+    {
+      "name": "wave-retry",
+      "passed": 1,
+      "expected": 1,
+      "returncode": 0
+    }
+  ],
+  "infrastructure_interruptions_resolved": [
+    "structural_closure_max_scan_profile_tests"
+  ]
+}

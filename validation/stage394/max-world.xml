@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="1"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="db339ffe83bf"
+	time="101"
+	timestamp="2026-12-06T02:08:59"
+	>
+	<testcase name="structural_closure_max_world_rollback_tests" classname="structural_closure_max_world_rollback_tests" time="101.141" status="run">
+		<properties/>
+		<system-out>max-world setup phases=2071 stage=4 cursor=2195196
+landed=1 buried=1 audited=1 same=1 restored=1 stage=1 tick=1 phases=1
+world=256x256x64 cells=4194304 population=1000 phases=1 checked_mean_ms=3.956 unchecked_mean_ms=0.170 checked_max_ms=3.956 setup_peak_RSS_KiB=1339852 pair_peak_RSS_KiB=1339852 final_process_peak_RSS_KiB=1997412 canonical_checkpoint_bytes=155318680 actual_burial=1 identical_checked_unchecked=1
+</system-out>
+	</testcase>
+</testsuite>

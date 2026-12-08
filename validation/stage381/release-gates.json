@@ -1,0 +1,21 @@
+{
+  "version": "0.35.8d.4d.2g.3d.81",
+  "status": "BASALT_LOGISTICS_AND_PHASE_EGRESS_TARGETED_VALIDATED",
+  "series": "OPEN",
+  "feature": 165,
+  "abi": 1,
+  "envelope": 119,
+  "journal_activation": 151,
+  "native_exports": 226,
+  "registered_tests": 347,
+  "selected_passed": 21,
+  "not_run": 326,
+  "retained_replay_passed": 279,
+  "retained_replay_total": 279,
+  "first_replay_batch": "TIMEOUT_AFTER_278_PASS",
+  "retry": "PASS",
+  "native_abi_smoke": "PASS_WITHOUT_FIXTURES",
+  "windows_unity": "NOT_RUN",
+  "provenance_ledger": "NOT_IMPLEMENTED",
+  "new_path_fault_injection": "NOT_RUN"
+}

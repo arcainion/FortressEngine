@@ -1,0 +1,29 @@
+Internal ctest changing into directory: /tmp/fort-hydro
+UpdateCTestConfiguration  from :/tmp/fort-hydro/DartConfiguration.tcl
+Parse Config file:/tmp/fort-hydro/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/fort-hydro/DartConfiguration.tcl
+Parse Config file:/tmp/fort-hydro/DartConfiguration.tcl
+Test project /tmp/fort-hydro
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 107
+    Start 107: structural_hydrology_tests
+
+107: Test command: /tmp/fort-hydro/structural_hydrology_tests
+107: Working Directory: /tmp/fort-hydro
+107: Test timeout computed to be: 1500
+107: public water landing, conservation, checkpoint/replay PASS depth=7
+107: concurrent persistent rescue interruption and replacement PASS ticks=20
+107: actual wet geological collapse, seven water units conserved, checkpoint/replay PASS ticks=1
+1/1 Test #107: structural_hydrology_tests .......   Passed    0.01 sec
+
+The following tests passed:
+	structural_hydrology_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.01 sec

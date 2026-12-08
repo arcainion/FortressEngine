@@ -1,0 +1,33 @@
+{
+  "original_archive_sha256": "b80ffe7aff33fdea83247c923ee148762536170c9e165e60c7cc429d4fb8924c",
+  "original_entries": 3438,
+  "retained_entries": 3438,
+  "unchanged_original_entries": 3436,
+  "changed_original_entries": [
+    "FortressEngine/ENGINEERING_ROADMAP.md",
+    "FortressEngine/README.md"
+  ],
+  "added_entries_before_integrity_report": [
+    "FortressEngine/ENGINEERING_V35_8D4D2G3D73_CLOSURE.md",
+    "FortressEngine/validation/stage373-closure/audit-release.py",
+    "FortressEngine/validation/stage373-closure/audit-tests.log",
+    "FortressEngine/validation/stage373-closure/release-gates.json",
+    "FortressEngine/validation/stage373-closure/strict-gate.log",
+    "FortressEngine/validation/stage373-closure/test-audit-release.py",
+    "FortressEngine/validation/stage373-closure/uploaded-filenames.json",
+    "FortressEngine/validation/stage373-closure/windows-73/build.log",
+    "FortressEngine/validation/stage373-closure/windows-73/cmake-version.log",
+    "FortressEngine/validation/stage373-closure/windows-73/configure.log",
+    "FortressEngine/validation/stage373-closure/windows-73/foundation-acceptance.log",
+    "FortressEngine/validation/stage373-closure/windows-73/native-consumer.log",
+    "FortressEngine/validation/stage373-closure/windows-73/native-ctest.log",
+    "FortressEngine/validation/stage373-closure/windows-73/native-preflight-build.log",
+    "FortressEngine/validation/stage373-closure/windows-73/portability-preflight-build.log",
+    "FortressEngine/validation/stage373-closure/windows-73/unity-build.log",
+    "FortressEngine/validation/stage373-closure/windows-73/unity-create.log",
+    "FortressEngine/validation/stage373-closure/windows-73/unity-runtime-pass.txt",
+    "FortressEngine/validation/stage373-closure/windows-73/unity-runtime.log",
+    "FortressEngine/validation/stage373-closure/windows-evidence.json"
+  ],
+  "all_original_source_and_test_files_unchanged": true
+}

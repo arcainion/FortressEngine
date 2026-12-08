@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="15"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="c5cc4bbee887"
+	time="3"
+	timestamp="2026-12-06T08:56:17"
+	>
+	<testcase name="structural_thermal_safety_column_tests" classname="structural_thermal_safety_column_tests" time="0.0432131" status="run">
+		<properties/>
+		<system-out>column tick=49 failures=1 present=0 control=1 item=0
+</system-out>
+	</testcase>
+	<testcase name="structural_thermal_safety_stair_tests" classname="structural_thermal_safety_stair_tests" time="0.0424037" status="run">
+		<properties/>
+		<system-out>stair tick=41 failures=1 present=0 control=1 item=0
+</system-out>
+	</testcase>
+	<testcase name="structural_thermal_safety_floor_tests" classname="structural_thermal_safety_floor_tests" time="0.046412" status="run">
+		<properties/>
+		<system-out>floor tick=95 failures=1 present=0 control=1 item=0
+</system-out>
+	</testcase>
+	<testcase name="structural_thermal_safety_atomic_tests" classname="structural_thermal_safety_atomic_tests" time="0.236241" status="run">
+		<properties/>
+		<system-out>mode=0 allocation failures rejected=5
+mode=1 allocation failures rejected=5
+ATOMIC_HARVEST_PASS rejects=10
+</system-out>
+	</testcase>
+	<testcase name="structural_basalt_logistics_activation_tests" classname="structural_basalt_logistics_activation_tests" time="0.0452454" status="run">
+		<properties/>
+		<system-out>BASALT_LOGISTICS_ACTIVATION_PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_basalt_logistics_transport_tests" classname="structural_basalt_logistics_transport_tests" time="0.319826" status="run">
+		<properties/>
+		<system-out>completed=49 transported=3 interrupted=-1 evacuated=-1 uids=1,2 states=0,4 units=7,0
+CROSS_SITE_BASALT_PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_basalt_logistics_egress_tests" classname="structural_basalt_logistics_egress_tests" time="0.323068" status="run">
+		<properties/>
+		<system-out>completed=58 transported=3 interrupted=21 evacuated=22 uids=1,2 states=4,0 units=0,7
+CROSS_SITE_BASALT_PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_thermal_egress_steam_tests" classname="structural_thermal_egress_steam_tests" time="0.0517871" status="run">
+		<properties/>
+		<system-out>steam remaining=3 temperature=312 worker=7,6,4 steps=1 hp=10000
+</system-out>
+	</testcase>
+	<testcase name="structural_thermal_egress_vertical_tests" classname="structural_thermal_egress_vertical_tests" time="0.0247757" status="run">
+		<properties/>
+		<system-out>full-depth origin, blocked lateral flood, valid upward stair, invalid directional stair and zero budget PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_thermal_egress_interrupt_tests" classname="structural_thermal_egress_interrupt_tests" time="0.0683883" status="run">
+		<properties/>
+		<system-out>steam interruption=5 stored=27 original UID=1
+</system-out>
+	</testcase>
+	<testcase name="structural_thermal_egress_recycled_tests" classname="structural_thermal_egress_recycled_tests" time="0.0077292" status="run">
+		<properties/>
+		<system-out>legacy retired-slot allocation rejections=3; new UID and canonical replay PASS; structural mode rejects legacy recycling activation
+</system-out>
+	</testcase>
+	<testcase name="structural_thermal_scale_rollover_tests" classname="structural_thermal_scale_rollover_tests" time="0.815529" status="run">
+		<properties/>
+		<system-out>physical merges=4101 retained=4096 capacity=4096 payload_bytes=131072 oldest donor=12 newest donor=8202 injected allocation rejects=2 canonical restore and post-rollover full-tick replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_thermal_scale_100_tests" classname="structural_thermal_scale_100_tests" time="0.420645" status="run">
+		<properties/>
+		<system-out>population=100 ticks=20 active=10586 saturated=20 probes=81920 distinct cursors=20 attempts=430 steps=430 alive=100 mean_ms=2.46145 p95_ms=3.15148 max_ms=3.1831 legacy_1000_queries_ms=28.9548 optimized_1000_queries_ms=26.9054 equal_routes_budgets=1000
+</system-out>
+	</testcase>
+	<testcase name="structural_thermal_scale_500_tests" classname="structural_thermal_scale_500_tests" time="0.53854" status="run">
+		<properties/>
+		<system-out>population=500 ticks=20 active=10586 saturated=20 probes=81920 distinct cursors=20 attempts=7063 steps=1626 alive=500 mean_ms=4.98439 p95_ms=5.90292 max_ms=6.55437 legacy_1000_queries_ms=29.2216 optimized_1000_queries_ms=25.5335 equal_routes_budgets=1000
+</system-out>
+	</testcase>
+	<testcase name="structural_thermal_scale_1000_tests" classname="structural_thermal_scale_1000_tests" time="0.563047" status="run">
+		<properties/>
+		<system-out>population=1000 ticks=20 active=10586 saturated=20 probes=81920 distinct cursors=20 attempts=17063 steps=1626 alive=1000 mean_ms=5.02446 p95_ms=5.70983 max_ms=5.86839 legacy_1000_queries_ms=28.3438 optimized_1000_queries_ms=25.4074 equal_routes_budgets=1000
+</system-out>
+	</testcase>
+</testsuite>

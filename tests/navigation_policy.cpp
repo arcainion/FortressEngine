@@ -1,0 +1,9 @@
+#include "fortress.h"
+#include <vector>
+#include <iostream>
+#include <memory>
+#define CHECK(x) do{if(!(x)){std::cerr<<#x<<" line "<<__LINE__<<'\n';return 1;}}while(0)
+static std::vector<uint8_t> save(DFWorld* w){uint32_t n=0;if(df_save_size(w,&n))return {};std::vector<uint8_t>b(n);if(df_save(w,b.data(),n))return {};return b;}
+static uint32_t get(const std::vector<uint8_t>& b,size_t i){uint32_t n=0;for(int k=0;k<4;++k)n|=uint32_t(b[i+k])<<(8*k);return n;}
+int main(){using W=std::unique_ptr<DFWorld,decltype(&df_destroy)>;DFConfig c{64,4,3,1,42};W w(df_create(&c),df_destroy);CHECK(w);CHECK(!df_designate_mine(w.get(),63,0,1));bool accepted=false;for(int i=0;i<20&&!accepted;++i){CHECK(!df_step(w.get(),1));DFPortalWorkStats s{};CHECK(!df_get_portal_work_stats(w.get(),&s));accepted=s.accepted>0;}CHECK(accepted);auto before=save(w.get());CHECK(!before.empty());CHECK(!df_place_wall(w.get(),0,3,1));auto retained=save(w.get());CHECK(retained.size()==before.size());W loaded(df_load(retained.data(),uint32_t(retained.size())),df_destroy);CHECK(loaded&&save(loaded.get())==retained);uint32_t goal=get(retained,retained.size()-8);CHECK(!df_place_wall(w.get(),goal%64,(goal/64)%4,goal/256));auto invalidated=save(w.get());CHECK(invalidated.size()<retained.size());W restored(df_load(invalidated.data(),uint32_t(invalidated.size())),df_destroy);CHECK(restored);for(int i=0;i<200;++i){CHECK(!df_step(w.get(),1)&&!df_step(restored.get(),1));}CHECK(save(w.get())==save(restored.get()));
+ c.dwarves=33;W large(df_create(&c),df_destroy);CHECK(large);CHECK(!df_designate_mine(large.get(),63,0,1));for(int i=0;i<200;++i){CHECK(!df_step(large.get(),1));DFPortalWorkStats s{};CHECK(!df_get_portal_work_stats(large.get(),&s)&&s.attempts==0);}CHECK(!df_copy_jobs(large.get(),nullptr,0));std::cout<<"Small-world portal acceptance, unrelated removal retention, affected removal invalidation, restoration and large-population policy passed\n";}

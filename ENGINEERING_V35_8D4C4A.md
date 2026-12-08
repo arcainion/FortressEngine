@@ -1,0 +1,14 @@
+# v0.35.8d.4c.4a — Inventory targets and prerequisite planning
+
+Native feature 64, ABI 1, outer save envelope 53 (60 bytes), journal command 78. `df_set_structural_inventory_target(world,type,count)` accepts types 1–11, counts 0–10000 after structural nutrition activation. Only registered recipe outputs can be replenished; raw inputs are externally supplied. A zero target stops further target-driven replenishment but does not cancel existing orders. Existing manual and automatic orders share the same queues. Worlds never configured retain previous serialization.
+
+Every tenth tick (tick modulo 10 equals 1), the planner starts with accessible material indexes, credits accessible hauling and held items once, then debits outstanding recipe inputs and credits outstanding outputs, including legacy kitchen orders. Nutrition reservations are excluded. It traverses the fixed reverse topological recipe order (forge, masonry, smelter, stoneworker, kitchen, brewery), validating unique outputs and dependency ranks before planning. It visits at most 384 workshop candidates and generates at most 64 new orders per interval, in deterministic tile order; each workshop has its existing 10000-order cap. Accounting also traverses the hauling vector and held inputs. Missing raw materials leave finite outstanding orders rather than generating raw resources. Buried workshops retain queued orders; new orders are only assigned to passable workshop tiles. Recovered inventory can coexist with previously queued replenishment, so targets are not hard maximums. No cancellation, fairness guarantee, global reachability analysis, or raw-material procurement is provided. The fixed registry is checked for cycles, not a runtime editable graph.
+
+## Executed Linux Release qualification
+
+* `structural_industrial_planner_tests`: passed both branches. One pickaxe target generated one forge and one smelt order without manual queue commands; 101 ticks of missing materials caused no queue growth. Supplied ore and two coal yielded one pickaxe; checkpoint restoration each production tick and full command replay were byte identical. Total test horizon 382 ticks, including shortage and post-production stability periods.
+* Actual burial of an existing pickaxe generated a replacement order; actual forge collapse retained it. Excavation and target removal retained the existing order. A checksum-corrected malformed target was rejected.
+* `structural_quantity_crafting_tests`: passed against current source. Final two-test CTest: 2/2, 2.01 s.
+* Forge compatibility build timed out; remaining compatibility tests, shared library, Windows and Unity not executed. Cycle rejection is implemented but no injected-cycle regression; large-population performance not measured.
+
+Logs are in validation/ with industrial filenames.

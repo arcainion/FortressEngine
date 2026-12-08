@@ -1,0 +1,10 @@
+Internal ctest changing into directory: /tmp/buildforge
+Test project /tmp/buildforge
+    Start 89: structural_smelting_tests
+1/2 Test #89: structural_smelting_tests ........   Passed    0.79 sec
+    Start 90: structural_forge_tests
+2/2 Test #90: structural_forge_tests ...........   Passed    0.23 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   1.03 sec

@@ -1,0 +1,30 @@
+Internal ctest changing into directory: /tmp/build358d1b
+UpdateCTestConfiguration  from :/tmp/build358d1b/DartConfiguration.tcl
+Parse Config file:/tmp/build358d1b/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/build358d1b/DartConfiguration.tcl
+Parse Config file:/tmp/build358d1b/DartConfiguration.tcl
+Test project /tmp/build358d1b
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 77
+    Start 77: structural_resource_spatial_tests
+
+77: Test command: /tmp/build358d1b/structural_resource_spatial_tests
+77: Working Directory: /tmp/build358d1b
+77: Test timeout computed to be: 1500
+77: 1000,1,0.252821
+77: 10000,1,0.258722
+77: 100000,1,0.310124
+77: 3 buried, 3 recovered, 4 unique items conserved; geological conservation, malformed save, checkpoint and journal replay PASS
+1/1 Test #77: structural_resource_spatial_tests ...   Passed    0.40 sec
+
+The following tests passed:
+	structural_resource_spatial_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.40 sec

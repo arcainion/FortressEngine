@@ -1,0 +1,21 @@
+# Current v0.35.8d.4d.2g.4.35 — Generalized terrain-stage transit and autonomous final-barrier recovery
+
+**TARGETED_VALIDATED / REPLAY_SWEEP_PARTIAL / SERIES_OPEN.** Feature 204, ABI 1, envelope 153, command 187; 265 exports. Fresh native 169/504 (all 164 prior, two new, three additional historical cases); independent replay 111/381. Nonadjacent terrain stages 343 and 368 with explicit work faces 342 and 356 restore all seven original structural components in 499 ticks; v4.34 planner finds no route in the controlled topology. Later-stage replacement passes 346 allocation rejections, selects on the next tick and restores access in 11 ticks after alternate approach clearance. Original unchanged-topology final-wall diagnostic still fails at 160 ticks. Windows/Unity NOT_RUN. See `ENGINEERING_V35_8D4D2G4_35.md` and `validation/stage440/release-gates.json`.
+
+**Next:** v4.36 — Diagnose unchanged final-barrier feasibility and expand physically safe alternate routes; exact natural-stair capacity exhaustion and recovery, environmental foundation-loss transactions, partially collapsed vertical routes, and large-world transaction latency/peak memory. Expand outstanding native and replay coverage. Keep series open.
+
+## Production implementation
+
+`df_enable_transit_terrain_recovery` requires dynamic terrain mode and no pending terrain project. Journal command 187 and envelope 153 persist four explicit work faces in addition to the staged route and upward mask. C ABI remains 1. The bounded same-level BFS treats only the prospective just-carved landing as hypothetical and considers only existing safe, open, walkable transit cells beyond it. It explores at most four steps and 64 cells, charging the existing expansion budget. Work faces are included in exclusive ownership. Intermediate walking cells are not reserved and are revalidated before execution. Real worker movement uses the existing safe-route mechanism. Older modes retain adjacent-stage semantics. No new fabricated resources or movement shortcuts.
+
+## Executed evidence
+
+- `physical_bridge_transit_terrain_tests`: controlled open terrain at 344 and 356 and protected adjacent approaches; old planner finds no candidate; new route 343,368, faces 342,356. Publication at tick 89. Actual worker walks to the next face before excavation. Full reconstruction 499 ticks, seven original kits, worker health 9909. Each checkpoint restores byte-identically; malformed face record and invalid command rejected; replay passes.
+- `physical_bridge_transit_replan_tests`: starting from historical turning fixture, heat original final barrier 368 after first wall 367 is excavated and remove stockpile at (7,7,4). Replacement barrier 379 selected in one tick and access restored in 11 ticks. Scoped replacement preflight/reservation fault sweep: 346 injected allocation rejections, unchanged authoritative checkpoints, successful same-world retry. Journal replay passes.
+- Unchanged-topology diagnostic `transit_replan_no_clearance` fails after 160 ticks. No claim of global infeasibility or full reconstruction on replacement route.
+- All 164 previously passing tests rerun, two new and three additional historical tests passed (rescue frontier, rescue reservations, structural burial ledger). Initial bridge batch was interrupted after 106 passes; final eight rerun and passed. Fresh native total 169/504. 61 prior, two new and 48 additional historical independent replay fixtures passed, total 111/381.
+- Native ABI smoke: 265 exports, 20,000 paired ticks, 10,000 continuous ticks, 100 checkpoint cycles. Source ABI audit 265 C/C# signatures, 39 layouts and 274 fields; synthetic platform auditor 14/14. Baseline 1,395 and updated 1,401 frozen input hashes verified. Windows/MSVC and licensed Unity NOT_RUN.
+
+## Remaining qualifications
+
+Four excavation stages and bounded horizontal transit remain; unrestricted transit, downward transitions, and exact capacity exhaustion not qualified. Successful fixture uses controlled terrain preparation and relocation of existing kits. Replacement qualification requires explicit alternate clearance. Environmental foundation-loss atomicity, collapse recovery, whole-tick rollback and large-world peak live memory/latency remain open. 335 native cases and 270 replay fixtures not executed. See logs and release gates in `validation/stage440`.

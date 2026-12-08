@@ -1,0 +1,42 @@
+{
+  "version": "0.35.8d.4d.2g.4.26",
+  "status": "TARGETED_VALIDATED_REPLAY_SWEEP_PARTIAL_SERIES_OPEN",
+  "series_closed": false,
+  "feature": 196,
+  "abi": 1,
+  "checkpoint_envelope": 145,
+  "journal_command": 178,
+  "exports": 256,
+  "registered_native_tests": 489,
+  "linux_native_passed": 152,
+  "linux_native_failed": 0,
+  "linux_native_not_run": 337,
+  "prior_cases_rerun": 150,
+  "new_cases_passed": 2,
+  "native_replay_passed": 49,
+  "replay_fixtures": 367,
+  "native_replay_not_run_or_incomplete": 318,
+  "frozen_inputs": 1359,
+  "windows": "NOT_RUN",
+  "unity": "NOT_RUN",
+  "source_sha256": "ab23dca409471be9a22015ec99cedbd136ee9f1f9d3611405d4710266aec1056",
+  "linux_library_sha256": "a98c66bb9d5d5a337dbf3062ab743b4c032a1322167ea638170bc757d22220b9",
+  "qualification": {
+    "deck_reopening_allocation_atomicity": "PASS_123_REJECTIONS_UNCHANGED_CHECKPOINTS_SAME_WORLD_RETRY",
+    "material_readiness_predicate": "PASS_CONTROLLED_DISCONNECTED_KIT_TILE_403",
+    "complete_saturated_reconstruction": "PASS_539_TICKS_ALL_7_ORIGINAL_STRUCTURAL_KITS",
+    "envelope_145_restore": "PASS",
+    "invalid_command_178": "PASS",
+    "native_abi_smoke": "PASS",
+    "alternate_survivor_no_donor": "FAIL_DIAGNOSTIC_1400_TICKS_LIVING_WORKER_2_BOTH_SPARE_KITS_DISCONNECTED",
+    "persistent_stair_footprint": "NOT_IMPLEMENTED",
+    "stair_drain_atomicity": "OPEN",
+    "large_world_transaction_memory": "OPEN"
+  },
+  "limitations": [
+    "Donorless worker-2-only reconstruction fails at 1400 recovery ticks with health 9909 and spare masonry kits at tile 432. No donor-independent access mechanism implemented.",
+    "One deck publication per scoped transaction; whole tick and other non-deck reopen operations not covered. Material readiness is local, not a global dependency solver. The controlled disconnected-kit predicate probe is not an end-to-end multi-span cycle resolution.",
+    "Existing saturated fixture includes controlled checkpoint, physical supplies, cooling and extra permanent storage, no additional staircase kits. Original span reconstructed; unrelated span remains incomplete.",
+    "Only 152 native and 49 replay cases freshly rerun; Windows/MSVC and Unity NOT_RUN."
+  ]
+}

@@ -1,0 +1,8 @@
+[100%] Building CXX object CMakeFiles/structural_surface_navigation_tests.dir/tests/structural_surface_navigation.cpp.o
+[100%] Linking CXX executable structural_surface_navigation_tests
+[100%] Built target structural_surface_navigation_tests
+[  0%] Building CXX object CMakeFiles/structural_staircase_tests.dir/tests/structural_staircase.cpp.o
+gmake[3]: *** [CMakeFiles/structural_staircase_tests.dir/build.make:79: CMakeFiles/structural_staircase_tests.dir/tests/structural_staircase.cpp.o] Terminated
+gmake[2]: *** [CMakeFiles/Makefile2:4870: CMakeFiles/structural_staircase_tests.dir/all] Terminated
+gmake[1]: *** [CMakeFiles/Makefile2:4877: CMakeFiles/structural_staircase_tests.dir/rule] Terminated
+gmake: *** [Makefile:1973: structural_staircase_tests] Terminated

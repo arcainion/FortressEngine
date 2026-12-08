@@ -1,0 +1,8 @@
+{
+  "structural_foundation_tests": "1df065a0266c1f4f622223fd54673d0cc8a11c3c313fe6efa0cccab6b475b336",
+  "structural_graph_cache_tests": "c8cdb190f8dafa1d69ee0a8ee08beb5fafeb4fae969e8c06a5406ab6fee3e7d4",
+  "structural_graph_failure_tests": "aec3d07399ecb452d90366c7b150bf1aa97eeae09e73e8af2227a80d728c1d88",
+  "structural_graph_recovery_tests": "4b0f14861affd81a51b065c394c42707022c21c538bf51217e50ec044108aec3",
+  "structural_gravity_safety_tests": "aac23c0636dd1db61e4f75866e4e04616e9171fc9166fadb6400e2c696ebc34a",
+  "structural_hauling_emergency_tests": "fa406f5cc43272d52f4f8f4a977760bbdeb4e99ad09a975bbde29af7ac50ca4a"
+}

@@ -1,0 +1,14 @@
+Internal ctest changing into directory: /tmp/graphbuild
+Test project /tmp/graphbuild
+    Start 101: structural_infrastructure_tests
+1/4 Test #101: structural_infrastructure_tests ...   Passed    0.02 sec
+    Start 107: structural_hydrology_tests
+2/4 Test #107: structural_hydrology_tests ........   Passed    0.79 sec
+    Start 108: structural_foundation_tests
+3/4 Test #108: structural_foundation_tests .......   Passed    0.01 sec
+    Start 109: structural_support_graph_tests
+4/4 Test #109: structural_support_graph_tests ....   Passed    0.02 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   0.84 sec

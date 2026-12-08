@@ -1,0 +1,14 @@
+# v0.15 — initial transactional multi-input manufacturing
+Based on the supplied v0.14 archive. The new masonry-kit recipe (kind 2) combines two physical stone blocks (type 3) into one kit (type 4) at an existing stoneworking station. It is a deliberately simple first multi-input recipe, not a complete recipe registry. The kit is a physical output but has no construction use yet.
+
+## Lifecycle
+Both reachable, distinct inputs must be found before either is reserved. The worker transports one item at a time. The first remains staged at the work face (state 7) while the second is collected. After 30 work ticks, the first item becomes the kit and the second is marked consumed. Cancellation or death releases both items without consuming them. Reservation and commit are logical transactions in the single-threaded simulation; allocation failure atomicity is not guaranteed. The first item's ID is retained. The second remains a tombstone.
+
+## API and persistence
+`df_queue_masonry_kit(world,x,y,z)` and C# `QueueMasonryKit` queue one order. Use the existing cancellation API and item snapshots. Multiple reserved items may legitimately share one worker ID for a single order. ABI 1 is retained; feature version 15. Save version 6 adds the second input index and permits state 7 and material type 4. Versions 1–5 remain accepted. Journal command 12 records the new order. Existing order snapshots expose only the first input ID; all reservations can be inspected via item snapshots. Do not use the new save format with old engines. Cross-version replay equivalence is not guaranteed.
+
+## Evidence
+See validation/linux-v15.txt, manufacturing-v15.txt, economy-stress-v15.txt and navigation-stress-v15.txt. The manufacturing fixture mines four stones, makes two blocks, confirms no reservation with only one block, stages the first input, saves/restores, cancels and retries, verifies one kit and two remaining resources, and checks exact replay. Existing finite 1,000-worker mining/hauling benchmarks are unchanged in completion ticks. These do not measure sustained manufacturing.
+
+## Limitations / next increment
+No generalized material or recipe registry yet, no coal extraction, smelting or forging, no quantity stacks, filtered stockpiles, material-dependent workshop buildings, stable independent job IDs or tombstone reclamation. Two-input selection can scan the entire item vector and is not bounded by the navigation budget; the existing first-16 job candidate limit can still cause starvation. Dedicated worker-death and competing multi-input order tests, fault-injection tests, 10,000 active items, sustained mixed workload and Windows/Unity runtime testing remain outstanding. Next: indexed material availability, fair order scheduling, data-driven recipe definitions and physical coal/ore recipes; add bounded workload and competing-order tests before scaling.

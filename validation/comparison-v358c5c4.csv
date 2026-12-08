@@ -1,0 +1,7 @@
+scenario,policy,recovered,deaths,burial_hp_lost,total_bfs,peak_bfs,first_victim,hp2,hp3
+0,health_legacy,0,2,650,397,205,2,0,0
+0,deadline_persistent,1,1,550,0,0,3,0,100
+1,health_legacy,0,2,2500,1794,205,2,0,0
+1,deadline_persistent,1,1,1450,197,197,3,0,1050
+2,health_legacy,2,0,1400,3,3,2,550,50
+2,deadline_persistent,2,0,1400,3,3,2,550,50

@@ -1,0 +1,64 @@
+[  1%] Building CXX object CMakeFiles/FortressEngine.dir/src/engine.cpp.o
+[  3%] Linking CXX shared library libFortressEngine.so
+[  3%] Built target FortressEngine
+[  4%] Building CXX object CMakeFiles/item_lifecycle_tests.dir/tests/item_lifecycle.cpp.o
+[  6%] Linking CXX executable production_recovery_tests
+[  8%] Linking CXX executable automation_tests
+[  9%] Linking CXX executable farming_stress
+[ 11%] Linking CXX executable nutrition_tests
+[ 14%] Linking CXX executable nutrition_stress
+[ 12%] Linking CXX executable long_horizon_stress
+[ 16%] Linking CXX executable sustainability_stress
+[ 17%] Built target automation_tests
+[ 19%] Linking CXX executable farming_tests
+[ 20%] Built target sustainability_stress
+[ 22%] Linking CXX executable metallurgy_tests
+[ 24%] Built target production_recovery_tests
+[ 25%] Built target farming_stress
+[ 27%] Built target nutrition_tests
+[ 29%] Linking CXX executable manufacturing_tests
+[ 30%] Built target farming_tests
+[ 32%] Built target nutrition_stress
+[ 33%] Linking CXX executable construction_tests
+[ 35%] Linking CXX executable economy_tests
+[ 37%] Built target long_horizon_stress
+[ 38%] Linking CXX executable economy_stress
+[ 40%] Linking CXX executable navigation_policy_tests
+[ 41%] Linking CXX executable autonomous_portal_tests
+[ 43%] Built target metallurgy_tests
+[ 45%] Built target manufacturing_tests
+[ 46%] Linking CXX executable portal_tests
+[ 48%] Built target navigation_policy_tests
+[ 50%] Linking CXX executable removal_benchmark
+[ 51%] Built target economy_stress
+[ 53%] Built target economy_tests
+[ 54%] Linking CXX executable chunk_graph_tests
+[ 56%] Linking CXX executable navigation_stress
+[ 58%] Linking CXX executable topology_tests
+[ 59%] Built target construction_tests
+[ 61%] Built target autonomous_portal_tests
+[ 62%] Linking CXX executable incremental_tests
+[ 64%] Linking CXX executable resumable_tests
+[ 66%] Built target portal_tests
+[ 67%] Built target navigation_stress
+[ 72%] Built target removal_benchmark
+[ 72%] Built target chunk_graph_tests
+[ 72%] Built target incremental_tests
+[ 74%] Built target topology_tests
+[ 75%] Built target resumable_tests
+[ 77%] Linking CXX executable fortress_tests
+[ 79%] Linking CXX executable fortress_benchmark
+[ 80%] Linking CXX executable scalability_benchmark
+[ 82%] Linking CXX executable connectivity_tests
+[ 83%] Linking CXX executable persistence_tests
+[ 85%] Linking CXX executable scheduling_tests
+[ 87%] Built target fortress_tests
+[ 88%] Linking CXX executable replay_tests
+[ 90%] Built target fortress_benchmark
+[ 91%] Built target persistence_tests
+[ 93%] Built target scheduling_tests
+[ 95%] Built target scalability_benchmark
+[ 96%] Built target connectivity_tests
+[ 98%] Built target replay_tests
+[100%] Linking CXX executable item_lifecycle_tests
+[100%] Built target item_lifecycle_tests

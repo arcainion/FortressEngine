@@ -1,0 +1,27 @@
+Internal ctest changing into directory: /tmp/build2f
+UpdateCTestConfiguration  from :/tmp/build2f/DartConfiguration.tcl
+Parse Config file:/tmp/build2f/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/build2f/DartConfiguration.tcl
+Parse Config file:/tmp/build2f/DartConfiguration.tcl
+Test project /tmp/build2f
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 100
+    Start 100: structural_staircase_tests
+
+100: Test command: /tmp/build2f/structural_staircase_tests
+100: Working Directory: /tmp/build2f
+100: Test timeout computed to be: 1500
+100: up/down/both, physical cross-level delivery, route removal, audit, checkpoint/replay PASS ticks=96
+1/1 Test #100: structural_staircase_tests .......   Passed    0.02 sec
+
+The following tests passed:
+	structural_staircase_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.02 sec

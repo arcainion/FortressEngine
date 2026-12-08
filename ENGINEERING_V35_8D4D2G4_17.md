@@ -1,0 +1,23 @@
+# v0.35.8d.4d.2g.4.17 — Transactional worker assignment and autonomous exhaustion recovery
+
+Status: TARGETED_VALIDATED / REPLAY_SWEEP_PARTIAL / SERIES_OPEN.
+
+## Production changes
+
+Opt-in `df_enable_exhaustion_recovery` (feature 187, ABI 1, envelope 136, journal command 169, 247 exports). Requires per-project clearance. Existing activation modes, save envelopes, and replay semantics are retained. New C and managed bindings are additive. At the 32-cell cap, eligible stored materials may be physically drained from incomplete projects into safe permanent storage, excluding claimed structural kits and occupied or reserved items. Destination publication may exchange an idle, empty, unreserved, unreachable clearance cell belonging to a different registered span; legacy/global ownership is excluded. The new cell is allocated before the old authority is erased; no published checkpoint exceeds the cap. All fallible route preflight work precedes the erase-only reservation commit. Derived caches are invalidated after reservation and on preflight allocation failure. Project-kit assignments use a separate reservation path and defer movement until the next worker update. Alternative-worker selection now excludes workers with an active mining, construction or nutrition reservation. Source-reserved upper-stair retargeting validates both the worker-to-source and source-to-destination routes.
+
+## Executed qualification
+
+- Linux Release `-O1 -DNDEBUG`: shared library, direct-source fault executable, reassignment executable, platform consumer compiled.
+- Controlled exact 32-cell exhaustion fixture: actual simulation ticks emptied cell 384, and the production publication helper replaced it with cell 304 while the other registered span remained incomplete. No user adoption or removal command. No permanent destination in separate drain fixture left checkpoint unchanged; adding permanent capacity enabled physical draining and source retirement in 21 ticks, with replay.
+- Scoped drain-reservation allocation sweep: 36 rejected allocations, unchanged checkpoint, logistics audit, successful same-world retry. Actual cancellation and re-publication followed by distinct worker reservation sweep: 51 rejected allocations, unchanged checkpoint, audit, retry. Controlled no-alternate-worker state permits previous carrier to reserve the original kit.
+- Actual worker replacement: worker 2 released kit UID 5; worker 1 acquired it, bridge recovered at tick 318. Actual upper-stair source-reserved retarget: worker 2 retained UID 6 and bridge recovered at tick 299. Both checkpoint restoration and journal replay passed. Invalid activation command payload rejected; envelope 136 round-trip passed.
+- 148/467 native cases freshly passed (143 prior + 5 new); 319 not run. 32/350 independent replay triples passed (2 new + 30 historical); 318 not rerun. ABI: 247 exports/signatures, 39 layouts, 274 fields, 20,000 paired ticks, 10,000 continuous ticks, 100 checkpoint cycles. Platform auditor 14/14 synthetic cases. Windows/Unity NOT_RUN.
+
+## Limitations and decisions
+
+The cap fixture uses controlled checkpoint-valid occupancy and actual hauling ticks followed by direct invocation of the production publication helper. It is not an end-to-end naturally saturated multi-span recovery or proof of automatic deadlock resolution. Draining needs safe permanent capacity. Exchange excludes legacy ownership, and a bounded route search may reject viable distant paths. No-alternate fallback is tested at the reservation boundary using a controlled unavailable-worker state, not complete single-worker reconstruction. The fault sweeps apply to reservations, not movement, cancellation of the resulting haul, or whole-tick rollback. The source-reserved retarget scenario passes end to end, but an exact-state retarget fault sweep has not been run. A first replacement-atomic harness passed the bank coordinate instead of the required interior bridge coordinate; corrected harness passes. The initial platform-probe build lacked the opt-in CMake flag; corrected configuration passes. Historical test and platform evidence remains intact. Large-world rollback memory/latency unmeasured.
+
+## Next increment — v4.18
+
+Generalized autonomous saturation recovery and rollback-scale qualification: end-to-end scheduler-driven capacity exchange across incomplete spans, no-permanent-destination recovery with later capacity, multi-span fairness and anti-oscillation, exact source-reserved retarget fault sweep and cap-exchange allocation atomicity, full single-worker recovery, rollback memory/latency at representative world sizes, outstanding native/replay tests. Keep multi-level access and excavation behind the remaining release gates.

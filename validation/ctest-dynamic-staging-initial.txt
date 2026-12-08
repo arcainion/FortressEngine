@@ -1,0 +1,30 @@
+Internal ctest changing into directory: /tmp/stagebuild
+UpdateCTestConfiguration  from :/tmp/stagebuild/DartConfiguration.tcl
+Parse Config file:/tmp/stagebuild/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/stagebuild/DartConfiguration.tcl
+Parse Config file:/tmp/stagebuild/DartConfiguration.tcl
+Test project /tmp/stagebuild
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 97
+    Start 97: structural_dynamic_staging_tests
+
+97: Test command: /tmp/stagebuild/structural_dynamic_staging_tests
+97: Working Directory: /tmp/stagebuild
+97: Test timeout computed to be: 1500
+97: 11: n->items.size()==3&&n->items[0].state==3&&n->items[1].state==3&&n->items[2].state==4
+1/1 Test #97: structural_dynamic_staging_tests ...***Failed    0.15 sec
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.16 sec
+
+The following tests FAILED:
+	 97 - structural_dynamic_staging_tests (Failed)
+Errors while running CTest
+Output from these tests are in: /tmp/stagebuild/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.

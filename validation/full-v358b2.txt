@@ -1,0 +1,95 @@
+Internal ctest changing into directory: /tmp/fort358b2
+Test project /tmp/fort358b2
+      Start 47: structural_burial_world_tests
+      Start  1: safe_thermal_route_tests
+      Start  2: environmental_telemetry_tests
+      Start  3: thermal_hazard_tests
+ 1/47 Test  #3: thermal_hazard_tests .....................   Passed    0.01 sec
+      Start  4: populated_thermal_tests
+ 2/47 Test  #1: safe_thermal_route_tests .................   Passed    0.04 sec
+      Start  5: thermal_hydraulic_tests
+ 3/47 Test  #5: thermal_hydraulic_tests ..................   Passed    0.01 sec
+      Start  6: vapor_tests
+ 4/47 Test  #2: environmental_telemetry_tests ............   Passed    0.07 sec
+      Start  7: thermal_tests
+ 5/47 Test #47: structural_burial_world_tests ............   Passed    0.09 sec
+      Start  8: phase_tests
+ 6/47 Test  #6: vapor_tests ..............................   Passed    0.30 sec
+      Start  9: flood_hazard_tests
+ 7/47 Test  #9: flood_hazard_tests .......................   Passed    0.02 sec
+      Start 10: hydraulic_structure_tests
+ 8/47 Test  #4: populated_thermal_tests ..................   Passed    0.40 sec
+      Start 11: populated_fluid_tests
+ 9/47 Test #11: populated_fluid_tests ....................   Passed    0.06 sec
+      Start 12: fluid_tests
+10/47 Test #10: hydraulic_structure_tests ................   Passed    1.11 sec
+      Start 13: geology_tests
+11/47 Test #12: fluid_tests ..............................   Passed    1.10 sec
+      Start 14: automation_tests
+12/47 Test #14: automation_tests .........................   Passed    0.09 sec
+      Start 15: item_lifecycle_tests
+13/47 Test #15: item_lifecycle_tests .....................   Passed    0.06 sec
+      Start 16: sustainability_recovery_tests
+14/47 Test  #8: phase_tests ..............................   Passed    2.40 sec
+      Start 17: nutrition_tests
+15/47 Test #17: nutrition_tests ..........................   Passed    0.27 sec
+      Start 18: production_recovery_tests
+16/47 Test #18: production_recovery_tests ................   Passed    0.01 sec
+      Start 19: farming_tests
+17/47 Test #19: farming_tests ............................   Passed    0.01 sec
+      Start 20: metallurgy_tests
+18/47 Test #20: metallurgy_tests .........................   Passed    0.01 sec
+      Start 21: manufacturing_tests
+19/47 Test #21: manufacturing_tests ......................   Passed    0.01 sec
+      Start 22: construction_tests
+20/47 Test #22: construction_tests .......................   Passed    0.01 sec
+      Start 23: economy_tests
+21/47 Test #23: economy_tests ............................   Passed    0.04 sec
+      Start 24: navigation_policy_tests
+22/47 Test #24: navigation_policy_tests ..................   Passed    0.01 sec
+      Start 25: autonomous_portal_tests
+23/47 Test #25: autonomous_portal_tests ..................   Passed    0.01 sec
+      Start 26: portal_tests
+24/47 Test #13: geology_tests ............................   Passed    1.55 sec
+      Start 27: chunk_graph_tests
+25/47 Test #27: chunk_graph_tests ........................   Passed    0.05 sec
+      Start 28: topology_tests
+26/47 Test #28: topology_tests ...........................   Passed    0.01 sec
+      Start 29: resumable_tests
+27/47 Test #29: resumable_tests ..........................   Passed    0.02 sec
+      Start 30: incremental_tests
+28/47 Test #30: incremental_tests ........................   Passed    0.01 sec
+      Start 31: connectivity_tests
+29/47 Test #31: connectivity_tests .......................   Passed    0.01 sec
+      Start 32: scheduling_tests
+30/47 Test #26: portal_tests .............................   Passed    0.27 sec
+      Start 33: fortress_tests
+31/47 Test #33: fortress_tests ...........................   Passed    0.01 sec
+      Start 34: replay_tests
+32/47 Test #32: scheduling_tests .........................   Passed    0.05 sec
+      Start 35: persistence_tests
+33/47 Test #34: replay_tests .............................   Passed    0.02 sec
+      Start 36: structural_tests
+34/47 Test #35: persistence_tests ........................   Passed    0.01 sec
+      Start 37: structural_world_tests
+35/47 Test #36: structural_tests .........................   Passed    0.00 sec
+      Start 38: structural_schedule_tests
+36/47 Test #37: structural_world_tests ...................   Passed    0.01 sec
+      Start 39: populated_structural_tests
+37/47 Test #39: populated_structural_tests ...............   Passed    0.01 sec
+      Start 40: populated_structural_incremental_tests
+38/47 Test #38: structural_schedule_tests ................   Passed    0.35 sec
+      Start 41: structural_evacuation_tests
+39/47 Test #41: structural_evacuation_tests ..............   Passed    0.01 sec
+      Start 42: structural_localized_tests
+40/47 Test #42: structural_localized_tests ...............   Passed    0.45 sec
+      Start 43: structural_localized_evacuation_tests
+41/47 Test #43: structural_localized_evacuation_tests ....   Passed    0.01 sec
+      Start 44: structural_cooldown_tests
+42/47 Test #40: populated_structural_incremental_tests ...   Passed    1.50 sec
+      Start 45: structural_multi_candidate_tests
+43/47 Test  #7: thermal_tests ............................   Passed    5.18 sec
+      Start 46: structural_burial_ledger_tests
+44/47 Test #46: structural_burial_ledger_tests ...........   Passed    0.00 sec
+45/47 Test #45: structural_multi_candidate_tests .........   Passed    0.68 sec
+46/47 Test #44: structural_cooldown_tests ................   Passed    2.64 sec

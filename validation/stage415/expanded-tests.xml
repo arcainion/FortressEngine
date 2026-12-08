@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="8"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="fb79d2ea5dcf"
+	time="2"
+	timestamp="2026-12-06T22:32:32"
+	>
+	<testcase name="structural_staircase_tests" classname="structural_staircase_tests" time="0.108956" status="run">
+		<properties/>
+		<system-out>up/down/both, physical cross-level delivery, route removal, audit, checkpoint/replay PASS ticks=96
+stair kit haul staging collapse, original item identity, checkpoint/replay PASS ticks=40
+</system-out>
+	</testcase>
+	<testcase name="structural_support_graph_tests" classname="structural_support_graph_tests" time="0.0124641" status="run">
+		<properties/>
+		<system-out>dry horizontal dependency, column provenance, cascading platforms, checkpoint/replay PASS ticks=128
+wet horizontal dependency, column provenance, cascading platforms, checkpoint/replay PASS ticks=129
+</system-out>
+	</testcase>
+	<testcase name="structural_stair_support_tests" classname="structural_stair_support_tests" time="0.158941" status="run">
+		<properties/>
+		<system-out>staircase collapse mode=0 original UID recovery/reuse, unaffected stair, checkpoint/replay PASS ticks=108
+staircase collapse mode=1 original UID recovery/reuse, unaffected stair, checkpoint/replay PASS ticks=155
+stacked up/down stairs lost foundation, both original kits fell; unsupported designation rejected, pending construction blocked and resumed after support repair; replay PASS
+reverse lookup: 16 of 256 certificates visited; 240 unaffected cache hits; reference comparison and bidirectional index audit PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_stair_reconstruction_collapse_tests" classname="structural_stair_reconstruction_collapse_tests" time="0.317485" status="run">
+		<properties/>
+		<system-out>first construction tick=35
+salvage state=3 tile=1141 tick=48
+reconstruction tick=81 destroyed=0 kit=0 count=2
+</system-out>
+	</testcase>
+	<testcase name="structural_stair_reconstruction_removal_tests" classname="structural_stair_reconstruction_removal_tests" time="0.273091" status="run">
+		<properties/>
+		<system-out>first construction tick=35
+reconstruction tick=64 destroyed=0 kit=0 count=1
+second reconstruction tick=94 original UID retained
+</system-out>
+	</testcase>
+	<testcase name="structural_stair_reconstruction_activation_tests" classname="structural_stair_reconstruction_activation_tests" time="0.0373314" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="structural_stair_reconstruction_emergency_tests" classname="structural_stair_reconstruction_emergency_tests" time="2.27566" status="run">
+		<properties/>
+		<system-out>designation 16,4 rc=0 supported=1
+construction site 16,4 tick=51 built=1
+designation 16,5 rc=0 supported=1
+construction site 16,5 tick=140 built=1
+designation 20,5 rc=0 supported=1
+construction site 20,5 tick=227 built=1
+designation 20,6 rc=0 supported=1
+construction site 20,6 tick=315 built=1
+tick=317 health=8900 kit state=0 tile=4560 worker=20,14,5 routes=0
+tick=322 health=8650 kit state=0 tile=4560 worker=20,12,4 routes=1
+tick=327 health=8400 kit state=0 tile=4560 worker=16,13,4 routes=1
+tick=332 health=8150 kit state=0 tile=4560 worker=16,14,4 routes=1
+tick=337 health=7900 kit state=0 tile=4560 worker=16,14,4 routes=1
+tick=342 health=7800 kit state=0 tile=4560 worker=15,14,4 routes=0
+tick=347 health=7800 kit state=2 tile=4623 worker=15,16,4 routes=0
+tick=352 health=7800 kit state=2 tile=4628 worker=20,16,4 routes=0
+tick=357 health=7800 kit state=2 tile=5617 worker=17,15,5 routes=0
+tick=362 health=7800 kit state=2 tile=5616 worker=16,15,5 routes=0
+tick=367 health=7800 kit state=2 tile=5616 worker=16,15,5 r...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="structural_stair_reconstruction_dependent_tests" classname="structural_stair_reconstruction_dependent_tests" time="1.58601" status="run">
+		<properties/>
+		<system-out>designation 16,4 rc=0 supported=1
+construction site 16,4 tick=51 built=1
+designation 16,5 rc=0 supported=1
+construction site 16,5 tick=140 built=1
+designation 20,5 rc=0 supported=1
+construction site 20,5 tick=227 built=1
+designation 20,6 rc=0 supported=1
+construction site 20,6 tick=315 built=1
+tick=317 health=8900 kit state=0 tile=4560 worker=20,14,5 routes=0
+tick=322 health=8650 kit state=0 tile=4560 worker=16,15,5 routes=0
+tick=327 health=8400 kit state=0 tile=4560 worker=16,15,5 routes=0
+tick=332 health=8150 kit state=0 tile=4560 worker=16,15,5 routes=0
+tick=337 health=7900 kit state=0 tile=4560 worker=16,15,5 routes=0
+tick=342 health=7650 kit state=0 tile=4560 worker=16,15,5 routes=0
+tick=347 health=7400 kit state=0 tile=4560 worker=16,14,4 routes=1
+tick=352 health=7150 kit state=0 tile=4560 worker=16,14,4 routes=1
+tick=357 health=6950 kit state=0 tile=4560 worker=15,14,4 routes=0
+rebuilt=343 recovered=357 original kit=1 final kit=4
+</system-out>
+	</testcase>
+</testsuite>

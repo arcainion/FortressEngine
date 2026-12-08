@@ -1,0 +1,52 @@
+{
+  "version": "0.35.8d.4d.2g.3d.77",
+  "feature": 161,
+  "abi": 1,
+  "saveEnvelope": 116,
+  "journalCommand": 147,
+  "exports": 218,
+  "registered": 330,
+  "selectedNativePassed": 74,
+  "freshDirectPassed": 23,
+  "reusedAbiLinkedPassed": 51,
+  "notRun": 256,
+  "retainedReplayPassed": 262,
+  "retainedReplayTotal": 262,
+  "replayProcessExit": 0,
+  "replayInventory": "EXACT_MATCH",
+  "nativeLayouts": 39,
+  "managedFields": 274,
+  "windows": "NOT_RUN",
+  "unity": "NOT_RUN",
+  "thermomechanicalStrength": "TARGETED_VALIDATED_DISCRETE_MASONRY",
+  "buriedThermalDamage": "TARGETED_VALIDATED",
+  "thermalDeadlineEstimate": "TARGETED_VALIDATED_CURRENT_EXPOSURE",
+  "thermalFailureTelemetry": "TARGETED_VALIDATED",
+  "malformedStrengthCheckpointRejected": 6,
+  "foundation": {
+    "initialBuiltTick": 92,
+    "failureTick": 94,
+    "partialExposure": 65,
+    "retainedUIDs": 2,
+    "comparisonIntact": true
+  },
+  "burial": {
+    "buriedTick": 2,
+    "recoveredTick": 26,
+    "additionalHeatLoss": 253,
+    "health": 7547,
+    "controlHealth": 7800,
+    "hotDeadlineTicks": 119
+  },
+  "fatalBurial": {
+    "deathTick": 5,
+    "additionalHeatLoss": 1286,
+    "controlHealth": 1286,
+    "thermalDeaths": 1,
+    "burialDeaths": 1
+  },
+  "industrialThermalRecovery": "OUTSTANDING",
+  "physicalItemEnthalpy": "OUTSTANDING",
+  "scopeDecision": "IMPLEMENT_BEFORE_CLOSURE",
+  "seriesClosure": "OPEN"
+}

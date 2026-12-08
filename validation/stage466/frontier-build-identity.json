@@ -1,0 +1,12 @@
+{
+  "compiler": "clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)\nTarget: x86_64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /usr/local/swift/usr/bin",
+  "flags": "-std=c++17 -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize -DDF_BUILD -Iinclude",
+  "translation_unit": "tests/structural_frontier_compaction.cpp",
+  "translation_unit_sha256": "98299ccfe7de2cbcabf8ffa80866ab66f1076503c1e299403e2a79c61aeb88f1",
+  "engine_sha256": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+  "executable": "validation/stage466/linux-x86_64/structural_frontier_compaction_tests",
+  "executable_sha256": "72db7b004be54820c384326870741a56b4872429e1fa65456451956f4d1e7caf",
+  "compile_exit": 0,
+  "linkage": "direct test includes structural_dynamic_access.cpp and engine.cpp; not linked to frozen shared library",
+  "registry_sha256": "e3907c4d85ea1f3e68dbe2831d200bd2996b3db305d0094a1daa65b5849465a1"
+}

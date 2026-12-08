@@ -1,0 +1,10 @@
+{
+  "inventory_sha256": "9a72b2e0b33ae2116c31df7c39577eed944d8be6a9aa7831eaf9326d0f06d9b4",
+  "shared_library_sha256": "a0cea4e73a9ab67f50f50d181bfe109927743a27343cc008a325e9e794714439",
+  "timeout_seconds": 180.0,
+  "jobs": 2,
+  "requested": [
+    "structural_closure_scan_atomicity_tests",
+    "physical_bridge_recovery_liveness_publication_full_tests"
+  ]
+}

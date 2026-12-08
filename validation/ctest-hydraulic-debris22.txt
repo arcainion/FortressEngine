@@ -1,0 +1,18 @@
+Internal ctest changing into directory: /tmp/fe22build
+Test project /tmp/fe22build
+    Start 106: structural_rescue_gravity_tests
+1/6 Test #106: structural_rescue_gravity_tests .....   Passed    0.01 sec
+    Start 107: structural_hydrology_tests
+2/6 Test #107: structural_hydrology_tests ..........   Passed    0.94 sec
+    Start 116: structural_debris_disaster_tests
+3/6 Test #116: structural_debris_disaster_tests ....   Passed    0.05 sec
+    Start 117: structural_hydraulic_debris_tests
+4/6 Test #117: structural_hydraulic_debris_tests ...   Passed    0.19 sec
+    Start 130: structural_recipe_readiness_tests
+5/6 Test #130: structural_recipe_readiness_tests ...   Passed    9.54 sec
+    Start 132: structural_clearance_index_tests
+6/6 Test #132: structural_clearance_index_tests ....   Passed   13.13 sec
+
+100% tests passed, 0 tests failed out of 6
+
+Total Test time (real) =  23.86 sec

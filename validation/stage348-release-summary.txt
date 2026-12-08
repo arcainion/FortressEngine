@@ -1,0 +1,9 @@
+Feature 135 / ABI 1 / envelope 94 / journal activation 120
+Release build: GCC 14.2.0 -O1 -DNDEBUG PASS
+Selected native tests: 12/12 PASS (7 new, 5 previous); registered 215
+Distinct shared-library journal replays: 27/27 byte-identical (18 retained + 9 new)
+Exports: 178 total, all 177 prior preserved
+1,000 workers, 12 emergencies, 8 active slots, 12 recovered by tick 27, 24 vertical moves
+Budget fixture: first tick and peak 3348 counted probes, cursor 29, worker 65 admitted, recovery tick 17
+Cooldown: natural eviction tick 11, staged position checkpoint, ordinary movement wake tick 16, recovery tick 30, health 7550
+Full suite, complete historical replay corpus, Windows/MSVC, Unity runtime: NOT_RUN

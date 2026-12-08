@@ -1,0 +1,7 @@
+#include "fortress.h"
+#include <cstdlib>
+#include <cstring>
+#include <iostream>
+#include <vector>
+#define CHECK(x) do {if(!(x)){std::cerr<<"Failed: "<<#x<<" line "<<__LINE__<<'\n';return 1;}}while(0)
+int main(){DFConfig c{16,16,8,4,42};auto a=df_create(&c),b=df_create(&c);CHECK(a&&b);CHECK(df_abi_version()==1);DFTile t{};CHECK(df_get_tile(a,-1,0,0,&t)==-1);CHECK(df_designate_mine(a,0,0,4)==-2);CHECK(df_copy_layer(a,4,&t,1)==-1);for(auto w:{a,b}){CHECK(df_designate_mine(w,15,0,4)==0);CHECK(df_queue_production(w,0,2)==0);CHECK(df_queue_production(w,1,1)==0);CHECK(df_queue_production(w,2,1)==0);}CHECK(df_step(a,450)==0);for(int i=0;i<450;++i)CHECK(df_step(b,1)==0);DFStats s{},r{};CHECK(df_get_stats(a,&s)==0);CHECK(df_get_stats(b,&r)==0);CHECK(!memcmp(&s,&r,sizeof s));CHECK(s.tick==450&&s.pickaxe==1&&s.pending==0&&s.meals==1);CHECK(df_get_tile(a,15,0,4,&t)==0&&t.material==0);std::vector<DFDwarf> da(4),db(4);CHECK(df_copy_dwarves(a,da.data(),4)==4);CHECK(df_copy_dwarves(b,db.data(),4)==4);CHECK(!memcmp(da.data(),db.data(),da.size()*sizeof(DFDwarf)));std::vector<DFTile> la(256),lb(256);for(int z=0;z<8;++z){CHECK(df_copy_layer(a,z,la.data(),256)==256);CHECK(df_copy_layer(b,z,lb.data(),256)==256);CHECK(!memcmp(la.data(),lb.data(),la.size()*sizeof(DFTile)));}for(auto d:da){CHECK(df_get_tile(a,d.x,d.y,d.z,&t)==0&&t.material==0);CHECK(d.health>=0&&d.health<=10000);}df_destroy(a);df_destroy(b);c.width=-1;CHECK(!df_create(&c));std::cout<<"ABI, invalid inputs, mining, recipes, deterministic snapshots passed\n";}

@@ -1,0 +1,1 @@
+Direct GCC compilation succeeded; comparison executable rerun exit 0; recovered discovery executable exit 0; CMake configure exit 0.

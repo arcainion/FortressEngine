@@ -1,0 +1,11 @@
+From the source root, use sequential commands (GCC 14.2.0, CMake/Ninja, C++17):
+  cmake -S . -B build349 -G Ninja -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG'
+  cmake --build build349 --target FortressEngine -j1
+  cmake --build build349 --target structural_complete_prefix_tests -j1
+  cmake --build build349 --target structural_extended_approach_tests -j1
+  mkdir -p validation/stage349-fixtures
+  FE_EXTENDED_HYDRAULIC_FIXTURES="$PWD/validation/stage349-fixtures" ctest --test-dir build349 -R '^structural_complete_prefix_' -V
+  ctest --test-dir build349 -R '^structural_extended_approach_' -V
+  python validation/stage349-native-replay.py build349/libFortressEngine.so
+  nm -D --defined-only build349/libFortressEngine.so | awk '$3 ~ /^df_/ {print $3}' | sort
+Final evidence: stage349-qualified-tests.log (5 new), stage349-compatibility-tests.log (7 previous), stage349-native-replay.log (33 distinct fixtures).

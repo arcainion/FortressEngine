@@ -1,0 +1,27 @@
+Internal ctest changing into directory: /tmp/buildadaptive
+UpdateCTestConfiguration  from :/tmp/buildadaptive/DartConfiguration.tcl
+Parse Config file:/tmp/buildadaptive/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/buildadaptive/DartConfiguration.tcl
+Parse Config file:/tmp/buildadaptive/DartConfiguration.tcl
+Test project /tmp/buildadaptive
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 70
+    Start 70: structural_rescue_adaptive_tests
+
+70: Test command: /tmp/buildadaptive/structural_rescue_adaptive_tests "64"
+70: Working Directory: /tmp/buildadaptive
+70: Test timeout computed to be: 1500
+70: 64,39,61,87,58,4096,3.46064,21.4328
+1/1 Test #70: structural_rescue_adaptive_tests ...   Passed    1.38 sec
+
+The following tests passed:
+	structural_rescue_adaptive_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   1.39 sec

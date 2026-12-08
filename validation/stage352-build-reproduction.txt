@@ -1,0 +1,19 @@
+GCC 14.2.0, Linux, Release -O1 -DNDEBUG, CMake/Ninja.
+From source root:
+ cmake -S . -B build352 -G Ninja -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG'
+ cmake --build build352 --target FortressEngine -j1
+ cmake --build build352 --target structural_reconstruction_policy_tests -j1
+ mkdir -p validation/stage352-fixtures
+ FE_EXTENDED_HYDRAULIC_FIXTURES="$PWD/validation/stage352-fixtures" ctest --test-dir build352 -R '^structural_reconstruction_policy_' -V
+ # Reuse previous ABI-linked test executables and explicitly select current library:
+ LD_LIBRARY_PATH="$PWD/build352" ldd /path/to/build351/fortress_tests
+ LD_LIBRARY_PATH="$PWD/build352" ctest --test-dir /path/to/build351 -R "$(cat validation/stage352-abi-linked.regex)" --output-on-failure -j3 --timeout 60
+ # Alternatively rebuild the ABI-linked targets with this source and run the same regex.
+ # Separate direct-source commands (avoid combined compilation timeouts):
+ cmake --build build352 --target structural_stair_support_tests -j1
+ cmake --build build352 --target structural_complete_prefix_tests -j1
+ cmake --build build352 --target structural_stair_reconstruction_tests -j1
+ cmake --build build352 --target structural_indexed_prefix_tests -j1
+ ctest --test-dir build352 -R '^(structural_stair_support_tests|structural_complete_prefix_.*_tests|structural_stair_reconstruction_.*_tests|structural_indexed_prefix_.*_tests)$' --output-on-failure -j2 --timeout 60
+ python validation/stage352-native-replay.py build352/libFortressEngine.so
+ nm -D --defined-only build352/libFortressEngine.so | awk '$3 ~ /^df_/ {print $3}' | sort

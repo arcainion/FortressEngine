@@ -1,0 +1,8 @@
+Internal ctest changing into directory: /tmp/build358d1d
+Test project /tmp/build358d1d
+    Start 79: structural_hauling_tests
+1/1 Test #79: structural_hauling_tests .........   Passed    0.14 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.14 sec

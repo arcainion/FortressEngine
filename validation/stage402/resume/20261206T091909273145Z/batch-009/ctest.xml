@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="6"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="c5cc4bbee887"
+	time="6"
+	timestamp="2026-12-06T09:28:30"
+	>
+	<testcase name="structural_kitchen_tests" classname="structural_kitchen_tests" time="0.0171023" status="run">
+		<properties/>
+		<system-out>kitchen transport, collapse, recovery, transformation, checkpoint and replay PASS ticks=50
+produced meal consumption and retirement PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_industrial_planner_tests" classname="structural_industrial_planner_tests" time="0.662892" status="run">
+		<properties/>
+		<system-out>autonomous prerequisite, shortage queue stability, production, checkpoint/replay PASS ticks=382
+buried inventory, workshop collapse, target removal, malformed checkpoint PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_industrial_reconciliation_tests" classname="structural_industrial_reconciliation_tests" time="0.724227" status="run">
+		<properties/>
+		<system-out>autonomous prerequisite, shortage queue stability, production, checkpoint/replay PASS ticks=382
+buried inventory, workshop collapse, target removal, malformed checkpoint PASS
+balance, burial redirection, manual preservation, active auto and replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_infrastructure_tests" classname="structural_infrastructure_tests" time="0.0233504" status="run">
+		<properties/>
+		<system-out>four infrastructure recipes, physical kits, audit, checkpoint/replay PASS ticks=85
+unsupported designation rejection, support loss, material preservation, recovery and checkpoint/replay PASS ticks=71
+</system-out>
+	</testcase>
+	<testcase name="structural_local_readiness_tests" classname="structural_local_readiness_tests" time="3.25494" status="run">
+		<properties/>
+		<system-out>localized supply, reservation, release and movement: readiness visits=72 local invalidations=5 irrelevant changes=1
+topology split/merge, physical consumption, warm/cold continuation and journal replay PASS tick=28
+multi-site pickup tick=251 victims=161,171
+multi-site recovery: alive=512 pending=0 peak rescue jobs=2 recovered=2 tick=447
+</system-out>
+	</testcase>
+	<testcase name="structural_local_terrain_tests" classname="structural_local_terrain_tests" time="2.10369" status="run">
+		<properties/>
+		<system-out>local terrain: 16 initial evaluations, 0 unrelated water evaluations, four per local edit, hits=24 dependencies=38
+16 original constructions completed; 100 clean worklist syncs skipped; local support collapse detected at tick=81 PASS
+cross-chunk positive and negative eligibility, actual remote anchor destruction and local repair PASS
+changed chunks: 2 of 16 revision visits, 4 affected of 8 ordinals, stale reservation release, 8 original kits completed at tick=46 PASS
+</system-out>
+	</testcase>
+</testsuite>

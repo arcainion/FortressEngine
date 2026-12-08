@@ -1,0 +1,10 @@
+ABI version: 1 Feature version: 93
+df_create export present
+df_destroy export present
+df_step export present
+df_save export present
+df_load export present
+df_replay export present
+df_audit_logistics export present
+df_enable_debris_impact export present
+df_enable_flooded_debris_impact export present

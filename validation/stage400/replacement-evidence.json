@@ -1,0 +1,18 @@
+{
+  "build_returncode": 0,
+  "compiler": "GCC 14, CMake Release -O1 -DNDEBUG",
+  "executable_sha256": "26e7c5c24a9e8d7b26b6aea766416a9d7c18f9adf7a22f14fd5a0367069fa85b",
+  "files": {
+    "validation/stage400/build.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "validation/stage400/build.log": "a5c62e67cf47bb062c02683d2d48c1d1d5cd02abf7e13bce1e3c08a543b3adff",
+    "validation/stage400/configure.log": "1b77c102a9f28dfb78dd996ff0f845334d01e6334295aa3e382dd48060eeb0a4",
+    "validation/stage400/ctest.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "validation/stage400/ctest.log": "c64f7ef6594a86037d6e3e78916bb69c5229b80c68bb247cd740c52d448bd207",
+    "validation/stage400/ctest.xml": "57e4eae9aaccefdc1610f4db60ad0080044f2e27f8fd7fb65926b8dc3060cb88",
+    "validation/stage400/test-portability.patch": "776bf1bedaa1f17ae90228c820b714da9eed7706f33f8ba52f5a6307222bc463"
+  },
+  "note": "8 fresh cases supersede their retained results; 382 unaffected case results retained from v3d.94-v3d.96. Only the evacuation_atomicity387 function and its leading comments changed in the test source; it is not called by the other qualification target that includes this file.",
+  "report": "validation/stage400/ctest.xml",
+  "returncode": 0,
+  "superseded_group": "structural_closure_disaster_tests"
+}

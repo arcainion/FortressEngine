@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="6"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="c5cc4bbee887"
+	time="14"
+	timestamp="2026-12-06T09:25:59"
+	>
+	<testcase name="structural_forge_tests" classname="structural_forge_tests" time="0.179137" status="run">
+		<properties/>
+		<system-out>forge: missing coal, contention, staging, collapse recovery, checkpoint and replay PASS ticks=74
+</system-out>
+	</testcase>
+	<testcase name="structural_emergency_gravity_tests" classname="structural_emergency_gravity_tests" time="0.0440585" status="run">
+		<properties/>
+		<system-out>valid-checksum malformed envelope 60 rejected
+original three inputs consumed, one masonry kit produced, ticks=163
+remote held input fall, transaction cancellation, checkpoint/replay PASS
+fatal impact, original resource and death reason, checkpoint PASS (health fixture)
+reserved input fall, ownership and replay PASS
+supported disconnected held input, autonomous recovery and replay PASS ticks=123
+world bottom and flooded landing predicate PASS (water fixture)
+</system-out>
+	</testcase>
+	<testcase name="structural_failure_worklist_tests" classname="structural_failure_worklist_tests" time="1.79991" status="run">
+		<properties/>
+		<system-out>mixed wall/column/stair/floor collapse; platform/bridge survive; ordered full-scan equivalence on every edit and 10 ticks PASS
+populated construction completed=16 tick=220
+populated world 64x32x8 workers=64 alive=64 16 constructed structures, 8 support edits: worklist visits=18 full-scan visits=378 opt_ns=185791 ref_ns=169626; 20 post-edit ticks and replay equivalent PASS
+24-construction pressure (500 ticks): completed=16 pending=8 living=64 loose=8 reserved=0 carried=0 stored=0 embedded=16; pending ownership and checkpoint/replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_event_readiness_tests" classname="structural_event_readiness_tests" time="11.0482" status="run">
+		<properties/>
+		<system-out>idle 128 orders / 128 workers / 20 ticks: snapshot=128 component=128 ready=128 candidates=0 hits=511
+quantity transition: 2/3 inputs blocked, 3/3 enabled 128 orders; one exclusive transaction completed at tick 147; replay PASS
+cross-component internal relocation round trip: readiness transferred, original UID preserved, zero extra material pool visits PASS
+workshop components: 24 isolated, 1 local, 32 warm queries, reservation and split/merge PASS tick=32
+mixed disaster candidate worker=238 tick=42 held=32
+mixed disaster: alive=512 pending=0 assigned=1 recovered=1 tick=183
+blocked workshop comparison: legacy candidates=65536 indexed candidates=0 group build visits=128 single-run ms=6.85546/1.92017 authoritative inner bytes identical
+concurrent collapse candidate tick=187 active victims=2
+concurrent collapse: alive=512 pending=0 rescues=2 peak rescue jobs=1 tick=398
+</system-out>
+	</testcase>
+	<testcase name="structural_feasibility_tests" classname="structural_feasibility_tests" time="1.70685" status="run">
+		<properties/>
+		<system-out>reservation bucket: removal 0 readiness visits; release 8 versus full group 16; two incremental updates
+16 orders completed tick=94
+pending support: 200 warm checks, isolated support failure, physical clearance, repair and original kit reuse tick=125
+remote surface: cross-chunk positive certificate invalidated by anchor collapse; negative certificate invalidated by repair; original kit completed tick=89
+</system-out>
+	</testcase>
+	<testcase name="structural_extended_hydraulic_tests" classname="structural_extended_hydraulic_tests" time="0.181762" status="run">
+		<properties/>
+		<system-out>extended=0 sealed=0 burial=0 volume=10 tick=9 PASS
+recovery tick=18 health=8550 buried=0 recovered=1
+extended=1 sealed=0 burial=1 volume=10 tick=18 PASS
+partial-capacity failed preflight leaves authoritative bytes unchanged
+extended=1 sealed=1 burial=0 volume=9 tick=9 PASS
+stair rescue face: victim=2 assigned=4 tick=41
+stair collapse recovery: replacement=1 recovered=2 tick=48
+all three original physical items stored tick=72 PASS
+</system-out>
+	</testcase>
+</testsuite>

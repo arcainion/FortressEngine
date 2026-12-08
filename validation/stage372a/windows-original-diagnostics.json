@@ -1,0 +1,366 @@
+[
+  {
+    "file": "engine.cpp",
+    "line": 163,
+    "severity": "warning",
+    "code": "C4458",
+    "count": 1
+  },
+  {
+    "file": "engine.cpp",
+    "line": 317,
+    "severity": "warning",
+    "code": "C4458",
+    "count": 1
+  },
+  {
+    "file": "engine.cpp",
+    "line": 411,
+    "severity": "warning",
+    "code": "C4458",
+    "count": 1
+  },
+  {
+    "file": "engine.cpp",
+    "line": 522,
+    "severity": "warning",
+    "code": "C4458",
+    "count": 1
+  },
+  {
+    "file": "engine.cpp",
+    "line": 866,
+    "severity": "warning",
+    "code": "C4458",
+    "count": 1
+  },
+  {
+    "file": "engine.cpp",
+    "line": 1013,
+    "severity": "warning",
+    "code": "C4456",
+    "count": 1
+  },
+  {
+    "file": "engine.cpp",
+    "line": 1032,
+    "severity": "warning",
+    "code": "C4458",
+    "count": 1
+  },
+  {
+    "file": "engine.cpp",
+    "line": 1051,
+    "severity": "warning",
+    "code": "C4267",
+    "count": 1
+  },
+  {
+    "file": "engine.cpp",
+    "line": 1052,
+    "severity": "warning",
+    "code": "C4267",
+    "count": 1
+  },
+  {
+    "file": "engine.cpp",
+    "line": 1094,
+    "severity": "warning",
+    "code": "C4458",
+    "count": 1
+  },
+  {
+    "file": "engine.cpp",
+    "line": 2175,
+    "severity": "warning",
+    "code": "C4267",
+    "count": 5
+  },
+  {
+    "file": "engine.cpp",
+    "line": 2191,
+    "severity": "warning",
+    "code": "C4267",
+    "count": 5
+  },
+  {
+    "file": "engine.cpp",
+    "line": 2452,
+    "severity": "warning",
+    "code": "C4458",
+    "count": 1
+  },
+  {
+    "file": "engine.cpp",
+    "line": 2455,
+    "severity": "warning",
+    "code": "C4458",
+    "count": 1
+  },
+  {
+    "file": "engine.cpp",
+    "line": 2456,
+    "severity": "warning",
+    "code": "C4458",
+    "count": 1
+  },
+  {
+    "file": "engine.cpp",
+    "line": 2457,
+    "severity": "warning",
+    "code": "C4458",
+    "count": 1
+  },
+  {
+    "file": "engine.cpp",
+    "line": 2458,
+    "severity": "warning",
+    "code": "C4458",
+    "count": 1
+  },
+  {
+    "file": "engine.cpp",
+    "line": 2735,
+    "severity": "error",
+    "code": "C2526",
+    "count": 117
+  },
+  {
+    "file": "engine.cpp",
+    "line": 2753,
+    "severity": "error",
+    "code": "C2562",
+    "count": 117
+  },
+  {
+    "file": "engine.cpp",
+    "line": 2761,
+    "severity": "warning",
+    "code": "C4190",
+    "count": 117
+  },
+  {
+    "file": "engine.cpp",
+    "line": 2800,
+    "severity": "error",
+    "code": "C2679",
+    "count": 117
+  },
+  {
+    "file": "engine.cpp",
+    "line": 2811,
+    "severity": "warning",
+    "code": "C4456",
+    "count": 1
+  },
+  {
+    "file": "engine.cpp",
+    "line": 2833,
+    "severity": "error",
+    "code": "C3313",
+    "count": 117
+  },
+  {
+    "file": "engine.cpp",
+    "line": 2835,
+    "severity": "error",
+    "code": "C2672",
+    "count": 117
+  },
+  {
+    "file": "engine.cpp",
+    "line": 2835,
+    "severity": "error",
+    "code": "C3536",
+    "count": 117
+  },
+  {
+    "file": "engine.cpp",
+    "line": 3047,
+    "severity": "warning",
+    "code": "C4456",
+    "count": 3
+  },
+  {
+    "file": "engine.cpp",
+    "line": 3066,
+    "severity": "warning",
+    "code": "C4456",
+    "count": 1
+  },
+  {
+    "file": "engine.cpp",
+    "line": 3082,
+    "severity": "warning",
+    "code": "C4456",
+    "count": 1
+  },
+  {
+    "file": "engine.cpp",
+    "line": 3150,
+    "severity": "warning",
+    "code": "C4389",
+    "count": 1
+  },
+  {
+    "file": "engine.cpp",
+    "line": 3164,
+    "severity": "warning",
+    "code": "C4244",
+    "count": 5
+  },
+  {
+    "file": "structural_construction_scheduling.cpp",
+    "line": 50,
+    "severity": "error",
+    "code": "C2039",
+    "count": 3
+  },
+  {
+    "file": "structural_construction_scheduling.cpp",
+    "line": 50,
+    "severity": "error",
+    "code": "C2660",
+    "count": 1
+  },
+  {
+    "file": "structural_construction_scheduling.cpp",
+    "line": 50,
+    "severity": "error",
+    "code": "C3861",
+    "count": 3
+  },
+  {
+    "file": "structural_rescue_ablation.cpp",
+    "line": 34,
+    "severity": "error",
+    "code": "C2039",
+    "count": 1
+  },
+  {
+    "file": "structural_rescue_ablation.cpp",
+    "line": 34,
+    "severity": "error",
+    "code": "C3861",
+    "count": 1
+  },
+  {
+    "file": "structural_rescue_ablation.cpp",
+    "line": 39,
+    "severity": "error",
+    "code": "C2088",
+    "count": 1
+  },
+  {
+    "file": "structural_rescue_ablation.cpp",
+    "line": 39,
+    "severity": "error",
+    "code": "C3536",
+    "count": 1
+  },
+  {
+    "file": "structural_rescue_adaptive.cpp",
+    "line": 16,
+    "severity": "error",
+    "code": "C2039",
+    "count": 1
+  },
+  {
+    "file": "structural_rescue_adaptive.cpp",
+    "line": 16,
+    "severity": "error",
+    "code": "C3861",
+    "count": 1
+  },
+  {
+    "file": "structural_rescue_adaptive.cpp",
+    "line": 21,
+    "severity": "error",
+    "code": "C2088",
+    "count": 1
+  },
+  {
+    "file": "structural_rescue_adaptive.cpp",
+    "line": 21,
+    "severity": "error",
+    "code": "C3536",
+    "count": 1
+  },
+  {
+    "file": "structural_rescue_capacity.cpp",
+    "line": 16,
+    "severity": "error",
+    "code": "C2039",
+    "count": 1
+  },
+  {
+    "file": "structural_rescue_capacity.cpp",
+    "line": 16,
+    "severity": "error",
+    "code": "C3861",
+    "count": 1
+  },
+  {
+    "file": "structural_rescue_capacity.cpp",
+    "line": 17,
+    "severity": "error",
+    "code": "C3536",
+    "count": 1
+  },
+  {
+    "file": "structural_rescue_capacity.cpp",
+    "line": 21,
+    "severity": "error",
+    "code": "C2088",
+    "count": 1
+  },
+  {
+    "file": "structural_rescue_deadline.cpp",
+    "line": 34,
+    "severity": "error",
+    "code": "C2039",
+    "count": 1
+  },
+  {
+    "file": "structural_rescue_deadline.cpp",
+    "line": 34,
+    "severity": "error",
+    "code": "C3861",
+    "count": 1
+  },
+  {
+    "file": "structural_rescue_deadline.cpp",
+    "line": 39,
+    "severity": "error",
+    "code": "C2088",
+    "count": 1
+  },
+  {
+    "file": "structural_rescue_deadline.cpp",
+    "line": 39,
+    "severity": "error",
+    "code": "C3536",
+    "count": 1
+  },
+  {
+    "file": "structural_scalable_workshops.cpp",
+    "line": 18,
+    "severity": "error",
+    "code": "C2039",
+    "count": 10
+  },
+  {
+    "file": "structural_scalable_workshops.cpp",
+    "line": 18,
+    "severity": "error",
+    "code": "C2678",
+    "count": 10
+  },
+  {
+    "file": "structural_scalable_workshops.cpp",
+    "line": 18,
+    "severity": "error",
+    "code": "C3861",
+    "count": 10
+  }
+]

@@ -1,0 +1,1 @@
+{"name": "thermal_fairness_tests", "status": "PASS", "returncode": 0, "seconds": 2.274, "kind": "retained-dynamic-consumer", "command": ["/tmp/fe87/build/thermal_fairness_tests", "/tmp/fe90/FortressEngine/validation/stage385/fixtures/thermal_population_1000"]}

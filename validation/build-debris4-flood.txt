@@ -1,0 +1,4 @@
+[  0%] Built target FortressEngine
+[100%] Building CXX object CMakeFiles/flood_hazard_tests.dir/tests/flood_hazards.cpp.o
+[100%] Linking CXX executable flood_hazard_tests
+[100%] Built target flood_hazard_tests

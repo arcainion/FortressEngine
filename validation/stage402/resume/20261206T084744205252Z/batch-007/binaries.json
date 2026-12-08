@@ -1,0 +1,6 @@
+{
+  "structural_rescue_capacity_tests": "46ff60c41fe05bcb70f44ce7f9c3d0bf527aa4c3d269231152126c64378768b5",
+  "structural_stacked_access_tests": "503bbb394003eb260d71a63e617822334eba9aa306081fc3461b03a4d0b4d9a5",
+  "structural_strength_coupling_tests": "d424efcdeb5c10abff51814e56e34eda2049768ff05ab3ef28348fdd6047d180",
+  "structural_thermal_coupling_tests": "f6549f5026578c76076a0b763346197c29c6547178004b440dca6029504c3958"
+}

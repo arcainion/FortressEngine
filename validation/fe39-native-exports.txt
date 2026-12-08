@@ -1,0 +1,10 @@
+ABI 1 feature 96
+df_enable_staircase_support present
+df_enable_built_kit_provenance present
+df_get_built_kit present
+df_enable_flooded_debris_impact present
+df_get_foundation_support present
+df_audit_logistics present
+df_save present
+df_load present
+df_replay present

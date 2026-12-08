@@ -1,0 +1,73 @@
+{
+  "version": "0.35.8d.4d.2g.3d.88",
+  "status": "CLOSURE_REPRODUCED_SAFETY_GATES_PASS_PLATFORM_QUALIFICATION_OPEN",
+  "series": "OPEN",
+  "feature_freeze": false,
+  "feature": 172,
+  "abi": 1,
+  "envelope": 122,
+  "journal_command": 154,
+  "native_exports": 230,
+  "production_build": "PASS_GCC_RELEASE_O1_NDEBUG",
+  "registered_tests": 374,
+  "selected_passed": 82,
+  "selected_failed": 0,
+  "not_rerun": 292,
+  "selected_batches": [
+    {
+      "passed": 52,
+      "kind": "historical_dynamic_consumers_final_shared_library"
+    },
+    {
+      "passed": 9,
+      "kind": "fresh_final_source_closure"
+    },
+    {
+      "passed": 21,
+      "kind": "fresh_final_source_phase_thermal_basalt"
+    }
+  ],
+  "retained_replay_passed": 295,
+  "retained_replay_total": 295,
+  "native_consumer": "PASS",
+  "binding_audit": "PASS_SOURCE_ONLY",
+  "managed_structures": 39,
+  "managed_fields": 274,
+  "checkpoint_cycles": 100,
+  "sustained_ticks": 30000,
+  "whole_collapse_atomicity": {
+    "status": "PASS_TESTED_WET_COLLAPSE_STRUCTURAL_PHASE",
+    "allocations_rejected": 51,
+    "changed_checkpoints": 0,
+    "unrestorable_checkpoints": 0,
+    "burial_mismatches": 0,
+    "ownership_failures": 0,
+    "retry_passed": 51,
+    "whole_tick_atomicity": "NOT_QUALIFIED",
+    "large_world_peak_memory": "NOT_QUALIFIED"
+  },
+  "dynamic_safe_arrival": {
+    "status": "PASS_RETAINED_SCENARIO_OPT_IN",
+    "population": 1000,
+    "legacy_ever_safe_tick128": 522,
+    "legacy_exact_feasible_remaining": 478,
+    "new_ever_safe_tick20": 856,
+    "new_all_safe_tick": 26,
+    "alive": 1000,
+    "probe_budget": 4096,
+    "physically_sealed_test": "PASS_TEST_ONLY_EXHAUSTIVE_ORACLE",
+    "production_unreachable_telemetry": "NOT_IMPLEMENTED",
+    "global_dynamic_service_guarantee": "NOT_QUALIFIED"
+  },
+  "integrated_disaster": "PASS_FINAL_SOURCE",
+  "windows_msvc": "NOT_RUN",
+  "unity_player": "NOT_RUN",
+  "production_feature_freeze": "DEFERRED_PENDING_FULL_QUALIFICATION",
+  "outstanding": [
+    "292 native cases not rerun",
+    "Windows/MSVC, licensed Unity runtime and memory smoke",
+    "large-world active structural rollback memory/performance",
+    "production distinction of exhausted vs physically unreachable searches and broader adversarial changing-topology service",
+    "whole df_step rollback not claimed"
+  ]
+}

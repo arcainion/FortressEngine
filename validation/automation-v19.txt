@@ -1,0 +1,1 @@
+automation save/load, replay, startup provision guard and 8 survivors passed; edible remaining=610

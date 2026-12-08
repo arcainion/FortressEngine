@@ -1,0 +1,41 @@
+Internal ctest changing into directory: /tmp/wetnextbuild
+UpdateCTestConfiguration  from :/tmp/wetnextbuild/DartConfiguration.tcl
+Parse Config file:/tmp/wetnextbuild/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/wetnextbuild/DartConfiguration.tcl
+Parse Config file:/tmp/wetnextbuild/DartConfiguration.tcl
+Test project /tmp/wetnextbuild
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 107
+    Start 107: structural_hydrology_tests
+
+107: Test command: /tmp/wetnextbuild/structural_hydrology_tests
+107: Working Directory: /tmp/wetnextbuild
+107: Test timeout computed to be: 1500
+107: public water landing, conservation, checkpoint/replay PASS depth=7
+107: concurrent persistent rescue interruption and replacement PASS ticks=20
+107: actual wet geological collapse, seven water units conserved, checkpoint/replay PASS ticks=1
+107: drained original flooded item recovered, malformed envelope 61 rejected, replay PASS ticks=7
+107: actual flooded worker evacuation, 101 tick conservation and replay PASS
+107: unsupported shallow escape rejected, supported alternative selected PASS (direct search fixture)
+107: public flood interrupts assigned rescuer, replacement and recovery PASS ticks=20
+107: flooded remote held input drained, original three inputs consumed, one kit produced, checkpoint/replay PASS
+107: incremental three wet cascades, moves=6, water=21, 1000 ticks audit/checkpoint/replay PASS
+107: full-scan three wet cascades, moves=6, water=21, 1000 ticks audit/checkpoint/replay PASS
+107: geological evacuation rejects unsupported exit PASS (direct fixture)
+107: 32x32x16, 16 workers, 10 flood/drain cycles, 210 water units, 1000 ticks PASS, mean step ms=0.00602287
+107: two actual simultaneous burials, repeated rescue flood interruption and recovery PASS ticks=12
+107: two concurrent industrial transactions recovered, six original inputs consumed, two kits produced PASS ticks=141
+107: deferred wet collapse after flood evacuation, 28 water units conserved, checkpoint/replay PASS ticks=4
+1/1 Test #107: structural_hydrology_tests .......   Passed    0.78 sec
+
+The following tests passed:
+	structural_hydrology_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.79 sec

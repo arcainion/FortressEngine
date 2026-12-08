@@ -1,0 +1,8 @@
+{
+  "structural_cooled_access_tests": "3ea5087aefed46b088745115f8667f27dd0809277b25181276b1ce7e9b10d754",
+  "structural_managed_access_tests": "7ffbfce308d3a1b99d842cdcb47cf4e3bfe75daa61100aa6a15b1cd6f826b56c",
+  "structural_operational_safety_tests": "e3cfcf5d30a482f3ac474ca7ddf9b2b6262e6226c9b6ca5d648eab6adf2a0016",
+  "structural_phase_atomic_tests": "49ae25128483b9b47f045885469b8abba72cf121ec74271d273a14dae0809283",
+  "structural_reactive_access_tests": "a1f8efb0ca58dd27a2e6097dc50849dd217303232b207a38f84a642ba8624dc3",
+  "structural_region_evacuation_tests": "6891a5e9e985016643c4e2db2fdb519d82d33e31e54df3a82fb92693695623a9"
+}

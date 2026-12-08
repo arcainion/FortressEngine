@@ -1,0 +1,16 @@
+[  0%] Built target FortressEngine
+[100%] Building CXX object CMakeFiles/flood_hazard_tests.dir/tests/flood_hazards.cpp.o
+[100%] Linking CXX executable flood_hazard_tests
+[100%] Built target flood_hazard_tests
+[  0%] Built target FortressEngine
+[  0%] Building CXX object CMakeFiles/hydraulic_structure_tests.dir/tests/hydraulic_structures.cpp.o
+[100%] Linking CXX executable hydraulic_structure_tests
+[100%] Built target hydraulic_structure_tests
+Built target FortressEngine
+Building CXX object CMakeFiles/populated_fluid_tests.dir/tests/populated_fluid.cpp.o
+Linking CXX executable populated_fluid_tests
+Built target populated_fluid_tests
+[  0%] Built target FortressEngine
+[  0%] Building CXX object CMakeFiles/fluid_tests.dir/tests/fluid.cpp.o
+[100%] Linking CXX executable fluid_tests
+[100%] Built target fluid_tests

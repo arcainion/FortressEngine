@@ -1,0 +1,97 @@
+{
+  "version": "0.35.8d.4d.2g.3d.89",
+  "status": "CLOSURE_QUALIFICATION_EXPANDED_WIDE_EGRESS_FAILED",
+  "series": "OPEN",
+  "production_feature_freeze": false,
+  "feature": 172,
+  "abi": 1,
+  "envelope": 122,
+  "journal_command": 154,
+  "native_exports": 230,
+  "production_source": "UNCHANGED_BYTE_IDENTICAL_TO_V3D88",
+  "production_library": "REUSED_VERIFIED_GCC_RELEASE_O1_NDEBUG_SHA256_MATCH",
+  "full_native_build": "INTERRUPTED_AFTER_100_OF_390_BUILD_STEPS",
+  "registered_tests": 378,
+  "passed": 124,
+  "failed": 1,
+  "not_rerun": 253,
+  "original_tests_passed": 121,
+  "additional_original_tests_vs_v3d88": 39,
+  "selected_method_counts": {
+    "fresh-compiled-object-isolated-link": 39,
+    "current-build": 30,
+    "retained-dynamic-consumer": 52,
+    "new-direct-source-qualification": 4
+  },
+  "retained_replay_passed": 295,
+  "retained_replay_total": 295,
+  "native_consumer": "PASS",
+  "sustained_ticks": 30000,
+  "checkpoint_cycles": 100,
+  "whole_collapse_atomicity": "PASS_RETAINED_51_REJECTION_SWEEP",
+  "integrated_disaster": "PASS_RETAINED",
+  "rollback_profile": {
+    "status": "PASS_SCOPED_PROFILES_NO_LATENCY_OR_MEMORY_SLA",
+    "results": [
+      {
+        "cells": 12288,
+        "workers": 100,
+        "phases": 6,
+        "checked_mean_ms": 0.122,
+        "unchecked_mean_ms": 0.043,
+        "checked_max_ms": 0.24,
+        "pair_peak_rss_kib": 7648,
+        "final_process_peak_rss_kib": 10148
+      },
+      {
+        "cells": 65536,
+        "workers": 500,
+        "phases": 33,
+        "checked_mean_ms": 0.253,
+        "unchecked_mean_ms": 0.081,
+        "checked_max_ms": 1.019,
+        "pair_peak_rss_kib": 28172,
+        "final_process_peak_rss_kib": 43176
+      },
+      {
+        "cells": 524288,
+        "workers": 1000,
+        "phases": 262,
+        "checked_mean_ms": 3.452,
+        "unchecked_mean_ms": 0.202,
+        "checked_max_ms": 30.372,
+        "pair_peak_rss_kib": 214400,
+        "final_process_peak_rss_kib": 294120
+      }
+    ],
+    "scope": "Direct structural-phase measurement on two canonical paired worlds, staged victim after one real tick; process RSS high water includes both worlds, setup and checkpoint work; not isolated rollback allocation nor full tick latency; concurrent compilation load; no 4M-cell maximum-world or fault sweep at scale"
+  },
+  "retained_small_egress": "PASS_1000_OF_1000_BY_TICK26",
+  "broad_egress": {
+    "status": "FAIL",
+    "dimensions": [
+      64,
+      64,
+      12
+    ],
+    "workers": 1000,
+    "ticks": 128,
+    "ever_safe": 0,
+    "alive": 1000,
+    "initial_exact_feasible": 1000,
+    "remaining_exact_feasible": 1000,
+    "longest_initial_distance": 30,
+    "restoration_replay": "PASS",
+    "suspected_cause": "1024-pop local forward search cap with per-tick field clearing; causal repair not implemented or qualified"
+  },
+  "windows_msvc": "NOT_RUN",
+  "unity_player": "NOT_RUN",
+  "outstanding": [
+    "Fix wide-region bounded route discovery without increasing global 4096-probe budget; preserve historical replay or explicitly version",
+    "Production distinction of exhausted and physically unreachable queries",
+    "253 registered tests unexecuted",
+    "Windows/MSVC and Unity player qualification",
+    "Rollback memory and latency policy and maximum-world qualification",
+    "Whole tick rollback not claimed"
+  ]
+}

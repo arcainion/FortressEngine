@@ -1,0 +1,16 @@
+Linux GCC 14.2.0, CMake 3.31.6, Ninja 1.12.1. From source root:
+cmake -S . -B build360 -G Ninja -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG'
+cmake --build build360 --target FortressEngine -j1
+cmake --build build360 --target structural_demolition_evacuation_tests -j1
+cmake --build build360 --target structural_scheduled_demolition_tests -j1
+cmake --build build360 --target structural_history_tests -j1
+mkdir -p validation/stage360-fixtures
+FE_EXTENDED_HYDRAULIC_FIXTURES="$PWD/validation/stage360-fixtures" ctest --test-dir build360 -R '^structural_demolition_evacuation_' -V
+ctest --test-dir build360 -R '^structural_scheduled_demolition_|^structural_history_' -V
+# For fresh selected ABI-linked compilation, configure build360 and compile the selected target executables listed in stage357-abi-linked.regex (target names may differ from CTest names). In this run, the existing build51 test executables were reused explicitly against the current library:
+LD_LIBRARY_PATH="$PWD/build360" ldd /path/to/build51/fortress_tests
+LD_LIBRARY_PATH="$PWD/build360" ctest --test-dir /path/to/build51 -R "$(cat validation/stage357-abi-linked.regex)" --output-on-failure -j3 --timeout 60
+python validation/stage360-native-replay.py build360/libFortressEngine.so
+python validation/stage360-history-abi.py build360/libFortressEngine.so
+python validation/stage360-history-benchmark.py /path/to/build359/libFortressEngine.so build360/libFortressEngine.so
+nm -D --defined-only build360/libFortressEngine.so | awk '$3 ~ /^df_/ {print $3}' | sort

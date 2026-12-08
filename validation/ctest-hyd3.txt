@@ -1,0 +1,33 @@
+Internal ctest changing into directory: /tmp/hyd3build
+UpdateCTestConfiguration  from :/tmp/hyd3build/DartConfiguration.tcl
+Parse Config file:/tmp/hyd3build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/hyd3build/DartConfiguration.tcl
+Parse Config file:/tmp/hyd3build/DartConfiguration.tcl
+Test project /tmp/hyd3build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 107
+    Start 107: structural_hydrology_tests
+
+107: Test command: /tmp/hyd3build/structural_hydrology_tests
+107: Working Directory: /tmp/hyd3build
+107: Test timeout computed to be: 1500
+107: public water landing, conservation, checkpoint/replay PASS depth=7
+107: concurrent persistent rescue interruption and replacement PASS ticks=20
+107: actual wet geological collapse, seven water units conserved, checkpoint/replay PASS ticks=1
+107: 12: !df_set_stairs(n,p[0],p[1],p[2])&&!df_set_stairs(n,d.x,d.y,d.z)
+1/1 Test #107: structural_hydrology_tests .......***Failed    0.01 sec
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.01 sec
+
+The following tests FAILED:
+	107 - structural_hydrology_tests (Failed)
+Errors while running CTest
+Output from these tests are in: /tmp/hyd3build/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.

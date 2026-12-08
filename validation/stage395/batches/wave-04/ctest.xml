@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="18"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="db339ffe83bf"
+	time="80"
+	timestamp="2026-12-06T02:38:38"
+	>
+	<testcase name="structural_rescue_capacity_8" classname="structural_rescue_capacity_8" time="0.50855" status="run">
+		<properties/>
+		<system-out>8,1,99,9,8,4096,1.3731,19.1475
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_capacity_16" classname="structural_rescue_capacity_16" time="0.896445" status="run">
+		<properties/>
+		<system-out>16,17,83,33,16,4096,2.66971,28.5822
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_capacity_32" classname="structural_rescue_capacity_32" time="1.28276" status="run">
+		<properties/>
+		<system-out>32,25,75,57,32,4096,3.72391,21.0412
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_capacity_64" classname="structural_rescue_capacity_64" time="1.40292" status="run">
+		<properties/>
+		<system-out>64,39,61,87,58,4096,3.55376,42.256
+</system-out>
+	</testcase>
+	<testcase name="structural_general_access_tests" classname="structural_general_access_tests" time="3.28449" status="run">
+		<properties/>
+		<system-out>initial general records=2 probes=906
+victim=1 worker=2 steps=4 walls=2
+victim=3 worker=4 steps=4 walls=2
+recovered=2 tick=25 remaining=0
+bent corridor pop=4 four walls, two victims, storage tick=96 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_general_access_512_tests" classname="structural_general_access_512_tests" time="1.3869" status="run">
+		<properties/>
+		<system-out>initial general records=2 probes=906
+victim=1 worker=2 steps=4 walls=2
+victim=3 worker=4 steps=4 walls=2
+recovered=2 tick=25 remaining=0
+bent corridor pop=512 four walls, two victims, storage tick=151 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_cost_aware_access_512_tests" classname="structural_cost_aware_access_512_tests" time="1.27402" status="run">
+		<properties/>
+		<system-out>initial general records=2 probes=482
+victim=1 worker=2 steps=4 walls=2
+victim=3 worker=4 steps=4 walls=2
+recovered=2 tick=25 remaining=0
+bent corridor pop=512 four walls, two victims, storage tick=151 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_general_access_interruption_tests" classname="structural_general_access_interruption_tests" time="1.04524" status="run">
+		<properties/>
+		<system-out>interrupt worker=2 tick=7 at 17,14
+replacement=1 rescued=2 tick=43
+</system-out>
+	</testcase>
+	<testcase name="structural_integrated_disaster_industrial_tests" classname="structural_integrated_disaster_industrial_tests" time="0.990602" status="run">
+		<properties/>
+		<system-out>collapse at 93 worker=2 landed=1143 held=1144 states=0,0
+uid=1 type=4 tile=1145 state=4 dest=-1
+uid=2 type=4 tile=1398 state=4 dest=-1
+uid=3 type=2 tile=1140 state=4 dest=-1
+uid=4 type=5 tile=1140 state=4 dest=-1
+uid=5 type=6 tile=1159 state=3 dest=-1
+workshop 1140 recipe=4 orders=0
+workshop 1145 recipe=7 orders=0
+workshop 1398 recipe=13 orders=0
+bank 137 bridge 178 production 168 final 178
+</system-out>
+	</testcase>
+	<testcase name="structural_integrated_disaster_fatal_tests" classname="structural_integrated_disaster_fatal_tests" time="0.361157" status="run">
+		<properties/>
+		<system-out>fall at 40 health=0 z=3
+impact 39 replacement 40 complete 44 fatal=1
+</system-out>
+	</testcase>
+	<testcase name="structural_integrated_disaster_survive_tests" classname="structural_integrated_disaster_survive_tests" time="0.341287" status="run">
+		<properties/>
+		<system-out>fall at 40 health=9750 z=3
+impact 39 replacement 40 complete 44 fatal=0
+</system-out>
+	</testcase>
+	<testcase name="structural_integrated_disaster_route_tests" classname="structural_integrated_disaster_route_tests" time="0.130904" status="run">
+		<properties/>
+		<system-out>persisted two-point evacuation route cleared on actual fall at tick 83 (legacy helper retained stale path until reconciliation)
+</system-out>
+	</testcase>
+	<testcase name="structural_integrated_disaster_activation_tests" classname="structural_integrated_disaster_activation_tests" time="0.0616749" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="structural_scheduling_closure_fairness_tests" classname="structural_scheduling_closure_fairness_tests" time="0.116901" status="run">
+		<properties/>
+		<system-out>occupied target rejections per worker legacy=2 closure=1; independently reserved safe wall committed at tick 136; blocked stairs retained
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduling_closure_batch_tests" classname="structural_scheduling_closure_batch_tests" time="4.27075" status="run">
+		<properties/>
+		<system-out>hazard batch 8 clones, snapshots legacy=8 closure=1; mean ms legacy=358.122 closure=205.286
+cursor survives checkpoint and deletion of previous target; next batch begins at its successor; 9 jobs retained
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduling_closure_hazard_tests" classname="structural_scheduling_closure_hazard_tests" time="0.819907" status="run">
+		<properties/>
+		<system-out>nonempty hazard sets identical with independent clones; dependent worker evacuated at 146; three safe demolitions complete at 163
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduling_closure_queue_tests" classname="structural_scheduling_closure_queue_tests" time="72.8177" status="run">
+		<properties/>
+		<system-out>built 65 of 65 at tick 159
+queue tick 160 pending 64 reserved 64 previews 0
+queue tick 170 pending 61 reserved 61 previews 2
+queue tick 180 pending 46 reserved 46 previews 2
+queue tick 190 pending 36 reserved 36 previews 3
+queue tick 200 pending 17 reserved 17 previews 2
+queue tick 210 pending 9 reserved 9 previews 1
+queue tick 220 pending 0 reserved 0 previews 1
+64-site queue remaining 0 peak 64 elapsed 61
+</system-out>
+	</testcase>
+	<testcase name="structural_scheduling_closure_activation_tests" classname="structural_scheduling_closure_activation_tests" time="0.0476413" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+</testsuite>

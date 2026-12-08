@@ -1,0 +1,5 @@
+# v0.35.8c.6b.6 — Localized rescue frontier invalidation
+
+In adaptive rescue mode, topology_added/removed invalidate only frontiers whose discovered nodes intersect the changed tile, its six neighbors, the tile below, or that tile's six neighbors, or whose target is the changed tile. The below-tile dependency accounts for overhead rock safety. The discovered set conservatively includes unprocessed nodes and completed BFS trees. Fixed modes retain global invalidation. No serialized fields added; envelope 40 and command 66 unchanged. Historical adaptive journals may diverge.
+
+The new CMake Release regression (#72) passed: two pending frontiers, selective stair removal/reconstruction, overhead wall placement, byte-identical unaffected frontier records, native checkpoint restoration and deterministic continuation/replay. The separate deadline benchmark compilation was interrupted by timeout; comparative survival, completed-route-specific tests, excavation interaction, and full regression remain unqualified. No claim of improved survival or measured BFS workload reduction.

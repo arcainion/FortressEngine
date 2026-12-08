@@ -1,0 +1,9 @@
+idle 128 orders / 128 workers / 20 ticks: snapshot=128 component=128 ready=128 candidates=0 hits=511
+quantity transition: 2/3 inputs blocked, 3/3 enabled 128 orders; one exclusive transaction completed at tick 147; replay PASS
+cross-component internal relocation round trip: readiness transferred, original UID preserved, zero extra material pool visits PASS
+workshop components: 24 isolated, 1 local, 32 warm queries, reservation and split/merge PASS tick=32
+mixed disaster candidate worker=238 tick=42 held=32
+mixed disaster: alive=512 pending=0 assigned=1 recovered=1 tick=183
+blocked workshop comparison: legacy candidates=65536 indexed candidates=0 group build visits=128 single-run ms=6.20157/1.83928 authoritative inner bytes identical
+concurrent collapse candidate tick=187 active victims=2
+concurrent collapse: alive=512 pending=0 rescues=2 peak rescue jobs=1 tick=398

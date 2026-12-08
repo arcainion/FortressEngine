@@ -1,0 +1,2 @@
+provenance mode wet=0 wall support failure, up/down/both salvage, repeated removal, reused kit, malformed envelope and replay PASS ticks=179
+provenance mode wet=1 wall support failure, up/down/both salvage, repeated removal, reused kit, malformed envelope and replay PASS ticks=179

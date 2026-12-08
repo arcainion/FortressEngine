@@ -1,0 +1,6 @@
+#include "fortress.h"
+#include <vector>
+#include <iostream>
+#define CHECK(x) do{if(!(x)){std::cerr<<#x<<" line "<<__LINE__<<'\n';return 1;}}while(0)
+std::vector<uint8_t> save(DFWorld* w){uint32_t n=0;if(df_save_size(w,&n))return {};std::vector<uint8_t> b(n);if(df_save(w,b.data(),n))return {};return b;}
+int main(){DFConfig c{32,32,16,8,42};auto w=df_create(&c);CHECK(w);auto base=save(w);CHECK(df_journal_begin(w)==0);uint64_t r[4],s[4];CHECK(df_chunk_revisions(w,r,4)==4);CHECK(df_designate_mine(w,31,0,8)==0);CHECK(df_chunk_revisions(w,s,4)==4);CHECK(s[1]==r[1]+1&&s[0]==r[0]&&s[2]==r[2]&&s[3]==r[3]);CHECK(df_designate_mine(w,31,0,8)==0);CHECK(df_chunk_revisions(w,r,4)==4&&r[1]==s[1]);CHECK(df_designate_mine(w,0,0,8)==-2);CHECK(df_step(w,20)==0);CHECK(df_set_stairs(w,0,0,8)==0);CHECK(df_queue_production(w,2,2)==0);CHECK(df_step(w,500)==0);CHECK(df_chunk_revisions(w,r,4)==4&&r[1]>s[1]);CHECK(df_journal_count(w)==4);std::vector<DFCommand> cmds(4);CHECK(df_journal_copy(w,cmds.data(),4)==4);CHECK(cmds[2].tick==20);auto b=df_replay(base.data(),base.size(),cmds.data(),4,520);CHECK(b&&save(w)==save(b));cmds[2].tick=521;CHECK(!df_replay(base.data(),base.size(),cmds.data(),4,520));df_destroy(b);df_destroy(w);std::cout<<"Replay and chunk revisions passed\n";}

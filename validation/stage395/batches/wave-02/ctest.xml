@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="21"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="db339ffe83bf"
+	time="13"
+	timestamp="2026-12-06T02:37:12"
+	>
+	<testcase name="structural_persistent_access_tests" classname="structural_persistent_access_tests" time="2.412" status="run">
+		<properties/>
+		<system-out>tick1 pending=15 pops=488 probes=1957 active=1
+tick2 resumed=14 reset=1 p1=32 p2=64
+victim16 rescued tick=12
+</system-out>
+	</testcase>
+	<testcase name="structural_persistent_access_512_tests" classname="structural_persistent_access_512_tests" time="1.2771" status="run">
+		<properties/>
+		<system-out>large recovered=2 peak=2 resumed=2 tick=26
+512 original kits stored tick=152
+</system-out>
+	</testcase>
+	<testcase name="structural_persistent_access_interruption_tests" classname="structural_persistent_access_interruption_tests" time="0.84461" status="run">
+		<properties/>
+		<system-out>active worker=3 tick=5
+interruption replacement=1 recovered=2 tick=32
+</system-out>
+	</testcase>
+	<testcase name="structural_persistent_access_structure_tests" classname="structural_persistent_access_structure_tests" time="0.969782" status="run">
+		<properties/>
+		<system-out>actual stair=4561 worker=2 tile=4561 tick=56
+structural replacement=1 recovered=2 tick=80
+</system-out>
+	</testcase>
+	<testcase name="structural_persistent_access_saturation_tests" classname="structural_persistent_access_saturation_tests" time="4.25607" status="run">
+		<properties/>
+		<system-out>saturation tick1 probes=4096 cursor=32 frontiers=32
+saturation tick2 probes=4093 resumed=32 active=1
+saturation victim36 recovered tick=13
+</system-out>
+	</testcase>
+	<testcase name="structural_vertical_ascent_tests" classname="structural_vertical_ascent_tests" time="0.87394" status="run">
+		<properties/>
+		<system-out>direction=up z=4 origin=3 new admissions=1 routes=1 legacy routes=0 worker z=4
+victim recovered tick=13 original masonry UID=1 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_vertical_descent_tests" classname="structural_vertical_descent_tests" time="0.851552" status="run">
+		<properties/>
+		<system-out>direction=down z=4 origin=5 new admissions=1 routes=1 legacy routes=0 worker z=4
+victim recovered tick=13 original masonry UID=1 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_vertical_physical_tests" classname="structural_vertical_physical_tests" time="0.714269" status="run">
+		<properties/>
+		<system-out>physical stair admission tick=133 vertical=1 routes=1
+physical stairs recovered tick=145; original stair kits 1,2 preserved; debris UID 3
+</system-out>
+	</testcase>
+	<testcase name="structural_vertical_512_tests" classname="structural_vertical_512_tests" time="1.59501" status="run">
+		<properties/>
+		<system-out>512 workers: two vertical admissions, two victims recovered tick=13
+512 workers alive, both original kits stored tick=75
+</system-out>
+	</testcase>
+	<testcase name="structural_vertical_wake_tests" classname="structural_vertical_wake_tests" time="1.80909" status="run">
+		<properties/>
+		<system-out>vertical wake tick=12 worker74=22,41,5 cooled=1 legacy=1 wake=0
+vertical wake tick=13 worker74=22,41,5 cooled=1 legacy=1 wake=0
+vertical wake tick=14 worker74=22,41,5 cooled=1 legacy=1 wake=0
+vertical wake tick=15 worker74=22,41,5 cooled=1 legacy=1 wake=0
+vertical wake tick=16 worker74=23,41,5 cooled=0 legacy=1 wake=1
+</system-out>
+	</testcase>
+	<testcase name="structural_mixed_level_ascent_tests" classname="structural_mixed_level_ascent_tests" time="0.884302" status="run">
+		<properties/>
+		<system-out>first vertical transition tick=1 probes=147
+recovered tick=15 vertical moves=2 original UID=1 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_mixed_level_descent_tests" classname="structural_mixed_level_descent_tests" time="0.86735" status="run">
+		<properties/>
+		<system-out>first vertical transition tick=1 probes=153
+recovered tick=15 vertical moves=2 original UID=1 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_mixed_level_repair_tests" classname="structural_mixed_level_repair_tests" time="0.91953" status="run">
+		<properties/>
+		<system-out>first vertical transition tick=1 probes=147
+recovered tick=17 vertical moves=2 original UID=1 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_mixed_level_drain_tests" classname="structural_mixed_level_drain_tests" time="0.841766" status="run">
+		<properties/>
+		<system-out>first vertical transition tick=1 probes=147
+recovered tick=15 vertical moves=2 original UID=1 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_mixed_level_saturation_tests" classname="structural_mixed_level_saturation_tests" time="3.3362" status="run">
+		<properties/>
+		<system-out>workers=1000 recovered=8 tick=15 peak routes=8 peak counted probes=1200 vertical moves=16
+</system-out>
+	</testcase>
+	<testcase name="structural_basalt_recovery_activation_tests" classname="structural_basalt_recovery_activation_tests" time="0.0746542" status="run">
+		<properties/>
+		<system-out>BASALT_ACTIVATION_PASS version=118
+</system-out>
+	</testcase>
+	<testcase name="structural_basalt_recovery_aggregation_tests" classname="structural_basalt_recovery_aggregation_tests" time="0.159467" status="run">
+		<properties/>
+		<system-out>BASALT_AGGREGATION_PASS uid=1 units=7 energy=281 total mass/energy retained
+BASALT_AGGREGATE_CONSUMPTION_PASS harvested=7 consumed=7 product=2
+</system-out>
+	</testcase>
+	<testcase name="structural_basalt_recovery_reconstruct_tests" classname="structural_basalt_recovery_reconstruct_tests" time="1.02026" status="run">
+		<properties/>
+		<system-out>clearance=100 bank=133 bridge=174 smelt=166 control tick=745 rock=1 items=6
+BASALT_OBSTRUCTION_RECOVERY_PASS original UIDs 1-4 retained, one fragment, one iron
+</system-out>
+	</testcase>
+	<testcase name="structural_basalt_recovery_hotkit_tests" classname="structural_basalt_recovery_hotkit_tests" time="0.639515" status="run">
+		<properties/>
+		<system-out>HOT_INSTALLED_KIT_PASS heat=613 completed tick=49 uid=1
+</system-out>
+	</testcase>
+	<testcase name="structural_basalt_recovery_rescue_tests" classname="structural_basalt_recovery_rescue_tests" time="0.339397" status="run">
+		<properties/>
+		<system-out>basalt burial=9 recovered=34 buried=0 health=7727 harvested=7 items=1
+</system-out>
+	</testcase>
+	<testcase name="structural_basalt_recovery_bridge_tests" classname="structural_basalt_recovery_bridge_tests" time="1.64551" status="run">
+		<properties/>
+		<system-out>clearance=112 bank=147 bridge=188 smelt=248 control tick=750 rock=1 items=6
+BASALT_BRIDGE_DEPENDENCY_PASS original UIDs 1-4 retained, one fragment, one iron
+</system-out>
+	</testcase>
+</testsuite>

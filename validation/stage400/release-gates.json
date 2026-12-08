@@ -1,0 +1,148 @@
+{
+  "abi": 1,
+  "baseline_source_sha256": "aca24cfe9aa25fdf13202ff77b04eb505dc23fe957208847a1a9d1522962d72f",
+  "checkpoint_cycles": 100,
+  "collapse_atomicity": {
+    "burial_mismatch": 0,
+    "changed_checkpoints": 0,
+    "injected_rejections": 57,
+    "ownership_failures": 0,
+    "phase_mismatch": 0,
+    "status": "PASS_SCOPED",
+    "successful_retry": "PASS",
+    "unrestorable_checkpoints": 0
+  },
+  "combined_passed": 390,
+  "dense_page_isolation": {
+    "assign_rejections": 4,
+    "detach_rejections": 1,
+    "dsu_path_compression": "PASS"
+  },
+  "envelope": 123,
+  "evidence_register": "validation/stage396/evidence-register.json (historical) + validation/stage400/replacement-evidence.json",
+  "failed": 0,
+  "failed_or_incomplete": 0,
+  "feature": 173,
+  "formal_total_memory": "OPEN_SCOPED_PROFILE_PASSED_POLICY_NOT_AGREED",
+  "freeze_manifest": "validation/stage400/freeze-manifest.json",
+  "fresh_passed": 8,
+  "frozen_evidence_verification": "PASS_EXACT_ONE_TEST_INPUT_DELTA",
+  "infrastructure_interruptions_resolved": [
+    "structural_closure_max_scan_profile_tests"
+  ],
+  "journal_command": 155,
+  "library_unchanged": "RETAINED_HASH_RECORD_NOT_REBUILT",
+  "linux_layout_compile": "RETAINED_V397",
+  "linux_library_sha256": "66a376f6da65aade11ae5e0242e625d7fed87fda2534dae042ed1688f6d48aef",
+  "managed_fields": 274,
+  "managed_signature_audit": 231,
+  "managed_structures": 39,
+  "maximum_world_landing": {
+    "checkpoint_bytes": 155318680,
+    "correctness": "PASS_SCOPED",
+    "peak_process_rss_kib": 1997412,
+    "population": 1000,
+    "previous_v393_protected_ms": 90.99,
+    "single_protected_ms": 3.956,
+    "single_unprotected_ms": 0.17,
+    "world": [
+      256,
+      256,
+      64
+    ]
+  },
+  "memory_profile": {
+    "baseline_rss_kib": 357872,
+    "burial_ownership": "PASS",
+    "checkpoint_comparison": "PASS",
+    "checkpoint_restoration": "PASS",
+    "completed_measurements": 1,
+    "elapsed_seconds": 62.24,
+    "exit_code": 0,
+    "mass_energy": "PASS",
+    "note": "One successful staged maximum-world scenario. Direct malloc/free wrapping does not cover every allocation path; reset VmHWM measures resident growth, not total incremental live memory. Earlier timeouts retained. No policy waiver or platform qualification inferred.",
+    "peak_process_rss_kib": 2143568,
+    "phase_hwm_kib": 365232,
+    "population": 1000,
+    "proposed_budget_bytes": 268435456,
+    "rss_growth_kib": 7360,
+    "scoped_budget_comparison": "PASS",
+    "status": "PASS_SCOPED",
+    "world": [
+      256,
+      256,
+      64
+    ],
+    "wrapped_heap_end_net_usable_bytes": 180424,
+    "wrapped_heap_peak_net_usable_bytes": 26151768,
+    "wrapped_heap_usable_traffic_bytes": 26279944
+  },
+  "native_build": "TEST_TARGET_REBUILT_ENGINE_LIBRARY_NOT_REBUILT",
+  "native_exports": 231,
+  "native_full_gate": "PASS_8_FRESH_382_RETAINED_UNAFFECTED_TEST_ONLY_DELTA",
+  "not_qualified": 0,
+  "not_rerun_this_increment": 382,
+  "pending_executable_groups": 0,
+  "performance_execution": "RETAINED_FROM_V394_NOT_RERUN",
+  "performance_thresholds": "PROPOSED_NOT_AGREED",
+  "phase_atomicity": {
+    "full_depth": 9,
+    "mixed": 5,
+    "status": "PASS"
+  },
+  "platform_audit_execution": "NOT_RUN_NO_CURRENT_BUNDLE",
+  "platform_auditor_selftest": "14/14_SYNTHETIC_ONLY_RERUN",
+  "platform_evidence_received": false,
+  "prior_evidence_not_counted_as_fresh": true,
+  "production_feature_freeze": false,
+  "production_freeze_candidate": true,
+  "production_source_unchanged": true,
+  "registered_tests": 390,
+  "remaining": [
+    "Execute corrected Windows case 368 and all 390 named tests",
+    "Return and audit v3d.100 Windows/Unity evidence bundle",
+    "Approve scoped memory evidence or specify further acceptance requirements",
+    "Formal closure decision"
+  ],
+  "repeated_profile": {
+    "landing": {
+      "max_ms": 1.113,
+      "max_requested_new_bytes": 26057952,
+      "mean_ms": 0.561,
+      "p95_ms": 0.824,
+      "samples": 30
+    },
+    "scan": {
+      "max_ms": 0.175,
+      "max_requested_new_bytes": 128000,
+      "mean_ms": 0.068,
+      "p95_ms": 0.081,
+      "samples": 100
+    }
+  },
+  "repeated_profile_note": "100 consecutive mark-reset phases and 30 separately cloned transactions from one canonical landing prestate; clone preparation excluded; actual burial and ownership each, complete checkpoint/control comparison and restoration first/last. Scalar new requested bytes sum is a bounded allocation traffic metric, not measured live heap peak or isolated RSS. Concurrent compilation/test workloads and warm allocator may affect latency.",
+  "replay_execution": "RETAINED_FROM_V394_NOT_RERUN",
+  "retained_passed": 382,
+  "retained_replay_passed": 296,
+  "retained_replay_total": 296,
+  "scan_atomicity": {
+    "injected_rejections": 18,
+    "status": "PASS"
+  },
+  "scope_frozen_to_closure": true,
+  "series": "OPEN",
+  "source_sha256": "aca24cfe9aa25fdf13202ff77b04eb505dc23fe957208847a1a9d1522962d72f",
+  "status": "CLOSURE_WINDOWS_REGRESSION_PORTABILITY_FIX_LINUX_VALIDATED_WINDOWS_RETRY_REQUIRED",
+  "sustained_ticks": 30000,
+  "unity_player": "NOT_RUN",
+  "version": "0.35.8d.4d.2g.3d.100",
+  "windows_msvc": "BUILD_REPORTED_SUCCESS_CTEST_CASE_368_REPORTED_FAIL_CORRECTED_RETRY_REQUIRED",
+  "windows_report": {
+    "case": 368,
+    "ctest_exit": 8,
+    "name": "structural_closure_disaster_evac_atomicity_tests",
+    "root_cause": "unconfirmed; exact allocation count is nonportable",
+    "run_id": "20261206-140527-830-234febd2",
+    "source": "user pasted summary, not raw evidence bundle"
+  }
+}

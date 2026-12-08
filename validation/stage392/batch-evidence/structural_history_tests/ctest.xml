@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="5"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="c99c64b0607a"
+	time="0"
+	timestamp="2026-12-06T00:55:33"
+	>
+	<testcase name="structural_history_wall_tests" classname="structural_history_wall_tests" time="0.0765893" status="run">
+		<properties/>
+		<system-out>eight retained events across initial cancellation, wall build, disaster repair, guarded demolition and permanent release; UID 1 conserved tick 65
+</system-out>
+	</testcase>
+	<testcase name="structural_history_dependents_tests" classname="structural_history_dependents_tests" time="0.0710201" status="run">
+		<properties/>
+		<system-out>event 0 1 7,7,4 recipe=14 uid=0
+event 45 2 7,7,4 recipe=14 uid=1
+event 45 1 7,7,5 recipe=11 uid=0
+event 91 2 7,7,5 recipe=11 uid=2
+event 91 6 7,7,4 recipe=14 uid=1
+event 91 3 7,7,5 recipe=11 uid=2
+event 91 5 7,7,4 recipe=14 uid=1
+event 101 1 7,7,4 recipe=14 uid=0
+event 145 2 7,7,4 recipe=14 uid=2
+event 179 4 7,7,5 recipe=11 uid=1
+live 1 1 tick 179
+intentional column demolition distinguished from dependent floor collapse; new column and autonomous floor rebuild; swapped original kit identities recorded; 10 events tick 179
+</system-out>
+	</testcase>
+	<testcase name="structural_history_malformed_tests" classname="structural_history_malformed_tests" time="0.106478" status="run">
+		<properties/>
+		<system-out>valid-checksum malformed records rejected; retained 65536 events and reported 2 omitted at capacity (staged boundary fixture)
+</system-out>
+	</testcase>
+	<testcase name="structural_history_bank_tests" classname="structural_history_bank_tests" time="0.052319" status="run">
+		<properties/>
+		<system-out>autonomous original-kit bank repair tick 117, bridge repair 156, physical cargo delivered 161
+</system-out>
+	</testcase>
+	<testcase name="structural_history_stairs_tests" classname="structural_history_stairs_tests" time="0.657648" status="run">
+		<properties/>
+		<system-out>physical wall restored tick 125, directional staircase 159, original UIDs tracked after legacy stair removal and abandonment
+</system-out>
+	</testcase>
+</testsuite>

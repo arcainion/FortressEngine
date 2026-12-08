@@ -1,0 +1,14 @@
+Internal ctest changing into directory: /tmp/cap358
+Test project /tmp/cap358
+    Start 66: structural_rescue_capacity_8
+1/4 Test #66: structural_rescue_capacity_8 .....   Passed    0.56 sec
+    Start 67: structural_rescue_capacity_16
+2/4 Test #67: structural_rescue_capacity_16 ....   Passed    0.89 sec
+    Start 68: structural_rescue_capacity_32
+3/4 Test #68: structural_rescue_capacity_32 ....   Passed    1.28 sec
+    Start 69: structural_rescue_capacity_64
+4/4 Test #69: structural_rescue_capacity_64 ....   Passed    1.30 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   4.03 sec

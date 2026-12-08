@@ -1,0 +1,8 @@
+[
+  "structural_hauling_integrated_tests",
+  "structural_hauling_tests",
+  "structural_hydraulic_budget_tests",
+  "structural_hydraulic_debris_tests",
+  "structural_hydrology_tests",
+  "structural_indexed_material_tests"
+]

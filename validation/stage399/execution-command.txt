@@ -1,0 +1,2 @@
+Reused the stage398 executable; original compilation command recorded in stage398/memory-build-command.txt.
+/usr/bin/time -v timeout 240 /tmp/fe398-memory

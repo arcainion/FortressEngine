@@ -1,0 +1,22 @@
+{
+  "version": "0.35.8d.4d.2g.3d.75",
+  "feature": 159,
+  "abi": 1,
+  "saveEnvelope": 114,
+  "journalCommand": 145,
+  "exports": 215,
+  "registered": 317,
+  "selectedNativePassed": 61,
+  "freshDirectPassed": 10,
+  "reusedAbiLinkedPassed": 51,
+  "notRun": 256,
+  "retainedReplayPassed": 246,
+  "retainedReplayTotal": 246,
+  "replayCompletion": "ALL_FIXTURE_ASSERTIONS_PASS_TOOL_TIMEOUT_BEFORE_FINAL_EXIT",
+  "windows": "NOT_RUN",
+  "unity": "NOT_RUN",
+  "waterVapor": "TARGETED_VALIDATED",
+  "magmaSolidification": "OUTSTANDING",
+  "scopeDecision": "IMPLEMENT_BEFORE_CLOSURE",
+  "seriesClosure": "OPEN"
+}

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="8"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="91f65f1837fe"
+	time="3"
+	timestamp="2026-12-06T05:20:29"
+	>
+	<testcase name="structural_closure_disaster_activation_tests" classname="structural_closure_disaster_activation_tests" time="0.0471656" status="run">
+		<properties/>
+		<system-out>envelope 121 / command 153 activation, fault rejection, idempotence and replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_disaster_vertical_tests" classname="structural_closure_disaster_vertical_tests" time="0.0707766" status="run">
+		<properties/>
+		<system-out>carry stage tick=4 state=2 worker=1 tile=870 origin=870 connected=1
+after tick worker=6,6,4 steam=0 upper steam=7 state=0 escape steps=1
+vertical thermal interruption and original UID 1 stored tick=25
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_disaster_collapse_atomicity_tests" classname="structural_closure_disaster_collapse_atomicity_tests" time="0.0114875" status="run">
+		<properties/>
+		<system-out>occupied impact allocation rejected; health before=10000 after=10000 checkpoint identical=1 burial committed=0
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_disaster_evac_atomicity_tests" classname="structural_closure_disaster_evac_atomicity_tests" time="0.173647" status="run">
+		<properties/>
+		<system-out>evacuation allocation rejected at 0
+evacuation allocation rejected at 1
+evacuation allocation rejections=2 reached_success=1
+occupancy rebuild allocation rejected at 0
+occupancy rebuild allocation rejected at 1
+occupancy rebuild rejections=2 reached_success=1
+evacuation and index rebuild exhaustive allocation sweep and successful retry PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_disaster_collapse_sweep_tests" classname="structural_closure_disaster_collapse_sweep_tests" time="2.8196" status="run">
+		<properties/>
+		<system-out>collapse fault sweep rejected=57 changed=0 invalid_checkpoint=0 burial_mismatch=0 phase_mismatch=0 ownership=0 reached_success=1
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_disaster_shared_activation_tests" classname="structural_closure_disaster_shared_activation_tests" time="0.0456739" status="run">
+		<properties/>
+		<system-out>shared activation / allocation rejection / envelope 122 / journal 154 / directed escape / sealed exact infeasibility / zero budget PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_static_service_tests" classname="structural_closure_static_service_tests" time="0.169398" status="run">
+		<properties/>
+		<system-out>static tick=20 full search service=335
+static tick=40 full search service=714
+static tick=63 full search service=1000
+</system-out>
+	</testcase>
+	<testcase name="structural_closure_safe_arrival_tests" classname="structural_closure_safe_arrival_tests" time="0.424144" status="run">
+		<properties/>
+		<system-out>exact frozen geometry tick=0 not-yet-arrived feasible=1000 infeasible=0 safe-distance-zero=0 longest feasible distance=13
+tick=20 initial exposed=1000 ever safe=856 alive=1000
+exact frozen geometry tick=20 not-yet-arrived feasible=144 infeasible=0 safe-distance-zero=0 longest feasible distance=6
+tick=26 initial exposed=1000 ever safe=1000 alive=1000
+safe arrival finish=26 remaining=0 remaining with route in fresh 256-node search=0 without route=0
+</system-out>
+	</testcase>
+</testsuite>

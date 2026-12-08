@@ -1,0 +1,1 @@
+Initial Clang -O1 -DNDEBUG shared-library invocation timed out without output binary; fallback Clang -O0 -DNDEBUG compilation succeeded.

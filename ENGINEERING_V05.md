@@ -1,0 +1,9 @@
+# v0.5 — Connectivity and job lifecycle increment
+
+Based on the complete v0.4 archive. ABI 1 and save format 1 retained; feature version 5. Replay outcomes are version-specific.
+
+Implemented exact flood-fill connected components on the same six-neighbor graph as A*, including paired stair tiles. Derived labels are rebuilt lazily after excavation/stair changes or loading. Unreachable pairs are rejected before A*. Diagnostic queries do not affect authoritative state. Candidate rotation reduces fixed-prefix starvation but does not guarantee fairness or solve search-budget exhaustion. Added journal command 4 for mining cancellation, removing designation and releasing reservation. Added unified read-only typed job snapshots for mining and existing production queues; queue ordinals are not stable IDs. No new physical job execution types.
+
+Validation: see validation/linux-v05.txt and scalability-v05.txt. Five native suites passed including replay with cancellation and connectivity after load. Benchmark uses the same source workload as v0.4: 128x128x32, 128 mining designations, 100 ticks, populations 100/500/1000. All measured ticks below 100 ms but connectivity rebuilds increase tail latency substantially relative to historical v0.4 timings. This is not a controlled paired benchmark. Connectivity work is not counted in the 20,000 A* node budget. Worst observed 92.017 ms leaves little headroom. Job completion counts remain low; this is not a proof of throughput for concurrently active workers.
+
+Deferred: chunk portal graph, hierarchical A*, resumable searches, persistent route cache, generic job execution, stable job IDs, priority policies, complex underground stress suite, Windows and Unity runtime validation. Next: incremental connectivity for additive topology changes, deterministic resumable navigation with explicit persisted state, and stress tests before physical hauling. Do not claim all v0.5 objectives complete.

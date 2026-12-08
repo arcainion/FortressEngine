@@ -1,0 +1,28 @@
+Internal ctest changing into directory: /tmp/build358c6b7
+UpdateCTestConfiguration  from :/tmp/build358c6b7/DartConfiguration.tcl
+Parse Config file:/tmp/build358c6b7/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/build358c6b7/DartConfiguration.tcl
+Parse Config file:/tmp/build358c6b7/DartConfiguration.tcl
+Test project /tmp/build358c6b7
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 71
+    Start 71: structural_rescue_deadline_tests
+
+71: Test command: /tmp/build358c6b7/structural_rescue_deadline_tests "64"
+71: Working Directory: /tmp/build358c6b7
+71: Test timeout computed to be: 1500
+71: deadline boundaries, partial excavation, reassignment and detour rejection PASS
+71: 64,54,46,85,58,4096,3.85741,13.9101
+1/1 Test #71: structural_rescue_deadline_tests ...   Passed    1.39 sec
+
+The following tests passed:
+	structural_rescue_deadline_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   1.40 sec

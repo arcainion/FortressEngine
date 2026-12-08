@@ -1,0 +1,66 @@
+Internal ctest changing into directory: /tmp/build-stage29
+Test project /tmp/build-stage29
+      Start  1: vapor_tests
+ 1/30 Test  #1: vapor_tests ......................   Passed    0.20 sec
+      Start  2: thermal_tests
+ 2/30 Test  #2: thermal_tests ....................   Passed    1.98 sec
+      Start  3: phase_tests
+ 3/30 Test  #3: phase_tests ......................   Passed    0.92 sec
+      Start  4: flood_hazard_tests
+ 4/30 Test  #4: flood_hazard_tests ...............   Passed    0.01 sec
+      Start  5: hydraulic_structure_tests
+ 5/30 Test  #5: hydraulic_structure_tests ........   Passed    0.73 sec
+      Start  6: populated_fluid_tests
+ 6/30 Test  #6: populated_fluid_tests ............   Passed    0.04 sec
+      Start  7: fluid_tests
+ 7/30 Test  #7: fluid_tests ......................   Passed    0.66 sec
+      Start  8: geology_tests
+ 8/30 Test  #8: geology_tests ....................   Passed    1.01 sec
+      Start  9: automation_tests
+ 9/30 Test  #9: automation_tests .................   Passed    0.05 sec
+      Start 10: item_lifecycle_tests
+10/30 Test #10: item_lifecycle_tests .............   Passed    0.03 sec
+      Start 11: sustainability_recovery_tests
+11/30 Test #11: sustainability_recovery_tests ....   Passed    7.33 sec
+      Start 12: nutrition_tests
+12/30 Test #12: nutrition_tests ..................   Passed    0.09 sec
+      Start 13: production_recovery_tests
+13/30 Test #13: production_recovery_tests ........   Passed    0.00 sec
+      Start 14: farming_tests
+14/30 Test #14: farming_tests ....................   Passed    0.01 sec
+      Start 15: metallurgy_tests
+15/30 Test #15: metallurgy_tests .................   Passed    0.01 sec
+      Start 16: manufacturing_tests
+16/30 Test #16: manufacturing_tests ..............   Passed    0.01 sec
+      Start 17: construction_tests
+17/30 Test #17: construction_tests ...............   Passed    0.00 sec
+      Start 18: economy_tests
+18/30 Test #18: economy_tests ....................   Passed    0.02 sec
+      Start 19: navigation_policy_tests
+19/30 Test #19: navigation_policy_tests ..........   Passed    0.00 sec
+      Start 20: autonomous_portal_tests
+20/30 Test #20: autonomous_portal_tests ..........   Passed    0.00 sec
+      Start 21: portal_tests
+21/30 Test #21: portal_tests .....................   Passed    0.10 sec
+      Start 22: chunk_graph_tests
+22/30 Test #22: chunk_graph_tests ................   Passed    0.03 sec
+      Start 23: topology_tests
+23/30 Test #23: topology_tests ...................   Passed    0.00 sec
+      Start 24: resumable_tests
+24/30 Test #24: resumable_tests ..................   Passed    0.01 sec
+      Start 25: incremental_tests
+25/30 Test #25: incremental_tests ................   Passed    0.01 sec
+      Start 26: connectivity_tests
+26/30 Test #26: connectivity_tests ...............   Passed    0.01 sec
+      Start 27: scheduling_tests
+27/30 Test #27: scheduling_tests .................   Passed    0.04 sec
+      Start 28: fortress_tests
+28/30 Test #28: fortress_tests ...................   Passed    0.00 sec
+      Start 29: replay_tests
+29/30 Test #29: replay_tests .....................   Passed    0.01 sec
+      Start 30: persistence_tests
+30/30 Test #30: persistence_tests ................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 30
+
+Total Test time (real) =  13.34 sec

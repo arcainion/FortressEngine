@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="8"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="a41f95ce5e74"
+	time="12"
+	timestamp="2026-12-05T00:27:31"
+	>
+	<testcase name="structural_stair_support_tests" classname="structural_stair_support_tests" time="0.164674" status="run">
+		<properties/>
+		<system-out>staircase collapse mode=0 original UID recovery/reuse, unaffected stair, checkpoint/replay PASS ticks=108
+staircase collapse mode=1 original UID recovery/reuse, unaffected stair, checkpoint/replay PASS ticks=155
+stacked up/down stairs lost foundation, both original kits fell; unsupported designation rejected, pending construction blocked and resumed after support repair; replay PASS
+reverse lookup: 16 of 256 certificates visited; 240 unaffected cache hits; reference comparison and bidirectional index audit PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_dependency_propagation_tests" classname="structural_dependency_propagation_tests" time="0.162387" status="run">
+		<properties/>
+		<system-out>localized live wall/stair/floor/column support: one candidate, three skipped; cold/warm canonical equivalence PASS
+vertical chunk 0/1 staircase collapse; both original kits landed; checkpoint/replay PASS
+constructed staircase debris buried hauling worker; autonomous rescue, original cargo stockpiles and exact masonry reuse PASS ticks=79
+constructed wall debris buried hauling worker; autonomous rescue, original cargo stockpiles and exact masonry reuse PASS ticks=77
+cross-chunk surface certificate chain invalidated, unrelated bridge survives, original kits and cold/warm replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_failure_worklist_tests" classname="structural_failure_worklist_tests" time="1.78348" status="run">
+		<properties/>
+		<system-out>mixed wall/column/stair/floor collapse; platform/bridge survive; ordered full-scan equivalence on every edit and 10 ticks PASS
+populated construction completed=16 tick=220
+populated world 64x32x8 workers=64 alive=64 16 constructed structures, 8 support edits: worklist visits=18 full-scan visits=378 opt_ns=944361 ref_ns=405840; 20 post-edit ticks and replay equivalent PASS
+24-construction pressure (500 ticks): completed=16 pending=8 living=64 loose=8 reserved=0 carried=0 stored=0 embedded=16; pending ownership and checkpoint/replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_construction_scheduling_tests" classname="structural_construction_scheduling_tests" time="4.96596" status="run">
+		<properties/>
+		<system-out>mode=0 workers=64 jobs=24 completed=16 pending=8 alive=64 embedded=16 loose=8 tick=500 first_all_complete=-1 elapsed_ms=114
+legacy ready pending=8 ready in first 16 probe window=0
+mode=1 workers=64 jobs=24 completed=24 pending=0 alive=64 embedded=24 loose=0 tick=65 first_all_complete=65 elapsed_ms=15
+exact staging-kit provenance 24/24 PASS
+mode=1 workers=128 jobs=32 completed=32 pending=0 alive=128 embedded=32 loose=0 tick=89 first_all_complete=89 elapsed_ms=40
+exact staging-kit provenance 32/32 PASS
+mode=1 workers=256 jobs=64 completed=64 pending=0 alive=256 embedded=64 loose=0 tick=135 first_all_complete=135 elapsed_ms=169
+exact staging-kit provenance 64/64 PASS
+mode=1 workers=512 jobs=64 completed=64 pending=0 alive=512 embedded=64 loose=0 tick=140 first_all_complete=140 elapsed_ms=208
+exact staging-kit provenance 64/64 PASS
+staging preference selected UID 2 over distant UID 1; support loss released active UID 1, checkpoint continuation and autonomous reuse after repair PASS tick=100
+</system-out>
+	</testcase>
+	<testcase name="structural_component_material_tests" classname="structural_component_material_tests" time="0.90794" status="run">
+		<properties/>
+		<system-out>component mode=0 unreachable original items=288 wall=0 industry completed=0 simultaneous reservations=0 tick=20 checkpoint/replay PASS
+component mode=1 unreachable original items=288 wall=1 industry completed=1 simultaneous reservations=1 tick=102 checkpoint/replay PASS
+component merge: initially unreachable UID 1 consumed after excavation, original/restored continuation and journal PASS tick=78
+</system-out>
+	</testcase>
+	<testcase name="structural_indexed_material_tests" classname="structural_indexed_material_tests" time="1.33217" status="run">
+		<properties/>
+		<system-out>component mode=2 unreachable original items=288 wall=1 industry completed=1 simultaneous reservations=1 tick=102 checkpoint/replay PASS
+component merge: initially unreachable UID 1 consumed after excavation, original/restored continuation and journal PASS tick=78
+ordinary haul indexed=0 state=0 tick=20 index visits=0 hits=0 incremental removals=0 checkpoint/replay PASS
+ordinary haul indexed=1 state=3 tick=22 index visits=97 hits=33 incremental removals=1 checkpoint/replay PASS
+warm index split/merge and supply invalidation PASS
+construction clearance: two original blockers hauled past 24 isolated destinations, original UID 3 embedded, tick=53 PASS
+populated mixed workers=512 remaining=0 output=16 alive=512 concurrent=1 tick=161 index visits=16 hits=15 incremental removals=16
+</system-out>
+	</testcase>
+	<testcase name="structural_scalable_workshop_tests" classname="structural_scalable_workshop_tests" time="8.3386" status="run">
+		<properties/>
+		<system-out>capacity legacy=64 expanded=256 257th rejected, stripped envelope and malformed count rejected PASS
+warm insertions=100 additional pool examinations=0; split/merge and checkpoint replay PASS
+batch=64 mixed=0 remaining=0 alive=512 tick=142 maxHeld=0 snapshotVisits=7232 candidateVisits=64
+batch 64 full fixture elapsed ms=1052
+batch=128 mixed=0 remaining=0 alive=512 tick=145 maxHeld=0 snapshotVisits=15744 candidateVisits=128
+batch 128 full fixture elapsed ms=1514
+batch=256 mixed=1 remaining=0 alive=512 tick=601 maxHeld=256 snapshotVisits=148992 candidateVisits=4656
+batch 256 full fixture elapsed ms=5267
+</system-out>
+	</testcase>
+	<testcase name="structural_ready_workshop_tests" classname="structural_ready_workshop_tests" time="2.49433" status="run">
+		<properties/>
+		<system-out>destination index: 25 destinations, 32 warm queries no additional scans; reservation, warm release insertion, removal, split/merge and recovery PASS tick=24 visits=100 hits=35
+reservation release and original stair kit reuse PASS tick=65
+industrial 256 orders: remaining=0 alive=512 peakHeld=512 tick=631 restoredAbove448=1
+</system-out>
+	</testcase>
+</testsuite>

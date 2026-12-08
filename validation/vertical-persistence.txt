@@ -1,0 +1,1 @@
+vertical pending checkpoint, replay, stair invalidation/reconstruction and protected stair conservation PASS

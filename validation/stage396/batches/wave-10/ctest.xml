@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="8"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="db339ffe83bf"
+	time="5"
+	timestamp="2026-12-06T02:59:18"
+	>
+	<testcase name="structural_rescue_saturation_tests" classname="structural_rescue_saturation_tests" time="1.23185" status="run">
+		<properties/>
+		<system-out>frontiers=8 saturated_ticks=15 discovery_ticks=16 peak=4096 p95_ms=1.84805 max_ms=1.84805 checkpoint/replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_combined_tests" classname="structural_rescue_combined_tests" time="1.63182" status="run">
+		<properties/>
+		<system-out>recovered=10 deaths=90 frontiers=8 saturated_ticks=15 discovery_ticks=16 peak=4096 p95_ms=1.5467 max_ms=19.0016 checkpoint/replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_lifecycle_tests" classname="structural_rescue_lifecycle_tests" time="3.25443" status="run">
+		<properties/>
+		<system-out>never_assigned=82 never_assigned_deaths=82 assigned_deaths=8 observed_frontier_losses=33 full_reservation_ticks=195
+recovered=10 deaths=90 frontiers=8 saturated_ticks=15 discovery_ticks=16 peak=4096 p95_ms=21.6221 max_ms=41.8555 checkpoint/replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_adaptive_tests" classname="structural_rescue_adaptive_tests" time="1.28269" status="run">
+		<properties/>
+		<system-out>64,54,46,85,58,4096,2.94711,26.3563
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_deadline_tests" classname="structural_rescue_deadline_tests" time="1.29071" status="run">
+		<properties/>
+		<system-out>deadline boundaries, partial excavation, reassignment and detour rejection PASS
+64,54,46,85,58,4096,2.47358,32.7383
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_localized_tests" classname="structural_rescue_localized_tests" time="0.0798574" status="run">
+		<properties/>
+		<system-out>localized pending frontier preservation, stair and overhead invalidation, checkpoint/replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_cooldown_tests" classname="structural_rescue_cooldown_tests" time="0.0138729" status="run">
+		<properties/>
+		<system-out>registry saturation and expiry PASS
+cooldown, movement, topology, expiry, malformed save and checkpoint/replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_ablation_tests" classname="structural_rescue_ablation_tests" time="1.09759" status="run">
+		<properties/>
+		<system-out>deadline boundaries, partial excavation, reassignment and detour rejection PASS
+64,54,46,85,58,4096,2.73578,26.4507
+</system-out>
+	</testcase>
+</testsuite>

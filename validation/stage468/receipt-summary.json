@@ -1,0 +1,214 @@
+{
+  "library_sha256": "a0cea4e73a9ab67f50f50d181bfe109927743a27343cc008a325e9e794714439",
+  "source_sha256": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+  "cumulative_replay_passed": 433,
+  "prior_native_passed": 212,
+  "new_native_passed": 15,
+  "combined_registered_passed": 227,
+  "native_remaining": 362,
+  "groups": {
+    "isolation": {
+      "requested": 3,
+      "passed": 2,
+      "missing": [
+        "structural_closure_scan_atomicity_tests"
+      ],
+      "rows": [
+        {
+          "name": "structural_closure_chunk_rollback_isolation_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "24447c23292ddf7680c1c0418d92c29d3a08e834568e402a949f6fd3314e0b1a",
+          "command": [
+            "/tmp/fe63/structural_closure_qualification_tests",
+            "chunk393"
+          ],
+          "seconds": 0.071407
+        },
+        {
+          "name": "structural_closure_dense_rollback_isolation_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "24447c23292ddf7680c1c0418d92c29d3a08e834568e402a949f6fd3314e0b1a",
+          "command": [
+            "/tmp/fe63/structural_closure_qualification_tests",
+            "dense394"
+          ],
+          "seconds": 0.010506
+        }
+      ]
+    },
+    "header-retry": {
+      "requested": 4,
+      "passed": 4,
+      "missing": [],
+      "rows": [
+        {
+          "name": "structural_burial_ledger_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "3f2247c4d2969c3361913ca5918b561406874d3db58a7e655588f4de6ac7b316",
+          "command": [
+            "/tmp/fe63/build/structural_burial_ledger_tests"
+          ],
+          "seconds": 0.009426
+        },
+        {
+          "name": "structural_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "024f2b055ade87af6280a5e1e5e71176161974c833935f20282e338e0bcbba76",
+          "command": [
+            "/tmp/fe63/build/structural_tests"
+          ],
+          "seconds": 0.012309
+        },
+        {
+          "name": "rescue_reservations_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "cbda8723d62545035648cc00be8170fd57d4e78c2066d5bebce533e79dce5b95",
+          "command": [
+            "/tmp/fe63/build/rescue_reservations_tests"
+          ],
+          "seconds": 0.010109
+        },
+        {
+          "name": "rescue_frontier_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "dcfc44d3dfd77f1d8380184f55afbb4f529d0c48e6bb9fce193b6fa6d88164ff",
+          "command": [
+            "/tmp/fe63/build/rescue_frontier_tests"
+          ],
+          "seconds": 0.036941
+        }
+      ]
+    },
+    "topology": {
+      "requested": 5,
+      "passed": 5,
+      "missing": [],
+      "rows": [
+        {
+          "name": "physical_bridge_concurrent_topology_control_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "f09c5562811cff412511efba0625aa2e3596ebbd90febbe7febbf770b52d64a2",
+          "command": [
+            "/tmp/fe63/build/concurrent_topology_recovery_tests",
+            "/tmp/fe63/FortressEngine/validation/stage453/fixtures/fair_competition.initial",
+            "control"
+          ],
+          "seconds": 0.224398
+        },
+        {
+          "name": "physical_bridge_concurrent_topology_cancel_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "f09c5562811cff412511efba0625aa2e3596ebbd90febbe7febbf770b52d64a2",
+          "command": [
+            "/tmp/fe63/build/concurrent_topology_recovery_tests",
+            "/tmp/fe63/FortressEngine/validation/stage453/fixtures/fair_competition.initial",
+            "cancel"
+          ],
+          "seconds": 0.226326
+        },
+        {
+          "name": "physical_bridge_concurrent_topology_hazard_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "f09c5562811cff412511efba0625aa2e3596ebbd90febbe7febbf770b52d64a2",
+          "command": [
+            "/tmp/fe63/build/concurrent_topology_recovery_tests",
+            "/tmp/fe63/FortressEngine/validation/stage453/fixtures/fair_competition.initial",
+            "hazard"
+          ],
+          "seconds": 0.228778
+        },
+        {
+          "name": "physical_bridge_concurrent_topology_dormant_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "f09c5562811cff412511efba0625aa2e3596ebbd90febbe7febbf770b52d64a2",
+          "command": [
+            "/tmp/fe63/build/concurrent_topology_recovery_tests",
+            "/tmp/fe63/FortressEngine/validation/stage453/fixtures/fair_competition.initial",
+            "dormant"
+          ],
+          "seconds": 0.077429
+        },
+        {
+          "name": "physical_bridge_concurrent_topology_physical_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "f09c5562811cff412511efba0625aa2e3596ebbd90febbe7febbf770b52d64a2",
+          "command": [
+            "/tmp/fe63/build/concurrent_topology_recovery_tests",
+            "/tmp/fe63/FortressEngine/validation/stage453/fixtures/fair_competition.initial",
+            "physical"
+          ],
+          "seconds": 2.338233
+        }
+      ]
+    },
+    "liveness": {
+      "requested": 5,
+      "passed": 4,
+      "missing": [
+        "physical_bridge_recovery_liveness_publication_full_tests"
+      ],
+      "rows": [
+        {
+          "name": "physical_bridge_recovery_liveness_death_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "aec8338920253261658522d2cccf07ee50f45175aeb9d6bd0305114d025dd6eb",
+          "command": [
+            "/tmp/fe63/build/recovery_liveness_tests",
+            "/tmp/fe63/FortressEngine/validation/stage457/fixtures/disaster_death.initial",
+            "death"
+          ],
+          "seconds": 1.735132
+        },
+        {
+          "name": "physical_bridge_recovery_liveness_publication_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "aec8338920253261658522d2cccf07ee50f45175aeb9d6bd0305114d025dd6eb",
+          "command": [
+            "/tmp/fe63/build/recovery_liveness_tests",
+            "/tmp/fe63/FortressEngine/validation/stage457/fixtures/disaster_death.initial",
+            "death_publication"
+          ],
+          "seconds": 0.828355
+        },
+        {
+          "name": "physical_bridge_recovery_liveness_collapse_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "aec8338920253261658522d2cccf07ee50f45175aeb9d6bd0305114d025dd6eb",
+          "command": [
+            "/tmp/fe63/build/recovery_liveness_tests",
+            "/tmp/fe63/FortressEngine/validation/stage457/fixtures/disaster_collapse.initial",
+            "collapse"
+          ],
+          "seconds": 3.791576
+        },
+        {
+          "name": "physical_bridge_recovery_liveness_hazard_tests",
+          "status": "PASS",
+          "returncode": 0,
+          "executable_sha256": "aec8338920253261658522d2cccf07ee50f45175aeb9d6bd0305114d025dd6eb",
+          "command": [
+            "/tmp/fe63/build/recovery_liveness_tests",
+            "/tmp/fe63/FortressEngine/validation/stage456/fixtures/topology_control.expected",
+            "hazard"
+          ],
+          "seconds": 7.350512
+        }
+      ]
+    }
+  },
+  "additional_unregistered_probes_passed": 5
+}

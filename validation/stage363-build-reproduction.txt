@@ -1,0 +1,16 @@
+Linux Release build (GCC 14.2.0):
+cmake -S . -B build363 -G Ninja -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG'
+cmake --build build363 --target FortressEngine -j1
+cmake --build build363 --target structural_operational_safety_tests -j1
+mkdir -p validation/stage363-fixtures
+FE_EXTENDED_HYDRAULIC_FIXTURES="$PWD/validation/stage363-fixtures" ctest --test-dir build363 -R '^structural_operational_safety_' -V
+cmake --build build363 --target structural_hazard_provenance_tests structural_deconstruction_preview_tests -j2
+ctest --test-dir build363 -R '^structural_(hazard_provenance|deconstruction_preview)_' --output-on-failure -j2
+# Actual compatibility run reused v3d.62 ABI-linked executables (RUNPATH overridden):
+LD_LIBRARY_PATH="$PWD/build363" ctest --test-dir /path/to/build62 -R "$(cat validation/stage357-abi-linked.regex)" --output-on-failure -j3 --timeout 60
+# Alternative fresh build of those ABI-linked tests (not performed in this increment):
+cmake --build build363 --target $(cat validation/stage362-abi-targets.txt) -j3
+ctest --test-dir build363 -R "$(cat validation/stage357-abi-linked.regex)" --output-on-failure -j3 --timeout 60
+python validation/stage363-native-replay.py build363/libFortressEngine.so
+python validation/stage363-native-reservations.py build363/libFortressEngine.so
+nm -D --defined-only build363/libFortressEngine.so | awk '$3 ~ /^df_/ {print $3}' | sort

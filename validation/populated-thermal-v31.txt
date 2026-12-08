@@ -1,0 +1,2 @@
+populated hydraulic boundaries and independent per-tick accounting passed
+populated initialization, occupied worker/stockpile/workshop deposits, empty rock formation, conservation, version 21 restore and replay passed

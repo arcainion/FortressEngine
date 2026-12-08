@@ -1,0 +1,23 @@
+initial_natural_water=17822
+tick=1000 alive=1000 harvests=2145 consumed=1660 hungry=16 thirsty=0 critical_food=0 critical_drink=0 available_crops=2145 meals=2324 drinks=2000 allocated=7756 reused=1389 last_id=9145 food_consumed=660 drink_consumed=1000 reservations=16 plant_orders=741 cook_orders=0 brew_orders=0 wet_cells=2550 peak_submerged=0 peak_endangered=0 peak_wet_farms=0 peak_submerged_items=0
+tick=2000 alive=1000 harvests=4182 consumed=3000 hungry=0 thirsty=0 critical_food=0 critical_drink=0 available_crops=3510 meals=2000 drinks=1603 allocated=8182 reused=3000 last_id=11182 food_consumed=1000 drink_consumed=2000 reservations=0 plant_orders=636 cook_orders=0 brew_orders=144 wet_cells=2550 peak_submerged=0 peak_endangered=0 peak_wet_farms=0 peak_submerged_items=0
+tick=2000 dense_boundary_kind=1 count=256
+tick=2500 dense_boundary_kind=2 count=256
+tick=3000 alive=999 harvests=6267 consumed=4994 hungry=1 thirsty=3 critical_food=1 critical_drink=3 available_crops=4523 meals=1257 drinks=1390 allocated=8273 reused=4994 last_id=13267 food_consumed=1998 drink_consumed=2996 reservations=3 plant_orders=563 cook_orders=45 brew_orders=137 wet_cells=2994 peak_submerged=0 peak_endangered=66 peak_wet_farms=340 peak_submerged_items=688
+tick=4000 alive=996 harvests=8918 consumed=7032 hungry=41 thirsty=24 critical_food=0 critical_drink=0 available_crops=5752 meals=645 drinks=1330 allocated=8944 reused=6974 last_id=15918 food_consumed=2916 drink_consumed=4116 reservations=63 plant_orders=580 cook_orders=47 brew_orders=142 wet_cells=2994 peak_submerged=0 peak_endangered=66 peak_wet_farms=340 peak_submerged_items=688
+active priority save/load continuation passed
+tick=5000 alive=995 harvests=11838 consumed=8550 hungry=10 thirsty=29 critical_food=0 critical_drink=0 available_crops=7013 meals=742 drinks=1360 allocated=10347 reused=8491 last_id=18838 food_consumed=3250 drink_consumed=5300 reservations=39 plant_orders=522 cook_orders=48 brew_orders=142 wet_cells=2994 peak_submerged=0 peak_endangered=66 peak_wet_farms=340 peak_submerged_items=688
+tick=5000 dense_boundary_kind=1 count=256
+tick=5500 dense_boundary_kind=2 count=256
+tick=6000 alive=994 harvests=14357 consumed=10510 hungry=0 thirsty=31 critical_food=0 critical_drink=0 available_crops=8025 meals=403 drinks=1245 allocated=11029 reused=10328 last_id=21357 food_consumed=3988 drink_consumed=6522 reservations=31 plant_orders=309 cook_orders=47 brew_orders=135 wet_cells=2994 peak_submerged=0 peak_endangered=66 peak_wet_farms=340 peak_submerged_items=1495
+tick=7000 alive=993 harvests=16342 consumed=12806 hungry=4 thirsty=12 critical_food=0 critical_drink=0 available_crops=8023 meals=25 drinks=1330 allocated=11029 reused=12313 last_id=23342 food_consumed=4977 drink_consumed=7829 reservations=15 plant_orders=412 cook_orders=50 brew_orders=134 wet_cells=2994 peak_submerged=0 peak_endangered=66 peak_wet_farms=340 peak_submerged_items=1495
+tick=8000 alive=986 harvests=18124 consumed=14332 hungry=33 thirsty=5 critical_food=0 critical_drink=0 available_crops=7949 meals=0 drinks=1662 allocated=11375 reused=13749 last_id=25124 food_consumed=5459 drink_consumed=8873 reservations=37 plant_orders=316 cook_orders=47 brew_orders=135 wet_cells=2994 peak_submerged=0 peak_endangered=66 peak_wet_farms=340 peak_submerged_items=1495
+tick=8000 dense_boundary_kind=1 count=256
+tick=8500 dense_boundary_kind=2 count=256
+tick=9000 alive=986 harvests=20013 consumed=15884 hungry=2 thirsty=5 critical_food=2 critical_drink=2 available_crops=7933 meals=267 drinks=1776 allocated=11415 reused=15598 last_id=27013 food_consumed=5962 drink_consumed=9922 reservations=5 plant_orders=243 cook_orders=45 brew_orders=137 wet_cells=2994 peak_submerged=0 peak_endangered=66 peak_wet_farms=340 peak_submerged_items=1754
+tick=10000 alive=983 harvests=22227 consumed=17846 hungry=6 thirsty=5 critical_food=5 critical_drink=3 available_crops=8137 meals=117 drinks=2074 allocated=11415 reused=17812 last_id=29227 food_consumed=6939 drink_consumed=10907 reservations=6 plant_orders=261 cook_orders=40 brew_orders=32 wet_cells=2994 peak_submerged=0 peak_endangered=66 peak_wet_farms=340 peak_submerged_items=1754
+full scenario replay passed
+startup per dwarf per type=3; 1000 dwarves, 1000 plots, 200 stations, 10000 ticks; alive=983, first death tick=2737, harvests=22227, consumed=17846, mean=2.65677 ms, p95=6.13537 ms, max=17.9634 ms; sampled accounting passed
+seed=42 allocated=11415 live=11381 retired=34 reused=17812 last_id=29227 completed_brew=9981 completed_cook=3181
+water_added=35874 water_removed=17160 volume=18714 wet_cells=2994
+sampled peak wet cells=3250 submerged workers=0 endangered workers=66 wet farms=340 submerged items=1754

@@ -1,0 +1,4 @@
+{"name": "structural_burial_ledger_tests", "status": "PASS", "returncode": 0, "executable_sha256": "3f2247c4d2969c3361913ca5918b561406874d3db58a7e655588f4de6ac7b316", "command": ["/tmp/fe63/build/structural_burial_ledger_tests"], "seconds": 0.009426}
+{"name": "structural_tests", "status": "PASS", "returncode": 0, "executable_sha256": "024f2b055ade87af6280a5e1e5e71176161974c833935f20282e338e0bcbba76", "command": ["/tmp/fe63/build/structural_tests"], "seconds": 0.012309}
+{"name": "rescue_reservations_tests", "status": "PASS", "returncode": 0, "executable_sha256": "cbda8723d62545035648cc00be8170fd57d4e78c2066d5bebce533e79dce5b95", "command": ["/tmp/fe63/build/rescue_reservations_tests"], "seconds": 0.010109}
+{"name": "rescue_frontier_tests", "status": "PASS", "returncode": 0, "executable_sha256": "dcfc44d3dfd77f1d8380184f55afbb4f529d0c48e6bb9fce193b6fa6d88164ff", "command": ["/tmp/fe63/build/rescue_frontier_tests"], "seconds": 0.036941}

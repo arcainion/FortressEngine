@@ -1,0 +1,8 @@
+Internal ctest changing into directory: /tmp/build358c6a1
+Test project /tmp/build358c6a1
+    Start 63: structural_rescue_saturation_tests
+1/1 Test #63: structural_rescue_saturation_tests ...   Passed    1.35 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   1.35 sec

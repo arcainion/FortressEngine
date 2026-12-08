@@ -1,0 +1,23 @@
+# v0.35.8d.4d.2g.3d.8 — Staircase support, cascading failure and reverse foundation certificate indexing
+
+Baseline: FortressEngine-0.35.8d.4d.2g.3d.7.zip. Native feature 95; ABI 1; opt-in envelope 69; activation command 95. GCC 14.2 Linux Release -O1 -DNDEBUG. No Windows/MSVC or Unity build was run.
+
+## Production changes
+
+- `df_enable_staircase_support` requires built kit provenance and first activation at tick zero. It is idempotent and journalled. The new mode preserves prior staircase behavior, save envelopes and journal command semantics when disabled. Native header, Unity P/Invoke and managed feature guard updated.
+- A physical staircase is supported if its downward chain of tracked live stairs reaches the base plane or a graph-grounded solid. Primitive stairs alone are not load-bearing anchors. Construction requires support at designation and during work; if the foundation is lost before completion, the material is not consumed and construction can resume after repair.
+- Live physical stairs with invalid support automatically release the original kit once, clear their directional stair flags, and invalidate navigation and rescue topology. A vertically stacked pair loses both stairs when its common foundation disappears. Existing gravity and hauling handle the released resources.
+- A derived reverse index maps dependency chunks to bounded cached foundation certificates. Terrain topology changes visit certificates registered for that chunk and remove stale ones. Lazy chunk-revision checks remain a correctness fallback for other changes. Destruction-marker reset and bounded eviction remove reverse records. The cache/index is reconstructed from canonical terrain on load, not serialized. All structure ledgers still undergo the prior bounded scan; a complete reverse graph of structural dependents has not been implemented.
+- Envelope 69 wraps 68 using the existing checksum convention, validates length and inner envelope, and rejects unsupported live stairs at load. The canonical save is independent of cache warmth. No layout change to existing C ABI structs.
+
+## Executed qualification
+
+New `structural_stair_support_tests`: public-command scenarios with support mode disabled and enabled, preserving a remote staircase while the first loses foundation; original fallen kit UID hauled into a new physical staircase and released again; legacy unsupported live stair forged into an envelope 69 with both checksums valid and rejected; stacked upward/downward physical stairs collapse together with both original kits landing one level below the lower staircase; unsupported designation rejected without canonical mutation; pending unsupported staircase does not consume its original input and resumes after support repair; byte-identical load/save and full journal replay. Test also rejects bad envelope length and nested version with valid outer checksum.
+
+Reverse-index fixture: 256 warmed foundation certificates on a 32x32x8 world, 16 in affected chunk and 240 in unaffected chunk. A public excavation visits only 16 certificates; all 240 unaffected queries hit. All tested results match the reference graph traversal. Bidirectional index membership audited; excavation and restoration tested. Candidate count is 6.25% of a hypothetical complete cache scan, not a speedup relative to the prior lazy validation implementation. No populated-world timing comparison is claimed.
+
+Freshly compiled and executed CTest: structural_staircase_tests, structural_emergency_gravity_tests, structural_graph_cache_tests, structural_debris_disaster_tests, structural_built_provenance_tests, structural_stair_support_tests: 6/6 passed, 2.61 s (118 registered). Native shared library loaded; ABI/feature versions and eight other exports checked. Logs in validation/*stair-support38*.
+
+## Outstanding limits
+
+The reverse index tracks cached foundation certificates, not the entire structural dependency graph; ledger scanning and global destruction-marker cache reset remain. Stair support is a deterministic vertical-chain approximation, not a mechanical load or fracture solver, and primitive stairs are not structural anchors. New collapse fixture qualifies two stacked stairs with dry landing, not flooded debris burial, a worker hit by released staircase/wall debris, multi-chunk vertical collapse, or large populated-world performance. Existing disaster regression is rerun but does not enable the new support mode. Full native qualification (112 suites not executed this increment), Windows/MSVC and Unity compilation, and exhaustive historical journal compatibility remain open. Version and opt-in policy chosen to retain legacy behavior. Prior qualification reports retained as historical evidence only.

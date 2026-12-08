@@ -1,0 +1,32 @@
+{
+  "inventory_sha256": "738fe298a978f3bada7b36edef6cee3addb53dfadab17dcecc2f41dc02d0c255",
+  "shared_library_sha256": "a0cea4e73a9ab67f50f50d181bfe109927743a27343cc008a325e9e794714439",
+  "timeout_seconds": 180.0,
+  "jobs": 1,
+  "requested": [
+    "structural_extended_approach_ascent_tests",
+    "structural_extended_approach_descent_tests",
+    "structural_extended_approach_repair_tests",
+    "structural_extended_approach_delayed_drain_tests",
+    "structural_extended_approach_queue_tests",
+    "structural_extended_approach_budget_tests",
+    "structural_extended_approach_wake_tests",
+    "structural_complete_prefix_replacement_tests",
+    "structural_complete_prefix_physical_tests",
+    "structural_complete_prefix_activation_tests",
+    "structural_complete_prefix_dense_tests",
+    "structural_complete_prefix_budget_tests",
+    "structural_indexed_prefix_queue_tests",
+    "structural_indexed_prefix_burial_tests",
+    "structural_indexed_prefix_fatal_tests",
+    "structural_indexed_prefix_activation_tests",
+    "structural_indexed_prefix_rebuild_tests",
+    "structural_indexed_prefix_cached_tests",
+    "structural_indexed_prefix_contention_tests",
+    "structural_stair_reconstruction_collapse_tests",
+    "structural_stair_reconstruction_removal_tests",
+    "structural_stair_reconstruction_activation_tests",
+    "structural_stair_reconstruction_emergency_tests",
+    "structural_stair_reconstruction_dependent_tests"
+  ]
+}

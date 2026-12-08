@@ -1,0 +1,11 @@
+{
+  "inventory_sha256": "2f3a6b0886969ead17db00c6e65d6dfe672fabc2941c48456851e3c454505752",
+  "shared_library_sha256": "a0cea4e73a9ab67f50f50d181bfe109927743a27343cc008a325e9e794714439",
+  "timeout_seconds": 60.0,
+  "jobs": 2,
+  "requested": [
+    "structural_closure_scan_atomicity_tests",
+    "structural_closure_chunk_rollback_isolation_tests",
+    "structural_closure_dense_rollback_isolation_tests"
+  ]
+}

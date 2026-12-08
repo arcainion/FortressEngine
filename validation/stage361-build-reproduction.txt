@@ -1,0 +1,12 @@
+From source root (Linux, GCC 14.2.0):
+cmake -S . -B build361 -G Ninja -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG'
+cmake --build build361 --target FortressEngine -j1
+cmake --build build361 --target structural_region_evacuation_tests -j1
+cmake --build build361 --target structural_demolition_evacuation_tests -j1
+mkdir -p validation/stage361-fixtures
+FE_EXTENDED_HYDRAULIC_FIXTURES="$PWD/validation/stage361-fixtures" ctest --test-dir build361 -R '^structural_region_evacuation_' -V
+ctest --test-dir build361 -R '^structural_(region_evacuation|demolition_evacuation)_' --output-on-failure
+cmake --build build361 --target $(cat validation/stage361-abi-targets.txt) -j4
+ctest --test-dir build361 -R "$(cat validation/stage357-abi-linked.regex)" --output-on-failure -j3 --timeout 60
+python validation/stage361-native-replay.py build361/libFortressEngine.so
+nm -D --defined-only build361/libFortressEngine.so | awk '$3 ~ /^df_/ {print $3}' | sort

@@ -1,0 +1,5 @@
+# v0.35.8c.6a — Adversarial vertical rescue qualification
+
+Cumulative base: v0.35.8c.6. No production behavior changes. New CMake test 62 exercises full df_step ticks in a 64x64x8 world with two workers and two stair connections. White-box burial injection; open interconnected levels rather than a maze. Initial search uses all 4096 expansions; pending checkpoint restores byte-identically; second tick advances to 8082 cumulative expansions and discovers a 120-edge route. Primary staircase removal invalidates the frontier; alternative staircase allows recovery in 131 ticks after the checkpoint with 3450 HP. Baseline recovery 3500 HP. Replay from pending checkpoint matches final baseline state. CMake Release build and CTest passed (0.21 s). See validation/ctest-adversarial.txt.
+
+Outstanding: eight simultaneously budget-limited frontiers, labyrinth and large-population combined stress, journal replay of stair removal, per-stage profiling, full suite, Windows and Unity. No latency threshold asserted by this test. Native ABI 1, feature 48 and save envelope 38 unchanged.

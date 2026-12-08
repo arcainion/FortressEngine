@@ -1,0 +1,53 @@
+{
+  "version": "0.35.8d.4d.2g.4.49",
+  "status": "TARGETED_VALIDATED_REPLAY_SWEEP_PARTIAL_SERIES_OPEN",
+  "series_closed": false,
+  "feature": 216,
+  "abi": 1,
+  "checkpoint_envelope": 165,
+  "journal_commands": [
+    199,
+    200
+  ],
+  "exports": 279,
+  "registered_native_tests": 553,
+  "linux_native_passed": 14,
+  "linux_release_ctest_passed": 14,
+  "linux_native_unresolved_failed": 0,
+  "linux_native_interrupted": 0,
+  "linux_native_not_run": 539,
+  "replay_fixtures": 411,
+  "native_replay_passed": 97,
+  "native_replay_not_run": 314,
+  "frozen_inputs": 1501,
+  "windows": "NOT_RUN",
+  "unity": "NOT_RUN",
+  "source_sha256": "77136fb99123ab73d23147de0ee42c79f8192e79ee1997e330cc6920b313e4d2",
+  "linux_library_sha256": "6783be7a87c3a916efd542f88fbfdbc53bcceba441583ac2530df69a14fc5d13",
+  "qualification": {
+    "baseline_crc_and_frozen_inputs": "PASS",
+    "new_release_ctest": "5/5 PASS",
+    "historical_fair_goal": "4/4 PASS",
+    "historical_natural_access": "5/5 PASS",
+    "independent_capacity_claims_12_plus_2_plus_2": "PASS",
+    "active_route_capacity_competition": "PASS",
+    "four_stage_install_tick": 722,
+    "three_stage_install_tick": 663,
+    "hazard_replacement_tick": 510,
+    "hazard_install_tick": 669,
+    "active_cancel_reassignment": "PASS",
+    "malformed_capacity_checkpoint_and_journal": "PASS",
+    "journal_allocation_rejections": 3,
+    "native_abi_smoke": "PASS",
+    "physical_concurrent_projects": "OPEN",
+    "active_carve_fault_sweep_with_external_claims": "OPEN",
+    "arbitrary_multi_goal_fairness": "OPEN",
+    "large_world_rollback": "OPEN"
+  },
+  "limitations": [
+    "One active autonomous terrain project; 16 explicit capacity-only owner slots, not worker identities, not terrain/material ownership or executable concurrent projects. Caller-controlled claims persist until explicitly released. No new thread-safety guarantee.",
+    "Three- and four-stage tests reuse controlled v4.47/v4.48 prepared initial fixtures; no post-recording teleportation. Hazard test uses recorded heating.",
+    "Scoped activation/admission/release journal allocation rollback only; dedicated physical carve/replacement fault sweeps with external claims, arbitrary multi-worker recovery and global scheduling remain open.",
+    "Complete native/replay/platform and large-world rollback qualification not executed. Windows/MSVC and licensed Unity not run."
+  ]
+}

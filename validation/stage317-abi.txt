@@ -1,0 +1,3 @@
+/tmp/fe316build/libFortressEngine.so feature 103 ABI 1
+/tmp/fe317build/libFortressEngine.so feature 104 ABI 1
+identical df_* exports: 158

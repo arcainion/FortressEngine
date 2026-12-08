@@ -1,0 +1,16 @@
+Internal ctest changing into directory: /tmp/fe36
+Test project /tmp/fe36
+    Start 105: structural_emergency_gravity_tests
+1/5 Test #105: structural_emergency_gravity_tests ...   Passed    0.04 sec
+    Start 106: structural_rescue_gravity_tests
+2/5 Test #106: structural_rescue_gravity_tests ......   Passed    0.01 sec
+    Start 112: structural_graph_recovery_tests
+3/5 Test #112: structural_graph_recovery_tests ......   Passed    0.03 sec
+    Start 115: structural_debris_impact_tests
+4/5 Test #115: structural_debris_impact_tests .......   Passed    0.01 sec
+    Start 116: structural_debris_disaster_tests
+5/5 Test #116: structural_debris_disaster_tests .....   Passed    0.04 sec
+
+100% tests passed, 0 tests failed out of 5
+
+Total Test time (real) =   0.13 sec

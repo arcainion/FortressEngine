@@ -1,0 +1,2 @@
+deadline boundaries, partial excavation, reassignment and detour rejection PASS
+64,54,46,85,58,4096,3.23614,12.6309

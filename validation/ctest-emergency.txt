@@ -1,0 +1,28 @@
+Internal ctest changing into directory: /tmp/buildd1e
+UpdateCTestConfiguration  from :/tmp/buildd1e/DartConfiguration.tcl
+Parse Config file:/tmp/buildd1e/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/buildd1e/DartConfiguration.tcl
+Parse Config file:/tmp/buildd1e/DartConfiguration.tcl
+Test project /tmp/buildd1e
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 80
+    Start 80: structural_hauling_emergency_tests
+
+80: Test command: /tmp/buildd1e/structural_hauling_emergency_tests
+80: Working Directory: /tmp/buildd1e
+80: Test timeout computed to be: 1500
+80: 8 workers, 4 items, 1 destination: contention, mid-carry removal, identity, checkpoint and replay PASS
+80: collection cancellation and excavation accessibility hook PASS
+1/1 Test #80: structural_hauling_emergency_tests ...   Passed    0.01 sec
+
+The following tests passed:
+	structural_hauling_emergency_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.01 sec

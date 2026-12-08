@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="31"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="a41f95ce5e74"
+	time="6"
+	timestamp="2026-12-05T00:22:00"
+	>
+	<testcase name="structural_rescue_ranking_tests" classname="structural_rescue_ranking_tests" time="0.0031415" status="run">
+		<properties/>
+		<system-out>nearest face, feasible deadline, worker tie, victim tie, existing reservation PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_discovery_tests" classname="structural_rescue_discovery_tests" time="0.0109156" status="run">
+		<properties/>
+		<system-out>pending discovery native checkpoint and replay PASS
+discovery retained, resumed and promoted to movement PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_comparison_tests" classname="structural_rescue_comparison_tests" time="0.00418586" status="run">
+		<properties/>
+		<system-out>scenario,policy,recovered,deaths,burial_hp_lost,total_bfs,peak_bfs,first_victim,hp2,hp3
+0,health_legacy,0,2,650,397,205,2,0,0
+0,deadline_persistent,1,1,550,0,0,3,0,100
+1,health_legacy,0,2,2500,1794,205,2,0,0
+1,deadline_persistent,1,1,1450,197,197,3,0,1050
+2,health_legacy,2,0,1400,3,3,2,550,50
+2,deadline_persistent,2,0,1400,3,3,2,550,50
+</system-out>
+	</testcase>
+	<testcase name="structural_vertical_rescue_tests" classname="structural_vertical_rescue_tests" time="0.00183252" status="run">
+		<properties/>
+		<system-out>missing stair rejection, vertical movement, excavation and recovery PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_vertical_persistence_tests" classname="structural_vertical_persistence_tests" time="0.00498223" status="run">
+		<properties/>
+		<system-out>vertical pending checkpoint, replay, stair invalidation/reconstruction and protected stair conservation PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_stress_100" classname="structural_rescue_stress_100" time="0.487909" status="run">
+		<properties/>
+		<system-out>100,10,300,10,0,10,8,0,0,94625,118,0.039619,0.108103,PASS,PASS,PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_stress_500" classname="structural_rescue_stress_500" time="0.53674" status="run">
+		<properties/>
+		<system-out>500,50,300,50,0,50,8,25,69,413590,1780,0.150527,1.10166,PASS,PASS,PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_stress_1000" classname="structural_rescue_stress_1000" time="0.601776" status="run">
+		<properties/>
+		<system-out>1000,100,300,100,0,100,8,27,133,680490,6494,0.28588,2.37045,PASS,PASS,PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_adversarial_tests" classname="structural_rescue_adversarial_tests" time="0.155046" status="run">
+		<properties/>
+		<system-out>first=4096 resumed=8082 route=120
+alternative recovery ticks=131 health=3450 peak=4096 baseline health=3500 checkpoint and replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_saturation_tests" classname="structural_rescue_saturation_tests" time="1.06344" status="run">
+		<properties/>
+		<system-out>frontiers=8 saturated_ticks=15 discovery_ticks=16 peak=4096 p95_ms=2.07489 max_ms=2.07489 checkpoint/replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_combined_tests" classname="structural_rescue_combined_tests" time="1.33857" status="run">
+		<properties/>
+		<system-out>recovered=10 deaths=90 frontiers=8 saturated_ticks=15 discovery_ticks=16 peak=4096 p95_ms=1.53984 max_ms=5.482 checkpoint/replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_lifecycle_tests" classname="structural_rescue_lifecycle_tests" time="2.56661" status="run">
+		<properties/>
+		<system-out>never_assigned=82 never_assigned_deaths=82 assigned_deaths=8 observed_frontier_losses=33 full_reservation_ticks=195
+recovered=10 deaths=90 frontiers=8 saturated_ticks=15 discovery_ticks=16 peak=4096 p95_ms=10.3612 max_ms=42.2253 checkpoint/replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_capacity_8" classname="structural_rescue_capacity_8" time="0.424777" status="run">
+		<properties/>
+		<system-out>8,1,99,9,8,4096,1.34926,5.36602
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_capacity_16" classname="structural_rescue_capacity_16" time="0.702057" status="run">
+		<properties/>
+		<system-out>16,17,83,33,16,4096,2.14318,15.3524
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_capacity_32" classname="structural_rescue_capacity_32" time="0.925677" status="run">
+		<properties/>
+		<system-out>32,25,75,57,32,4096,2.3581,10.1775
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_capacity_64" classname="structural_rescue_capacity_64" time="0.969405" status="run">
+		<properties/>
+		<system-out>64,39,61,87,58,4096,2.17551,15.8401
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_adaptive_tests" classname="structural_rescue_adaptive_tests" time="1.23671" status="run">
+		<properties/>
+		<system-out>64,54,46,85,58,4096,5.91541,34.921
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_deadline_tests" classname="structural_rescue_deadline_tests" time="1.03178" status="run">
+		<properties/>
+		<system-out>deadline boundaries, partial excavation, reassignment and detour rejection PASS
+64,54,46,85,58,4096,2.50545,40.3517
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_localized_tests" classname="structural_rescue_localized_tests" time="0.0807129" status="run">
+		<properties/>
+		<system-out>localized pending frontier preservation, stair and overhead invalidation, checkpoint/replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_cooldown_tests" classname="structural_rescue_cooldown_tests" time="0.0141071" status="run">
+		<properties/>
+		<system-out>registry saturation and expiry PASS
+cooldown, movement, topology, expiry, malformed save and checkpoint/replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_rescue_ablation_tests" classname="structural_rescue_ablation_tests" time="0.953886" status="run">
+		<properties/>
+		<system-out>deadline boundaries, partial excavation, reassignment and detour rejection PASS
+64,54,46,85,58,4096,2.23041,15.757
+</system-out>
+	</testcase>
+	<testcase name="structural_resource_accessibility_tests" classname="structural_resource_accessibility_tests" time="0.00461517" status="run">
+		<properties/>
+		<system-out>3 buried, 3 recovered, 4 unique items conserved; geological conservation, malformed save, checkpoint and journal replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_resource_spatial_tests" classname="structural_resource_spatial_tests" time="0.276466" status="run">
+		<properties/>
+		<system-out>1000,1,0.300793
+10000,1,0.33222
+100000,1,0.349957
+3 buried, 3 recovered, 4 unique items conserved; geological conservation, malformed save, checkpoint and journal replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_hauling_tests" classname="structural_hauling_tests" time="0.181751" status="run">
+		<properties/>
+		<system-out>structural collection, carrying, relocation, delivery, removal, checkpoint and replay PASS ticks=31
+</system-out>
+	</testcase>
+	<testcase name="structural_hauling_emergency_tests" classname="structural_hauling_emergency_tests" time="0.00775354" status="run">
+		<properties/>
+		<system-out>8 workers, 4 items, 1 destination: contention, mid-carry removal, identity, checkpoint and replay PASS
+collection cancellation and excavation accessibility hook PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_hauling_integrated_tests" classname="structural_hauling_integrated_tests" time="0.0164087" status="run">
+		<properties/>
+		<system-out>actual collapse, carrier burial, rescue, redelivery, conservation, malformed owner, checkpoint/replay PASS ticks=30
+</system-out>
+	</testcase>
+	<testcase name="structural_stockpile_collapse_tests" classname="structural_stockpile_collapse_tests" time="0.0565947" status="run">
+		<properties/>
+		<system-out>destination collapse, incoming cancellation, stored burial, excavation, redelivery, checkpoint and replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_disaster_tests" classname="structural_disaster_tests" time="0.0286513" status="run">
+		<properties/>
+		<system-out>two impacts, carrier rescue, stored recovery, redelivery, conservation and replay PASS ticks=46 p95_ms=0.019259 max_ms=0.044417
+</system-out>
+	</testcase>
+	<testcase name="structural_nutrition_tests" classname="structural_nutrition_tests" time="0.00964187" status="run">
+		<properties/>
+		<system-out>local meal and drink, retirement, checkpoint, replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_nutrition_reservations_tests" classname="structural_nutrition_reservations_tests" time="0.0440986" status="run">
+		<properties/>
+		<system-out>remote exclusive nutrition, checkpoint and replay PASS ticks=7
+stored reservation, actual collapse, excavation, consumption and destination release PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_kitchen_tests" classname="structural_kitchen_tests" time="0.0180645" status="run">
+		<properties/>
+		<system-out>kitchen transport, collapse, recovery, transformation, checkpoint and replay PASS ticks=50
+produced meal consumption and retirement PASS
+</system-out>
+	</testcase>
+</testsuite>

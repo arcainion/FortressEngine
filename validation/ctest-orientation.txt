@@ -1,0 +1,31 @@
+Internal ctest changing into directory: /tmp/build358d4d2a
+UpdateCTestConfiguration  from :/tmp/build358d4d2a/DartConfiguration.tcl
+Parse Config file:/tmp/build358d4d2a/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/build358d4d2a/DartConfiguration.tcl
+Parse Config file:/tmp/build358d4d2a/DartConfiguration.tcl
+Test project /tmp/build358d4d2a
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 95
+    Start 95: structural_construction_orientation_tests
+
+95: Test command: /tmp/build358d4d2a/structural_construction_orientation_tests
+95: Working Directory: /tmp/build358d4d2a
+95: Test timeout computed to be: 1500
+95: direction=0 staging=1044 target=1060 collapse, recovery, malformed target, replay PASS ticks=46
+95: direction=1 staging=1059 target=1060 collapse, recovery, malformed target, replay PASS ticks=37
+95: direction=2 staging=1061 target=1060 collapse, recovery, malformed target, replay PASS ticks=37
+95: direction=3 staging=1044 target=1060 collapse, recovery, malformed target, replay PASS ticks=46
+95: direction=4 staging=1076 target=1060 collapse, recovery, malformed target, replay PASS ticks=37
+1/1 Test #95: structural_construction_orientation_tests ...   Passed    0.07 sec
+
+The following tests passed:
+	structural_construction_orientation_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.07 sec

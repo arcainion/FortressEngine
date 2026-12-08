@@ -1,0 +1,170 @@
+{
+  "engine_sha256": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+  "library_sha256": "a0cea4e73a9ab67f50f50d181bfe109927743a27343cc008a325e9e794714439",
+  "compiler": "clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)\nTarget: x86_64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /usr/local/swift/usr/bin",
+  "flags": "-O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize; CMake adds target-specific flags; probes use -std=c++17",
+  "executables": {
+    "natural_access_recovery_tests": {
+      "path": "validation/stage470/linux-x86_64/natural_access_recovery_tests",
+      "sha256": "c3fd0795a2161ec5ad29f2a3a095969f142999af047a6d28cdc2cbea92fb0232",
+      "source_hashes": {
+        "src/engine.cpp": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+        "tests/natural_access_recovery.cpp": "2b382adf6a90a1c3a62c179561a6353e284e5a440099890cf94fc2e8e4317f60",
+        "include/burial.h": "c4c62ab43a34810b29035f2ae4e444aff066e3a12a177857bad125250e7ec017",
+        "include/fortress.h": "55543047b6f4002a098fac60314438cf6282fdcdd8eff7f42b458083f26155dd",
+        "include/rescue_frontier.h": "03729783fb57892ddde3107d161fd648599ce64c93dd2c61409b2511ce42e35b",
+        "include/rescue_reservations.h": "dd06c21a15720459cfdd9c560b60d4113a8bc28f395c134255fbc6ca8e361871",
+        "include/structural.h": "ab4d0a895f0dc23bb50063de14edcf0e00d306ddb60ad7dd2c39835d6647b622"
+      },
+      "linkage": "direct engine source",
+      "historical_reused": false
+    },
+    "multistage_downward_tests": {
+      "path": "validation/stage470/linux-x86_64/multistage_downward_tests",
+      "sha256": "94b9a05635dfaaf01e287b98d622212e85e0645b4b4c7902791d0231e14326ea",
+      "source_hashes": {
+        "src/engine.cpp": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+        "tests/multistage_downward.cpp": "1080d6b0e4630e74de147123be4a76499c20a06645bb326599633a224067d626",
+        "include/burial.h": "c4c62ab43a34810b29035f2ae4e444aff066e3a12a177857bad125250e7ec017",
+        "include/fortress.h": "55543047b6f4002a098fac60314438cf6282fdcdd8eff7f42b458083f26155dd",
+        "include/rescue_frontier.h": "03729783fb57892ddde3107d161fd648599ce64c93dd2c61409b2511ce42e35b",
+        "include/rescue_reservations.h": "dd06c21a15720459cfdd9c560b60d4113a8bc28f395c134255fbc6ca8e361871",
+        "include/structural.h": "ab4d0a895f0dc23bb50063de14edcf0e00d306ddb60ad7dd2c39835d6647b622"
+      },
+      "linkage": "direct engine source",
+      "historical_reused": false
+    },
+    "saturated_horizontal_tests": {
+      "path": "validation/stage470/linux-x86_64/saturated_horizontal_tests",
+      "sha256": "751050735a439b4eddae5548784ca29143525dc3e8088f2753be64e88df1e5ab",
+      "source_hashes": {
+        "src/engine.cpp": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+        "tests/saturated_horizontal.cpp": "906d3c6fb4b8f04609aaa1e3dd961f00c9c4ff7e35d93795f0477618fd2377c3",
+        "include/burial.h": "c4c62ab43a34810b29035f2ae4e444aff066e3a12a177857bad125250e7ec017",
+        "include/fortress.h": "55543047b6f4002a098fac60314438cf6282fdcdd8eff7f42b458083f26155dd",
+        "include/rescue_frontier.h": "03729783fb57892ddde3107d161fd648599ce64c93dd2c61409b2511ce42e35b",
+        "include/rescue_reservations.h": "dd06c21a15720459cfdd9c560b60d4113a8bc28f395c134255fbc6ca8e361871",
+        "include/structural.h": "ab4d0a895f0dc23bb50063de14edcf0e00d306ddb60ad7dd2c39835d6647b622"
+      },
+      "linkage": "direct engine source",
+      "historical_reused": false
+    },
+    "pinned_goal_recovery_tests": {
+      "path": "validation/stage470/linux-x86_64/pinned_goal_recovery_tests",
+      "sha256": "b2cc4660c732bc768b75eed1445289f09e0f8626798d91698178430f29089237",
+      "source_hashes": {
+        "src/engine.cpp": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+        "tests/pinned_goal_recovery.cpp": "6794eb9b64f44a233220b6faec13e0640d65b6cf7d38ecd32106d97b83806379",
+        "include/burial.h": "c4c62ab43a34810b29035f2ae4e444aff066e3a12a177857bad125250e7ec017",
+        "include/fortress.h": "55543047b6f4002a098fac60314438cf6282fdcdd8eff7f42b458083f26155dd",
+        "include/rescue_frontier.h": "03729783fb57892ddde3107d161fd648599ce64c93dd2c61409b2511ce42e35b",
+        "include/rescue_reservations.h": "dd06c21a15720459cfdd9c560b60d4113a8bc28f395c134255fbc6ca8e361871",
+        "include/structural.h": "ab4d0a895f0dc23bb50063de14edcf0e00d306ddb60ad7dd2c39835d6647b622"
+      },
+      "linkage": "direct engine source",
+      "historical_reused": false
+    },
+    "structural_general_access_tests": {
+      "path": "validation/stage470/linux-x86_64/structural_general_access_tests",
+      "sha256": "406c7780a075cde34c3b24cae7e91da0164b23747f9b7f231c685eda17ebfc27",
+      "source_hashes": {
+        "src/engine.cpp": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+        "tests/structural_general_access.cpp": "25421529969915140701fe816c6bcd2c726ca697c50c563165188932210e173f",
+        "include/burial.h": "c4c62ab43a34810b29035f2ae4e444aff066e3a12a177857bad125250e7ec017",
+        "include/fortress.h": "55543047b6f4002a098fac60314438cf6282fdcdd8eff7f42b458083f26155dd",
+        "include/rescue_frontier.h": "03729783fb57892ddde3107d161fd648599ce64c93dd2c61409b2511ce42e35b",
+        "include/rescue_reservations.h": "dd06c21a15720459cfdd9c560b60d4113a8bc28f395c134255fbc6ca8e361871",
+        "include/structural.h": "ab4d0a895f0dc23bb50063de14edcf0e00d306ddb60ad7dd2c39835d6647b622"
+      },
+      "linkage": "direct engine source",
+      "historical_reused": false
+    },
+    "structural_persistent_access_tests": {
+      "path": "validation/stage470/linux-x86_64/structural_persistent_access_tests",
+      "sha256": "8873be1a53d582e0549d5492c9679d2806885999f4f7c7a75d783b2845517b25",
+      "source_hashes": {
+        "src/engine.cpp": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+        "tests/structural_persistent_access.cpp": "7622a5735d1310ba8e17ca9fa00a9dd4f4d47acf655d094de575cb9693bb5d94",
+        "include/burial.h": "c4c62ab43a34810b29035f2ae4e444aff066e3a12a177857bad125250e7ec017",
+        "include/fortress.h": "55543047b6f4002a098fac60314438cf6282fdcdd8eff7f42b458083f26155dd",
+        "include/rescue_frontier.h": "03729783fb57892ddde3107d161fd648599ce64c93dd2c61409b2511ce42e35b",
+        "include/rescue_reservations.h": "dd06c21a15720459cfdd9c560b60d4113a8bc28f395c134255fbc6ca8e361871",
+        "include/structural.h": "ab4d0a895f0dc23bb50063de14edcf0e00d306ddb60ad7dd2c39835d6647b622"
+      },
+      "linkage": "direct engine source",
+      "historical_reused": false
+    },
+    "structural_dynamic_access_tests": {
+      "path": "validation/stage470/linux-x86_64/structural_dynamic_access_tests",
+      "sha256": "d99ee4c24392a8ed03b10c8c7dcfdfe60486e6d24e67f6ef07dda19a8a1ae5a2",
+      "source_hashes": {
+        "src/engine.cpp": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+        "tests/structural_dynamic_access.cpp": "4c3c5ef0972997b0487bb58382a0f456f577d565145f7002092584712bc68019",
+        "include/burial.h": "c4c62ab43a34810b29035f2ae4e444aff066e3a12a177857bad125250e7ec017",
+        "include/fortress.h": "55543047b6f4002a098fac60314438cf6282fdcdd8eff7f42b458083f26155dd",
+        "include/rescue_frontier.h": "03729783fb57892ddde3107d161fd648599ce64c93dd2c61409b2511ce42e35b",
+        "include/rescue_reservations.h": "dd06c21a15720459cfdd9c560b60d4113a8bc28f395c134255fbc6ca8e361871",
+        "include/structural.h": "ab4d0a895f0dc23bb50063de14edcf0e00d306ddb60ad7dd2c39835d6647b622"
+      },
+      "linkage": "direct engine source",
+      "historical_reused": false
+    },
+    "structural_access_safety_tests": {
+      "path": "validation/stage470/linux-x86_64/structural_access_safety_tests",
+      "sha256": "fd3a59a979df1b34c663f72e1ecaf82e19edad34ed8bce13c07beedbbff98db6",
+      "source_hashes": {
+        "src/engine.cpp": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+        "tests/structural_access_safety.cpp": "2c56b692d82d1553e7622643317ecc2e04f43ecc44aa20020f4907859cad0ddd",
+        "include/burial.h": "c4c62ab43a34810b29035f2ae4e444aff066e3a12a177857bad125250e7ec017",
+        "include/fortress.h": "55543047b6f4002a098fac60314438cf6282fdcdd8eff7f42b458083f26155dd",
+        "include/rescue_frontier.h": "03729783fb57892ddde3107d161fd648599ce64c93dd2c61409b2511ce42e35b",
+        "include/rescue_reservations.h": "dd06c21a15720459cfdd9c560b60d4113a8bc28f395c134255fbc6ca8e361871",
+        "include/structural.h": "ab4d0a895f0dc23bb50063de14edcf0e00d306ddb60ad7dd2c39835d6647b622"
+      },
+      "linkage": "direct engine source",
+      "historical_reused": false
+    },
+    "structural_closure_qualification_tests": {
+      "path": "validation/stage467/linux-x86_64/structural_closure_qualification_tests",
+      "sha256": "24447c23292ddf7680c1c0418d92c29d3a08e834568e402a949f6fd3314e0b1a",
+      "source_hashes": {
+        "tests/structural_closure_qualification.cpp": "16ad948b164e8dd6035edfb0787e70c08b232581de873ce92e7dcbeab0a4fb56",
+        "src/engine.cpp": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf"
+      },
+      "linkage": "direct engine source",
+      "historical_reused": true
+    },
+    "scaled_active_project": {
+      "path": "validation/stage470/linux-x86_64/scaled_active_project",
+      "sha256": "b570584cf979618b072a370f0756ecfce836fc53b3f611662f64f318586d4728",
+      "source_hashes": {
+        "src/engine.cpp": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+        "validation/stage470/scaled-active-project.cpp": "0fae8be244eccf070514b1d8c87057754b54d40877b281c5526ad930363cc18e",
+        "tests/large_world_terrain_commit_profile.cpp": "d873d1b14694a63aca8f2bda0fa2b3e477cc4b51f10daa65d5f65fccffd5ed02",
+        "include/burial.h": "c4c62ab43a34810b29035f2ae4e444aff066e3a12a177857bad125250e7ec017",
+        "include/fortress.h": "55543047b6f4002a098fac60314438cf6282fdcdd8eff7f42b458083f26155dd",
+        "include/rescue_frontier.h": "03729783fb57892ddde3107d161fd648599ce64c93dd2c61409b2511ce42e35b",
+        "include/rescue_reservations.h": "dd06c21a15720459cfdd9c560b60d4113a8bc28f395c134255fbc6ca8e361871",
+        "include/structural.h": "ab4d0a895f0dc23bb50063de14edcf0e00d306ddb60ad7dd2c39835d6647b622"
+      },
+      "linkage": "direct engine source",
+      "historical_reused": false
+    },
+    "scaled_secondary_project": {
+      "path": "validation/stage470/linux-x86_64/scaled_secondary_project",
+      "sha256": "56dd1afca796ad1f81ef42e71b0a5b10be8b8aea44b99667696d9010a66130fa",
+      "source_hashes": {
+        "src/engine.cpp": "ebe315af55f3881308dd09bbc41791e778ac26740f5daf0dcc6aae02d4db8ddf",
+        "validation/stage470/scaled-secondary-project.cpp": "1888016c75d95594b6bf477aa4a9e8e088955b9209cefd0e945074481bd59570",
+        "tests/large_world_terrain_commit_profile.cpp": "d873d1b14694a63aca8f2bda0fa2b3e477cc4b51f10daa65d5f65fccffd5ed02",
+        "include/burial.h": "c4c62ab43a34810b29035f2ae4e444aff066e3a12a177857bad125250e7ec017",
+        "include/fortress.h": "55543047b6f4002a098fac60314438cf6282fdcdd8eff7f42b458083f26155dd",
+        "include/rescue_frontier.h": "03729783fb57892ddde3107d161fd648599ce64c93dd2c61409b2511ce42e35b",
+        "include/rescue_reservations.h": "dd06c21a15720459cfdd9c560b60d4113a8bc28f395c134255fbc6ca8e361871",
+        "include/structural.h": "ab4d0a895f0dc23bb50063de14edcf0e00d306ddb60ad7dd2c39835d6647b622"
+      },
+      "linkage": "direct engine source",
+      "historical_reused": false
+    }
+  }
+}

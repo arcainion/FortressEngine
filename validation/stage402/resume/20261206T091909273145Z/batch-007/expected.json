@@ -1,0 +1,8 @@
+[
+  "structural_foundation_tests",
+  "structural_graph_cache_tests",
+  "structural_graph_failure_tests",
+  "structural_graph_recovery_tests",
+  "structural_gravity_safety_tests",
+  "structural_hauling_emergency_tests"
+]

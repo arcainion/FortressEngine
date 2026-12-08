@@ -1,0 +1,8 @@
+[  0%] Building CXX object CMakeFiles/structural_rescue_ranking_tests.dir/tests/structural_rescue_ranking.cpp.o
+[100%] Linking CXX executable structural_rescue_ranking_tests
+[100%] Built target structural_rescue_ranking_tests
+[100%] Building CXX object CMakeFiles/structural_rescue_adaptive_tests.dir/tests/structural_rescue_adaptive.cpp.o
+gmake[3]: *** [CMakeFiles/structural_rescue_adaptive_tests.dir/build.make:79: CMakeFiles/structural_rescue_adaptive_tests.dir/tests/structural_rescue_adaptive.cpp.o] Terminated
+gmake[2]: *** [CMakeFiles/Makefile2:3814: CMakeFiles/structural_rescue_adaptive_tests.dir/all] Terminated
+gmake[1]: *** [CMakeFiles/Makefile2:3821: CMakeFiles/structural_rescue_adaptive_tests.dir/rule] Terminated
+gmake: *** [Makefile:1583: structural_rescue_adaptive_tests] Terminated

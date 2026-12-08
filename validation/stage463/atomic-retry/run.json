@@ -1,0 +1,24 @@
+{
+  "inventory_sha256": "e14739643528f544c5ad43343d64f580118c95ac39c8224313f439c93088fc88",
+  "shared_library_sha256": "aaad2a2264cc2565d9c54e69184d5313751c1b4eed8767d7c534c2e04ed2c38b",
+  "timeout_seconds": 12.0,
+  "jobs": 4,
+  "requested": [
+    "physical_bridge_saturated_stair_access_tests",
+    "physical_bridge_terrain_pocket_tests",
+    "physical_bridge_terrain_blocked_tests",
+    "physical_bridge_natural_vertical_tests",
+    "physical_bridge_terrain_corridor_tests",
+    "physical_bridge_corridor_vertical_tests",
+    "physical_bridge_turning_terrain_tests",
+    "physical_bridge_exclusive_terrain_tests",
+    "physical_bridge_staged_intermediate_tests",
+    "physical_bridge_staged_double_tests",
+    "physical_bridge_staged_atomic_tests",
+    "physical_bridge_staged_dynamic_tests",
+    "physical_bridge_staged_replan_tests",
+    "physical_bridge_transit_terrain_tests",
+    "physical_bridge_transit_replan_tests",
+    "physical_bridge_terrain_capacity_tests"
+  ]
+}

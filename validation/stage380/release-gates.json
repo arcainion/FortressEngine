@@ -1,0 +1,25 @@
+{
+  "version": "0.35.8d.4d.2g.3d.80",
+  "feature": 164,
+  "abi": 1,
+  "envelope": 118,
+  "journal": 150,
+  "exports": 225,
+  "status": "THERMAL_STRUCTURE_AND_HARVEST_TARGETED_VALIDATED_SERIES_OPEN",
+  "native_build": "PASS",
+  "native_tests": {
+    "registered": 344,
+    "passed": 18,
+    "failed": 0,
+    "not_run": 326
+  },
+  "native_consumer": "TIMEOUT_AFTER_199_FIXTURES",
+  "combined_replay": {
+    "passed": 276,
+    "total": 276,
+    "retry_exit": 0
+  },
+  "allocation_failure_rejections": 10,
+  "windows_unity": "NOT_RUN",
+  "series_closed": false
+}

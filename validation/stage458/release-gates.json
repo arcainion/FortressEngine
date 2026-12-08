@@ -1,0 +1,36 @@
+{
+  "version": "0.35.8d.4d.2g.4.53",
+  "status": "TARGETED_VALIDATED_INTEGRATED_BURIAL_RECONSTRUCTION_SERIES_OPEN",
+  "series_closed": false,
+  "feature": 220,
+  "abi": 1,
+  "checkpoint_envelope": 169,
+  "journal_commands": [
+    204
+  ],
+  "exports": 283,
+  "registered_native_tests": 575,
+  "linux_native_passed": 17,
+  "linux_native_not_run": 558,
+  "linux_release_optimized_build": "PASS",
+  "replay_fixtures": 427,
+  "native_replay_passed": 220,
+  "native_replay_unreported_after_interrupt": 207,
+  "frozen_inputs": 1553,
+  "windows": "NOT_RUN",
+  "unity": "NOT_RUN",
+  "source_sha256": "c18af7660b55aa35355ef9d6656c10b9be5b9001e4e81740fe3d0e97bba4a5d2",
+  "linux_library_sha256": "a2b111c95eba5f03feaf0155dfedff4013ba9c72204d4439b25b21dd1c8bdeb3",
+  "qualification": {
+    "actual_structural_collapse": "PASS both original kits installed by tick 926; actual burial and survivor replacement; buried worker not recovered alive",
+    "resume_failed_checkpoint": "PASS both original kits installed by tick 1406; four horizontal carves at saturation",
+    "primary_death_complete_recovery": "OPEN exploratory test kit 4 remains pending at tick 1509",
+    "resume_publication_faults": 140,
+    "secondary_carve_faults": 695,
+    "hazard_replacement_fault_sample": 64,
+    "activation_journal_faults": 1,
+    "hazard_replacement_exhaustive": "OPEN",
+    "mutual_topology_conflict_fairness": "OPEN",
+    "large_world_rollback": "OPEN"
+  }
+}

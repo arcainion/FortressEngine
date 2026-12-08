@@ -1,0 +1,20 @@
+--- /tmp/fe55/engine-original.cpp	2026-12-08 06:48:08.949633270 +0000
++++ src/engine.cpp	2026-12-08 06:48:09.685876759 +0000
+@@ -2961,10 +2961,16 @@
+   if(concurrentTopologyRecovery){bool vertical=stage_down(q,0)||downward_project(q)||(stagedTerrainRecovery&&q.route[0]>=0?bool(q.upward&1u):q.far==neighbors(q.wall)[5]);
+    try{if(!terrain_peer_carve_safe(q,vertical,remaining)){d.activity=1;return true;}}catch(...){reservation_preflight_failed();throw;}
+   }
++  return commit_terrain_carve(i,q);
++ }
++ // Commit an already preflighted terrain carve. Kept separate from planning
++ // so resource qualification can measure the actual rollback + mutation path.
++ // Callers must establish live route, footprint, capacity and peer safety.
++ bool commit_terrain_carve(size_t i,TerrainAccessDig q){
+   DFWorld backup(*this);
+   backup.tiles.changedChunks.reserve(tiles.changedChunks.capacity());backup.tiles.accessChangedChunks.reserve(tiles.accessChangedChunks.capacity());backup.tiles.wakeTiles.reserve(tiles.wakeTiles.capacity());backup.structuralFrontier.reserve(structuralFrontier.capacity());backup.structuralEvents.reserve(structuralEvents.capacity());backup.corridorDigs.reserve(corridorDigs.capacity());backup.generalDigs.reserve(generalDigs.capacity());
+   try{int a=q.wall;bool vertical=stage_down(q,0)||downward_project(q)||(stagedTerrainRecovery&&q.route[0]>=0?bool(q.upward&1u):q.far==neighbors(a)[5]);int landing=vertical?neighbors(a)[5]:a;int next=-1;if(q.route[0]>=0){next=q.route[1];}else if(corridorTerrainRecovery&&!vertical){int dir=terrain_corridor_direction(q);if(dir>=0)next=neighbors(a)[dir];}if(vertical)naturalStairs.insert(a);excavate_phase_rock(a);auto& t=tiles[a];t.material=t.hardness=t.ore=0;
+-   if(vertical){t.stairs=2;tiles[landing].stairs=3;tiles.changed(landing);}tiles.changed(a);topology_added(a);if(vertical)topology_added(landing);structural_restart();terrainAccessDig={};if(next>=0&&next!=q.far){q.face=transitTerrainRecovery?q.faces[1]:landing;q.wall=next;q.progress=0;if(q.route[0]>=0){if(mixed_project(q))q.upward=mixedDirectionMarker|((q.upward&15u)>>1)|((((q.upward>>5)&15u)>>1)<<5);else if(!staged_descent(q))q.upward>>=1;for(size_t j=1;j<q.route.size();++j)q.route[j-1]=q.route[j];q.route.back()=-1;if(transitTerrainRecovery){for(size_t j=1;j<q.faces.size();++j)q.faces[j-1]=q.faces[j];q.faces.back()=-1;}}terrainAccessDig=q;}d.activity=1;d.mining=std::min(20,d.mining+1);return true;}catch(...){*this=std::move(backup);throw;}
++   if(vertical){t.stairs=2;tiles[landing].stairs=3;tiles.changed(landing);}tiles.changed(a);topology_added(a);if(vertical)topology_added(landing);structural_restart();terrainAccessDig={};if(next>=0&&next!=q.far){q.face=transitTerrainRecovery?q.faces[1]:landing;q.wall=next;q.progress=0;if(q.route[0]>=0){if(mixed_project(q))q.upward=mixedDirectionMarker|((q.upward&15u)>>1)|((((q.upward>>5)&15u)>>1)<<5);else if(!staged_descent(q))q.upward>>=1;for(size_t j=1;j<q.route.size();++j)q.route[j-1]=q.route[j];q.route.back()=-1;if(transitTerrainRecovery){for(size_t j=1;j<q.faces.size();++j)q.faces[j-1]=q.faces[j];q.faces.back()=-1;}}terrainAccessDig=q;}auto& d=dwarves[i];d.activity=1;d.mining=std::min(20,d.mining+1);return true;}catch(...){*this=std::move(backup);throw;}
+  }
+  void update_dwarf(size_t i){if(burial&&burial->buried(uint32_t(i+1))){if(resilientLogistics)drop_haul(i,3);auto& d=dwarves[i];if(burialSurvival&&d.health){auto loss=fortress::BurialLedger::damage(uint32_t(d.health));d.health-=int(loss);burialStats.health_lost+=loss;
+  if(coupledStrength&&d.health){int a=index(d.x,d.y,d.z);if(thermal_damage(a)){int before=d.health;environmental_damage(d,a,true);uint64_t extra=uint64_t(before-d.health);buriedThermalLost+=extra;}}

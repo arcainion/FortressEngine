@@ -1,0 +1,74 @@
+Internal ctest changing into directory: /tmp/fort33
+Test project /tmp/fort33
+      Start 15: sustainability_recovery_tests
+      Start  6: thermal_tests
+      Start 12: geology_tests
+      Start  7: phase_tests
+ 1/34 Test  #7: phase_tests ......................   Passed    0.97 sec
+      Start 11: fluid_tests
+ 2/34 Test #12: geology_tests ....................   Passed    1.37 sec
+      Start  9: hydraulic_structure_tests
+ 3/34 Test #11: fluid_tests ......................   Passed    1.01 sec
+      Start  3: populated_thermal_tests
+ 4/34 Test  #9: hydraulic_structure_tests ........   Passed    0.78 sec
+      Start  5: vapor_tests
+ 5/34 Test  #3: populated_thermal_tests ..........   Passed    0.21 sec
+      Start 25: portal_tests
+ 6/34 Test  #6: thermal_tests ....................   Passed    2.23 sec
+      Start 16: nutrition_tests
+ 7/34 Test #25: portal_tests .....................   Passed    0.10 sec
+      Start 31: scheduling_tests
+ 8/34 Test  #5: vapor_tests ......................   Passed    0.17 sec
+      Start 13: automation_tests
+ 9/34 Test #16: nutrition_tests ..................   Passed    0.09 sec
+      Start 10: populated_fluid_tests
+10/34 Test #31: scheduling_tests .................   Passed    0.03 sec
+      Start 14: item_lifecycle_tests
+11/34 Test #10: populated_fluid_tests ............   Passed    0.04 sec
+      Start 26: chunk_graph_tests
+12/34 Test #13: automation_tests .................   Passed    0.05 sec
+      Start 22: economy_tests
+13/34 Test #14: item_lifecycle_tests .............   Passed    0.03 sec
+      Start  8: flood_hazard_tests
+14/34 Test  #8: flood_hazard_tests ...............   Passed    0.01 sec
+      Start 33: replay_tests
+15/34 Test #22: economy_tests ....................   Passed    0.02 sec
+      Start 28: resumable_tests
+16/34 Test #33: replay_tests .....................   Passed    0.01 sec
+      Start 30: connectivity_tests
+17/34 Test #28: resumable_tests ..................   Passed    0.01 sec
+      Start  2: thermal_hazard_tests
+18/34 Test #26: chunk_graph_tests ................   Passed    0.04 sec
+      Start 29: incremental_tests
+19/34 Test #30: connectivity_tests ...............   Passed    0.01 sec
+      Start  1: safe_thermal_route_tests
+20/34 Test  #2: thermal_hazard_tests .............   Passed    0.01 sec
+      Start  4: thermal_hydraulic_tests
+21/34 Test #29: incremental_tests ................   Passed    0.01 sec
+      Start 34: persistence_tests
+22/34 Test  #4: thermal_hydraulic_tests ..........   Passed    0.01 sec
+      Start 19: metallurgy_tests
+23/34 Test #34: persistence_tests ................   Passed    0.01 sec
+      Start 20: manufacturing_tests
+24/34 Test #19: metallurgy_tests .................   Passed    0.01 sec
+      Start 18: farming_tests
+25/34 Test #20: manufacturing_tests ..............   Passed    0.01 sec
+      Start 21: construction_tests
+26/34 Test  #1: safe_thermal_route_tests .........   Passed    0.02 sec
+      Start 17: production_recovery_tests
+27/34 Test #18: farming_tests ....................   Passed    0.00 sec
+      Start 27: topology_tests
+28/34 Test #17: production_recovery_tests ........   Passed    0.00 sec
+      Start 23: navigation_policy_tests
+29/34 Test #21: construction_tests ...............   Passed    0.01 sec
+30/34 Test #27: topology_tests ...................   Passed    0.00 sec
+      Start 32: fortress_tests
+      Start 24: autonomous_portal_tests
+31/34 Test #32: fortress_tests ...................   Passed    0.00 sec
+32/34 Test #23: navigation_policy_tests ..........   Passed    0.00 sec
+33/34 Test #24: autonomous_portal_tests ..........   Passed    0.00 sec
+34/34 Test #15: sustainability_recovery_tests ....   Passed    7.48 sec
+
+100% tests passed, 0 tests failed out of 34
+
+Total Test time (real) =   7.49 sec

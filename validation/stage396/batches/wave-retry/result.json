@@ -1,0 +1,12 @@
+{
+  "targets": [
+    "structural_closure_qualification_tests"
+  ],
+  "returncode": 0,
+  "passed": [
+    "structural_closure_max_scan_profile_tests"
+  ],
+  "expected": [
+    "structural_closure_max_scan_profile_tests"
+  ]
+}

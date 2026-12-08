@@ -1,0 +1,73 @@
+{
+  "version": "0.35.8d.4d.2g.4.6",
+  "status": "4_SERIES_DUAL_BANK_AND_REPLACEMENT_WORKERS_VALIDATED_REPLAY_COMPLETE",
+  "series_closed": false,
+  "prior_3d_series_closed": true,
+  "production_changed": false,
+  "source_sha256": "a47ec2738a283114d95d53958dea79957c1a1248eec56b7c0461722f6aaed48b",
+  "linux_library_sha256": "9151891df8cf12434e3dda00abc8ffab171113f49fcbb5ed09334e52453c2a35",
+  "feature": 177,
+  "abi": 1,
+  "checkpoint_envelope": 126,
+  "journal_command": 159,
+  "exports": 237,
+  "registered_native_tests": 414,
+  "linux_native_passed": 76,
+  "linux_native_failed": 0,
+  "linux_native_not_run": 338,
+  "bridge_tests_passed": 24,
+  "historical_linked_tests_passed": 52,
+  "native_replay_passed": 317,
+  "retained_matching_library_replay_passes": 251,
+  "fresh_replay_passes": 66,
+  "native_replay_outstanding": 0,
+  "replay_fixtures": 317,
+  "new_replays_passed": 3,
+  "frozen_inputs": 1182,
+  "platform_auditor_synthetic_passed": 14,
+  "windows": "NOT_RUN",
+  "unity": "NOT_RUN",
+  "qualification": {
+    "carry_replacement": {
+      "passed": true,
+      "tick": 59,
+      "original_worker": 2,
+      "replacement_worker": 1,
+      "kit_uid": 1,
+      "mechanism": "thermal interruption while carrying"
+    },
+    "installation_replacement": {
+      "passed": true,
+      "tick": 51,
+      "original_worker": 2,
+      "replacement_worker": 1,
+      "kit_uid": 1,
+      "mechanism": "thermal interruption after 5 ticks at installation stage"
+    },
+    "dual_bank_recovery": {
+      "passed": true,
+      "tick": 500,
+      "original_column_uids": [
+        1,
+        2
+      ],
+      "original_deck_uids": [
+        6,
+        3,
+        4,
+        5
+      ],
+      "plan_remained_active": true,
+      "all_four_decks_failed": true,
+      "route_restored": true
+    }
+  },
+  "limitations": [
+    "Production engine and existing test cases unchanged; additional tests qualify behavior already supported.",
+    "Replacement scenarios use thermal interruption, not replacement following a carrying fall; existing v4.5 carrying fall is same-worker recovery.",
+    "Dual-bank restoration uses preconstructed physical columns, designated clearance stockpiles, existing stairs and commanded cooling; no universal natural-bank or access-generation qualification.",
+    "Autonomous salvage access creation and industrial delivery across multiple independently damaged spans remain open.",
+    "251 prior replay paths are retained matching-library evidence, not fresh executions; 66 executed this increment.",
+    "Full 414-case native suite and Windows/Unity platform qualification remain open."
+  ]
+}

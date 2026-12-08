@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="20"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="db339ffe83bf"
+	time="7"
+	timestamp="2026-12-06T02:37:56"
+	>
+	<testcase name="structural_complete_prefix_replacement_tests" classname="structural_complete_prefix_replacement_tests" time="0.94503" status="run">
+		<properties/>
+		<system-out>queued endpoint accepted at exact allowance=10
+alternative helper any=1 boundary=1
+replacement admitted tick=2
+replacement rescue recovered tick=19 vertical movements=3
+</system-out>
+	</testcase>
+	<testcase name="structural_complete_prefix_physical_tests" classname="structural_complete_prefix_physical_tests" time="1.08558" status="run">
+		<properties/>
+		<system-out>designation 16,4 rc=0 supported=1
+construction site 16,4 tick=51 built=1
+designation 16,5 rc=0 supported=1
+construction site 16,5 tick=140 built=1
+designation 20,5 rc=0 supported=1
+construction site 20,5 tick=227 built=1
+designation 20,6 rc=0 supported=1
+construction site 20,6 tick=315 built=1
+physical offset rescue tick=333 four kits preserved
+</system-out>
+	</testcase>
+	<testcase name="structural_complete_prefix_activation_tests" classname="structural_complete_prefix_activation_tests" time="0.168785" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="structural_complete_prefix_dense_tests" classname="structural_complete_prefix_dense_tests" time="0.855043" status="run">
+		<properties/>
+		<system-out>dense prefix counted operations new=579 legacy=579
+dense prefix recovered tick=18
+</system-out>
+	</testcase>
+	<testcase name="structural_complete_prefix_budget_tests" classname="structural_complete_prefix_budget_tests" time="1.93448" status="run">
+		<properties/>
+		<system-out>budget first tick probes=3808 cursor=33
+legacy cursor=29 legacy probes=3348
+budget peak=3808 recovered tick=17 assigned worker65=1
+</system-out>
+	</testcase>
+	<testcase name="structural_stair_reconstruction_collapse_tests" classname="structural_stair_reconstruction_collapse_tests" time="0.449625" status="run">
+		<properties/>
+		<system-out>first construction tick=35
+salvage state=3 tile=1141 tick=48
+reconstruction tick=81 destroyed=0 kit=0 count=2
+</system-out>
+	</testcase>
+	<testcase name="structural_stair_reconstruction_removal_tests" classname="structural_stair_reconstruction_removal_tests" time="0.336599" status="run">
+		<properties/>
+		<system-out>first construction tick=35
+reconstruction tick=64 destroyed=0 kit=0 count=1
+second reconstruction tick=94 original UID retained
+</system-out>
+	</testcase>
+	<testcase name="structural_stair_reconstruction_activation_tests" classname="structural_stair_reconstruction_activation_tests" time="0.0600126" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="structural_stair_reconstruction_emergency_tests" classname="structural_stair_reconstruction_emergency_tests" time="2.88961" status="run">
+		<properties/>
+		<system-out>designation 16,4 rc=0 supported=1
+construction site 16,4 tick=51 built=1
+designation 16,5 rc=0 supported=1
+construction site 16,5 tick=140 built=1
+designation 20,5 rc=0 supported=1
+construction site 20,5 tick=227 built=1
+designation 20,6 rc=0 supported=1
+construction site 20,6 tick=315 built=1
+tick=317 health=8900 kit state=0 tile=4560 worker=20,14,5 routes=0
+tick=322 health=8650 kit state=0 tile=4560 worker=20,12,4 routes=1
+tick=327 health=8400 kit state=0 tile=4560 worker=16,13,4 routes=1
+tick=332 health=8150 kit state=0 tile=4560 worker=16,14,4 routes=1
+tick=337 health=7900 kit state=0 tile=4560 worker=16,14,4 routes=1
+tick=342 health=7800 kit state=0 tile=4560 worker=15,14,4 routes=0
+tick=347 health=7800 kit state=2 tile=4623 worker=15,16,4 routes=0
+tick=352 health=7800 kit state=2 tile=4628 worker=20,16,4 routes=0
+tick=357 health=7800 kit state=2 tile=5617 worker=17,15,5 routes=0
+tick=362 health=7800 kit state=2 tile=5616 worker=16,15,5 routes=0
+tick=367 health=7800 kit state=2 tile=5616 worker=16,15,5 r...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="structural_stair_reconstruction_dependent_tests" classname="structural_stair_reconstruction_dependent_tests" time="2.127" status="run">
+		<properties/>
+		<system-out>designation 16,4 rc=0 supported=1
+construction site 16,4 tick=51 built=1
+designation 16,5 rc=0 supported=1
+construction site 16,5 tick=140 built=1
+designation 20,5 rc=0 supported=1
+construction site 20,5 tick=227 built=1
+designation 20,6 rc=0 supported=1
+construction site 20,6 tick=315 built=1
+tick=317 health=8900 kit state=0 tile=4560 worker=20,14,5 routes=0
+tick=322 health=8650 kit state=0 tile=4560 worker=16,15,5 routes=0
+tick=327 health=8400 kit state=0 tile=4560 worker=16,15,5 routes=0
+tick=332 health=8150 kit state=0 tile=4560 worker=16,15,5 routes=0
+tick=337 health=7900 kit state=0 tile=4560 worker=16,15,5 routes=0
+tick=342 health=7650 kit state=0 tile=4560 worker=16,15,5 routes=0
+tick=347 health=7400 kit state=0 tile=4560 worker=16,14,4 routes=1
+tick=352 health=7150 kit state=0 tile=4560 worker=16,14,4 routes=1
+tick=357 health=6950 kit state=0 tile=4560 worker=15,14,4 routes=0
+rebuilt=343 recovered=357 original kit=1 final kit=4
+</system-out>
+	</testcase>
+	<testcase name="structural_history_wall_tests" classname="structural_history_wall_tests" time="0.0731928" status="run">
+		<properties/>
+		<system-out>eight retained events across initial cancellation, wall build, disaster repair, guarded demolition and permanent release; UID 1 conserved tick 65
+</system-out>
+	</testcase>
+	<testcase name="structural_history_dependents_tests" classname="structural_history_dependents_tests" time="0.0959826" status="run">
+		<properties/>
+		<system-out>event 0 1 7,7,4 recipe=14 uid=0
+event 45 2 7,7,4 recipe=14 uid=1
+event 45 1 7,7,5 recipe=11 uid=0
+event 91 2 7,7,5 recipe=11 uid=2
+event 91 6 7,7,4 recipe=14 uid=1
+event 91 3 7,7,5 recipe=11 uid=2
+event 91 5 7,7,4 recipe=14 uid=1
+event 101 1 7,7,4 recipe=14 uid=0
+event 145 2 7,7,4 recipe=14 uid=2
+event 179 4 7,7,5 recipe=11 uid=1
+live 1 1 tick 179
+intentional column demolition distinguished from dependent floor collapse; new column and autonomous floor rebuild; swapped original kit identities recorded; 10 events tick 179
+</system-out>
+	</testcase>
+	<testcase name="structural_history_malformed_tests" classname="structural_history_malformed_tests" time="0.152334" status="run">
+		<properties/>
+		<system-out>valid-checksum malformed records rejected; retained 65536 events and reported 2 omitted at capacity (staged boundary fixture)
+</system-out>
+	</testcase>
+	<testcase name="structural_history_bank_tests" classname="structural_history_bank_tests" time="0.0485854" status="run">
+		<properties/>
+		<system-out>autonomous original-kit bank repair tick 117, bridge repair 156, physical cargo delivered 161
+</system-out>
+	</testcase>
+	<testcase name="structural_history_stairs_tests" classname="structural_history_stairs_tests" time="0.860999" status="run">
+		<properties/>
+		<system-out>physical wall restored tick 125, directional staircase 159, original UIDs tracked after legacy stair removal and abandonment
+</system-out>
+	</testcase>
+	<testcase name="structural_demolition_evacuation_evac_tests" classname="structural_demolition_evacuation_evac_tests" time="0.119793" status="run">
+		<properties/>
+		<system-out>idle occupant evacuated at tick 47, physical bridge demolished at 52
+</system-out>
+	</testcase>
+	<testcase name="structural_demolition_evacuation_replace_tests" classname="structural_demolition_evacuation_replace_tests" time="0.0982855" status="run">
+		<properties/>
+		<system-out>sleep interruption worker 1 replaced by 2, completed tick 57
+</system-out>
+	</testcase>
+	<testcase name="structural_demolition_evacuation_index_tests" classname="structural_demolition_evacuation_index_tests" time="0.109398" status="run">
+		<properties/>
+		<system-out>32770 retained events; four matching site positions, incremental append, exact cursor and reload
+</system-out>
+	</testcase>
+	<testcase name="structural_demolition_evacuation_queue_tests" classname="structural_demolition_evacuation_queue_tests" time="1.5477" status="run">
+		<properties/>
+		<system-out>nine natural jobs from tick 559, peak active 9, completed 603
+</system-out>
+	</testcase>
+	<testcase name="structural_demolition_evacuation_haul_tests" classname="structural_demolition_evacuation_haul_tests" time="0.109755" status="run">
+		<properties/>
+		<system-out>natural loaded crossing tick 49, cargo delivered 51, queued bridge demolished 67
+</system-out>
+	</testcase>
+</testsuite>

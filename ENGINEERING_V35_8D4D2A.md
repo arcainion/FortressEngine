@@ -1,0 +1,12 @@
+# v0.35.8d.4d.2a — Explicit construction targets
+
+Adds `df_designate_structural_wall(world,x,y,z,direction)` with one queued wall order. Direction 0 automatically selects a reachable adjacent staging tile by minimum Manhattan distance to a living worker, with logical tile order as tie-breaker. Directions 1–4 select staging offsets (-1,0),(+1,0),(0,-1),(0,+1). Staging is fixed after designation. Existing recipe 7 retains its legacy positive-X target when no explicit mapping exists.
+
+The authoritative map constructionTargets stores staging -> target. Duplicate targets and conflicts with new stockpile/workshop/stair designations are rejected. Collapse cancellation checks actual target coordinates. Construction still uses one physical masonry kit, 20 processing ticks, and existing hauling/industrial accounting. Blocked target items prevent designation or completion; automatic site clearance, dynamic staging reselection, staircase construction, cancellation/removal and dedicated snapshots are deferred. Completed designations persist and count toward the existing 64-workshop limit.
+
+Native feature 67; ABI 1. Save envelope 55 stores staging/target pairs (20-byte framing + 8 bytes per pair), wrapping existing formats. Journal command 80 records the selected target and staging logical tile. New C# wrapper DesignateStructuralWall. Older readers cannot load envelope 55. Legacy saves containing conflicting duplicate construction targets are rejected by final validation.
+
+## Executed qualification
+Linux Release CMake build and CTest: structural_construction_orientation_tests (five direction branches: automatic, -X, +X, -Y, +Y) and structural_physical_construction_tests (existing direct, disaster, industrial chain). Both passed, total CTest time 0.25 s. Each new branch checks duplicate target rejection, stockpile conflict, actual target collapse, kit preservation, excavation, completion, malformed target rejection, checkpoint equality and journal replay. Direction branch ticks: 46, 37, 37, 46, 37. See validation/*orientation*.txt.
+
+No standalone shared-library build, Windows/Unity runtime or full suite qualification performed. No allocation-failure injection or dedicated edge-of-map fixture. Staging selection uses connectivity plus Manhattan distance, not shortest-route optimization. The explicit staging remains represented by a workshop/stockpile destination; no independent construction scheduler was introduced.

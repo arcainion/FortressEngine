@@ -1,0 +1,3 @@
+ninja: warning: premature end of file; recovering
+[1/2] Building CXX object CMakeFiles/structural_rescue_gravity_tests.dir/tests/structural_rescue_gravity.cpp.o
+[2/2] Linking CXX executable structural_rescue_gravity_tests

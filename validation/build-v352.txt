@@ -1,0 +1,9 @@
+[  0%] Building CXX object CMakeFiles/FortressEngine.dir/src/engine.cpp.o
+[ 33%] Linking CXX shared library libFortressEngine.so
+[ 33%] Built target FortressEngine
+[ 66%] Building CXX object CMakeFiles/structural_world_tests.dir/tests/structural_world.cpp.o
+[100%] Linking CXX executable structural_world_tests
+[100%] Built target structural_world_tests
+[ 50%] Building CXX object CMakeFiles/structural_tests.dir/tests/structural.cpp.o
+[100%] Linking CXX executable structural_tests
+[100%] Built target structural_tests

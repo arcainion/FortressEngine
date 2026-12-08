@@ -1,0 +1,2 @@
+pending discovery native checkpoint and replay PASS
+discovery retained, resumed and promoted to movement PASS

@@ -1,0 +1,3 @@
+[100%] Building CXX object CMakeFiles/structural_kitchen_tests.dir/tests/structural_kitchen.cpp.o
+[100%] Linking CXX executable structural_kitchen_tests
+[100%] Built target structural_kitchen_tests

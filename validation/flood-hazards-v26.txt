@@ -1,0 +1,6 @@
+submerged carried seed released, restored, drained and delivered; exact replay; health after 20 submerged ticks=8000
+trapped worker drowning and submerged corpse persistence passed
+multi-cell escape from full water passed
+wet farm pause, submerged workshop persistence, active manufacturing cancellation and cooking after drainage passed
+flooded nutritional reservation released, inaccessible supply excluded, drink recovered and consumed after drainage
+protected save version 14 migration to unrestricted version 16 passed

@@ -1,0 +1,8 @@
+Internal ctest changing into directory: /tmp/groundbuild
+Test project /tmp/groundbuild
+    Start 107: structural_hydrology_tests
+1/1 Test #107: structural_hydrology_tests .......   Passed    0.75 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.75 sec

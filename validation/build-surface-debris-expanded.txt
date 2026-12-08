@@ -1,0 +1,15 @@
+CMake Error at CMakeLists.txt:667 (add_executable):
+  add_executable cannot create target "structural_surface_debris_tests"
+  because another target with the same name already exists.  The existing
+  target is an executable created in source directory
+  "/mnt/data/debris2/FortressEngine".  See documentation for policy CMP0002
+  for more details.
+
+
+CMake Error at CMakeLists.txt:671 (add_test):
+  add_test given test NAME "structural_surface_debris_tests" which already
+  exists in this directory.
+
+
+-- Configuring incomplete, errors occurred!
+gmake: *** [Makefile:5667: cmake_check_build_system] Error 1

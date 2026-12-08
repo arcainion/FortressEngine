@@ -1,0 +1,20 @@
+Internal ctest changing into directory: /tmp/fortress07-build
+Test project /tmp/fortress07-build
+    Start 1: resumable_tests
+1/7 Test #1: resumable_tests ..................   Passed    0.02 sec
+    Start 2: incremental_tests
+2/7 Test #2: incremental_tests ................   Passed    0.01 sec
+    Start 3: connectivity_tests
+3/7 Test #3: connectivity_tests ...............   Passed    0.01 sec
+    Start 4: scheduling_tests
+4/7 Test #4: scheduling_tests .................   Passed    0.04 sec
+    Start 5: fortress_tests
+5/7 Test #5: fortress_tests ...................   Passed    0.00 sec
+    Start 6: replay_tests
+6/7 Test #6: replay_tests .....................   Passed    0.01 sec
+    Start 7: persistence_tests
+7/7 Test #7: persistence_tests ................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 7
+
+Total Test time (real) =   0.11 sec

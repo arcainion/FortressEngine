@@ -1,0 +1,3 @@
+32x32x32, 8 dwarves, 20 ticks: 0.659139 ms
+64x64x32, 8 dwarves, 20 ticks: 1.87295 ms
+128x128x32, 8 dwarves, 20 ticks: 5.84526 ms

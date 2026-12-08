@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="16"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="c5cc4bbee887"
+	time="9"
+	timestamp="2026-12-06T08:53:46"
+	>
+	<testcase name="structural_general_access_tests" classname="structural_general_access_tests" time="2.60427" status="run">
+		<properties/>
+		<system-out>initial general records=2 probes=906
+victim=1 worker=2 steps=4 walls=2
+victim=3 worker=4 steps=4 walls=2
+recovered=2 tick=25 remaining=0
+bent corridor pop=4 four walls, two victims, storage tick=96 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_general_access_512_tests" classname="structural_general_access_512_tests" time="1.04011" status="run">
+		<properties/>
+		<system-out>initial general records=2 probes=906
+victim=1 worker=2 steps=4 walls=2
+victim=3 worker=4 steps=4 walls=2
+recovered=2 tick=25 remaining=0
+bent corridor pop=512 four walls, two victims, storage tick=151 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_cost_aware_access_512_tests" classname="structural_cost_aware_access_512_tests" time="0.918332" status="run">
+		<properties/>
+		<system-out>initial general records=2 probes=482
+victim=1 worker=2 steps=4 walls=2
+victim=3 worker=4 steps=4 walls=2
+recovered=2 tick=25 remaining=0
+bent corridor pop=512 four walls, two victims, storage tick=151 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_general_access_interruption_tests" classname="structural_general_access_interruption_tests" time="0.800342" status="run">
+		<properties/>
+		<system-out>interrupt worker=2 tick=7 at 17,14
+replacement=1 rescued=2 tick=43
+</system-out>
+	</testcase>
+	<testcase name="structural_general_reconstruction_floor_tests" classname="structural_general_reconstruction_floor_tests" time="0.800724" status="run">
+		<properties/>
+		<system-out>built column and surface at 91
+tick 93 column 0 surface 0 states 1,0
+tick 123 column 0 surface 0 states 2,3
+tick 153 column 1 surface 0 states 4,2
+column restored tick=145 surface restored tick=179 original UIDs preserved
+</system-out>
+	</testcase>
+	<testcase name="structural_general_reconstruction_platform_tests" classname="structural_general_reconstruction_platform_tests" time="0.821046" status="run">
+		<properties/>
+		<system-out>built column and surface at 101
+tick 103 column 0 surface 0 states 1,0
+tick 133 column 0 surface 0 states 2,3
+tick 163 column 1 surface 0 states 4,2
+tick 193 column 1 surface 0 states 4,2
+column restored tick=155 surface restored tick=199 original UIDs preserved
+</system-out>
+	</testcase>
+	<testcase name="structural_general_reconstruction_bridge_tests" classname="structural_general_reconstruction_bridge_tests" time="0.548721" status="run">
+		<properties/>
+		<system-out>bridge built tick=46 restored=105 active haul cancelled at 64 UID 1; cancellation and navigation PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_general_reconstruction_activation_tests" classname="structural_general_reconstruction_activation_tests" time="0.036777" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="structural_deconstruction_preview_column_tests" classname="structural_deconstruction_preview_column_tests" time="0.149071" status="run">
+		<properties/>
+		<system-out>staged worker on dependent floor: predicted affected workers=1
+dependent loss predicted=1; guard rejected unchanged; ordered floor then column deconstruction conserved both UIDs
+</system-out>
+	</testcase>
+	<testcase name="structural_deconstruction_preview_bridge_tests" classname="structural_deconstruction_preview_bridge_tests" time="0.148938" status="run">
+		<properties/>
+		<system-out>bridge preview one falling item, zero predicted worker or dependent losses; guard matched legacy command and salvage tick continuation
+</system-out>
+	</testcase>
+	<testcase name="structural_deconstruction_preview_occupancy_tests" classname="structural_deconstruction_preview_occupancy_tests" time="0.0531319" status="run">
+		<properties/>
+		<system-out>actual occupied bridge preview and guard rejected; cargo delivered
+</system-out>
+	</testcase>
+	<testcase name="structural_deconstruction_preview_rescue_tests" classname="structural_deconstruction_preview_rescue_tests" time="0.427201" status="run">
+		<properties/>
+		<system-out>active rescue cancellation predicted and rejected; original reservation recovered victim at tick 333
+</system-out>
+	</testcase>
+	<testcase name="structural_egress_safety_peers_tests" classname="structural_egress_safety_peers_tests" time="0.133884" status="run">
+		<properties/>
+		<system-out>egress rows 4 at 46
+10 1 2 6,7,5
+10 2 1 8,7,5
+11 1 1141 4,7,4
+12 2 1401 8,7,5
+</system-out>
+	</testcase>
+	<testcase name="structural_egress_safety_single_tests" classname="structural_egress_safety_single_tests" time="0.144515" status="run">
+		<properties/>
+		<system-out>egress rows 1 at 48
+11 1 1141 4,7,4
+</system-out>
+	</testcase>
+	<testcase name="structural_egress_safety_activation_tests" classname="structural_egress_safety_activation_tests" time="0.041305" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="structural_egress_safety_scheduled_tests" classname="structural_egress_safety_scheduled_tests" time="0.345641" status="run">
+		<properties/>
+		<system-out>egress rows 1 at 48
+11 1 1141 4,7,4
+scheduled demolition retained for ten ticks until redundant egress added
+scheduled demolition completed at 63
+</system-out>
+	</testcase>
+</testsuite>

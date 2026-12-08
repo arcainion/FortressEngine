@@ -1,0 +1,30 @@
+Internal ctest changing into directory: /tmp/build358d3
+UpdateCTestConfiguration  from :/tmp/build358d3/DartConfiguration.tcl
+Parse Config file:/tmp/build358d3/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/build358d3/DartConfiguration.tcl
+Parse Config file:/tmp/build358d3/DartConfiguration.tcl
+Test project /tmp/build358d3
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 83
+    Start 83: structural_disaster_tests
+
+83: Test command: /tmp/build358d3/structural_disaster_tests
+83: Working Directory: /tmp/build358d3
+83: Test timeout computed to be: 1500
+83: 15: n->burial->buried(carrier)
+1/1 Test #83: structural_disaster_tests ........***Failed    0.00 sec
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.01 sec
+
+The following tests FAILED:
+	 83 - structural_disaster_tests (Failed)
+Errors while running CTest
+Output from these tests are in: /tmp/build358d3/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.

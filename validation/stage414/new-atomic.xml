@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="9"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="fb79d2ea5dcf"
+	time="1"
+	timestamp="2026-12-06T22:14:15"
+	>
+	<testcase name="physical_bridge_atomic_tests" classname="physical_bridge_atomic_tests" time="0.221156" status="run">
+		<properties/>
+		<system-out>operation=0 rejected allocations=8 successful retries and unchanged checkpoint/journal PASS
+operation=1 rejected allocations=1 successful retries and unchanged checkpoint/journal PASS
+operation=2 rejected allocations=2 successful retries and unchanged checkpoint/journal PASS
+operation=3 rejected allocations=1 successful retries and unchanged checkpoint/journal PASS
+operation=4 rejected allocations=1 successful retries and unchanged checkpoint/journal PASS
+operation=5 rejected allocations=22 successful retries and unchanged checkpoint/journal PASS
+multi-plan prefix-commit/retry allocation sweep rejected=32 preserved first plan=10 PASS
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_salvage_atomic_tests" classname="physical_bridge_salvage_atomic_tests" time="0.459836" status="run">
+		<properties/>
+		<system-out>explicit salvage rejected allocations=131 checkpoint/journal/audit and same-world retry PASS
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_managed_access_tests" classname="physical_bridge_managed_access_tests" time="0.0342415" status="run">
+		<properties/>
+		<system-out>pending lower stair checkpoint PASS
+lower stair UID=5
+upper stair UID=6
+count=4 pending=1 lower=1 upper=1 carried=1
+checkpoint and journal PASS tick=310
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_managed_access_contention_tests" classname="physical_bridge_managed_access_contention_tests" time="0.0399739" status="run">
+		<properties/>
+		<system-out>pending lower stair checkpoint PASS
+lower stair UID=5
+upper stair UID=6
+count=4 pending=1 lower=1 upper=1 carried=1
+checkpoint and journal PASS tick=405
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_managed_access_pause_tests" classname="physical_bridge_managed_access_pause_tests" time="0.0384249" status="run">
+		<properties/>
+		<system-out>pending lower stair checkpoint PASS
+pause cancelled pending stair; resumed demand
+lower stair UID=5
+upper stair UID=6
+count=4 pending=1 lower=1 upper=1 carried=1
+checkpoint and journal PASS tick=345
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_managed_access_thermal_tests" classname="physical_bridge_managed_access_thermal_tests" time="0.148358" status="run">
+		<properties/>
+		<system-out>completed segments=8
+thermal failures=2 remaining=6
+repaired segments=8 partial=1
+crossed ore=1 coal=1 iron=15
+checkpoint and journal PASS tick=934
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_managed_access_conflict_tests" classname="physical_bridge_managed_access_conflict_tests" time="0.039911" status="run">
+		<properties/>
+		<system-out>pending lower stair checkpoint PASS
+second stage=1,2,4
+unsafe project cancelled
+lower stair UID=5
+upper stair UID=6
+count=4 pending=1 lower=1 upper=1 carried=1
+checkpoint and journal PASS tick=345
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_managed_access_support_loss_tests" classname="physical_bridge_managed_access_support_loss_tests" time="0.03192" status="run">
+		<properties/>
+		<system-out>pending lower stair checkpoint PASS
+second stage=1,2,4
+unsafe project cancelled
+checkpoint and journal PASS tick=250
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_managed_access_atomic_tests" classname="physical_bridge_managed_access_atomic_tests" time="0.945921" status="run">
+		<properties/>
+		<system-out>managed pair publication allocation rejections=162 and same-world retry PASS
+</system-out>
+	</testcase>
+</testsuite>

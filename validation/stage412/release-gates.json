@@ -1,0 +1,67 @@
+{
+  "version": "0.35.8d.4d.2g.4.7",
+  "status": "4_SERIES_SUPPORT_KIT_FALL_REPLACEMENT_INDUSTRIAL_RECOVERY_TARGETED_VALIDATED",
+  "series_closed": false,
+  "prior_3d_series_closed": true,
+  "production_changed": true,
+  "source_sha256": "319617cf04a290d25a9f27bcb0032799c29597dea844741fd1c8647c1a02048d",
+  "linux_library_sha256": "a31c1f08bd6c679efeb6ed68e261dd76c12845cc302b307e9cca049de57f4710",
+  "feature": 177,
+  "abi": 1,
+  "checkpoint_envelope": 126,
+  "journal_command": 159,
+  "exports": 237,
+  "registered_native_tests": 417,
+  "linux_native_passed": 90,
+  "linux_native_failed": 0,
+  "linux_native_not_run": 327,
+  "bridge_tests_passed": 27,
+  "historical_linked_tests_passed": 52,
+  "additional_industrial_and_reconstruction_tests_passed": 11,
+  "native_replay_passed": 320,
+  "native_replay_outstanding": 0,
+  "replay_fixtures": 320,
+  "new_replays_passed": 3,
+  "frozen_inputs": 1192,
+  "platform_auditor_synthetic_passed": 14,
+  "windows": "NOT_RUN",
+  "unity": "NOT_RUN",
+  "qualification": {
+    "bank_claim": {
+      "passed": true,
+      "tick": 534,
+      "original_bank_uid": 1,
+      "competing_wall_uid": 6,
+      "baseline_negative_control_failed_as_expected": true,
+      "baseline_exit": 1
+    },
+    "carry_fall_replacement": {
+      "passed": true,
+      "tick": 51,
+      "original_worker": 3,
+      "replacement_worker": 2,
+      "original_kit_uid": 1,
+      "fall_levels": [
+        4,
+        3
+      ]
+    },
+    "serial_industrial_recovery": {
+      "passed": true,
+      "tick": 612,
+      "span_count": 2,
+      "original_deck_kits_preserved": 8,
+      "ore_uid": 9,
+      "coal_uid": 10,
+      "iron_uid": 11,
+      "no_iron_with_only_one_span_repaired": true
+    }
+  },
+  "limitations": [
+    "Autonomous creation of salvage access remains NOT_IMPLEMENTED. The industrial and carrying-fall tests use explicitly provided staircase access; industrial clearance stockpiles are commanded.",
+    "Industrial damage is deliberate provenance-preserving salvage of one segment per span, not simultaneous thermal or geological destruction of both spans.",
+    "Protection covers directly underlying column provenance, not arbitrary remote or multi-level structural dependency graphs; original column kit in-transit preference implemented but not independently fault/contention tested.",
+    "No new checkpoint/ABI formats. Existing retained fixtures pass; this does not guarantee behavior of previously untested journals involving competition for bank materials.",
+    "327 native cases not rerun; Windows/MSVC and Unity not run."
+  ]
+}

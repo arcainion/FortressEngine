@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="6"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="fb79d2ea5dcf"
+	time="1"
+	timestamp="2026-12-06T22:34:17"
+	>
+	<testcase name="physical_bridge_resilient_access_retarget_tests" classname="physical_bridge_resilient_access_retarget_tests" time="0.22099" status="run">
+		<properties/>
+		<system-out>initial project lower=314 first=409 second=398 kits=5,6
+retarget lower=314 first=409 second=422 cancelled=0
+final count=4 retarget=1 cancelled=1 carried=1 project=4294967295
+reconstructed original UID=3 stairs=5,6 replacement stage=422
+checkpoint and journal PASS tick=278
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_resilient_access_collapse_tests" classname="physical_bridge_resilient_access_collapse_tests" time="0.234145" status="run">
+		<properties/>
+		<system-out>initial project lower=314 first=409 second=398 kits=5,6
+retarget lower=314 first=409 second=422 cancelled=0
+final count=4 retarget=1 cancelled=1 carried=1 project=4294967295
+reconstructed original UID=3 stairs=5,6 replacement stage=422
+checkpoint and journal PASS tick=284
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_resilient_access_alternate_tests" classname="physical_bridge_resilient_access_alternate_tests" time="0.255844" status="run">
+		<properties/>
+		<system-out>initial project lower=302 first=397 second=410 kits=5,6
+retarget lower=301 first=396 second=385 cancelled=1
+final count=4 retarget=1 cancelled=1 carried=1 project=4294967295
+reconstructed original UID=2 stairs=5,6 replacement stage=385
+checkpoint and journal PASS tick=300
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_resilient_access_worker_tests" classname="physical_bridge_resilient_access_worker_tests" time="0.0948752" status="run">
+		<properties/>
+		<system-out>initial project lower=314 first=409 second=398 kits=5,6
+stair carrier=2 at 0,5,4 kit=5
+interrupted carrier state=0 worker=0
+replacement=1
+worker recovery count=4 replacement=1
+checkpoint and journal PASS tick=300
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_resilient_access_retarget_atomic_tests" classname="physical_bridge_resilient_access_retarget_atomic_tests" time="0.86798" status="run">
+		<properties/>
+		<system-out>retarget allocation rejections=103 complete prefix commits=0 same-world retry PASS
+</system-out>
+	</testcase>
+	<testcase name="physical_bridge_resilient_access_cancel_atomic_tests" classname="physical_bridge_resilient_access_cancel_atomic_tests" time="0.0540201" status="run">
+		<properties/>
+		<system-out>cancel allocation rejections=5 complete prefix commits=0 same-world retry PASS
+</system-out>
+	</testcase>
+</testsuite>

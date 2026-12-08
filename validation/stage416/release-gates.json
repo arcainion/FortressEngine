@@ -1,0 +1,43 @@
+{
+  "version": "0.35.8d.4d.2g.4.11",
+  "status": "TARGETED_VALIDATED_REPLAY_SWEEP_PARTIAL_SERIES_OPEN",
+  "series_closed": false,
+  "prior_3d_series_closed": true,
+  "source_sha256": "bbf9377597fb642790425e404cfa1db4e4cf77864627f6e99107cc8c8022baca",
+  "linux_library_sha256": "8686f5c209ba98d87693274872b98aa257e1905708ff6157c2b88aa24183ddb4",
+  "feature": 181,
+  "abi": 1,
+  "checkpoint_envelope": 130,
+  "journal_command": 163,
+  "exports": 241,
+  "registered_native_tests": 437,
+  "linux_native_passed": 118,
+  "linux_native_failed": 0,
+  "linux_native_not_run": 319,
+  "prior_cases_rerun": 114,
+  "new_cases_passed": 4,
+  "native_replay_passed": 13,
+  "replay_fixtures": 336,
+  "native_replay_not_run_or_incomplete": 323,
+  "replay_timeout": [
+    "stage370-fixtures/closure_full_queue.initial"
+  ],
+  "frozen_inputs": 1252,
+  "windows": "NOT_RUN",
+  "unity": "NOT_RUN",
+  "qualification": {
+    "bank_tick": 373,
+    "pier_tick": 364,
+    "active_cancel_tick": 303,
+    "active_cancel_allocation_failure_rejections": 68,
+    "malformed_duplicate_reservation": "PASS",
+    "native_abi_smoke": "PASS"
+  },
+  "limitations": [
+    "Actual bank and pier loss tested independently; existing deck remained intact. Combined support and bridge collapse not yet qualified.",
+    "One-level access through existing open shafts only. Pier fixture required pre-existing shaft within bounded search radius; no autonomous excavation.",
+    "Transactional cancellation uses whole-world rollback image scoped to cancellation, not entire tick. Memory/large-world performance not measured.",
+    "Active held-kit cancellation sweep passed; source-reserved and upper-stair cancellation sweeps not executed. Retarget with active haul and cancellation-triggered worker replacement not specifically qualified.",
+    "323 replay fixtures not freshly passed, including one timeout. 319 native tests not run; Windows/MSVC and Unity not run."
+  ]
+}

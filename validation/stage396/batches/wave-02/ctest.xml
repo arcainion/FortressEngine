@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="8"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="db339ffe83bf"
+	time="0"
+	timestamp="2026-12-06T02:48:43"
+	>
+	<testcase name="structural_hauling_emergency_tests" classname="structural_hauling_emergency_tests" time="0.0100406" status="run">
+		<properties/>
+		<system-out>8 workers, 4 items, 1 destination: contention, mid-carry removal, identity, checkpoint and replay PASS
+collection cancellation and excavation accessibility hook PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_hauling_integrated_tests" classname="structural_hauling_integrated_tests" time="0.0237303" status="run">
+		<properties/>
+		<system-out>actual collapse, carrier burial, rescue, redelivery, conservation, malformed owner, checkpoint/replay PASS ticks=30
+</system-out>
+	</testcase>
+	<testcase name="structural_stockpile_collapse_tests" classname="structural_stockpile_collapse_tests" time="0.0621185" status="run">
+		<properties/>
+		<system-out>destination collapse, incoming cancellation, stored burial, excavation, redelivery, checkpoint and replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_disaster_tests" classname="structural_disaster_tests" time="0.0177629" status="run">
+		<properties/>
+		<system-out>two impacts, carrier rescue, stored recovery, redelivery, conservation and replay PASS ticks=46 p95_ms=0.028873 max_ms=0.064998
+</system-out>
+	</testcase>
+	<testcase name="structural_nutrition_tests" classname="structural_nutrition_tests" time="0.00782665" status="run">
+		<properties/>
+		<system-out>local meal and drink, retirement, checkpoint, replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_nutrition_reservations_tests" classname="structural_nutrition_reservations_tests" time="0.0446717" status="run">
+		<properties/>
+		<system-out>remote exclusive nutrition, checkpoint and replay PASS ticks=7
+stored reservation, actual collapse, excavation, consumption and destination release PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_kitchen_tests" classname="structural_kitchen_tests" time="0.0288682" status="run">
+		<properties/>
+		<system-out>kitchen transport, collapse, recovery, transformation, checkpoint and replay PASS ticks=50
+produced meal consumption and retirement PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_workshops_tests" classname="structural_workshops_tests" time="0.0616097" status="run">
+		<properties/>
+		<system-out>two concurrent recipes, priority, conservation, checkpoint, malformed progress and replay PASS ticks=26
+brewery collapse, recovery, transformation and replay PASS ticks=55
+</system-out>
+	</testcase>
+</testsuite>

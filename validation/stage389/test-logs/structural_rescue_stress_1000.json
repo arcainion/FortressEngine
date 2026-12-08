@@ -1,0 +1,1 @@
+{"name": "structural_rescue_stress_1000", "status": "PASS", "returncode": 0, "seconds": 1.751, "kind": "fresh-compiled-object-isolated-link", "command": ["/tmp/fe89-linked/structural_rescue_stress", "1000", "300"]}

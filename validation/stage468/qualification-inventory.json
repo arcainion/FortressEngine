@@ -1,0 +1,114 @@
+{
+  "tests": [
+    {
+      "backtrace": 767,
+      "command": [
+        "/tmp/fe63/structural_closure_qualification_tests",
+        "256",
+        "64",
+        "1000"
+      ],
+      "name": "structural_closure_max_world_rollback_tests",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 900.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/tmp/fe63"
+        }
+      ]
+    },
+    {
+      "backtrace": 771,
+      "command": [
+        "/tmp/fe63/structural_closure_qualification_tests",
+        "scan392"
+      ],
+      "name": "structural_closure_scan_atomicity_tests",
+      "properties": [
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/tmp/fe63"
+        }
+      ]
+    },
+    {
+      "backtrace": 773,
+      "command": [
+        "/tmp/fe63/structural_closure_qualification_tests",
+        "scanmax392"
+      ],
+      "name": "structural_closure_max_scan_profile_tests",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 900.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/tmp/fe63"
+        }
+      ]
+    },
+    {
+      "backtrace": 775,
+      "command": [
+        "/tmp/fe63/structural_closure_qualification_tests",
+        "chunk393"
+      ],
+      "name": "structural_closure_chunk_rollback_isolation_tests",
+      "properties": [
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/tmp/fe63"
+        }
+      ]
+    },
+    {
+      "backtrace": 777,
+      "command": [
+        "/tmp/fe63/structural_closure_qualification_tests",
+        "dense394"
+      ],
+      "name": "structural_closure_dense_rollback_isolation_tests",
+      "properties": [
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/tmp/fe63"
+        }
+      ]
+    },
+    {
+      "backtrace": 779,
+      "command": [
+        "/tmp/fe63/structural_closure_qualification_tests",
+        "repeat394"
+      ],
+      "name": "structural_closure_repeated_max_profile_tests",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 900.0
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/tmp/fe63"
+        }
+      ]
+    }
+  ]
+}

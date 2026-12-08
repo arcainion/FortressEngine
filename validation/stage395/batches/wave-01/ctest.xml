@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="27"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="db339ffe83bf"
+	time="17"
+	timestamp="2026-12-06T02:36:42"
+	>
+	<testcase name="structural_extended_approach_ascent_tests" classname="structural_extended_approach_ascent_tests" time="0.946347" status="run">
+		<properties/>
+		<system-out>first vertical transition tick=1 probes=165
+recovered tick=18 vertical moves=2 original UID=1 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_extended_approach_descent_tests" classname="structural_extended_approach_descent_tests" time="0.927494" status="run">
+		<properties/>
+		<system-out>first vertical transition tick=1 probes=165
+recovered tick=18 vertical moves=2 original UID=1 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_extended_approach_repair_tests" classname="structural_extended_approach_repair_tests" time="1.0205" status="run">
+		<properties/>
+		<system-out>first vertical transition tick=1 probes=165
+recovered tick=20 vertical moves=2 original UID=1 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_extended_approach_delayed_drain_tests" classname="structural_extended_approach_delayed_drain_tests" time="1.15011" status="run">
+		<properties/>
+		<system-out>first vertical transition tick=1 probes=165
+delayed drain tick=4
+recovered tick=21 vertical moves=2 original UID=1 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_extended_approach_queue_tests" classname="structural_extended_approach_queue_tests" time="5.35824" status="run">
+		<properties/>
+		<system-out>workers=1000 recovered=12 tick=27 peak routes=8 peak counted probes=1200 vertical moves=24
+</system-out>
+	</testcase>
+	<testcase name="structural_extended_approach_budget_tests" classname="structural_extended_approach_budget_tests" time="1.8323" status="run">
+		<properties/>
+		<system-out>budget first tick probes=3348 cursor=29
+budget peak=3348 recovered tick=17 assigned worker65=1
+</system-out>
+	</testcase>
+	<testcase name="structural_extended_approach_wake_tests" classname="structural_extended_approach_wake_tests" time="9.54025" status="run">
+		<properties/>
+		<system-out>cooldown tick=1 IDs=
+cooldown tick=6 IDs=
+cooldown tick=11 IDs=6,7,8,9,10,11,12,
+natural eviction tick=11 victim=6
+ordinary arrival woke victim tick=16
+woke=1 admitted=1 buried=0 victim health=7550 tick=30
+</system-out>
+	</testcase>
+	<testcase name="structural_indexed_prefix_queue_tests" classname="structural_indexed_prefix_queue_tests" time="4.88186" status="run">
+		<properties/>
+		<system-out>ineligible skips=0 workers=1000 recovered=12 tick=27 peak routes=8 peak counted probes=1200 vertical moves=24
+measured primary df_step samples=26 mean_ms=0.633824 median_ms=0.564984 max_ms=1.11307
+</system-out>
+	</testcase>
+	<testcase name="structural_indexed_prefix_burial_tests" classname="structural_indexed_prefix_burial_tests" time="0.964819" status="run">
+		<properties/>
+		<system-out>impact tick=3 rescuer health=8950 buried=1 routes=0
+tick=3 rescue job worker=3 victim=2
+tick=4 rescue job worker=3 victim=2
+tick=5 rescue job worker=3 victim=2
+tick=6 rescue job worker=3 victim=2
+tick=7 rescue job worker=3 victim=2
+tick=8 rescue job worker=3 victim=2
+tick=9 rescue job worker=3 victim=2
+tick=10 rescue job worker=3 victim=2
+tick=11 rescue job worker=3 victim=2
+tick=12 rescue job worker=3 victim=2
+tick=13 rescue job worker=3 victim=2
+tick=14 rescue job worker=3 victim=2
+tick=15 route worker=2 victim=1
+tick=16 route worker=2 victim=1
+tick=17 route worker=2 victim=1
+tick=18 route worker=2 victim=1
+tick=19 route worker=2 victim=1
+tick=20 route worker=2 victim=1
+tick=21 route worker=2 victim=1
+tick=22 route worker=2 victim=1
+tick=23 route worker=2 victim=1
+tick=24 route worker=2 victim=1
+tick=25 route worker=2 victim=1
+tick=26 route worker=2 victim=1
+tick=27 route worker=2 victim=1
+tick=29 rescue job worker=2 victim=1
+replaced=0 recovered=2 tick=30
+</system-out>
+	</testcase>
+	<testcase name="structural_indexed_prefix_fatal_tests" classname="structural_indexed_prefix_fatal_tests" time="0.713665" status="run">
+		<properties/>
+		<system-out>impact tick=3 rescuer health=0 buried=1 routes=1
+tick=3 route worker=3 victim=1
+tick=4 route worker=3 victim=1
+tick=5 route worker=3 victim=1
+tick=6 route worker=3 victim=1
+tick=7 route worker=3 victim=1
+tick=8 route worker=3 victim=1
+tick=9 route worker=3 victim=1
+tick=10 route worker=3 victim=1
+tick=11 route worker=3 victim=1
+tick=12 route worker=3 victim=1
+tick=13 route worker=3 victim=1
+tick=14 route worker=3 victim=1
+tick=15 route worker=3 victim=1
+tick=16 route worker=3 victim=1
+tick=17 route worker=3 victim=1
+tick=19 rescue job worker=3 victim=1
+replaced=1 recovered=1 tick=20
+</system-out>
+	</testcase>
+	<testcase name="structural_indexed_prefix_activation_tests" classname="structural_indexed_prefix_activation_tests" time="0.134989" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="structural_indexed_prefix_rebuild_tests" classname="structural_indexed_prefix_rebuild_tests" time="0.177758" status="run">
+		<properties/>
+		<system-out>alternate tiles=118 alternate states=149
+</system-out>
+	</testcase>
+	<testcase name="structural_indexed_prefix_cached_tests" classname="structural_indexed_prefix_cached_tests" time="0.760848" status="run">
+		<properties/>
+		<system-out>legacy fresh probes=108 legacy active=1
+cached admission origin=4560 blocked=4559 checks=1 cached admissions=1 fresh probes=0
+cached alternative recovery tick=29
+</system-out>
+	</testcase>
+	<testcase name="structural_indexed_prefix_contention_tests" classname="structural_indexed_prefix_contention_tests" time="0.977722" status="run">
+		<properties/>
+		<system-out>first tick skips=1 probes=257
+shared worker contention recovered both tick=28
+</system-out>
+	</testcase>
+	<testcase name="structural_deconstruction_wall_tests" classname="structural_deconstruction_wall_tests" time="0.0750711" status="run">
+		<properties/>
+		<system-out>final tick=71 live=1 item state=4 tile=1144
+wall original UID reused at tick 71
+</system-out>
+	</testcase>
+	<testcase name="structural_deconstruction_stair_tests" classname="structural_deconstruction_stair_tests" time="0.0817585" status="run">
+		<properties/>
+		<system-out>final tick=71 live=1 item state=4 tile=1144
+stair original UID reused at tick 71
+</system-out>
+	</testcase>
+	<testcase name="structural_deconstruction_floor_tests" classname="structural_deconstruction_floor_tests" time="0.380716" status="run">
+		<properties/>
+		<system-out>final tick=127 live=1 item state=4 tile=1398 stage=1398
+surface kind 1 removed tick 91 rebuilt 127 original UID 2 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_deconstruction_platform_tests" classname="structural_deconstruction_platform_tests" time="0.4602" status="run">
+		<properties/>
+		<system-out>final tick=147 live=1 item state=4 tile=1398 stage=1398
+surface kind 2 removed tick 101 rebuilt 147 original UID 2 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_deconstruction_bridge_tests" classname="structural_deconstruction_bridge_tests" time="0.515483" status="run">
+		<properties/>
+		<system-out>final tick=92 live=1 item state=4 tile=1398 stage=1398
+bridge rebuilt tick 92, actual loaded traversal and occupied rejection, delivered UID 2 at tick 96
+surface kind 3 removed tick 46 rebuilt 96 original UID 1 PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_deconstruction_column_tests" classname="structural_deconstruction_column_tests" time="0.770887" status="run">
+		<properties/>
+		<system-out>column deconstruction releases site, dependent floor retains repair; both restored tick 179
+</system-out>
+	</testcase>
+	<testcase name="structural_basalt_provenance_activation_tests" classname="structural_basalt_provenance_activation_tests" time="0.0469294" status="run">
+		<properties/>
+		<system-out></system-out>
+	</testcase>
+	<testcase name="structural_basalt_provenance_overflow_tests" classname="structural_basalt_provenance_overflow_tests" time="0.364225" status="run">
+		<properties/>
+		<system-out>completed=49 transported=3 allocation rejects=0 destination removed=0 uids=1,2 states=0,0 units=7,1
+industrial completion=77 donor=2 receiver=1 moved=4 residual=1
+</system-out>
+	</testcase>
+	<testcase name="structural_basalt_provenance_exact_tests" classname="structural_basalt_provenance_exact_tests" time="0.369405" status="run">
+		<properties/>
+		<system-out>completed=49 transported=3 allocation rejects=0 destination removed=0 uids=1,2 states=0,4 units=7,0
+industrial completion=77 donor=2 receiver=1 moved=4 residual=0
+</system-out>
+	</testcase>
+	<testcase name="structural_basalt_provenance_atomic_tests" classname="structural_basalt_provenance_atomic_tests" time="0.457076" status="run">
+		<properties/>
+		<system-out>completed=49 transported=3 allocation rejects=4 destination removed=0 uids=1,2 states=0,0 units=7,1
+industrial completion=77 donor=2 receiver=1 moved=4 residual=1
+</system-out>
+	</testcase>
+	<testcase name="structural_basalt_provenance_atomic_exact_tests" classname="structural_basalt_provenance_atomic_exact_tests" time="0.428712" status="run">
+		<properties/>
+		<system-out>completed=49 transported=3 allocation rejects=3 destination removed=0 uids=1,2 states=0,4 units=7,0
+industrial completion=77 donor=2 receiver=1 moved=4 residual=0
+</system-out>
+	</testcase>
+	<testcase name="structural_basalt_provenance_destination_tests" classname="structural_basalt_provenance_destination_tests" time="0.409827" status="run">
+		<properties/>
+		<system-out>completed=56 transported=3 allocation rejects=0 destination removed=1 uids=1,2 states=0,0 units=1,7
+industrial completion=82 donor=1 receiver=2 moved=2 residual=1
+</system-out>
+	</testcase>
+	<testcase name="structural_basalt_provenance_collapse_tests" classname="structural_basalt_provenance_collapse_tests" time="0.384644" status="run">
+		<properties/>
+		<system-out>completed=57 transported=3 allocation rejects=0 destination removed=1 uids=1,2 states=0,0 units=1,7
+industrial completion=86 donor=1 receiver=2 moved=2 residual=1
+</system-out>
+	</testcase>
+</testsuite>

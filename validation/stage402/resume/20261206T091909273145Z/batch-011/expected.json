@@ -1,0 +1,8 @@
+[
+  "structural_recipe_readiness_tests",
+  "structural_rescue_ablation_tests",
+  "structural_rescue_adaptive_tests",
+  "structural_rescue_adversarial_tests",
+  "structural_rescue_combined_tests",
+  "structural_rescue_comparison_tests"
+]

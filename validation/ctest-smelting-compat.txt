@@ -1,0 +1,10 @@
+Internal ctest changing into directory: /tmp/buildsmelt
+Test project /tmp/buildsmelt
+    Start 88: structural_stored_crafting_tests
+1/2 Test #88: structural_stored_crafting_tests ...   Passed    0.04 sec
+    Start 89: structural_smelting_tests
+2/2 Test #89: structural_smelting_tests ..........   Passed    0.27 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.32 sec

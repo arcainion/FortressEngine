@@ -1,0 +1,54 @@
+Internal ctest changing into directory: /tmp/fortress23-build
+Test project /tmp/fortress23-build
+      Start  1: fluid_tests
+ 1/24 Test  #1: fluid_tests ......................   Passed    0.63 sec
+      Start  2: geology_tests
+ 2/24 Test  #2: geology_tests ....................   Passed    1.03 sec
+      Start  3: automation_tests
+ 3/24 Test  #3: automation_tests .................   Passed    0.04 sec
+      Start  4: item_lifecycle_tests
+ 4/24 Test  #4: item_lifecycle_tests .............   Passed    0.03 sec
+      Start  5: sustainability_recovery_tests
+ 5/24 Test  #5: sustainability_recovery_tests ....   Passed    7.22 sec
+      Start  6: nutrition_tests
+ 6/24 Test  #6: nutrition_tests ..................   Passed    0.09 sec
+      Start  7: production_recovery_tests
+ 7/24 Test  #7: production_recovery_tests ........   Passed    0.00 sec
+      Start  8: farming_tests
+ 8/24 Test  #8: farming_tests ....................   Passed    0.00 sec
+      Start  9: metallurgy_tests
+ 9/24 Test  #9: metallurgy_tests .................   Passed    0.01 sec
+      Start 10: manufacturing_tests
+10/24 Test #10: manufacturing_tests ..............   Passed    0.00 sec
+      Start 11: construction_tests
+11/24 Test #11: construction_tests ...............   Passed    0.00 sec
+      Start 12: economy_tests
+12/24 Test #12: economy_tests ....................   Passed    0.02 sec
+      Start 13: navigation_policy_tests
+13/24 Test #13: navigation_policy_tests ..........   Passed    0.00 sec
+      Start 14: autonomous_portal_tests
+14/24 Test #14: autonomous_portal_tests ..........   Passed    0.00 sec
+      Start 15: portal_tests
+15/24 Test #15: portal_tests .....................   Passed    0.10 sec
+      Start 16: chunk_graph_tests
+16/24 Test #16: chunk_graph_tests ................   Passed    0.04 sec
+      Start 17: topology_tests
+17/24 Test #17: topology_tests ...................   Passed    0.00 sec
+      Start 18: resumable_tests
+18/24 Test #18: resumable_tests ..................   Passed    0.01 sec
+      Start 19: incremental_tests
+19/24 Test #19: incremental_tests ................   Passed    0.01 sec
+      Start 20: connectivity_tests
+20/24 Test #20: connectivity_tests ...............   Passed    0.01 sec
+      Start 21: scheduling_tests
+21/24 Test #21: scheduling_tests .................   Passed    0.04 sec
+      Start 22: fortress_tests
+22/24 Test #22: fortress_tests ...................   Passed    0.00 sec
+      Start 23: replay_tests
+23/24 Test #23: replay_tests .....................   Passed    0.01 sec
+      Start 24: persistence_tests
+24/24 Test #24: persistence_tests ................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 24
+
+Total Test time (real) =   9.33 sec

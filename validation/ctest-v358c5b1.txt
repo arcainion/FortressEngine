@@ -1,0 +1,14 @@
+Internal ctest changing into directory: /tmp/fort358c5b1
+Test project /tmp/fort358c5b1
+    Start 49: structural_rescue_tests
+1/4 Test #49: structural_rescue_tests ..............   Passed    0.01 sec
+    Start 51: structural_concurrent_rescue_tests
+2/4 Test #51: structural_concurrent_rescue_tests ...   Passed    0.01 sec
+    Start 52: rescue_frontier_tests
+3/4 Test #52: rescue_frontier_tests ................   Passed    0.01 sec
+    Start 53: structural_persistent_rescue_tests
+4/4 Test #53: structural_persistent_rescue_tests ...   Passed    0.02 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   0.06 sec

@@ -1,0 +1,33 @@
+{
+  "targets": [
+    "structural_emergency_access_tests",
+    "structural_corridor_access_tests",
+    "structural_rescue_ranking_tests",
+    "structural_rescue_discovery_tests",
+    "structural_rescue_comparison_tests",
+    "structural_vertical_rescue_tests",
+    "structural_vertical_persistence_tests",
+    "structural_rescue_adversarial_tests"
+  ],
+  "returncode": 0,
+  "passed": [
+    "structural_rescue_ranking_tests",
+    "structural_rescue_discovery_tests",
+    "structural_rescue_comparison_tests",
+    "structural_vertical_rescue_tests",
+    "structural_vertical_persistence_tests",
+    "structural_rescue_adversarial_tests",
+    "structural_emergency_access_tests",
+    "structural_corridor_access_tests"
+  ],
+  "expected": [
+    "structural_emergency_access_tests",
+    "structural_corridor_access_tests",
+    "structural_rescue_ranking_tests",
+    "structural_rescue_discovery_tests",
+    "structural_rescue_comparison_tests",
+    "structural_vertical_rescue_tests",
+    "structural_vertical_persistence_tests",
+    "structural_rescue_adversarial_tests"
+  ]
+}

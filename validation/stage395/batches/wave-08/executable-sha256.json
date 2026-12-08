@@ -1,0 +1,6 @@
+{
+  "structural_cost_aware_access_tests": "468a1e132db99bc5eca2163bafa262bbb37bb2ca700be959e06cf885cf927e66",
+  "structural_fair_access_tests": "9a0ae4a3714b8be37823044fa39b3057a0caeb332a2bfa8c18d6090dac6c228a",
+  "structural_durable_access_tests": "35e3757e4e376a121276d92435f604fc53cbde9b025b4adcf475e3dfa6d95f3c",
+  "structural_precise_access_tests": "0087f26830cb303f62fed5165963d55547aa0802c91a698da52da69d1a762382"
+}

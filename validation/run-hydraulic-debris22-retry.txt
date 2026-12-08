@@ -1,0 +1,3 @@
+hydraulic burial depth=3 recovered=1 water=3 tick=7 original cargo and kit, checkpoint/replay PASS
+hydraulic burial depth=7 recovered=1 water=7 tick=7 original cargo and kit, checkpoint/replay PASS
+saturated displacement volume: injury-only fallback, water conserved, replay PASS

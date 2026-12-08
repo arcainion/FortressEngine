@@ -1,0 +1,2 @@
+mode,recovered,deaths,assigned,peak_jobs,peak_bfs,p95_ms,max_ms
+adaptive,39,61,87,58,4096,3.46064,21.4328

@@ -1,0 +1,21 @@
+[ 33%] Built target FortressEngine
+[ 66%] Building CXX object CMakeFiles/structural_evacuation_tests.dir/tests/structural_evacuation.cpp.o
+[100%] Linking CXX executable structural_evacuation_tests
+[100%] Built target structural_evacuation_tests
+[ 50%] Building CXX object CMakeFiles/structural_tests.dir/tests/structural.cpp.o
+[100%] Linking CXX executable structural_tests
+[100%] Built target structural_tests
+[ 33%] Built target FortressEngine
+[ 66%] Building CXX object CMakeFiles/structural_world_tests.dir/tests/structural_world.cpp.o
+[100%] Linking CXX executable structural_world_tests
+[100%] Built target structural_world_tests
+[ 50%] Built target FortressEngine
+[100%] Building CXX object CMakeFiles/structural_schedule_tests.dir/tests/structural_schedule.cpp.o
+[100%] Linking CXX executable structural_schedule_tests
+[100%] Built target structural_schedule_tests
+[ 33%] Built target FortressEngine
+[ 66%] Building CXX object CMakeFiles/populated_structural_tests.dir/tests/populated_structural.cpp.o
+[100%] Linking CXX executable populated_structural_tests
+[100%] Built target populated_structural_tests
+[ 33%] Built target FortressEngine
+[100%] Built target populated_structural_incremental_tests

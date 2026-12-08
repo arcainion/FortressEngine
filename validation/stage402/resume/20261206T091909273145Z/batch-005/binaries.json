@@ -1,0 +1,8 @@
+{
+  "structural_debris_impact_tests": "d2b3b582cb9368ce668339747d8747079256e414007cb3c30e15e9d3e99c050e",
+  "structural_debris_tests": "0ba54fe001e2898d40a45947a0a7449a29175a7663746e9b3db19ef092af3c25",
+  "structural_dependency_propagation_tests": "d8708571e67bff6ca5fc68eb27bb453e16d1898da904aabf25459b810e1d6d32",
+  "structural_disaster_tests": "01aadfee4e9ecd3ea61bce3d2d9227059423b7b50ccd96cb8530fe2bebbf9c64",
+  "structural_dynamic_staging_tests": "4e317e402146215b7a08bfb85b59ae02f967816cfcdafe7b110cb479d0ad760d",
+  "structural_emergency_access_tests": "f77674944d324463d76faf4242576cfb20688b2c3a60e9d094b910f7cc3917fd"
+}

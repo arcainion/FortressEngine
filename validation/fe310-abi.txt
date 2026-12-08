@@ -1,0 +1,3 @@
+feature=96 ABI=1 exported df_* symbols=153
+feature=97 ABI=1 exported df_* symbols=153
+Entire df_* symbol set identical PASS

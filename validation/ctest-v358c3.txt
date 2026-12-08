@@ -1,0 +1,8 @@
+Internal ctest changing into directory: /tmp/resc358c3
+Test project /tmp/resc358c3
+    Start 50: rescue_reservations_tests
+1/1 Test #50: rescue_reservations_tests ........   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.01 sec

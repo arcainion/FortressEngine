@@ -1,0 +1,8 @@
+stage441/fixtures/capacity_resume.initial
+stage442/fixtures/capacity_protection.initial
+stage442/fixtures/natural_geometry_atomic.initial
+stage442/fixtures/replacement_complete.initial
+stage442/fixtures/undermined_collapse.initial
+stage443/fixtures/capacity_frontier.initial
+stage444/fixtures/footing_restore.initial
+stage444/fixtures/mixed_frontier.initial

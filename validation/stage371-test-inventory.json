@@ -1,0 +1,2010 @@
+[
+  {
+    "name": "safe_thermal_route_tests",
+    "command": [
+      "/mnt/data/build71/safe_thermal_route_tests"
+    ]
+  },
+  {
+    "name": "environmental_telemetry_tests",
+    "command": [
+      "/mnt/data/build71/environmental_telemetry_tests"
+    ]
+  },
+  {
+    "name": "thermal_hazard_tests",
+    "command": [
+      "/mnt/data/build71/thermal_hazard_tests"
+    ]
+  },
+  {
+    "name": "populated_thermal_tests",
+    "command": [
+      "/mnt/data/build71/populated_thermal_tests"
+    ]
+  },
+  {
+    "name": "thermal_hydraulic_tests",
+    "command": [
+      "/mnt/data/build71/thermal_hydraulic_tests"
+    ]
+  },
+  {
+    "name": "vapor_tests",
+    "command": [
+      "/mnt/data/build71/vapor_tests"
+    ]
+  },
+  {
+    "name": "thermal_tests",
+    "command": [
+      "/mnt/data/build71/thermal_tests"
+    ]
+  },
+  {
+    "name": "phase_tests",
+    "command": [
+      "/mnt/data/build71/phase_tests"
+    ]
+  },
+  {
+    "name": "flood_hazard_tests",
+    "command": [
+      "/mnt/data/build71/flood_hazard_tests"
+    ]
+  },
+  {
+    "name": "hydraulic_structure_tests",
+    "command": [
+      "/mnt/data/build71/hydraulic_structure_tests"
+    ]
+  },
+  {
+    "name": "populated_fluid_tests",
+    "command": [
+      "/mnt/data/build71/populated_fluid_tests"
+    ]
+  },
+  {
+    "name": "fluid_tests",
+    "command": [
+      "/mnt/data/build71/fluid_tests"
+    ]
+  },
+  {
+    "name": "geology_tests",
+    "command": [
+      "/mnt/data/build71/geology_tests"
+    ]
+  },
+  {
+    "name": "automation_tests",
+    "command": [
+      "/mnt/data/build71/automation_tests"
+    ]
+  },
+  {
+    "name": "item_lifecycle_tests",
+    "command": [
+      "/mnt/data/build71/item_lifecycle_tests"
+    ]
+  },
+  {
+    "name": "sustainability_recovery_tests",
+    "command": [
+      "/mnt/data/build71/sustainability_stress",
+      "3",
+      "verify"
+    ]
+  },
+  {
+    "name": "nutrition_tests",
+    "command": [
+      "/mnt/data/build71/nutrition_tests"
+    ]
+  },
+  {
+    "name": "production_recovery_tests",
+    "command": [
+      "/mnt/data/build71/production_recovery_tests"
+    ]
+  },
+  {
+    "name": "farming_tests",
+    "command": [
+      "/mnt/data/build71/farming_tests"
+    ]
+  },
+  {
+    "name": "metallurgy_tests",
+    "command": [
+      "/mnt/data/build71/metallurgy_tests"
+    ]
+  },
+  {
+    "name": "manufacturing_tests",
+    "command": [
+      "/mnt/data/build71/manufacturing_tests"
+    ]
+  },
+  {
+    "name": "construction_tests",
+    "command": [
+      "/mnt/data/build71/construction_tests"
+    ]
+  },
+  {
+    "name": "economy_tests",
+    "command": [
+      "/mnt/data/build71/economy_tests"
+    ]
+  },
+  {
+    "name": "navigation_policy_tests",
+    "command": [
+      "/mnt/data/build71/navigation_policy_tests"
+    ]
+  },
+  {
+    "name": "autonomous_portal_tests",
+    "command": [
+      "/mnt/data/build71/autonomous_portal_tests"
+    ]
+  },
+  {
+    "name": "portal_tests",
+    "command": [
+      "/mnt/data/build71/portal_tests"
+    ]
+  },
+  {
+    "name": "chunk_graph_tests",
+    "command": [
+      "/mnt/data/build71/chunk_graph_tests"
+    ]
+  },
+  {
+    "name": "topology_tests",
+    "command": [
+      "/mnt/data/build71/topology_tests"
+    ]
+  },
+  {
+    "name": "resumable_tests",
+    "command": [
+      "/mnt/data/build71/resumable_tests"
+    ]
+  },
+  {
+    "name": "incremental_tests",
+    "command": [
+      "/mnt/data/build71/incremental_tests"
+    ]
+  },
+  {
+    "name": "connectivity_tests",
+    "command": [
+      "/mnt/data/build71/connectivity_tests"
+    ]
+  },
+  {
+    "name": "scheduling_tests",
+    "command": [
+      "/mnt/data/build71/scheduling_tests"
+    ]
+  },
+  {
+    "name": "fortress_tests",
+    "command": [
+      "/mnt/data/build71/fortress_tests"
+    ]
+  },
+  {
+    "name": "replay_tests",
+    "command": [
+      "/mnt/data/build71/replay_tests"
+    ]
+  },
+  {
+    "name": "persistence_tests",
+    "command": [
+      "/mnt/data/build71/persistence_tests"
+    ]
+  },
+  {
+    "name": "structural_tests",
+    "command": [
+      "/mnt/data/build71/structural_tests"
+    ]
+  },
+  {
+    "name": "structural_world_tests",
+    "command": [
+      "/mnt/data/build71/structural_world_tests"
+    ]
+  },
+  {
+    "name": "structural_schedule_tests",
+    "command": [
+      "/mnt/data/build71/structural_schedule_tests"
+    ]
+  },
+  {
+    "name": "populated_structural_tests",
+    "command": [
+      "/mnt/data/build71/populated_structural_tests"
+    ]
+  },
+  {
+    "name": "populated_structural_incremental_tests",
+    "command": [
+      "/mnt/data/build71/populated_structural_incremental_tests"
+    ]
+  },
+  {
+    "name": "structural_evacuation_tests",
+    "command": [
+      "/mnt/data/build71/structural_evacuation_tests"
+    ]
+  },
+  {
+    "name": "structural_localized_tests",
+    "command": [
+      "/mnt/data/build71/structural_localized_tests"
+    ]
+  },
+  {
+    "name": "structural_localized_evacuation_tests",
+    "command": [
+      "/mnt/data/build71/structural_localized_evacuation_tests"
+    ]
+  },
+  {
+    "name": "structural_cooldown_tests",
+    "command": [
+      "/mnt/data/build71/structural_cooldown_tests"
+    ]
+  },
+  {
+    "name": "structural_multi_candidate_tests",
+    "command": [
+      "/mnt/data/build71/structural_multi_candidate_tests"
+    ]
+  },
+  {
+    "name": "structural_burial_ledger_tests",
+    "command": [
+      "/mnt/data/build71/structural_burial_ledger_tests"
+    ]
+  },
+  {
+    "name": "structural_burial_world_tests",
+    "command": [
+      "/mnt/data/build71/structural_burial_world_tests"
+    ]
+  },
+  {
+    "name": "structural_burial_survival_tests",
+    "command": [
+      "/mnt/data/build71/structural_burial_survival_tests"
+    ]
+  },
+  {
+    "name": "structural_rescue_tests",
+    "command": [
+      "/mnt/data/build71/structural_rescue_tests"
+    ]
+  },
+  {
+    "name": "rescue_reservations_tests",
+    "command": [
+      "/mnt/data/build71/rescue_reservations_tests"
+    ]
+  },
+  {
+    "name": "structural_concurrent_rescue_tests",
+    "command": [
+      "/mnt/data/build71/structural_concurrent_rescue_tests"
+    ]
+  },
+  {
+    "name": "rescue_frontier_tests",
+    "command": [
+      "/mnt/data/build71/rescue_frontier_tests"
+    ]
+  },
+  {
+    "name": "structural_persistent_rescue_tests",
+    "command": [
+      "/mnt/data/build71/structural_persistent_rescue_tests"
+    ]
+  },
+  {
+    "name": "structural_rescue_ranking_tests",
+    "command": [
+      "/mnt/data/build71/structural_rescue_ranking_tests"
+    ]
+  },
+  {
+    "name": "structural_rescue_discovery_tests",
+    "command": [
+      "/mnt/data/build71/structural_rescue_discovery_tests"
+    ]
+  },
+  {
+    "name": "structural_rescue_comparison_tests",
+    "command": [
+      "/mnt/data/build71/structural_rescue_comparison_tests"
+    ]
+  },
+  {
+    "name": "structural_vertical_rescue_tests",
+    "command": [
+      "/mnt/data/build71/structural_vertical_rescue_tests"
+    ]
+  },
+  {
+    "name": "structural_vertical_persistence_tests",
+    "command": [
+      "/mnt/data/build71/structural_vertical_persistence_tests"
+    ]
+  },
+  {
+    "name": "structural_rescue_stress_100",
+    "command": [
+      "/mnt/data/build71/structural_rescue_stress",
+      "100",
+      "300"
+    ]
+  },
+  {
+    "name": "structural_rescue_stress_500",
+    "command": [
+      "/mnt/data/build71/structural_rescue_stress",
+      "500",
+      "300"
+    ]
+  },
+  {
+    "name": "structural_rescue_stress_1000",
+    "command": [
+      "/mnt/data/build71/structural_rescue_stress",
+      "1000",
+      "300"
+    ]
+  },
+  {
+    "name": "structural_rescue_adversarial_tests",
+    "command": [
+      "/mnt/data/build71/structural_rescue_adversarial_tests"
+    ]
+  },
+  {
+    "name": "structural_rescue_saturation_tests",
+    "command": [
+      "/mnt/data/build71/structural_rescue_saturation_tests"
+    ]
+  },
+  {
+    "name": "structural_rescue_combined_tests",
+    "command": [
+      "/mnt/data/build71/structural_rescue_combined_tests"
+    ]
+  },
+  {
+    "name": "structural_rescue_lifecycle_tests",
+    "command": [
+      "/mnt/data/build71/structural_rescue_lifecycle_tests"
+    ]
+  },
+  {
+    "name": "structural_rescue_capacity_8",
+    "command": [
+      "/mnt/data/build71/structural_rescue_capacity_tests",
+      "8"
+    ]
+  },
+  {
+    "name": "structural_rescue_capacity_16",
+    "command": [
+      "/mnt/data/build71/structural_rescue_capacity_tests",
+      "16"
+    ]
+  },
+  {
+    "name": "structural_rescue_capacity_32",
+    "command": [
+      "/mnt/data/build71/structural_rescue_capacity_tests",
+      "32"
+    ]
+  },
+  {
+    "name": "structural_rescue_capacity_64",
+    "command": [
+      "/mnt/data/build71/structural_rescue_capacity_tests",
+      "64"
+    ]
+  },
+  {
+    "name": "structural_rescue_adaptive_tests",
+    "command": [
+      "/mnt/data/build71/structural_rescue_adaptive_tests",
+      "64"
+    ]
+  },
+  {
+    "name": "structural_rescue_deadline_tests",
+    "command": [
+      "/mnt/data/build71/structural_rescue_deadline_tests",
+      "64"
+    ]
+  },
+  {
+    "name": "structural_rescue_localized_tests",
+    "command": [
+      "/mnt/data/build71/structural_rescue_localized_tests"
+    ]
+  },
+  {
+    "name": "structural_rescue_cooldown_tests",
+    "command": [
+      "/mnt/data/build71/structural_rescue_cooldown_tests"
+    ]
+  },
+  {
+    "name": "structural_rescue_ablation_tests",
+    "command": [
+      "/mnt/data/build71/structural_rescue_ablation_tests",
+      "64"
+    ]
+  },
+  {
+    "name": "structural_resource_burial_tests",
+    "command": [
+      "/mnt/data/build71/structural_resource_burial_tests"
+    ]
+  },
+  {
+    "name": "structural_resource_accessibility_tests",
+    "command": [
+      "/mnt/data/build71/structural_resource_accessibility_tests"
+    ]
+  },
+  {
+    "name": "structural_resource_spatial_tests",
+    "command": [
+      "/mnt/data/build71/structural_resource_spatial_tests"
+    ]
+  },
+  {
+    "name": "structural_stockpile_tests",
+    "command": [
+      "/mnt/data/build71/structural_stockpile_tests"
+    ]
+  },
+  {
+    "name": "structural_hauling_tests",
+    "command": [
+      "/mnt/data/build71/structural_hauling_tests"
+    ]
+  },
+  {
+    "name": "structural_hauling_emergency_tests",
+    "command": [
+      "/mnt/data/build71/structural_hauling_emergency_tests"
+    ]
+  },
+  {
+    "name": "structural_hauling_integrated_tests",
+    "command": [
+      "/mnt/data/build71/structural_hauling_integrated_tests"
+    ]
+  },
+  {
+    "name": "structural_stockpile_collapse_tests",
+    "command": [
+      "/mnt/data/build71/structural_stockpile_collapse_tests"
+    ]
+  },
+  {
+    "name": "structural_disaster_tests",
+    "command": [
+      "/mnt/data/build71/structural_disaster_tests"
+    ]
+  },
+  {
+    "name": "structural_nutrition_tests",
+    "command": [
+      "/mnt/data/build71/structural_nutrition_tests"
+    ]
+  },
+  {
+    "name": "structural_nutrition_reservations_tests",
+    "command": [
+      "/mnt/data/build71/structural_nutrition_reservations_tests"
+    ]
+  },
+  {
+    "name": "structural_kitchen_tests",
+    "command": [
+      "/mnt/data/build71/structural_kitchen_tests"
+    ]
+  },
+  {
+    "name": "structural_workshops_tests",
+    "command": [
+      "/mnt/data/build71/structural_workshops_tests"
+    ]
+  },
+  {
+    "name": "structural_stored_crafting_tests",
+    "command": [
+      "/mnt/data/build71/structural_stored_crafting_tests"
+    ]
+  },
+  {
+    "name": "structural_smelting_tests",
+    "command": [
+      "/mnt/data/build71/structural_smelting_tests"
+    ]
+  },
+  {
+    "name": "structural_forge_tests",
+    "command": [
+      "/mnt/data/build71/structural_forge_tests"
+    ]
+  },
+  {
+    "name": "structural_quantity_crafting_tests",
+    "command": [
+      "/mnt/data/build71/structural_quantity_crafting_tests"
+    ]
+  },
+  {
+    "name": "structural_industrial_planner_tests",
+    "command": [
+      "/mnt/data/build71/structural_industrial_planner_tests"
+    ]
+  },
+  {
+    "name": "structural_industrial_reconciliation_tests",
+    "command": [
+      "/mnt/data/build71/structural_industrial_reconciliation_tests"
+    ]
+  },
+  {
+    "name": "structural_physical_construction_tests",
+    "command": [
+      "/mnt/data/build71/structural_physical_construction_tests"
+    ]
+  },
+  {
+    "name": "structural_construction_orientation_tests",
+    "command": [
+      "/mnt/data/build71/structural_construction_orientation_tests"
+    ]
+  },
+  {
+    "name": "structural_construction_clearance_tests",
+    "command": [
+      "/mnt/data/build71/structural_construction_clearance_tests"
+    ]
+  },
+  {
+    "name": "structural_dynamic_staging_tests",
+    "command": [
+      "/mnt/data/build71/structural_dynamic_staging_tests"
+    ]
+  },
+  {
+    "name": "structural_resilient_logistics_tests",
+    "command": [
+      "/mnt/data/build71/structural_resilient_logistics_tests"
+    ]
+  },
+  {
+    "name": "structural_logistics_audit_tests",
+    "command": [
+      "/mnt/data/build71/structural_logistics_audit_tests"
+    ]
+  },
+  {
+    "name": "structural_staircase_tests",
+    "command": [
+      "/mnt/data/build71/structural_staircase_tests"
+    ]
+  },
+  {
+    "name": "structural_infrastructure_tests",
+    "command": [
+      "/mnt/data/build71/structural_infrastructure_tests"
+    ]
+  },
+  {
+    "name": "structural_surface_navigation_tests",
+    "command": [
+      "/mnt/data/build71/structural_surface_navigation_tests"
+    ]
+  },
+  {
+    "name": "structural_surface_gravity_tests",
+    "command": [
+      "/mnt/data/build71/structural_surface_gravity_tests"
+    ]
+  },
+  {
+    "name": "structural_gravity_safety_tests",
+    "command": [
+      "/mnt/data/build71/structural_gravity_safety_tests"
+    ]
+  },
+  {
+    "name": "structural_emergency_gravity_tests",
+    "command": [
+      "/mnt/data/build71/structural_emergency_gravity_tests"
+    ]
+  },
+  {
+    "name": "structural_rescue_gravity_tests",
+    "command": [
+      "/mnt/data/build71/structural_rescue_gravity_tests"
+    ]
+  },
+  {
+    "name": "structural_hydrology_tests",
+    "command": [
+      "/mnt/data/build71/structural_hydrology_tests"
+    ]
+  },
+  {
+    "name": "structural_foundation_tests",
+    "command": [
+      "/mnt/data/build71/structural_foundation_tests"
+    ]
+  },
+  {
+    "name": "structural_support_graph_tests",
+    "command": [
+      "/mnt/data/build71/structural_support_graph_tests"
+    ]
+  },
+  {
+    "name": "structural_graph_failure_tests",
+    "command": [
+      "/mnt/data/build71/structural_graph_failure_tests"
+    ]
+  },
+  {
+    "name": "structural_graph_cache_tests",
+    "command": [
+      "/mnt/data/build71/structural_graph_cache_tests"
+    ]
+  },
+  {
+    "name": "structural_graph_recovery_tests",
+    "command": [
+      "/mnt/data/build71/structural_graph_recovery_tests"
+    ]
+  },
+  {
+    "name": "structural_debris_tests",
+    "command": [
+      "/mnt/data/build71/structural_debris_tests"
+    ]
+  },
+  {
+    "name": "structural_surface_debris_tests",
+    "command": [
+      "/mnt/data/build71/structural_surface_debris_tests"
+    ]
+  },
+  {
+    "name": "structural_debris_impact_tests",
+    "command": [
+      "/mnt/data/build71/structural_debris_impact_tests"
+    ]
+  },
+  {
+    "name": "structural_debris_disaster_tests",
+    "command": [
+      "/mnt/data/build71/structural_debris_disaster_tests"
+    ]
+  },
+  {
+    "name": "structural_hydraulic_debris_tests",
+    "command": [
+      "/mnt/data/build71/structural_hydraulic_debris_tests"
+    ]
+  },
+  {
+    "name": "structural_built_provenance_tests",
+    "command": [
+      "/mnt/data/build71/structural_built_provenance_tests"
+    ]
+  },
+  {
+    "name": "structural_stair_support_tests",
+    "command": [
+      "/mnt/data/build71/structural_stair_support_tests"
+    ]
+  },
+  {
+    "name": "structural_dependency_propagation_tests",
+    "command": [
+      "/mnt/data/build71/structural_dependency_propagation_tests"
+    ]
+  },
+  {
+    "name": "structural_failure_worklist_tests",
+    "command": [
+      "/mnt/data/build71/structural_failure_worklist_tests"
+    ]
+  },
+  {
+    "name": "structural_construction_scheduling_tests",
+    "command": [
+      "/mnt/data/build71/structural_construction_scheduling_tests"
+    ]
+  },
+  {
+    "name": "structural_component_material_tests",
+    "command": [
+      "/mnt/data/build71/structural_component_material_tests"
+    ]
+  },
+  {
+    "name": "structural_indexed_material_tests",
+    "command": [
+      "/mnt/data/build71/structural_indexed_material_tests"
+    ]
+  },
+  {
+    "name": "structural_scalable_workshop_tests",
+    "command": [
+      "/mnt/data/build71/structural_scalable_workshop_tests"
+    ]
+  },
+  {
+    "name": "structural_ready_workshop_tests",
+    "command": [
+      "/mnt/data/build71/structural_ready_workshop_tests"
+    ]
+  },
+  {
+    "name": "structural_component_readiness_tests",
+    "command": [
+      "/mnt/data/build71/structural_component_readiness_tests"
+    ]
+  },
+  {
+    "name": "structural_event_readiness_tests",
+    "command": [
+      "/mnt/data/build71/structural_event_readiness_tests"
+    ]
+  },
+  {
+    "name": "structural_local_readiness_tests",
+    "command": [
+      "/mnt/data/build71/structural_local_readiness_tests"
+    ]
+  },
+  {
+    "name": "structural_recipe_readiness_tests",
+    "command": [
+      "/mnt/data/build71/structural_recipe_readiness_tests"
+    ]
+  },
+  {
+    "name": "structural_feasibility_tests",
+    "command": [
+      "/mnt/data/build71/structural_feasibility_tests"
+    ]
+  },
+  {
+    "name": "structural_clearance_index_tests",
+    "command": [
+      "/mnt/data/build71/structural_clearance_index_tests"
+    ]
+  },
+  {
+    "name": "structural_extended_hydraulic_tests",
+    "command": [
+      "/mnt/data/build71/structural_extended_hydraulic_tests"
+    ]
+  },
+  {
+    "name": "structural_hydraulic_budget_tests",
+    "command": [
+      "/mnt/data/build71/structural_hydraulic_budget_tests"
+    ]
+  },
+  {
+    "name": "structural_terrain_readiness_tests",
+    "command": [
+      "/mnt/data/build71/structural_terrain_readiness_tests"
+    ]
+  },
+  {
+    "name": "structural_local_terrain_tests",
+    "command": [
+      "/mnt/data/build71/structural_local_terrain_tests"
+    ]
+  },
+  {
+    "name": "structural_emergency_access_tests",
+    "command": [
+      "/mnt/data/build71/structural_emergency_access_tests"
+    ]
+  },
+  {
+    "name": "structural_corridor_access_tests",
+    "command": [
+      "/mnt/data/build71/structural_corridor_access_tests"
+    ]
+  },
+  {
+    "name": "structural_general_access_tests",
+    "command": [
+      "/mnt/data/build71/structural_general_access_tests"
+    ]
+  },
+  {
+    "name": "structural_general_access_512_tests",
+    "command": [
+      "/mnt/data/build71/structural_general_access_tests",
+      "large"
+    ]
+  },
+  {
+    "name": "structural_cost_aware_access_512_tests",
+    "command": [
+      "/mnt/data/build71/structural_general_access_tests",
+      "weighted"
+    ]
+  },
+  {
+    "name": "structural_general_access_interruption_tests",
+    "command": [
+      "/mnt/data/build71/structural_general_access_tests",
+      "interrupt"
+    ]
+  },
+  {
+    "name": "structural_cost_aware_access_tests",
+    "command": [
+      "/mnt/data/build71/structural_cost_aware_access_tests"
+    ]
+  },
+  {
+    "name": "structural_cost_aware_access_legacy_tests",
+    "command": [
+      "/mnt/data/build71/structural_cost_aware_access_tests",
+      "legacy"
+    ]
+  },
+  {
+    "name": "structural_cost_aware_access_budget_tests",
+    "command": [
+      "/mnt/data/build71/structural_cost_aware_access_tests",
+      "budget"
+    ]
+  },
+  {
+    "name": "structural_persistent_access_tests",
+    "command": [
+      "/mnt/data/build71/structural_persistent_access_tests"
+    ]
+  },
+  {
+    "name": "structural_persistent_access_512_tests",
+    "command": [
+      "/mnt/data/build71/structural_persistent_access_tests",
+      "large"
+    ]
+  },
+  {
+    "name": "structural_persistent_access_interruption_tests",
+    "command": [
+      "/mnt/data/build71/structural_persistent_access_tests",
+      "interrupt"
+    ]
+  },
+  {
+    "name": "structural_persistent_access_structure_tests",
+    "command": [
+      "/mnt/data/build71/structural_persistent_access_tests",
+      "structure"
+    ]
+  },
+  {
+    "name": "structural_persistent_access_saturation_tests",
+    "command": [
+      "/mnt/data/build71/structural_persistent_access_tests",
+      "saturation"
+    ]
+  },
+  {
+    "name": "structural_dynamic_access_tests",
+    "command": [
+      "/mnt/data/build71/structural_dynamic_access_tests"
+    ]
+  },
+  {
+    "name": "structural_dynamic_access_alternative_tests",
+    "command": [
+      "/mnt/data/build71/structural_dynamic_access_tests",
+      "alternative"
+    ]
+  },
+  {
+    "name": "structural_dynamic_access_512_tests",
+    "command": [
+      "/mnt/data/build71/structural_dynamic_access_tests",
+      "large"
+    ]
+  },
+  {
+    "name": "structural_dynamic_access_structure_tests",
+    "command": [
+      "/mnt/data/build71/structural_dynamic_access_tests",
+      "structure"
+    ]
+  },
+  {
+    "name": "structural_dynamic_access_saturation_tests",
+    "command": [
+      "/mnt/data/build71/structural_dynamic_access_tests",
+      "saturation"
+    ]
+  },
+  {
+    "name": "structural_dynamic_access_integrated_tests",
+    "command": [
+      "/mnt/data/build71/structural_dynamic_access_tests",
+      "integrated"
+    ]
+  },
+  {
+    "name": "structural_access_safety_tests",
+    "command": [
+      "/mnt/data/build71/structural_access_safety_tests"
+    ]
+  },
+  {
+    "name": "structural_access_safety_capacity_tests",
+    "command": [
+      "/mnt/data/build71/structural_access_safety_tests",
+      "capacity"
+    ]
+  },
+  {
+    "name": "structural_access_safety_integrated_tests",
+    "command": [
+      "/mnt/data/build71/structural_access_safety_tests",
+      "integrated"
+    ]
+  },
+  {
+    "name": "structural_access_safety_repeated_tests",
+    "command": [
+      "/mnt/data/build71/structural_access_safety_tests",
+      "repeated"
+    ]
+  },
+  {
+    "name": "structural_access_safety_differential_tests",
+    "command": [
+      "/mnt/data/build71/structural_access_safety_tests",
+      "differential"
+    ]
+  },
+  {
+    "name": "structural_fair_access_tests",
+    "command": [
+      "/mnt/data/build71/structural_fair_access_tests"
+    ]
+  },
+  {
+    "name": "structural_fair_access_routes_tests",
+    "command": [
+      "/mnt/data/build71/structural_fair_access_tests",
+      "routes"
+    ]
+  },
+  {
+    "name": "structural_fair_access_fresh_group_tests",
+    "command": [
+      "/mnt/data/build71/structural_fair_access_tests",
+      "fresh"
+    ]
+  },
+  {
+    "name": "structural_fair_access_repeated_tests",
+    "command": [
+      "/mnt/data/build71/structural_access_safety_tests",
+      "fair_repeated"
+    ]
+  },
+  {
+    "name": "structural_durable_access_exhausted_tests",
+    "command": [
+      "/mnt/data/build71/structural_durable_access_tests"
+    ]
+  },
+  {
+    "name": "structural_durable_access_reset_tests",
+    "command": [
+      "/mnt/data/build71/structural_durable_access_tests",
+      "reset"
+    ]
+  },
+  {
+    "name": "structural_durable_access_events_tests",
+    "command": [
+      "/mnt/data/build71/structural_durable_access_tests",
+      "events"
+    ]
+  },
+  {
+    "name": "structural_durable_access_repeated_tests",
+    "command": [
+      "/mnt/data/build71/structural_access_safety_tests",
+      "durable_repeated"
+    ]
+  },
+  {
+    "name": "structural_durable_access_saturation_tests",
+    "command": [
+      "/mnt/data/build71/structural_dynamic_access_tests",
+      "durable_saturation"
+    ]
+  },
+  {
+    "name": "structural_frontier_compaction_tests",
+    "command": [
+      "/mnt/data/build71/structural_frontier_compaction_tests"
+    ]
+  },
+  {
+    "name": "structural_frontier_route_boundary_tests",
+    "command": [
+      "/mnt/data/build71/structural_frontier_compaction_tests",
+      "route"
+    ]
+  },
+  {
+    "name": "structural_frontier_triple_interruption_tests",
+    "command": [
+      "/mnt/data/build71/structural_frontier_compaction_tests",
+      "triple"
+    ]
+  },
+  {
+    "name": "structural_frontier_bitmap_differential_tests",
+    "command": [
+      "/mnt/data/build71/structural_frontier_compaction_tests",
+      "bitmap"
+    ]
+  },
+  {
+    "name": "structural_immediate_access_tests",
+    "command": [
+      "/mnt/data/build71/structural_frontier_compaction_tests",
+      "immediate"
+    ]
+  },
+  {
+    "name": "structural_immediate_access_water_tests",
+    "command": [
+      "/mnt/data/build71/structural_frontier_compaction_tests",
+      "immediate_water"
+    ]
+  },
+  {
+    "name": "structural_immediate_access_triple_tests",
+    "command": [
+      "/mnt/data/build71/structural_frontier_compaction_tests",
+      "immediate_triple"
+    ]
+  },
+  {
+    "name": "structural_managed_access_capacity_tests",
+    "command": [
+      "/mnt/data/build71/structural_managed_access_tests"
+    ]
+  },
+  {
+    "name": "structural_managed_access_internal_water_tests",
+    "command": [
+      "/mnt/data/build71/structural_managed_access_tests",
+      "water"
+    ]
+  },
+  {
+    "name": "structural_managed_access_triple_tests",
+    "command": [
+      "/mnt/data/build71/structural_frontier_compaction_tests",
+      "managed_triple"
+    ]
+  },
+  {
+    "name": "structural_cooled_access_tests",
+    "command": [
+      "/mnt/data/build71/structural_cooled_access_tests"
+    ]
+  },
+  {
+    "name": "structural_cooled_access_1000_tests",
+    "command": [
+      "/mnt/data/build71/structural_cooled_access_tests",
+      "maximum"
+    ]
+  },
+  {
+    "name": "structural_cooled_access_triple_tests",
+    "command": [
+      "/mnt/data/build71/structural_frontier_compaction_tests",
+      "cooled_triple"
+    ]
+  },
+  {
+    "name": "structural_adaptive_access_tests",
+    "command": [
+      "/mnt/data/build71/structural_adaptive_access_tests"
+    ]
+  },
+  {
+    "name": "structural_adaptive_access_1000_tests",
+    "command": [
+      "/mnt/data/build71/structural_adaptive_access_tests",
+      "maximum"
+    ]
+  },
+  {
+    "name": "structural_adaptive_access_triple_tests",
+    "command": [
+      "/mnt/data/build71/structural_frontier_compaction_tests",
+      "adaptive_triple"
+    ]
+  },
+  {
+    "name": "structural_reactive_access_flow_tests",
+    "command": [
+      "/mnt/data/build71/structural_reactive_access_tests"
+    ]
+  },
+  {
+    "name": "structural_reactive_access_worker_tests",
+    "command": [
+      "/mnt/data/build71/structural_reactive_access_tests",
+      "arrival"
+    ]
+  },
+  {
+    "name": "structural_reactive_access_triple_tests",
+    "command": [
+      "/mnt/data/build71/structural_frontier_compaction_tests",
+      "reactive_triple"
+    ]
+  },
+  {
+    "name": "structural_precise_access_flow_tests",
+    "command": [
+      "/mnt/data/build71/structural_precise_access_tests"
+    ]
+  },
+  {
+    "name": "structural_precise_access_worker_tests",
+    "command": [
+      "/mnt/data/build71/structural_precise_access_tests",
+      "arrival"
+    ]
+  },
+  {
+    "name": "structural_precise_access_1000_tests",
+    "command": [
+      "/mnt/data/build71/structural_precise_access_tests",
+      "maximum"
+    ]
+  },
+  {
+    "name": "structural_precise_access_triple_tests",
+    "command": [
+      "/mnt/data/build71/structural_frontier_compaction_tests",
+      "precise_triple"
+    ]
+  },
+  {
+    "name": "structural_vertical_ascent_tests",
+    "command": [
+      "/mnt/data/build71/structural_vertical_access_tests"
+    ]
+  },
+  {
+    "name": "structural_vertical_descent_tests",
+    "command": [
+      "/mnt/data/build71/structural_vertical_access_tests",
+      "descent"
+    ]
+  },
+  {
+    "name": "structural_vertical_physical_tests",
+    "command": [
+      "/mnt/data/build71/structural_vertical_access_tests",
+      "physical"
+    ]
+  },
+  {
+    "name": "structural_vertical_512_tests",
+    "command": [
+      "/mnt/data/build71/structural_vertical_access_tests",
+      "mixed"
+    ]
+  },
+  {
+    "name": "structural_vertical_wake_tests",
+    "command": [
+      "/mnt/data/build71/structural_vertical_access_tests",
+      "wake"
+    ]
+  },
+  {
+    "name": "structural_vertical_triple_tests",
+    "command": [
+      "/mnt/data/build71/structural_frontier_compaction_tests",
+      "vertical_triple"
+    ]
+  },
+  {
+    "name": "structural_stacked_ascent_tests",
+    "command": [
+      "/mnt/data/build71/structural_stacked_access_tests"
+    ]
+  },
+  {
+    "name": "structural_stacked_descent_tests",
+    "command": [
+      "/mnt/data/build71/structural_stacked_access_tests",
+      "down"
+    ]
+  },
+  {
+    "name": "structural_stacked_interruption_tests",
+    "command": [
+      "/mnt/data/build71/structural_stacked_access_tests",
+      "interrupt"
+    ]
+  },
+  {
+    "name": "structural_stacked_1000_tests",
+    "command": [
+      "/mnt/data/build71/structural_stacked_access_tests",
+      "maximum"
+    ]
+  },
+  {
+    "name": "structural_mixed_level_ascent_tests",
+    "command": [
+      "/mnt/data/build71/structural_mixed_level_access_tests"
+    ]
+  },
+  {
+    "name": "structural_mixed_level_descent_tests",
+    "command": [
+      "/mnt/data/build71/structural_mixed_level_access_tests",
+      "down"
+    ]
+  },
+  {
+    "name": "structural_mixed_level_repair_tests",
+    "command": [
+      "/mnt/data/build71/structural_mixed_level_access_tests",
+      "repair"
+    ]
+  },
+  {
+    "name": "structural_mixed_level_drain_tests",
+    "command": [
+      "/mnt/data/build71/structural_mixed_level_access_tests",
+      "drain"
+    ]
+  },
+  {
+    "name": "structural_mixed_level_saturation_tests",
+    "command": [
+      "/mnt/data/build71/structural_mixed_level_access_tests",
+      "saturation"
+    ]
+  },
+  {
+    "name": "structural_extended_approach_ascent_tests",
+    "command": [
+      "/mnt/data/build71/structural_extended_approach_tests"
+    ]
+  },
+  {
+    "name": "structural_extended_approach_descent_tests",
+    "command": [
+      "/mnt/data/build71/structural_extended_approach_tests",
+      "down"
+    ]
+  },
+  {
+    "name": "structural_extended_approach_repair_tests",
+    "command": [
+      "/mnt/data/build71/structural_extended_approach_tests",
+      "repair"
+    ]
+  },
+  {
+    "name": "structural_extended_approach_delayed_drain_tests",
+    "command": [
+      "/mnt/data/build71/structural_extended_approach_tests",
+      "drain"
+    ]
+  },
+  {
+    "name": "structural_extended_approach_queue_tests",
+    "command": [
+      "/mnt/data/build71/structural_extended_approach_tests",
+      "queue"
+    ]
+  },
+  {
+    "name": "structural_extended_approach_budget_tests",
+    "command": [
+      "/mnt/data/build71/structural_extended_approach_tests",
+      "budget"
+    ]
+  },
+  {
+    "name": "structural_extended_approach_wake_tests",
+    "command": [
+      "/mnt/data/build71/structural_extended_approach_tests",
+      "wake"
+    ]
+  },
+  {
+    "name": "structural_complete_prefix_replacement_tests",
+    "command": [
+      "/mnt/data/build71/structural_complete_prefix_tests"
+    ]
+  },
+  {
+    "name": "structural_complete_prefix_physical_tests",
+    "command": [
+      "/mnt/data/build71/structural_complete_prefix_tests",
+      "physical"
+    ]
+  },
+  {
+    "name": "structural_complete_prefix_activation_tests",
+    "command": [
+      "/mnt/data/build71/structural_complete_prefix_tests",
+      "activation"
+    ]
+  },
+  {
+    "name": "structural_complete_prefix_dense_tests",
+    "command": [
+      "/mnt/data/build71/structural_complete_prefix_tests",
+      "dense"
+    ]
+  },
+  {
+    "name": "structural_complete_prefix_budget_tests",
+    "command": [
+      "/mnt/data/build71/structural_complete_prefix_tests",
+      "budget"
+    ]
+  },
+  {
+    "name": "structural_indexed_prefix_queue_tests",
+    "command": [
+      "/mnt/data/build71/structural_indexed_prefix_tests",
+      "queue"
+    ]
+  },
+  {
+    "name": "structural_indexed_prefix_burial_tests",
+    "command": [
+      "/mnt/data/build71/structural_indexed_prefix_tests",
+      "burial"
+    ]
+  },
+  {
+    "name": "structural_indexed_prefix_fatal_tests",
+    "command": [
+      "/mnt/data/build71/structural_indexed_prefix_tests",
+      "fatal"
+    ]
+  },
+  {
+    "name": "structural_indexed_prefix_activation_tests",
+    "command": [
+      "/mnt/data/build71/structural_indexed_prefix_tests",
+      "activation"
+    ]
+  },
+  {
+    "name": "structural_indexed_prefix_rebuild_tests",
+    "command": [
+      "/mnt/data/build71/structural_indexed_prefix_tests",
+      "rebuild"
+    ]
+  },
+  {
+    "name": "structural_indexed_prefix_cached_tests",
+    "command": [
+      "/mnt/data/build71/structural_indexed_prefix_tests",
+      "cached"
+    ]
+  },
+  {
+    "name": "structural_indexed_prefix_contention_tests",
+    "command": [
+      "/mnt/data/build71/structural_indexed_prefix_tests",
+      "contention"
+    ]
+  },
+  {
+    "name": "structural_stair_reconstruction_collapse_tests",
+    "command": [
+      "/mnt/data/build71/structural_stair_reconstruction_tests",
+      "collapse"
+    ]
+  },
+  {
+    "name": "structural_stair_reconstruction_removal_tests",
+    "command": [
+      "/mnt/data/build71/structural_stair_reconstruction_tests",
+      "removal"
+    ]
+  },
+  {
+    "name": "structural_stair_reconstruction_activation_tests",
+    "command": [
+      "/mnt/data/build71/structural_stair_reconstruction_tests",
+      "activation"
+    ]
+  },
+  {
+    "name": "structural_stair_reconstruction_emergency_tests",
+    "command": [
+      "/mnt/data/build71/structural_stair_reconstruction_tests",
+      "emergency"
+    ]
+  },
+  {
+    "name": "structural_stair_reconstruction_dependent_tests",
+    "command": [
+      "/mnt/data/build71/structural_stair_reconstruction_tests",
+      "dependent"
+    ]
+  },
+  {
+    "name": "structural_reconstruction_policy_suppression_tests",
+    "command": [
+      "/mnt/data/build71/structural_reconstruction_policy_tests",
+      "suppression"
+    ]
+  },
+  {
+    "name": "structural_reconstruction_policy_foundation_tests",
+    "command": [
+      "/mnt/data/build71/structural_reconstruction_policy_tests",
+      "foundation"
+    ]
+  },
+  {
+    "name": "structural_reconstruction_policy_activation_tests",
+    "command": [
+      "/mnt/data/build71/structural_reconstruction_policy_tests",
+      "activation"
+    ]
+  },
+  {
+    "name": "structural_reconstruction_policy_isolation_tests",
+    "command": [
+      "/mnt/data/build71/structural_reconstruction_policy_tests",
+      "isolation"
+    ]
+  },
+  {
+    "name": "structural_general_reconstruction_floor_tests",
+    "command": [
+      "/mnt/data/build71/structural_general_reconstruction_tests",
+      "floor"
+    ]
+  },
+  {
+    "name": "structural_general_reconstruction_platform_tests",
+    "command": [
+      "/mnt/data/build71/structural_general_reconstruction_tests",
+      "platform"
+    ]
+  },
+  {
+    "name": "structural_general_reconstruction_bridge_tests",
+    "command": [
+      "/mnt/data/build71/structural_general_reconstruction_tests",
+      "bridge"
+    ]
+  },
+  {
+    "name": "structural_general_reconstruction_activation_tests",
+    "command": [
+      "/mnt/data/build71/structural_general_reconstruction_tests",
+      "activation"
+    ]
+  },
+  {
+    "name": "structural_lifecycle_initial_tests",
+    "command": [
+      "/mnt/data/build71/structural_lifecycle_tests",
+      "initial"
+    ]
+  },
+  {
+    "name": "structural_lifecycle_repair_tests",
+    "command": [
+      "/mnt/data/build71/structural_lifecycle_tests",
+      "repair"
+    ]
+  },
+  {
+    "name": "structural_lifecycle_stair_tests",
+    "command": [
+      "/mnt/data/build71/structural_lifecycle_tests",
+      "stair"
+    ]
+  },
+  {
+    "name": "structural_lifecycle_active_tests",
+    "command": [
+      "/mnt/data/build71/structural_lifecycle_tests",
+      "active"
+    ]
+  },
+  {
+    "name": "structural_deconstruction_wall_tests",
+    "command": [
+      "/mnt/data/build71/structural_deconstruction_tests",
+      "wall"
+    ]
+  },
+  {
+    "name": "structural_deconstruction_stair_tests",
+    "command": [
+      "/mnt/data/build71/structural_deconstruction_tests",
+      "stair"
+    ]
+  },
+  {
+    "name": "structural_deconstruction_floor_tests",
+    "command": [
+      "/mnt/data/build71/structural_deconstruction_tests",
+      "floor"
+    ]
+  },
+  {
+    "name": "structural_deconstruction_platform_tests",
+    "command": [
+      "/mnt/data/build71/structural_deconstruction_tests",
+      "platform"
+    ]
+  },
+  {
+    "name": "structural_deconstruction_bridge_tests",
+    "command": [
+      "/mnt/data/build71/structural_deconstruction_tests",
+      "bridge"
+    ]
+  },
+  {
+    "name": "structural_deconstruction_column_tests",
+    "command": [
+      "/mnt/data/build71/structural_deconstruction_tests",
+      "column"
+    ]
+  },
+  {
+    "name": "structural_deconstruction_preview_column_tests",
+    "command": [
+      "/mnt/data/build71/structural_deconstruction_preview_tests",
+      "column"
+    ]
+  },
+  {
+    "name": "structural_deconstruction_preview_bridge_tests",
+    "command": [
+      "/mnt/data/build71/structural_deconstruction_preview_tests",
+      "bridge"
+    ]
+  },
+  {
+    "name": "structural_deconstruction_preview_occupancy_tests",
+    "command": [
+      "/mnt/data/build71/structural_deconstruction_preview_tests",
+      "occupancy"
+    ]
+  },
+  {
+    "name": "structural_deconstruction_preview_rescue_tests",
+    "command": [
+      "/mnt/data/build71/structural_deconstruction_preview_tests",
+      "rescue"
+    ]
+  },
+  {
+    "name": "structural_history_wall_tests",
+    "command": [
+      "/mnt/data/build71/structural_history_tests",
+      "wall"
+    ]
+  },
+  {
+    "name": "structural_history_dependents_tests",
+    "command": [
+      "/mnt/data/build71/structural_history_tests",
+      "dependents"
+    ]
+  },
+  {
+    "name": "structural_history_malformed_tests",
+    "command": [
+      "/mnt/data/build71/structural_history_tests",
+      "malformed"
+    ]
+  },
+  {
+    "name": "structural_history_bank_tests",
+    "command": [
+      "/mnt/data/build71/structural_history_tests",
+      "bank"
+    ]
+  },
+  {
+    "name": "structural_history_stairs_tests",
+    "command": [
+      "/mnt/data/build71/structural_history_tests",
+      "stairs"
+    ]
+  },
+  {
+    "name": "structural_scheduled_demolition_wall_tests",
+    "command": [
+      "/mnt/data/build71/structural_scheduled_demolition_tests",
+      "wall"
+    ]
+  },
+  {
+    "name": "structural_scheduled_demolition_dependents_tests",
+    "command": [
+      "/mnt/data/build71/structural_scheduled_demolition_tests",
+      "dependents"
+    ]
+  },
+  {
+    "name": "structural_scheduled_demolition_stale_tests",
+    "command": [
+      "/mnt/data/build71/structural_scheduled_demolition_tests",
+      "stale"
+    ]
+  },
+  {
+    "name": "structural_scheduled_demolition_guard_tests",
+    "command": [
+      "/mnt/data/build71/structural_scheduled_demolition_tests",
+      "guard"
+    ]
+  },
+  {
+    "name": "structural_scheduled_demolition_rescue_tests",
+    "command": [
+      "/mnt/data/build71/structural_scheduled_demolition_tests",
+      "rescue"
+    ]
+  },
+  {
+    "name": "structural_scheduled_demolition_faces_tests",
+    "command": [
+      "/mnt/data/build71/structural_scheduled_demolition_tests",
+      "faces"
+    ]
+  },
+  {
+    "name": "structural_scheduled_demolition_budget_tests",
+    "command": [
+      "/mnt/data/build71/structural_scheduled_demolition_tests",
+      "budget"
+    ]
+  },
+  {
+    "name": "structural_scheduled_demolition_page_tests",
+    "command": [
+      "/mnt/data/build71/structural_scheduled_demolition_tests",
+      "page"
+    ]
+  },
+  {
+    "name": "structural_scheduled_demolition_contention_tests",
+    "command": [
+      "/mnt/data/build71/structural_scheduled_demolition_tests",
+      "contention"
+    ]
+  },
+  {
+    "name": "structural_demolition_evacuation_evac_tests",
+    "command": [
+      "/mnt/data/build71/structural_demolition_evacuation_tests",
+      "evac"
+    ]
+  },
+  {
+    "name": "structural_demolition_evacuation_replace_tests",
+    "command": [
+      "/mnt/data/build71/structural_demolition_evacuation_tests",
+      "replace"
+    ]
+  },
+  {
+    "name": "structural_demolition_evacuation_index_tests",
+    "command": [
+      "/mnt/data/build71/structural_demolition_evacuation_tests",
+      "index"
+    ]
+  },
+  {
+    "name": "structural_demolition_evacuation_queue_tests",
+    "command": [
+      "/mnt/data/build71/structural_demolition_evacuation_tests",
+      "queue"
+    ]
+  },
+  {
+    "name": "structural_demolition_evacuation_haul_tests",
+    "command": [
+      "/mnt/data/build71/structural_demolition_evacuation_tests",
+      "haul"
+    ]
+  },
+  {
+    "name": "structural_region_evacuation_corridor_tests",
+    "command": [
+      "/mnt/data/build71/structural_region_evacuation_tests",
+      "corridor"
+    ]
+  },
+  {
+    "name": "structural_region_evacuation_queue_tests",
+    "command": [
+      "/mnt/data/build71/structural_region_evacuation_tests",
+      "queue"
+    ]
+  },
+  {
+    "name": "structural_hazard_provenance_causes_tests",
+    "command": [
+      "/mnt/data/build71/structural_hazard_provenance_tests",
+      "causes"
+    ]
+  },
+  {
+    "name": "structural_hazard_provenance_details_tests",
+    "command": [
+      "/mnt/data/build71/structural_hazard_provenance_tests",
+      "details"
+    ]
+  },
+  {
+    "name": "structural_hazard_provenance_rescue_tests",
+    "command": [
+      "/mnt/data/build71/structural_hazard_provenance_tests",
+      "rescue"
+    ]
+  },
+  {
+    "name": "structural_operational_safety_rescue_tests",
+    "command": [
+      "/mnt/data/build71/structural_operational_safety_tests",
+      "rescue"
+    ]
+  },
+  {
+    "name": "structural_operational_safety_haul_tests",
+    "command": [
+      "/mnt/data/build71/structural_operational_safety_tests",
+      "haul"
+    ]
+  },
+  {
+    "name": "structural_scheduled_operations_haul_tests",
+    "command": [
+      "/mnt/data/build71/structural_scheduled_operations_tests",
+      "haul"
+    ]
+  },
+  {
+    "name": "structural_scheduled_operations_nutrition_tests",
+    "command": [
+      "/mnt/data/build71/structural_scheduled_operations_tests",
+      "nutrition"
+    ]
+  },
+  {
+    "name": "structural_scheduled_operations_mixed_tests",
+    "command": [
+      "/mnt/data/build71/structural_scheduled_operations_tests",
+      "mixed"
+    ]
+  },
+  {
+    "name": "structural_production_safety_smelt_tests",
+    "command": [
+      "/mnt/data/build71/structural_production_safety_tests",
+      "smelt"
+    ]
+  },
+  {
+    "name": "structural_production_safety_masonry_tests",
+    "command": [
+      "/mnt/data/build71/structural_production_safety_tests",
+      "masonry"
+    ]
+  },
+  {
+    "name": "structural_production_safety_support_tests",
+    "command": [
+      "/mnt/data/build71/structural_production_safety_tests",
+      "support"
+    ]
+  },
+  {
+    "name": "structural_production_safety_activation_tests",
+    "command": [
+      "/mnt/data/build71/structural_production_safety_tests",
+      "activation"
+    ]
+  },
+  {
+    "name": "structural_egress_safety_peers_tests",
+    "command": [
+      "/mnt/data/build71/structural_egress_safety_tests",
+      "peers"
+    ]
+  },
+  {
+    "name": "structural_egress_safety_single_tests",
+    "command": [
+      "/mnt/data/build71/structural_egress_safety_tests",
+      "single"
+    ]
+  },
+  {
+    "name": "structural_egress_safety_activation_tests",
+    "command": [
+      "/mnt/data/build71/structural_egress_safety_tests",
+      "activation"
+    ]
+  },
+  {
+    "name": "structural_egress_safety_scheduled_tests",
+    "command": [
+      "/mnt/data/build71/structural_egress_safety_tests",
+      "scheduled"
+    ]
+  },
+  {
+    "name": "structural_emergency_closure_fatal_tests",
+    "command": [
+      "/mnt/data/build71/structural_emergency_closure_tests",
+      "fatal"
+    ]
+  },
+  {
+    "name": "structural_emergency_closure_dependent_tests",
+    "command": [
+      "/mnt/data/build71/structural_emergency_closure_tests",
+      "dependent"
+    ]
+  },
+  {
+    "name": "structural_emergency_closure_activation_tests",
+    "command": [
+      "/mnt/data/build71/structural_emergency_closure_tests",
+      "activation"
+    ]
+  },
+  {
+    "name": "structural_hazard_evacuation_corridor_tests",
+    "command": [
+      "/mnt/data/build71/structural_hazard_evacuation_tests",
+      "corridor"
+    ]
+  },
+  {
+    "name": "structural_hazard_evacuation_dependent_tests",
+    "command": [
+      "/mnt/data/build71/structural_hazard_evacuation_tests",
+      "dependent"
+    ]
+  },
+  {
+    "name": "structural_hazard_evacuation_activation_tests",
+    "command": [
+      "/mnt/data/build71/structural_hazard_evacuation_tests",
+      "activation"
+    ]
+  },
+  {
+    "name": "structural_integrated_disaster_industrial_tests",
+    "command": [
+      "/mnt/data/build71/structural_integrated_disaster_tests",
+      "industrial"
+    ]
+  },
+  {
+    "name": "structural_integrated_disaster_fatal_tests",
+    "command": [
+      "/mnt/data/build71/structural_integrated_disaster_tests",
+      "fatal"
+    ]
+  },
+  {
+    "name": "structural_integrated_disaster_survive_tests",
+    "command": [
+      "/mnt/data/build71/structural_integrated_disaster_tests",
+      "survive"
+    ]
+  },
+  {
+    "name": "structural_integrated_disaster_route_tests",
+    "command": [
+      "/mnt/data/build71/structural_integrated_disaster_tests",
+      "route"
+    ]
+  },
+  {
+    "name": "structural_integrated_disaster_activation_tests",
+    "command": [
+      "/mnt/data/build71/structural_integrated_disaster_tests",
+      "activation"
+    ]
+  },
+  {
+    "name": "structural_scheduling_closure_fairness_tests",
+    "command": [
+      "/mnt/data/build71/structural_scheduling_closure_tests",
+      "fairness"
+    ]
+  },
+  {
+    "name": "structural_scheduling_closure_batch_tests",
+    "command": [
+      "/mnt/data/build71/structural_scheduling_closure_tests",
+      "batch"
+    ]
+  },
+  {
+    "name": "structural_scheduling_closure_hazard_tests",
+    "command": [
+      "/mnt/data/build71/structural_scheduling_closure_tests",
+      "hazard"
+    ]
+  },
+  {
+    "name": "structural_scheduling_closure_queue_tests",
+    "command": [
+      "/mnt/data/build71/structural_scheduling_closure_tests",
+      "queue"
+    ]
+  },
+  {
+    "name": "structural_scheduling_closure_activation_tests",
+    "command": [
+      "/mnt/data/build71/structural_scheduling_closure_tests",
+      "activation"
+    ]
+  }
+]

@@ -1,0 +1,4 @@
+structural_reconstruction_policy_tests
+structural_general_reconstruction_tests
+structural_lifecycle_tests
+structural_deconstruction_tests

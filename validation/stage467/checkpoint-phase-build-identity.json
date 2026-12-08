@@ -1,0 +1,13 @@
+{
+  "source": "validation/stage467/checkpoint-phase-probe.cpp",
+  "source_sha256": "2e08131b61cd4f98cbb29753c0bcb1038c78e1855dbd7e41bbc294ccf885dbce",
+  "executable": "validation/stage467/linux-x86_64/checkpoint_phase_probe",
+  "executable_sha256": "539c97f366f56e83df5cc9ab990ba9c9d3597723c85ce9be45fde5a3bf41c018",
+  "library_sha256": "a0cea4e73a9ab67f50f50d181bfe109927743a27343cc008a325e9e794714439",
+  "flags": "-std=c++17 -O1 -DNDEBUG -Iinclude",
+  "compile_exit": 0,
+  "linked_library_resolution": "/mnt/data/work462/build/libFortressEngine.so",
+  "scope": "public save/load/save of prepared terrain with coupled structural thermal item heat; no admitted bridge or injected rollback",
+  "medium_exit": 0,
+  "max_exit": 0
+}

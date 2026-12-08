@@ -1,0 +1,3 @@
+Building CXX object CMakeFiles/structural_foundation_tests.dir/tests/structural_foundation.cpp.o
+Linking CXX executable structural_foundation_tests
+Built target structural_foundation_tests

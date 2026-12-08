@@ -1,0 +1,19 @@
+{
+  "version": "0.35.8d.4d.2g.3d.74",
+  "feature": 158,
+  "abi": 1,
+  "saveEnvelope": 113,
+  "journalCommand": 144,
+  "exports": 214,
+  "registered": 311,
+  "selectedNativePassed": 55,
+  "notRun": 256,
+  "retainedReplayPassed": 241,
+  "retainedReplayTotal": 241,
+  "windows": "NOT_RUN",
+  "unity": "NOT_RUN",
+  "sensibleHeat": "TARGETED_VALIDATED",
+  "multiphase": "OUTSTANDING",
+  "scopeDecision": "IMPLEMENT_BEFORE_CLOSURE",
+  "seriesClosure": "OPEN"
+}

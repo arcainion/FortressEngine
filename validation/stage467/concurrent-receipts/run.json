@@ -1,0 +1,15 @@
+{
+  "inventory_sha256": "28f55d3351cb8bab52608030ebec5240cd7ffc02ea5f6500b103e29833c9a799",
+  "shared_library_sha256": "a0cea4e73a9ab67f50f50d181bfe109927743a27343cc008a325e9e794714439",
+  "timeout_seconds": 120.0,
+  "jobs": 2,
+  "requested": [
+    "physical_bridge_concurrent_disaster_death_tests",
+    "physical_bridge_concurrent_disaster_death_secondary_tests",
+    "physical_bridge_concurrent_disaster_burial_tests",
+    "physical_bridge_concurrent_disaster_collapse_tests",
+    "physical_bridge_concurrent_disaster_publication_tests",
+    "physical_bridge_concurrent_disaster_footing_tests",
+    "physical_bridge_concurrent_disaster_fault_tests"
+  ]
+}

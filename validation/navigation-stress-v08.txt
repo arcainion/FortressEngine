@@ -1,0 +1,1 @@
+1000 dwarves, 1000 reachable mining jobs, 10000 ticks, mean=0.172165 ms, p95=0.298587 ms, max=20.3309 ms, expansions=505960, jobs remaining=0, all jobs completed at tick=277, active mean=1.57935 ms, active max=20.3309 ms

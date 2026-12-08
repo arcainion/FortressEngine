@@ -1,0 +1,14 @@
+From the cumulative source root (GCC 14.2.0, CMake/Ninja, C++17):
+  cmake -S . -B build350 -G Ninja -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG'
+  cmake --build build350 --target FortressEngine -j1
+  cmake --build build350 --target structural_indexed_prefix_tests -j1
+  cmake --build build350 --target structural_complete_prefix_tests -j1
+  cmake --build build350 --target structural_extended_approach_tests -j1
+  mkdir -p validation/stage350-fixtures
+  FE_EXTENDED_HYDRAULIC_FIXTURES="$PWD/validation/stage350-fixtures" ctest --test-dir build350 -R '^structural_indexed_prefix_' -V
+  ctest --test-dir build350 -R '^structural_complete_prefix_' -V
+  ctest --test-dir build350 -R '^structural_extended_approach_' -V
+  python validation/stage350-native-replay.py build350/libFortressEngine.so
+  nm -D --defined-only build350/libFortressEngine.so | awk '$3 ~ /^df_/ {print $3}' | sort
+  /usr/bin/time -v build350/structural_indexed_prefix_tests queue
+Final evidence: stage350-qualified-tests.log (7), stage350-compatibility-tests.log (5), stage350-extended-tests.log (7), stage350-native-replay.log (40), stage350-queue-profile.log.

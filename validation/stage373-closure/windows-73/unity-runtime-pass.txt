@@ -1,0 +1,10 @@
+UNITY_WINDOWS_PLAYER_PASS
+feature=157
+abi=1
+layouts=39
+fields=274
+fixtures=237
+paired_ticks=20000
+continuous_ticks=10000
+memory_smoke=PASS
+memory_samples=11

@@ -1,0 +1,8 @@
+[  0%] Building CXX object CMakeFiles/structural_kitchen_tests.dir/tests/structural_kitchen.cpp.o
+[100%] Linking CXX executable structural_kitchen_tests
+[100%] Built target structural_kitchen_tests
+[  0%] Building CXX object CMakeFiles/structural_workshops_tests.dir/tests/structural_workshops.cpp.o
+gmake[3]: *** [CMakeFiles/structural_workshops_tests.dir/build.make:79: CMakeFiles/structural_workshops_tests.dir/tests/structural_workshops.cpp.o] Terminated
+gmake[2]: *** [CMakeFiles/Makefile2:4415: CMakeFiles/structural_workshops_tests.dir/all] Terminated
+gmake[1]: *** [CMakeFiles/Makefile2:4422: CMakeFiles/structural_workshops_tests.dir/rule] Terminated
+gmake: *** [Makefile:1804: structural_workshops_tests] Terminated

@@ -1,0 +1,71 @@
+{
+  "version": "0.35.8d.4d.2g.3d.92",
+  "status": "CLOSURE_SCAN_ROLLBACK_OPTIMIZED_LANDING_PERFORMANCE_OPEN",
+  "series": "OPEN",
+  "scope_frozen_to_closure": true,
+  "production_feature_freeze": false,
+  "feature": 173,
+  "abi": 1,
+  "envelope": 123,
+  "journal_command": 155,
+  "native_exports": 231,
+  "source_sha256": "38213905d01e1fdc8a22db572357d2b8754cdc33cf5fced6b5d49a27efad562f",
+  "linux_library_sha256": "11f151ac62e4d009da3b4e1965c0e9c7bdba806f385e1c6db96780d342be621e",
+  "native_build": "PASS_SELECTED_RELEASE_O1_NDEBUG",
+  "registered_tests": 387,
+  "fresh_passed": 112,
+  "failed": 0,
+  "not_rerun": 275,
+  "previously_uncovered_cases_now_passed": 34,
+  "prior_evidence_not_counted_on_changed_source": true,
+  "retained_replay_passed": 296,
+  "retained_replay_total": 296,
+  "sustained_ticks": 30000,
+  "checkpoint_cycles": 100,
+  "scan_atomicity": {
+    "stages": 4,
+    "injected_rejections": 18,
+    "checkpoint_equivalence": "PASS",
+    "successful_retry": "PASS"
+  },
+  "collapse_atomicity": {
+    "injected_rejections": 51,
+    "status": "PASS_SCOPED"
+  },
+  "max_world_scan": {
+    "world": [
+      256,
+      256,
+      64
+    ],
+    "population": 1000,
+    "paired_phases": 3,
+    "optimized_mean_ms": 0.253,
+    "deep_copy_mean_ms": 180.278,
+    "peak_process_rss_KiB": 2378916,
+    "checkpoint_equivalence": "PASS"
+  },
+  "max_world_landing": {
+    "status": "PASS_SCOPED_LANDING_CORRECTNESS",
+    "protected_ms": 519.785,
+    "unprotected_ms": 0.146,
+    "peak_process_rss_KiB": 2048148,
+    "checkpoint_bytes": 155318680,
+    "performance_suitability": "OPEN",
+    "note": "One landing measurement; actual collapse rollback remains deep copy."
+  },
+  "performance_thresholds": "PROPOSED_NOT_AGREED",
+  "multi_region_egress": "PASS_RETEST",
+  "batch_runner": "SIX_SELECTED_GROUPS_PASS_38_TESTS_FULL_RUN_NOT_RUN",
+  "managed_signature_audit": 231,
+  "managed_structures": 39,
+  "managed_fields": 274,
+  "windows_msvc": "NOT_RUN",
+  "unity_player": "NOT_RUN",
+  "remaining": [
+    "275 unexecuted native tests on modified source",
+    "actual maximum-world collapse latency and isolated incremental memory",
+    "Windows/MSVC and licensed Unity qualification",
+    "formal production freeze and closure"
+  ]
+}

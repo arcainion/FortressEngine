@@ -1,0 +1,1 @@
+{"name": "sustainability_recovery_tests", "status": "PASS", "returncode": 0, "seconds": 16.96, "kind": "retained-dynamic-consumer", "command": ["/tmp/fe87/build/sustainability_stress", "3", "verify"]}

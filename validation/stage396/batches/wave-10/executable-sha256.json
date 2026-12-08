@@ -1,0 +1,10 @@
+{
+  "structural_rescue_saturation_tests": "c3462217b0df34bb076874cd51bede328e46fa1eb3598a20c5ab91939691b98b",
+  "structural_rescue_combined_tests": "7679335a4a7449179bb1f55e9945422e6e1688146d0cde50b2f2f31f727223fd",
+  "structural_rescue_lifecycle_tests": "a0a25168db840812e399b59c936e253200037049a69969108407d861277fc9ff",
+  "structural_rescue_adaptive_tests": "2ff6f9a066e20507e60c5be6168a57a3f1ee973220eeab969c7ed073a8fd8ea2",
+  "structural_rescue_deadline_tests": "af32aec2e2129cb3633c1dedb09beb9ccf583fa1aacf30fe321b4d129ff8fef1",
+  "structural_rescue_localized_tests": "61399eb3b0462a89b618763db7e41012704f7226db9bd4be022835a228246028",
+  "structural_rescue_cooldown_tests": "7eb527e2929b8ccd1d8379e3adde4c6e21d3057ff20a993dbb7a0dad21263bbc",
+  "structural_rescue_ablation_tests": "edb3cf669d566943c9c69eb2d153aedef397e8f6dfdec102323e471a4690eccb"
+}

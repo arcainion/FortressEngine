@@ -1,0 +1,255 @@
+[
+  {
+    "batch": "batch-001",
+    "targets": 6,
+    "passed": 17,
+    "seconds": 54.594,
+    "tests": [
+      "structural_adaptive_access_1000_tests",
+      "structural_adaptive_access_tests",
+      "structural_hazard_evacuation_activation_tests",
+      "structural_hazard_evacuation_corridor_tests",
+      "structural_hazard_evacuation_dependent_tests",
+      "structural_hazard_provenance_causes_tests",
+      "structural_hazard_provenance_details_tests",
+      "structural_hazard_provenance_rescue_tests",
+      "structural_precise_access_1000_tests",
+      "structural_precise_access_flow_tests",
+      "structural_precise_access_worker_tests",
+      "structural_rescue_stress_100",
+      "structural_rescue_stress_1000",
+      "structural_rescue_stress_500",
+      "structural_scheduled_operations_haul_tests",
+      "structural_scheduled_operations_mixed_tests",
+      "structural_scheduled_operations_nutrition_tests"
+    ],
+    "evidence_path": "validation/stage402/resume/20261206T091909273145Z/batch-001"
+  },
+  {
+    "batch": "batch-002",
+    "targets": 6,
+    "passed": 12,
+    "seconds": 70.786,
+    "tests": [
+      "structural_cooled_access_1000_tests",
+      "structural_cooled_access_tests",
+      "structural_managed_access_capacity_tests",
+      "structural_managed_access_internal_water_tests",
+      "structural_operational_safety_haul_tests",
+      "structural_operational_safety_rescue_tests",
+      "structural_phase_atomic_full_tests",
+      "structural_phase_atomic_mixed_tests",
+      "structural_reactive_access_flow_tests",
+      "structural_reactive_access_worker_tests",
+      "structural_region_evacuation_corridor_tests",
+      "structural_region_evacuation_queue_tests"
+    ],
+    "evidence_path": "validation/stage402/resume/20261206T091909273145Z/batch-002"
+  },
+  {
+    "batch": "batch-003",
+    "targets": 6,
+    "passed": 6,
+    "seconds": 12.102,
+    "tests": [
+      "rescue_frontier_tests",
+      "rescue_reservations_tests",
+      "structural_built_provenance_tests",
+      "structural_burial_ledger_tests",
+      "structural_clearance_index_tests",
+      "structural_component_material_tests"
+    ],
+    "evidence_path": "validation/stage402/resume/20261206T091909273145Z/batch-003"
+  },
+  {
+    "batch": "batch-004",
+    "targets": 6,
+    "passed": 6,
+    "seconds": 31.345,
+    "tests": [
+      "structural_component_readiness_tests",
+      "structural_construction_clearance_tests",
+      "structural_construction_orientation_tests",
+      "structural_construction_scheduling_tests",
+      "structural_corridor_access_tests",
+      "structural_debris_disaster_tests"
+    ],
+    "evidence_path": "validation/stage402/resume/20261206T091909273145Z/batch-004"
+  },
+  {
+    "batch": "batch-005",
+    "targets": 6,
+    "passed": 6,
+    "seconds": 6.785,
+    "tests": [
+      "structural_debris_impact_tests",
+      "structural_debris_tests",
+      "structural_dependency_propagation_tests",
+      "structural_disaster_tests",
+      "structural_dynamic_staging_tests",
+      "structural_emergency_access_tests"
+    ],
+    "evidence_path": "validation/stage402/resume/20261206T091909273145Z/batch-005"
+  },
+  {
+    "batch": "batch-006",
+    "targets": 6,
+    "passed": 6,
+    "seconds": 14.96,
+    "tests": [
+      "structural_emergency_gravity_tests",
+      "structural_event_readiness_tests",
+      "structural_extended_hydraulic_tests",
+      "structural_failure_worklist_tests",
+      "structural_feasibility_tests",
+      "structural_forge_tests"
+    ],
+    "evidence_path": "validation/stage402/resume/20261206T091909273145Z/batch-006"
+  },
+  {
+    "batch": "batch-007",
+    "targets": 6,
+    "passed": 6,
+    "seconds": 2.18,
+    "tests": [
+      "structural_foundation_tests",
+      "structural_graph_cache_tests",
+      "structural_graph_failure_tests",
+      "structural_graph_recovery_tests",
+      "structural_gravity_safety_tests",
+      "structural_hauling_emergency_tests"
+    ],
+    "evidence_path": "validation/stage402/resume/20261206T091909273145Z/batch-007"
+  },
+  {
+    "batch": "batch-008",
+    "targets": 6,
+    "passed": 6,
+    "seconds": 3.849,
+    "tests": [
+      "structural_hauling_integrated_tests",
+      "structural_hauling_tests",
+      "structural_hydraulic_budget_tests",
+      "structural_hydraulic_debris_tests",
+      "structural_hydrology_tests",
+      "structural_indexed_material_tests"
+    ],
+    "evidence_path": "validation/stage402/resume/20261206T091909273145Z/batch-008"
+  },
+  {
+    "batch": "batch-009",
+    "targets": 6,
+    "passed": 6,
+    "seconds": 6.786,
+    "tests": [
+      "structural_industrial_planner_tests",
+      "structural_industrial_reconciliation_tests",
+      "structural_infrastructure_tests",
+      "structural_kitchen_tests",
+      "structural_local_readiness_tests",
+      "structural_local_terrain_tests"
+    ],
+    "evidence_path": "validation/stage402/resume/20261206T091909273145Z/batch-009"
+  },
+  {
+    "batch": "batch-010",
+    "targets": 6,
+    "passed": 6,
+    "seconds": 4.074,
+    "tests": [
+      "structural_logistics_audit_tests",
+      "structural_nutrition_reservations_tests",
+      "structural_nutrition_tests",
+      "structural_physical_construction_tests",
+      "structural_quantity_crafting_tests",
+      "structural_ready_workshop_tests"
+    ],
+    "evidence_path": "validation/stage402/resume/20261206T091909273145Z/batch-010"
+  },
+  {
+    "batch": "batch-011",
+    "targets": 6,
+    "passed": 6,
+    "seconds": 12.122,
+    "tests": [
+      "structural_recipe_readiness_tests",
+      "structural_rescue_ablation_tests",
+      "structural_rescue_adaptive_tests",
+      "structural_rescue_adversarial_tests",
+      "structural_rescue_combined_tests",
+      "structural_rescue_comparison_tests"
+    ],
+    "evidence_path": "validation/stage402/resume/20261206T091909273145Z/batch-011"
+  },
+  {
+    "batch": "batch-012",
+    "targets": 6,
+    "passed": 6,
+    "seconds": 3.704,
+    "tests": [
+      "structural_rescue_cooldown_tests",
+      "structural_rescue_deadline_tests",
+      "structural_rescue_discovery_tests",
+      "structural_rescue_gravity_tests",
+      "structural_rescue_lifecycle_tests",
+      "structural_rescue_localized_tests"
+    ],
+    "evidence_path": "validation/stage402/resume/20261206T091909273145Z/batch-012"
+  },
+  {
+    "batch": "batch-013",
+    "targets": 6,
+    "passed": 6,
+    "seconds": 9.603,
+    "tests": [
+      "structural_rescue_ranking_tests",
+      "structural_rescue_saturation_tests",
+      "structural_resilient_logistics_tests",
+      "structural_resource_accessibility_tests",
+      "structural_resource_spatial_tests",
+      "structural_scalable_workshop_tests"
+    ],
+    "evidence_path": "validation/stage402/resume/20261206T091909273145Z/batch-013"
+  },
+  {
+    "batch": "batch-014",
+    "targets": 6,
+    "passed": 6,
+    "seconds": 0.95,
+    "tests": [
+      "structural_smelting_tests",
+      "structural_stair_support_tests",
+      "structural_staircase_tests",
+      "structural_stockpile_collapse_tests",
+      "structural_stored_crafting_tests",
+      "structural_support_graph_tests"
+    ],
+    "evidence_path": "validation/stage402/resume/20261206T091909273145Z/batch-014"
+  },
+  {
+    "batch": "batch-015",
+    "targets": 6,
+    "passed": 6,
+    "seconds": 5.288,
+    "tests": [
+      "structural_surface_debris_tests",
+      "structural_surface_gravity_tests",
+      "structural_surface_navigation_tests",
+      "structural_terrain_readiness_tests",
+      "structural_tests",
+      "structural_vertical_persistence_tests"
+    ],
+    "evidence_path": "validation/stage402/resume/20261206T091909273145Z/batch-015"
+  },
+  {
+    "batch": "batch-016",
+    "targets": 2,
+    "passed": 2,
+    "seconds": 0.054,
+    "tests": [
+      "structural_vertical_rescue_tests",
+      "structural_workshops_tests"
+    ],
+    "evidence_path": "validation/stage402/resume/20261206T091909273145Z/batch-016"
+  }
+]

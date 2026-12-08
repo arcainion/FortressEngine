@@ -1,0 +1,128 @@
+{
+  "version": "0.35.8d.4d.2g.3d.94",
+  "status": "CLOSURE_DENSE_ROLLBACK_OPTIMIZED_PLATFORM_QUALIFICATION_OPEN",
+  "series": "OPEN",
+  "scope_frozen_to_closure": true,
+  "production_feature_freeze": false,
+  "feature": 173,
+  "abi": 1,
+  "envelope": 123,
+  "journal_command": 155,
+  "native_exports": 231,
+  "source_sha256": "aca24cfe9aa25fdf13202ff77b04eb505dc23fe957208847a1a9d1522962d72f",
+  "baseline_source_sha256": "2b77c158f7aa1d8f0def3363956a650e135e65bb2333da29d5a0b63f5e0de79e",
+  "linux_library_sha256": "66a376f6da65aade11ae5e0242e625d7fed87fda2534dae042ed1688f6d48aef",
+  "native_build": "PASS_SELECTED_RELEASE_O1_NDEBUG",
+  "registered_tests": 390,
+  "fresh_passed": 102,
+  "failed": 0,
+  "not_rerun": 288,
+  "not_passed_in_v393_now_passed": 28,
+  "prior_evidence_not_counted_on_changed_source": true,
+  "batches": {
+    "core": {
+      "passed": 11,
+      "failed": 0
+    },
+    "linked": {
+      "passed": 52,
+      "failed": 0
+    },
+    "isolation": {
+      "passed": 2,
+      "failed": 0
+    },
+    "max-world": {
+      "passed": 1,
+      "failed": 0
+    },
+    "retained": {
+      "passed": 11,
+      "failed": 0
+    },
+    "graph": {
+      "passed": 1,
+      "failed": 0
+    },
+    "extra": {
+      "passed": 23,
+      "failed": 0
+    },
+    "repeated-profile": {
+      "passed": 1,
+      "failed": 0,
+      "execution": "Direct Release executable of registered command, not CTest XML"
+    }
+  },
+  "retained_replay_passed": 296,
+  "retained_replay_total": 296,
+  "sustained_ticks": 30000,
+  "checkpoint_cycles": 100,
+  "collapse_atomicity": {
+    "injected_rejections": 57,
+    "changed_checkpoints": 0,
+    "unrestorable_checkpoints": 0,
+    "burial_mismatch": 0,
+    "phase_mismatch": 0,
+    "ownership_failures": 0,
+    "successful_retry": "PASS",
+    "status": "PASS_SCOPED"
+  },
+  "scan_atomicity": {
+    "injected_rejections": 18,
+    "status": "PASS"
+  },
+  "phase_atomicity": {
+    "mixed": 5,
+    "full_depth": 9,
+    "status": "PASS"
+  },
+  "dense_page_isolation": {
+    "detach_rejections": 1,
+    "assign_rejections": 4,
+    "dsu_path_compression": "PASS"
+  },
+  "maximum_world_landing": {
+    "world": [
+      256,
+      256,
+      64
+    ],
+    "population": 1000,
+    "single_protected_ms": 3.956,
+    "single_unprotected_ms": 0.17,
+    "previous_v393_protected_ms": 90.99,
+    "peak_process_rss_kib": 1997412,
+    "checkpoint_bytes": 155318680,
+    "correctness": "PASS_SCOPED"
+  },
+  "repeated_profile": {
+    "scan": {
+      "samples": 100,
+      "mean_ms": 0.068,
+      "p95_ms": 0.081,
+      "max_ms": 0.175,
+      "max_requested_new_bytes": 128000
+    },
+    "landing": {
+      "samples": 30,
+      "mean_ms": 0.561,
+      "p95_ms": 0.824,
+      "max_ms": 1.113,
+      "max_requested_new_bytes": 26057952
+    }
+  },
+  "repeated_profile_note": "100 consecutive mark-reset phases and 30 separately cloned transactions from one canonical landing prestate; clone preparation excluded; actual burial and ownership each, complete checkpoint/control comparison and restoration first/last. Scalar new requested bytes sum is a bounded allocation traffic metric, not measured live heap peak or isolated RSS. Concurrent compilation/test workloads and warm allocator may affect latency.",
+  "performance_thresholds": "PROPOSED_NOT_AGREED",
+  "managed_signature_audit": 231,
+  "managed_structures": 39,
+  "managed_fields": 274,
+  "windows_msvc": "NOT_RUN",
+  "unity_player": "NOT_RUN",
+  "remaining": [
+    "Full native suite on final source",
+    "Formal acceptance of performance budgets and incremental live rollback memory if required",
+    "Windows/MSVC and licensed Unity qualification",
+    "Formal production freeze and series closure"
+  ]
+}

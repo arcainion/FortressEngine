@@ -1,0 +1,6 @@
+mode,cells,workers,sample,ms,peak_requested_bytes,total_requested_bytes,allocation_calls,retained_new_bytes
+actual_horizontal_commit_copy,4194304,1000,0,20.4514,7304552,7304552,2078,118844
+actual_horizontal_commit_copy,4194304,1000,1,1.60653,7304552,7304552,2078,118844
+actual_horizontal_commit_copy,4194304,1000,2,1.98473,7304552,7304552,2078,118844
+actual_horizontal_commit_copy,4194304,1000,3,0.459181,7304552,7304552,2078,118844
+actual_horizontal_commit_copy,4194304,1000,4,0.482256,7304552,7304552,2078,118844

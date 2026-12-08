@@ -1,0 +1,45 @@
+{
+  "targets": [
+    "structural_deconstruction_preview_tests",
+    "structural_production_safety_tests",
+    "structural_egress_safety_tests",
+    "structural_thermal_coupling_tests"
+  ],
+  "returncode": 0,
+  "passed": [
+    "structural_deconstruction_preview_column_tests",
+    "structural_deconstruction_preview_bridge_tests",
+    "structural_deconstruction_preview_occupancy_tests",
+    "structural_deconstruction_preview_rescue_tests",
+    "structural_production_safety_smelt_tests",
+    "structural_production_safety_masonry_tests",
+    "structural_production_safety_support_tests",
+    "structural_production_safety_activation_tests",
+    "structural_egress_safety_peers_tests",
+    "structural_egress_safety_single_tests",
+    "structural_egress_safety_activation_tests",
+    "structural_egress_safety_scheduled_tests",
+    "structural_thermal_coupling_activation_tests",
+    "structural_thermal_coupling_demolition_tests",
+    "structural_thermal_coupling_collapse_tests",
+    "structural_thermal_coupling_egress_tests"
+  ],
+  "expected": [
+    "structural_deconstruction_preview_column_tests",
+    "structural_deconstruction_preview_bridge_tests",
+    "structural_deconstruction_preview_occupancy_tests",
+    "structural_deconstruction_preview_rescue_tests",
+    "structural_production_safety_smelt_tests",
+    "structural_production_safety_masonry_tests",
+    "structural_production_safety_support_tests",
+    "structural_production_safety_activation_tests",
+    "structural_egress_safety_peers_tests",
+    "structural_egress_safety_single_tests",
+    "structural_egress_safety_activation_tests",
+    "structural_egress_safety_scheduled_tests",
+    "structural_thermal_coupling_activation_tests",
+    "structural_thermal_coupling_demolition_tests",
+    "structural_thermal_coupling_collapse_tests",
+    "structural_thermal_coupling_egress_tests"
+  ]
+}

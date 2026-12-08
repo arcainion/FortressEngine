@@ -1,0 +1,70 @@
+--- a/tests/structural_closure_disaster.cpp
++++ b/tests/structural_closure_disaster.cpp
+@@ -34,17 +34,58 @@
+ // collapse impact boundary must leave
+ // the authoritative checkpoint unchanged before the landing solid commits.
+ static int collapse_atomicity386(){DFConfig c{16,16,8,1,42};World w(df_create(&c),df_destroy);CHECK(w&&modes384(w.get())&&!df_enable_fair_thermal_egress(w.get()));auto n=w.get();int a=n->index(6,6,4);stage(n,0,6,6,4);n->structural_index();CHECK(n->burial&&!n->burial->buried(1)&&!n->solid(a)&&n->structuralOccupancy.at(a).count(0));auto before=snap(n);auto hp=n->dwarves[0].health;bool rejected=false;fail_after=0;try{n->structural_impact(a);}catch(const std::bad_alloc&){rejected=true;}fail_after=-1;CHECK(rejected);auto after=snap(n);std::cout<<"occupied impact allocation rejected; health before="<<hp<<" after="<<n->dwarves[0].health<<" checkpoint identical="<<(before==after)<<" burial committed="<<n->burial->buried(1)<<std::endl;CHECK(before==after&&n->dwarves[0].health==hp&&!n->burial->buried(1));return 0;}
+-// Sweep the two occupancy allocations and index rebuild. These are narrow
+-// boundaries, not a guarantee for cancellation of an actively held task.
++// Sweep all throwing allocation boundaries, not a library-specific node count.
++// These are narrow boundaries, not a guarantee for cancellation of an actively
++// held task. The cap fails closed if no successful execution is reached.
+ static int evacuation_atomicity387(){
++ constexpr int sweep_limit=64;
+  DFConfig c{16,16,8,1,42};int rejected=0;bool done=false;
+- for(int f=0;f<8;++f){World w(df_create(&c),df_destroy);CHECK(w&&modes384(w.get()));auto n=w.get();int a=n->index(6,6,4);stage(n,0,6,6,4);n->structural_index();auto cp=snap(n);auto occupancy=n->structuralOccupancy;auto escapes=n->structuralEscapes;bool failed=false;
+- fail_after=f;try{n->structural_evacuate(a);}catch(const std::bad_alloc&){failed=true;}fail_after=-1;
+- if(failed){++rejected;CHECK(snap(n)==cp&&n->structuralOccupancy==occupancy&&n->structuralEscapes==escapes);}
+- else{const auto& d=n->dwarves[0];int b=n->index(d.x,d.y,d.z);CHECK(b!=a&&n->structuralOccupancy.at(b).count(0)&&!n->structuralOccupancy.at(a).count(0)&&n->structuralEscapes==escapes+1&&checkpoint(n));done=true;break;}}
+- CHECK(done&&rejected==2);int rebuild=0;done=false;
+- for(int f=0;f<8;++f){World w(df_create(&c),df_destroy);CHECK(w&&modes384(w.get()));auto n=w.get();stage(n,0,6,6,4);n->structural_index();auto old=n->structuralOccupancy;stage(n,0,7,6,4);auto cp=snap(n);bool failed=false;fail_after=f;try{n->structural_index();}catch(const std::bad_alloc&){failed=true;}fail_after=-1;if(failed){++rebuild;CHECK(n->structuralOccupancy==old&&snap(n)==cp);}else{CHECK(n->structuralOccupancy.size()==1&&n->structuralOccupancy.at(n->index(7,6,4)).count(0));done=true;break;}}
+- CHECK(done&&rebuild==2);std::cout<<"evacuation allocation rejections="<<rejected<<" occupancy rebuild rejections="<<rebuild<<" PASS\n";return 0;
++ std::vector<uint8_t> expected_evacuation;
++ for(int f=0;f<sweep_limit;++f){
++  World w(df_create(&c),df_destroy);CHECK(w&&modes384(w.get()));auto n=w.get();
++  int a=n->index(6,6,4);stage(n,0,6,6,4);n->structural_index();
++  auto cp=snap(n);auto occupancy=n->structuralOccupancy;auto escapes=n->structuralEscapes;
++  bool failed=false;fail_after=f;
++  try{n->structural_evacuate(a);}catch(const std::bad_alloc&){failed=true;}
++  const bool injected=fail_after<0;fail_after=-1;CHECK(failed==injected);
++  if(failed){
++   ++rejected;std::cout<<"evacuation allocation rejected at "<<f<<std::endl;
++   CHECK(snap(n)==cp&&n->structuralOccupancy==occupancy&&n->structuralEscapes==escapes);
++   CHECK(checkpoint(n));
++   n->structural_evacuate(a); // retry on the very same rejected world
++  }
++  const auto& d=n->dwarves[0];int b=n->index(d.x,d.y,d.z);
++  CHECK(b!=a&&n->structuralOccupancy.at(b).count(0)&&!n->structuralOccupancy.at(a).count(0)&&n->structuralEscapes==escapes+1&&checkpoint(n));
++  auto committed=snap(n);CHECK(!committed.empty());
++  if(expected_evacuation.empty())expected_evacuation=committed;
++  CHECK(committed==expected_evacuation);
++  if(!failed){CHECK(rejected==f);done=true;break;}
++ }
++ std::cout<<"evacuation allocation rejections="<<rejected<<" reached_success="<<done<<std::endl;
++ // At least map/set node rejection coverage; sentinel allocations may differ.
++ CHECK(done&&rejected>=2);int rebuild=0;done=false;
++ std::vector<uint8_t> expected_rebuild;
++ for(int f=0;f<sweep_limit;++f){
++  World w(df_create(&c),df_destroy);CHECK(w&&modes384(w.get()));auto n=w.get();
++  stage(n,0,6,6,4);n->structural_index();auto old=n->structuralOccupancy;
++  stage(n,0,7,6,4);auto cp=snap(n);auto escapes=n->structuralEscapes;
++  bool failed=false;fail_after=f;
++  try{n->structural_index();}catch(const std::bad_alloc&){failed=true;}
++  const bool injected=fail_after<0;fail_after=-1;CHECK(failed==injected);
++  if(failed){
++   ++rebuild;std::cout<<"occupancy rebuild allocation rejected at "<<f<<std::endl;
++   CHECK(n->structuralOccupancy==old&&snap(n)==cp&&n->structuralEscapes==escapes);
++   n->structural_index(); // retry; the deliberately stale index was never published
++  }
++  CHECK(n->structuralOccupancy.size()==1&&n->structuralOccupancy.at(n->index(7,6,4)).count(0)&&n->structuralEscapes==escapes&&checkpoint(n));
++  auto committed=snap(n);CHECK(!committed.empty());
++  if(expected_rebuild.empty())expected_rebuild=committed;
++  CHECK(committed==expected_rebuild);
++  if(!failed){CHECK(rebuild==f);done=true;break;}
++ }
++ std::cout<<"occupancy rebuild rejections="<<rebuild<<" reached_success="<<done<<std::endl;
++ CHECK(done&&rebuild>=2);
++ std::cout<<"evacuation and index rebuild exhaustive allocation sweep and successful retry PASS\n";return 0;
+ }
+ // Measure actual safe arrival (not movement) in the retained saturated scenario.
+ // Test-only exhaustive frozen-geometry oracle. This is not a production

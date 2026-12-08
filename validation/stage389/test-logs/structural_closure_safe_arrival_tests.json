@@ -1,0 +1,1 @@
+{"name": "structural_closure_safe_arrival_tests", "status": "PASS", "returncode": 0, "seconds": 1.207, "kind": "current-build", "command": ["/tmp/fe88/build/structural_closure_disaster_tests", "safe_arrival", "/tmp/fe88/FortressEngine/validation/stage385/fixtures/thermal_population_1000.initial"]}

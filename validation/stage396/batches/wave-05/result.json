@@ -1,0 +1,33 @@
+{
+  "targets": [
+    "structural_gravity_safety_tests",
+    "structural_emergency_gravity_tests",
+    "structural_rescue_gravity_tests",
+    "structural_hydrology_tests",
+    "structural_foundation_tests",
+    "structural_support_graph_tests",
+    "structural_graph_failure_tests",
+    "structural_graph_recovery_tests"
+  ],
+  "returncode": 0,
+  "passed": [
+    "structural_gravity_safety_tests",
+    "structural_emergency_gravity_tests",
+    "structural_rescue_gravity_tests",
+    "structural_hydrology_tests",
+    "structural_foundation_tests",
+    "structural_support_graph_tests",
+    "structural_graph_failure_tests",
+    "structural_graph_recovery_tests"
+  ],
+  "expected": [
+    "structural_gravity_safety_tests",
+    "structural_emergency_gravity_tests",
+    "structural_rescue_gravity_tests",
+    "structural_hydrology_tests",
+    "structural_foundation_tests",
+    "structural_support_graph_tests",
+    "structural_graph_failure_tests",
+    "structural_graph_recovery_tests"
+  ]
+}

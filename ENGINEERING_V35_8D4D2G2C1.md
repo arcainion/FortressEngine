@@ -1,0 +1,14 @@
+# v0.35.8d.4d.2g.2c.1 — Emergency rescue recovery and directional staircase gravity qualification
+
+Baseline: v0.35.8d.4d.2g.2c. Feature 79; ABI 1; envelope 60; journal 87. No new API, bindings or persistent fields.
+
+Production correction: rescue_path_step uses walkable rather than pass for safe rescue faces and traversed cells. Adjacent-face rescue_step likewise uses walkable. This preserves legacy passability when surface navigation is disabled and excludes unsupported voids when enabled. Existing cancel_falling_rescue releases the old assignment before landing. No historical cross-version replay equivalence is claimed for rescue paths affected by the correction.
+
+New registered suite structural_rescue_gravity_tests (106):
+- Public-command scenario, 8x8x8, three workers, seed 42: physical hauling leads to actual geological burial, autonomous pathfinding rescue is assigned, floor beneath the active rescuer is excavated, the rescuer falls, another worker is observed taking the assignment and victim is recovered alive. Audit and byte-identical checkpoint restoration and journal replay pass at tick 20. Single pathfinding rescue mode, not concurrent/persistent rescue.
+- Controlled flooded landing: actual excavation and gravity relocation of a worker and loose original resource into depth-7 water. Water depth is injected and gravity invoked directly. Position, damage, UID, loose state, audit and landing boundary pass. No replay/checkpoint claim for injected water. Existing structural_compatible and hydrology activation APIs prohibit combined structural and hydrology modes; public-command flooded integration remains blocked. This restriction was intentionally retained to avoid introducing unqualified persistence/fluid/structural interactions.
+- Public-command gravity-enabled directional stairs: temporary legacy access, two geological support walls, physical up and down stair construction using two masonry kits, remove temporary lower stair, deliver original pickaxe across constructed endpoints to upper stockpile. Observe carried original item on lower then upper endpoint. Audit, checkpoint, replay pass at tick 70. Initial test incorrectly negated successful boolean setup; corrected assertion; failure and retry logs retained.
+
+Release builds use -O1 -DNDEBUG, separate compilation targets. Six selected suites rebuilt and executed: staircase, infrastructure, surface gravity, gravity safety, emergency gravity, rescue gravity. See validation/ctest-rescue-compat-all-final.txt. Full 106-suite run, standalone shared-library build, Windows/Unity runtime not executed.
+
+Next: integrated structural hydrology and flood persistence, public-command flooded landing and recovery; concurrent/persistent rescue interruption, repeated falls and multi-disaster qualification. Do not advance to generalized structural supports until these risks are resolved or explicitly deferred.

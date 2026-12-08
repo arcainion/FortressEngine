@@ -1,0 +1,1 @@
+1000 dwarves, 100 farm plots, 100 initial seeds, 10000 continuously requeued ticks; completed harvests=2022, planting orders=2122, minimum sampled alive=1000, mean=0.089444 ms, p95=0.151654 ms, max=2.5656 ms

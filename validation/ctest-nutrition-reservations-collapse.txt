@@ -1,0 +1,8 @@
+Internal ctest changing into directory: /tmp/build358d4b
+Test project /tmp/build358d4b
+    Start 85: structural_nutrition_reservations_tests
+1/1 Test #85: structural_nutrition_reservations_tests ...   Passed    0.03 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.03 sec

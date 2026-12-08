@@ -1,0 +1,1334 @@
+[
+  {
+    "path": "Unity/Assets/FortressEngine/Scripts/FortressChunkView.cs",
+    "previous": "a157e9a2ea87c6ad2a09b59731f7b777d69878aaa4a7d53843c464511bfb1750",
+    "current": "a157e9a2ea87c6ad2a09b59731f7b777d69878aaa4a7d53843c464511bfb1750",
+    "equal": true
+  },
+  {
+    "path": "Unity/Assets/FortressEngine/Scripts/FortressDebugView.cs",
+    "previous": "e1aad5ee2adb1f2674959cebb0aa0eb0b40f6d50c9a97ab2331fda4bda354d79",
+    "current": "e1aad5ee2adb1f2674959cebb0aa0eb0b40f6d50c9a97ab2331fda4bda354d79",
+    "equal": true
+  },
+  {
+    "path": "Unity/Assets/FortressEngine/Scripts/FortressEconomyView.cs",
+    "previous": "335e928f602d5a6cf781a54cf7fb2e40470698a2de652c698747be77948c42b2",
+    "current": "335e928f602d5a6cf781a54cf7fb2e40470698a2de652c698747be77948c42b2",
+    "equal": true
+  },
+  {
+    "path": "Unity/Assets/FortressEngine/Scripts/FortressNative.cs",
+    "previous": "1df50e20f1aa9d1f033c340b71095aeefd11a859e1b4dfc3c35bab1150b9f96c",
+    "current": "1df50e20f1aa9d1f033c340b71095aeefd11a859e1b4dfc3c35bab1150b9f96c",
+    "equal": true
+  },
+  {
+    "path": "Unity/Assets/FortressEngine/Scripts/FortressSimulation.cs",
+    "previous": "74fa6220d25893cfa4dff1bd6f74f9ae5e9a37ae9135e903945692915a9f51aa",
+    "current": "74fa6220d25893cfa4dff1bd6f74f9ae5e9a37ae9135e903945692915a9f51aa",
+    "equal": true
+  },
+  {
+    "path": "include/burial.h",
+    "previous": "c4c62ab43a34810b29035f2ae4e444aff066e3a12a177857bad125250e7ec017",
+    "current": "c4c62ab43a34810b29035f2ae4e444aff066e3a12a177857bad125250e7ec017",
+    "equal": true
+  },
+  {
+    "path": "include/fortress.h",
+    "previous": "2efa9c32a6c0918de01189388c149dc4d38a05fe60475894e4a5599943e34f79",
+    "current": "2efa9c32a6c0918de01189388c149dc4d38a05fe60475894e4a5599943e34f79",
+    "equal": true
+  },
+  {
+    "path": "include/rescue_frontier.h",
+    "previous": "03729783fb57892ddde3107d161fd648599ce64c93dd2c61409b2511ce42e35b",
+    "current": "03729783fb57892ddde3107d161fd648599ce64c93dd2c61409b2511ce42e35b",
+    "equal": true
+  },
+  {
+    "path": "include/rescue_reservations.h",
+    "previous": "dd06c21a15720459cfdd9c560b60d4113a8bc28f395c134255fbc6ca8e361871",
+    "current": "dd06c21a15720459cfdd9c560b60d4113a8bc28f395c134255fbc6ca8e361871",
+    "equal": true
+  },
+  {
+    "path": "include/structural.h",
+    "previous": "ab4d0a895f0dc23bb50063de14edcf0e00d306ddb60ad7dd2c39835d6647b622",
+    "current": "ab4d0a895f0dc23bb50063de14edcf0e00d306ddb60ad7dd2c39835d6647b622",
+    "equal": true
+  },
+  {
+    "path": "src/engine.cpp",
+    "previous": "47d6d19cb5d5363aa0701a2b0c7e0df2f16b5cddeb163cecc08581ee47afcff5",
+    "current": "47d6d19cb5d5363aa0701a2b0c7e0df2f16b5cddeb163cecc08581ee47afcff5",
+    "equal": true
+  },
+  {
+    "path": "tests/automation.cpp",
+    "previous": "f08767530bd9a4f448806255ef63f29ede451f06855b89e507fa21c44f700208",
+    "current": "f08767530bd9a4f448806255ef63f29ede451f06855b89e507fa21c44f700208",
+    "equal": true
+  },
+  {
+    "path": "tests/autonomous_portal.cpp",
+    "previous": "0a742bfb1ee5e2b4bc77e4759a6a139d06fdcab091ce6818f60ab2659596ab17",
+    "current": "0a742bfb1ee5e2b4bc77e4759a6a139d06fdcab091ce6818f60ab2659596ab17",
+    "equal": true
+  },
+  {
+    "path": "tests/benchmark.cpp",
+    "previous": "dadc9b58477aff9eebab53bdc3a212fd472c32bfdf84733272f4d4d5bbf1005b",
+    "current": "dadc9b58477aff9eebab53bdc3a212fd472c32bfdf84733272f4d4d5bbf1005b",
+    "equal": true
+  },
+  {
+    "path": "tests/burial.cpp",
+    "previous": "b390bb203bb54b718330e9552311a70a06dbbf08ebc0c7bbd3d4e77996786105",
+    "current": "b390bb203bb54b718330e9552311a70a06dbbf08ebc0c7bbd3d4e77996786105",
+    "equal": true
+  },
+  {
+    "path": "tests/chunk_graph.cpp",
+    "previous": "49f9e362638672c6f7c89b8812191ed0a775ed11aedb6e4e5faef70ac3ac253a",
+    "current": "49f9e362638672c6f7c89b8812191ed0a775ed11aedb6e4e5faef70ac3ac253a",
+    "equal": true
+  },
+  {
+    "path": "tests/connectivity.cpp",
+    "previous": "31eb46daebf2836f6a851bf1c1e36295a5714713eb78812152a5c6d5a381918a",
+    "current": "31eb46daebf2836f6a851bf1c1e36295a5714713eb78812152a5c6d5a381918a",
+    "equal": true
+  },
+  {
+    "path": "tests/construction.cpp",
+    "previous": "0457a4d1bf4d7acc6a60bda14d292b65ce8da792e0736dadc6226080677a78c2",
+    "current": "0457a4d1bf4d7acc6a60bda14d292b65ce8da792e0736dadc6226080677a78c2",
+    "equal": true
+  },
+  {
+    "path": "tests/economy.cpp",
+    "previous": "04b84785fa0dd9889518cbe2ce7b2726a61b3ed940f16e0ebafba301efaa44b0",
+    "current": "04b84785fa0dd9889518cbe2ce7b2726a61b3ed940f16e0ebafba301efaa44b0",
+    "equal": true
+  },
+  {
+    "path": "tests/economy_stress.cpp",
+    "previous": "9d878dd45819a2732ac67a032e565dcfb85e55d951fa19452905218ce753119f",
+    "current": "9d878dd45819a2732ac67a032e565dcfb85e55d951fa19452905218ce753119f",
+    "equal": true
+  },
+  {
+    "path": "tests/environmental_telemetry.cpp",
+    "previous": "2ca646ac0ad32dff7f5cb4bd1c5d7619677787f281dd64cd83e8b852b600ff5f",
+    "current": "2ca646ac0ad32dff7f5cb4bd1c5d7619677787f281dd64cd83e8b852b600ff5f",
+    "equal": true
+  },
+  {
+    "path": "tests/farming.cpp",
+    "previous": "3e34198dc785c39e5d085641c7a3bce99beddd246e619fc923556d0765b391b0",
+    "current": "3e34198dc785c39e5d085641c7a3bce99beddd246e619fc923556d0765b391b0",
+    "equal": true
+  },
+  {
+    "path": "tests/farming_stress.cpp",
+    "previous": "c54320428a8758bb22df2fb3c4e7785231a9cb603a3bb30d526ba77d08d2fffb",
+    "current": "c54320428a8758bb22df2fb3c4e7785231a9cb603a3bb30d526ba77d08d2fffb",
+    "equal": true
+  },
+  {
+    "path": "tests/flood_hazard_stress.cpp",
+    "previous": "6c9394cacdf793235d9435e2b3a1d3a722db1f8900af2372e5581830f7dae46b",
+    "current": "6c9394cacdf793235d9435e2b3a1d3a722db1f8900af2372e5581830f7dae46b",
+    "equal": true
+  },
+  {
+    "path": "tests/flood_hazards.cpp",
+    "previous": "151cb86662fdb2e48d4e395f3753169ff1e129f5a4863ff1c4f464f71c7dfbfd",
+    "current": "151cb86662fdb2e48d4e395f3753169ff1e129f5a4863ff1c4f464f71c7dfbfd",
+    "equal": true
+  },
+  {
+    "path": "tests/fluid.cpp",
+    "previous": "a64d39abd9ed3b51881555f6226f67989179aa1d6118b5542c89d47c1463728b",
+    "current": "a64d39abd9ed3b51881555f6226f67989179aa1d6118b5542c89d47c1463728b",
+    "equal": true
+  },
+  {
+    "path": "tests/geological_economy.cpp",
+    "previous": "cf8e5a2872b587a0ba87e3955b57e5378c39dd46a0314cd363a1b8fd4c4273a8",
+    "current": "cf8e5a2872b587a0ba87e3955b57e5378c39dd46a0314cd363a1b8fd4c4273a8",
+    "equal": true
+  },
+  {
+    "path": "tests/geology.cpp",
+    "previous": "53a077facb00d466f25766bb0cf35cdb02982e3f714ce47b765f9ecd31171e02",
+    "current": "53a077facb00d466f25766bb0cf35cdb02982e3f714ce47b765f9ecd31171e02",
+    "equal": true
+  },
+  {
+    "path": "tests/hydraulic_structure_stress.cpp",
+    "previous": "d1b31e2e34c805c8a50662d09c12599574fc699c4d80fb23087e0cb6bde95302",
+    "current": "d1b31e2e34c805c8a50662d09c12599574fc699c4d80fb23087e0cb6bde95302",
+    "equal": true
+  },
+  {
+    "path": "tests/hydraulic_structures.cpp",
+    "previous": "fe983f9452dc10aa38b21af7f4b4763616d1459b3789c7763bbf450f9a8b47a6",
+    "current": "fe983f9452dc10aa38b21af7f4b4763616d1459b3789c7763bbf450f9a8b47a6",
+    "equal": true
+  },
+  {
+    "path": "tests/incremental.cpp",
+    "previous": "0d7476d58c104b80bb681b246ed42d425f66cf8934793e1739c3e23b25b53c4b",
+    "current": "0d7476d58c104b80bb681b246ed42d425f66cf8934793e1739c3e23b25b53c4b",
+    "equal": true
+  },
+  {
+    "path": "tests/item_lifecycle.cpp",
+    "previous": "c64014581fea803cc3c05682bb306e96d3aab2c10983fb962082f97db6296bf9",
+    "current": "c64014581fea803cc3c05682bb306e96d3aab2c10983fb962082f97db6296bf9",
+    "equal": true
+  },
+  {
+    "path": "tests/long_horizon.cpp",
+    "previous": "45f20e4dcaecef4a9acb72c24640c00989643f2118c292665089903b0baef549",
+    "current": "45f20e4dcaecef4a9acb72c24640c00989643f2118c292665089903b0baef549",
+    "equal": true
+  },
+  {
+    "path": "tests/manufacturing.cpp",
+    "previous": "2639620f5431b8059c3bfc112352d9ca0550716853e5f687be538e16ee515299",
+    "current": "2639620f5431b8059c3bfc112352d9ca0550716853e5f687be538e16ee515299",
+    "equal": true
+  },
+  {
+    "path": "tests/metallurgy.cpp",
+    "previous": "5eda51a9756467ec1c8f0db842ac9da7362928d7c1b9b1b8c9c4fee15f9f11d7",
+    "current": "5eda51a9756467ec1c8f0db842ac9da7362928d7c1b9b1b8c9c4fee15f9f11d7",
+    "equal": true
+  },
+  {
+    "path": "tests/navigation_policy.cpp",
+    "previous": "154e60ee9ebc5667f3faaffa9cb51e781948bc993fb93bad88bd3b474d575e94",
+    "current": "154e60ee9ebc5667f3faaffa9cb51e781948bc993fb93bad88bd3b474d575e94",
+    "equal": true
+  },
+  {
+    "path": "tests/navigation_stress.cpp",
+    "previous": "cce5c1cdd6bba1693e6a504b262a5a282d08e40880e916c58fdd8e62019312b1",
+    "current": "cce5c1cdd6bba1693e6a504b262a5a282d08e40880e916c58fdd8e62019312b1",
+    "equal": true
+  },
+  {
+    "path": "tests/nutrition.cpp",
+    "previous": "b9362f4162f356bed6f54ba4f9bf36e72eb8b372e1ba86b06242fad8f668fe6f",
+    "current": "b9362f4162f356bed6f54ba4f9bf36e72eb8b372e1ba86b06242fad8f668fe6f",
+    "equal": true
+  },
+  {
+    "path": "tests/nutrition_stress.cpp",
+    "previous": "dd064a13c05a434b678f677b1cdcc57cf63b3e066f928aabb96dd351fbd4c296",
+    "current": "dd064a13c05a434b678f677b1cdcc57cf63b3e066f928aabb96dd351fbd4c296",
+    "equal": true
+  },
+  {
+    "path": "tests/persistence.cpp",
+    "previous": "b4c7a8e8a472de94ea6c3abea023734931ccb26ee042065eac6e4818eed398d4",
+    "current": "b4c7a8e8a472de94ea6c3abea023734931ccb26ee042065eac6e4818eed398d4",
+    "equal": true
+  },
+  {
+    "path": "tests/phases.cpp",
+    "previous": "e3099167bd27e0b69b9ecb48b576a113e2d5879def287d2f8afd6af479ff3959",
+    "current": "e3099167bd27e0b69b9ecb48b576a113e2d5879def287d2f8afd6af479ff3959",
+    "equal": true
+  },
+  {
+    "path": "tests/populated_fluid.cpp",
+    "previous": "66a9fe7127c798a8ffbb6749277c86503b93233f1568a6d007d2a1f2c4af0a0f",
+    "current": "66a9fe7127c798a8ffbb6749277c86503b93233f1568a6d007d2a1f2c4af0a0f",
+    "equal": true
+  },
+  {
+    "path": "tests/populated_fluid_stress.cpp",
+    "previous": "44e11712f40c09e50d3e53ed9b12a9107889c0a65eb6b8112569241297974da2",
+    "current": "44e11712f40c09e50d3e53ed9b12a9107889c0a65eb6b8112569241297974da2",
+    "equal": true
+  },
+  {
+    "path": "tests/populated_structural.cpp",
+    "previous": "9e57828acb54c64e6d323f2d64060c67517f2de6f6afe4074603002a2c784800",
+    "current": "9e57828acb54c64e6d323f2d64060c67517f2de6f6afe4074603002a2c784800",
+    "equal": true
+  },
+  {
+    "path": "tests/populated_structural_incremental.cpp",
+    "previous": "ed4d4b7f4591a970c568cc9369e05aac7ec06b465bd7852d10cad138f02bc13d",
+    "current": "ed4d4b7f4591a970c568cc9369e05aac7ec06b465bd7852d10cad138f02bc13d",
+    "equal": true
+  },
+  {
+    "path": "tests/populated_thermal.cpp",
+    "previous": "9745f87468d130be605590b009d95d5aea3cdf6c1c7cfa8091e863d1e6a7d7e7",
+    "current": "9745f87468d130be605590b009d95d5aea3cdf6c1c7cfa8091e863d1e6a7d7e7",
+    "equal": true
+  },
+  {
+    "path": "tests/portal.cpp",
+    "previous": "edc9484d094075b9ff6cbe8246ef05198d8867798ccff5f7374c255ea4d7895a",
+    "current": "edc9484d094075b9ff6cbe8246ef05198d8867798ccff5f7374c255ea4d7895a",
+    "equal": true
+  },
+  {
+    "path": "tests/production_recovery.cpp",
+    "previous": "957b87445d000bb8d57894bd3811ab6f67812eafa2f6816b05aa4648fe943d42",
+    "current": "957b87445d000bb8d57894bd3811ab6f67812eafa2f6816b05aa4648fe943d42",
+    "equal": true
+  },
+  {
+    "path": "tests/removal_benchmark.cpp",
+    "previous": "205221547f530065f74260e659dc68711cafbe86bbaf6d079795f976919357e5",
+    "current": "205221547f530065f74260e659dc68711cafbe86bbaf6d079795f976919357e5",
+    "equal": true
+  },
+  {
+    "path": "tests/replay.cpp",
+    "previous": "79da4c28a9842a19c8c17a9004d31019ad56303c71404e17e655d4272e7995c1",
+    "current": "79da4c28a9842a19c8c17a9004d31019ad56303c71404e17e655d4272e7995c1",
+    "equal": true
+  },
+  {
+    "path": "tests/rescue_frontier.cpp",
+    "previous": "91b84e98f11335ded5875486b3964dae9d72bf8cc49826b769c7879daeb4508a",
+    "current": "91b84e98f11335ded5875486b3964dae9d72bf8cc49826b769c7879daeb4508a",
+    "equal": true
+  },
+  {
+    "path": "tests/rescue_reservations.cpp",
+    "previous": "976cf8f04882533f04175ac8108ed41bb4c7101067207ae9e7d60c30061c1f87",
+    "current": "976cf8f04882533f04175ac8108ed41bb4c7101067207ae9e7d60c30061c1f87",
+    "equal": true
+  },
+  {
+    "path": "tests/resumable.cpp",
+    "previous": "ea136892de31666a99df27b7b68205d995f7c55d6bddf50140e8308d4004a738",
+    "current": "ea136892de31666a99df27b7b68205d995f7c55d6bddf50140e8308d4004a738",
+    "equal": true
+  },
+  {
+    "path": "tests/safe_thermal_routes.cpp",
+    "previous": "751cb2bc962eca9ecc97d2ca09a2fd7a4ab063eb25fce6bf60c045eff9ee0e91",
+    "current": "751cb2bc962eca9ecc97d2ca09a2fd7a4ab063eb25fce6bf60c045eff9ee0e91",
+    "equal": true
+  },
+  {
+    "path": "tests/scalability.cpp",
+    "previous": "57030ffeb5a3d444bbd980e7573fd92a138b04f215feb1f91f958f5afb3fafe2",
+    "current": "57030ffeb5a3d444bbd980e7573fd92a138b04f215feb1f91f958f5afb3fafe2",
+    "equal": true
+  },
+  {
+    "path": "tests/scheduling.cpp",
+    "previous": "8a97f8bdb37eafdb7c3c60aa3a6ed2b17a3d6b06c44dc953054509b46cd49119",
+    "current": "8a97f8bdb37eafdb7c3c60aa3a6ed2b17a3d6b06c44dc953054509b46cd49119",
+    "equal": true
+  },
+  {
+    "path": "tests/structural.cpp",
+    "previous": "b3e7a488eca15f8eef904cce83559c6a1b8271ca0d049b734cdf71bc470ae639",
+    "current": "b3e7a488eca15f8eef904cce83559c6a1b8271ca0d049b734cdf71bc470ae639",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_access_safety.cpp",
+    "previous": "2c56b692d82d1553e7622643317ecc2e04f43ecc44aa20020f4907859cad0ddd",
+    "current": "2c56b692d82d1553e7622643317ecc2e04f43ecc44aa20020f4907859cad0ddd",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_adaptive_access.cpp",
+    "previous": "854ac9852ca33b89da13970142f1cc9a09eaf2c9a25e52ea0c851b4065c8bf3a",
+    "current": "854ac9852ca33b89da13970142f1cc9a09eaf2c9a25e52ea0c851b4065c8bf3a",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_basalt_logistics.cpp",
+    "previous": "65ce7aad0794427fe6972346e822459dc8de4266ae73a059078ee3695a5f0fe0",
+    "current": "65ce7aad0794427fe6972346e822459dc8de4266ae73a059078ee3695a5f0fe0",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_basalt_provenance.cpp",
+    "previous": "2436d64ec5d5ab5a2edd8dd17070107befef2d990bd604ee75bda4368d18cd90",
+    "current": "2436d64ec5d5ab5a2edd8dd17070107befef2d990bd604ee75bda4368d18cd90",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_basalt_recovery.cpp",
+    "previous": "39bd6308f1e256b0903e26543f9ffaed48eb4b988aa8a918e0352e241a9ea56d",
+    "current": "39bd6308f1e256b0903e26543f9ffaed48eb4b988aa8a918e0352e241a9ea56d",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_built_provenance.cpp",
+    "previous": "180fee218b9a828474543daf03f31b8b012f56d8e794dc296bd3ed37d663fcf3",
+    "current": "180fee218b9a828474543daf03f31b8b012f56d8e794dc296bd3ed37d663fcf3",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_burial_survival.cpp",
+    "previous": "93c2faa06e59468291efcd81cf5159ae8c582ff7614d6ad03ced5f91ec44d969",
+    "current": "93c2faa06e59468291efcd81cf5159ae8c582ff7614d6ad03ced5f91ec44d969",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_burial_world.cpp",
+    "previous": "6acb3af25dd7153bd95c71dd1216f5a336d65df6b2fb2ecf3c53a8986383ea2d",
+    "current": "6acb3af25dd7153bd95c71dd1216f5a336d65df6b2fb2ecf3c53a8986383ea2d",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_clearance_index.cpp",
+    "previous": "3cb9a64e1ea2b2a7a8560f9989f65ada3a5da3083162e108481533bcb98e9d6b",
+    "current": "3cb9a64e1ea2b2a7a8560f9989f65ada3a5da3083162e108481533bcb98e9d6b",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_closure_disaster.cpp",
+    "previous": "9955b0e756e0cbc658bb6be1e2452fef0df77973826f7f9ece7a7042dad2e858",
+    "current": "9955b0e756e0cbc658bb6be1e2452fef0df77973826f7f9ece7a7042dad2e858",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_closure_integrated.cpp",
+    "previous": "feb545e62dbd7938ddf831d69e1c356ae0fd6f2c3413e8610790d657e7b361fc",
+    "current": "feb545e62dbd7938ddf831d69e1c356ae0fd6f2c3413e8610790d657e7b361fc",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_closure_qualification.cpp",
+    "previous": "9c96e0affc80ddc3b5ece8030299254540a94cc9f895bf246cafb9487e49a94c",
+    "current": "3346817b96c0fb5ab6abb94c0b476c8b47df8155d00aabe35d8c9f5c748f71f6",
+    "equal": false
+  },
+  {
+    "path": "tests/structural_complete_prefix.cpp",
+    "previous": "3acdf96c811617a4ff52191f44d4a6631d2c7b5dc9629a3c056b5b6c8bb35655",
+    "current": "3acdf96c811617a4ff52191f44d4a6631d2c7b5dc9629a3c056b5b6c8bb35655",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_component_material.cpp",
+    "previous": "054e266dcdca143e610d8bd7e12097cf0ac411ce3af4dba2904f99eaa609f916",
+    "current": "054e266dcdca143e610d8bd7e12097cf0ac411ce3af4dba2904f99eaa609f916",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_component_readiness.cpp",
+    "previous": "e4121babf40751b049f190f0959e440fdb96fd40aa643afa9967fa283ccc969d",
+    "current": "e4121babf40751b049f190f0959e440fdb96fd40aa643afa9967fa283ccc969d",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_concurrent_rescue.cpp",
+    "previous": "f8d6fbfd2b2a640991e77dbca1021d0b616e73c66eb6a0b8f60b48477f78927f",
+    "current": "f8d6fbfd2b2a640991e77dbca1021d0b616e73c66eb6a0b8f60b48477f78927f",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_construction_clearance.cpp",
+    "previous": "5f2d346942ea3b09c80d1ef8166e2db5c7b5222b08308a7ad966a5ffc1d1f548",
+    "current": "5f2d346942ea3b09c80d1ef8166e2db5c7b5222b08308a7ad966a5ffc1d1f548",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_construction_orientation.cpp",
+    "previous": "03898e73cd7479f1ade7a48c5adee9a877f6809a128310e59e6a81263bc23d8f",
+    "current": "03898e73cd7479f1ade7a48c5adee9a877f6809a128310e59e6a81263bc23d8f",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_construction_scheduling.cpp",
+    "previous": "2b30a5cfe7dd836ee048bae7f8e5e04c5b1f13f68e56e0a8af18039e65acd9b0",
+    "current": "2b30a5cfe7dd836ee048bae7f8e5e04c5b1f13f68e56e0a8af18039e65acd9b0",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_cooldown.cpp",
+    "previous": "c6f3253af5708656fe03b1227ae706e27520c3f6803323cfaf68619d4e9db046",
+    "current": "c6f3253af5708656fe03b1227ae706e27520c3f6803323cfaf68619d4e9db046",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_cooled_access.cpp",
+    "previous": "3606026b30b0569b2970382c88d21d5df466f9ff9a37280f0ad847e84c1fea48",
+    "current": "3606026b30b0569b2970382c88d21d5df466f9ff9a37280f0ad847e84c1fea48",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_corridor_access.cpp",
+    "previous": "12acf307a1e5965741a30272e80315bff9ebde800dc78421949834f983dca30a",
+    "current": "12acf307a1e5965741a30272e80315bff9ebde800dc78421949834f983dca30a",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_cost_aware_access.cpp",
+    "previous": "a65730a115ff5b8a92e25dcd20fcb12760ddc39c1ae41b19c6ca4994bf5fe8bc",
+    "current": "a65730a115ff5b8a92e25dcd20fcb12760ddc39c1ae41b19c6ca4994bf5fe8bc",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_debris.cpp",
+    "previous": "dad81894e72353f52f9514a656abdba3525d8f2a1148c727e0c9c7c2b13f563d",
+    "current": "dad81894e72353f52f9514a656abdba3525d8f2a1148c727e0c9c7c2b13f563d",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_debris_disaster.cpp",
+    "previous": "af07418af6f2d4eb11ad38e4a0e1c923def6d0ccaa142998b4bba86315b5ad8a",
+    "current": "af07418af6f2d4eb11ad38e4a0e1c923def6d0ccaa142998b4bba86315b5ad8a",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_debris_impact.cpp",
+    "previous": "3dfe3422c8ce5908801a956d0527db3e40b18b459478035d7cd7e92263c33b6e",
+    "current": "3dfe3422c8ce5908801a956d0527db3e40b18b459478035d7cd7e92263c33b6e",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_deconstruction.cpp",
+    "previous": "48110b617c29660008e1e9f2ff2b1973f91f4432eefa1460f1be9c146d792dfe",
+    "current": "48110b617c29660008e1e9f2ff2b1973f91f4432eefa1460f1be9c146d792dfe",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_deconstruction_preview.cpp",
+    "previous": "7972a1a4618b2e70854e93c6ad273a5fd21776d6c1a856776366569644017675",
+    "current": "7972a1a4618b2e70854e93c6ad273a5fd21776d6c1a856776366569644017675",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_demolition_evacuation.cpp",
+    "previous": "c40d9149c62b4a307f4d39e222b50389da2c24930137a7492fa6ecd8ee6d3d79",
+    "current": "c40d9149c62b4a307f4d39e222b50389da2c24930137a7492fa6ecd8ee6d3d79",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_dependency_propagation.cpp",
+    "previous": "16906ff16fbeeaf8a2d136e777b6d226a7297b93250dd970ba70a422b0ff8058",
+    "current": "16906ff16fbeeaf8a2d136e777b6d226a7297b93250dd970ba70a422b0ff8058",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_disaster.cpp",
+    "previous": "825e8a57e3759bc53841d58c9552fd8f9becc41b47fb58ed3c0d9db894565f27",
+    "current": "825e8a57e3759bc53841d58c9552fd8f9becc41b47fb58ed3c0d9db894565f27",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_durable_access.cpp",
+    "previous": "ba8c71c90d38cccd0fc0adcc8e643756d6030f1af18f7cf2f0559b87c5bec74f",
+    "current": "ba8c71c90d38cccd0fc0adcc8e643756d6030f1af18f7cf2f0559b87c5bec74f",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_dynamic_access.cpp",
+    "previous": "4c3c5ef0972997b0487bb58382a0f456f577d565145f7002092584712bc68019",
+    "current": "4c3c5ef0972997b0487bb58382a0f456f577d565145f7002092584712bc68019",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_dynamic_staging.cpp",
+    "previous": "72806e268d752483de3cd34c64638c5273de2b6f17bc0b987dc95dd7c12b0d29",
+    "current": "72806e268d752483de3cd34c64638c5273de2b6f17bc0b987dc95dd7c12b0d29",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_egress_safety.cpp",
+    "previous": "7d8e4d72e4e0468114116b9619a537c5dc9cbfa5f19d539ff595dad58e312980",
+    "current": "7d8e4d72e4e0468114116b9619a537c5dc9cbfa5f19d539ff595dad58e312980",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_emergency_access.cpp",
+    "previous": "426947638e847bee9155e05968dd01c158df91e6788e8c87767c0c635ef576c3",
+    "current": "426947638e847bee9155e05968dd01c158df91e6788e8c87767c0c635ef576c3",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_emergency_closure.cpp",
+    "previous": "dd42bc10123bd61de00e334200d9b5214a25be659e0213f4d8acb0ea95f059f0",
+    "current": "dd42bc10123bd61de00e334200d9b5214a25be659e0213f4d8acb0ea95f059f0",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_emergency_gravity.cpp",
+    "previous": "b9b29d3edf502df976564280e0e80e97746614ac9ebe2bc51937946e2b8e938e",
+    "current": "b9b29d3edf502df976564280e0e80e97746614ac9ebe2bc51937946e2b8e938e",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_evacuation.cpp",
+    "previous": "be1a05c39047ef73f4a5c688e142cec380469acc9e6f477599915c9e2610f4c8",
+    "current": "be1a05c39047ef73f4a5c688e142cec380469acc9e6f477599915c9e2610f4c8",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_event_readiness.cpp",
+    "previous": "917ffaa2d11c7ec9206539d2c377eaae979d490735cf468ec9cc89bc8c2fe3fa",
+    "current": "917ffaa2d11c7ec9206539d2c377eaae979d490735cf468ec9cc89bc8c2fe3fa",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_extended_approach.cpp",
+    "previous": "2201936f41744861ddd0837b856ff1ea9b0fc90a55c857971dfb61e9ad41f73e",
+    "current": "2201936f41744861ddd0837b856ff1ea9b0fc90a55c857971dfb61e9ad41f73e",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_extended_hydraulic.cpp",
+    "previous": "c96fec7268408cdc2c19e8e48bee22a05019bf76082266cf7b3d90c939f96555",
+    "current": "c96fec7268408cdc2c19e8e48bee22a05019bf76082266cf7b3d90c939f96555",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_failure_worklist.cpp",
+    "previous": "a30e0be6ac8eb7e170a502af3e087603a41c2f53741e66162c93b6e776893f75",
+    "current": "a30e0be6ac8eb7e170a502af3e087603a41c2f53741e66162c93b6e776893f75",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_fair_access.cpp",
+    "previous": "392116b074ab9572a8fd04565a7763e47bb0749e95c9104e4a376054b8445850",
+    "current": "392116b074ab9572a8fd04565a7763e47bb0749e95c9104e4a376054b8445850",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_feasibility.cpp",
+    "previous": "2d969af1b3b51326e772499c44c597f4c9dadb2761fe9242841b18477bcf222f",
+    "current": "2d969af1b3b51326e772499c44c597f4c9dadb2761fe9242841b18477bcf222f",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_forge.cpp",
+    "previous": "38c83ed99d1a2ea0b1b6c0aa241c898c57bf416cf8cb6984b470b42d6ae8a52a",
+    "current": "38c83ed99d1a2ea0b1b6c0aa241c898c57bf416cf8cb6984b470b42d6ae8a52a",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_foundation.cpp",
+    "previous": "155a48781f814c875f843568c9a2a5baa9f56400d49e7792d4dadd04ffbb6890",
+    "current": "155a48781f814c875f843568c9a2a5baa9f56400d49e7792d4dadd04ffbb6890",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_frontier_compaction.cpp",
+    "previous": "98299ccfe7de2cbcabf8ffa80866ab66f1076503c1e299403e2a79c61aeb88f1",
+    "current": "98299ccfe7de2cbcabf8ffa80866ab66f1076503c1e299403e2a79c61aeb88f1",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_general_access.cpp",
+    "previous": "25421529969915140701fe816c6bcd2c726ca697c50c563165188932210e173f",
+    "current": "25421529969915140701fe816c6bcd2c726ca697c50c563165188932210e173f",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_general_reconstruction.cpp",
+    "previous": "5d59dda0fed63d11b0082b682a928f8e51566a6b3d4540d0b039968f623ce7a0",
+    "current": "5d59dda0fed63d11b0082b682a928f8e51566a6b3d4540d0b039968f623ce7a0",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_graph_cache.cpp",
+    "previous": "e4f5e69818b382088376fc13a4e3dabbc4f5dc99b998aa2d2f50cd29ad0f0eff",
+    "current": "e4f5e69818b382088376fc13a4e3dabbc4f5dc99b998aa2d2f50cd29ad0f0eff",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_graph_failure.cpp",
+    "previous": "169ff65f9a79e67cc552d728c7d74bcbeb203345c072fa18e31cc8cd98ddd852",
+    "current": "169ff65f9a79e67cc552d728c7d74bcbeb203345c072fa18e31cc8cd98ddd852",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_gravity_safety.cpp",
+    "previous": "c5ef30f624ff49042d757fed4f5afaf5970ab97bae29d66c92d884c2e6c4ff50",
+    "current": "c5ef30f624ff49042d757fed4f5afaf5970ab97bae29d66c92d884c2e6c4ff50",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_hauling.cpp",
+    "previous": "48d6bc885e2e3e7588ab3dfa333815aeefa790fc4087c81506022491fdeda804",
+    "current": "48d6bc885e2e3e7588ab3dfa333815aeefa790fc4087c81506022491fdeda804",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_hauling_emergency.cpp",
+    "previous": "958c3769a32ef88bb7b968fb2a1c511548c4c4b42356719083c40a9a14558b0f",
+    "current": "958c3769a32ef88bb7b968fb2a1c511548c4c4b42356719083c40a9a14558b0f",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_hauling_integrated.cpp",
+    "previous": "f215e8ffd6e7d923bd765d456b132d224c60367a7bcdf5c2ae09b40708b40ca4",
+    "current": "f215e8ffd6e7d923bd765d456b132d224c60367a7bcdf5c2ae09b40708b40ca4",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_hazard_evacuation.cpp",
+    "previous": "6b9859f5b456af2b2e829d533ead517a6976d8a59c61ef9f27d5b6e11f669c68",
+    "current": "6b9859f5b456af2b2e829d533ead517a6976d8a59c61ef9f27d5b6e11f669c68",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_hazard_provenance.cpp",
+    "previous": "db0b9122b6ff2fd8a6764a8db436738bf82cdf5c0c860a8107cde73fbc948c17",
+    "current": "db0b9122b6ff2fd8a6764a8db436738bf82cdf5c0c860a8107cde73fbc948c17",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_history.cpp",
+    "previous": "c599bc9da9c15dc299f9d26f164a699d7af65739887be58e6f018c5660753073",
+    "current": "c599bc9da9c15dc299f9d26f164a699d7af65739887be58e6f018c5660753073",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_hydraulic_budget.cpp",
+    "previous": "64a23b0d34150fac6085f03bab209fb7b5d8dc5f7d86b1cb08d669a6d37265eb",
+    "current": "64a23b0d34150fac6085f03bab209fb7b5d8dc5f7d86b1cb08d669a6d37265eb",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_hydraulic_debris.cpp",
+    "previous": "0e21da7df9617055b9c0a96b5c158bfdc1b132ea3043bc395f7a186bfc521151",
+    "current": "0e21da7df9617055b9c0a96b5c158bfdc1b132ea3043bc395f7a186bfc521151",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_hydrology.cpp",
+    "previous": "2180505662636e54fd04e96dc9c9c1a53019f7f3bb2859f80fb3862e4550d534",
+    "current": "2180505662636e54fd04e96dc9c9c1a53019f7f3bb2859f80fb3862e4550d534",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_indexed_material.cpp",
+    "previous": "e36066d87a5c82da477adee0a2d32f4abd7e2673d4eb8a1570001a0499351a7d",
+    "current": "e36066d87a5c82da477adee0a2d32f4abd7e2673d4eb8a1570001a0499351a7d",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_indexed_prefix.cpp",
+    "previous": "fd8bec1a7205b9763306b7897e44431aea18d51e3ae9b2b7ed1db230bea43d2f",
+    "current": "fd8bec1a7205b9763306b7897e44431aea18d51e3ae9b2b7ed1db230bea43d2f",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_industrial_planner.cpp",
+    "previous": "c590df196b7d8867b0ceada971b7e5fc8eb14cda072b77db1cc16be863c34ae9",
+    "current": "c590df196b7d8867b0ceada971b7e5fc8eb14cda072b77db1cc16be863c34ae9",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_industrial_reconciliation.cpp",
+    "previous": "8630bdb430f0db3d3dce02e7f28d29e768fb8737c617ac0ff8d50cfc087f6a9f",
+    "current": "8630bdb430f0db3d3dce02e7f28d29e768fb8737c617ac0ff8d50cfc087f6a9f",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_infrastructure.cpp",
+    "previous": "c9694b20ee88c28a39ce409278f411509863e0e2e0a8e7280c58d341494b4bb8",
+    "current": "c9694b20ee88c28a39ce409278f411509863e0e2e0a8e7280c58d341494b4bb8",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_integrated_disaster.cpp",
+    "previous": "cf0b563c12ffcf98d3b5c7c7112c46c10485c1e86f4a4641fa13ad77521036bc",
+    "current": "cf0b563c12ffcf98d3b5c7c7112c46c10485c1e86f4a4641fa13ad77521036bc",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_item_enthalpy.cpp",
+    "previous": "43335ea2131b2fd23d84b2cdf58370785e1933c56df77b4339029e1145919831",
+    "current": "43335ea2131b2fd23d84b2cdf58370785e1933c56df77b4339029e1145919831",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_kitchen.cpp",
+    "previous": "d77a966c1c793977809322d27fcee32971f9905da5a90944568cd625b2649b83",
+    "current": "d77a966c1c793977809322d27fcee32971f9905da5a90944568cd625b2649b83",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_lifecycle.cpp",
+    "previous": "f54cfcc298bb0a47528f9e5a85010880b1d46c0eeb288af2ab8ab20bcfa4159b",
+    "current": "f54cfcc298bb0a47528f9e5a85010880b1d46c0eeb288af2ab8ab20bcfa4159b",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_local_readiness.cpp",
+    "previous": "4c7e2e0c28aaf27057e6178bbbc3d34e7ddbf9c5393034804e3eebd7f729b72a",
+    "current": "4c7e2e0c28aaf27057e6178bbbc3d34e7ddbf9c5393034804e3eebd7f729b72a",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_local_terrain.cpp",
+    "previous": "9e86b916ef850ae0305e205cb62aa82ec650929e224ba59d40e9a7ab8e16fc98",
+    "current": "9e86b916ef850ae0305e205cb62aa82ec650929e224ba59d40e9a7ab8e16fc98",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_localized.cpp",
+    "previous": "11465138af209a0be0d608980a8854088eacef9de3becc24c7705c8ae12b1926",
+    "current": "11465138af209a0be0d608980a8854088eacef9de3becc24c7705c8ae12b1926",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_logistics_audit.cpp",
+    "previous": "515119f8db0b40aa6d7a5207a45531f1c595d2ae2067f115db20291e37da346d",
+    "current": "515119f8db0b40aa6d7a5207a45531f1c595d2ae2067f115db20291e37da346d",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_magma_coupling.cpp",
+    "previous": "9259aaf7964aeca77f8c71a7e17bd82ca8c71d91c9cd3ecb2d0e2a7707eadb61",
+    "current": "9259aaf7964aeca77f8c71a7e17bd82ca8c71d91c9cd3ecb2d0e2a7707eadb61",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_managed_access.cpp",
+    "previous": "72f550f6a9e784fc094b832f1579aa00407506bcf1b72a2fb8fcb9897629f059",
+    "current": "72f550f6a9e784fc094b832f1579aa00407506bcf1b72a2fb8fcb9897629f059",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_mixed_level_access.cpp",
+    "previous": "dd2c0a6263dbdc002783cac3ff9e676697dafcead75dc10d8d66ef0e285010d9",
+    "current": "dd2c0a6263dbdc002783cac3ff9e676697dafcead75dc10d8d66ef0e285010d9",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_multi_candidate.cpp",
+    "previous": "f91b59ce1d9177a5fbbd2cdd40dbc3b237a62ed2eb517a5c30456a58f1ae5db5",
+    "current": "f91b59ce1d9177a5fbbd2cdd40dbc3b237a62ed2eb517a5c30456a58f1ae5db5",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_nutrition.cpp",
+    "previous": "3b2f5d9b15cc4d301ae916886e3044dd78548ef6c43cf581078a14fdc1d7fd11",
+    "current": "3b2f5d9b15cc4d301ae916886e3044dd78548ef6c43cf581078a14fdc1d7fd11",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_nutrition_reservations.cpp",
+    "previous": "88d09d4202617505dcde570da6de7ce99a40f4bd66f445a05721ddb43b344304",
+    "current": "88d09d4202617505dcde570da6de7ce99a40f4bd66f445a05721ddb43b344304",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_operational_safety.cpp",
+    "previous": "82d9d44020479c760129b64493a2f2d19817c2aa1862ce1f7e5f39eaf18770b1",
+    "current": "82d9d44020479c760129b64493a2f2d19817c2aa1862ce1f7e5f39eaf18770b1",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_persistent_access.cpp",
+    "previous": "7622a5735d1310ba8e17ca9fa00a9dd4f4d47acf655d094de575cb9693bb5d94",
+    "current": "7622a5735d1310ba8e17ca9fa00a9dd4f4d47acf655d094de575cb9693bb5d94",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_persistent_rescue.cpp",
+    "previous": "cfba2770530f45cb143b7079ce98187deb3d6f36d3e607457607cc1e9441e3f1",
+    "current": "cfba2770530f45cb143b7079ce98187deb3d6f36d3e607457607cc1e9441e3f1",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_phase_atomic.cpp",
+    "previous": "82b6ebe5ae37dda7f178d1eccf5a7971133738c007f3f3d5aae8082cb00b77b8",
+    "current": "82b6ebe5ae37dda7f178d1eccf5a7971133738c007f3f3d5aae8082cb00b77b8",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_phase_coupling.cpp",
+    "previous": "937e963e1fbf563b9e820318dfe6cde999339d56b9c2358f725c97ac8857a88d",
+    "current": "937e963e1fbf563b9e820318dfe6cde999339d56b9c2358f725c97ac8857a88d",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_physical_construction.cpp",
+    "previous": "2237a54b46d97514f69ae60436bf33545119e2eb1440583916c1e296c42b7c8d",
+    "current": "2237a54b46d97514f69ae60436bf33545119e2eb1440583916c1e296c42b7c8d",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_population_stress.cpp",
+    "previous": "ad5b35acff9c43757db506563fa4467c726796122ff5b05dba47ae289da4a0d1",
+    "current": "ad5b35acff9c43757db506563fa4467c726796122ff5b05dba47ae289da4a0d1",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_precise_access.cpp",
+    "previous": "b5df9cb042c477541810679bb90633de5aa2547ee40d8875446ebe7e5f5489db",
+    "current": "b5df9cb042c477541810679bb90633de5aa2547ee40d8875446ebe7e5f5489db",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_production_safety.cpp",
+    "previous": "042cd0925afe8b4b07b25b5c00f611ac124d8a62d47ab05200029d9e4d1d114d",
+    "current": "042cd0925afe8b4b07b25b5c00f611ac124d8a62d47ab05200029d9e4d1d114d",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_quantity_crafting.cpp",
+    "previous": "236ad52cc24c635e5525ff528f726aaa639996faa5c503efd242dd4c22452021",
+    "current": "236ad52cc24c635e5525ff528f726aaa639996faa5c503efd242dd4c22452021",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_reactive_access.cpp",
+    "previous": "b5582e3a6dad9dccaa6bb5c2ee9c70925e2c308dfdb3f0ebf0b80fc9160dadde",
+    "current": "b5582e3a6dad9dccaa6bb5c2ee9c70925e2c308dfdb3f0ebf0b80fc9160dadde",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_ready_workshops.cpp",
+    "previous": "328addbc4a1f703a43d24249bde8b00ed8fa08106b5ab02dae06e74ec1c084b2",
+    "current": "328addbc4a1f703a43d24249bde8b00ed8fa08106b5ab02dae06e74ec1c084b2",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_recipe_readiness.cpp",
+    "previous": "baa87c76305c4d8317a7e5a90629259e614d8409aee4592416f8abba75a8a997",
+    "current": "baa87c76305c4d8317a7e5a90629259e614d8409aee4592416f8abba75a8a997",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_reconstruction_policy.cpp",
+    "previous": "a87b882287c04beb3d3316a930c216a5a03656e58b4c4d8d1e5b324165b43bd5",
+    "current": "a87b882287c04beb3d3316a930c216a5a03656e58b4c4d8d1e5b324165b43bd5",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_region_evacuation.cpp",
+    "previous": "22ff9f66942b969dd3fb03a80178b3361c6fa3dff9bdea1337887e8cf5de33fd",
+    "current": "22ff9f66942b969dd3fb03a80178b3361c6fa3dff9bdea1337887e8cf5de33fd",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_rescue.cpp",
+    "previous": "e6a60b24bb0a1422eb2393e746a140fde82fba961178b0b90c526c0ac063a5e0",
+    "current": "e6a60b24bb0a1422eb2393e746a140fde82fba961178b0b90c526c0ac063a5e0",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_rescue_ablation.cpp",
+    "previous": "20e698a6f775912ac6c15b3ba31b63d7987e8b21aad03b33b50887abe027bc17",
+    "current": "20e698a6f775912ac6c15b3ba31b63d7987e8b21aad03b33b50887abe027bc17",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_rescue_adaptive.cpp",
+    "previous": "be13fae33e715547f9cf03f446b82430a0c5c833b68efb3b6f6bfd5647f9d43a",
+    "current": "be13fae33e715547f9cf03f446b82430a0c5c833b68efb3b6f6bfd5647f9d43a",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_rescue_adversarial.cpp",
+    "previous": "43c6ef72c047d2cfa86ffe96bc89de20dfc01a0494ba161c2e19ec76cd84f859",
+    "current": "43c6ef72c047d2cfa86ffe96bc89de20dfc01a0494ba161c2e19ec76cd84f859",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_rescue_capacity.cpp",
+    "previous": "0f437f4991019216c8899f00e0c1573e46073c317c84c543f363cfcb97fec96e",
+    "current": "0f437f4991019216c8899f00e0c1573e46073c317c84c543f363cfcb97fec96e",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_rescue_combined.cpp",
+    "previous": "396aab046dad68e654bf503ddeac2acfa8b4c3f0607affac1d786f3ced9d0b66",
+    "current": "396aab046dad68e654bf503ddeac2acfa8b4c3f0607affac1d786f3ced9d0b66",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_rescue_comparison.cpp",
+    "previous": "12fbc6cc54b4bafe322d3222fbf4dc4749b5a3f5c956c2580cb9af876052c0bf",
+    "current": "12fbc6cc54b4bafe322d3222fbf4dc4749b5a3f5c956c2580cb9af876052c0bf",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_rescue_cooldown.cpp",
+    "previous": "7eb5a4098220a6532f22afc786e984119fea7c0a2d019ca1b3c72eebf878917e",
+    "current": "7eb5a4098220a6532f22afc786e984119fea7c0a2d019ca1b3c72eebf878917e",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_rescue_deadline.cpp",
+    "previous": "2f1de5e486960e79c188542e961959283ffc0ae5ca0c7912b5f05ba9e9627406",
+    "current": "2f1de5e486960e79c188542e961959283ffc0ae5ca0c7912b5f05ba9e9627406",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_rescue_discovery.cpp",
+    "previous": "110ad14e3f0628165453b0526a6d8fe9742f28b9bd8fe2035e243c2c9ffc331e",
+    "current": "110ad14e3f0628165453b0526a6d8fe9742f28b9bd8fe2035e243c2c9ffc331e",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_rescue_gravity.cpp",
+    "previous": "ba9c39d9943703c3f8c4da8dba76f898359272f9fc595b89731d76bdc8cfd04c",
+    "current": "ba9c39d9943703c3f8c4da8dba76f898359272f9fc595b89731d76bdc8cfd04c",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_rescue_lifecycle.cpp",
+    "previous": "6d7a708e522cc18f3d0953367b0e2beee58ffa419a68e9af87564dac54f78f8c",
+    "current": "6d7a708e522cc18f3d0953367b0e2beee58ffa419a68e9af87564dac54f78f8c",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_rescue_localized.cpp",
+    "previous": "e6e2b439a0de9a2c5a4fd73f9204ea975b05d63c0813c1eb47667f5a20a20d61",
+    "current": "e6e2b439a0de9a2c5a4fd73f9204ea975b05d63c0813c1eb47667f5a20a20d61",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_rescue_ranking.cpp",
+    "previous": "d5507c7f7321d14c89992673836163c0655729d556bdac51d5b1ccba019139c5",
+    "current": "d5507c7f7321d14c89992673836163c0655729d556bdac51d5b1ccba019139c5",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_rescue_saturation.cpp",
+    "previous": "ac0f26aea5e86383aee70124d5283b5132d1183fdc53ef5ef26d75da5ae9289c",
+    "current": "ac0f26aea5e86383aee70124d5283b5132d1183fdc53ef5ef26d75da5ae9289c",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_rescue_stress.cpp",
+    "previous": "5dfea2a53eae735711791d8135b1c18866be11af82da1ed5493c7cf266f55e43",
+    "current": "5dfea2a53eae735711791d8135b1c18866be11af82da1ed5493c7cf266f55e43",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_resilient_logistics.cpp",
+    "previous": "3a833b1fe5ed817b69dbad6edced3826f3fd823d6cefe0960670d0c8aab8a19b",
+    "current": "3a833b1fe5ed817b69dbad6edced3826f3fd823d6cefe0960670d0c8aab8a19b",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_resource_accessibility.cpp",
+    "previous": "423d8d2b95bc19e613212a087e2ba00bc15f587b4e9c95091e3cf99ff11a796b",
+    "current": "423d8d2b95bc19e613212a087e2ba00bc15f587b4e9c95091e3cf99ff11a796b",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_resource_burial.cpp",
+    "previous": "3d89c6d64c71783c7ae5d2c4f5e3fdbadd52eff512c9925390dbb916f3e4705b",
+    "current": "3d89c6d64c71783c7ae5d2c4f5e3fdbadd52eff512c9925390dbb916f3e4705b",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_resource_spatial.cpp",
+    "previous": "24e24bfca09d8667abeeb2c8516f845d8a43eec709e8489e3270c522f7cffe67",
+    "current": "24e24bfca09d8667abeeb2c8516f845d8a43eec709e8489e3270c522f7cffe67",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_scalable_workshops.cpp",
+    "previous": "1719b284de7251ec4c4cbfdc0e14749bddff6b3c1af69895a8e65b7a913715c2",
+    "current": "1719b284de7251ec4c4cbfdc0e14749bddff6b3c1af69895a8e65b7a913715c2",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_schedule.cpp",
+    "previous": "f5b658f106679c8c97f74dc085f65d31737530914ac20b1f55e4e7b5cb91e59d",
+    "current": "f5b658f106679c8c97f74dc085f65d31737530914ac20b1f55e4e7b5cb91e59d",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_schedule_stress.cpp",
+    "previous": "d6cff2745e7354b7908a3b42c08fb723030c8981b752fd8e844f34630fa462e1",
+    "current": "d6cff2745e7354b7908a3b42c08fb723030c8981b752fd8e844f34630fa462e1",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_scheduled_demolition.cpp",
+    "previous": "f119ce7e1902a9b187916863e88d9129f1a2880a3494d11214668813e208da42",
+    "current": "f119ce7e1902a9b187916863e88d9129f1a2880a3494d11214668813e208da42",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_scheduled_operations.cpp",
+    "previous": "7f41a267e305ef5eaa0301d6f99b7fd52947259ff679e0041f21534eda35b2d2",
+    "current": "7f41a267e305ef5eaa0301d6f99b7fd52947259ff679e0041f21534eda35b2d2",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_scheduling_closure.cpp",
+    "previous": "2452cca686a9ab6aa8f1c6b7071fe75361865f5d70b75cac33676ad7b1109049",
+    "current": "2452cca686a9ab6aa8f1c6b7071fe75361865f5d70b75cac33676ad7b1109049",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_smelting.cpp",
+    "previous": "f0e292e388c7655682ab686910cae19fa603c5b2a4b19346496dfb6e8e75b992",
+    "current": "f0e292e388c7655682ab686910cae19fa603c5b2a4b19346496dfb6e8e75b992",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_stacked_access.cpp",
+    "previous": "3b51dcd79edee10c076ad996d087586c543ef4e88d4f335e5435b7fc76ea39af",
+    "current": "3b51dcd79edee10c076ad996d087586c543ef4e88d4f335e5435b7fc76ea39af",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_stair_reconstruction.cpp",
+    "previous": "6a39842f6e6dfba4c81f12cbeed1c0e1f08df6b9f6c9503dacbafb5c96a23c15",
+    "current": "6a39842f6e6dfba4c81f12cbeed1c0e1f08df6b9f6c9503dacbafb5c96a23c15",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_stair_support.cpp",
+    "previous": "7fa4455eaac999dd69286d2859cc3b979d14c8adfca8b84e6dc159920c382c0b",
+    "current": "7fa4455eaac999dd69286d2859cc3b979d14c8adfca8b84e6dc159920c382c0b",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_staircase.cpp",
+    "previous": "79fbcf00c04516d562843b3175008d3ec87ac7617e32a5962331b55a53dbf42a",
+    "current": "79fbcf00c04516d562843b3175008d3ec87ac7617e32a5962331b55a53dbf42a",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_stockpile_collapse.cpp",
+    "previous": "440688f8c701fc80c9f5f2f59cbfbf95527a4aea93639357dc32b53e8c90c910",
+    "current": "440688f8c701fc80c9f5f2f59cbfbf95527a4aea93639357dc32b53e8c90c910",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_stockpiles.cpp",
+    "previous": "3beebface518788316b905c3cbd0e608231196b2fb01859c6cdeb095440ad590",
+    "current": "3beebface518788316b905c3cbd0e608231196b2fb01859c6cdeb095440ad590",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_stored_crafting.cpp",
+    "previous": "6ff19bd67ed35c61a1719c686b79c0c90f7450fe0b168b910cb796a76faa1ee2",
+    "current": "6ff19bd67ed35c61a1719c686b79c0c90f7450fe0b168b910cb796a76faa1ee2",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_strength_coupling.cpp",
+    "previous": "5b626fb2b32d313652c698a2aba91020aa46416f32b0f7242ed6fe3cfc24a191",
+    "current": "5b626fb2b32d313652c698a2aba91020aa46416f32b0f7242ed6fe3cfc24a191",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_support_graph.cpp",
+    "previous": "899b5462031e652503b0d73f320b456de6697488bfbc790d5336b008d4fde979",
+    "current": "899b5462031e652503b0d73f320b456de6697488bfbc790d5336b008d4fde979",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_surface_debris.cpp",
+    "previous": "8d762fc7830e3a9b49a457a129b4e21346e5b1147665ed1082e957700e9de18a",
+    "current": "8d762fc7830e3a9b49a457a129b4e21346e5b1147665ed1082e957700e9de18a",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_surface_gravity.cpp",
+    "previous": "84284cee812c837836d5433066559854dd10b446c5f190aa0d850123bd2878dc",
+    "current": "84284cee812c837836d5433066559854dd10b446c5f190aa0d850123bd2878dc",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_surface_navigation.cpp",
+    "previous": "ee3c9a3cbf067746b51c9f16c9b5e0903bc46039833ec3ee6a8e3b5665e47f73",
+    "current": "ee3c9a3cbf067746b51c9f16c9b5e0903bc46039833ec3ee6a8e3b5665e47f73",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_terrain_readiness.cpp",
+    "previous": "adfda187f7e1a35ad3bd53533c44e9607410896e2311a0f0d462a45d195f22a3",
+    "current": "adfda187f7e1a35ad3bd53533c44e9607410896e2311a0f0d462a45d195f22a3",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_thermal_coupling.cpp",
+    "previous": "2809636e12485544f52c72563e4f4f7f8d67a1e11d785338d27ef23bdfb7ce8b",
+    "current": "2809636e12485544f52c72563e4f4f7f8d67a1e11d785338d27ef23bdfb7ce8b",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_thermal_egress.cpp",
+    "previous": "298c453df82fc5e8d9a0eb57474d20227c7e5fd794414ffd35f1fe79cb9e1438",
+    "current": "298c453df82fc5e8d9a0eb57474d20227c7e5fd794414ffd35f1fe79cb9e1438",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_thermal_safety.cpp",
+    "previous": "1cf086aa16c20ef6dcae45f0df0d0581d66d18ec4e9d30cbfa3491841413d416",
+    "current": "1cf086aa16c20ef6dcae45f0df0d0581d66d18ec4e9d30cbfa3491841413d416",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_thermal_scale.cpp",
+    "previous": "c15f80ab350549daad0ee359dcb6b5ecf2893102982c496e25b9640c1cc694ae",
+    "current": "c15f80ab350549daad0ee359dcb6b5ecf2893102982c496e25b9640c1cc694ae",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_vertical_access.cpp",
+    "previous": "874eab8ad4aa8587f89bd5a7d43f1138f49b69a18e4b8e0637f9e76d7dace417",
+    "current": "874eab8ad4aa8587f89bd5a7d43f1138f49b69a18e4b8e0637f9e76d7dace417",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_vertical_persistence.cpp",
+    "previous": "bf160fdaccc73a0f088fac8dc69b0f78d56e4b5858d7deb3a8b5448a0cc6980a",
+    "current": "bf160fdaccc73a0f088fac8dc69b0f78d56e4b5858d7deb3a8b5448a0cc6980a",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_vertical_rescue.cpp",
+    "previous": "96e07ea175c9222ae1187c5ba7a9e5bb6f98394f480c9e72c7a41d534a61ed0b",
+    "current": "96e07ea175c9222ae1187c5ba7a9e5bb6f98394f480c9e72c7a41d534a61ed0b",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_workshops.cpp",
+    "previous": "d467e129c7eef3cde8d9b58f6b4669bc7d9f655f3d75a14951199cf5149420ac",
+    "current": "d467e129c7eef3cde8d9b58f6b4669bc7d9f655f3d75a14951199cf5149420ac",
+    "equal": true
+  },
+  {
+    "path": "tests/structural_world.cpp",
+    "previous": "c708d13d2b4fa23003c137f573ecae56b460430a66669264d6897c993dbbdc99",
+    "current": "c708d13d2b4fa23003c137f573ecae56b460430a66669264d6897c993dbbdc99",
+    "equal": true
+  },
+  {
+    "path": "tests/sustainability.cpp",
+    "previous": "b211a275bfd2558e35b4abe993c940bc787e1db54746e9c3237ad512acf1aeef",
+    "current": "b211a275bfd2558e35b4abe993c940bc787e1db54746e9c3237ad512acf1aeef",
+    "equal": true
+  },
+  {
+    "path": "tests/test.cpp",
+    "previous": "60ad4e1bdd44f443de3fc4178f3d7fdcad8359853d78f87533ac78032f58a3e8",
+    "current": "60ad4e1bdd44f443de3fc4178f3d7fdcad8359853d78f87533ac78032f58a3e8",
+    "equal": true
+  },
+  {
+    "path": "tests/thermal.cpp",
+    "previous": "7c0b94ec9fd4ee116ce9a69bc1dd71b548e7076ead9ed680ce3ca135df9fa9f1",
+    "current": "7c0b94ec9fd4ee116ce9a69bc1dd71b548e7076ead9ed680ce3ca135df9fa9f1",
+    "equal": true
+  },
+  {
+    "path": "tests/thermal_economy_stress.cpp",
+    "previous": "cd0199e929876498870934e2ce93f9c6270150785fe7380e46595ebdee3e099f",
+    "current": "cd0199e929876498870934e2ce93f9c6270150785fe7380e46595ebdee3e099f",
+    "equal": true
+  },
+  {
+    "path": "tests/thermal_fairness.cpp",
+    "previous": "53650551cc8f80c5cb4af9940553b5ecc477441118d07e4b83fe3c44211c9069",
+    "current": "53650551cc8f80c5cb4af9940553b5ecc477441118d07e4b83fe3c44211c9069",
+    "equal": true
+  },
+  {
+    "path": "tests/thermal_hazards.cpp",
+    "previous": "a76428e09552d6a155c427ad4f55e3983fbf3c8114486a8505ebb95e25b6f160",
+    "current": "a76428e09552d6a155c427ad4f55e3983fbf3c8114486a8505ebb95e25b6f160",
+    "equal": true
+  },
+  {
+    "path": "tests/thermal_hydraulic.cpp",
+    "previous": "810ad8885b20e8ca3d1d209d3a3f2e70ea18adf178db2241c73a5c7e13977622",
+    "current": "810ad8885b20e8ca3d1d209d3a3f2e70ea18adf178db2241c73a5c7e13977622",
+    "equal": true
+  },
+  {
+    "path": "tests/topology.cpp",
+    "previous": "a1df17ba300e0e84995db3898e0027b52ca5aa8a55da9c66e65f744c566670d6",
+    "current": "a1df17ba300e0e84995db3898e0027b52ca5aa8a55da9c66e65f744c566670d6",
+    "equal": true
+  },
+  {
+    "path": "tests/vapor.cpp",
+    "previous": "7a127c37ee644d7dcf6b2dbd671571365321b16ca881f0812fb7041c5d10e98d",
+    "current": "7a127c37ee644d7dcf6b2dbd671571365321b16ca881f0812fb7041c5d10e98d",
+    "equal": true
+  },
+  {
+    "path": "validation/platform/FortressPlatformBuild.cs",
+    "previous": "d1c48ec3245c845300a9063d559edc77d60eef366e2ea36c55af622d10ddd162",
+    "current": "d1c48ec3245c845300a9063d559edc77d60eef366e2ea36c55af622d10ddd162",
+    "equal": true
+  },
+  {
+    "path": "validation/platform/FortressPlatformLayouts.generated.cs",
+    "previous": "42b2d607498c625814880dedd39c3b237885edee542e811917e7fe13cf72f40e",
+    "current": "42b2d607498c625814880dedd39c3b237885edee542e811917e7fe13cf72f40e",
+    "equal": true
+  },
+  {
+    "path": "validation/platform/FortressPlatformSmoke.cs",
+    "previous": "74314813700793317b6fa4e1a64c9aff880c0ee2eeb21e579f07746d551e5959",
+    "current": "74314813700793317b6fa4e1a64c9aff880c0ee2eeb21e579f07746d551e5959",
+    "equal": true
+  },
+  {
+    "path": "validation/platform/README.md",
+    "previous": "2c102ab6d31c112cc3c2a011557b40074657260ff35defa1d4a80cd10486e95a",
+    "current": "2c102ab6d31c112cc3c2a011557b40074657260ff35defa1d4a80cd10486e95a",
+    "equal": true
+  },
+  {
+    "path": "validation/platform/abi_contract.json",
+    "previous": "c09eddc20a1f6f7882ea96fc36d8b086b9c04ac407dafedb13ba5d818d67b921",
+    "current": "c09eddc20a1f6f7882ea96fc36d8b086b9c04ac407dafedb13ba5d818d67b921",
+    "equal": true
+  },
+  {
+    "path": "validation/platform/abi_exports.generated.h",
+    "previous": "4b03e13cce2258a05b844483e9b036bfdd2e7e92bf927a27c1b816092e42f86d",
+    "current": "4b03e13cce2258a05b844483e9b036bfdd2e7e92bf927a27c1b816092e42f86d",
+    "equal": true
+  },
+  {
+    "path": "validation/platform/abi_layout.generated.h",
+    "previous": "06bbf4d022105e0d1eeee5deeb53c2aef53ee41bd8d186758d82ef6dd7aca6d3",
+    "current": "06bbf4d022105e0d1eeee5deeb53c2aef53ee41bd8d186758d82ef6dd7aca6d3",
+    "equal": true
+  },
+  {
+    "path": "validation/platform/audit_bindings.py",
+    "previous": "7319b5a8f1864760ed58ad5301fe512177a294085376d5f57e2569a0a5ad5f69",
+    "current": "7319b5a8f1864760ed58ad5301fe512177a294085376d5f57e2569a0a5ad5f69",
+    "equal": true
+  },
+  {
+    "path": "validation/platform/check_managed_fixture_assumptions.py",
+    "previous": "8f891347ae3ddcb058256665005477bc37018d9202c96105833c3e3b67510f7c",
+    "current": "8f891347ae3ddcb058256665005477bc37018d9202c96105833c3e3b67510f7c",
+    "equal": true
+  },
+  {
+    "path": "validation/platform/layout_probe.cpp",
+    "previous": "92747242f7ab3d89f2b71b611ae2a266779ce16939dc55c33d35db8465847fb5",
+    "current": "92747242f7ab3d89f2b71b611ae2a266779ce16939dc55c33d35db8465847fb5",
+    "equal": true
+  },
+  {
+    "path": "validation/platform/native_probe.cpp",
+    "previous": "1bf0ebddf0a6308b855526aa446109499a3748d5513d02cbd96b46643e5c821c",
+    "current": "1bf0ebddf0a6308b855526aa446109499a3748d5513d02cbd96b46643e5c821c",
+    "equal": true
+  }
+]

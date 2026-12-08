@@ -1,0 +1,24 @@
+{
+  "baseline_sha256": "280947a2eb478e8af90f6315967b976c30e335e3a72b3b9d057f6bf081c51e93",
+  "baseline_crc": "PASS",
+  "changed_existing_files": [
+    "ENGINEERING_ROADMAP.md",
+    "Qualify-WindowsUnity.ps1",
+    "README.md"
+  ],
+  "added_files": [
+    "ENGINEERING_V35_8D4D2G3D97.md",
+    "validation/stage397/audit-platform-evidence.py",
+    "validation/stage397/binding-audit.log",
+    "validation/stage397/environment.txt",
+    "validation/stage397/layout-compile.exit",
+    "validation/stage397/layout-compile.log",
+    "validation/stage397/memory-disposition.json",
+    "validation/stage397/platform-audit-selftest.log",
+    "validation/stage397/release-gates.json",
+    "validation/stage397/test-platform-audit.py",
+    "validation/stage397/verified-linux-evidence.json"
+  ],
+  "removed_files": [],
+  "production_inputs_unchanged": true
+}

@@ -1,0 +1,28 @@
+Internal ctest changing into directory: /tmp/groundbuild
+UpdateCTestConfiguration  from :/tmp/groundbuild/DartConfiguration.tcl
+Parse Config file:/tmp/groundbuild/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/groundbuild/DartConfiguration.tcl
+Parse Config file:/tmp/groundbuild/DartConfiguration.tcl
+Test project /tmp/groundbuild
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 108
+    Start 108: structural_foundation_tests
+
+108: Test command: /tmp/groundbuild/structural_foundation_tests
+108: Working Directory: /tmp/groundbuild
+108: Test timeout computed to be: 1500
+108: deep foundation removal: bridge failure while carrying, original worker/item landing, malformed checkpoint, audit and replay PASS ticks=55
+108: physical column/platform, disconnected chain and dependent surface destruction PASS ticks=74
+1/1 Test #108: structural_foundation_tests ......   Passed    0.01 sec
+
+The following tests passed:
+	structural_foundation_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.01 sec

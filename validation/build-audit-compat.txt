@@ -1,0 +1,8 @@
+Building CXX object CMakeFiles/structural_resilient_logistics_tests.dir/tests/structural_resilient_logistics.cpp.o
+Linking CXX executable structural_resilient_logistics_tests
+Built target structural_resilient_logistics_tests
+[  0%] Building CXX object CMakeFiles/structural_dynamic_staging_tests.dir/tests/structural_dynamic_staging.cpp.o
+gmake[3]: *** [CMakeFiles/structural_dynamic_staging_tests.dir/build.make:79: CMakeFiles/structural_dynamic_staging_tests.dir/tests/structural_dynamic_staging.cpp.o] Terminated
+gmake[2]: *** [CMakeFiles/Makefile2:4762: CMakeFiles/structural_dynamic_staging_tests.dir/all] Terminated
+gmake[1]: *** [CMakeFiles/Makefile2:4769: CMakeFiles/structural_dynamic_staging_tests.dir/rule] Terminated
+gmake: *** [Makefile:1934: structural_dynamic_staging_tests] Terminated

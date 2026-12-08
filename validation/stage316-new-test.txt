@@ -1,0 +1,7 @@
+legacy nutrition: no reservation at tick 1
+indexed nutrition: 192 isolated, 4 original provisions consumed, tick=8 candidate visits=6 checkpoint and replay PASS
+workshop components: 24 isolated, 1 local, 32 warm queries, reservation and split/merge PASS tick=32
+incremental destinations=24 extra scans=0; two internal moves extra pool scans=0 PASS
+mixed disaster candidate worker=238 tick=42 held=32
+mixed disaster: alive=512 pending=0 assigned=1 recovered=1 tick=183
+blocked workshop comparison: legacy candidates=65536 indexed candidates=512 group build visits=2560 single-run ms=6.34408/2.11622 authoritative inner bytes identical

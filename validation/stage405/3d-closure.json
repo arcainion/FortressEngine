@@ -1,0 +1,11 @@
+{
+  "baseline_archive": "FortressEngine-0.35.8d.4d.2g.3d.104.zip",
+  "archive_sha256": "6690e0e17820ba4712e475ee4b197ab9da9ff156e654ec830d841c3336ab740d",
+  "production_sha256": "0f8893d81a199cc2cbfe01fdd6a45388857136b7783e0ab5e5cbd14da611345a",
+  "technical_gate": true,
+  "formal_memory_disposition": "OWNER_ACCEPTED_SCOPED_PROFILE",
+  "formal_closure": true,
+  "approval": "I accept the scoped rollback memory qualification and approve formal closure of the v0.35.8d.4d.2g.3d series. Proceed with v0.35.8d.4d.2g.4 \u2014 Generalized multi-cell physical bridges.",
+  "prior_release_gate_sha256": "294914961b6d2618cdfb98e1b8c9cac43398032cd8015e600cb689fe26642428",
+  "qualification_evidence": "Historical v3d.104 gate; not a new run."
+}

@@ -1,0 +1,10 @@
+{
+  "structural_gravity_safety_tests": "bd58699f2a62b9782173347715b5ce97d1b2621db569427e6ea59a123489389f",
+  "structural_emergency_gravity_tests": "6135bd10ffcaf5c662c482e7d97bf884c6d9027e96028e130a100fecb5d14f5f",
+  "structural_rescue_gravity_tests": "c720b790b4bcaa9682adc0c0e467090cef1b75a90a64ce0fef38c7fcf7b1306c",
+  "structural_hydrology_tests": "eae7deb519e04c97825d80fffa49cc009a0b7fbdf4843232da6787071f97d35b",
+  "structural_foundation_tests": "615f08a3dc3a5f84543c7f7ba94c775491fe158a31d2b6e2d8d3904b903d55ae",
+  "structural_support_graph_tests": "048b1d03519aa7c71fd2eafe3f4c351bc3147ee1ad1fb2e0d6c84a9372bda235",
+  "structural_graph_failure_tests": "b182be70e050acd34593a6daf16fb3ea1aa976f0fbf757d2d36bcd5c6ca4a07d",
+  "structural_graph_recovery_tests": "a0539fac77dcb9cb9a9f0c980993a6d842a45e55799ff5c0c3019d2f27fa3730"
+}

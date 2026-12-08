@@ -1,0 +1,253 @@
+--- a/src/engine.cpp
++++ b/src/engine.cpp
+@@ -1145,6 +1145,17 @@
+  }
+  // Reconcile assignments before rescue or worker decisions without creating items.
+  void reconcile_hauling(){if(!resilientLogistics)return;for(size_t i=0;i<hauling.size();++i){if(hauling[i]<0)continue;const auto& d=dwarves[i];const auto& v=items[hauling[i]];int a=index(d.x,d.y,d.z);bool heldDisconnected=false;if(surfaceNavigation){auto held=smeltHeld.equal_range(v.destination);for(auto h=held.first;h!=held.second;++h){if(!connected(items[h->second].tile,v.destination)){heldDisconnected=true;break;}}}if(!d.health||(burial&&burial->buried(uint32_t(i+1)))||!pass(a)||!pass(v.tile)||!pass(v.destination)||!structuralStockpiles.count(v.destination)||heldDisconnected||(surfaceNavigation&&(!connected(a,v.tile)||!connected(v.tile,v.destination))))drop_haul(i,!d.health?4:(burial&&burial->buried(uint32_t(i+1)))?3:1);}}
++ // A registered span may use a physical column immediately under a bank
++ // or an interior deck cell. Geometry persists during a disaster, so the
++ // association must not depend on the column currently being supported.
++ bool bridge_column_site(int site)const{
++  if(site<0||site>=int(tiles.size()))return false;
++  const int above=neighbors(site)[5];if(above<0)return false;
++  for(const auto& plan:bridgePlans){int stride=0,length=0;
++   if(bridge_geometry(plan.first,plan.second,stride,length)&&above>=plan.first&&above<=plan.second&&(above-plan.first)%stride==0)return true;
++  }
++  return false;
++ }
+  // Recovery ownership is derived from authoritative bridge provenance, not
+  // from a second inventory or a transient worker reservation. Ordinary clearance
+  // and stockpile transport may still move a protected kit.
+@@ -1153,12 +1164,24 @@
+   const int target=construction_target(staging);
+   for(const auto& plan:bridgePlans){int stride=0,length=0;
+    if(!bridge_geometry(plan.first,plan.second,stride,length))continue;
+-   for(int site=plan.first+stride;site<plan.second;site+=stride){
+-    if(site==target)continue;
+-    auto pending=pendingInfrastructureRepair.find(site);
+-    if(pending!=pendingInfrastructureRepair.end()&&pending->second==candidate)return true;
+-    if(destroyedSurfaces.count(site)){auto kit=surfaceKits.find(site);
+-     if(kit!=surfaceKits.end()&&kit->second==candidate)return true;}
++   for(int site=plan.first;site<=plan.second;site+=stride){
++    if(site!=target&&site!=plan.first&&site!=plan.second){
++     auto pending=pendingInfrastructureRepair.find(site);
++     if(pending!=pendingInfrastructureRepair.end()&&pending->second==candidate)return true;
++     if(destroyedSurfaces.count(site)){auto kit=surfaceKits.find(site);
++      if(kit!=surfaceKits.end()&&kit->second==candidate)return true;}
++    }
++    const int below=neighbors(site)[4];
++    if(below<0||below==target)continue;
++    // Pending repair records are also used by floors, stairs and bridges.
++    // Only a physical column under the span owns a support-material claim.
++    auto pending=pendingInfrastructureRepair.find(below);
++    if(pending!=pendingInfrastructureRepair.end()&&pending->second==candidate){
++     int stage=reconstruction_stage(below);
++     if(stage>=0&&structuralWorkshops.at(stage).recipe==14)return true;
++    }
++    if(destroyedColumns.count(below)){auto kit=columnKits.find(below);
++     if(kit!=columnKits.end()&&kit->second==candidate)return true;}
+    }
+   }
+   return false;
+@@ -1222,7 +1245,7 @@
+        // recoverable kit is in a normal haul. Preserve existing fallback if the
+        // original has already been consumed or is disconnected from the stage.
+        const auto& original=items[candidate];
+-       if(automaticBridgeSpans&&job.recipe==13&&bridge_span(target).first>=0&&
++       if(automaticBridgeSpans&&((job.recipe==13&&bridge_span(target).first>=0)||(job.recipe==14&&bridge_column_site(target)))&&
+           (original.state==1||original.state==2)&&connected(original.tile,b))continue;
+       }
+      }
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1515,3 +1515,12 @@
+  add_test(NAME physical_bridge_atomic_tests COMMAND physical_bridge_atomic_tests)
+  add_test(NAME physical_bridge_salvage_atomic_tests COMMAND physical_bridge_atomic_tests "${CMAKE_CURRENT_SOURCE_DIR}/validation/stage409/salvage-input.checkpoint")
+ endif()
++
++# v4.7 support material claims and integrated bridge industrial recovery.
++if(BUILD_TESTING)
++ add_executable(physical_bridge_industry_tests tests/physical_bridge_industry.cpp)
++ target_link_libraries(physical_bridge_industry_tests PRIVATE FortressEngine)
++ add_test(NAME physical_bridge_bank_claim_tests COMMAND physical_bridge_industry_tests bank)
++ add_test(NAME physical_bridge_industry_recovery_tests COMMAND physical_bridge_industry_tests industry)
++ add_test(NAME physical_bridge_carry_fall_replacement_tests COMMAND physical_bridge_industry_tests fall)
++endif()
+--- a/tests/physical_bridge_industry.cpp
++++ b/tests/physical_bridge_industry.cpp
+@@ -0,0 +1,76 @@
++#include <map>
++#define main recovery_test_main
++#include "physical_bridge_recovery.cpp"
++#undef main
++
++static int bank_claim(){
++ DFConfig c{8,8,8,2,42};World w(df_create(&c),df_destroy);CHECK(w);auto n=w.get();auto initial=snap(n);CHECK(!df_journal_begin(n)&&thermal_modes(n));DFDwarf workers[2];CHECK(df_copy_dwarves(n,workers,2)==2);int z=workers[0].z;
++ auto tick=[&](){return !df_step(n,1)&&audit(n);};auto status=[&](int x,int y,int zz,int type){int k=0;int rc=df_get_structural_infrastructure(n,x,y,zz,&k);return k==type?rc:0;};
++ for(int y=0;y<8;++y)for(int x=2;x<=5;++x)CHECK(!df_fluid_excavate(n,x,y,z-1));
++ CHECK(!df_fluid_excavate(n,1,0,z-1)&&!df_fluid_excavate(n,1,1,z-1)&&!df_set_stairs(n,1,1,z-1)&&!df_set_stairs(n,1,1,z));
++ CHECK(!df_designate_structural_infrastructure(n,1,0,z-1,2,4)&&!df_supply_structural_item(n,4,0,0,z));
++ for(int t=0;t<350&&status(1,0,z-1,4)!=2;++t)CHECK(tick());int r=0,uid=0;CHECK(df_get_construction_provenance(n,1,0,z-1,&r,&uid)==2&&r==14&&uid==1);
++ CHECK(!df_enable_automatic_bridge_spans(n)&&!df_designate_bridge_span(n,1,0,6,0,z));for(int k=0;k<4;++k)CHECK(!df_supply_structural_item(n,4,0,0,z));
++ auto count=[&](){int sum=0;for(int x=2;x<=5;++x)sum+=status(x,0,z,3)==2;return sum;};for(int t=0;t<800&&count()!=4;++t)CHECK(tick());CHECK(count()==4);
++ CHECK(!df_set_reconstruction_enabled(n,1,0,z-1,0));for(int y=2;y<=5;++y)CHECK(!df_designate_structural_stockpile(n,0,y,z));
++ for(int t=0;t<150&&status(1,0,z-1,4)==2;++t){for(int k=0;k<10;++k)CHECK(!df_add_heat(n,1,0,z-1));CHECK(tick());}CHECK(df_get_construction_provenance(n,1,0,z-1,&r,&uid)==3&&uid==1&&count()==4);
++ // Cool the failed bank, then offer a competing wall. Its only masonry would
++ // be the protected original support kit, even while reconstruction is disabled.
++ for(int t=0;t<100;++t){for(int x=0;x<=2;++x)for(int zz=z-1;zz<=z;++zz){DFThermalTile temp{};CHECK(!df_get_thermal_tile(n,x,0,zz,&temp));for(int k=0;k<30&&temp.temperature>300;++k)CHECK(!df_remove_heat(n,x,0,zz)&&!df_get_thermal_tile(n,x,0,zz,&temp));}CHECK(tick());}
++ CHECK(!df_designate_structural_wall(n,1,7,z,1));for(int t=0;t<150;++t)CHECK(tick());int wall=0;CHECK(df_get_construction_provenance(n,1,7,z,&r,&wall)!=2);
++ std::vector<DFItem> live(df_copy_items(n,nullptr,0));CHECK(df_copy_items(n,live.data(),int(live.size()))==int(live.size()));bool protected_live=false;for(auto i:live)if(i.id==uid&&i.type==4)protected_live=true;CHECK(protected_live&&checkpoint(n));
++ std::cout<<"bank kit "<<uid<<" remains live under competing wall demand\n";
++ CHECK(!df_supply_structural_item(n,4,0,7,z));for(int t=0;t<500&&df_get_construction_provenance(n,1,7,z,&r,&wall)!=2;++t)CHECK(tick());CHECK(df_get_construction_provenance(n,1,7,z,&r,&wall)==2&&wall==6);
++ CHECK(!df_set_reconstruction_enabled(n,1,0,z-1,1));int rebuilt=0;for(int t=0;t<600&&df_get_construction_provenance(n,1,0,z-1,&r,&rebuilt)!=2;++t)CHECK(tick());CHECK(df_get_construction_provenance(n,1,0,z-1,&r,&rebuilt)==2&&rebuilt==uid&&r==14&&count()==4);
++ std::cout<<"wall UID="<<wall<<" rebuilt bank UID="<<rebuilt<<"\n";CHECK(finish(n,initial));return 0;
++}
++
++static int industry(){
++ DFConfig c{16,8,8,2,42};World w(df_create(&c),df_destroy);CHECK(w);auto n=w.get();auto initial=snap(n);CHECK(!df_journal_begin(n)&&modes(n));DFDwarf workers[2];CHECK(df_copy_dwarves(n,workers,2)==2);int z=workers[0].z;
++ auto tick=[&](){return !df_step(n,1)&&!df_audit_logistics(n);};auto status=[&](int x){int k=0;int rc=df_get_structural_infrastructure(n,x,0,z,&k);return k==3?rc:0;};auto count=[&](){int n=0;for(int x:{2,3,4,5,8,9,10,11})n+=status(x)==2;return n;};
++ for(int y=0;y<8;++y)for(int x:{2,3,4,5,8,9,10,11})CHECK(!df_fluid_excavate(n,x,y,z-1));
++ CHECK(!df_enable_automatic_bridge_spans(n)&&!df_designate_bridge_span(n,1,0,6,0,z)&&!df_designate_bridge_span(n,7,0,12,0,z));
++ for(int k=0;k<8;++k)CHECK(!df_supply_structural_item(n,4,0,0,z));
++ for(int t=0;t<1500&&count()!=8;++t)CHECK(tick());std::cout<<"completed segments="<<count()<<"\n";CHECK(count()==8&&checkpoint(n));
++ std::map<int,int> kits;int r=0,uid=0;for(int x:{2,3,4,5,8,9,10,11}){CHECK(df_get_construction_provenance(n,x,0,z,&r,&uid)==2&&r==13);kits[x]=uid;}
++ CHECK(df_connected(n,0,0,z,14,0,z)==1);
++ CHECK(!df_set_bridge_span_intent(n,2,0,z,1)&&!df_set_bridge_span_intent(n,8,0,z,1));
++ CHECK(!df_salvage_bridge_segment(n,3,0,z));CHECK(df_connected(n,0,0,z,14,0,z)==0);
++ CHECK(!df_salvage_bridge_segment(n,9,0,z));CHECK(count()==6&&checkpoint(n));
++ CHECK(!df_designate_structural_workshop(n,4,14,0,z)&&!df_queue_structural_recipe(n,14,0,z,1));
++ CHECK(!df_supply_structural_item(n,2,0,0,z)&&!df_supply_structural_item(n,5,0,0,z));
++ for(int t=0;t<60;++t)CHECK(tick());
++ auto inputs=[&](){std::vector<DFItem> a(df_copy_items(n,nullptr,0));df_copy_items(n,a.data(),int(a.size()));return a;};
++ auto no_iron=[&](){int ore=0,coal=0;for(auto i:inputs()){if(i.type==6)return false;if(i.id==9&&i.type==2)++ore;if(i.id==10&&i.type==5)++coal;}return ore==1&&coal==1;};CHECK(no_iron());
++ // Stairways are explicitly provided at the near side of each trench. They do
++ // not create an alternate route between opposing banks.
++ CHECK(!df_fluid_excavate(n,1,1,z-1)&&!df_set_stairs(n,1,1,z-1)&&!df_set_stairs(n,1,1,z));
++ CHECK(!df_fluid_excavate(n,7,1,z-1)&&!df_set_stairs(n,7,1,z-1)&&!df_set_stairs(n,7,1,z));
++ CHECK(df_connected(n,0,0,z,14,0,z)==0);
++ for(int y=2;y<=5;++y){CHECK(!df_designate_structural_stockpile(n,0,y,z));CHECK(!df_designate_structural_stockpile(n,7,y,z));}
++ CHECK(!df_set_bridge_span_intent(n,2,0,z,0));for(int t=0;t<900&&status(3)!=2;++t)CHECK(tick());CHECK(status(3)==2&&status(9)!=2&&df_connected(n,0,0,z,14,0,z)==0&&no_iron());
++ CHECK(!df_set_bridge_span_intent(n,8,0,z,0));for(int t=0;t<900&&status(9)!=2;++t)CHECK(tick());CHECK(count()==8&&df_connected(n,0,0,z,14,0,z)==1);
++ for(auto e:kits){int got=0;CHECK(df_get_construction_provenance(n,e.first,0,z,&r,&got)==2&&got==e.second);}
++ bool ore_cross=false,coal_cross=false,iron=false;int iron_uid=0;
++ for(int t=0;t<700&&!iron;++t){for(auto i:inputs()){if(i.id==9&&i.x>=12&&i.z==z)ore_cross=true;if(i.id==10&&i.x>=12&&i.z==z)coal_cross=true;if(i.type==6){iron=true;iron_uid=i.id;}}if(!iron)CHECK(tick());}
++ std::cout<<"crossed ore="<<ore_cross<<" coal="<<coal_cross<<" iron="<<iron_uid<<"\n";CHECK(iron&&ore_cross&&coal_cross);for(auto i:inputs())CHECK(i.id!=9&&i.id!=10);CHECK(finish(n,initial));return 0;
++}
++static int fall_replacement(){
++ DFConfig c{8,8,8,3,42};World w(df_create(&c),df_destroy);CHECK(w);auto n=w.get();auto initial=snap(n);CHECK(!df_journal_begin(n)&&thermal_modes(n));
++ DFDwarf workers[3];CHECK(df_copy_dwarves(n,workers,3)==3);int z=workers[0].z;
++ for(int y=0;y<8;++y)for(int x=2;x<=5;++x)CHECK(!df_fluid_excavate(n,x,y,z-1));
++ CHECK(!df_fluid_excavate(n,1,1,z-1)&&!df_fluid_excavate(n,0,1,z-1)&&!df_set_stairs(n,1,1,z-1)&&!df_set_stairs(n,1,1,z));
++ CHECK(!df_enable_automatic_bridge_spans(n)&&!df_designate_bridge_span(n,1,0,6,0,z)&&!df_supply_structural_item(n,4,0,2,z));
++ auto tick=[&](){return !df_step(n,1)&&audit(n);};DFItem item{};int owner=0;
++ for(int t=0;t<150&&!owner;++t){CHECK(tick()&&df_copy_items(n,&item,1)==1&&df_copy_dwarves(n,workers,3)==3);if(item.state!=2)continue;auto d=workers[item.worker-1];if(d.x==0&&d.y==2&&d.z==z)owner=item.worker;}
++ CHECK(owner==3&&item.id==1&&item.state==2&&checkpoint(n));auto d=workers[owner-1];for(auto other:workers)if(other.id!=owner)CHECK(d.x!=other.x||d.y!=other.y||d.z!=other.z);
++ // Excavate actual supporting terrain after pickup. No worker or item teleport.
++ CHECK(!df_fluid_excavate(n,d.x,d.y,d.z-1)&&tick()&&df_copy_items(n,&item,1)==1&&df_copy_dwarves(n,workers,3)==3);
++ CHECK(item.id==1&&item.state!=4&&item.worker!=owner&&workers[owner-1].z<z&&item.z<z&&checkpoint(n));
++ std::cout<<"carrier="<<owner<<" fell from level "<<z<<" to "<<workers[owner-1].z<<" original kit at level "<<item.z<<" state="<<item.state<<"\n";
++ int replacement=0,last=0,r=0,uid=0;
++ for(int t=0;t<450;++t){CHECK(tick());if(df_get_construction_provenance(n,2,0,z,&r,&uid)==2)break;CHECK(df_copy_items(n,&item,1)==1&&item.id==1);if(item.state==1||item.state==2){if(item.worker>0&&item.worker!=owner)replacement=item.worker;if(item.state==2)last=item.worker;}}
++ std::cout<<"replacement="<<replacement<<" last carrier="<<last<<" installed UID="<<uid<<"\n";
++ CHECK(replacement==2&&last==2&&df_get_construction_provenance(n,2,0,z,&r,&uid)==2&&uid==1&&r==13&&finish(n,initial));return 0;
++}
++int main(int argc,char** argv){if(argc!=2)return 2;std::string mode=argv[1];if(mode=="bank")return bank_claim();if(mode=="industry")return industry();if(mode=="fall")return fall_replacement();return 2;}
+--- a/Qualify-WindowsUnity.ps1
++++ b/Qualify-WindowsUnity.ps1
+@@ -23,9 +23,9 @@
+ New-Item -ItemType Directory -Path $run | Out-Null
+ $build = Join-Path $run 'native-build'
+ $statePath = Join-Path $run 'qualification-status.json'
+-$state = [ordered]@{ version='0.35.8d.4d.2g.4.6'; feature=177; abi=1; status='IN_PROGRESS'; nativeBuild='NOT_RUN'; ctest='NOT_RUN'; nativeAbiAndReplay='NOT_RUN'; foundationRecovery='NOT_RUN'; unityPlayerBuild='NOT_RUN'; unityPlayerRuntime='NOT_RUN'; memorySmoke='NOT_RUN'; sourceSha256=$null; dllSha256=$null; playerDllSha256=$null; failure=$null; evidence=$run; frozenInputsBefore='NOT_RUN'; frozenInputsAfter='NOT_RUN'; manifestSha256=$null; registrySha256=$null; nativeOnly=[bool]$NativeOnly; jobs=$Jobs; testJobs=$TestJobs }
+-$manifestPath = Join-Path $root 'validation/stage411/freeze-manifest.json'
+-$registryPath = Join-Path $root 'validation/stage411/registry.json'
++$state = [ordered]@{ version='0.35.8d.4d.2g.4.7'; feature=177; abi=1; status='IN_PROGRESS'; nativeBuild='NOT_RUN'; ctest='NOT_RUN'; nativeAbiAndReplay='NOT_RUN'; foundationRecovery='NOT_RUN'; unityPlayerBuild='NOT_RUN'; unityPlayerRuntime='NOT_RUN'; memorySmoke='NOT_RUN'; sourceSha256=$null; dllSha256=$null; playerDllSha256=$null; failure=$null; evidence=$run; frozenInputsBefore='NOT_RUN'; frozenInputsAfter='NOT_RUN'; manifestSha256=$null; registrySha256=$null; nativeOnly=[bool]$NativeOnly; jobs=$Jobs; testJobs=$TestJobs }
++$manifestPath = Join-Path $root 'validation/stage412/freeze-manifest.json'
++$registryPath = Join-Path $root 'validation/stage412/registry.json'
+ $expectedManifest = 'cd76e57ef14bd6251639d68faa476963205b81f743c9a56a7f09352bdb123645'
+ $expectedRegistry = '471cb18f2237665d4b5aa5959d8365ba6236a9d538ef09793cf02513382cb277'
+ $receipts = New-Object System.Collections.ArrayList
+@@ -35,7 +35,7 @@
+     if ($mh -ne $expectedManifest -or $rh -ne $expectedRegistry) { throw 'Freeze manifest or registry hash mismatch.' }
+     $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+     $entries = @($manifest.inputs.PSObject.Properties)
+-    if ($entries.Count -ne 1182) { throw 'Unexpected frozen input count.' }
++    if ($entries.Count -ne 1192) { throw 'Unexpected frozen input count.' }
+     foreach ($entry in $entries) {
+         $file = Join-Path $root $entry.Name
+         if (-not (Test-Path -LiteralPath $file -PathType Leaf) -or (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() -ne $entry.Value) { throw "Frozen input differs: $($entry.Name)" }
+@@ -133,11 +133,11 @@
+     Invoke-Logged $ctest @('--test-dir',$build,'-C','Release','--output-on-failure','--no-tests=error','--timeout','900','-j',[string]$TestJobs,'--output-junit',$junit) (Join-Path $run 'native-ctest.log')
+     [xml]$results = Get-Content -LiteralPath $junit -Raw
+     $cases = @($results.SelectNodes('//testcase'))
+-    if ($cases.Count -ne 414 -or @($cases | Where-Object { $_.status -ne 'run' }).Count -ne 0 -or @($cases | ForEach-Object { $_.name } | Sort-Object -Unique).Count -ne 414 -or @($results.SelectNodes('//testcase/failure | //testcase/error | //testcase/skipped')).Count -ne 0) { throw 'The complete 414-case native CTest gate did not pass.' }
++    if ($cases.Count -ne 417 -or @($cases | Where-Object { $_.status -ne 'run' }).Count -ne 0 -or @($cases | ForEach-Object { $_.name } | Sort-Object -Unique).Count -ne 417 -or @($results.SelectNodes('//testcase/failure | //testcase/error | //testcase/skipped')).Count -ne 0) { throw 'The complete 417-case native CTest gate did not pass.' }
+     $registry = Get-Content -LiteralPath $registryPath -Raw | ConvertFrom-Json
+     $expectedTests = @($registry.PSObject.Properties | ForEach-Object { $_.Value } | Sort-Object)
+     $actualTests = @($cases | ForEach-Object { [string]$_.name } | Sort-Object)
+-    if ($expectedTests.Count -ne 414 -or @(Compare-Object -ReferenceObject $expectedTests -DifferenceObject $actualTests -CaseSensitive).Count -ne 0) { throw 'CTest names differ from the frozen 414-test inventory.' }
++    if ($expectedTests.Count -ne 417 -or @(Compare-Object -ReferenceObject $expectedTests -DifferenceObject $actualTests -CaseSensitive).Count -ne 0) { throw 'CTest names differ from the frozen 417-test inventory.' }
+     $state.ctest='PASS'; Write-State
+     $state.nativeAbiAndReplay='RUNNING'; Write-State
+     $nativeLog = Join-Path $run 'native-consumer.log'
+@@ -145,7 +145,7 @@
+     Require-LogText $nativeLog 'ALL_NATIVE_EXPORTS_PASS 237'
+     Require-LogText $nativeLog 'NATIVE_ABI_SMOKE_PASS'
+     Require-LogText $nativeLog 'CONTINUOUS_SIMULATION_PASS 10000 ticks'
+-    Require-LogText $nativeLog 'RETAINED_REPLAY_PASS 317/317'
++    Require-LogText $nativeLog 'RETAINED_REPLAY_PASS 320/320'
+     $state.nativeAbiAndReplay='PASS'; Write-State
+     $state.foundationRecovery='RUNNING'; Write-State
+     $foundationLog = Join-Path $run 'foundation-acceptance.log'
+@@ -190,7 +190,7 @@
+     $runtimeLog = Join-Path $run 'unity-runtime.log'
+     Invoke-UnityProcess $player @('-batchmode','-nographics','-logFile',$runtimeLog,'-feFixtureRoot',(Join-Path $root 'validation'),'-feEvidence',$runtimeProof) $runtimeLog
+     Require-LogText $runtimeProof 'UNITY_WINDOWS_PLAYER_PASS'
+-    foreach ($marker in @('MANAGED_LAYOUT_PASS 39 structures 274 fields','UNITY_LIFECYCLE_PASS','MANAGED_GUARD_SNAPSHOT_PASS','MANAGED_ROUTE_HISTORY_PASS','MANAGED_STRUCTURAL_THERMAL_PASS','MANAGED_STRUCTURAL_PHASES_PASS','MANAGED_STRUCTURAL_MAGMA_PASS','MANAGED_STRUCTURAL_STRENGTH_PASS','MANAGED_ITEM_ENTHALPY_PASS','MANAGED_BASALT_RECOVERY_PASS','MANAGED_BASALT_PROVENANCE_PASS','MANAGED_FAIR_THERMAL_EGRESS_PASS','MANAGED_SHARED_THERMAL_EGRESS_PASS','MANAGED_RESUMABLE_THERMAL_EGRESS_PASS','MANAGED_RETAINED_REPLAY_PASS 317/317','MANAGED_SUSTAINED_PASS 20000 ticks','MANAGED_CONTINUOUS_PASS 10000 additional ticks','WINDOWS_MEMORY_SMOKE_PASS samples=11','UNITY_WINDOWS_PLAYER_PASS')) { Require-LogText $runtimeLog $marker }
++    foreach ($marker in @('MANAGED_LAYOUT_PASS 39 structures 274 fields','UNITY_LIFECYCLE_PASS','MANAGED_GUARD_SNAPSHOT_PASS','MANAGED_ROUTE_HISTORY_PASS','MANAGED_STRUCTURAL_THERMAL_PASS','MANAGED_STRUCTURAL_PHASES_PASS','MANAGED_STRUCTURAL_MAGMA_PASS','MANAGED_STRUCTURAL_STRENGTH_PASS','MANAGED_ITEM_ENTHALPY_PASS','MANAGED_BASALT_RECOVERY_PASS','MANAGED_BASALT_PROVENANCE_PASS','MANAGED_FAIR_THERMAL_EGRESS_PASS','MANAGED_SHARED_THERMAL_EGRESS_PASS','MANAGED_RESUMABLE_THERMAL_EGRESS_PASS','MANAGED_RETAINED_REPLAY_PASS 320/320','MANAGED_SUSTAINED_PASS 20000 ticks','MANAGED_CONTINUOUS_PASS 10000 additional ticks','WINDOWS_MEMORY_SMOKE_PASS samples=11','UNITY_WINDOWS_PLAYER_PASS')) { Require-LogText $runtimeLog $marker }
+     Require-LogText $runtimeProof 'memory_smoke=PASS'
+     Require-LogText $runtimeProof 'coupled_heat=PASS'
+     Require-LogText $runtimeProof 'coupled_phases=PASS'
+--- a/validation/platform/native_probe.cpp
++++ b/validation/platform/native_probe.cpp
+@@ -39,7 +39,7 @@
+ static Bytes read(const fs::path& p){std::ifstream f(p,std::ios::binary);check(bool(f),"fixture open");Bytes b((std::istreambuf_iterator<char>(f)),{});check(!f.bad()&&!b.empty(),"fixture read");return b;}
+ static fs::path ext(fs::path p,const char* s){p.replace_extension(s);return p;}
+ static void fixtures(const fs::path& root){
+- std::vector<fs::path> paths;for(auto& e:fs::recursive_directory_iterator(root))if(e.is_regular_file()&&e.path().extension()==".initial")paths.push_back(e.path());std::sort(paths.begin(),paths.end());check(paths.size()==317,"retained fixture count differs from frozen corpus");
++ std::vector<fs::path> paths;for(auto& e:fs::recursive_directory_iterator(root))if(e.is_regular_file()&&e.path().extension()==".initial")paths.push_back(e.path());std::sort(paths.begin(),paths.end());check(paths.size()==320,"retained fixture count differs from frozen corpus");
+  size_t passed=0;for(auto& p:paths){try{auto a=read(p),j=read(ext(p,".journal")),expected=read(ext(p,".expected"));uint32_t tick=u32(j,0),n=u32(j,4);check(n<=1000000&&j.size()==8+size_t(n)*20,"journal size");std::vector<DFCommand> cmds(n);for(size_t i=0;i<n;++i){size_t s=8+i*20;cmds[i]={u32(j,s),i32(j,s+4),i32(j,s+8),i32(j,s+12),i32(j,s+16)};}World w(df_replay(a.data(),static_cast<uint32_t>(a.size()),cmds.data(),static_cast<int32_t>(n),tick),df_destroy);check(bool(w),"replay");check(save(w.get())==expected,"replay bytes");check(df_audit_logistics(w.get())==0,"replay logistics");auto restored=load(expected);check(save(restored.get())==expected,"canonical restore");check(df_audit_logistics(restored.get())==0,"restore logistics");++passed;std::cout<<"PASS "<<fs::relative(p,root).generic_string()<<std::endl;}catch(const std::exception& e){std::cerr<<"FAIL "<<p.string()<<": "<<e.what()<<std::endl;throw;}}
+  std::cout<<"RETAINED_REPLAY_PASS "<<passed<<"/"<<paths.size()<<std::endl;
+ }
+--- a/validation/platform/FortressPlatformSmoke.cs
++++ b/validation/platform/FortressPlatformSmoke.cs
+@@ -63,9 +63,9 @@
+         finally { Native.df_destroy(world); }
+     }
+     static void VerifyFixtures(string root) {
+-        // All 317 retained triples are exercised via managed P/Invoke, not a subprocess.
++        // All 320 retained triples are exercised via managed P/Invoke, not a subprocess.
+         string[] paths = Directory.GetFiles(root, "*.initial", SearchOption.AllDirectories);
+-        Array.Sort(paths, StringComparer.Ordinal); Check(paths.Length == 317, "fixture count");
++        Array.Sort(paths, StringComparer.Ordinal); Check(paths.Length == 320, "fixture count");
+         foreach (string p in paths) {
+             byte[] initial = File.ReadAllBytes(p), expected = File.ReadAllBytes(Path.ChangeExtension(p,".expected"));
+             Native.Command[] commands = Journal(Path.ChangeExtension(p,".journal"), out uint tick);
+@@ -75,7 +75,7 @@
+             finally { Native.df_destroy(world); }
+             Debug.Log("MANAGED_FIXTURE_PASS " + p);
+         }
+-        Debug.Log("MANAGED_RETAINED_REPLAY_PASS 317/317");
++        Debug.Log("MANAGED_RETAINED_REPLAY_PASS 320/320");
+     }
+     static void GuardedSnapshot(FortressSimulation sim, string root) {
+         string path = Path.Combine(root,"stage363-fixtures","operational_haul_protection.initial");
+@@ -236,7 +236,7 @@
+             Destroy(sim.gameObject);
+         } catch(Exception e) { Fail(e); yield break; }
+         yield return null; // allow actual Unity OnDestroy to release the component's native handle
+-        try { File.WriteAllText(evidence,"UNITY_WINDOWS_PLAYER_PASS\nfeature=177\nabi=1\nlayouts=39\nfields=274\nfixtures=317\npaired_ticks=20000\ncontinuous_ticks=10000\nmemory_smoke=PASS\nmemory_samples=11\ncoupled_heat=PASS\ncoupled_phases=PASS\ncoupled_magma=PASS\ncoupled_strength=PASS\nitem_enthalpy=PASS\nbasalt_recovery=PASS\nbasalt_provenance=PASS\nfair_thermal_egress=PASS\nshared_thermal_egress=PASS\n"); Debug.Log("UNITY_WINDOWS_PLAYER_PASS"); Application.Quit(0); }
++        try { File.WriteAllText(evidence,"UNITY_WINDOWS_PLAYER_PASS\nfeature=177\nabi=1\nlayouts=39\nfields=274\nfixtures=320\npaired_ticks=20000\ncontinuous_ticks=10000\nmemory_smoke=PASS\nmemory_samples=11\ncoupled_heat=PASS\ncoupled_phases=PASS\ncoupled_magma=PASS\ncoupled_strength=PASS\nitem_enthalpy=PASS\nbasalt_recovery=PASS\nbasalt_provenance=PASS\nfair_thermal_egress=PASS\nshared_thermal_egress=PASS\n"); Debug.Log("UNITY_WINDOWS_PLAYER_PASS"); Application.Quit(0); }
+         catch(Exception e) { Fail(e); }
+     }
+     static void Fail(Exception e){Debug.LogException(e);Application.Quit(1);}

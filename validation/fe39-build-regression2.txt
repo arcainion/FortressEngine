@@ -1,0 +1,4 @@
+[1/4] Building CXX object CMakeFiles/structural_debris_disaster_tests.dir/tests/structural_debris_disaster.cpp.o
+[2/4] Linking CXX executable structural_debris_disaster_tests
+[3/4] Building CXX object CMakeFiles/structural_built_provenance_tests.dir/tests/structural_built_provenance.cpp.o
+[4/4] Linking CXX executable structural_built_provenance_tests

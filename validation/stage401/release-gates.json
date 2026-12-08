@@ -1,0 +1,22 @@
+{
+  "fresh_abi_smoke": "PASS_231_EXPORTS_30000_TICKS_100_CHECKPOINT_CYCLES",
+  "fresh_failed": 0,
+  "fresh_full_fixture_replay": "NOT_RUN",
+  "fresh_passed": 16,
+  "historical_replay": 296,
+  "linux_library_sha256": "9ba161c912086cee08f04c3a1de4f9de4d23bfd33b71a1a8d2cea262e1cfdba2",
+  "memory_performance": "HISTORICAL_NOT_RERUN",
+  "outstanding": 374,
+  "production_freeze_candidate": false,
+  "registered_tests": 390,
+  "retained_as_current_passes": 0,
+  "root_cause": "Potential empty Route temporary map allocation outside occupancy cleanup; source-level leading explanation, Windows confirmation pending.",
+  "scope": "Route reset uses existing containers; retained capacity may differ. Active cancellation allocations remain protected by existing coupled structural-phase rollback within its tested scope.",
+  "series": "OPEN",
+  "source_sha256": "0f8893d81a199cc2cbfe01fdd6a45388857136b7783e0ab5e5cbd14da611345a",
+  "status": "CLOSURE_WINDOWS_EVACUATION_ATOMICITY_REPAIR_LINUX_TARGETED_PASS_WINDOWS_RETRY_REQUIRED",
+  "unity": "NOT_RUN",
+  "version": "0.35.8d.4d.2g.3d.101",
+  "windows_msvc": "REPORTED_CASE_368_FAIL_V3D100_CORRECTION_UNTESTED",
+  "windows_report": "Evacuation allocation rejected at 0 through 4; line 53 compound checkpoint/occupancy/escape counter assertion failed. No raw bundle."
+}

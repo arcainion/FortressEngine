@@ -1,0 +1,4 @@
+first tick health 9656
+thermal escape, conservation, version 24 continuation and replay passed
+Successful evacuation, corrupt counters, drowning casualty passed
+Dynamic cached-route invalidation passed

@@ -1,0 +1,8 @@
+Internal ctest changing into directory: /tmp/fort351
+Test project /tmp/fort351
+    Start 36: structural_tests
+1/1 Test #36: structural_tests .................   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.00 sec

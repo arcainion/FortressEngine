@@ -1,0 +1,46 @@
+# FortressEngine v0.35.8d.4d.2g.3d.62 — structural hazards and cause provenance
+
+**Status:** TARGETED_VALIDATED, selected COMPATIBILITY_VALIDATED; not a complete release gate.  
+Baseline: cumulative v0.35.8d.4d.2g.3d.61, SHA256 `e7f84ac6f666c88935f9cb466a3e684cd388c2e5a88521f550d15afe98800baf`.  
+Feature 149; ABI 1; 203 exported native `df_` functions (all 201 previous exports retained); history envelope 105, existing scheduled envelopes 101–104 can nest it; latest journal command 136.  
+Linux GCC 14.2.0, CMake 3.31.6, Ninja 1.12.1, Release `-O1 -DNDEBUG`.
+
+## Production changes
+
+- `df_enable_structural_history_causes`: opt-in after structural history activation, including at nonzero tick; idempotent and journaled as command 136. Existing historical records are not rewritten. Event 7 = directly excavated explicit wall/column; event 8 = directly removed explicit directional stair; event 9 = other destruction occurring in the synchronous scope of public excavation, public stair removal, or composite deconstruction. Event 6 still identifies the explicitly selected composite demolition target. Generic event 3 remains for other destruction, including asynchronous failures. Event 9 is a scoped temporal association, not a complete causal dependency graph. All other existing history modes/semantics remain intact.
+- New history envelope 105 uses the same 28-byte event records and checksum rules as 100; accepts extended kinds and validates direct excavation/stair recipe compatibility, site lifecycle transitions and material identity. Scheduled demolition envelopes 101–104 may contain history envelope 105 instead of 100; when new mode is disabled, the previous layout is unchanged. New mode is not loadable by previous feature-148 library; older checkpoint forward compatibility is qualified by selected replay. No change to authoritative simulation scheduling. Transient RAII edit scope restores prior attribution even on early exit.
+- `df_preview_structural_deconstruction_details`: detailed 32-byte records, kind 1 affected dependent structure (kit UID, same before/after coordinates), kind 2 worker (ID, before/after coordinates), kind 3 item (UID, pre/post gravity-pass coordinates). Rescue cancellations remain aggregate only. Count-only query with null buffer and zero capacity; nonnegative returned count on success, negative error on invalid/short input; short buffer receives no partial records. Ordering is construction staging registry order, worker ID order, item slot order. Detail results cover the existing immediate removal and single surface-gravity pass, not future events. For items, pre-gravity coordinates are taken after demolition, not necessarily the pre-command coordinates. The same physical UID may appear as a destroyed structure and as its moving salvage; this is not duplication of ownership. The old aggregate API uses the same helper without collecting records. This interface supports UI hazard visualization, not autonomous hazard-region evacuation.
+- Fast preview preflight checks source construction provenance and living direct occupancy before serialization; valid unoccupied previews still execute on a canonical checkpoint clone. No change to accepted command 128 or scheduled commit guard. Unity bindings and managed wrappers added for both interfaces. Managed details wrapper does two queries to size and fill the array; caller must follow the existing synchronous world access model.
+
+## Executable qualification
+
+1. `structural_hazard_provenance_causes_tests`: physically constructed wall and upper staircase, cause mode enabled late. Identical legacy snapshot continues to record generic event 3 for both; new mode records 7 and 9. Wall rebuilt tick 125, staircase tick 159, same original UIDs 1 and 2. Subsequent stair removal records 8, abandonment records 5, guarded wall deconstruction records 6 then 5. Checkpoint roundtrip verified in standalone 105 and nested 104/105. Valid-checksum malformed kinds (including incompatible recipe and extended kind in legacy envelope 100) rejected; malformed command 136 rejected. Full public journal replay byte-identical.
+2. `structural_hazard_provenance_details_tests`: actual physical column and floor; worker occupancy staged before initial hazard checkpoint. Preview returned three records: dependent floor UID 2, worker 1 (z=5 to z=4), kit UID 2 (z=5 to z=4). Aggregate counts match; insufficient buffer rejected without partial copies; directly occupied target and absent site rejected; guarded removal rejected without mutating checkpoint/journal. Actual unguarded deconstruction and one tick confirm collapse and worker landing, both materials preserved through ownership audit. History 6, 9, 5 correctly recorded. Replay from staged checkpoint exact.
+3. `structural_hazard_provenance_rescue_tests`: physical wall foundation and four directional stairs constructed through public commands, construction replay qualified. Workers staged only before emergency checkpoint. Actual geological burial through four adjacent public wall placements and masonry impact. At tick 368, victim buried, one active generalized rescue assignment, rescuer located at (20,14,5) on the lower staircase supported by the physical wall at (20,14,4). Preview predicts two dependent structures lost, one worker affected, one rescue assignment lost, two gravity-moved materials (five detail records). Public excavation destroys wall and both supported stair endpoints, clears original active rescue assignment; checkpoint restored. Normal tick-driven fall observed; victim recovered tick 415, wall repaired tick 457, both stairs restored tick 513, final victim/rescuer health 6650/9750. No repair kits added or workers repositioned after emergency initialization; six total item records, five incorporated structure kits, all original physical resources retained; both workers alive. History records 7 on foundation, 9 on both stair failures, 4 on each repair. Per-tick original/restored checkpoints equal; public emergency journal replay exact. **The victim recovered before the foundation and stairs rebuilt; this does not qualify reconstruction-dependent rescue or a distinct replacement rescuer.** No claim of same-site reuse for every emergency kit; conservation is asserted.
+
+## Measured rejection-path performance
+
+`stage362-native-details.py` uses actual feature-149 shared library and 61,116-byte staged dependent floor checkpoint. Five batches, 2,000 fast rejects per batch and 100 explicit clone/reject operations per batch, ctypes overhead included, Linux AMD EPYC 9V74. Median 0.821 us for direct occupied-target rejection; 8,244.294 us for explicit canonical save/load followed by the occupied deconstruction rejection. The latter emulates the prior cloning work using the current library, not a direct binary-to-binary benchmark. No generalized preview/tick performance acceleration claimed. Actual ABI checks confirmed exact 32-byte detail and 28-byte history layouts, identities, positions, unchanged source bytes and new history kinds in all three fixtures. See `validation/stage362-native-details.log`.
+
+## Release qualification
+
+| Suite | Result |
+|---|---|
+| New direct-source tests | 3/3 passed |
+| Previous direct-source preview/history | 9/9 passed |
+| Previous ABI-linked native tests, freshly compiled | 51/51 passed |
+| Total selected native tests | 63/63 passed of 278 registered |
+| Selected native shared-library replay | 94/94 distinct fixtures byte-identical (91 previous + 3 new) |
+| Native export audit | 203 total; all 201 previous retained |
+| Windows/MSVC and Unity runtime | NOT_RUN |
+| Full native suite (215 unexecuted), full historical replay corpus | NOT_RUN |
+
+Evidence: `validation/stage362-ctest.log`, `stage362-abi-tests.log`, `stage362-compat-tests.log`, `stage362-native-replay.log`, `stage362-native-details.log`, `stage362-native-exports.txt`, `stage362-fixtures/`, and build reproduction file. Initial and strengthened regression runs passed. Compiler warnings retained in build logs. No new native binary distributed in source archive. Unity wrapper source only; managed consumer runtime not qualified. No generalized dependency evacuation, persistent evacuation routes, adverse starvation guarantee, long-horizon cause completeness, allocation-failure rollback or complete compatibility certification claimed.
+
+## Next priorities
+
+1. Recovery requiring reconstruction of the only safe access route before victim recovery, with actual active rescue interruption and alternate rescuer where feasible.
+2. Dependent-structure hazard evacuation using detailed impacted site/worker records, multi-step routes and commit-time revalidation; protect active logistics and emergency rescue.
+3. Extend destruction attribution beyond synchronous public edits (hydraulic debris, natural support failure, causal provenance across ticks) and add exact rescue reservation identities to hazard reports.
+4. Actual impact-induced demolition worker replacement, adverse queue fairness, persistent rescue and demolition frontiers, combined industry/rescue/structural recovery.
+5. Expand full native, historical replay, Windows/MSVC and Unity consumer gates; profile valid-preview clone costs independently.

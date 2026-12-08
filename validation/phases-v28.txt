@@ -1,0 +1,5 @@
+sealed evaporation, condensation, solidification, audit and replay passed
+v17 migration, shared capacity, water advection, external magma drain and malformed saves passed
+direct magma-water contact: steam and rock generated without separate heat command
+full solidification forms nontraversable persistent rock; excavation fails closed
+stress ticks=500 water=163 steam=2909 magma=0 rock=3072 energy=164961280 p95_ms=2.04285 max_ms=11.141

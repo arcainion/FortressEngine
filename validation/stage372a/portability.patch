@@ -1,0 +1,382 @@
+--- a/src/engine.cpp
++++ b/src/engine.cpp
+@@ -28,7 +28,7 @@
+ constexpr Recipe recipes[]={{1,0,0,30},{1,0,3,30},{3,3,4,30},{2,5,6,100},{6,6,7,150},{8,0,9,20},{9,0,10,50},{9,0,11,50}};
+ constexpr bool accepts(int kind,int slot,int type){return (kind==0&&slot==0&&type==3)||type==(slot?recipes[kind].second:recipes[kind].first);}
+ }
+-extern "C" { static void collect_demolition_hazards(DFWorld* w); }
++static void collect_demolition_hazards(DFWorld* w);
+ struct DFWorld {
+  // Experimental isolated thermofluid state; temperature = energy / (8 + magma depth).
+  static constexpr uint32_t ambientEnergy=8*293, thermalBudget=4096, maxThermalEnergy=1000000;
+@@ -2732,6 +2732,8 @@
+ // Include immediate surface gravity without advancing worker AI, time or RNG.
+ // Capture authoritative reservation identities, not just aggregate counts.
+ // All rescue subjects are victim IDs; haul subjects are physical item IDs.
++// Private C++ helpers must not inherit the public C ABI linkage (MSVC C2526).
++extern "C++" {
+ static std::vector<DFDeconstructionReservationLoss> demolition_reservations(const DFWorld* w){
+  std::vector<DFDeconstructionReservationLoss> rows;
+  auto add=[&](uint32_t kind,uint32_t worker,uint32_t subject,int tile,uint32_t progress){auto p=w->pos(tile);rows.push_back({kind,worker,subject,p[0],p[1],p[2],progress});};
+@@ -2856,6 +2858,7 @@
+   if(w->schedulingClosure)w->hazardScanCursor=last;
+  }catch(...){w->evacuationHazards.clear();}
+ }
++} // extern "C++"
+ int32_t DF_CALL df_preview_structural_deconstruction(const DFWorld* w,int32_t x,int32_t y,int32_t z,DFDeconstructionImpact* out){return preview_deconstruction(w,x,y,z,out,nullptr);}
+ int32_t DF_CALL df_preview_structural_deconstruction_details(const DFWorld* w,int32_t x,int32_t y,int32_t z,DFDeconstructionImpact* out,DFDeconstructionDetail* records,int32_t capacity){
+  if(!out||capacity<0||(!records&&capacity))return -1;
+--- a/tests/construction.cpp
++++ b/tests/construction.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #include "fortress.h"
+ #include <vector>
+ #include <memory>
+--- a/tests/manufacturing.cpp
++++ b/tests/manufacturing.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #include "fortress.h"
+ #include <vector>
+ #include <memory>
+--- a/tests/metallurgy.cpp
++++ b/tests/metallurgy.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #include "fortress.h"
+ #include <vector>
+ #include <memory>
+--- a/tests/production_recovery.cpp
++++ b/tests/production_recovery.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #include "fortress.h"
+ #include <vector>
+ #include <memory>
+--- a/tests/structural_access_safety.cpp
++++ b/tests/structural_access_safety.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_DYNAMIC_ACCESS_NO_MAIN
+ #include "structural_dynamic_access.cpp"
+ #undef FE_DYNAMIC_ACCESS_NO_MAIN
+--- a/tests/structural_complete_prefix.cpp
++++ b/tests/structural_complete_prefix.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_VERTICAL_ACCESS_NO_MAIN
+ #include "structural_vertical_access.cpp"
+ #undef FE_VERTICAL_ACCESS_NO_MAIN
+--- a/tests/structural_construction_scheduling.cpp
++++ b/tests/structural_construction_scheduling.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_DEPENDENCY_NO_MAIN
+ #include "structural_dependency_propagation.cpp"
+ #undef FE_DEPENDENCY_NO_MAIN
+--- a/tests/structural_cost_aware_access.cpp
++++ b/tests/structural_cost_aware_access.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_EXTENDED_HYDRAULIC_NO_MAIN
+ #include "structural_extended_hydraulic.cpp"
+ #undef FE_EXTENDED_HYDRAULIC_NO_MAIN
+--- a/tests/structural_deconstruction.cpp
++++ b/tests/structural_deconstruction.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_LIFECYCLE_NO_MAIN
+ #include "structural_lifecycle.cpp"
+ #undef FE_LIFECYCLE_NO_MAIN
+--- a/tests/structural_deconstruction_preview.cpp
++++ b/tests/structural_deconstruction_preview.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_LIFECYCLE_NO_MAIN
+ #include "structural_lifecycle.cpp"
+ #undef FE_LIFECYCLE_NO_MAIN
+--- a/tests/structural_demolition_evacuation.cpp
++++ b/tests/structural_demolition_evacuation.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_SCHEDULED_DEMOLITION_NO_MAIN
+ #include "structural_scheduled_demolition.cpp"
+ #undef FE_SCHEDULED_DEMOLITION_NO_MAIN
+--- a/tests/structural_durable_access.cpp
++++ b/tests/structural_durable_access.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_DYNAMIC_ACCESS_NO_MAIN
+ #include "structural_dynamic_access.cpp"
+ #undef FE_DYNAMIC_ACCESS_NO_MAIN
+--- a/tests/structural_dynamic_access.cpp
++++ b/tests/structural_dynamic_access.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_COST_ACCESS_NO_MAIN
+ #include "structural_cost_aware_access.cpp"
+ #undef FE_COST_ACCESS_NO_MAIN
+--- a/tests/structural_egress_safety.cpp
++++ b/tests/structural_egress_safety.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_LIFECYCLE_NO_MAIN
+ #include "structural_lifecycle.cpp"
+ #undef FE_LIFECYCLE_NO_MAIN
+--- a/tests/structural_emergency_closure.cpp
++++ b/tests/structural_emergency_closure.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_SCHEDULED_DEMOLITION_NO_MAIN
+ #include "structural_scheduled_demolition.cpp"
+ #undef FE_SCHEDULED_DEMOLITION_NO_MAIN
+--- a/tests/structural_event_readiness.cpp
++++ b/tests/structural_event_readiness.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_COMPONENT_READINESS_NO_MAIN
+ #include "structural_component_readiness.cpp"
+ #undef FE_COMPONENT_READINESS_NO_MAIN
+--- a/tests/structural_extended_approach.cpp
++++ b/tests/structural_extended_approach.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_VERTICAL_ACCESS_NO_MAIN
+ #include "structural_vertical_access.cpp"
+ #undef FE_VERTICAL_ACCESS_NO_MAIN
+--- a/tests/structural_fair_access.cpp
++++ b/tests/structural_fair_access.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_DYNAMIC_ACCESS_NO_MAIN
+ #include "structural_dynamic_access.cpp"
+ #undef FE_DYNAMIC_ACCESS_NO_MAIN
+--- a/tests/structural_frontier_compaction.cpp
++++ b/tests/structural_frontier_compaction.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_DYNAMIC_ACCESS_NO_MAIN
+ #include "structural_dynamic_access.cpp"
+ #undef FE_DYNAMIC_ACCESS_NO_MAIN
+--- a/tests/structural_general_access.cpp
++++ b/tests/structural_general_access.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_EXTENDED_HYDRAULIC_NO_MAIN
+ #include "structural_extended_hydraulic.cpp"
+ #undef FE_EXTENDED_HYDRAULIC_NO_MAIN
+--- a/tests/structural_general_reconstruction.cpp
++++ b/tests/structural_general_reconstruction.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_VERTICAL_ACCESS_NO_MAIN
+ #include "structural_vertical_access.cpp"
+ #undef FE_VERTICAL_ACCESS_NO_MAIN
+--- a/tests/structural_hazard_evacuation.cpp
++++ b/tests/structural_hazard_evacuation.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_SCHEDULED_DEMOLITION_NO_MAIN
+ #include "structural_scheduled_demolition.cpp"
+ #undef FE_SCHEDULED_DEMOLITION_NO_MAIN
+--- a/tests/structural_hazard_provenance.cpp
++++ b/tests/structural_hazard_provenance.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_SCHEDULED_DEMOLITION_NO_MAIN
+ #include "structural_scheduled_demolition.cpp"
+ #undef FE_SCHEDULED_DEMOLITION_NO_MAIN
+--- a/tests/structural_history.cpp
++++ b/tests/structural_history.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_LIFECYCLE_NO_MAIN
+ #include "structural_lifecycle.cpp"
+ #undef FE_LIFECYCLE_NO_MAIN
+--- a/tests/structural_indexed_prefix.cpp
++++ b/tests/structural_indexed_prefix.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_VERTICAL_ACCESS_NO_MAIN
+ #include "structural_vertical_access.cpp"
+ #undef FE_VERTICAL_ACCESS_NO_MAIN
+--- a/tests/structural_integrated_disaster.cpp
++++ b/tests/structural_integrated_disaster.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_SCHEDULED_DEMOLITION_NO_MAIN
+ #include "structural_scheduled_demolition.cpp"
+ #undef FE_SCHEDULED_DEMOLITION_NO_MAIN
+--- a/tests/structural_lifecycle.cpp
++++ b/tests/structural_lifecycle.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_VERTICAL_ACCESS_NO_MAIN
+ #include "structural_vertical_access.cpp"
+ #undef FE_VERTICAL_ACCESS_NO_MAIN
+--- a/tests/structural_mixed_level_access.cpp
++++ b/tests/structural_mixed_level_access.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_VERTICAL_ACCESS_NO_MAIN
+ #include "structural_vertical_access.cpp"
+ #undef FE_VERTICAL_ACCESS_NO_MAIN
+--- a/tests/structural_operational_safety.cpp
++++ b/tests/structural_operational_safety.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_LIFECYCLE_NO_MAIN
+ #include "structural_lifecycle.cpp"
+ #undef FE_LIFECYCLE_NO_MAIN
+--- a/tests/structural_persistent_access.cpp
++++ b/tests/structural_persistent_access.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_COST_ACCESS_NO_MAIN
+ #include "structural_cost_aware_access.cpp"
+ #undef FE_COST_ACCESS_NO_MAIN
+--- a/tests/structural_precise_access.cpp
++++ b/tests/structural_precise_access.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_MANAGED_ACCESS_NO_MAIN
+ #include "structural_managed_access.cpp"
+ #undef FE_MANAGED_ACCESS_NO_MAIN
+--- a/tests/structural_production_safety.cpp
++++ b/tests/structural_production_safety.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_LIFECYCLE_NO_MAIN
+ #include "structural_lifecycle.cpp"
+ #undef FE_LIFECYCLE_NO_MAIN
+--- a/tests/structural_ready_workshops.cpp
++++ b/tests/structural_ready_workshops.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_SCALABLE_NO_MAIN
+ #include "structural_scalable_workshops.cpp"
+ #undef FE_SCALABLE_NO_MAIN
+--- a/tests/structural_reconstruction_policy.cpp
++++ b/tests/structural_reconstruction_policy.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_VERTICAL_ACCESS_NO_MAIN
+ #include "structural_vertical_access.cpp"
+ #undef FE_VERTICAL_ACCESS_NO_MAIN
+--- a/tests/structural_region_evacuation.cpp
++++ b/tests/structural_region_evacuation.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_SCHEDULED_DEMOLITION_NO_MAIN
+ #include "structural_scheduled_demolition.cpp"
+ #undef FE_SCHEDULED_DEMOLITION_NO_MAIN
+--- a/tests/structural_rescue_ablation.cpp
++++ b/tests/structural_rescue_ablation.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #include "../src/engine.cpp"
+ #include <chrono>
+ #include <iostream>
+--- a/tests/structural_rescue_adaptive.cpp
++++ b/tests/structural_rescue_adaptive.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #include "../src/engine.cpp"
+ #include <chrono>
+ #include <iostream>
+--- a/tests/structural_rescue_capacity.cpp
++++ b/tests/structural_rescue_capacity.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #include "../src/engine.cpp"
+ #include <chrono>
+ #include <iostream>
+--- a/tests/structural_rescue_deadline.cpp
++++ b/tests/structural_rescue_deadline.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #include "../src/engine.cpp"
+ #include <chrono>
+ #include <iostream>
+--- a/tests/structural_scalable_workshops.cpp
++++ b/tests/structural_scalable_workshops.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #include <fstream>
+ #include <chrono>
+ #define FE_DEPENDENCY_NO_MAIN
+--- a/tests/structural_scheduled_demolition.cpp
++++ b/tests/structural_scheduled_demolition.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_LIFECYCLE_NO_MAIN
+ #include "structural_lifecycle.cpp"
+ #undef FE_LIFECYCLE_NO_MAIN
+--- a/tests/structural_scheduled_operations.cpp
++++ b/tests/structural_scheduled_operations.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_LIFECYCLE_NO_MAIN
+ #include "structural_lifecycle.cpp"
+ #undef FE_LIFECYCLE_NO_MAIN
+--- a/tests/structural_scheduling_closure.cpp
++++ b/tests/structural_scheduling_closure.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_SCHEDULED_DEMOLITION_NO_MAIN
+ #include "structural_scheduled_demolition.cpp"
+ #undef FE_SCHEDULED_DEMOLITION_NO_MAIN
+--- a/tests/structural_stacked_access.cpp
++++ b/tests/structural_stacked_access.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_VERTICAL_ACCESS_NO_MAIN
+ #include "structural_vertical_access.cpp"
+ #undef FE_VERTICAL_ACCESS_NO_MAIN
+--- a/tests/structural_stair_reconstruction.cpp
++++ b/tests/structural_stair_reconstruction.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_VERTICAL_ACCESS_NO_MAIN
+ #include "structural_vertical_access.cpp"
+ #undef FE_VERTICAL_ACCESS_NO_MAIN
+--- a/tests/structural_vertical_access.cpp
++++ b/tests/structural_vertical_access.cpp
+@@ -1,3 +1,4 @@
++#include <string>
+ #define FE_MANAGED_ACCESS_NO_MAIN
+ #include "structural_managed_access.cpp"
+ #undef FE_MANAGED_ACCESS_NO_MAIN
+--- a/validation/platform/native_probe.cpp
++++ b/validation/platform/native_probe.cpp
+@@ -16,6 +16,7 @@
+ #include <iterator>
+ #include <memory>
+ #include <stdexcept>
++#include <string>
+ #include <vector>
+ namespace fs=std::filesystem;
+ using Bytes=std::vector<uint8_t>;
+--- a/Qualify-WindowsUnity.ps1
++++ b/Qualify-WindowsUnity.ps1
+@@ -22,7 +22,7 @@
+ New-Item -ItemType Directory -Path $run | Out-Null
+ $build = Join-Path $run 'native-build'
+ $statePath = Join-Path $run 'qualification-status.json'
+-$state = [ordered]@{ version='0.35.8d.4d.2g.3d.72'; feature=157; abi=1; status='IN_PROGRESS'; nativeBuild='NOT_RUN'; ctest='NOT_RUN'; nativeAbiAndReplay='NOT_RUN'; unityPlayerBuild='NOT_RUN'; unityPlayerRuntime='NOT_RUN'; dllSha256=$null; failure=$null; evidence=$run }
++$state = [ordered]@{ version='0.35.8d.4d.2g.3d.72a'; feature=157; abi=1; status='IN_PROGRESS'; nativeBuild='NOT_RUN'; ctest='NOT_RUN'; nativeAbiAndReplay='NOT_RUN'; unityPlayerBuild='NOT_RUN'; unityPlayerRuntime='NOT_RUN'; dllSha256=$null; failure=$null; evidence=$run }
+ function Write-State { $state | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $statePath -Encoding UTF8 }
+ function Invoke-Logged {
+     param([string]$Exe,[string[]]$Arguments,[string]$Log)
+@@ -64,6 +64,10 @@
+     $state.nativeBuild='RUNNING'; Write-State
+     Invoke-Logged $cmake @('--version') (Join-Path $run 'cmake-version.log')
+     Invoke-Logged $cmake @('-S',$root,'-B',$build,'-G','Visual Studio 17 2022','-A','x64','-DBUILD_TESTING=ON','-DFE_PLATFORM_QUALIFICATION=ON','-DCMAKE_CXX_FLAGS_RELEASE=/O1 /DNDEBUG') (Join-Path $run 'configure.log')
++    # Fail early on shared engine/linkage errors before building every direct-source test.
++    Invoke-Logged $cmake @('--build',$build,'--config','Release','--target','FortressEngine','fortress_platform_probe','--parallel',[string]$Jobs) (Join-Path $run 'native-preflight-build.log')
++    # The six original MSVC string-header failures are covered explicitly.
++    Invoke-Logged $cmake @('--build',$build,'--config','Release','--target','structural_scalable_workshop_tests','structural_construction_scheduling_tests','structural_rescue_ablation_tests','structural_rescue_adaptive_tests','structural_rescue_capacity_tests','structural_rescue_deadline_tests','--parallel',[string]$Jobs) (Join-Path $run 'portability-preflight-build.log')
+     Invoke-Logged $cmake @('--build',$build,'--config','Release','--parallel',[string]$Jobs) (Join-Path $run 'build.log')
+     $dll = Join-Path $build 'Release/FortressEngine.dll'
+     $probe = Join-Path $build 'Release/fortress_platform_probe.exe'

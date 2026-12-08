@@ -1,0 +1,2 @@
+[1/2] Building CXX object CMakeFiles/structural_industrial_reconciliation_tests.dir/tests/structural_industrial_reconciliation.cpp.o
+[2/2] Linking CXX executable structural_industrial_reconciliation_tests

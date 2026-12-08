@@ -1,0 +1,21 @@
+{
+  "inventory_sha256": "78fa86cb055f829212025d955eccdca603ac364395039471e06862a7a44bd1cb",
+  "shared_library_sha256": null,
+  "timeout_seconds": 120.0,
+  "jobs": 3,
+  "requested": [
+    "structural_frontier_compaction_tests",
+    "structural_frontier_route_boundary_tests",
+    "structural_frontier_triple_interruption_tests",
+    "structural_frontier_bitmap_differential_tests",
+    "structural_immediate_access_tests",
+    "structural_immediate_access_water_tests",
+    "structural_immediate_access_triple_tests",
+    "structural_managed_access_triple_tests",
+    "structural_cooled_access_triple_tests",
+    "structural_adaptive_access_triple_tests",
+    "structural_reactive_access_triple_tests",
+    "structural_precise_access_triple_tests",
+    "structural_vertical_triple_tests"
+  ]
+}

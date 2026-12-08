@@ -1,0 +1,4 @@
+population,victims,ticks,recovered,burial_deaths,excavated,peak_jobs,peak_bfs,total_bfs,recovery_health_sum,recovery_tick_sum,p95_ms,max_ms,conservation,checkpoint,replay
+100,10,300,10,0,10,8,0,0,94625,118,0.056271,0.991293,PASS,PASS,PASS
+500,50,300,50,0,50,8,25,69,413590,1780,0.180067,17.8856,PASS,PASS,PASS
+1000,100,300,100,0,100,8,27,133,680490,6494,0.759288,62.2058,PASS,PASS,PASS

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-clang++"
+	tests="4"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="63d96ad59bc3"
+	time="0"
+	timestamp="2026-12-08T09:33:19"
+	>
+	<testcase name="structural_tests" classname="structural_tests" time="0.00543629" status="run">
+		<properties/>
+		<system-out>Structural support, deterministic bounded displacement, inventory and anchor removal PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_burial_ledger_tests" classname="structural_burial_ledger_tests" time="0.00428385" status="run">
+		<properties/>
+		<system-out>Burial ledger identity, deterministic ordering, damage, recovery and malformed-state rejection PASS
+</system-out>
+	</testcase>
+	<testcase name="rescue_reservations_tests" classname="rescue_reservations_tests" time="0.00304664" status="run">
+		<properties/>
+		<system-out>reservation conflicts, independent progress, restore and cancellation PASS
+</system-out>
+	</testcase>
+	<testcase name="rescue_frontier_tests" classname="rescue_frontier_tests" time="0.0179189" status="run">
+		<properties/>
+		<system-out>PASS: 6000 expansions across two ticks, cached 5999-step route, malformed state rejected, unreachable distinguished
+</system-out>
+	</testcase>
+</testsuite>

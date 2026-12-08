@@ -1,0 +1,682 @@
+[
+  {
+    "name": "automation_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.128223
+  },
+  {
+    "name": "autonomous_portal_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.00463661
+  },
+  {
+    "name": "chunk_graph_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.0804084
+  },
+  {
+    "name": "connectivity_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.0159864
+  },
+  {
+    "name": "construction_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.00730069
+  },
+  {
+    "name": "economy_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.0592298
+  },
+  {
+    "name": "environmental_telemetry_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.0488668
+  },
+  {
+    "name": "farming_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.00801469
+  },
+  {
+    "name": "flood_hazard_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.0192689
+  },
+  {
+    "name": "fluid_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 1.41646
+  },
+  {
+    "name": "fortress_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.00463913
+  },
+  {
+    "name": "geology_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 2.22916
+  },
+  {
+    "name": "hydraulic_structure_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 1.63371
+  },
+  {
+    "name": "incremental_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.0161928
+  },
+  {
+    "name": "item_lifecycle_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.139916
+  },
+  {
+    "name": "manufacturing_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.00861169
+  },
+  {
+    "name": "metallurgy_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.0102546
+  },
+  {
+    "name": "navigation_policy_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.00521227
+  },
+  {
+    "name": "nutrition_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.191101
+  },
+  {
+    "name": "persistence_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.0136322
+  },
+  {
+    "name": "phase_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 1.9702
+  },
+  {
+    "name": "populated_fluid_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.0824155
+  },
+  {
+    "name": "populated_structural_incremental_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 2.02249
+  },
+  {
+    "name": "populated_structural_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.00500307
+  },
+  {
+    "name": "populated_thermal_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.486258
+  },
+  {
+    "name": "portal_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.19223
+  },
+  {
+    "name": "production_recovery_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.00655603
+  },
+  {
+    "name": "replay_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.0721809
+  },
+  {
+    "name": "rescue_frontier_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.00744729
+  },
+  {
+    "name": "rescue_reservations_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.00259919
+  },
+  {
+    "name": "resumable_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.0232709
+  },
+  {
+    "name": "safe_thermal_route_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.0447926
+  },
+  {
+    "name": "scheduling_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.0918834
+  },
+  {
+    "name": "structural_burial_ledger_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.00390148
+  },
+  {
+    "name": "structural_burial_survival_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.141103
+  },
+  {
+    "name": "structural_burial_world_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.068806
+  },
+  {
+    "name": "structural_closure_broad_egress_tests",
+    "status": "PASS",
+    "evidence": "closure-ctest.xml",
+    "seconds": 2.02021
+  },
+  {
+    "name": "structural_closure_max_world_rollback_tests",
+    "status": "PASS",
+    "evidence": "max-rollback.log",
+    "exit_evidence": "max-rollback.exit",
+    "execution": "direct CTest executable invocation"
+  },
+  {
+    "name": "structural_closure_multi_region_egress_tests",
+    "status": "PASS",
+    "evidence": "multi-region.log",
+    "exit_evidence": "multi-region.exit",
+    "execution": "direct CTest executable invocation"
+  },
+  {
+    "name": "structural_closure_resumable_egress128_tests",
+    "status": "PASS",
+    "evidence": "closure-ctest.xml",
+    "seconds": 9.64521
+  },
+  {
+    "name": "structural_closure_resumable_egress96_tests",
+    "status": "PASS",
+    "evidence": "closure-ctest.xml",
+    "seconds": 4.25669
+  },
+  {
+    "name": "structural_closure_resumable_invalidation_tests",
+    "status": "PASS",
+    "evidence": "closure-ctest.xml",
+    "seconds": 0.00456847
+  },
+  {
+    "name": "structural_closure_resumable_narrow_tests",
+    "status": "PASS",
+    "evidence": "closure-ctest.xml",
+    "seconds": 0.658385
+  },
+  {
+    "name": "structural_closure_resumable_state_tests",
+    "status": "PASS",
+    "evidence": "closure-ctest.xml",
+    "seconds": 0.0836965
+  },
+  {
+    "name": "structural_closure_rollback_profile_large_tests",
+    "status": "PASS",
+    "evidence": "closure-ctest.xml",
+    "seconds": 10.9458
+  },
+  {
+    "name": "structural_closure_rollback_profile_medium_tests",
+    "status": "PASS",
+    "evidence": "closure-ctest.xml",
+    "seconds": 1.31154
+  },
+  {
+    "name": "structural_closure_rollback_profile_small_tests",
+    "status": "PASS",
+    "evidence": "closure-ctest.xml",
+    "seconds": 0.258614
+  },
+  {
+    "name": "structural_concurrent_rescue_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.0127228
+  },
+  {
+    "name": "structural_cooldown_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 2.91649
+  },
+  {
+    "name": "structural_deconstruction_bridge_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.528334
+  },
+  {
+    "name": "structural_deconstruction_column_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.85589
+  },
+  {
+    "name": "structural_deconstruction_floor_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.467869
+  },
+  {
+    "name": "structural_deconstruction_platform_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.507195
+  },
+  {
+    "name": "structural_deconstruction_stair_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.136458
+  },
+  {
+    "name": "structural_deconstruction_wall_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.0787037
+  },
+  {
+    "name": "structural_dynamic_access_512_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 1.09297
+  },
+  {
+    "name": "structural_dynamic_access_alternative_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.432581
+  },
+  {
+    "name": "structural_dynamic_access_integrated_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 2.98137
+  },
+  {
+    "name": "structural_dynamic_access_saturation_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 3.57323
+  },
+  {
+    "name": "structural_dynamic_access_structure_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.824807
+  },
+  {
+    "name": "structural_dynamic_access_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.435331
+  },
+  {
+    "name": "structural_evacuation_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.00510692
+  },
+  {
+    "name": "structural_extended_approach_ascent_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.803502
+  },
+  {
+    "name": "structural_extended_approach_budget_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 1.51713
+  },
+  {
+    "name": "structural_extended_approach_delayed_drain_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.985022
+  },
+  {
+    "name": "structural_extended_approach_descent_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.824798
+  },
+  {
+    "name": "structural_extended_approach_queue_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 4.5007
+  },
+  {
+    "name": "structural_extended_approach_repair_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.867328
+  },
+  {
+    "name": "structural_extended_approach_wake_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 8.603
+  },
+  {
+    "name": "structural_frontier_bitmap_differential_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.0360011
+  },
+  {
+    "name": "structural_frontier_compaction_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.935055
+  },
+  {
+    "name": "structural_frontier_route_boundary_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 3.34045
+  },
+  {
+    "name": "structural_frontier_triple_interruption_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 8.29576
+  },
+  {
+    "name": "structural_indexed_prefix_activation_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.137948
+  },
+  {
+    "name": "structural_indexed_prefix_burial_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 1.07938
+  },
+  {
+    "name": "structural_indexed_prefix_cached_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.837891
+  },
+  {
+    "name": "structural_indexed_prefix_contention_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 1.00037
+  },
+  {
+    "name": "structural_indexed_prefix_fatal_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.722571
+  },
+  {
+    "name": "structural_indexed_prefix_queue_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 4.50999
+  },
+  {
+    "name": "structural_indexed_prefix_rebuild_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.243033
+  },
+  {
+    "name": "structural_localized_evacuation_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.00504912
+  },
+  {
+    "name": "structural_localized_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.428833
+  },
+  {
+    "name": "structural_multi_candidate_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.876548
+  },
+  {
+    "name": "structural_persistent_rescue_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.0429608
+  },
+  {
+    "name": "structural_rescue_discovery_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.0112382
+  },
+  {
+    "name": "structural_rescue_ranking_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.00425572
+  },
+  {
+    "name": "structural_rescue_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.0175091
+  },
+  {
+    "name": "structural_resource_burial_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.00666467
+  },
+  {
+    "name": "structural_schedule_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.378744
+  },
+  {
+    "name": "structural_scheduled_demolition_budget_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.122586
+  },
+  {
+    "name": "structural_scheduled_demolition_contention_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 1.28288
+  },
+  {
+    "name": "structural_scheduled_demolition_dependents_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.173001
+  },
+  {
+    "name": "structural_scheduled_demolition_faces_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.0982573
+  },
+  {
+    "name": "structural_scheduled_demolition_guard_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.0916857
+  },
+  {
+    "name": "structural_scheduled_demolition_page_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.073371
+  },
+  {
+    "name": "structural_scheduled_demolition_rescue_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.542746
+  },
+  {
+    "name": "structural_scheduled_demolition_stale_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.119182
+  },
+  {
+    "name": "structural_scheduled_demolition_wall_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.157976
+  },
+  {
+    "name": "structural_scheduling_closure_activation_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.0744233
+  },
+  {
+    "name": "structural_scheduling_closure_batch_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 3.34561
+  },
+  {
+    "name": "structural_scheduling_closure_fairness_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.103453
+  },
+  {
+    "name": "structural_scheduling_closure_hazard_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 0.677924
+  },
+  {
+    "name": "structural_scheduling_closure_queue_tests",
+    "status": "PASS",
+    "evidence": "debt-ctest.xml",
+    "seconds": 72.0793
+  },
+  {
+    "name": "structural_stockpile_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.00555623
+  },
+  {
+    "name": "structural_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.00275357
+  },
+  {
+    "name": "structural_world_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.0044705
+  },
+  {
+    "name": "sustainability_recovery_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 15.2231
+  },
+  {
+    "name": "thermal_fairness_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 2.07605
+  },
+  {
+    "name": "thermal_hazard_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.0128647
+  },
+  {
+    "name": "thermal_hydraulic_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.0100202
+  },
+  {
+    "name": "thermal_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 3.92407
+  },
+  {
+    "name": "topology_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.00776965
+  },
+  {
+    "name": "vapor_tests",
+    "status": "PASS",
+    "evidence": "selected-ctest.xml",
+    "seconds": 0.391745
+  }
+]

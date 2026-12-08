@@ -1,0 +1,3 @@
+[  0%] Building CXX object CMakeFiles/structural_hydraulic_debris_tests.dir/tests/structural_hydraulic_debris.cpp.o
+[100%] Linking CXX executable structural_hydraulic_debris_tests
+[100%] Built target structural_hydraulic_debris_tests

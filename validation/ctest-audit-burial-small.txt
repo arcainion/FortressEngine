@@ -1,0 +1,33 @@
+Internal ctest changing into directory: /tmp/auditbuild
+UpdateCTestConfiguration  from :/tmp/auditbuild/DartConfiguration.tcl
+Parse Config file:/tmp/auditbuild/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/tmp/auditbuild/DartConfiguration.tcl
+Parse Config file:/tmp/auditbuild/DartConfiguration.tcl
+Test project /tmp/auditbuild
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 99
+    Start 99: structural_logistics_audit_tests
+
+99: Test command: /tmp/auditbuild/structural_logistics_audit_tests
+99: Working Directory: /tmp/auditbuild
+99: Test timeout computed to be: 1500
+99: interruption mode=0 identity, ownership, idempotence PASS ticks=4
+99: interruption mode=1 identity, ownership, idempotence PASS ticks=10
+99: interruption mode=2 identity, ownership, idempotence PASS ticks=10
+99: interruption mode=3 identity, ownership, idempotence PASS ticks=34
+99: three-input collapse, orphan audit, recovery and replay PASS ticks=75
+99: burial diagnostic: tick=9 solid=1 buried=1 item state=0 tile=274 source=274 reason=3 worker=274
+99: actual falling rock burial during haul, excavation, checkpoint and replay PASS ticks=29
+1/1 Test #99: structural_logistics_audit_tests ...   Passed    0.48 sec
+
+The following tests passed:
+	structural_logistics_audit_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.49 sec

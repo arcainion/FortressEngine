@@ -1,0 +1,103 @@
+{
+  "version": "0.35.8d.4d.2g.3d.87",
+  "status": "CLOSURE_INTEGRATED_DISASTER_VALIDATED_SAFETY_GATES_FAILED",
+  "series": "OPEN",
+  "feature_freeze": false,
+  "feature": 171,
+  "abi": 1,
+  "envelope": 121,
+  "journal_command": 153,
+  "native_exports": 229,
+  "production_build": "PASS_GCC_RELEASE_O1_NDEBUG",
+  "registered_tests": 373,
+  "selected_passed": 102,
+  "selected_failed": 2,
+  "not_rerun": 269,
+  "selected_batches": [
+    {
+      "passed": 52,
+      "failed": 0
+    },
+    {
+      "passed": 17,
+      "failed": 0
+    },
+    {
+      "passed": 33,
+      "failed": 2
+    }
+  ],
+  "failed_tests": [
+    "structural_closure_disaster_collapse_sweep_tests",
+    "structural_closure_safe_arrival_tests"
+  ],
+  "retained_replay_passed": 294,
+  "retained_replay_total": 294,
+  "replay_batches": [
+    293,
+    1
+  ],
+  "native_consumer": "PASS",
+  "binding_audit": "PASS_SOURCE_ONLY",
+  "managed_structures": 39,
+  "managed_fields": 274,
+  "checkpoint_cycles": 100,
+  "sustained_ticks": 30000,
+  "evacuation_allocations_rejected_atomic": 2,
+  "occupancy_rebuild_allocations_rejected_atomic": 2,
+  "static_service": {
+    "status": "PASS_FIXED_POPULATION_NO_RESCUE_PRECEDENCE",
+    "population": 1000,
+    "ticks": [
+      20,
+      40,
+      63
+    ],
+    "served": [
+      335,
+      714,
+      1000
+    ]
+  },
+  "dynamic_safe_arrival": {
+    "status": "FAIL",
+    "population": 1000,
+    "ticks": [
+      20,
+      64,
+      128
+    ],
+    "ever_safe": [
+      95,
+      494,
+      522
+    ],
+    "alive": 1000,
+    "remaining": 478,
+    "remaining_bounded_route_returned": 123,
+    "remaining_no_bounded_route_returned": 355
+  },
+  "whole_collapse_atomicity": {
+    "status": "FAIL",
+    "rejected_allocations": 8,
+    "changed_checkpoints": 4,
+    "unloadable_checkpoints": 4,
+    "burial_geometry_mismatch": 1,
+    "phase_in_solid": 0,
+    "ownership_audit_failure": 0
+  },
+  "combined_integrated_acceptance": {
+    "status": "PASS_SEQUENTIAL_SAME_WORLD",
+    "burial_tick": 2,
+    "rescue_tick": 26,
+    "fall_tick": 146,
+    "bank_reconstruction_tick": 186,
+    "smelt_tick": 223,
+    "bridge_reconstruction_tick": 228,
+    "commands": 79
+  },
+  "windows": "NOT_RUN",
+  "unity": "NOT_RUN",
+  "next": "v0.35.8d.4d.2g.3d.88 corrective collapse transaction and feasible dynamic evacuation, then full native and platform gate",
+  "evidence": "Source-level and executable logs only; no claim of complete series qualification."
+}

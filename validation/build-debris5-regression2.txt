@@ -1,0 +1,9 @@
+[  0%] Building CXX object CMakeFiles/structural_graph_cache_tests.dir/tests/structural_graph_cache.cpp.o
+[100%] Linking CXX executable structural_graph_cache_tests
+[100%] Built target structural_graph_cache_tests
+Building CXX object CMakeFiles/structural_graph_recovery_tests.dir/tests/structural_hydrology.cpp.o
+Linking CXX executable structural_graph_recovery_tests
+Built target structural_graph_recovery_tests
+[100%] Building CXX object CMakeFiles/structural_debris_tests.dir/tests/structural_debris.cpp.o
+[100%] Linking CXX executable structural_debris_tests
+[100%] Built target structural_debris_tests

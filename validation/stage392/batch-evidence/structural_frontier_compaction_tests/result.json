@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "stamp": {
+    "input_digest": "fdbe456dcd09ad1162b500939a5f9b3a821e5fbf34d108de3f77d35ca3e6c1b3",
+    "library_digest": "c53bb761f7a77a5a6e0255850753d592d53b9a6406fcf1faf741cc225ca22309",
+    "binary_digest": "d7ac8807b1ca2fb540b4439182cf4ab963aa9ceecdd8494202d97c51352ed91b",
+    "tests": [
+      "structural_frontier_compaction_tests",
+      "structural_frontier_route_boundary_tests",
+      "structural_frontier_triple_interruption_tests",
+      "structural_frontier_bitmap_differential_tests",
+      "structural_immediate_access_tests",
+      "structural_immediate_access_water_tests",
+      "structural_immediate_access_triple_tests",
+      "structural_managed_access_triple_tests",
+      "structural_cooled_access_triple_tests",
+      "structural_adaptive_access_triple_tests",
+      "structural_reactive_access_triple_tests",
+      "structural_precise_access_triple_tests",
+      "structural_vertical_triple_tests"
+    ]
+  },
+  "passed": [
+    "structural_frontier_compaction_tests",
+    "structural_frontier_route_boundary_tests",
+    "structural_frontier_triple_interruption_tests",
+    "structural_frontier_bitmap_differential_tests",
+    "structural_immediate_access_tests",
+    "structural_immediate_access_water_tests",
+    "structural_immediate_access_triple_tests",
+    "structural_managed_access_triple_tests",
+    "structural_cooled_access_triple_tests",
+    "structural_adaptive_access_triple_tests",
+    "structural_reactive_access_triple_tests",
+    "structural_precise_access_triple_tests",
+    "structural_vertical_triple_tests"
+  ],
+  "returncode": 0,
+  "junit_digest": "7d8e6a83cb8a02616b4b4566b28093534aec98b353f69631b553be09ef8110fe"
+}

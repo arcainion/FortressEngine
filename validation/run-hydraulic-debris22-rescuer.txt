@@ -1,0 +1,8 @@
+recipe buckets: 32 initial + 56 affected visits across five event groups; reference 160 event visits
+membership insertion and completion: original registry scans=32 changed keys=2 remaining=32 tick=29
+multi-site pickup tick=251 victims=161,171
+multi-site rescuer candidate tick=252 rescuer=182 victim=162 peak=2
+multi-site recovery: alive=512 pending=0 peak rescue jobs=3 recovered=3 tick=511
+multi-site pickup tick=251 victims=161,171
+multi-site rescuer candidate tick=252 rescuer=182 victim=162 peak=2
+multi-site recovery: alive=512 pending=0 peak rescue jobs=3 recovered=3 tick=511

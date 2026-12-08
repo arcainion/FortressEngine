@@ -1,0 +1,3 @@
+[  0%] Building CXX object CMakeFiles/structural_workshops_tests.dir/tests/structural_workshops.cpp.o
+Linking CXX executable structural_workshops_tests
+Built target structural_workshops_tests

@@ -1,0 +1,14 @@
+{
+  "cmake-version.log": "cmake-version(1).log",
+  "configure.log": "configure(1).log",
+  "native-preflight-build.log": "native-preflight-build.log",
+  "portability-preflight-build.log": "portability-preflight-build(1).log",
+  "build.log": "build(2).log",
+  "native-ctest.log": "native-ctest(1).log",
+  "native-consumer.log": "native-consumer(1).log",
+  "foundation-acceptance.log": "foundation-acceptance.log",
+  "unity-create.log": "unity-create(1).log",
+  "unity-build.log": "unity-build(1).log",
+  "unity-runtime.log": "unity-runtime(1).log",
+  "unity-runtime-pass.txt": "unity-runtime-pass.txt"
+}

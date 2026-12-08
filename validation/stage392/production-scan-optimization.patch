@@ -1,0 +1,43 @@
+--- v391/src/engine.cpp
++++ v392/src/engine.cpp
+@@ -2169,9 +2169,40 @@
+  // Protect the entire coupled structural phase, including scheduler state,
+  // burial, cancellation, geometry, phase exchange and topology. Idle
+  // incremental phases cannot collapse and need no rollback image.
++ // Only scan phases proven unable to reach a collapse may bypass the
++ // deep rollback image. Preflight frontier growth and build the occupancy
++ // index before any authoritative scanner mutation. All other phases retain
++ // the original whole-phase rollback boundary.
++ bool structural_scan_only() const {
++  if(!incrementalStructural||!structuralStage)return false;
++  const uint32_t n=uint32_t(tiles.size()),plane=uint32_t(c.width*c.height);
++  if(structuralStage==1)return n-structuralCursor>=4096;
++  if(structuralStage==2)return plane-structuralCursor>=4096;
++  if(structuralStage==3)return structuralFrontier.size()-structuralHead>=4096;
++  if(structuralStage!=4)return false;
++  const uint32_t end=std::min(n,structuralCursor+4096);
++  for(uint32_t a=structuralCursor;a<end;++a){int b=int(a-plane);
++   if(solid(int(a))&&!structuralMarks[a]&&!tiles[b].material&&!tiles[b].stairs&&(destructibleStockpiles||!structuralStockpiles.count(b))&&structuralMoves!=UINT64_MAX)return false;
++  }
++  return true;
++ }
+  void structural_step(){
+   if(!structuralEnabled)return;
+   if(!coupledHeat||!phaseEnabled||(incrementalStructural&&!structuralStage&&deferredCollapse.empty())){structural_step_unchecked();return;}
++  if(structural_scan_only()){
++   // Each of at most 4096 visits adds at most six distinct frontier nodes.
++   // Capacity changes are not authoritative and do not affect checkpoint bytes.
++   if(structuralStage==2||structuralStage==3){
++    size_t extra=structuralStage==2?4096:24576;
++    size_t needed=std::min(tiles.size(),structuralFrontier.size()+extra);
++    if(needed>structuralFrontier.capacity())structuralFrontier.reserve(needed);
++   }
++   if(populatedStructural)structural_index();
++   structural_incremental_step();return;
++  }
++  structural_step_with_rollback();
++ }
++ void structural_step_with_rollback(){
+   DFWorld backup(*this);
+   // Preserve capacity contracts relied upon by allocation-free edit hooks.
+   backup.tiles.changedChunks.reserve(tiles.changedChunks.capacity());

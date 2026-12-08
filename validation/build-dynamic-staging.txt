@@ -1,0 +1,3 @@
+Building CXX object CMakeFiles/structural_dynamic_staging_tests.dir/tests/structural_dynamic_staging.cpp.o
+Linking CXX executable structural_dynamic_staging_tests
+Built target structural_dynamic_staging_tests

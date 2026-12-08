@@ -1,0 +1,13 @@
+# Linux native Release; GCC 14.2.0 / CMake 3.31.6 / Ninja 1.12.1
+cmake -S . -B build365 -G Ninja -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG'
+cmake --build build365 --target FortressEngine -j1
+cmake --build build365 --target structural_production_safety_tests -j1
+cmake --build build365 --target structural_scheduled_operations_tests structural_smelting_tests -j2
+cmake --build build365 --target $(cat validation/stage362-abi-targets.txt) -j3
+mkdir -p validation/stage365-fixtures
+FE_EXTENDED_HYDRAULIC_FIXTURES="$PWD/validation/stage365-fixtures" ctest --test-dir build365 -R '^structural_production_safety_' -V
+ctest --test-dir build365 -R '^(structural_scheduled_operations_|structural_smelting_tests)' --output-on-failure -j2
+ctest --test-dir build365 -R "$(cat validation/stage357-abi-linked.regex)" --output-on-failure -j3 --timeout 60
+python validation/stage365-native-production.py build365/libFortressEngine.so
+python validation/stage365-native-replay.py build365/libFortressEngine.so
+nm -D --defined-only build365/libFortressEngine.so | awk '$3 ~ /^df_/ {print $3}' | sort

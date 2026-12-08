@@ -1,0 +1,14 @@
+Internal ctest changing into directory: /tmp/build358d1d
+Test project /tmp/build358d1d
+    Start 15: item_lifecycle_tests
+1/4 Test #15: item_lifecycle_tests ...............   Passed    0.05 sec
+    Start 75: structural_resource_burial_tests
+2/4 Test #75: structural_resource_burial_tests ...   Passed    0.01 sec
+    Start 78: structural_stockpile_tests
+3/4 Test #78: structural_stockpile_tests .........   Passed    0.01 sec
+    Start 79: structural_hauling_tests
+4/4 Test #79: structural_hauling_tests ...........   Passed    0.15 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   0.22 sec

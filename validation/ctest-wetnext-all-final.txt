@@ -1,0 +1,28 @@
+Internal ctest changing into directory: /tmp/wetnextbuild
+Test project /tmp/wetnextbuild
+      Start   9: flood_hazard_tests
+ 1/11 Test   #9: flood_hazard_tests ...................   Passed    0.02 sec
+      Start  10: hydraulic_structure_tests
+ 2/11 Test  #10: hydraulic_structure_tests ............   Passed    1.00 sec
+      Start  11: populated_fluid_tests
+ 3/11 Test  #11: populated_fluid_tests ................   Passed    0.05 sec
+      Start  12: fluid_tests
+ 4/11 Test  #12: fluid_tests ..........................   Passed    0.86 sec
+      Start 100: structural_staircase_tests
+ 5/11 Test #100: structural_staircase_tests ...........   Passed    0.11 sec
+      Start 101: structural_infrastructure_tests
+ 6/11 Test #101: structural_infrastructure_tests ......   Passed    0.02 sec
+      Start 103: structural_surface_gravity_tests
+ 7/11 Test #103: structural_surface_gravity_tests .....   Passed    0.01 sec
+      Start 104: structural_gravity_safety_tests
+ 8/11 Test #104: structural_gravity_safety_tests ......   Passed    0.00 sec
+      Start 105: structural_emergency_gravity_tests
+ 9/11 Test #105: structural_emergency_gravity_tests ...   Passed    0.04 sec
+      Start 106: structural_rescue_gravity_tests
+10/11 Test #106: structural_rescue_gravity_tests ......   Passed    0.01 sec
+      Start 107: structural_hydrology_tests
+11/11 Test #107: structural_hydrology_tests ...........   Passed    0.75 sec
+
+100% tests passed, 0 tests failed out of 11
+
+Total Test time (real) =   2.88 sec

@@ -1,0 +1,1 @@
+500 route comparisons; 477 reachable, valid and repeatable; budget and removal checks passed

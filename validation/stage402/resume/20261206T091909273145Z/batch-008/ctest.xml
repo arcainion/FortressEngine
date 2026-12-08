@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="6"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="c5cc4bbee887"
+	time="3"
+	timestamp="2026-12-06T09:27:43"
+	>
+	<testcase name="structural_hauling_tests" classname="structural_hauling_tests" time="0.122715" status="run">
+		<properties/>
+		<system-out>structural collection, carrying, relocation, delivery, removal, checkpoint and replay PASS ticks=31
+</system-out>
+	</testcase>
+	<testcase name="structural_hauling_integrated_tests" classname="structural_hauling_integrated_tests" time="0.0239937" status="run">
+		<properties/>
+		<system-out>actual collapse, carrier burial, rescue, redelivery, conservation, malformed owner, checkpoint/replay PASS ticks=30
+</system-out>
+	</testcase>
+	<testcase name="structural_hydrology_tests" classname="structural_hydrology_tests" time="1.0273" status="run">
+		<properties/>
+		<system-out>public water landing, conservation, checkpoint/replay PASS depth=7
+concurrent persistent rescue interruption and replacement PASS ticks=20
+actual wet geological collapse, seven water units conserved, checkpoint/replay PASS ticks=1
+drained original flooded item recovered, malformed envelope 61 rejected, replay PASS ticks=7
+actual flooded worker evacuation, 101 tick conservation and replay PASS
+unsupported shallow escape rejected, supported alternative selected PASS (direct search fixture)
+public flood interrupts assigned rescuer, replacement and recovery PASS ticks=20
+flooded remote held input drained, original three inputs consumed, one kit produced, checkpoint/replay PASS
+incremental three wet cascades, moves=6, water=21, 1000 ticks audit/checkpoint/replay PASS
+full-scan three wet cascades, moves=6, water=21, 1000 ticks audit/checkpoint/replay PASS
+geological evacuation rejects unsupported exit PASS (direct fixture)
+32x32x16, 16 workers, 10 flood/drain cycles, 210 water units, 1000 ticks PASS, mean step ms=0...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="structural_hydraulic_debris_tests" classname="structural_hydraulic_debris_tests" time="0.17786" status="run">
+		<properties/>
+		<system-out>hydraulic burial depth=3 recovered=1 water=3 tick=28 original cargo and kit, checkpoint/replay PASS
+hydraulic burial depth=7 recovered=1 water=7 tick=28 original cargo and kit, checkpoint/replay PASS
+saturated displacement volume: injury-only fallback, water conserved, replay PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_indexed_material_tests" classname="structural_indexed_material_tests" time="1.46947" status="run">
+		<properties/>
+		<system-out>component mode=2 unreachable original items=288 wall=1 industry completed=1 simultaneous reservations=1 tick=102 checkpoint/replay PASS
+component merge: initially unreachable UID 1 consumed after excavation, original/restored continuation and journal PASS tick=78
+ordinary haul indexed=0 state=0 tick=20 index visits=0 hits=0 incremental removals=0 checkpoint/replay PASS
+ordinary haul indexed=1 state=3 tick=22 index visits=97 hits=33 incremental removals=1 checkpoint/replay PASS
+warm index split/merge and supply invalidation PASS
+construction clearance: two original blockers hauled past 24 isolated destinations, original UID 3 embedded, tick=53 PASS
+populated mixed workers=512 remaining=0 output=16 alive=512 concurrent=1 tick=161 index visits=16 hits=15 incremental removals=16
+</system-out>
+	</testcase>
+	<testcase name="structural_hydraulic_budget_tests" classname="structural_hydraulic_budget_tests" time="1.02766" status="run">
+		<properties/>
+		<system-out>budget: visits=4096 probes=24566 partial=1 unallocated=2; failed plan byte-identical; exact final-cell success; volume=30683 PASS
+competing capacity population=2: first landing buried, second injury-only; volume=24 hits=2; original UIDs, checkpoint/replay PASS
+competing capacity population=512: first landing buried, second injury-only; volume=24 hits=2; original UIDs, checkpoint/replay PASS
+competing recovery tick=76 burial=0 rescues=1 states=3,3 volume=24
+branching: 64 varied plans exact; saturated reference probes=24576 new probes=23639; median reference us=1374.11 new us=570.35 PASS
+</system-out>
+	</testcase>
+</testsuite>

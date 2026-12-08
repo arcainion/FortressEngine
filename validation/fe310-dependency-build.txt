@@ -1,0 +1,2 @@
+[1/2] Building CXX object CMakeFiles/structural_dependency_propagation_tests.dir/tests/structural_dependency_propagation.cpp.o
+[2/2] Linking CXX executable structural_dependency_propagation_tests

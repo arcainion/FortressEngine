@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Linux-c++"
+	tests="6"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="c5cc4bbee887"
+	time="5"
+	timestamp="2026-12-06T09:33:24"
+	>
+	<testcase name="structural_tests" classname="structural_tests" time="0.00197495" status="run">
+		<properties/>
+		<system-out>Structural support, deterministic bounded displacement, inventory and anchor removal PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_vertical_persistence_tests" classname="structural_vertical_persistence_tests" time="0.00488514" status="run">
+		<properties/>
+		<system-out>vertical pending checkpoint, replay, stair invalidation/reconstruction and protected stair conservation PASS
+</system-out>
+	</testcase>
+	<testcase name="structural_surface_navigation_tests" classname="structural_surface_navigation_tests" time="0.00588362" status="run">
+		<properties/>
+		<system-out>bridge-only physical delivery, support failure, permanent destruction, checkpoint/replay PASS ticks=57
+</system-out>
+	</testcase>
+	<testcase name="structural_surface_gravity_tests" classname="structural_surface_gravity_tests" time="0.00407575" status="run">
+		<properties/>
+		<system-out>bridge failure while carrying: worker and original item fall, damage, audit, checkpoint/replay PASS ticks=55
+</system-out>
+	</testcase>
+	<testcase name="structural_surface_debris_tests" classname="structural_surface_debris_tests" time="0.0208387" status="run">
+		<properties/>
+		<system-out>original floor and platform kits released, conserved and replayed PASS
+reuse cycle=0 target=196 carried=1 worker=3,0,3 hp=9500 tick=145
+item 0 state 0 tile 194
+item 1 state 4 tile 195
+item 2 state 0 tile 195
+reuse cycle=1 target=198 carried=1 worker=5,0,3 hp=9500 tick=171
+item 0 state 0 tile 194
+item 1 state 4 tile 195
+item 2 state 4 tile 197
+two new floors constructed from original salvage and destroyed, no new items, checkpoint/replay PASS ticks=172
+dry original column/floor/platform kits salvaged, physical column removal, worker and original item fall, cascading platforms, checkpoint/replay PASS ticks=172
+original floor and platform kits released, conserved and replayed PASS
+wet original column/floor/platform kits salvaged, physical column removal, worker and original item fall, cascading platforms, checkpoint/replay PASS ticks=122
+physical floor and bridge salvage, original UIDs, audit and replay PASS ticks=64
+</system-out>
+	</testcase>
+	<testcase name="structural_terrain_readiness_tests" classname="structural_terrain_readiness_tests" time="5.25043" status="run">
+		<properties/>
+		<system-out>blocked stairs: ready=32 terrain visits=32 builds=1 candidates=0 hits=512
+all 32 original kits embedded after foundation repair, warm reservation round trip, tick=86 PASS
+partial water invalidation, live physical clearance, original construction kit embedded tick=45 PASS
+third structure built tick=210 face=13132
+pickup window 226 223,-1
+pickup window 230 213,-1
+pickup window 238 -1,220
+pickup window 245 -1,225
+pickup window 248 -1,230
+pickup window 255 -1,215
+pickup window 256 223,-1
+pickup window 257 218,-1
+pickup window 264 213,-1
+pickup window 267 228,-1
+pickup window 268 -1,220
+pickup window 281 -1,225
+pickup window 282 -1,230
+pickup window 283 -1,215
+pickup window 285 218,-1
+pickup window 286 223,-1
+pickup window 298 213,220
+three structures pickup tick=298 victims=213,220
+actual third rescuer candidate=157 tick=299 peak=2 first buried=1
+active surface-aware rescue frontier restored; malformed parent with valid checksums rejected
+actual three collapse recovery tick=599 pending=0 alive=512 recovered=3 pea...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+</testsuite>

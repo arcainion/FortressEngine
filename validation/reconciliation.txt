@@ -1,0 +1,3 @@
+autonomous prerequisite, shortage queue stability, production, checkpoint/replay PASS ticks=382
+buried inventory, workshop collapse, target removal, malformed checkpoint PASS
+balance, burial redirection, manual preservation, active auto and replay PASS

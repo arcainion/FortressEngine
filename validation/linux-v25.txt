@@ -1,0 +1,58 @@
+Internal ctest changing into directory: /tmp/fortress25build
+Test project /tmp/fortress25build
+      Start  1: hydraulic_structure_tests
+ 1/26 Test  #1: hydraulic_structure_tests ........   Passed    0.83 sec
+      Start  2: populated_fluid_tests
+ 2/26 Test  #2: populated_fluid_tests ............   Passed    0.04 sec
+      Start  3: fluid_tests
+ 3/26 Test  #3: fluid_tests ......................   Passed    1.00 sec
+      Start  4: geology_tests
+ 4/26 Test  #4: geology_tests ....................   Passed    1.21 sec
+      Start  5: automation_tests
+ 5/26 Test  #5: automation_tests .................   Passed    0.05 sec
+      Start  6: item_lifecycle_tests
+ 6/26 Test  #6: item_lifecycle_tests .............   Passed    0.04 sec
+      Start  7: sustainability_recovery_tests
+ 7/26 Test  #7: sustainability_recovery_tests ....   Passed    7.32 sec
+      Start  8: nutrition_tests
+ 8/26 Test  #8: nutrition_tests ..................   Passed    0.09 sec
+      Start  9: production_recovery_tests
+ 9/26 Test  #9: production_recovery_tests ........   Passed    0.00 sec
+      Start 10: farming_tests
+10/26 Test #10: farming_tests ....................   Passed    0.00 sec
+      Start 11: metallurgy_tests
+11/26 Test #11: metallurgy_tests .................   Passed    0.01 sec
+      Start 12: manufacturing_tests
+12/26 Test #12: manufacturing_tests ..............   Passed    0.00 sec
+      Start 13: construction_tests
+13/26 Test #13: construction_tests ...............   Passed    0.00 sec
+      Start 14: economy_tests
+14/26 Test #14: economy_tests ....................   Passed    0.02 sec
+      Start 15: navigation_policy_tests
+15/26 Test #15: navigation_policy_tests ..........   Passed    0.00 sec
+      Start 16: autonomous_portal_tests
+16/26 Test #16: autonomous_portal_tests ..........   Passed    0.00 sec
+      Start 17: portal_tests
+17/26 Test #17: portal_tests .....................   Passed    0.12 sec
+      Start 18: chunk_graph_tests
+18/26 Test #18: chunk_graph_tests ................   Passed    0.03 sec
+      Start 19: topology_tests
+19/26 Test #19: topology_tests ...................   Passed    0.00 sec
+      Start 20: resumable_tests
+20/26 Test #20: resumable_tests ..................   Passed    0.01 sec
+      Start 21: incremental_tests
+21/26 Test #21: incremental_tests ................   Passed    0.01 sec
+      Start 22: connectivity_tests
+22/26 Test #22: connectivity_tests ...............   Passed    0.01 sec
+      Start 23: scheduling_tests
+23/26 Test #23: scheduling_tests .................   Passed    0.04 sec
+      Start 24: fortress_tests
+24/26 Test #24: fortress_tests ...................   Passed    0.00 sec
+      Start 25: replay_tests
+25/26 Test #25: replay_tests .....................   Passed    0.01 sec
+      Start 26: persistence_tests
+26/26 Test #26: persistence_tests ................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 26
+
+Total Test time (real) =  10.88 sec

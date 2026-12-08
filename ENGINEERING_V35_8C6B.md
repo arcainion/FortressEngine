@@ -1,0 +1,7 @@
+# v0.35.8c.6b — Rescue scheduling optimization
+
+Base: v0.35.8c.6a.1 cumulative archive. Cache eligible workers per discovery invocation (persistent mode permits all levels), calculate safe face coordinates once per victim scoring pass, sort precomputed (distance, worker ID) keys, cache completed routes as nonserialized derived state. The route lookup still scans the route. No ABI, feature or save version change.
+
+Optional `-DDF_RESCUE_PROFILE=ON` enables wall-clock nanosecond counters for ranking, persistent BFS advance and cached route retrieval in the stress executable only. These exclude route-position scanning, other rescue work and serialization; counters are not authoritative. The benchmark collects counters before checkpoint probes. Output profile columns: population, ranking_ns, bfs_ns, route_retrieval_ns, discovery_calls.
+
+Release stress executable built successfully; all 100/500/1000 worker runs returned 0 (see optimized-stress.csv and optimized-profile.txt). Rescue outcomes and BFS counts match prior recorded fixture; checkpoint/replay and geology assertions passed. Peak latency decreased versus previous recorded results, but P95 increased for 500/1000; builds and timing conditions are not controlled across versions. An existing baseline executable rerun is recorded separately. Ranking and saturation target build was interrupted; no new results claimed for these or full regression. Windows and Unity not tested. Next: controlled paired profiling and saturation/replay tests, then combined adversarial population stress.

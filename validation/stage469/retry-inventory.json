@@ -1,0 +1,33 @@
+{
+  "tests": [
+    {
+      "backtrace": 771,
+      "command": [
+        "/tmp/fe64/bin/structural_closure_qualification_tests",
+        "scan392"
+      ],
+      "name": "structural_closure_scan_atomicity_tests",
+      "properties": [
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/tmp/fe64/bin"
+        }
+      ]
+    },
+    {
+      "backtrace": 1157,
+      "command": [
+        "/tmp/fe64/bin/recovery_liveness_tests",
+        "/tmp/fe64/FortressEngine/validation/stage457/fixtures/disaster_death.initial",
+        "death_publication_full"
+      ],
+      "name": "physical_bridge_recovery_liveness_publication_full_tests",
+      "properties": [
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "/tmp/fe64/bin"
+        }
+      ]
+    }
+  ]
+}

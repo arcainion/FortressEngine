@@ -1,0 +1,59 @@
+{
+  "registered": 387,
+  "selected_tests": 10,
+  "passed_tests": 10,
+  "all_native_tests_pass": false,
+  "replay": "NOT_RUN",
+  "linux_native_gate_pass": false,
+  "windows_unity": "NOT_RUN_BY_THIS_SCRIPT",
+  "groups": {
+    "structural_vertical_access_tests": {
+      "status": "PASS",
+      "stamp": {
+        "input_digest": "fdbe456dcd09ad1162b500939a5f9b3a821e5fbf34d108de3f77d35ca3e6c1b3",
+        "library_digest": "c53bb761f7a77a5a6e0255850753d592d53b9a6406fcf1faf741cc225ca22309",
+        "binary_digest": "de86a0567f6aa8e3ed35dba6100ea47e55440f0f41a44a7ecee78f55b0e92072",
+        "tests": [
+          "structural_vertical_ascent_tests",
+          "structural_vertical_descent_tests",
+          "structural_vertical_physical_tests",
+          "structural_vertical_512_tests",
+          "structural_vertical_wake_tests"
+        ]
+      },
+      "passed": [
+        "structural_vertical_ascent_tests",
+        "structural_vertical_descent_tests",
+        "structural_vertical_physical_tests",
+        "structural_vertical_512_tests",
+        "structural_vertical_wake_tests"
+      ],
+      "returncode": 0,
+      "junit_digest": "3f57777b5ae34013c2677158d9742b7c65849ef39628d644d2faa08ba9105a0f"
+    },
+    "structural_mixed_level_access_tests": {
+      "status": "PASS",
+      "stamp": {
+        "input_digest": "fdbe456dcd09ad1162b500939a5f9b3a821e5fbf34d108de3f77d35ca3e6c1b3",
+        "library_digest": "c53bb761f7a77a5a6e0255850753d592d53b9a6406fcf1faf741cc225ca22309",
+        "binary_digest": "276872dd1ca6aa9c9c46fab351ec8d65496fc2dd0a0acf15e4bc1e1b6e05a72f",
+        "tests": [
+          "structural_mixed_level_ascent_tests",
+          "structural_mixed_level_descent_tests",
+          "structural_mixed_level_repair_tests",
+          "structural_mixed_level_drain_tests",
+          "structural_mixed_level_saturation_tests"
+        ]
+      },
+      "passed": [
+        "structural_mixed_level_ascent_tests",
+        "structural_mixed_level_descent_tests",
+        "structural_mixed_level_repair_tests",
+        "structural_mixed_level_drain_tests",
+        "structural_mixed_level_saturation_tests"
+      ],
+      "returncode": 0,
+      "junit_digest": "df05ec9029788fe04ec4a8dade32389325ed8a7570d23ba44218a53926541b1b"
+    }
+  }
+}

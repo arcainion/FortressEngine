@@ -1,0 +1,10 @@
+{
+  "structural_stored_crafting_tests": "3744bd479580f6fefdcdf6bd7fbf867b870fe5c075d1b4ac585c405f9a4a2bde",
+  "structural_smelting_tests": "18003617a0c137802705eda3b58a3d4016a3634ebe364483df9afc859f5224bd",
+  "structural_forge_tests": "ed6ee0f6ef257528d358eb4215d6301b91de8d6550e37b2e145423097c5acc3b",
+  "structural_quantity_crafting_tests": "3e4ff190aabc38c08d836819a873dfc1b797a8dcaf7da2c54c9da2bc03475a9e",
+  "structural_industrial_planner_tests": "31fbf456605aa4546a2f6841c33baec27b1713cd965fe81f600ed2cde235a8cf",
+  "structural_industrial_reconciliation_tests": "2d407e5d31383d414f45dbbf57d9cff2e01277678b8951e43a765d344b480c37",
+  "structural_physical_construction_tests": "0d9a4a7339c6ff8d976b9e26fb07035aef59e0f900d5322c538e85fbe52b9a81",
+  "structural_construction_orientation_tests": "8dbdb6cdfa94c55dd047ca256306ecdb8e0ad2913a820fa5ab4350daf6133447"
+}

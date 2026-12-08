@@ -1,0 +1,19 @@
+# FortressEngine 0.35.8d.4d.2g.3d.41
+
+Baseline: cumulative .3d.40 source archive. Native feature 128, ABI 1, save envelope 87 (wraps 86), journal command 113. `df_enable_cooled_access` is idempotent and requires managed access at tick zero. Native header and Unity managed bindings updated; Windows and Unity were not executed.
+
+## Production changes
+
+* Fixed 12-tick readmission cooldown following exhausted-frontier eviction, including evictions with no attempted worker. The authoritative map is victim ID -> eviction tick; expired/resolved records are pruned at existing frontier cleanup boundaries. Existing evicted worker cursor records remain in envelope 86. Envelope 87 adds 8 bytes per cooldown record plus a 20-byte wrapper. Historical modes are unchanged.
+* Prefer evicting the exhausted frontier with greatest victim health; break ties by greatest ID. Unfinished frontiers are protected. Health is a proxy for urgency, not a predicted time-to-death or global deadline optimum. Victim iteration retains the existing rotation. Direct rescue is not blocked by cooldown.
+* Cooldown delays discovery for an evicted victim even if terrain changes or a new worker arrives; no immediate wake-up policy, no guarantee of starvation freedom. Maximum 64 resident frontiers remains unchanged. No new vertical access, total process memory profiling, or naturally aligned triple interruption is claimed.
+
+## Qualification
+
+Both 73-worker and 1,000-worker stress cases have 72 initial burial victims and one worker near the repairable site. The additional 927 workers in the maximum population case are positioned remotely behind walls. At tick 25, the managed control recorded 70 evictions versus 10 in cooled mode (85.7% fewer), 86 cooldown deferrals, peak 64 frontiers and seven simultaneous cooldown records. At tick 25 public overhead excavation makes victim 1's approach safe. Cooled recovery at tick 53 in both cases, control at tick 59 (73 workers) and 64 (1,000 workers). All workers alive at cooled completion; other 71 victims intentionally inaccessible, not rescued. Total cooled evictions at completion 26. Each tick checks audit and 4,096 probe / 64 frontier limits; restored checkpoint continuation is exact. The independent priority check uses a disposable checkpoint clone with controlled health values, selects victim 1 among 28 exhausted candidates and preserves worker 73's cursor. This is not an end-to-end competing-worker eviction scenario. Malformed counts, invalid victim ID, zero/future/expired timestamps and malformed activation tested. Initial test compile error (nested main) corrected with a guard.
+
+The existing controlled-position 512-worker triple disaster was qualified in cooled mode: 3 actual staircase collapses, six victims recovered, four industrial orders, 12 original industrial inputs consumed, 12 wall orders, 24 physical item records accounted for, 9 water units conserved. All 512 alive, initial workload tick 629, final material reuse tick 790. Checkpoint/replay exact. Controlled hauler positions remain part of fixture.
+
+GCC 14.2, Linux Release -O1 -DNDEBUG. 13 of 183 registered CTest entries passed (3 new + 10 adjacent), total reported times 88.27 seconds. All 170 prior exports retained, one new. Actual feature 127/128 library comparison: 77 historical journals exact, 3 new journals exact in 128 and rejected by 127; extended hydraulic comparisons and active three-collapse restore exact. Logs in validation/stage341-*. New fixtures in validation/stage341-fixtures.
+
+Five paired native replay trials over pre-repair tick 25, including audit/save/destroy: 73 workers median 140.269 vs 144.000 ms; 1,000 workers 168.785 vs 168.315 ms. Reduced churn is established; general wall-clock improvement is not. No total process RSS measurement. Full release gate and Windows/Unity execution remain open.

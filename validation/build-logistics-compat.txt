@@ -1,0 +1,8 @@
+[100%] Building CXX object CMakeFiles/structural_dynamic_staging_tests.dir/tests/structural_dynamic_staging.cpp.o
+[100%] Linking CXX executable structural_dynamic_staging_tests
+[100%] Built target structural_dynamic_staging_tests
+[100%] Building CXX object CMakeFiles/structural_construction_clearance_tests.dir/tests/structural_construction_clearance.cpp.o
+gmake[3]: *** [CMakeFiles/structural_construction_clearance_tests.dir/build.make:79: CMakeFiles/structural_construction_clearance_tests.dir/tests/structural_construction_clearance.cpp.o] Terminated
+gmake[2]: *** [CMakeFiles/Makefile2:4727: CMakeFiles/structural_construction_clearance_tests.dir/all] Terminated
+gmake[1]: *** [CMakeFiles/Makefile2:4734: CMakeFiles/structural_construction_clearance_tests.dir/rule] Terminated
+gmake: *** [Makefile:1921: structural_construction_clearance_tests] Terminated

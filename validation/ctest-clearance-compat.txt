@@ -1,0 +1,10 @@
+Internal ctest changing into directory: /tmp/build358d4d2b
+Test project /tmp/build358d4d2b
+    Start 95: structural_construction_orientation_tests
+1/2 Test #95: structural_construction_orientation_tests ...   Passed    0.08 sec
+    Start 96: structural_construction_clearance_tests
+2/2 Test #96: structural_construction_clearance_tests .....   Passed    0.25 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.33 sec

@@ -1,0 +1,36 @@
+Internal ctest changing into directory: /tmp/f15build
+Test project /tmp/f15build
+      Start  1: manufacturing_tests
+ 1/15 Test  #1: manufacturing_tests ..............   Passed    0.00 sec
+      Start  2: construction_tests
+ 2/15 Test  #2: construction_tests ...............   Passed    0.00 sec
+      Start  3: economy_tests
+ 3/15 Test  #3: economy_tests ....................   Passed    0.02 sec
+      Start  4: navigation_policy_tests
+ 4/15 Test  #4: navigation_policy_tests ..........   Passed    0.00 sec
+      Start  5: autonomous_portal_tests
+ 5/15 Test  #5: autonomous_portal_tests ..........   Passed    0.00 sec
+      Start  6: portal_tests
+ 6/15 Test  #6: portal_tests .....................   Passed    0.10 sec
+      Start  7: chunk_graph_tests
+ 7/15 Test  #7: chunk_graph_tests ................   Passed    0.03 sec
+      Start  8: topology_tests
+ 8/15 Test  #8: topology_tests ...................   Passed    0.00 sec
+      Start  9: resumable_tests
+ 9/15 Test  #9: resumable_tests ..................   Passed    0.01 sec
+      Start 10: incremental_tests
+10/15 Test #10: incremental_tests ................   Passed    0.01 sec
+      Start 11: connectivity_tests
+11/15 Test #11: connectivity_tests ...............   Passed    0.01 sec
+      Start 12: scheduling_tests
+12/15 Test #12: scheduling_tests .................   Passed    0.04 sec
+      Start 13: fortress_tests
+13/15 Test #13: fortress_tests ...................   Passed    0.00 sec
+      Start 14: replay_tests
+14/15 Test #14: replay_tests .....................   Passed    0.01 sec
+      Start 15: persistence_tests
+15/15 Test #15: persistence_tests ................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 15
+
+Total Test time (real) =   0.26 sec

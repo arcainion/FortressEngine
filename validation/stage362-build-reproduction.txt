@@ -1,0 +1,13 @@
+From source root (Linux, GCC 14.2.0):
+cmake -S . -B build362 -G Ninja -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG'
+cmake --build build362 --target FortressEngine -j1
+cmake --build build362 --target structural_hazard_provenance_tests -j1
+mkdir -p validation/stage362-fixtures
+FE_EXTENDED_HYDRAULIC_FIXTURES="$PWD/validation/stage362-fixtures" ctest --test-dir build362 -R '^structural_hazard_provenance_' -V
+cmake --build build362 --target $(cat validation/stage362-abi-targets.txt) -j3
+ctest --test-dir build362 -R "$(cat validation/stage357-abi-linked.regex)" --output-on-failure -j3 --timeout 60
+cmake --build build362 --target structural_deconstruction_preview_tests structural_history_tests -j2
+ctest --test-dir build362 -R '^structural_(deconstruction_preview|history)_' --output-on-failure -j2
+python validation/stage362-native-replay.py build362/libFortressEngine.so
+python validation/stage362-native-details.py build362/libFortressEngine.so
+nm -D --defined-only build362/libFortressEngine.so | awk '$3 ~ /^df_/ {print $3}' | sort
