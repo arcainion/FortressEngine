@@ -1,0 +1,17 @@
+2026-12-08T21:57:43.3552735Z  1/15 Test  #58: structural_vertical_persistence_tests ............   Passed    0.01 sec
+2026-12-08T21:57:46.7106767Z  2/15 Test  #64: structural_rescue_combined_tests .................   Passed    3.36 sec
+2026-12-08T21:57:47.3941426Z  3/15 Test  #77: structural_resource_spatial_tests ................   Passed    0.68 sec
+2026-12-08T21:57:47.4089742Z  4/15 Test  #80: structural_hauling_emergency_tests ...............   Passed    0.01 sec
+2026-12-08T21:57:47.6960305Z  5/15 Test #120: structural_dependency_propagation_tests ..........   Passed    0.29 sec
+2026-12-08T21:57:52.5590351Z  6/15 Test #129: structural_local_readiness_tests .................   Passed    4.86 sec
+2026-12-08T21:58:09.6877779Z  7/15 Test #178: structural_managed_access_capacity_tests .........   Passed   17.13 sec
+2026-12-08T21:58:13.4260743Z  8/15 Test #179: structural_managed_access_internal_water_tests ...   Passed    3.74 sec
+2026-12-08T21:58:15.8587091Z  9/15 Test #187: structural_reactive_access_flow_tests ............   Passed    2.43 sec
+2026-12-08T21:58:19.4017573Z 10/15 Test #188: structural_reactive_access_worker_tests ..........   Passed    3.54 sec
+2026-12-08T21:58:19.5358002Z 11/15 Test #303: structural_scheduling_closure_fairness_tests .....   Passed    0.13 sec
+2026-12-08T21:58:23.8514101Z 12/15 Test #304: structural_scheduling_closure_batch_tests ........   Passed    4.32 sec
+2026-12-08T21:58:24.6659027Z 13/15 Test #305: structural_scheduling_closure_hazard_tests .......   Passed    0.81 sec
+2026-12-08T21:59:55.7609212Z 14/15 Test #306: structural_scheduling_closure_queue_tests ........   Passed   91.09 sec
+2026-12-08T21:59:55.8189636Z 15/15 Test #307: structural_scheduling_closure_activation_tests ...   Passed    0.06 sec
+2026-12-08T21:59:55.8194003Z 100% tests passed, 0 tests failed out of 15
+2026-12-08T21:59:55.8194751Z Total Test time (real) = 132.50 sec

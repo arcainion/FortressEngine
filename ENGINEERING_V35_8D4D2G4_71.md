@@ -1,0 +1,7 @@
+# v0.35.8d.4d.2g.4.71 — native convergence and scheduler-admitted support-loss investigation
+
+Baseline `dd8435ea17c92813fd3cbfb7511de5e3ab485ad8`. Reconciled stage475 last Linux shard: exact 15/15 passed, all cumulative 589/589 registered native tests now qualified. Windows ten additional cases passed, 19 distinct targeted cases. Logs included. Stage474 fresh 433/433 replay receipts, stage472 four autonomous scales, stage473 three sampled landing scales and stage475 independent four-way component geometry retained.
+
+New prepared physical support-loss geometry includes two original destroyed deck kit identities, canonical checkpoint requirement, saturated stair claims via public API, and production scheduler admission without forced project publication or progress. The experiment attempts to establish mutual rejection at a live commit boundary, observe full-tick fail-closed hold, then explicitly journal safe terrain bypass edits and verify original material installation and deterministic replay. This is not an autonomous conflict algorithm; qualification pending, no production scheduling changes.
+
+Clean-build consolidation: all 589 exact registered tests mapped to 218 executable targets across 16 Linux shards, independent fresh restricted-O1 builds from this revision; 27 additional Windows consumer cases across three MSVC jobs. No fresh full-suite or new Windows claim until verified. Licensed Unity remains external; formal series closure not approved.

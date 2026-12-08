@@ -1,0 +1,74 @@
+[
+  {
+    "targets": [
+      "safe_thermal_route_tests",
+      "populated_thermal_tests",
+      "hydraulic_structure_tests",
+      "nutrition_tests",
+      "metallurgy_tests",
+      "economy_tests",
+      "portal_tests",
+      "resumable_tests",
+      "scheduling_tests"
+    ],
+    "names": [
+      "safe_thermal_route_tests",
+      "populated_thermal_tests",
+      "hydraulic_structure_tests",
+      "nutrition_tests",
+      "metallurgy_tests",
+      "economy_tests",
+      "portal_tests",
+      "resumable_tests",
+      "scheduling_tests"
+    ]
+  },
+  {
+    "targets": [
+      "environmental_telemetry_tests",
+      "thermal_hydraulic_tests",
+      "populated_fluid_tests",
+      "production_recovery_tests",
+      "manufacturing_tests",
+      "navigation_policy_tests",
+      "chunk_graph_tests",
+      "incremental_tests",
+      "fortress_tests"
+    ],
+    "names": [
+      "environmental_telemetry_tests",
+      "thermal_hydraulic_tests",
+      "populated_fluid_tests",
+      "production_recovery_tests",
+      "manufacturing_tests",
+      "navigation_policy_tests",
+      "chunk_graph_tests",
+      "incremental_tests",
+      "fortress_tests"
+    ]
+  },
+  {
+    "targets": [
+      "thermal_hazard_tests",
+      "flood_hazard_tests",
+      "item_lifecycle_tests",
+      "farming_tests",
+      "construction_tests",
+      "autonomous_portal_tests",
+      "topology_tests",
+      "connectivity_tests",
+      "persistence_tests"
+    ],
+    "names": [
+      "thermal_hazard_tests",
+      "flood_hazard_tests",
+      "item_lifecycle_tests",
+      "farming_tests",
+      "construction_tests",
+      "autonomous_portal_tests",
+      "topology_tests",
+      "connectivity_tests",
+      "persistence_tests"
+    ]
+  }
+]

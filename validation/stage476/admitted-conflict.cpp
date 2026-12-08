@@ -1,0 +1,86 @@
+// Prepared independent physical geometry; production feature activation,
+// admission and post-checkpoint simulation are not replaced by test logic.
+#define main resource_profile_main
+#include "../../tests/large_world_terrain_commit_profile.cpp"
+#undef main
+using Project=DFWorld::TerrainAccessDig;
+static bool bridge_modes(DFWorld* w){
+#define ENABLE(x) if(int rc=df_enable_##x(w)){std::cerr<<#x<<" rc="<<rc<<std::endl;return false;}
+ ENABLE(structural_nutrition_reservations);ENABLE(automatic_bridge_spans);ENABLE(automatic_salvage_access);ENABLE(managed_salvage_projects);ENABLE(resilient_salvage_projects);ENABLE(transactional_support_salvage);ENABLE(cascading_bridge_recovery);ENABLE(clearance_aware_recovery);ENABLE(access_reassignment);ENABLE(clearance_lifecycle);ENABLE(project_clearance);ENABLE(exhaustion_recovery);ENABLE(fair_clearance_recovery);ENABLE(survivable_bridge_recovery);ENABLE(component_bridge_recovery);ENABLE(cross_claim_recovery);ENABLE(bottom_up_recovery);ENABLE(gravity_material_delivery);ENABLE(saturated_stair_recovery);ENABLE(dependency_deck_recovery);ENABLE(hardened_deck_recovery);ENABLE(terrain_access_recovery);ENABLE(natural_stair_recovery);ENABLE(corridor_terrain_recovery);ENABLE(turning_terrain_recovery);ENABLE(exclusive_terrain_recovery);ENABLE(staged_terrain_recovery);ENABLE(dynamic_terrain_recovery);ENABLE(transit_terrain_recovery);ENABLE(frontier_terrain_recovery);ENABLE(generalized_frontier_recovery);ENABLE(geological_degradation);ENABLE(downward_terrain_recovery);ENABLE(capacity_aware_terrain_recovery);ENABLE(multistage_downward_recovery);ENABLE(saturated_horizontal_recovery);ENABLE(mixed_direction_recovery);ENABLE(pinned_goal_recovery);ENABLE(deep_descent_recovery);ENABLE(fair_goal_recovery);ENABLE(global_stair_reservations);ENABLE(concurrent_terrain_recovery);ENABLE(concurrent_topology_recovery);
+#undef ENABLE
+ return true;
+}
+
+static void air(DFWorld& w,int x,int y,int z,int stairs=0){auto& t=w.tiles[w.index(x,y,z)];t={};t.stairs=stairs;t.temperature=20;}
+static void move_worker(DFWorld& w,int i,int cell){auto p=w.pos(cell);auto& d=w.dwarves[i];d.x=p[0];d.y=p[1];d.z=p[2];d.food=d.drink=d.sleep=d.social=d.work=d.stamina=d.health=10000;d.activity=0;}
+static void rebuild(DFWorld& w){for(int a=0;a<int(w.tiles.size());++a)w.tiles.changed(a);w.rebuild_accessible_items();w.invalidate_surfaces();w.structural_restart();w.structural_index();w.connectivityDirty=true;for(int k=0;k<int(w.tiles.chunks.size());++k)w.dirtyChunks.insert(k);w.ensure_connectivity();}
+static bool guard(DFWorld& w,bool secondary){if(secondary)w.swap_terrain_slots();auto p=w.terrainAccessDig;w.budget=4096;int left=4096;bool result=w.terrain_peer_carve_safe(p,false,left);if(secondary)w.swap_terrain_slots();return result;}
+static bool live(DFWorld& w,bool secondary){if(secondary)w.swap_terrain_slots();auto p=w.terrainAccessDig;w.budget=4096;int left=4096;std::vector<int> path;bool ok=w.terrain_access_live(p,at(&w,p.worker),left,path);if(secondary)w.swap_terrain_slots();return ok;}
+static int state(const DFWorld& w,int uid){int result=-1;for(auto& it:w.items)if(it.uid==uid){if(result!=-1||it.type!=4)return -1;result=it.state;}return result;}
+static bool replay(DFWorld& w,const std::vector<uint8_t>& initial){auto end=snap(&w);auto restored=restore(end);if(!restored||snap(restored.get())!=end)return false;std::vector<DFCommand> cmds(df_journal_count(&w));if(df_journal_copy(&w,cmds.data(),cmds.size())!=int(cmds.size()))return false;World rp(df_replay(initial.data(),uint32_t(initial.size()),cmds.data(),cmds.size(),w.s.tick),df_destroy);return rp&&snap(rp.get())==end&&!df_audit_logistics(rp.get());}
+int main(){
+ DFConfig c{16,16,8,2,42};World w(df_create(&c),df_destroy);CHECK(w&&thermal_modes(w.get())&&bridge_modes(w.get()));auto& n=*w;
+ for(int a=0;a<int(n.tiles.size());++a){auto& t=n.tiles[a];t={};t.material=1;t.hardness=8;t.temperature=20;}
+ for(int z=5;z<8;++z)for(int y=0;y<16;++y)for(int x=0;x<16;++x)air(n,x,y,z);
+ for(int y=3;y<=10;++y)air(n,2,y,3);
+ for(int y:{4,10}){
+  for(int x=2;x<=5;++x)air(n,x,y-1,3);
+  air(n,2,y,3,2);air(n,2,y,4,3);
+  for(int x=3;x<=8;++x)air(n,x,y,4);
+  for(int x=5;x<=9;++x)air(n,x,y+1,3);
+  air(n,8,y+1,2);
+  // Upper bypass, interrupted at x=6,y-1. The blocked tile is not
+  // in either excavation footprint; opening it is a journaled intervention.
+  air(n,1,y,4);air(n,1,y-1,4);
+  for(int x=1;x<=6;++x)air(n,x,y-2,4);
+  n.tiles[n.index(5,y,3)].hardness=5;
+ }
+ for(int y=0;y<16;++y)for(int x=0;x<16;++x)if(!n.solid(n.index(x,y,3))&&n.solid(n.index(x,y,4)))air(n,x,y,4);
+ const int wallA=n.index(5,4,3),wallB=n.index(5,10,3),faceA=n.index(5,3,3),faceB=n.index(5,9,3);
+ move_worker(n,0,faceA);move_worker(n,1,faceB);rebuild(n);
+ int kits[2],uids[2];int index=0;
+ // Prepared original destroyed deck provenance. Public supply and span
+ // designation establish physical identities and geometric ownership.
+ for(int y:{4,10}){
+  int stage=n.index(7,y+1,3),target=n.index(8,y+1,3);
+  CHECK(!df_designate_bridge_span(&n,7,y+1,9,y+1,3));
+  kits[index]=int(n.items.size());int opposite=y==4?10:4;
+  CHECK(!df_supply_structural_item(&n,4,8,opposite,4));uids[index]=n.items[kits[index]].uid;
+  n.structuralStockpiles.insert(stage);n.freeStockpiles.insert(stage);n.structuralWorkshops[stage]={13,0,0,0,false};
+  n.constructionTargets[stage]=target;n.surfaceKits[target]=kits[index];n.destroyedSurfaces.insert(target);
+  ++index;
+ }
+ rebuild(n);CHECK(n.terrain_access_barrier(wallA)&&n.terrain_access_barrier(wallB));
+ CHECK(n.frontier_repair_stage(kits[0])>=0&&n.frontier_repair_stage(kits[1])>=0);
+ CHECK(n.construction_terrain_clear(n.frontier_repair_stage(kits[0]))&&n.construction_terrain_clear(n.frontier_repair_stage(kits[1])));
+ CHECK(n.connected(faceA,n.items[kits[0]].tile)&&n.connected(faceB,n.items[kits[1]].tile));
+ CHECK(!n.connected(faceA,n.frontier_repair_stage(kits[0]))&&!n.connected(faceB,n.frontier_repair_stage(kits[1])));
+ CHECK(!df_audit_logistics(&n));for(int owner=1;owner<=4;++owner)CHECK(!df_set_natural_stair_reservation(&n,owner,4));
+ // Prepared pins restrict the search objective, never assign the excavation
+ // record or advance its progress. Production scheduler must publish both.
+ n.pinnedTerrainKit=kits[0];n.secondaryPinnedKit=kits[1];CHECK(n.terrain_access_record_valid());
+ auto pre=snap(&n);auto canonical=restore(pre);CHECK(canonical&&snap(canonical.get())==pre);
+ w.reset();auto& a=*canonical;CHECK(!df_audit_logistics(&a));
+ for(int i=0;i<2;++i){a.s.tick+=uint32_t((10-(a.s.tick+i)%10)%10);a.budget=20000;
+  if(i)a.swap_terrain_slots();bool admitted=a.terrain_access_step_slot(i,at(&a,i+1));if(i)a.swap_terrain_slots();
+  std::cout<<"admission worker="<<i+1<<" result="<<admitted<<" primary="<<a.terrainAccessDig.wall<<" secondary="<<a.secondaryTerrainDig.wall<<std::endl;CHECK(admitted);
+ }
+ CHECK(a.terrainAccessDig.wall==wallA&&a.secondaryTerrainDig.wall==wallB&&a.terrain_access_record_valid()&&!df_audit_logistics(&a));
+ // Progress only via the actual scheduler (no forced assignment/progress).
+ for(int i=0;i<2;++i)for(int k=0;k<20;++k){auto p=i?a.secondaryTerrainDig:a.terrainAccessDig;if(p.progress==9)break;a.budget=20000;CHECK(a.terrain_access_step(i,at(&a,i+1)));}
+ CHECK(a.terrainAccessDig.progress==9&&a.secondaryTerrainDig.progress==9&&live(a,false)&&live(a,true));
+ CHECK(!guard(a,false)&&!guard(a,true));
+ auto cp=snap(&a);auto q=restore(cp);CHECK(q&&snap(q.get())==cp&&!df_audit_logistics(q.get())&&!guard(*q,false)&&!guard(*q,true));canonical.reset();
+ std::cout<<"ADMITTED_MUTUAL_CONFLICT canonical=PASS walls="<<wallA<<","<<wallB<<" uids="<<uids[0]<<","<<uids[1]<<std::endl;
+ CHECK(!df_journal_begin(q.get()));
+ for(int k=0;k<5;++k){CHECK(!df_step(q.get(),1)&&!df_audit_logistics(q.get())&&q->terrain_access_record_valid());CHECK(q->solid(wallA)&&q->solid(wallB));}
+ std::cout<<"FULL_TICK_HOLD ticks=5 both_walls_intact=PASS"<<std::endl;
+ // Safe physical resolution is an explicit external command, not a
+ // claim of autonomous deadlock arbitration. Both edits are journaled.
+ for(int y:{4,10})CHECK(!df_fluid_excavate(q.get(),6,y-1,4));
+ CHECK(guard(*q,false)&&guard(*q,true));unsigned ticks=0;
+ for(;ticks<500&&!(state(*q,uids[0])==4&&state(*q,uids[1])==4);++ticks){CHECK(!df_step(q.get(),1)&&!df_audit_logistics(q.get())&&q->terrain_access_record_valid());}
+ std::cout<<"RESOLUTION ticks="<<ticks<<" walls="<<q->solid(wallA)<<","<<q->solid(wallB)<<" kit_states="<<state(*q,uids[0])<<","<<state(*q,uids[1])<<std::endl;
+ CHECK(!q->solid(wallA)&&!q->solid(wallB)&&state(*q,uids[0])==4&&state(*q,uids[1])==4&&replay(*q,cp));
+ std::cout<<"PASS admitted mutual conflict and journaled physical resolution"<<std::endl;return 0;
+}

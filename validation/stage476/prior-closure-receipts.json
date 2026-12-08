@@ -1,0 +1,38 @@
+{
+  "run_id": 48170471618,
+  "linux_job": 147846764955,
+  "linux_final_15": [
+    "structural_dependency_propagation_tests",
+    "structural_hauling_emergency_tests",
+    "structural_local_readiness_tests",
+    "structural_managed_access_capacity_tests",
+    "structural_managed_access_internal_water_tests",
+    "structural_reactive_access_flow_tests",
+    "structural_reactive_access_worker_tests",
+    "structural_rescue_combined_tests",
+    "structural_resource_spatial_tests",
+    "structural_scheduling_closure_activation_tests",
+    "structural_scheduling_closure_batch_tests",
+    "structural_scheduling_closure_fairness_tests",
+    "structural_scheduling_closure_hazard_tests",
+    "structural_scheduling_closure_queue_tests",
+    "structural_vertical_persistence_tests"
+  ],
+  "registered_native_passed": 589,
+  "registered_native_total": 589,
+  "windows_job": 147846764004,
+  "windows_additional_10": [
+    "structural_built_provenance_tests",
+    "structural_construction_clearance_tests",
+    "structural_construction_orientation_tests",
+    "structural_dependency_propagation_tests",
+    "structural_gravity_safety_tests",
+    "structural_infrastructure_tests",
+    "structural_resilient_logistics_tests",
+    "structural_stair_support_tests",
+    "structural_support_graph_tests",
+    "structural_surface_navigation_tests"
+  ],
+  "windows_distinct_cumulative_passes": 19,
+  "series_closed": false
+}

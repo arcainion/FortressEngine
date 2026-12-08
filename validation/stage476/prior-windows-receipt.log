@@ -1,0 +1,13 @@
+2026-12-08T21:55:35.2875807Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T21:59:49.1993626Z  1/10 Test  #95: structural_construction_orientation_tests ...   Passed    0.10 sec
+2026-12-08T21:59:49.5167761Z  2/10 Test  #96: structural_construction_clearance_tests .....   Passed    0.30 sec
+2026-12-08T21:59:49.5882099Z  3/10 Test  #98: structural_resilient_logistics_tests ........   Passed    0.08 sec
+2026-12-08T21:59:49.6171454Z  4/10 Test #101: structural_infrastructure_tests .............   Passed    0.03 sec
+2026-12-08T21:59:49.6291459Z  5/10 Test #102: structural_surface_navigation_tests .........   Passed    0.01 sec
+2026-12-08T21:59:49.6384042Z  6/10 Test #104: structural_gravity_safety_tests .............   Passed    0.01 sec
+2026-12-08T21:59:49.6561055Z  7/10 Test #109: structural_support_graph_tests ..............   Passed    0.02 sec
+2026-12-08T21:59:49.8270578Z  8/10 Test #118: structural_built_provenance_tests ...........   Passed    0.17 sec
+2026-12-08T21:59:50.0541099Z  9/10 Test #119: structural_stair_support_tests ..............   Passed    0.23 sec
+2026-12-08T21:59:50.2914791Z 10/10 Test #120: structural_dependency_propagation_tests .....   Passed    0.24 sec
+2026-12-08T21:59:50.2921740Z 100% tests passed, 0 tests failed out of 10
+2026-12-08T21:59:50.2922376Z Total Test time (real) =   1.23 sec
