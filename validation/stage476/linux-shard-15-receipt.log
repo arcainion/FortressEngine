@@ -1,0 +1,37 @@
+2026-12-08T22:31:54.9574764Z  1/35 Test   #5: thermal_hydraulic_tests ........................................   Passed    0.01 sec
+2026-12-08T22:32:18.1401515Z  2/35 Test  #16: sustainability_recovery_tests ..................................   Passed   23.18 sec
+2026-12-08T22:32:18.1973793Z  3/35 Test  #29: resumable_tests ................................................   Passed    0.05 sec
+2026-12-08T22:32:21.2990729Z  4/35 Test  #44: structural_cooldown_tests ......................................   Passed    3.10 sec
+2026-12-08T22:32:21.5265728Z  5/35 Test  #62: structural_rescue_adversarial_tests ............................   Passed    0.23 sec
+2026-12-08T22:32:21.6039650Z  6/35 Test  #82: structural_stockpile_collapse_tests ............................   Passed    0.08 sec
+2026-12-08T22:32:21.6595858Z  7/35 Test  #98: structural_resilient_logistics_tests ...........................   Passed    0.05 sec
+2026-12-08T22:32:21.6896877Z  8/35 Test #114: structural_surface_debris_tests ................................   Passed    0.03 sec
+2026-12-08T22:32:31.1480357Z  9/35 Test #130: structural_recipe_readiness_tests ..............................   Passed    9.46 sec
+2026-12-08T22:32:44.0542803Z 10/35 Test #178: structural_managed_access_capacity_tests .......................   Passed   12.91 sec
+2026-12-08T22:32:46.8863243Z 11/35 Test #179: structural_managed_access_internal_water_tests .................   Passed    2.83 sec
+2026-12-08T22:32:47.5663804Z 12/35 Test #276: structural_hazard_provenance_causes_tests ......................   Passed    0.68 sec
+2026-12-08T22:32:47.6730066Z 13/35 Test #277: structural_hazard_provenance_details_tests .....................   Passed    0.11 sec
+2026-12-08T22:32:52.2400229Z 14/35 Test #278: structural_hazard_provenance_rescue_tests ......................   Passed    4.57 sec
+2026-12-08T22:32:52.4646865Z 15/35 Test #308: structural_thermal_coupling_activation_tests ...................   Passed    0.22 sec
+2026-12-08T22:32:52.7947733Z 16/35 Test #309: structural_thermal_coupling_demolition_tests ...................   Passed    0.33 sec
+2026-12-08T22:32:53.0151051Z 17/35 Test #310: structural_thermal_coupling_collapse_tests .....................   Passed    0.22 sec
+2026-12-08T22:32:53.1253195Z 18/35 Test #311: structural_thermal_coupling_egress_tests .......................   Passed    0.11 sec
+2026-12-08T22:32:53.1470794Z 19/35 Test #391: physical_bridge_span_tests .....................................   Passed    0.02 sec
+2026-12-08T22:32:53.1730851Z 20/35 Test #392: physical_bridge_span_support_loss_tests ........................   Passed    0.03 sec
+2026-12-08T22:32:53.3469751Z 21/35 Test #393: physical_bridge_span_coupled_tests .............................   Passed    0.17 sec
+2026-12-08T22:32:53.5418488Z 22/35 Test #394: physical_bridge_span_thermal_failure_tests .....................   Passed    0.19 sec
+2026-12-08T22:32:53.7680932Z 23/35 Test #395: physical_bridge_span_thermal_repair_tests ......................   Passed    0.23 sec
+2026-12-08T22:32:53.9698218Z 24/35 Test #396: physical_bridge_span_partial_tests .............................   Passed    0.20 sec
+2026-12-08T22:32:55.2239885Z 25/35 Test #522: physical_bridge_multistage_downward_tests ......................   Passed    1.25 sec
+2026-12-08T22:32:56.4950954Z 26/35 Test #523: physical_bridge_multistage_downward_hazard_tests ...............   Passed    1.27 sec
+2026-12-08T22:32:58.0981718Z 27/35 Test #524: physical_bridge_multistage_downward_publishfault_tests .........   Passed    1.60 sec
+2026-12-08T22:33:02.8276759Z 28/35 Test #525: physical_bridge_multistage_downward_firstfault_tests ...........   Passed    4.73 sec
+2026-12-08T22:33:07.8806696Z 29/35 Test #526: physical_bridge_multistage_downward_secondfault_tests ..........   Passed    5.05 sec
+2026-12-08T22:33:09.1400709Z 30/35 Test #531: physical_bridge_multistage_downward_afterhazard_tests ..........   Passed    1.26 sec
+2026-12-08T22:33:12.0431444Z 31/35 Test #571: physical_bridge_integrated_disaster_collapse_tests .............   Passed    2.90 sec
+2026-12-08T22:33:13.7487972Z 32/35 Test #572: physical_bridge_integrated_disaster_resume_tests ...............   Passed    1.71 sec
+2026-12-08T22:33:14.7607563Z 33/35 Test #573: physical_bridge_integrated_disaster_resume_publication_tests ...   Passed    1.01 sec
+2026-12-08T22:33:19.2683052Z 34/35 Test #574: physical_bridge_integrated_disaster_secondary_carve_tests ......   Passed    4.51 sec
+2026-12-08T22:33:20.4739558Z 35/35 Test #575: physical_bridge_integrated_disaster_hazard_tests ...............   Passed    1.21 sec
+2026-12-08T22:33:20.4744007Z 100% tests passed, 0 tests failed out of 35
+2026-12-08T22:33:20.4744625Z Total Test time (real) =  85.56 sec

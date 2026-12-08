@@ -48,8 +48,13 @@ int main(){
   CHECK(!df_designate_bridge_span(&n,7,y+1,9,y+1,3));
   kits[index]=int(n.items.size());int opposite=y==4?10:4;
   CHECK(!df_supply_structural_item(&n,4,8,opposite,4));uids[index]=n.items[kits[index]].uid;
-  n.structuralStockpiles.insert(stage);n.freeStockpiles.insert(stage);n.structuralWorkshops[stage]={13,0,0,0,false};
-  n.constructionTargets[stage]=target;n.surfaceKits[target]=kits[index];n.destroyedSurfaces.insert(target);
+  // Use production designation to set the construction-format prerequisites,
+  // then represent the prepared historical destroyed completion.
+  move_worker(n,index,stage);
+  CHECK(!df_designate_structural_infrastructure(&n,8,y+1,3,1,3));
+  n.structuralWorkshops.at(stage).orders=0;
+  n.surfaceKits[target]=kits[index];n.destroyedSurfaces.insert(target);
+  move_worker(n,index,index?faceB:faceA);
   ++index;
  }
  rebuild(n);CHECK(n.terrain_access_barrier(wallA)&&n.terrain_access_barrier(wallB));
