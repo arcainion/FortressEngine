@@ -61,7 +61,7 @@ int main(){
  // Prepared pins restrict the search objective, never assign the excavation
  // record or advance its progress. Production scheduler must publish both.
  n.pinnedTerrainKit=kits[0];n.secondaryPinnedKit=kits[1];CHECK(n.terrain_access_record_valid());
- auto pre=snap(&n);auto canonical=restore(pre);CHECK(canonical&&snap(canonical.get())==pre);
+ auto pre=snap(&n);CHECK(!pre.empty());auto canonical=restore(pre);CHECK(canonical);auto roundtrip=snap(canonical.get());if(roundtrip!=pre){size_t off=0;while(off<pre.size()&&off<roundtrip.size()&&pre[off]==roundtrip[off])++off;std::cerr<<"CANONICAL_DIFF first="<<off<<" original="<<pre.size()<<" restored="<<roundtrip.size()<<std::endl;}CHECK(roundtrip==pre);
  w.reset();auto& a=*canonical;CHECK(!df_audit_logistics(&a));
  for(int i=0;i<2;++i){a.s.tick+=uint32_t((10-(a.s.tick+i)%10)%10);a.budget=20000;
   if(i)a.swap_terrain_slots();bool admitted=a.terrain_access_step_slot(i,at(&a,i+1));if(i)a.swap_terrain_slots();

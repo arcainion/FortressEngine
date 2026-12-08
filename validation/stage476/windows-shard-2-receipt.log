@@ -1,0 +1,21 @@
+2026-12-08T22:30:33.6219422Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T22:30:34.2053396Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T22:30:35.9972693Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T22:30:37.9764760Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T22:30:39.7361820Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T22:30:41.4497075Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T22:30:43.2620549Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T22:30:44.7494183Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T22:30:46.2593776Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T22:30:47.7453922Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T22:30:49.5284218Z 1/9 Test  #3: thermal_hazard_tests .............   Passed    0.02 sec
+2026-12-08T22:30:49.5617446Z 2/9 Test  #9: flood_hazard_tests ...............   Passed    0.03 sec
+2026-12-08T22:30:49.6339144Z 3/9 Test #15: item_lifecycle_tests .............   Passed    0.07 sec
+2026-12-08T22:30:49.6660399Z 4/9 Test #19: farming_tests ....................   Passed    0.02 sec
+2026-12-08T22:30:49.6877435Z 5/9 Test #22: construction_tests ...............   Passed    0.02 sec
+2026-12-08T22:30:49.7070877Z 6/9 Test #25: autonomous_portal_tests ..........   Passed    0.02 sec
+2026-12-08T22:30:49.7287973Z 7/9 Test #28: topology_tests ...................   Passed    0.02 sec
+2026-12-08T22:30:49.7631717Z 8/9 Test #31: connectivity_tests ...............   Passed    0.04 sec
+2026-12-08T22:30:49.7869625Z 9/9 Test #35: persistence_tests ................   Passed    0.03 sec
+2026-12-08T22:30:49.7903784Z 100% tests passed, 0 tests failed out of 9
+2026-12-08T22:30:49.7908561Z Total Test time (real) =   0.32 sec

@@ -20,7 +20,26 @@ jobs:
           sha256sum src/engine.cpp include/*.h tests/large_world_terrain_commit_profile.cpp validation/stage476/admitted-conflict.cpp >"$e/inputs.sha256"
           clang++ -std=c++17 -DDF_BUILD -Iinclude -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize validation/stage476/admitted-conflict.cpp -o "$e/probe" 2>&1 | tee "$e/build.log"
           sha256sum "$e/probe" >"$e/executable.sha256"
-          for trial in 1 2; do "$e/probe" 2>&1 | tee "$e/run-$trial.log"; done
+          set +e
+          "$e/probe" 2>&1 | tee "$e/run-1.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          if ((rc != 0)); then
+            # Separate scratch source: diagnostic output can never qualify.
+            scratch="$RUNNER_TEMP/diagnostic-src"
+            mkdir -p "$scratch/src" "$scratch/tests" "$scratch/validation/stage476"
+            cp src/engine.cpp "$scratch/src/"
+            cp tests/large_world_terrain_commit_profile.cpp "$scratch/tests/"
+            cp validation/stage476/admitted-conflict.cpp "$scratch/validation/stage476/"
+            python3 validation/stage476/instrument-load-diagnostic.py "$scratch/src/engine.cpp"
+            set +e
+            clang++ -std=c++17 -DDF_BUILD -Iinclude -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize "$scratch/validation/stage476/admitted-conflict.cpp" -o "$e/diagnostic" 2>&1 | tee "$e/diagnostic-build.log"
+            drc=${PIPESTATUS[0]}
+            if ((drc == 0)); then "$e/diagnostic" 2>&1 | tee "$e/diagnostic-run.log"; fi
+            set -e
+            exit "$rc"
+          fi
+          "$e/probe" 2>&1 | tee "$e/run-2.log"
           cmp "$e/run-1.log" "$e/run-2.log"
           sha256sum -c "$e/inputs.sha256"
           sha256sum -c "$e/executable.sha256"

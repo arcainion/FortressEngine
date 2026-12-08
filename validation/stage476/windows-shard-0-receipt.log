@@ -1,0 +1,21 @@
+2026-12-08T22:30:23.8790829Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T22:30:24.3774581Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T22:30:25.8226526Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T22:30:27.2363222Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T22:30:28.8429634Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T22:30:30.2010571Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T22:30:31.5651755Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T22:30:33.0643197Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T22:30:34.3671276Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T22:30:35.5317573Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T22:30:37.0471169Z 1/9 Test  #1: safe_thermal_route_tests .........   Passed    0.05 sec
+2026-12-08T22:30:37.5375069Z 2/9 Test  #4: populated_thermal_tests ..........   Passed    0.49 sec
+2026-12-08T22:30:38.7859597Z 3/9 Test #10: hydraulic_structure_tests ........   Passed    1.25 sec
+2026-12-08T22:30:38.8864340Z 4/9 Test #17: nutrition_tests ..................   Passed    0.10 sec
+2026-12-08T22:30:38.9020024Z 5/9 Test #20: metallurgy_tests .................   Passed    0.01 sec
+2026-12-08T22:30:38.9379470Z 6/9 Test #23: economy_tests ....................   Passed    0.04 sec
+2026-12-08T22:30:39.1154244Z 7/9 Test #26: portal_tests .....................   Passed    0.18 sec
+2026-12-08T22:30:39.1466681Z 8/9 Test #29: resumable_tests ..................   Passed    0.03 sec
+2026-12-08T22:30:39.2256069Z 9/9 Test #32: scheduling_tests .................   Passed    0.08 sec
+2026-12-08T22:30:39.2265396Z 100% tests passed, 0 tests failed out of 9
+2026-12-08T22:30:39.2266743Z Total Test time (real) =   2.26 sec
