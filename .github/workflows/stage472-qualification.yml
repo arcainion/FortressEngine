@@ -1,0 +1,83 @@
+name: Stage472 scaled reconstruction qualification
+on:
+  push:
+    branches: [chatgpt/v4.67-scaled-qualification]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scaled:
+    name: Scaled autonomous side ${{ matrix.side }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - side: 32
+            seconds: 300
+          - side: 64
+            seconds: 600
+          - side: 128
+            seconds: 1200
+          - side: 256
+            seconds: 2400
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and qualify exact checkout
+        run: bash validation/stage472/run-scaled-autonomous.sh "$RUNNER_TEMP/stage472" ${{ matrix.side }} 0 ${{ matrix.seconds }}
+      - name: Preserve evidence including failed or timed-out cases
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage472-scaled-${{ matrix.side }}
+          path: ${{ runner.temp }}/stage472/
+          if-no-files-found: warn
+  native:
+    name: Outstanding registered native cases
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build engine and three outstanding direct test targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/stage472-native"
+          e="$RUNNER_TEMP/stage472-native"
+          git rev-parse HEAD >"$e/commit.txt"
+          clang++ --version >"$e/compiler.txt"
+          sha256sum src/engine.cpp include/*.h CMakeLists.txt tests/structural_cost_aware_access.cpp tests/structural_deconstruction_preview.cpp tests/structural_hazard_provenance.cpp >"$e/inputs.sha256"
+          cmake -S . -B build-stage472 -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize' 2>&1 | tee "$e/configure.log"
+          cmake --build build-stage472 --parallel 1 --target FortressEngine structural_cost_aware_access_tests structural_deconstruction_preview_tests structural_hazard_provenance_tests 2>&1 | tee "$e/build.log"
+          sha256sum build-stage472/libFortressEngine.so build-stage472/structural_cost_aware_access_tests build-stage472/structural_deconstruction_preview_tests build-stage472/structural_hazard_provenance_tests >"$e/executables.sha256"
+      - name: Run exact previously outstanding native cases
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/stage472-native"
+          pattern='^(structural_cost_aware_access(_legacy|_budget)?|structural_deconstruction_preview_(bridge|column|occupancy|rescue)|structural_hazard_provenance_(causes|details|rescue))_tests$'
+          ctest --test-dir build-stage472 -R "$pattern" --show-only=json-v1 >"$e/inventory.json"
+          python3 - "$e/inventory.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          cases = {t["name"] for t in json.loads(Path(sys.argv[1]).read_text())["tests"]}
+          expected = {"structural_"+n+"_tests" for n in ("cost_aware_access","cost_aware_access_legacy","cost_aware_access_budget","deconstruction_preview_bridge","deconstruction_preview_column","deconstruction_preview_occupancy","deconstruction_preview_rescue","hazard_provenance_causes","hazard_provenance_details","hazard_provenance_rescue")}
+          assert cases == expected, (cases, expected)
+          assert cases <= set(Path("validation/stage471/outstanding-tests.txt").read_text().splitlines())
+          PY
+          set +e
+          ctest --test-dir build-stage472 -R "$pattern" --output-on-failure --timeout 300 --output-junit "$e/ctest.xml" 2>&1 | tee "$e/ctest.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          printf '%s\n' "$rc" >"$e/ctest.exit"
+          sha256sum -c "$e/inputs.sha256" >"$e/input-verification.log"
+          sha256sum -c "$e/executables.sha256" >"$e/executable-verification.log"
+          exit "$rc"
+      - name: Preserve native qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage472-native
+          path: ${{ runner.temp }}/stage472-native/
+          if-no-files-found: warn
