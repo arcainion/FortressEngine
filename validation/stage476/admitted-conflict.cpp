@@ -25,7 +25,9 @@ int main(){
  for(int y=3;y<=10;++y)air(n,2,y,3);
  for(int y:{4,10}){
   for(int x=2;x<=5;++x)air(n,x,y-1,3);
-  air(n,2,y,3,2);air(n,2,y,4,3);
+  // Primitive stairs are legacy physical access; directed 2/3 stair tiles
+  // require an authoritative constructed or natural-pair ledger at load.
+  air(n,2,y,3,1);air(n,2,y,4,1);
   for(int x=3;x<=8;++x)air(n,x,y,4);
   for(int x=5;x<=9;++x)air(n,x,y+1,3);
   air(n,8,y+1,2);
