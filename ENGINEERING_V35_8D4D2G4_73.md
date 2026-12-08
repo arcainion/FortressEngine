@@ -13,3 +13,7 @@ Run 48181340952, exact tested revision `2fed1c1d7996cad5a7123aa056120b3bbf0f85ec
 ## Fresh regression evidence snapshot
 
 Run 48181340952: exact reconciled clean Linux 0/589, Windows 27/27, fresh historical replay 325/433. Only completed successful jobs with exact named manifests and (for replay) shared binary identity count. 0 completed jobs not reconciled. Pending jobs remain unqualified. CI evidence is bound to production commit `2fed1c1d7996cad5a7123aa056120b3bbf0f85ec`; subsequent documentation-only commits do not alter source. Formal series closure remains open.
+
+## Updated qualification evidence
+
+All 31 configured jobs inventoried via paginated API. Exact verified fresh replay 433/433, Windows 27/27, Linux 100/589. 0 completed job receipt mismatches or fetch errors. Remaining Linux jobs are not credited until completion and exact receipt reconciliation. Next: complete this clean-build run, extend commit-time own-route obstruction controls beyond thermal invalidation, assess compatibility and bounded liveness, qualify larger populated worlds and full Windows/Unity acceptance. No formal series closure.

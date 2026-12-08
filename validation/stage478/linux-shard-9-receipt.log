@@ -1,0 +1,33 @@
+2026-12-08T22:56:51.7044826Z  1/31 Test   #1: safe_thermal_route_tests ....................................   Passed    0.08 sec
+2026-12-08T22:56:53.6035964Z  2/31 Test  #10: hydraulic_structure_tests ...................................   Passed    1.90 sec
+2026-12-08T22:56:53.6148627Z  3/31 Test  #22: construction_tests ..........................................   Passed    0.01 sec
+2026-12-08T22:56:53.6195499Z  4/31 Test  #37: structural_world_tests ......................................   Passed    0.00 sec
+2026-12-08T22:56:53.6261638Z  5/31 Test  #52: rescue_frontier_tests .......................................   Passed    0.01 sec
+2026-12-08T22:56:53.6303692Z  6/31 Test  #75: structural_resource_burial_tests ............................   Passed    0.00 sec
+2026-12-08T22:56:54.5960863Z  7/31 Test  #91: structural_quantity_crafting_tests ..........................   Passed    0.97 sec
+2026-12-08T22:56:55.8878427Z  8/31 Test #107: structural_hydrology_tests ..................................   Passed    1.29 sec
+2026-12-08T22:56:56.7110422Z  9/31 Test #123: structural_component_material_tests .........................   Passed    0.82 sec
+2026-12-08T22:56:57.3554973Z 10/31 Test #194: structural_vertical_ascent_tests ............................   Passed    0.64 sec
+2026-12-08T22:56:57.9995629Z 11/31 Test #195: structural_vertical_descent_tests ...........................   Passed    0.64 sec
+2026-12-08T22:56:58.5603422Z 12/31 Test #196: structural_vertical_physical_tests ..........................   Passed    0.56 sec
+2026-12-08T22:56:59.9156548Z 13/31 Test #197: structural_vertical_512_tests ...............................   Passed    1.36 sec
+2026-12-08T22:57:01.3516210Z 14/31 Test #198: structural_vertical_wake_tests ..............................   Passed    1.44 sec
+2026-12-08T22:57:05.7863376Z 15/31 Test #221: structural_indexed_prefix_queue_tests .......................   Passed    4.43 sec
+2026-12-08T22:57:06.7542223Z 16/31 Test #222: structural_indexed_prefix_burial_tests ......................   Passed    0.97 sec
+2026-12-08T22:57:07.4403482Z 17/31 Test #223: structural_indexed_prefix_fatal_tests .......................   Passed    0.69 sec
+2026-12-08T22:57:07.5762808Z 18/31 Test #224: structural_indexed_prefix_activation_tests ..................   Passed    0.14 sec
+2026-12-08T22:57:07.7485342Z 19/31 Test #225: structural_indexed_prefix_rebuild_tests .....................   Passed    0.17 sec
+2026-12-08T22:57:08.4453696Z 20/31 Test #226: structural_indexed_prefix_cached_tests ......................   Passed    0.70 sec
+2026-12-08T22:57:09.3724928Z 21/31 Test #227: structural_indexed_prefix_contention_tests ..................   Passed    0.93 sec
+2026-12-08T22:57:12.7266341Z 22/31 Test #371: thermal_fairness_tests ......................................   Passed    3.35 sec
+2026-12-08T22:57:13.9098549Z 23/31 Test #540: physical_bridge_deep_downward_recovery_tests ................   Passed    1.18 sec
+2026-12-08T22:57:15.5083757Z 24/31 Test #541: physical_bridge_deep_downward_recovery_four_tests ...........   Passed    1.60 sec
+2026-12-08T22:57:17.1039387Z 25/31 Test #542: physical_bridge_deep_downward_recovery_dormant_tests ........   Passed    1.60 sec
+2026-12-08T22:57:18.4460394Z 26/31 Test #543: physical_bridge_deep_downward_recovery_publishfault_tests ...   Passed    1.34 sec
+2026-12-08T22:57:23.8862715Z 27/31 Test #544: physical_bridge_deep_downward_recovery_fourfault_tests ......   Passed    5.44 sec
+2026-12-08T22:57:25.8466437Z 28/31 Test #545: physical_bridge_fair_goal_recovery_tests ....................   Passed    1.96 sec
+2026-12-08T22:57:28.4617673Z 29/31 Test #546: physical_bridge_fair_goal_recovery_competition_tests ........   Passed    2.61 sec
+2026-12-08T22:57:29.7155976Z 30/31 Test #547: physical_bridge_fair_goal_recovery_replacement_tests ........   Passed    1.25 sec
+2026-12-08T22:57:32.7187099Z 31/31 Test #548: physical_bridge_fair_goal_recovery_fault_tests ..............   Passed    3.00 sec
+2026-12-08T22:57:32.7188388Z 100% tests passed, 0 tests failed out of 31
+2026-12-08T22:57:32.7191494Z Total Test time (real) =  41.10 sec

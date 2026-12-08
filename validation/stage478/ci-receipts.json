@@ -74,8 +74,8 @@
   "distinct_sampled_failure_positions_total": 18,
   "executed_fault_trials": 36,
   "shared_library_sha256": "e13ca040bbb826371416b8edd18e3410c231b957792bed6ae68c1201e187077e",
-  "new_native_passed": 0,
-  "new_replay_passed": 325,
+  "new_native_passed": 100,
+  "new_replay_passed": 433,
   "new_windows_passed": 27,
   "jobs": [
     {
@@ -147,8 +147,8 @@
     {
       "id": 147884809788,
       "name": "Linux clean shard 10",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 147884809796,
@@ -177,8 +177,8 @@
     {
       "id": 147884809829,
       "name": "Linux clean shard 11",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 147884809898,
@@ -213,8 +213,8 @@
     {
       "id": 147884810133,
       "name": "Linux clean shard 9",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 147885267961,
@@ -249,12 +249,18 @@
     {
       "id": 147885268049,
       "name": "Replay shard 7",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 147885268073,
       "name": "Replay shard 0",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147885268074,
+      "name": "Replay shard 5",
       "status": "completed",
       "conclusion": "success"
     }
@@ -276,6 +282,16 @@
       "expired": false
     },
     {
+      "id": 16227711557,
+      "name": "stage478-replay-7",
+      "expired": false
+    },
+    {
+      "id": 16227681751,
+      "name": "stage478-linux-10",
+      "expired": false
+    },
+    {
       "id": 16227416720,
       "name": "stage478-replay-4",
       "expired": false
@@ -291,8 +307,18 @@
       "expired": false
     },
     {
+      "id": 16227246061,
+      "name": "stage478-replay-5",
+      "expired": false
+    },
+    {
       "id": 16227246032,
       "name": "stage478-replay-1",
+      "expired": false
+    },
+    {
+      "id": 16226971460,
+      "name": "stage478-linux-9",
       "expired": false
     },
     {
@@ -303,6 +329,11 @@
     {
       "id": 16226194005,
       "name": "stage478-replay-0",
+      "expired": false
+    },
+    {
+      "id": 16226094327,
+      "name": "stage478-linux-11",
       "expired": false
     },
     {
@@ -391,6 +422,41 @@
       "job_id": 147885268073,
       "passes": 55,
       "log": "validation/stage478/replay-shard-0-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 10,
+      "job_id": 147884809788,
+      "passes": 33,
+      "log": "validation/stage478/linux-shard-10-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 11,
+      "job_id": 147884809829,
+      "passes": 36,
+      "log": "validation/stage478/linux-shard-11-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 9,
+      "job_id": 147884810133,
+      "passes": 31,
+      "log": "validation/stage478/linux-shard-9-receipt.log"
+    },
+    {
+      "kind": "replay",
+      "shard": 7,
+      "job_id": 147885268049,
+      "passes": 54,
+      "log": "validation/stage478/replay-shard-7-receipt.log"
+    },
+    {
+      "kind": "replay",
+      "shard": 5,
+      "job_id": 147885268074,
+      "passes": 54,
+      "log": "validation/stage478/replay-shard-5-receipt.log"
     }
   ],
   "unreconciled_completed_jobs": []
