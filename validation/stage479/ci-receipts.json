@@ -29,8 +29,8 @@
     {
       "id": 147892690572,
       "name": "Populated conflict side 256",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 147892690742,
@@ -97,6 +97,23 @@
         "physical_bridge_concurrent_topology_physical_tests",
         "physical_bridge_concurrent_topology_dormant_tests"
       ]
+    },
+    {
+      "job_id": 147892690572,
+      "name": "Populated conflict side 256",
+      "conclusion": "success",
+      "verified": true,
+      "side": 256,
+      "cells": 4194304,
+      "workers": 1000,
+      "ticks": 139,
+      "allocation_calls": 5721,
+      "peak_requested_bytes": 33660928,
+      "total_requested_bytes": 34202408,
+      "operations": 235,
+      "publication_ms": 591.514,
+      "rss_kib": 2051844,
+      "log": "validation/stage479/job-147892690572-receipt.log"
     }
   ],
   "errors": [],
@@ -117,11 +134,16 @@
       "expired": false
     },
     {
+      "id": 16227459749,
+      "name": "stage479-populated-256",
+      "expired": false
+    },
+    {
       "id": 16227324398,
       "name": "stage479-populated-128",
       "expired": false
     }
   ],
   "series_closed": false,
-  "status": "PARTIAL_TARGETED_VALIDATED_SERIES_OPEN"
+  "status": "TARGETED_VALIDATED_SERIES_OPEN"
 }
