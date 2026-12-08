@@ -1,0 +1,178 @@
+name: Stage478 autonomous safe replan and replay compatibility
+on:
+  push:
+    branches: [chatgpt/v4.73-replan-hardening]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  conflict:
+    name: Replan hardening side ${{ matrix.side }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [16,32,64]
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and qualify autonomous replan and no-alternative hold
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/conflict"; mkdir "$e"
+          git rev-parse HEAD >"$e/commit.txt"
+          sha256sum src/engine.cpp include/*.h tests/large_world_terrain_commit_profile.cpp validation/stage478/hardened-replan.cpp >"$e/inputs.sha256"
+          clang++ -std=c++17 -DDF_BUILD -Iinclude -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize validation/stage478/hardened-replan.cpp -o "$e/probe" 2>&1 | tee "$e/build.log"
+          sha256sum "$e/probe" >"$e/executable.sha256"
+          for mode in hold alternate fault hazard; do
+            for i in 1 2; do "$e/probe" "$mode" ${{ matrix.side }} 2>&1 | tee "$e/$mode-$i.log"; done
+            cmp "$e/$mode-1.log" "$e/$mode-2.log"
+          done
+          grep -Fx 'PASS admitted mutual conflict and journaled physical resolution' "$e/hold-1.log"
+          grep -Fx 'PASS autonomous same-goal conflict replan and replay' "$e/alternate-1.log"
+          grep -F "PASS replan allocation atomicity side=${{ matrix.side }}" "$e/fault-1.log"
+          grep -F "PASS dynamic thermal obstruction after publication side=${{ matrix.side }}" "$e/hazard-1.log"
+          sha256sum -c "$e/inputs.sha256"
+          sha256sum -c "$e/executable.sha256"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage478-conflict-${{ matrix.side }}
+          path: ${{ runner.temp }}/conflict/
+  replay-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build one shared binary for all replay shards
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/replay-build"; mkdir "$e"
+          git rev-parse HEAD >"$e/commit.txt"
+          clang++ --version >"$e/compiler.txt"
+          sha256sum src/engine.cpp include/*.h >"$e/inputs.sha256"
+          cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize' 2>&1 | tee "$e/configure.log"
+          cmake --build build --target FortressEngine --parallel 1 2>&1 | tee "$e/build.log"
+          cp build/libFortressEngine.so "$e/"
+          (cd "$e"; sha256sum libFortressEngine.so >library.sha256; cat library.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage478-replay-build
+          path: ${{ runner.temp }}/replay-build/
+  replay:
+    name: Replay shard ${{ matrix.shard }}
+    needs: replay-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: stage478-replay-build
+          path: ${{ runner.temp }}/replay-build
+      - name: Replay exact fixture shard against shared binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          b="$RUNNER_TEMP/replay-build"; e="$RUNNER_TEMP/replay"; mkdir "$e"
+          test "$(git rev-parse HEAD)" = "$(cat "$b/commit.txt")"
+          sha256sum -c "$b/inputs.sha256"
+          (cd "$b"; sha256sum -c library.sha256; cat library.sha256)
+          cp "$b/library.sha256" "$e/"
+          p=validation/stage474/replay-shard-${{ matrix.shard }}.txt
+          cp "$p" "$e/requested.txt"
+          set +e
+          python3 validation/stage471/replay-batch.py "$b/libFortressEngine.so" "$p" --timeout 900 --jobs 2 2>&1 | tee "$e/run.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          echo "$rc" >"$e/run.exit"
+          (cd "$b"; sha256sum -c library.sha256)
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage478-replay-${{ matrix.shard }}
+          path: ${{ runner.temp }}/replay/
+  native:
+    name: Linux clean shard ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure build and verify exact CTest inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/native"; mkdir "$e"
+          git rev-parse HEAD >"$e/commit.txt"
+          clang++ --version >"$e/compiler.txt"
+          sha256sum src/engine.cpp include/*.h tests/*.cpp CMakeLists.txt validation/stage476/linux-groups.json >"$e/inputs.sha256"
+          python3 -c 'import json,sys;print("\n".join(json.load(open("validation/stage476/linux-groups.json"))[int(sys.argv[1])]["targets"]))' '${{ matrix.shard }}' >"$e/targets.txt"
+          mapfile -t targets <"$e/targets.txt"
+          cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize' 2>&1 | tee "$e/configure.log"
+          cmake --build build --parallel 2 --target "${targets[@]}" 2>&1 | tee "$e/build.log"
+          for t in "${targets[@]}"; do sha256sum "build/$t"; done >"$e/executables.sha256"
+          ctest --test-dir build --show-only=json-v1 >"$e/all-inventory.json"
+          pattern=$(python3 validation/stage476/verify-native.py '${{ matrix.shard }}' "$e/all-inventory.json")
+          set +e
+          ctest --test-dir build -R "^($pattern)$" --output-on-failure --timeout 900 --output-junit "$e/ctest.xml" 2>&1 | tee "$e/ctest.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          echo "$rc" >"$e/ctest.exit"
+          sha256sum -c "$e/inputs.sha256" >"$e/input-verification.log"
+          sha256sum -c "$e/executables.sha256" >"$e/executable-verification.log"
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage478-linux-${{ matrix.shard }}
+          path: ${{ runner.temp }}/native/
+  windows:
+    name: Windows consumers ${{ matrix.shard }}
+    runs-on: windows-2022
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and execute MSVC consumer group
+        shell: pwsh
+        run: |
+          $e = Join-Path $env:RUNNER_TEMP 'windows'
+          New-Item -ItemType Directory -Path $e | Out-Null
+          git rev-parse HEAD | Set-Content "$e/commit.txt"
+          $groups = Get-Content validation/stage476/windows-groups.json -Raw | ConvertFrom-Json
+          $g = $groups[${{ matrix.shard }}]
+          $targets = @($g.targets)
+          $names = @($g.names)
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DBUILD_TESTING=ON '-DCMAKE_CXX_FLAGS_RELEASE=/O1 /DNDEBUG /MD /bigobj' 2>&1 | Tee-Object "$e/configure.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build --config Release --parallel 2 --target FortressEngine @targets 2>&1 | Tee-Object "$e/build.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem build/Release -File | Get-FileHash -Algorithm SHA256 | ConvertTo-Json | Set-Content "$e/executables.json"
+          $p = '^(' + ($names -join '|') + ')$'
+          ctest --test-dir build -C Release -R $p --show-only=json-v1 | Set-Content "$e/inventory.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $actual = (Get-Content "$e/inventory.json" -Raw | ConvertFrom-Json).tests.name
+          if (@($actual).Count -ne $names.Count -or (Compare-Object $names @($actual))) { throw "Unexpected inventory" }
+          ctest --test-dir build -C Release -R $p --timeout 300 --output-on-failure --output-junit "$e/ctest.xml" 2>&1 | Tee-Object "$e/ctest.log"
+          $rc = $LASTEXITCODE
+          Set-Content "$e/ctest.exit" $rc
+          exit $rc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage478-windows-${{ matrix.shard }}
+          path: ${{ runner.temp }}/windows/

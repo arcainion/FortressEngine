@@ -1,0 +1,20 @@
+2026-12-08T22:46:58.2589522Z ADMITTED_MUTUAL_CONFLICT canonical=PASS walls=837,933 uids=1,2
+2026-12-08T22:46:58.2616981Z FULL_TICK_HOLD ticks=5 both_walls_intact=PASS
+2026-12-08T22:46:58.2622579Z BYPASS_GUARDS primary=1 secondary=1
+2026-12-08T22:46:58.2671241Z RESOLUTION ticks=77 walls=0,0 kit_states=4,4
+2026-12-08T22:46:58.3002562Z PASS admitted mutual conflict and journaled physical resolution
+2026-12-08T22:46:58.3363006Z ADMITTED_MUTUAL_CONFLICT canonical=PASS walls=837,933 uids=1,2
+2026-12-08T22:46:58.3390768Z FULL_TICK_HOLD ticks=5 both_walls_intact=PASS
+2026-12-08T22:46:58.3396609Z BYPASS_GUARDS primary=1 secondary=1
+2026-12-08T22:46:58.3446641Z RESOLUTION ticks=77 walls=0,0 kit_states=4,4
+2026-12-08T22:46:58.3778676Z PASS admitted mutual conflict and journaled physical resolution
+2026-12-08T22:46:58.4146186Z ADMITTED_MUTUAL_CONFLICT canonical=PASS walls=837,933 uids=1,2
+2026-12-08T22:46:58.4147337Z ALTERNATE_PREFLIGHT live=1 peer_safe=1 remaining=4047
+2026-12-08T22:46:58.4252701Z AUTONOMOUS_RESULT ticks=119 replanned=1 replacement_solid=0 originalA_solid=1 kit_states=4,4
+2026-12-08T22:46:58.4597644Z PASS autonomous same-goal conflict replan and replay
+2026-12-08T22:46:58.4958237Z ADMITTED_MUTUAL_CONFLICT canonical=PASS walls=837,933 uids=1,2
+2026-12-08T22:46:58.4959244Z ALTERNATE_PREFLIGHT live=1 peer_safe=1 remaining=4047
+2026-12-08T22:46:58.5059840Z AUTONOMOUS_RESULT ticks=119 replanned=1 replacement_solid=0 originalA_solid=1 kit_states=4,4
+2026-12-08T22:46:58.5406122Z PASS autonomous same-goal conflict replan and replay
+2026-12-08T22:46:58.5429837Z PASS admitted mutual conflict and journaled physical resolution
+2026-12-08T22:46:58.5439018Z PASS autonomous same-goal conflict replan and replay

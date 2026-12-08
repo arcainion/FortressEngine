@@ -2918,6 +2918,23 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  // not permission to weaken either guard. Replan only to a single horizontal
  // connector whose overhead support loss leaves both projects' live dry
  // connections intact. Preserve goals and the peer record; charge the tick budget.
+ // Recheck both sides of an original-material horizontal connector against
+ // loss of its overhead walking surface. No cached certificate survives edits.
+ bool terrain_own_carve_safe(const TerrainAccessDig& q,int origin,int& remaining){
+  if(q.kit1<0||q.kit1>=int(items.size())||q.kit2!=-1||q.route[0]!=q.wall||q.route[1]>=0)return false;
+  int top=neighbors(q.wall)[5];
+  if(top<0||!walkable(top)||tiles[top].stairs)return true;
+  auto preserve=[&](int a,int b){
+   if(a<0||b<0||!connected(a,b)||!connected(a,top))return true;
+   if(a==top||b==top||remaining<=0)return false;
+   Route r;begin_route(r,a,b);
+   while(r.path.empty()&&!r.open.empty()&&remaining>0){route_pop(r,true,true,top);--remaining;--budget;++work.expansions;}
+   return !r.path.empty();
+  };
+  int stage=frontier_repair_stage(q.kit1),kit=items[q.kit1].tile;
+  return preserve(origin,q.face)&&preserve(origin,kit)&&preserve(origin,stage)&&
+         preserve(q.far,kit)&&preserve(q.far,stage)&&remaining>0;
+ }
  bool replan_mutual_terrain(const TerrainAccessDig& q,int origin,int& remaining){
   if(!concurrentTopologyRecovery||!stagedTerrainRecovery||!transitTerrainRecovery||remaining<=0||
      q.kit2!=-1||q.progress!=9||origin!=q.face||pinnedTerrainKit!=q.kit1)return false;
@@ -2938,16 +2955,6 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    if(std::abs(dx)+std::abs(dy)!=radius)continue;
    --remaining;--budget;++work.expansions;
    int wall=index(p[0]+dx,p[1]+dy,p[2]);if(wall<0||wall==q.wall||!terrain_access_barrier(wall))continue;
-   int top=neighbors(wall)[5];
-   // The normal barrier predicate requires open headroom. Its upper tile is
-   // often walkable BEFORE carving, so certify routes excluding that tile.
-   auto preserve=[&](int a,int b){
-    if(a<0||b<0||!connected(a,b)||top<0||!walkable(top)||!connected(a,top))return true;
-    if(a==top||b==top||remaining<=0)return false;
-    Route r;begin_route(r,a,b);
-    while(r.path.empty()&&!r.open.empty()&&remaining>0){route_pop(r,true,true,top);--remaining;--budget;++work.expansions;}
-    return !r.path.empty();
-   };
    auto ns=neighbors(wall);
    for(int a=0;a<4&&remaining>0;++a)for(int b=0;b<4&&remaining>0;++b){
     --remaining;--budget;++work.expansions;
@@ -2962,9 +2969,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
        !terrain_peer_carve_safe(candidate,false,remaining))continue;
     // Preserve both sides of the replacement connector, including the
     // remote repair stage or original kit that the carve must make reachable.
-    int stage=frontier_repair_stage(candidate.kit1),kit=items[candidate.kit1].tile;
-    if(!preserve(origin,candidate.face)||!preserve(origin,kit)||!preserve(origin,stage)||
-       !preserve(candidate.far,kit)||!preserve(candidate.far,stage)||remaining<=0)continue;
+    if(!terrain_own_carve_safe(candidate,origin,remaining))continue;
     // No excavation, inventory mutation or peer release here. All fallible
     // checks completed; normal scheduler will walk, progress and recheck.
     terrainAccessDig=candidate;return true;
@@ -3017,7 +3022,14 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   // backup protects the authoritative terrain mutation and derived indexes.
   if(globalStairReservations&&!global_stair_capacity_valid())return false;
   if(concurrentTopologyRecovery){bool vertical=stage_down(q,0)||downward_project(q)||(stagedTerrainRecovery&&q.route[0]>=0?bool(q.upward&1u):q.far==neighbors(q.wall)[5]);
-   try{if(!terrain_peer_carve_safe(q,vertical,remaining)){replan_mutual_terrain(q,origin,remaining);d.activity=1;return true;}}catch(...){reservation_preflight_failed();throw;}
+   try{
+    if(!terrain_peer_carve_safe(q,vertical,remaining)){replan_mutual_terrain(q,origin,remaining);d.activity=1;return true;}
+    // Replacement records have the same persisted shape as ordinary
+    // original-kit connectors. Revalidate ALL such single-stage horizontal
+    // commits instead of adding a transient or noncanonical replacement flag.
+    if(!vertical&&q.kit2==-1&&q.route[0]==q.wall&&q.route[1]<0&&
+       !terrain_own_carve_safe(q,origin,remaining)){d.activity=1;return true;}
+   }catch(...){reservation_preflight_failed();throw;}
   }
   return commit_terrain_carve(i,q);
  }

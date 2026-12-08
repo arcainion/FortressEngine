@@ -1,0 +1,51 @@
+{
+  "v472_tested_commit": "cde946deb40e6787d6fb298e727830d360b9641e",
+  "run_id": 48179905626,
+  "library_sha256": "d2c2b1e1660411a13741f4d5cc5fa244ce08fa62e3e04772012d83fd58163e6b",
+  "replays": 433,
+  "shards": [
+    {
+      "shard": 0,
+      "job_id": 147880086290,
+      "passes": 55
+    },
+    {
+      "shard": 1,
+      "job_id": 147880086243,
+      "passes": 54
+    },
+    {
+      "shard": 2,
+      "job_id": 147880086305,
+      "passes": 54
+    },
+    {
+      "shard": 3,
+      "job_id": 147880086355,
+      "passes": 54
+    },
+    {
+      "shard": 4,
+      "job_id": 147880086296,
+      "passes": 54
+    },
+    {
+      "shard": 5,
+      "job_id": 147880086264,
+      "passes": 54
+    },
+    {
+      "shard": 6,
+      "job_id": 147880086473,
+      "passes": 54
+    },
+    {
+      "shard": 7,
+      "job_id": 147880086276,
+      "passes": 54
+    }
+  ],
+  "v471_clean_native": 589,
+  "v471_final_shard": 38,
+  "windows_distinct_prior": 46
+}
