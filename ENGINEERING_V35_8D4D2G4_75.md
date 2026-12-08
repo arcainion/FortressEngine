@@ -19,3 +19,7 @@ Fresh exact native 0/589, Windows 27/27, replay 325/433. 0 receipt errors; pendi
 ## Updated evidence
 
 Fresh exact native 36/589, Windows 27/27, replay 433/433; verified benchmarks 1/2; 0 receipt errors. No pending work credited. Next: reconcile outstanding CI, profile residual cold rebuild cost, retain safety checks and complete Windows/Unity gates. Series remains open.
+
+## Qualification handoff
+
+Fresh exact native 350/589, Windows 27/27, replay 433/433; verified paired benchmarks 1/2; 0 receipt errors. Side 128: cold 88.3669 -> 55.6252 ms, peak requested 4207616 -> 452016 bytes; both replays pass. Outstanding jobs not credited. Next: reconcile native and maximum-world receipts; profile residual cold cache traversal, preserve deterministic behavior, expand Windows acceptance, and obtain licensed Unity evidence. Series remains open.

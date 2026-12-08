@@ -1,0 +1,32 @@
+2026-12-08T23:18:02.0743786Z  1/30 Test  #32: scheduling_tests ..........................................   Passed    0.12 sec
+2026-12-08T23:18:02.1658090Z  2/30 Test  #47: structural_burial_world_tests .............................   Passed    0.09 sec
+2026-12-08T23:18:06.7245489Z  3/30 Test  #65: structural_rescue_lifecycle_tests .........................   Passed    4.56 sec
+2026-12-08T23:18:06.7536945Z  4/30 Test  #85: structural_nutrition_reservations_tests ...................   Passed    0.03 sec
+2026-12-08T23:18:06.7745323Z  5/30 Test #101: structural_infrastructure_tests ...........................   Passed    0.02 sec
+2026-12-08T23:18:06.9553508Z  6/30 Test #117: structural_hydraulic_debris_tests .........................   Passed    0.18 sec
+2026-12-08T23:18:07.1508762Z  7/30 Test #133: structural_extended_hydraulic_tests .......................   Passed    0.20 sec
+2026-12-08T23:18:09.0977248Z  8/30 Test #146: structural_persistent_access_tests ........................   Passed    1.95 sec
+2026-12-08T23:18:10.2799573Z  9/30 Test #147: structural_persistent_access_512_tests ....................   Passed    1.18 sec
+2026-12-08T23:18:10.9600940Z 10/30 Test #148: structural_persistent_access_interruption_tests ...........   Passed    0.68 sec
+2026-12-08T23:18:11.6813105Z 11/30 Test #149: structural_persistent_access_structure_tests ..............   Passed    0.72 sec
+2026-12-08T23:18:15.2228363Z 12/30 Test #150: structural_persistent_access_saturation_tests .............   Passed    3.54 sec
+2026-12-08T23:18:15.9703711Z 13/30 Test #209: structural_extended_approach_ascent_tests .................   Passed    0.75 sec
+2026-12-08T23:18:16.7169152Z 14/30 Test #210: structural_extended_approach_descent_tests ................   Passed    0.75 sec
+2026-12-08T23:18:17.5191458Z 15/30 Test #211: structural_extended_approach_repair_tests .................   Passed    0.80 sec
+2026-12-08T23:18:18.3969166Z 16/30 Test #212: structural_extended_approach_delayed_drain_tests ..........   Passed    0.88 sec
+2026-12-08T23:18:22.8126503Z 17/30 Test #213: structural_extended_approach_queue_tests ..................   Passed    4.42 sec
+2026-12-08T23:18:24.2820582Z 18/30 Test #214: structural_extended_approach_budget_tests .................   Passed    1.47 sec
+2026-12-08T23:18:32.6361461Z 19/30 Test #215: structural_extended_approach_wake_tests ...................   Passed    8.35 sec
+2026-12-08T23:18:36.0717501Z 20/30 Test #511: physical_bridge_footing_restore_tests .....................   Passed    3.44 sec
+2026-12-08T23:18:38.8356482Z 21/30 Test #512: physical_bridge_mixed_frontier_tests ......................   Passed    2.76 sec
+2026-12-08T23:18:42.0245464Z 22/30 Test #513: physical_bridge_mixed_frontier_publication_atomic_tests ...   Passed    3.19 sec
+2026-12-08T23:18:46.5977438Z 23/30 Test #514: physical_bridge_mixed_frontier_horizontal_atomic_tests ....   Passed    4.57 sec
+2026-12-08T23:18:51.3350334Z 24/30 Test #515: physical_bridge_mixed_frontier_vertical_atomic_tests ......   Passed    4.74 sec
+2026-12-08T23:18:54.1116987Z 25/30 Test #527: physical_bridge_saturated_horizontal_tests ................   Passed    2.78 sec
+2026-12-08T23:18:56.9569813Z 26/30 Test #528: physical_bridge_saturated_horizontal_two_tests ............   Passed    2.84 sec
+2026-12-08T23:19:03.8417007Z 27/30 Test #529: physical_bridge_saturated_horizontal_publishfault_tests ...   Passed    6.88 sec
+2026-12-08T23:19:08.7125658Z 28/30 Test #530: physical_bridge_saturated_horizontal_carvefault_tests .....   Passed    4.87 sec
+2026-12-08T23:19:10.1968104Z 29/30 Test #538: physical_bridge_pinned_goal_recovery_tests ................   Passed    1.48 sec
+2026-12-08T23:19:15.3065793Z 30/30 Test #539: physical_bridge_pinned_goal_recovery_fault_tests ..........   Passed    5.11 sec
+2026-12-08T23:19:15.3066994Z 100% tests passed, 0 tests failed out of 30
+2026-12-08T23:19:15.3067650Z Total Test time (real) =  73.36 sec
