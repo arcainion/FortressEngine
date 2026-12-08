@@ -1,0 +1,44 @@
+2026-12-08T23:35:50.7503539Z PASS uniform sentinel copy-on-write and allocation rejection
+2026-12-08T23:36:07.9821809Z WORLD cells=2048 workers=2
+2026-12-08T23:36:08.0348479Z CERTIFICATE_NEGATIVE live=1 peer=1 own=0 remaining=4019
+2026-12-08T23:36:08.0490899Z PASS isolated own-route certificate rejects actual scheduler commit
+2026-12-08T23:36:08.0514569Z WORLD cells=2048 workers=2
+2026-12-08T23:36:08.1047674Z CERTIFICATE_NEGATIVE live=1 peer=1 own=0 remaining=4019
+2026-12-08T23:36:08.1183218Z PASS isolated own-route certificate rejects actual scheduler commit
+2026-12-08T23:36:08.1217597Z WORLD cells=2048 workers=2
+2026-12-08T23:36:08.1884444Z REPLAN_FAULT position=0 rollback=PASS live_retry=PASS restored_retry=PASS
+2026-12-08T23:36:08.2138033Z REPLAN_FAULT position=1 rollback=PASS live_retry=PASS restored_retry=PASS
+2026-12-08T23:36:08.2398024Z REPLAN_FAULT position=86 rollback=PASS live_retry=PASS restored_retry=PASS
+2026-12-08T23:36:08.2648418Z REPLAN_FAULT position=173 rollback=PASS live_retry=PASS restored_retry=PASS
+2026-12-08T23:36:08.2897034Z REPLAN_FAULT position=260 rollback=PASS live_retry=PASS restored_retry=PASS
+2026-12-08T23:36:08.3150808Z REPLAN_FAULT position=346 rollback=PASS live_retry=PASS restored_retry=PASS
+2026-12-08T23:36:08.3151900Z PASS replan allocation atomicity side=16 calls=347 samples=6
+2026-12-08T23:36:08.3174960Z WORLD cells=2048 workers=2
+2026-12-08T23:36:08.3849446Z REPLAN_FAULT position=0 rollback=PASS live_retry=PASS restored_retry=PASS
+2026-12-08T23:36:08.4114479Z REPLAN_FAULT position=1 rollback=PASS live_retry=PASS restored_retry=PASS
+2026-12-08T23:36:08.4365095Z REPLAN_FAULT position=86 rollback=PASS live_retry=PASS restored_retry=PASS
+2026-12-08T23:36:08.4616510Z REPLAN_FAULT position=173 rollback=PASS live_retry=PASS restored_retry=PASS
+2026-12-08T23:36:08.4869004Z REPLAN_FAULT position=260 rollback=PASS live_retry=PASS restored_retry=PASS
+2026-12-08T23:36:08.5122035Z REPLAN_FAULT position=346 rollback=PASS live_retry=PASS restored_retry=PASS
+2026-12-08T23:36:08.5122803Z PASS replan allocation atomicity side=16 calls=347 samples=6
+2026-12-08T23:36:08.5159343Z WORLD cells=2048 workers=2
+2026-12-08T23:36:08.5500514Z FULL_TICK_HOLD ticks=5 both_walls_intact=PASS
+2026-12-08T23:36:08.5544936Z RESOLUTION ticks=77 walls=0,0 kit_states=4,4
+2026-12-08T23:36:08.5849959Z PASS admitted mutual conflict and journaled physical resolution
+2026-12-08T23:36:08.5877563Z WORLD cells=2048 workers=2
+2026-12-08T23:36:08.6218282Z FULL_TICK_HOLD ticks=5 both_walls_intact=PASS
+2026-12-08T23:36:08.6259918Z RESOLUTION ticks=77 walls=0,0 kit_states=4,4
+2026-12-08T23:36:08.6569582Z PASS admitted mutual conflict and journaled physical resolution
+2026-12-08T23:36:08.6609891Z WORLD cells=2048 workers=2
+2026-12-08T23:36:08.7197347Z PASS dynamic thermal obstruction after publication side=16 journal=1
+2026-12-08T23:36:08.7697632Z PASS interruption recovery mode=thermal_resume side=16 ticks=136 journal=2
+2026-12-08T23:36:08.7848313Z WORLD cells=2048 workers=2
+2026-12-08T23:36:08.8323058Z PASS dynamic thermal obstruction after publication side=16 journal=1
+2026-12-08T23:36:08.8818476Z PASS interruption recovery mode=thermal_resume side=16 ticks=136 journal=2
+2026-12-08T23:36:08.8849936Z WORLD cells=2048 workers=2
+2026-12-08T23:36:08.9183996Z SUPPORT_LOSS face=851 footing=595 safe_hold=PASS
+2026-12-08T23:36:08.9656405Z PASS interruption recovery mode=support_resume side=16 ticks=136 journal=2
+2026-12-08T23:36:08.9718394Z WORLD cells=2048 workers=2
+2026-12-08T23:36:09.0012747Z SUPPORT_LOSS face=851 footing=595 safe_hold=PASS
+2026-12-08T23:36:09.0479549Z PASS interruption recovery mode=support_resume side=16 ticks=136 journal=2
+2026-12-08T23:36:09.0501704Z PASS isolated own-route certificate rejects actual scheduler commit

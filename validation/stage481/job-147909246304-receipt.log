@@ -1,0 +1,36 @@
+2026-12-08T23:38:28.7139277Z TRAVERSAL side=256 trial=0 dirty=0 candidate=0 ms=322.939 calls=5974 peak=1468512 requested=2252960
+2026-12-08T23:38:28.7789917Z TRAVERSAL side=256 trial=0 dirty=0 candidate=1 ms=64.998 calls=5972 peak=1419360 requested=2203808
+2026-12-08T23:38:28.8851804Z TRAVERSAL side=256 trial=0 dirty=1 candidate=0 ms=34.0333 calls=44 peak=557592 requested=559636
+2026-12-08T23:38:28.8950590Z TRAVERSAL side=256 trial=0 dirty=1 candidate=1 ms=9.91074 calls=44 peak=557592 requested=559636
+2026-12-08T23:38:29.0308793Z TRAVERSAL side=256 trial=1 dirty=0 candidate=1 ms=62.6659 calls=5973 peak=1419364 requested=2203816
+2026-12-08T23:38:29.3564660Z TRAVERSAL side=256 trial=1 dirty=0 candidate=0 ms=325.548 calls=5975 peak=1468516 requested=2252968
+2026-12-08T23:38:29.4382947Z TRAVERSAL side=256 trial=1 dirty=1 candidate=1 ms=8.14901 calls=43 peak=557584 requested=559628
+2026-12-08T23:38:29.4751584Z TRAVERSAL side=256 trial=1 dirty=1 candidate=0 ms=36.8456 calls=43 peak=557584 requested=559628
+2026-12-08T23:38:29.8648378Z TRAVERSAL side=256 trial=2 dirty=0 candidate=0 ms=317.55 calls=5974 peak=1468512 requested=2252960
+2026-12-08T23:38:29.9288325Z TRAVERSAL side=256 trial=2 dirty=0 candidate=1 ms=63.991 calls=5972 peak=1419360 requested=2203808
+2026-12-08T23:38:30.0379135Z TRAVERSAL side=256 trial=2 dirty=1 candidate=0 ms=33.977 calls=43 peak=557584 requested=559628
+2026-12-08T23:38:30.0463068Z TRAVERSAL side=256 trial=2 dirty=1 candidate=1 ms=8.46877 calls=43 peak=557584 requested=559628
+2026-12-08T23:38:30.1797928Z TRAVERSAL side=256 trial=3 dirty=0 candidate=1 ms=61.6757 calls=5972 peak=1419360 requested=2203808
+2026-12-08T23:38:30.5045803Z TRAVERSAL side=256 trial=3 dirty=0 candidate=0 ms=324.757 calls=5974 peak=1468512 requested=2252960
+2026-12-08T23:38:30.5843953Z TRAVERSAL side=256 trial=3 dirty=1 candidate=1 ms=8.39623 calls=44 peak=557592 requested=559636
+2026-12-08T23:38:30.6203926Z TRAVERSAL side=256 trial=3 dirty=1 candidate=0 ms=35.9559 calls=44 peak=557592 requested=559636
+2026-12-08T23:38:31.0144785Z TRAVERSAL side=256 trial=4 dirty=0 candidate=0 ms=322.462 calls=5975 peak=1468516 requested=2252968
+2026-12-08T23:38:31.0769061Z TRAVERSAL side=256 trial=4 dirty=0 candidate=1 ms=62.4476 calls=5973 peak=1419364 requested=2203816
+2026-12-08T23:38:31.1829028Z TRAVERSAL side=256 trial=4 dirty=1 candidate=0 ms=34.6535 calls=43 peak=557584 requested=559628
+2026-12-08T23:38:31.1915125Z TRAVERSAL side=256 trial=4 dirty=1 candidate=1 ms=8.59816 calls=43 peak=557584 requested=559628
+2026-12-08T23:38:52.8751297Z CONNECTIVITY_FAULT side=256 position=0 rollback=PASS retry=PASS
+2026-12-08T23:39:01.9672234Z CONNECTIVITY_FAULT side=256 position=1 rollback=PASS retry=PASS
+2026-12-08T23:39:11.0510117Z CONNECTIVITY_FAULT side=256 position=1493 rollback=PASS retry=PASS
+2026-12-08T23:39:20.1474717Z CONNECTIVITY_FAULT side=256 position=2986 rollback=PASS retry=PASS
+2026-12-08T23:39:29.2353925Z CONNECTIVITY_FAULT side=256 position=4479 rollback=PASS retry=PASS
+2026-12-08T23:39:38.3305275Z CONNECTIVITY_FAULT side=256 position=5971 rollback=PASS retry=PASS
+2026-12-08T23:39:38.3321392Z PASS repeated traversal and sampled cold rebuild allocation failures side=256 calls=5972 samples=6
+2026-12-08T23:39:38.3543061Z 	Maximum resident set size (kbytes): 816260
+2026-12-08T23:39:38.3547240Z 	Exit status: 0
+2026-12-08T23:39:38.3547616Z CONNECTIVITY_FAULT side=256 position=0 rollback=PASS retry=PASS
+2026-12-08T23:39:38.3548455Z CONNECTIVITY_FAULT side=256 position=1 rollback=PASS retry=PASS
+2026-12-08T23:39:38.3549302Z CONNECTIVITY_FAULT side=256 position=1493 rollback=PASS retry=PASS
+2026-12-08T23:39:38.3550052Z CONNECTIVITY_FAULT side=256 position=2986 rollback=PASS retry=PASS
+2026-12-08T23:39:38.3550942Z CONNECTIVITY_FAULT side=256 position=4479 rollback=PASS retry=PASS
+2026-12-08T23:39:38.3551639Z CONNECTIVITY_FAULT side=256 position=5971 rollback=PASS retry=PASS
+2026-12-08T23:39:38.3552671Z PASS repeated traversal and sampled cold rebuild allocation failures side=256 calls=5972 samples=6

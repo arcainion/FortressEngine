@@ -1,0 +1,227 @@
+{
+  "job_id": 147909246304,
+  "run_id": 48188341926,
+  "side": 256,
+  "cells": 4194304,
+  "workers": 1000,
+  "medians": {
+    "0:0": 322.939,
+    "0:1": 62.6659,
+    "1:0": 34.6535,
+    "1:1": 8.46877
+  },
+  "samples": [
+    {
+      "side": 256,
+      "trial": 0,
+      "dirty": 0,
+      "candidate": 0,
+      "ms": 322.939,
+      "calls": 5974,
+      "peak": 1468512,
+      "requested": 2252960
+    },
+    {
+      "side": 256,
+      "trial": 0,
+      "dirty": 0,
+      "candidate": 1,
+      "ms": 64.998,
+      "calls": 5972,
+      "peak": 1419360,
+      "requested": 2203808
+    },
+    {
+      "side": 256,
+      "trial": 0,
+      "dirty": 1,
+      "candidate": 0,
+      "ms": 34.0333,
+      "calls": 44,
+      "peak": 557592,
+      "requested": 559636
+    },
+    {
+      "side": 256,
+      "trial": 0,
+      "dirty": 1,
+      "candidate": 1,
+      "ms": 9.91074,
+      "calls": 44,
+      "peak": 557592,
+      "requested": 559636
+    },
+    {
+      "side": 256,
+      "trial": 1,
+      "dirty": 0,
+      "candidate": 1,
+      "ms": 62.6659,
+      "calls": 5973,
+      "peak": 1419364,
+      "requested": 2203816
+    },
+    {
+      "side": 256,
+      "trial": 1,
+      "dirty": 0,
+      "candidate": 0,
+      "ms": 325.548,
+      "calls": 5975,
+      "peak": 1468516,
+      "requested": 2252968
+    },
+    {
+      "side": 256,
+      "trial": 1,
+      "dirty": 1,
+      "candidate": 1,
+      "ms": 8.14901,
+      "calls": 43,
+      "peak": 557584,
+      "requested": 559628
+    },
+    {
+      "side": 256,
+      "trial": 1,
+      "dirty": 1,
+      "candidate": 0,
+      "ms": 36.8456,
+      "calls": 43,
+      "peak": 557584,
+      "requested": 559628
+    },
+    {
+      "side": 256,
+      "trial": 2,
+      "dirty": 0,
+      "candidate": 0,
+      "ms": 317.55,
+      "calls": 5974,
+      "peak": 1468512,
+      "requested": 2252960
+    },
+    {
+      "side": 256,
+      "trial": 2,
+      "dirty": 0,
+      "candidate": 1,
+      "ms": 63.991,
+      "calls": 5972,
+      "peak": 1419360,
+      "requested": 2203808
+    },
+    {
+      "side": 256,
+      "trial": 2,
+      "dirty": 1,
+      "candidate": 0,
+      "ms": 33.977,
+      "calls": 43,
+      "peak": 557584,
+      "requested": 559628
+    },
+    {
+      "side": 256,
+      "trial": 2,
+      "dirty": 1,
+      "candidate": 1,
+      "ms": 8.46877,
+      "calls": 43,
+      "peak": 557584,
+      "requested": 559628
+    },
+    {
+      "side": 256,
+      "trial": 3,
+      "dirty": 0,
+      "candidate": 1,
+      "ms": 61.6757,
+      "calls": 5972,
+      "peak": 1419360,
+      "requested": 2203808
+    },
+    {
+      "side": 256,
+      "trial": 3,
+      "dirty": 0,
+      "candidate": 0,
+      "ms": 324.757,
+      "calls": 5974,
+      "peak": 1468512,
+      "requested": 2252960
+    },
+    {
+      "side": 256,
+      "trial": 3,
+      "dirty": 1,
+      "candidate": 1,
+      "ms": 8.39623,
+      "calls": 44,
+      "peak": 557592,
+      "requested": 559636
+    },
+    {
+      "side": 256,
+      "trial": 3,
+      "dirty": 1,
+      "candidate": 0,
+      "ms": 35.9559,
+      "calls": 44,
+      "peak": 557592,
+      "requested": 559636
+    },
+    {
+      "side": 256,
+      "trial": 4,
+      "dirty": 0,
+      "candidate": 0,
+      "ms": 322.462,
+      "calls": 5975,
+      "peak": 1468516,
+      "requested": 2252968
+    },
+    {
+      "side": 256,
+      "trial": 4,
+      "dirty": 0,
+      "candidate": 1,
+      "ms": 62.4476,
+      "calls": 5973,
+      "peak": 1419364,
+      "requested": 2203816
+    },
+    {
+      "side": 256,
+      "trial": 4,
+      "dirty": 1,
+      "candidate": 0,
+      "ms": 34.6535,
+      "calls": 43,
+      "peak": 557584,
+      "requested": 559628
+    },
+    {
+      "side": 256,
+      "trial": 4,
+      "dirty": 1,
+      "candidate": 1,
+      "ms": 8.59816,
+      "calls": 43,
+      "peak": 557584,
+      "requested": 559628
+    }
+  ],
+  "fault_calls": 5972,
+  "fault_positions": [
+    0,
+    1,
+    1493,
+    2986,
+    4479,
+    5971
+  ],
+  "verified": true,
+  "scope": "cold derived rebuild on legal persisted surface world, not entire tick or autonomous publication",
+  "log": "validation/stage481/job-147909246304-receipt.log"
+}

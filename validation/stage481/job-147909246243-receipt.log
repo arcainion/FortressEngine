@@ -1,0 +1,36 @@
+2026-12-08T23:38:11.6477367Z TRAVERSAL side=128 trial=0 dirty=0 candidate=0 ms=53.1252 calls=1374 peak=376384 requested=572512
+2026-12-08T23:38:11.6586090Z TRAVERSAL side=128 trial=0 dirty=0 candidate=1 ms=10.9644 calls=1372 peak=370240 requested=566368
+2026-12-08T23:38:11.6780916Z TRAVERSAL side=128 trial=0 dirty=1 candidate=0 ms=10.3743 calls=20 peak=149656 requested=151700
+2026-12-08T23:38:11.6813462Z TRAVERSAL side=128 trial=0 dirty=1 candidate=1 ms=2.14213 calls=20 peak=149656 requested=151700
+2026-12-08T23:38:11.6985430Z TRAVERSAL side=128 trial=1 dirty=0 candidate=1 ms=9.2344 calls=1373 peak=370244 requested=566376
+2026-12-08T23:38:11.7521554Z TRAVERSAL side=128 trial=1 dirty=0 candidate=0 ms=53.5214 calls=1375 peak=376388 requested=572520
+2026-12-08T23:38:11.7618812Z TRAVERSAL side=128 trial=1 dirty=1 candidate=1 ms=1.64373 calls=19 peak=149648 requested=151692
+2026-12-08T23:38:11.7722113Z TRAVERSAL side=128 trial=1 dirty=1 candidate=0 ms=10.3079 calls=19 peak=149648 requested=151692
+2026-12-08T23:38:11.8338693Z TRAVERSAL side=128 trial=2 dirty=0 candidate=0 ms=53.3928 calls=1374 peak=376384 requested=572512
+2026-12-08T23:38:11.8437600Z TRAVERSAL side=128 trial=2 dirty=0 candidate=1 ms=9.85609 calls=1372 peak=370240 requested=566368
+2026-12-08T23:38:11.8660850Z TRAVERSAL side=128 trial=2 dirty=1 candidate=0 ms=11.178 calls=19 peak=149648 requested=151692
+2026-12-08T23:38:11.8677023Z TRAVERSAL side=128 trial=2 dirty=1 candidate=1 ms=1.7342 calls=19 peak=149648 requested=151692
+2026-12-08T23:38:11.8853851Z TRAVERSAL side=128 trial=3 dirty=0 candidate=1 ms=9.38227 calls=1372 peak=370240 requested=566368
+2026-12-08T23:38:11.9394986Z TRAVERSAL side=128 trial=3 dirty=0 candidate=0 ms=53.9617 calls=1374 peak=376384 requested=572512
+2026-12-08T23:38:11.9494239Z TRAVERSAL side=128 trial=3 dirty=1 candidate=1 ms=1.58659 calls=20 peak=149656 requested=151700
+2026-12-08T23:38:11.9596692Z TRAVERSAL side=128 trial=3 dirty=1 candidate=0 ms=10.3114 calls=20 peak=149656 requested=151700
+2026-12-08T23:38:12.0215271Z TRAVERSAL side=128 trial=4 dirty=0 candidate=0 ms=53.5572 calls=1375 peak=376388 requested=572520
+2026-12-08T23:38:12.0311220Z TRAVERSAL side=128 trial=4 dirty=0 candidate=1 ms=9.46663 calls=1373 peak=370244 requested=566376
+2026-12-08T23:38:12.0495139Z TRAVERSAL side=128 trial=4 dirty=1 candidate=0 ms=10.2881 calls=19 peak=149648 requested=151692
+2026-12-08T23:38:12.0510199Z TRAVERSAL side=128 trial=4 dirty=1 candidate=1 ms=1.63364 calls=19 peak=149648 requested=151692
+2026-12-08T23:38:14.1213369Z CONNECTIVITY_FAULT side=128 position=0 rollback=PASS retry=PASS
+2026-12-08T23:38:14.9988016Z CONNECTIVITY_FAULT side=128 position=1 rollback=PASS retry=PASS
+2026-12-08T23:38:15.8798456Z CONNECTIVITY_FAULT side=128 position=343 rollback=PASS retry=PASS
+2026-12-08T23:38:16.7625276Z CONNECTIVITY_FAULT side=128 position=686 rollback=PASS retry=PASS
+2026-12-08T23:38:17.6502020Z CONNECTIVITY_FAULT side=128 position=1029 rollback=PASS retry=PASS
+2026-12-08T23:38:18.5329016Z CONNECTIVITY_FAULT side=128 position=1371 rollback=PASS retry=PASS
+2026-12-08T23:38:18.5330398Z PASS repeated traversal and sampled cold rebuild allocation failures side=128 calls=1372 samples=6
+2026-12-08T23:38:18.5429348Z 	Maximum resident set size (kbytes): 124276
+2026-12-08T23:38:18.5433160Z 	Exit status: 0
+2026-12-08T23:38:18.5433542Z CONNECTIVITY_FAULT side=128 position=0 rollback=PASS retry=PASS
+2026-12-08T23:38:18.5434099Z CONNECTIVITY_FAULT side=128 position=1 rollback=PASS retry=PASS
+2026-12-08T23:38:18.5439043Z CONNECTIVITY_FAULT side=128 position=343 rollback=PASS retry=PASS
+2026-12-08T23:38:18.5439673Z CONNECTIVITY_FAULT side=128 position=686 rollback=PASS retry=PASS
+2026-12-08T23:38:18.5440268Z CONNECTIVITY_FAULT side=128 position=1029 rollback=PASS retry=PASS
+2026-12-08T23:38:18.5442675Z CONNECTIVITY_FAULT side=128 position=1371 rollback=PASS retry=PASS
+2026-12-08T23:38:18.5443781Z PASS repeated traversal and sampled cold rebuild allocation failures side=128 calls=1372 samples=6

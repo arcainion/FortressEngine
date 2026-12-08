@@ -1,0 +1,541 @@
+{
+  "production_commit": "d3146ed2dd31077608614b35e3572351194b9c14",
+  "retry_commit": "1a24396ccc2321a995329533cd9c40d488a9dcac",
+  "run": 48188105666,
+  "retry": 48188341926,
+  "records": [
+    {
+      "job_id": 147908418164,
+      "log": "validation/stage481/job-147908418164-receipt.log",
+      "verified": true
+    },
+    {
+      "job_id": 147908418185,
+      "log": "validation/stage481/job-147908418185-receipt.log",
+      "side": 256,
+      "medians": {
+        "0:0": 362.389,
+        "0:1": 75.1302,
+        "1:0": 37.8995,
+        "1:1": 8.27764
+      },
+      "samples": [
+        {
+          "side": 256,
+          "trial": 0,
+          "dirty": 0,
+          "candidate": 0,
+          "ms": 362.389
+        },
+        {
+          "side": 256,
+          "trial": 0,
+          "dirty": 0,
+          "candidate": 1,
+          "ms": 72.5485
+        },
+        {
+          "side": 256,
+          "trial": 0,
+          "dirty": 1,
+          "candidate": 0,
+          "ms": 37.8995
+        },
+        {
+          "side": 256,
+          "trial": 0,
+          "dirty": 1,
+          "candidate": 1,
+          "ms": 9.42862
+        },
+        {
+          "side": 256,
+          "trial": 1,
+          "dirty": 0,
+          "candidate": 1,
+          "ms": 77.6301
+        },
+        {
+          "side": 256,
+          "trial": 1,
+          "dirty": 0,
+          "candidate": 0,
+          "ms": 354.836
+        },
+        {
+          "side": 256,
+          "trial": 1,
+          "dirty": 1,
+          "candidate": 1,
+          "ms": 8.02262
+        },
+        {
+          "side": 256,
+          "trial": 1,
+          "dirty": 1,
+          "candidate": 0,
+          "ms": 37.1903
+        },
+        {
+          "side": 256,
+          "trial": 2,
+          "dirty": 0,
+          "candidate": 0,
+          "ms": 352.24
+        },
+        {
+          "side": 256,
+          "trial": 2,
+          "dirty": 0,
+          "candidate": 1,
+          "ms": 94.3695
+        },
+        {
+          "side": 256,
+          "trial": 2,
+          "dirty": 1,
+          "candidate": 0,
+          "ms": 39.1581
+        },
+        {
+          "side": 256,
+          "trial": 2,
+          "dirty": 1,
+          "candidate": 1,
+          "ms": 8.35982
+        },
+        {
+          "side": 256,
+          "trial": 3,
+          "dirty": 0,
+          "candidate": 1,
+          "ms": 75.1302
+        },
+        {
+          "side": 256,
+          "trial": 3,
+          "dirty": 0,
+          "candidate": 0,
+          "ms": 365.064
+        },
+        {
+          "side": 256,
+          "trial": 3,
+          "dirty": 1,
+          "candidate": 1,
+          "ms": 8.1752
+        },
+        {
+          "side": 256,
+          "trial": 3,
+          "dirty": 1,
+          "candidate": 0,
+          "ms": 38.7612
+        },
+        {
+          "side": 256,
+          "trial": 4,
+          "dirty": 0,
+          "candidate": 0,
+          "ms": 363.722
+        },
+        {
+          "side": 256,
+          "trial": 4,
+          "dirty": 0,
+          "candidate": 1,
+          "ms": 74.8064
+        },
+        {
+          "side": 256,
+          "trial": 4,
+          "dirty": 1,
+          "candidate": 0,
+          "ms": 36.052
+        },
+        {
+          "side": 256,
+          "trial": 4,
+          "dirty": 1,
+          "candidate": 1,
+          "ms": 8.27764
+        }
+      ],
+      "fault_verified": false
+    },
+    {
+      "job_id": 147908418217,
+      "log": "validation/stage481/job-147908418217-receipt.log",
+      "side": 128,
+      "medians": {
+        "0:0": 39.5181,
+        "0:1": 7.56075,
+        "1:0": 7.75979,
+        "1:1": 1.93053
+      },
+      "samples": [
+        {
+          "side": 128,
+          "trial": 0,
+          "dirty": 0,
+          "candidate": 0,
+          "ms": 38.9235
+        },
+        {
+          "side": 128,
+          "trial": 0,
+          "dirty": 0,
+          "candidate": 1,
+          "ms": 9.05884
+        },
+        {
+          "side": 128,
+          "trial": 0,
+          "dirty": 1,
+          "candidate": 0,
+          "ms": 7.75979
+        },
+        {
+          "side": 128,
+          "trial": 0,
+          "dirty": 1,
+          "candidate": 1,
+          "ms": 1.83824
+        },
+        {
+          "side": 128,
+          "trial": 1,
+          "dirty": 0,
+          "candidate": 1,
+          "ms": 7.45123
+        },
+        {
+          "side": 128,
+          "trial": 1,
+          "dirty": 0,
+          "candidate": 0,
+          "ms": 40.2659
+        },
+        {
+          "side": 128,
+          "trial": 1,
+          "dirty": 1,
+          "candidate": 1,
+          "ms": 1.93053
+        },
+        {
+          "side": 128,
+          "trial": 1,
+          "dirty": 1,
+          "candidate": 0,
+          "ms": 8.26443
+        },
+        {
+          "side": 128,
+          "trial": 2,
+          "dirty": 0,
+          "candidate": 0,
+          "ms": 40.7083
+        },
+        {
+          "side": 128,
+          "trial": 2,
+          "dirty": 0,
+          "candidate": 1,
+          "ms": 7.76907
+        },
+        {
+          "side": 128,
+          "trial": 2,
+          "dirty": 1,
+          "candidate": 0,
+          "ms": 7.58862
+        },
+        {
+          "side": 128,
+          "trial": 2,
+          "dirty": 1,
+          "candidate": 1,
+          "ms": 2.06805
+        },
+        {
+          "side": 128,
+          "trial": 3,
+          "dirty": 0,
+          "candidate": 1,
+          "ms": 7.56075
+        },
+        {
+          "side": 128,
+          "trial": 3,
+          "dirty": 0,
+          "candidate": 0,
+          "ms": 39.5181
+        },
+        {
+          "side": 128,
+          "trial": 3,
+          "dirty": 1,
+          "candidate": 1,
+          "ms": 1.54942
+        },
+        {
+          "side": 128,
+          "trial": 3,
+          "dirty": 1,
+          "candidate": 0,
+          "ms": 8.72024
+        },
+        {
+          "side": 128,
+          "trial": 4,
+          "dirty": 0,
+          "candidate": 0,
+          "ms": 38.4886
+        },
+        {
+          "side": 128,
+          "trial": 4,
+          "dirty": 0,
+          "candidate": 1,
+          "ms": 7.53534
+        },
+        {
+          "side": 128,
+          "trial": 4,
+          "dirty": 1,
+          "candidate": 0,
+          "ms": 7.38854
+        },
+        {
+          "side": 128,
+          "trial": 4,
+          "dirty": 1,
+          "candidate": 1,
+          "ms": 1.99845
+        }
+      ],
+      "fault_verified": false
+    },
+    {
+      "job_id": 147908418221,
+      "log": "validation/stage481/job-147908418221-receipt.log",
+      "verified": true
+    },
+    {
+      "job_id": 147908418276,
+      "log": "validation/stage481/job-147908418276-receipt.log",
+      "profiles": [
+        {
+          "warm": 0,
+          "dirty": 1,
+          "rebuilds": 1,
+          "calls": 1076,
+          "peak_requested": 452016,
+          "total_requested": 601048,
+          "operations": 235,
+          "ms": 50.1154
+        },
+        {
+          "warm": 1,
+          "dirty": 0,
+          "rebuilds": 0,
+          "calls": 332,
+          "peak_requested": 2464,
+          "total_requested": 14120,
+          "operations": 235,
+          "ms": 0.406963
+        },
+        {
+          "warm": 0,
+          "dirty": 1,
+          "rebuilds": 1,
+          "calls": 1076,
+          "peak_requested": 452016,
+          "total_requested": 601048,
+          "operations": 235,
+          "ms": 9.56363
+        },
+        {
+          "warm": 1,
+          "dirty": 0,
+          "rebuilds": 0,
+          "calls": 332,
+          "peak_requested": 2464,
+          "total_requested": 14120,
+          "operations": 235,
+          "ms": 0.488265
+        }
+      ],
+      "verified": true
+    },
+    {
+      "job_id": 147909245886,
+      "log": "validation/stage481/job-147909245886-receipt.log",
+      "verified": true
+    },
+    {
+      "job_id": 147909246243,
+      "log": "validation/stage481/job-147909246243-receipt.log",
+      "side": 128,
+      "medians": {
+        "0:0": 53.5214,
+        "0:1": 9.46663,
+        "1:0": 10.3114,
+        "1:1": 1.64373
+      },
+      "samples": [
+        {
+          "side": 128,
+          "trial": 0,
+          "dirty": 0,
+          "candidate": 0,
+          "ms": 53.1252
+        },
+        {
+          "side": 128,
+          "trial": 0,
+          "dirty": 0,
+          "candidate": 1,
+          "ms": 10.9644
+        },
+        {
+          "side": 128,
+          "trial": 0,
+          "dirty": 1,
+          "candidate": 0,
+          "ms": 10.3743
+        },
+        {
+          "side": 128,
+          "trial": 0,
+          "dirty": 1,
+          "candidate": 1,
+          "ms": 2.14213
+        },
+        {
+          "side": 128,
+          "trial": 1,
+          "dirty": 0,
+          "candidate": 1,
+          "ms": 9.2344
+        },
+        {
+          "side": 128,
+          "trial": 1,
+          "dirty": 0,
+          "candidate": 0,
+          "ms": 53.5214
+        },
+        {
+          "side": 128,
+          "trial": 1,
+          "dirty": 1,
+          "candidate": 1,
+          "ms": 1.64373
+        },
+        {
+          "side": 128,
+          "trial": 1,
+          "dirty": 1,
+          "candidate": 0,
+          "ms": 10.3079
+        },
+        {
+          "side": 128,
+          "trial": 2,
+          "dirty": 0,
+          "candidate": 0,
+          "ms": 53.3928
+        },
+        {
+          "side": 128,
+          "trial": 2,
+          "dirty": 0,
+          "candidate": 1,
+          "ms": 9.85609
+        },
+        {
+          "side": 128,
+          "trial": 2,
+          "dirty": 1,
+          "candidate": 0,
+          "ms": 11.178
+        },
+        {
+          "side": 128,
+          "trial": 2,
+          "dirty": 1,
+          "candidate": 1,
+          "ms": 1.7342
+        },
+        {
+          "side": 128,
+          "trial": 3,
+          "dirty": 0,
+          "candidate": 1,
+          "ms": 9.38227
+        },
+        {
+          "side": 128,
+          "trial": 3,
+          "dirty": 0,
+          "candidate": 0,
+          "ms": 53.9617
+        },
+        {
+          "side": 128,
+          "trial": 3,
+          "dirty": 1,
+          "candidate": 1,
+          "ms": 1.58659
+        },
+        {
+          "side": 128,
+          "trial": 3,
+          "dirty": 1,
+          "candidate": 0,
+          "ms": 10.3114
+        },
+        {
+          "side": 128,
+          "trial": 4,
+          "dirty": 0,
+          "candidate": 0,
+          "ms": 53.5572
+        },
+        {
+          "side": 128,
+          "trial": 4,
+          "dirty": 0,
+          "candidate": 1,
+          "ms": 9.46663
+        },
+        {
+          "side": 128,
+          "trial": 4,
+          "dirty": 1,
+          "candidate": 0,
+          "ms": 10.2881
+        },
+        {
+          "side": 128,
+          "trial": 4,
+          "dirty": 1,
+          "candidate": 1,
+          "ms": 1.63364
+        }
+      ],
+      "fault_calls": 1372,
+      "fault_positions": [
+        0,
+        1,
+        343,
+        686,
+        1029,
+        1371
+      ],
+      "verified": true
+    }
+  ]
+}

@@ -1,0 +1,247 @@
+{
+  "version": "0.35.8d.4d.2g.4.76",
+  "production_commit": "d3146ed2dd31077608614b35e3572351194b9c14",
+  "traversal_retry_commit": "1a24396ccc2321a995329533cd9c40d488a9dcac",
+  "run_id": 48188105666,
+  "retry_run_id": 48188341926,
+  "prior_native": 589,
+  "prior_replay": 433,
+  "prior_windows": 27,
+  "new_native_passed": 446,
+  "new_native_remaining": 143,
+  "new_replay_passed": 433,
+  "new_windows_passed": 27,
+  "shared_library_sha256": "62a292d6ceee94a93ceb8f9c48097695e06373d0104e92e1430dd20dd2bb6dd5",
+  "targeted_certificate_verified": true,
+  "partial_chunk_edits": 96,
+  "large_traversal_faults": 6,
+  "maximum_traversal_faults": 6,
+  "maximum_traversal_median_cold_ms": {
+    "reference": 322.939,
+    "candidate": 62.6659
+  },
+  "maximum_traversal_median_dirty_ms": {
+    "reference": 34.6535,
+    "candidate": 8.46877
+  },
+  "large_publication_ms": {
+    "baseline": 50.1154,
+    "candidate": 9.56363
+  },
+  "maximum_publication": "pending reconciliation",
+  "receipt_files": [
+    "targeted-receipts.json",
+    "maximum-traversal-receipt.json",
+    "replay-receipts.json",
+    "native-receipts.json",
+    "native-additional-receipts.json"
+  ],
+  "jobs": [
+    {
+      "id": 147908417893,
+      "name": "Cache benchmark side 256",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147908418145,
+      "name": "Windows consumers 1",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908418164,
+      "name": "certificate",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908418182,
+      "name": "Windows consumers 2",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908418183,
+      "name": "replay-build",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908418185,
+      "name": "Traversal side 256",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 147908418203,
+      "name": "Windows consumers 0",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908418204,
+      "name": "Linux clean shard 1",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147908418217,
+      "name": "Traversal side 128",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 147908418221,
+      "name": "Traversal side 19",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908418276,
+      "name": "Cache benchmark side 128",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908418432,
+      "name": "Linux clean shard 2",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147908418526,
+      "name": "Linux clean shard 8",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908418579,
+      "name": "Linux clean shard 4",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908418596,
+      "name": "Linux clean shard 11",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908418622,
+      "name": "Linux clean shard 10",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908418633,
+      "name": "Linux clean shard 9",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908418636,
+      "name": "Linux clean shard 14",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908418642,
+      "name": "Linux clean shard 5",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908418647,
+      "name": "Linux clean shard 13",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147908418673,
+      "name": "Linux clean shard 12",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908418701,
+      "name": "Linux clean shard 7",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908418702,
+      "name": "Linux clean shard 0",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908418727,
+      "name": "Linux clean shard 6",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908418806,
+      "name": "Linux clean shard 15",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908418829,
+      "name": "Linux clean shard 3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908828895,
+      "name": "Replay shard 1",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908828898,
+      "name": "Replay shard 5",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908828924,
+      "name": "Replay shard 6",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908828961,
+      "name": "Replay shard 2",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908829014,
+      "name": "Replay shard 3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908829034,
+      "name": "Replay shard 7",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908829298,
+      "name": "Replay shard 0",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147908829559,
+      "name": "Replay shard 4",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "status": "TARGETED_VALIDATED_REGRESSION_SNAPSHOT",
+  "series_closed": false
+}

@@ -1,0 +1,40 @@
+{
+  "receipts": [
+    {
+      "kind": "linux",
+      "shard": 11,
+      "job_id": 147908418596,
+      "passes": 36,
+      "log": "validation/stage481/linux-shard-11-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 14,
+      "job_id": 147908418636,
+      "passes": 33,
+      "log": "validation/stage481/linux-shard-14-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 7,
+      "job_id": 147908418701,
+      "passes": 33,
+      "log": "validation/stage481/linux-shard-7-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 0,
+      "job_id": 147908418702,
+      "passes": 65,
+      "log": "validation/stage481/linux-shard-0-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 15,
+      "job_id": 147908418806,
+      "passes": 35,
+      "log": "validation/stage481/linux-shard-15-receipt.log"
+    }
+  ],
+  "errors": []
+}

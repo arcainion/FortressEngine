@@ -1,0 +1,62 @@
+{
+  "library_sha256": "62a292d6ceee94a93ceb8f9c48097695e06373d0104e92e1430dd20dd2bb6dd5",
+  "passed": 433,
+  "receipts": [
+    {
+      "kind": "replay",
+      "shard": 0,
+      "job_id": 147908829298,
+      "passes": 55,
+      "log": "validation/stage481/replay-shard-0-receipt.log"
+    },
+    {
+      "kind": "replay",
+      "shard": 1,
+      "job_id": 147908828895,
+      "passes": 54,
+      "log": "validation/stage481/replay-shard-1-receipt.log"
+    },
+    {
+      "kind": "replay",
+      "shard": 2,
+      "job_id": 147908828961,
+      "passes": 54,
+      "log": "validation/stage481/replay-shard-2-receipt.log"
+    },
+    {
+      "kind": "replay",
+      "shard": 3,
+      "job_id": 147908829014,
+      "passes": 54,
+      "log": "validation/stage481/replay-shard-3-receipt.log"
+    },
+    {
+      "kind": "replay",
+      "shard": 4,
+      "job_id": 147908829559,
+      "passes": 54,
+      "log": "validation/stage481/replay-shard-4-receipt.log"
+    },
+    {
+      "kind": "replay",
+      "shard": 5,
+      "job_id": 147908828898,
+      "passes": 54,
+      "log": "validation/stage481/replay-shard-5-receipt.log"
+    },
+    {
+      "kind": "replay",
+      "shard": 6,
+      "job_id": 147908828924,
+      "passes": 54,
+      "log": "validation/stage481/replay-shard-6-receipt.log"
+    },
+    {
+      "kind": "replay",
+      "shard": 7,
+      "job_id": 147908829034,
+      "passes": 54,
+      "log": "validation/stage481/replay-shard-7-receipt.log"
+    }
+  ]
+}

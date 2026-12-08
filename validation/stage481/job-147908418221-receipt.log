@@ -1,0 +1,4 @@
+2026-12-08T23:35:45.0539999Z PASS exact DSU and portal equivalence across 96 dirty edits and partial chunks
+2026-12-08T23:35:45.0555370Z 	Maximum resident set size (kbytes): 6144
+2026-12-08T23:35:45.0560911Z 	Exit status: 0
+2026-12-08T23:35:45.0590329Z PASS exact DSU and portal equivalence across 96 dirty edits and partial chunks

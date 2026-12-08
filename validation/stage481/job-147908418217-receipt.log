@@ -1,0 +1,23 @@
+2026-12-08T23:35:37.4341496Z TRAVERSAL side=128 trial=0 dirty=0 candidate=0 ms=38.9235 calls=1374 peak=376384 requested=572512
+2026-12-08T23:35:37.4427959Z TRAVERSAL side=128 trial=0 dirty=0 candidate=1 ms=9.05884 calls=1372 peak=370240 requested=566368
+2026-12-08T23:35:37.4590886Z TRAVERSAL side=128 trial=0 dirty=1 candidate=0 ms=7.75979 calls=20 peak=149656 requested=151700
+2026-12-08T23:35:37.4610263Z TRAVERSAL side=128 trial=0 dirty=1 candidate=1 ms=1.83824 calls=20 peak=149656 requested=151700
+2026-12-08T23:35:37.4760540Z TRAVERSAL side=128 trial=1 dirty=0 candidate=1 ms=7.45123 calls=1373 peak=370244 requested=566376
+2026-12-08T23:35:37.5155219Z TRAVERSAL side=128 trial=1 dirty=0 candidate=0 ms=40.2659 calls=1375 peak=376388 requested=572520
+2026-12-08T23:35:37.5260647Z TRAVERSAL side=128 trial=1 dirty=1 candidate=1 ms=1.93053 calls=19 peak=149648 requested=151692
+2026-12-08T23:35:37.5333910Z TRAVERSAL side=128 trial=1 dirty=1 candidate=0 ms=8.26443 calls=19 peak=149648 requested=151692
+2026-12-08T23:35:37.5816991Z TRAVERSAL side=128 trial=2 dirty=0 candidate=0 ms=40.7083 calls=1374 peak=376384 requested=572512
+2026-12-08T23:35:37.5894428Z TRAVERSAL side=128 trial=2 dirty=0 candidate=1 ms=7.76907 calls=1372 peak=370240 requested=566368
+2026-12-08T23:35:37.6052487Z TRAVERSAL side=128 trial=2 dirty=1 candidate=0 ms=7.58862 calls=19 peak=149648 requested=151692
+2026-12-08T23:35:37.6075195Z TRAVERSAL side=128 trial=2 dirty=1 candidate=1 ms=2.06805 calls=19 peak=149648 requested=151692
+2026-12-08T23:35:37.6238116Z TRAVERSAL side=128 trial=3 dirty=0 candidate=1 ms=7.56075 calls=1372 peak=370240 requested=566368
+2026-12-08T23:35:37.6633545Z TRAVERSAL side=128 trial=3 dirty=0 candidate=0 ms=39.5181 calls=1374 peak=376384 requested=572512
+2026-12-08T23:35:37.6717259Z TRAVERSAL side=128 trial=3 dirty=1 candidate=1 ms=1.54942 calls=20 peak=149656 requested=151700
+2026-12-08T23:35:37.6805129Z TRAVERSAL side=128 trial=3 dirty=1 candidate=0 ms=8.72024 calls=20 peak=149656 requested=151700
+2026-12-08T23:35:37.7259538Z TRAVERSAL side=128 trial=4 dirty=0 candidate=0 ms=38.4886 calls=1375 peak=376388 requested=572520
+2026-12-08T23:35:37.7334595Z TRAVERSAL side=128 trial=4 dirty=0 candidate=1 ms=7.53534 calls=1373 peak=370244 requested=566376
+2026-12-08T23:35:37.7490025Z TRAVERSAL side=128 trial=4 dirty=1 candidate=0 ms=7.38854 calls=19 peak=149648 requested=151692
+2026-12-08T23:35:37.7509683Z TRAVERSAL side=128 trial=4 dirty=1 candidate=1 ms=1.99845 calls=19 peak=149648 requested=151692
+2026-12-08T23:35:37.9844229Z 58: control
+2026-12-08T23:35:37.9886951Z 	Maximum resident set size (kbytes): 77816
+2026-12-08T23:35:37.9899135Z 	Exit status: 1
