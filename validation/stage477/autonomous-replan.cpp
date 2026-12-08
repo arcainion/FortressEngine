@@ -41,9 +41,9 @@ int main(int argc,char** argv){
   // Preserve walkable upper access with a canonical primitive stair pair.
   if(y==10){air(n,2,y-2,3,1);air(n,2,y-2,4,1);}
  }
- // Provide a latent lower horizontal connector only in the alternate case.
- // Its ceiling is solid and therefore not a peer-dependent walking surface.
- if(alternate)air(n,3,5,3);
+ // A latent production-eligible natural barrier with open headroom.
+ // Its overhead walking cell is a dead-end, not a required peer route.
+ if(alternate){air(n,3,5,3);air(n,4,5,4);n.tiles[n.index(4,5,3)].hardness=5;}
  for(int y=0;y<16;++y)for(int x=0;x<16;++x)if(!n.solid(n.index(x,y,3))&&n.solid(n.index(x,y,4)))air(n,x,y,4);
  const int wallA=n.index(5,4,3),wallB=n.index(5,10,3),faceA=n.index(5,3,3),faceB=n.index(5,9,3);
  move_worker(n,0,faceA);move_worker(n,1,faceB);rebuild(n);
@@ -92,7 +92,12 @@ int main(int argc,char** argv){
  std::cout<<"ADMITTED_MUTUAL_CONFLICT canonical=PASS walls="<<wallA<<","<<wallB<<" uids="<<uids[0]<<","<<uids[1]<<std::endl;
  CHECK(!df_journal_begin(q.get()));
  if(alternate){
-  const int replacement=q->index(4,5,3);bool replanned=false;unsigned ticks=0;
+  const int replacement=q->index(4,5,3);CHECK(q->terrain_access_barrier(replacement));
+  {World diagnostic(new DFWorld(*q),df_destroy);auto& v=*diagnostic;Project alt;alt.wall=replacement;alt.face=v.index(3,5,3);alt.far=v.index(5,5,3);alt.worker=1;alt.kit1=kits[0];alt.route[0]=replacement;alt.faces[0]=alt.face;
+   int left=4096;v.budget=left;std::vector<int> path;bool live=v.terrain_access_live(alt,at(&v,1),left,path);
+   bool safe=v.terrain_peer_carve_safe(alt,false,left);
+   std::cout<<"ALTERNATE_PREFLIGHT live="<<live<<" peer_safe="<<safe<<" remaining="<<left<<std::endl;CHECK(live&&safe);}
+  bool replanned=false;unsigned ticks=0;
   for(;ticks<500&&!(state(*q,uids[0])==4&&state(*q,uids[1])==4);++ticks){
    CHECK(!df_step(q.get(),1)&&!df_audit_logistics(q.get())&&q->terrain_access_record_valid()&&q->global_stair_capacity_valid());
    auto p=q->terrainAccessDig,b=q->secondaryTerrainDig;

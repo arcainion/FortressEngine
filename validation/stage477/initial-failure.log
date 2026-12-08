@@ -1,0 +1,19 @@
+2026-12-08T22:44:55.1005789Z admission worker=1 result=1 primary=837 secondary=-1
+2026-12-08T22:44:55.1028395Z admission worker=2 result=1 primary=837 secondary=933
+2026-12-08T22:44:55.1208844Z ADMITTED_MUTUAL_CONFLICT canonical=PASS walls=837,933 uids=1,2
+2026-12-08T22:44:55.1248640Z FULL_TICK_HOLD ticks=5 both_walls_intact=PASS
+2026-12-08T22:44:55.1254821Z BYPASS_GUARDS primary=1 secondary=1
+2026-12-08T22:44:55.1316424Z RESOLUTION ticks=77 walls=0,0 kit_states=4,4
+2026-12-08T22:44:55.1671315Z PASS admitted mutual conflict and journaled physical resolution
+2026-12-08T22:44:55.1898651Z admission worker=1 result=1 primary=837 secondary=-1
+2026-12-08T22:44:55.1899437Z admission worker=2 result=1 primary=837 secondary=933
+2026-12-08T22:44:55.2069244Z ADMITTED_MUTUAL_CONFLICT canonical=PASS walls=837,933 uids=1,2
+2026-12-08T22:44:55.2099391Z FULL_TICK_HOLD ticks=5 both_walls_intact=PASS
+2026-12-08T22:44:55.2105545Z BYPASS_GUARDS primary=1 secondary=1
+2026-12-08T22:44:55.2174304Z RESOLUTION ticks=77 walls=0,0 kit_states=4,4
+2026-12-08T22:44:55.2536093Z PASS admitted mutual conflict and journaled physical resolution
+2026-12-08T22:44:55.2791587Z admission worker=1 result=1 primary=837 secondary=-1
+2026-12-08T22:44:55.2794597Z admission worker=2 result=1 primary=837 secondary=933
+2026-12-08T22:44:55.2973194Z ADMITTED_MUTUAL_CONFLICT canonical=PASS walls=837,933 uids=1,2
+2026-12-08T22:44:55.5118933Z AUTONOMOUS_RESULT ticks=500 replanned=0 replacement_solid=1 originalA_solid=1 kit_states=0,0
+2026-12-08T22:44:55.5120105Z 103: replanned&&!q->solid(replacement)&&q->solid(wallA)&&state(*q,uids[0])==4&&state(*q,uids[1])==4

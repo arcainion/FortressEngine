@@ -2916,8 +2916,8 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  }
  // A genuine dual-ready mutual guard rejection is a trigger to search,
  // not permission to weaken either guard. Replan only to a single horizontal
- // connector that cannot remove a walkable overhead surface. Preserve both
- // original goals and the peer record; all search work shares this tick's budget.
+ // connector whose overhead support loss leaves both projects' live dry
+ // connections intact. Preserve goals and the peer record; charge the tick budget.
  bool replan_mutual_terrain(const TerrainAccessDig& q,int origin,int& remaining){
   if(!concurrentTopologyRecovery||!stagedTerrainRecovery||!transitTerrainRecovery||remaining<=0||
      q.kit2!=-1||q.progress!=9||origin!=q.face||pinnedTerrainKit!=q.kit1)return false;
@@ -2938,7 +2938,16 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    if(std::abs(dx)+std::abs(dy)!=radius)continue;
    --remaining;--budget;++work.expansions;
    int wall=index(p[0]+dx,p[1]+dy,p[2]);if(wall<0||wall==q.wall||!terrain_access_barrier(wall))continue;
-   int top=neighbors(wall)[5];if(top>=0&&walkable(top))continue;
+   int top=neighbors(wall)[5];
+   // The normal barrier predicate requires open headroom. Its upper tile is
+   // often walkable BEFORE carving, so certify routes excluding that tile.
+   auto preserve=[&](int a,int b){
+    if(a<0||b<0||!connected(a,b)||top<0||!walkable(top)||!connected(a,top))return true;
+    if(a==top||b==top||remaining<=0)return false;
+    Route r;begin_route(r,a,b);
+    while(r.path.empty()&&!r.open.empty()&&remaining>0){route_pop(r,true,true,top);--remaining;--budget;++work.expansions;}
+    return !r.path.empty();
+   };
    auto ns=neighbors(wall);
    for(int a=0;a<4&&remaining>0;++a)for(int b=0;b<4&&remaining>0;++b){
     --remaining;--budget;++work.expansions;
@@ -2951,6 +2960,11 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
     std::vector<int> path;
     if(!terrain_access_live(candidate,origin,remaining,path)||remaining<=0||
        !terrain_peer_carve_safe(candidate,false,remaining))continue;
+    // Preserve both sides of the replacement connector, including the
+    // remote repair stage or original kit that the carve must make reachable.
+    int stage=frontier_repair_stage(candidate.kit1),kit=items[candidate.kit1].tile;
+    if(!preserve(origin,candidate.face)||!preserve(origin,kit)||!preserve(origin,stage)||
+       !preserve(candidate.far,kit)||!preserve(candidate.far,stage)||remaining<=0)continue;
     // No excavation, inventory mutation or peer release here. All fallible
     // checks completed; normal scheduler will walk, progress and recheck.
     terrainAccessDig=candidate;return true;
