@@ -15,7 +15,7 @@ static void air(DFWorld& w,int x,int y,int z,int stairs=0){auto& t=w.tiles[w.ind
 static void move_worker(DFWorld& w,int i,int cell){auto p=w.pos(cell);auto& d=w.dwarves[i];d.x=p[0];d.y=p[1];d.z=p[2];d.food=d.drink=d.sleep=d.social=d.work=d.stamina=d.health=10000;d.activity=0;}
 static void rebuild(DFWorld& w){for(int a=0;a<int(w.tiles.size());++a)w.tiles.changed(a);w.rebuild_accessible_items();w.invalidate_surfaces();w.structural_restart();w.structural_index();w.connectivityDirty=true;for(int k=0;k<int(w.tiles.chunks.size());++k)w.dirtyChunks.insert(k);w.ensure_connectivity();}
 static bool guard(DFWorld& w,bool secondary){if(secondary)w.swap_terrain_slots();auto p=w.terrainAccessDig;w.budget=4096;int left=4096;bool result=w.terrain_peer_carve_safe(p,false,left);if(secondary)w.swap_terrain_slots();return result;}
-static bool live(DFWorld& w,bool secondary){if(secondary)w.swap_terrain_slots();auto p=w.terrainAccessDig;w.budget=4096;int left=4096;std::vector<int> path;bool ok=w.terrain_access_live(p,at(&w,p.worker),left,path);if(secondary)w.swap_terrain_slots();return ok;}
+static bool project_live(DFWorld& w,bool secondary){if(secondary)w.swap_terrain_slots();auto p=w.terrainAccessDig;w.budget=4096;int left=4096;std::vector<int> path;bool ok=w.terrain_access_live(p,at(&w,p.worker),left,path);if(secondary)w.swap_terrain_slots();return ok;}
 static int state(const DFWorld& w,int uid){int result=-1;for(auto& it:w.items)if(it.uid==uid){if(result!=-1||it.type!=4)return -1;result=it.state;}return result;}
 static bool replay(DFWorld& w,const std::vector<uint8_t>& initial){auto end=snap(&w);auto restored=restore(end);if(!restored||snap(restored.get())!=end)return false;std::vector<DFCommand> cmds(df_journal_count(&w));if(df_journal_copy(&w,cmds.data(),cmds.size())!=int(cmds.size()))return false;World rp(df_replay(initial.data(),uint32_t(initial.size()),cmds.data(),cmds.size(),w.s.tick),df_destroy);return rp&&snap(rp.get())==end&&!df_audit_logistics(rp.get());}
 int main(){
@@ -68,7 +68,7 @@ int main(){
  CHECK(a.terrainAccessDig.wall==wallA&&a.secondaryTerrainDig.wall==wallB&&a.terrain_access_record_valid()&&!df_audit_logistics(&a));
  // Progress only via the actual scheduler (no forced assignment/progress).
  for(int i=0;i<2;++i)for(int k=0;k<20;++k){auto p=i?a.secondaryTerrainDig:a.terrainAccessDig;if(p.progress==9)break;a.budget=20000;CHECK(a.terrain_access_step(i,at(&a,i+1)));}
- CHECK(a.terrainAccessDig.progress==9&&a.secondaryTerrainDig.progress==9&&live(a,false)&&live(a,true));
+ CHECK(a.terrainAccessDig.progress==9&&a.secondaryTerrainDig.progress==9&&project_live(a,false)&&project_live(a,true));
  CHECK(!guard(a,false)&&!guard(a,true));
  auto cp=snap(&a);auto q=restore(cp);CHECK(q&&snap(q.get())==cp&&!df_audit_logistics(q.get())&&!guard(*q,false)&&!guard(*q,true));canonical.reset();
  std::cout<<"ADMITTED_MUTUAL_CONFLICT canonical=PASS walls="<<wallA<<","<<wallB<<" uids="<<uids[0]<<","<<uids[1]<<std::endl;
