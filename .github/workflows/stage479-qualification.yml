@@ -1,0 +1,99 @@
+name: Stage479 dynamic topology interruption and populated-scale conflict qualification
+on:
+  push:
+    branches: [chatgpt/v4.74-dynamic-recovery]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  interruption:
+    name: Interruption ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [thermal_resume,support_resume]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and qualify physical interruption recovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/stage479"; mkdir "$e"
+          git rev-parse HEAD >"$e/commit.txt"
+          clang++ --version >"$e/compiler.txt"
+          sha256sum src/engine.cpp include/*.h validation/stage479/dynamic-recovery.cpp tests/large_world_terrain_commit_profile.cpp >"$e/inputs.sha256"
+          clang++ -std=c++17 -DDF_BUILD -Iinclude -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize validation/stage479/dynamic-recovery.cpp -o "$e/probe" 2>&1 | tee "$e/build.log"
+          sha256sum "$e/probe" >"$e/executable.sha256"
+          for i in 1 2; do "$e/probe" ${{ matrix.mode }} 16 2>&1 | tee "$e/run-$i.log"; done
+          cmp "$e/run-1.log" "$e/run-2.log"
+          grep -F 'PASS interruption recovery mode=${{ matrix.mode }} side=16' "$e/run-1.log"
+          sha256sum -c "$e/inputs.sha256"; sha256sum -c "$e/executable.sha256"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage479-${{ matrix.mode }}
+          path: ${{ runner.temp }}/stage479/
+  scaled:
+    name: Populated conflict side ${{ matrix.side }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [128,256]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and run populated-scale autonomous conflict
+        shell: bash
+        run: |
+          set -euo pipefail
+          e="$RUNNER_TEMP/stage479"; mkdir "$e"
+          git rev-parse HEAD >"$e/commit.txt"
+          clang++ --version >"$e/compiler.txt"
+          sha256sum src/engine.cpp include/*.h validation/stage479/dynamic-recovery.cpp tests/large_world_terrain_commit_profile.cpp >"$e/inputs.sha256"
+          clang++ -std=c++17 -DDF_BUILD -Iinclude -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize validation/stage479/dynamic-recovery.cpp -o "$e/probe" 2>&1 | tee "$e/build.log"
+          sha256sum "$e/probe" >"$e/executable.sha256"
+          set +e
+          /usr/bin/time -v "$e/probe" alternate ${{ matrix.side }} 2>&1 | tee "$e/run.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          echo "$rc" >"$e/run.exit"
+          test "$rc" = 0
+          grep -Fx 'PASS autonomous same-goal conflict replan and replay' "$e/run.log"
+          sha256sum -c "$e/inputs.sha256"; sha256sum -c "$e/executable.sha256"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage479-populated-${{ matrix.side }}
+          path: ${{ runner.temp }}/stage479/
+  windows:
+    name: MSVC physical topology regression
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and execute targeted topology regressions
+        shell: pwsh
+        run: |
+          $e = Join-Path $env:RUNNER_TEMP 'stage479'
+          New-Item -ItemType Directory -Path $e | Out-Null
+          git rev-parse HEAD | Set-Content "$e/commit.txt"
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DBUILD_TESTING=ON '-DCMAKE_CXX_FLAGS_RELEASE=/O1 /DNDEBUG /MD /bigobj' 2>&1 | Tee-Object "$e/configure.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build --config Release --parallel 2 --target FortressEngine concurrent_topology_recovery_tests physical_bridge_recovery_tests structural_support_graph_tests structural_surface_navigation_tests 2>&1 | Tee-Object "$e/build.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem build/Release -File | Get-FileHash -Algorithm SHA256 | ConvertTo-Json | Set-Content "$e/executables.json"
+          $p = '^(physical_bridge_concurrent_topology_.*|physical_bridge_carry_replacement|physical_bridge_install_replacement|physical_bridge_dual_bank_recovery|structural_support_graph|structural_surface_navigation)_tests$'
+          ctest --test-dir build -C Release -R $p --show-only=json-v1 | Set-Content "$e/inventory.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ctest --test-dir build -C Release -R $p --timeout 900 --output-on-failure --output-junit "$e/ctest.xml" 2>&1 | Tee-Object "$e/ctest.log"
+          $rc = $LASTEXITCODE
+          Set-Content "$e/ctest.exit" $rc
+          exit $rc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage479-windows
+          path: ${{ runner.temp }}/stage479/
