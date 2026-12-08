@@ -8,11 +8,11 @@ CI selects 31 previously outstanding Linux native cases in three groups, verifie
 
 Series closure remains open. Mutual topology conflict liveness not established; no speculative production changes.
 
-## CI evidence snapshot
+## CI qualification evidence
 
 Tested commit `916b26ee60d3b18b238b8c6f2a489e575123332f`, [run 48165351766](https://github.com/arcainion/FortressEngine/actions/runs/48165351766).
 
-- Windows MSVC native consumer and structural tests: completed, success.
+- Windows MSVC native consumer and structural tests: completed, success; 3 named tests PASS, MSVC Release DLL built and linked thermal consumer passed.
 - Landing fault injection side 256: in_progress, no final conclusion.
 - Linux native basalt: completed, success; 9 named tests PASS.
 - Landing fault injection side 32: completed, success; 6 sampled throws, rollback and both retry paths PASS, 260 measured allocations.
@@ -20,6 +20,8 @@ Tested commit `916b26ee60d3b18b238b8c6f2a489e575123332f`, [run 48165351766](http
 - Landing fault injection side 128: completed, success; 6 sampled throws, rollback and both retry paths PASS, 385 measured allocations.
 - Linux native foundation-debris: completed, success; 7 named tests PASS.
 
-Linux registered cumulative 394/589, 195 outstanding. 2/3 landing scales verified. Windows targeted qualification not yet established. Running jobs do not increase qualification counts. Historical frozen replay receipts unchanged. Evidence logs and artifact identities are recorded in stage473. Series closure remains open.
+Linux registered cumulative 394/589, 195 outstanding; 31 newly qualified cases, no duplicate Windows counting. 2/3 landing scales verified; sampled rollback only, not exhaustive or whole-tick atomicity. Windows targeted qualification PASS (three cases, not full Windows acceptance). Historical frozen ELF replay receipts unchanged; fresh full replay sweep and licensed Unity not run. Evidence logs and artifact identities are recorded in stage473. Series closure remains open.
 
-Next: complete any pending jobs and reconcile evidence; expand the remaining native cases, exercise a genuine mutual-topology conflict fixture, and independently qualify full Windows/MSVC and licensed Unity acceptance. No whole-tick atomicity or exhaustive maximum-world rollback claim.
+## Recommended next engineering target
+
+First reconcile the outstanding maximum-world landing job from run 48165351766; do not mark it qualified without clean receipts. Expand the remaining 195 registered native cases and Windows native coverage, attempt a genuine mutual-topology conflict fixture, preserve fail-closed policy, and secure full Windows and licensed Unity acceptance. Keep master unchanged until approved.

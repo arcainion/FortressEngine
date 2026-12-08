@@ -48,10 +48,12 @@
       ],
       "log_excerpt": "validation/stage473/ci-job-147828627226-excerpt.log",
       "passed_names": [
+        "thermal_tests",
         "structural_foundation_tests",
         "structural_graph_failure_tests"
       ],
-      "verified_native": false
+      "verified_native": true,
+      "dll_build_verified": true
     },
     {
       "id": 147828627688,
@@ -450,8 +452,18 @@
   "registered_native_total": 589,
   "remaining_native": 195,
   "landing_verified": 2,
-  "windows_targeted_verified": false,
+  "windows_targeted_verified": true,
   "historical_frozen_replay_passed": 433,
   "series_closed": false,
-  "status": "CI_EVIDENCE_SNAPSHOT_SERIES_OPEN"
+  "status": "PARTIAL_TARGETED_VALIDATED_MAX_LANDING_PENDING_SERIES_OPEN",
+  "workflow_run": {
+    "id": 48165351766,
+    "name": "Stage473 landing fault injection and platform qualification",
+    "status": "in_progress",
+    "conclusion": null,
+    "run_number": 1,
+    "jobs_url": "https://api.github.com/repos/arcainion/FortressEngine/actions/runs/48165351766/jobs",
+    "logs_url": "https://api.github.com/repos/arcainion/FortressEngine/actions/runs/48165351766/logs",
+    "workflow_id": 446108634
+  }
 }
