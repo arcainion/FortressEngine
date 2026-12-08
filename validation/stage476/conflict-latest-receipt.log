@@ -1,0 +1,10 @@
+2026-12-08T22:36:58.2179103Z admission worker=1 result=1 primary=837 secondary=-1
+2026-12-08T22:36:58.2181020Z admission worker=2 result=1 primary=837 secondary=933
+2026-12-08T22:36:58.2366175Z ADMITTED_MUTUAL_CONFLICT canonical=PASS walls=837,933 uids=1,2
+2026-12-08T22:36:58.2386309Z FULL_TICK_HOLD ticks=5 both_walls_intact=PASS
+2026-12-08T22:36:58.2399058Z 92: guard(*q,false)&&guard(*q,true)
+2026-12-08T22:37:15.8558283Z admission worker=1 result=1 primary=837 secondary=-1
+2026-12-08T22:37:15.8572349Z admission worker=2 result=1 primary=837 secondary=933
+2026-12-08T22:37:15.8740517Z ADMITTED_MUTUAL_CONFLICT canonical=PASS walls=837,933 uids=1,2
+2026-12-08T22:37:15.8756396Z FULL_TICK_HOLD ticks=5 both_walls_intact=PASS
+2026-12-08T22:37:15.8763540Z 92: guard(*q,false)&&guard(*q,true)

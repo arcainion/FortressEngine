@@ -1,0 +1,8 @@
+2026-12-08T22:35:16.5079148Z 69: canonical
+2026-12-08T22:35:38.2376368Z LOAD_REQUIRE line=5722 expr=recipe==e.second.recipe&&uid==e.second.uid&&(status==e.second.status||(status==4&&e.second.status==3))
+2026-12-08T22:35:38.2381590Z LOAD_REQUIRE line=5737 expr=w&&w->structuralHistory
+2026-12-08T22:35:38.2383500Z LOAD_REQUIRE line=5756 expr=w&&w->generalReconstruction&&!w->fatalRecovery
+2026-12-08T22:35:38.2388561Z LOAD_REQUIRE line=5767 expr=w&&w->egressDemolition&&count<=w->dwarves.size()&&(version==110||w->fatalRecovery)&&(cursor==UINT32_MAX||cursor<w->tiles.size())
+2026-12-08T22:35:38.2390592Z LOAD_REQUIRE line=5855 expr=w&&w->schedulingClosure&&w->populatedStructural&&w->unrestrictedFluid&&!w->thermalEnabled&&w->tiles.size()==count
+2026-12-08T22:35:38.2392428Z LOAD_REQUIRE line=5831 expr=w&&w->bridgePlans==plans&&w->graphSupport&&w->surfaceDebris&&w->dynamicConstructionStaging&&w->structuralNutrition
+2026-12-08T22:35:38.2393582Z 69: canonical

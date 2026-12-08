@@ -20,6 +20,7 @@
   "fresh_linux": {
     "verified_shards": [
       0,
+      2,
       3,
       4,
       5,
@@ -34,9 +35,9 @@
       14,
       15
     ],
-    "passed": 514,
+    "passed": 551,
     "total": 589,
-    "remaining": 75
+    "remaining": 38
   },
   "windows": {
     "additional_passed": 27,
@@ -47,17 +48,29 @@
     "production_source_unchanged": true
   },
   "conflict": {
-    "latest_tested_commit": "c9b3860efdc441ee2305abaac247a93521da3ba1",
-    "latest_run": 48177855679,
-    "status": "in_progress_or_unreconciled",
+    "latest_tested_commit": "119b0b694228e2c48fbb700c070348798d8ef19b",
+    "latest_run": 48178180496,
+    "job_id": 147873711520,
+    "status": "completed",
+    "conclusion": "failure",
     "verified": false,
     "prior_failed_runs": [
       48176909447,
       48177010101,
       48177201504,
-      48177472862
+      48177472862,
+      48177855679
     ],
-    "first_load_rejection": "nested construction envelope nv>=50&&nv<=54"
+    "first_load_rejection": "nested construction envelope nv>=50&&nv<=54",
+    "second_load_rejection": "construction history recipe/UID/status mismatch",
+    "markers": [
+      "2026-12-08T22:36:58.2366175Z ADMITTED_MUTUAL_CONFLICT canonical=PASS walls=837,933 uids=1,2",
+      "2026-12-08T22:36:58.2386309Z FULL_TICK_HOLD ticks=5 both_walls_intact=PASS",
+      "2026-12-08T22:36:58.2399058Z 92: guard(*q,false)&&guard(*q,true)",
+      "2026-12-08T22:37:15.8740517Z ADMITTED_MUTUAL_CONFLICT canonical=PASS walls=837,933 uids=1,2",
+      "2026-12-08T22:37:15.8756396Z FULL_TICK_HOLD ticks=5 both_walls_intact=PASS",
+      "2026-12-08T22:37:15.8763540Z 92: guard(*q,false)&&guard(*q,true)"
+    ]
   },
   "jobs": [
     {
@@ -81,8 +94,8 @@
     {
       "id": 147869279743,
       "name": "Linux clean shard 2",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 147869279887,
@@ -267,6 +280,12 @@
       "expired": false
     },
     {
+      "id": 16224842832,
+      "name": "stage476-linux-2",
+      "size_in_bytes": 31676,
+      "expired": false
+    },
+    {
       "id": 16224498027,
       "name": "stage476-linux-9",
       "size_in_bytes": 31578,
@@ -291,5 +310,6 @@
       "expired": false
     }
   ],
-  "series_closed": false
+  "series_closed": false,
+  "status": "NATIVE_CUMULATIVE_COMPLETE_PARTIAL_NEW_ACCEPTANCE_SERIES_OPEN"
 }
