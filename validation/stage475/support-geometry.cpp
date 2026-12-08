@@ -26,6 +26,10 @@ int main(){
    int bit=y==4?1:2;
    if(mask&bit){for(int x:{4,6})open(w,x,y+1,4);for(int x=4;x<=6;++x)open(w,x,y+2,4);}
   }
+  // The real dry routing policy also requires open headroom. These cells
+  // are unsupported air, not alternative walking surfaces.
+  for(int z=3;z<=4;++z)for(int y=0;y<16;++y)for(int x=0;x<16;++x)
+   if(!w.solid(w.index(x,y,z))&&w.solid(w.index(x,y,z+1)))open(w,x,y,z+1);
   Project a,b;a.wall=w.index(5,4,3);b.wall=w.index(5,10,3);
   a.face=w.index(5,3,3);b.face=w.index(5,9,3);
   a.far=w.index(5,5,3);b.far=w.index(5,11,3);

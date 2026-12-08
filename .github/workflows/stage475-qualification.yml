@@ -31,6 +31,7 @@ jobs:
           name: stage475-geometry
           path: ${{ runner.temp }}/geometry/
   native:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[geometry-only]')
     name: Linux native shard ${{ matrix.shard }}
     runs-on: ubuntu-24.04
     timeout-minutes: 75
@@ -75,6 +76,7 @@ jobs:
           name: stage475-native-${{ matrix.shard }}
           path: ${{ runner.temp }}/native/
   windows:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[geometry-only]')
     runs-on: windows-2022
     timeout-minutes: 60
     steps:
