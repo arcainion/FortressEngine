@@ -54,12 +54,20 @@ int main(int argc,char** argv){
    }CHECK(equal(*w,*r));
   }
  }
- cold(*w);auto before=snap(w.get());CHECK(!before.empty());
- auto control=restore(before);CHECK(control);control->surfaceNavigation=true;cold(*control);
- begin();control->ensure_connectivity();measuring=false;uint64_t n=calls;CHECK(n>4);auto expected=snap(control.get());CHECK(expected==before);control.reset();
+ // Differential terrain edits above are prepared diagnostics, not a
+ // persisted feature chain. Build an independent legal surface-mode world
+ // for canonical failure testing through public enablement APIs.
+ w.reset(df_create(&cfg));CHECK(w);
+ CHECK(!df_enable_populated_structural(w.get())&&!df_enable_structural_hauling(w.get())&&
+       !df_enable_structural_nutrition(w.get())&&!df_enable_destructible_stockpiles(w.get())&&
+       !df_enable_dynamic_construction_staging(w.get())&&!df_enable_resilient_logistics(w.get())&&
+       !df_enable_logistics_audit(w.get())&&!df_enable_surface_navigation(w.get()));
+ auto before=snap(w.get());CHECK(!before.empty());w.reset();
+ auto control=restore(before);CHECK(control&&control->surfaceNavigation&&snap(control.get())==before);cold(*control);
+ begin();control->ensure_connectivity();measuring=false;uint64_t n=calls;CHECK(n>4);CHECK(snap(control.get())==before);control.reset();
  std::set<uint64_t> positions{0,1,n/4,n/2,3*n/4,n-1};
  for(auto pos:positions){
-  cold(*w);auto nav=w->nav;auto graph=w->graph;bool rejected=false;
+  w.reset();w=restore(before);CHECK(w);cold(*w);auto nav=w->nav;auto graph=w->graph;bool rejected=false;
   fail_after=long(pos);try{w->ensure_connectivity();}catch(const std::bad_alloc&){rejected=true;}fail_after=-1;
   CHECK(rejected&&w->connectivityDirty&&w->local.empty()&&w->components.empty()&&w->boundary.empty()&&w->regions.empty()&&w->dirtyChunks.empty());
   CHECK(w->nav.rebuilds==nav.rebuilds&&w->graph.chunks_rebuilt==graph.chunks_rebuilt&&snap(w.get())==before);

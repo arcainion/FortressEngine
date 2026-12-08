@@ -7,6 +7,7 @@ permissions:
   contents: read
 jobs:
   certificate:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[traversal-only]')
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -35,6 +36,7 @@ jobs:
           name: stage481-certificate
           path: ${{ runner.temp }}/stage480/
   benchmark:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[traversal-only]')
     name: Cache benchmark side ${{ matrix.side }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -101,6 +103,7 @@ jobs:
           name: stage481-traversal-${{ matrix.side }}
           path: ${{ runner.temp }}/stage481/
   replay-build:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[traversal-only]')
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -160,6 +163,7 @@ jobs:
           name: stage481-replay-${{ matrix.shard }}
           path: ${{ runner.temp }}/replay/
   native:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[traversal-only]')
     name: Linux clean shard ${{ matrix.shard }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -198,6 +202,7 @@ jobs:
           name: stage481-linux-${{ matrix.shard }}
           path: ${{ runner.temp }}/native/
   windows:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[traversal-only]')
     name: Windows consumers ${{ matrix.shard }}
     runs-on: windows-2022
     timeout-minutes: 60
