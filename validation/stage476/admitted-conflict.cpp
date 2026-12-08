@@ -36,6 +36,9 @@ int main(){
   air(n,1,y,4);air(n,1,y-1,4);
   for(int x=1;x<=6;++x)air(n,x,y-2,4);
   n.tiles[n.index(5,y,3)].hardness=5;
+  // The second bypass crosses the existing lower corridor at x=2.
+  // Preserve walkable upper access with a canonical primitive stair pair.
+  if(y==10){air(n,2,y-2,3,1);air(n,2,y-2,4,1);}
  }
  for(int y=0;y<16;++y)for(int x=0;x<16;++x)if(!n.solid(n.index(x,y,3))&&n.solid(n.index(x,y,4)))air(n,x,y,4);
  const int wallA=n.index(5,4,3),wallB=n.index(5,10,3),faceA=n.index(5,3,3),faceB=n.index(5,9,3);
@@ -89,7 +92,9 @@ int main(){
  // Safe physical resolution is an explicit external command, not a
  // claim of autonomous deadlock arbitration. Both edits are journaled.
  for(int y:{4,10})CHECK(!df_fluid_excavate(q.get(),6,y-1,4));
- CHECK(guard(*q,false)&&guard(*q,true));unsigned ticks=0;
+ bool safeA=guard(*q,false),safeB=guard(*q,true);
+ std::cout<<"BYPASS_GUARDS primary="<<safeA<<" secondary="<<safeB<<std::endl;
+ CHECK(safeA&&safeB);unsigned ticks=0;
  for(;ticks<500&&!(state(*q,uids[0])==4&&state(*q,uids[1])==4);++ticks){CHECK(!df_step(q.get(),1)&&!df_audit_logistics(q.get())&&q->terrain_access_record_valid());}
  std::cout<<"RESOLUTION ticks="<<ticks<<" walls="<<q->solid(wallA)<<","<<q->solid(wallB)<<" kit_states="<<state(*q,uids[0])<<","<<state(*q,uids[1])<<std::endl;
  CHECK(!q->solid(wallA)&&!q->solid(wallB)&&state(*q,uids[0])==4&&state(*q,uids[1])==4&&replay(*q,cp));
