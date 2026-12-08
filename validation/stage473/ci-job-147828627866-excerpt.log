@@ -1,0 +1,9 @@
+2026-12-08T21:27:48.6459373Z prepared side=128 cells=524288 workers=100 phases=261 bytes=19412888
+2026-12-08T21:27:55.0925204Z protected control actual burial PASS allocations=385 requested_bytes=4972512
+2026-12-08T21:28:05.2128901Z fault position=0 rejection=PASS rollback=PASS same_world_retry=PASS restored_retry=PASS
+2026-12-08T21:28:15.2725884Z fault position=1 rejection=PASS rollback=PASS same_world_retry=PASS restored_retry=PASS
+2026-12-08T21:28:25.4698154Z fault position=96 rejection=PASS rollback=PASS same_world_retry=PASS restored_retry=PASS
+2026-12-08T21:28:35.6057531Z fault position=192 rejection=PASS rollback=PASS same_world_retry=PASS restored_retry=PASS
+2026-12-08T21:28:45.7737001Z fault position=288 rejection=PASS rollback=PASS same_world_retry=PASS restored_retry=PASS
+2026-12-08T21:28:55.9892477Z fault position=384 rejection=PASS rollback=PASS same_world_retry=PASS restored_retry=PASS
+2026-12-08T21:28:55.9894193Z PASS sampled structural landing rollback side=128 rejected=6 allocations=385

@@ -12,12 +12,14 @@ Series closure remains open. Mutual topology conflict liveness not established; 
 
 Tested commit `916b26ee60d3b18b238b8c6f2a489e575123332f`, [run 48165351766](https://github.com/arcainion/FortressEngine/actions/runs/48165351766).
 
-- Windows MSVC native consumer and structural tests: in_progress, no final conclusion.
+- Windows MSVC native consumer and structural tests: completed, success.
 - Landing fault injection side 256: in_progress, no final conclusion.
 - Linux native basalt: completed, success; 9 named tests PASS.
 - Landing fault injection side 32: completed, success; 6 sampled throws, rollback and both retry paths PASS, 260 measured allocations.
 - Linux native evacuation: completed, success; 15 named tests PASS.
-- Landing fault injection side 128: in_progress, no final conclusion.
-- Linux native foundation-debris: in_progress, no final conclusion.
+- Landing fault injection side 128: completed, success; 6 sampled throws, rollback and both retry paths PASS, 385 measured allocations.
+- Linux native foundation-debris: completed, success; 7 named tests PASS.
 
-Linux registered cumulative 387/589, 202 outstanding. 1/3 landing scales verified. Windows targeted qualification not yet established. Running jobs do not increase qualification counts. Historical frozen replay receipts unchanged. Evidence logs and artifact identities are recorded in stage473. Series closure remains open.
+Linux registered cumulative 394/589, 195 outstanding. 2/3 landing scales verified. Windows targeted qualification not yet established. Running jobs do not increase qualification counts. Historical frozen replay receipts unchanged. Evidence logs and artifact identities are recorded in stage473. Series closure remains open.
+
+Next: complete any pending jobs and reconcile evidence; expand the remaining native cases, exercise a genuine mutual-topology conflict fixture, and independently qualify full Windows/MSVC and licensed Unity acceptance. No whole-tick atomicity or exhaustive maximum-world rollback claim.

@@ -1,0 +1,9 @@
+2026-12-08T21:29:07.9800792Z 1/7 Test #108: structural_foundation_tests ........   Passed    0.01 sec
+2026-12-08T21:29:08.0056231Z 2/7 Test #110: structural_graph_failure_tests .....   Passed    0.02 sec
+2026-12-08T21:29:13.5725034Z 3/7 Test #111: structural_graph_cache_tests .......   Passed    5.57 sec
+2026-12-08T21:29:13.6145221Z 4/7 Test #112: structural_graph_recovery_tests ....   Passed    0.04 sec
+2026-12-08T21:29:13.6439439Z 5/7 Test #113: structural_debris_tests ............   Passed    0.03 sec
+2026-12-08T21:29:13.6640990Z 6/7 Test #115: structural_debris_impact_tests .....   Passed    0.02 sec
+2026-12-08T21:29:13.7130395Z 7/7 Test #116: structural_debris_disaster_tests ...   Passed    0.05 sec
+2026-12-08T21:29:13.7132063Z 100% tests passed, 0 tests failed out of 7
+2026-12-08T21:29:13.7132806Z Total Test time (real) =   5.77 sec
