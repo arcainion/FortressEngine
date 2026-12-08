@@ -1,0 +1,14 @@
+2026-12-08T21:57:02.8749122Z  1/12 Test  #59: structural_rescue_stress_100 ..........   Passed    0.88 sec
+2026-12-08T21:57:03.9372347Z  2/12 Test  #60: structural_rescue_stress_500 ..........   Passed    1.06 sec
+2026-12-08T21:57:05.6062083Z  3/12 Test  #61: structural_rescue_stress_1000 .........   Passed    1.67 sec
+2026-12-08T21:57:07.0761044Z  4/12 Test  #66: structural_rescue_capacity_8 ..........   Passed    1.47 sec
+2026-12-08T21:57:09.6372385Z  5/12 Test  #67: structural_rescue_capacity_16 .........   Passed    2.56 sec
+2026-12-08T21:57:13.9407857Z  6/12 Test  #68: structural_rescue_capacity_32 .........   Passed    4.30 sec
+2026-12-08T21:57:19.1954534Z  7/12 Test  #69: structural_rescue_capacity_64 .........   Passed    5.25 sec
+2026-12-08T21:57:19.2920750Z  8/12 Test  #72: structural_rescue_localized_tests .....   Passed    0.10 sec
+2026-12-08T21:57:19.3118229Z  9/12 Test #109: structural_support_graph_tests ........   Passed    0.02 sec
+2026-12-08T21:57:22.0354894Z 10/12 Test #124: structural_indexed_material_tests .....   Passed    2.72 sec
+2026-12-08T21:57:31.7330299Z 11/12 Test #126: structural_ready_workshop_tests .......   Passed    9.70 sec
+2026-12-08T21:57:31.9957778Z 12/12 Test #133: structural_extended_hydraulic_tests ...   Passed    0.26 sec
+2026-12-08T21:57:31.9959128Z 100% tests passed, 0 tests failed out of 12
+2026-12-08T21:57:31.9960297Z Total Test time (real) =  30.02 sec

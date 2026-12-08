@@ -1,0 +1,13 @@
+2026-12-08T21:57:30.3961543Z  1/11 Test  #54: structural_rescue_ranking_tests ...........   Passed    0.00 sec
+2026-12-08T21:57:31.4863768Z  2/11 Test  #92: structural_industrial_planner_tests .......   Passed    1.10 sec
+2026-12-08T21:57:31.8164012Z  3/11 Test  #96: structural_construction_clearance_tests ...   Passed    0.33 sec
+2026-12-08T21:57:31.8594074Z  4/11 Test #114: structural_surface_debris_tests ...........   Passed    0.04 sec
+2026-12-08T21:57:32.0508174Z  5/11 Test #118: structural_built_provenance_tests .........   Passed    0.19 sec
+2026-12-08T21:57:35.4814764Z  6/11 Test #121: structural_failure_worklist_tests .........   Passed    3.43 sec
+2026-12-08T21:57:48.0764270Z  7/11 Test #130: structural_recipe_readiness_tests .........   Passed   12.59 sec
+2026-12-08T21:57:50.3284758Z  8/11 Test #361: structural_thermal_scale_rollover_tests ...   Passed    2.25 sec
+2026-12-08T21:57:51.2113611Z  9/11 Test #362: structural_thermal_scale_100_tests ........   Passed    0.88 sec
+2026-12-08T21:57:52.4629141Z 10/11 Test #363: structural_thermal_scale_500_tests ........   Passed    1.25 sec
+2026-12-08T21:57:53.8174749Z 11/11 Test #364: structural_thermal_scale_1000_tests .......   Passed    1.35 sec
+2026-12-08T21:57:53.8177390Z 100% tests passed, 0 tests failed out of 11
+2026-12-08T21:57:53.8178193Z Total Test time (real) =  23.46 sec

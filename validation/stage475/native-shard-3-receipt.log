@@ -1,0 +1,14 @@
+2026-12-08T21:56:33.1355074Z  1/12 Test  #82: structural_stockpile_collapse_tests .......   Passed    0.09 sec
+2026-12-08T21:56:33.2959746Z  2/12 Test  #94: structural_physical_construction_tests ....   Passed    0.16 sec
+2026-12-08T21:56:33.3775365Z  3/12 Test #105: structural_emergency_gravity_tests ........   Passed    0.08 sec
+2026-12-08T21:56:33.3884878Z  4/12 Test #106: structural_rescue_gravity_tests ...........   Passed    0.01 sec
+2026-12-08T21:56:33.6050194Z  5/12 Test #117: structural_hydraulic_debris_tests .........   Passed    0.22 sec
+2026-12-08T21:56:48.6823246Z  6/12 Test #181: structural_cooled_access_tests ............   Passed   15.08 sec
+2026-12-08T21:57:04.3033543Z  7/12 Test #182: structural_cooled_access_1000_tests .......   Passed   15.62 sec
+2026-12-08T21:57:05.0425580Z  8/12 Test #204: structural_mixed_level_ascent_tests .......   Passed    0.74 sec
+2026-12-08T21:57:05.7824581Z  9/12 Test #205: structural_mixed_level_descent_tests ......   Passed    0.74 sec
+2026-12-08T21:57:06.5853642Z 10/12 Test #206: structural_mixed_level_repair_tests .......   Passed    0.80 sec
+2026-12-08T21:57:07.3260312Z 11/12 Test #207: structural_mixed_level_drain_tests ........   Passed    0.74 sec
+2026-12-08T21:57:10.3126941Z 12/12 Test #208: structural_mixed_level_saturation_tests ...   Passed    2.99 sec
+2026-12-08T21:57:10.3130019Z 100% tests passed, 0 tests failed out of 12
+2026-12-08T21:57:10.3130670Z Total Test time (real) =  37.29 sec

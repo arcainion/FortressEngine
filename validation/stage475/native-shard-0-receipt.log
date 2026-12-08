@@ -1,0 +1,18 @@
+2026-12-08T21:57:32.5324000Z  1/16 Test  #70: structural_rescue_adaptive_tests ...................   Passed    5.54 sec
+2026-12-08T21:57:32.8253321Z  2/16 Test  #90: structural_forge_tests .............................   Passed    0.29 sec
+2026-12-08T21:57:32.9019782Z  3/16 Test  #98: structural_resilient_logistics_tests ...............   Passed    0.08 sec
+2026-12-08T21:57:32.9315651Z  4/16 Test #101: structural_infrastructure_tests ....................   Passed    0.03 sec
+2026-12-08T21:57:32.9403390Z  5/16 Test #102: structural_surface_navigation_tests ................   Passed    0.01 sec
+2026-12-08T21:57:43.5345979Z  6/16 Test #122: structural_construction_scheduling_tests ...........   Passed   10.59 sec
+2026-12-08T21:57:59.7519483Z  7/16 Test #132: structural_clearance_index_tests ...................   Passed   16.22 sec
+2026-12-08T21:57:59.9358394Z  8/16 Test #260: structural_scheduled_demolition_wall_tests .........   Passed    0.18 sec
+2026-12-08T21:58:00.1582765Z  9/16 Test #261: structural_scheduled_demolition_dependents_tests ...   Passed    0.22 sec
+2026-12-08T21:58:00.2953813Z 10/16 Test #262: structural_scheduled_demolition_stale_tests ........   Passed    0.14 sec
+2026-12-08T21:58:00.4057552Z 11/16 Test #263: structural_scheduled_demolition_guard_tests ........   Passed    0.11 sec
+2026-12-08T21:58:01.1429637Z 12/16 Test #264: structural_scheduled_demolition_rescue_tests .......   Passed    0.74 sec
+2026-12-08T21:58:01.2655366Z 13/16 Test #265: structural_scheduled_demolition_faces_tests ........   Passed    0.12 sec
+2026-12-08T21:58:01.4287911Z 14/16 Test #266: structural_scheduled_demolition_budget_tests .......   Passed    0.16 sec
+2026-12-08T21:58:01.5258914Z 15/16 Test #267: structural_scheduled_demolition_page_tests .........   Passed    0.10 sec
+2026-12-08T21:58:03.1928396Z 16/16 Test #268: structural_scheduled_demolition_contention_tests ...   Passed    1.67 sec
+2026-12-08T21:58:03.1930049Z 100% tests passed, 0 tests failed out of 16
+2026-12-08T21:58:03.1931020Z Total Test time (real) =  36.22 sec

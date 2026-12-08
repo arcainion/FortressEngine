@@ -1,0 +1,195 @@
+{
+  "version": "0.35.8d.4d.2g.4.70",
+  "tested_commit": "bc2a1d846511abb33dfb5c17dd2e9f52f020932b",
+  "geometry_tested_commit": "789d8bb116674102ac422d54479f903d53a55a42",
+  "run_id": 48170471618,
+  "geometry_retry_run_id": 48170706177,
+  "geometry_component_verified": true,
+  "full_live_mutual_conflict_verified": false,
+  "prior_max_landing_verified": true,
+  "landing_scales_verified": 3,
+  "landing_sampled_failures": 18,
+  "jobs": [
+    {
+      "id": 147846764004,
+      "name": "windows",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147846764547,
+      "name": "geometry",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 147846764618,
+      "name": "Linux native shard 3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147846764674,
+      "name": "Linux native shard 9",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147846764709,
+      "name": "Linux native shard 1",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147846764733,
+      "name": "Linux native shard 10",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147846764756,
+      "name": "Linux native shard 6",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147846764787,
+      "name": "Linux native shard 11",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147846764805,
+      "name": "Linux native shard 5",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147846764880,
+      "name": "Linux native shard 8",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147846764929,
+      "name": "Linux native shard 0",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147846764955,
+      "name": "Linux native shard 4",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147846765021,
+      "name": "Linux native shard 2",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147846765080,
+      "name": "Linux native shard 7",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16223241175,
+      "name": "stage475-native-0",
+      "size_in_bytes": 29550,
+      "expired": false
+    },
+    {
+      "id": 16222941121,
+      "name": "stage475-native-3",
+      "size_in_bytes": 28621,
+      "expired": false
+    },
+    {
+      "id": 16222646038,
+      "name": "stage475-geometry",
+      "size_in_bytes": 864325,
+      "expired": false
+    },
+    {
+      "id": 16222556376,
+      "name": "stage475-native-6",
+      "size_in_bytes": 28425,
+      "expired": false
+    },
+    {
+      "id": 16222411634,
+      "name": "stage475-native-11",
+      "size_in_bytes": 29220,
+      "expired": false
+    },
+    {
+      "id": 16222396455,
+      "name": "stage475-native-5",
+      "size_in_bytes": 29216,
+      "expired": false
+    },
+    {
+      "id": 16221977480,
+      "name": "stage475-native-1",
+      "size_in_bytes": 29802,
+      "expired": false
+    },
+    {
+      "id": 16221754005,
+      "name": "stage475-native-2",
+      "size_in_bytes": 28800,
+      "expired": false
+    },
+    {
+      "id": 16221349752,
+      "name": "stage475-native-9",
+      "size_in_bytes": 28416,
+      "expired": false
+    },
+    {
+      "id": 16220768549,
+      "name": "stage475-native-10",
+      "size_in_bytes": 29212,
+      "expired": false
+    },
+    {
+      "id": 16220543888,
+      "name": "stage475-native-8",
+      "size_in_bytes": 28751,
+      "expired": false
+    },
+    {
+      "id": 16220528909,
+      "name": "stage475-native-7",
+      "size_in_bytes": 29392,
+      "expired": false
+    }
+  ],
+  "verified_native_shards": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "new_registered_linux_passes": 136,
+  "registered_native_passed": 574,
+  "registered_native_total": 589,
+  "remaining_native": 15,
+  "windows_additional_verified": false,
+  "windows_distinct_cumulative_passes": 9,
+  "stage474_fresh_replay_passed": 433,
+  "stage474_fresh_replay_source_unchanged": true,
+  "series_closed": false,
+  "status": "PARTIAL_TARGETED_VALIDATED_SERIES_OPEN"
+}

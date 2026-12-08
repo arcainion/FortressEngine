@@ -1,0 +1,13 @@
+2026-12-08T21:57:22.6983498Z  1/11 Test  #71: structural_rescue_deadline_tests ..............   Passed    5.50 sec
+2026-12-08T21:57:22.9480979Z  2/11 Test  #79: structural_hauling_tests ......................   Passed    0.25 sec
+2026-12-08T21:57:22.9926724Z  3/11 Test  #85: structural_nutrition_reservations_tests .......   Passed    0.04 sec
+2026-12-08T21:57:23.3562103Z  4/11 Test  #97: structural_dynamic_staging_tests ..............   Passed    0.36 sec
+2026-12-08T21:57:23.6194487Z  5/11 Test #119: structural_stair_support_tests ................   Passed    0.26 sec
+2026-12-08T21:57:24.5805962Z  6/11 Test #200: structural_stacked_ascent_tests ...............   Passed    0.96 sec
+2026-12-08T21:57:25.5370898Z  7/11 Test #201: structural_stacked_descent_tests ..............   Passed    0.96 sec
+2026-12-08T21:57:26.5352826Z  8/11 Test #202: structural_stacked_interruption_tests .........   Passed    1.00 sec
+2026-12-08T21:57:30.9450617Z  9/11 Test #203: structural_stacked_1000_tests .................   Passed    4.41 sec
+2026-12-08T21:57:31.1357807Z 10/11 Test #274: structural_region_evacuation_corridor_tests ...   Passed    0.19 sec
+2026-12-08T21:58:00.5947644Z 11/11 Test #275: structural_region_evacuation_queue_tests ......   Passed   29.46 sec
+2026-12-08T21:58:00.5955207Z 100% tests passed, 0 tests failed out of 11
+2026-12-08T21:58:00.5955715Z Total Test time (real) =  43.43 sec

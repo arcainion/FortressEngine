@@ -18,3 +18,11 @@ Initial geometry run [48170471618](https://github.com/arcainion/FortressEngine/a
 - mask=3 primary_safe=1 secondary_safe=1 physical_oracle=PASS
 
 Physical support-loss connectivity oracle agrees in all four configurations. This establishes mutual guard deferral and conditional physical path restoration at component scope, not a scheduler-admitted mutual conflict or autonomous resolution. Production sources unchanged. Native and Windows qualification proceeds on initial implementation commit bc2a1d846511abb33dfb5c17dd2e9f52f020932b independently of the geometry retry.
+
+## Native and platform qualification snapshot
+
+[Original run 48170471618](https://github.com/arcainion/FortressEngine/actions/runs/48170471618); exact native shard receipts verified for 11/12 groups, 136/151 new distinct cases. Cumulative Linux native qualification 574/589, 15 outstanding. Windows additional ten-case batch in_progress (no conclusion). Stage474 fresh 433/433 replay evidence applies to unchanged production source; not a new replay run. Maximum landing and corrected geometry evidence recorded separately. Full live mutual conflict and licensed Unity gates remain open.
+
+## Recommended next engineering target
+
+Reconcile remaining native CI receipts and Windows batch before advancing. Build a scheduler-admitted dual-project fixture from independently constructed support-loss geometry, preserve original physical identities and fail-closed guards, qualify deterministic safe resolution only if reproducible. Complete wider Windows qualification and licensed Unity acceptance. No formal series closure.

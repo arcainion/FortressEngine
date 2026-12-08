@@ -1,0 +1,11 @@
+2026-12-08T21:56:09.2514252Z 1/9 Test  #73: structural_rescue_cooldown_tests .......................   Passed    0.02 sec
+2026-12-08T21:56:09.3185035Z 2/9 Test  #87: structural_workshops_tests .............................   Passed    0.07 sec
+2026-12-08T21:56:10.0218957Z 3/9 Test  #89: structural_smelting_tests ..............................   Passed    0.70 sec
+2026-12-08T21:56:10.5040198Z 4/9 Test  #99: structural_logistics_audit_tests .......................   Passed    0.48 sec
+2026-12-08T21:56:11.6000794Z 5/9 Test #581: terrain_commit_resource_small_tests ....................   Passed    1.10 sec
+2026-12-08T21:56:11.7704353Z 6/9 Test #582: terrain_commit_resource_medium_copy_tests ..............   Passed    0.17 sec
+2026-12-08T21:56:13.1131659Z 7/9 Test #583: terrain_commit_resource_max_copy_tests .................   Passed    1.34 sec
+2026-12-08T21:56:15.0215675Z 8/9 Test #584: terrain_commit_resource_intermediate_canonical_tests ...   Passed    1.91 sec
+2026-12-08T21:56:30.5547459Z 9/9 Test #585: terrain_commit_resource_medium_canonical_tests .........   Passed   15.53 sec
+2026-12-08T21:56:30.5548665Z 100% tests passed, 0 tests failed out of 9
+2026-12-08T21:56:30.5549099Z Total Test time (real) =  21.33 sec

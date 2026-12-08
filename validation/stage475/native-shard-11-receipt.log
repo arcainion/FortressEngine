@@ -1,0 +1,16 @@
+2026-12-08T21:57:51.5672939Z  1/14 Test  #63: structural_rescue_saturation_tests ...........   Passed    2.22 sec
+2026-12-08T21:57:56.8647360Z  2/14 Test  #74: structural_rescue_ablation_tests .............   Passed    5.30 sec
+2026-12-08T21:57:57.9896082Z  3/14 Test  #93: structural_industrial_reconciliation_tests ...   Passed    1.12 sec
+2026-12-08T21:57:58.0954471Z  4/14 Test  #95: structural_construction_orientation_tests ....   Passed    0.11 sec
+2026-12-08T21:57:58.1048989Z  5/14 Test #103: structural_surface_gravity_tests .............   Passed    0.01 sec
+2026-12-08T21:58:00.4347996Z  6/14 Test #131: structural_feasibility_tests .................   Passed    2.33 sec
+2026-12-08T21:58:01.1807415Z  7/14 Test #162: structural_fair_access_tests .................   Passed    0.75 sec
+2026-12-08T21:58:03.5544206Z  8/14 Test #163: structural_fair_access_routes_tests ..........   Passed    2.37 sec
+2026-12-08T21:58:03.7084823Z  9/14 Test #164: structural_fair_access_fresh_group_tests .....   Passed    0.15 sec
+2026-12-08T21:58:04.4710754Z 10/14 Test #166: structural_durable_access_exhausted_tests ....   Passed    0.76 sec
+2026-12-08T21:58:05.1778102Z 11/14 Test #167: structural_durable_access_reset_tests ........   Passed    0.71 sec
+2026-12-08T21:58:06.5730929Z 12/14 Test #168: structural_durable_access_events_tests .......   Passed    1.40 sec
+2026-12-08T21:58:07.3606008Z 13/14 Test #279: structural_operational_safety_rescue_tests ...   Passed    0.79 sec
+2026-12-08T21:58:07.5010455Z 14/14 Test #280: structural_operational_safety_haul_tests .....   Passed    0.14 sec
+2026-12-08T21:58:07.5011837Z 100% tests passed, 0 tests failed out of 14
+2026-12-08T21:58:07.5012521Z Total Test time (real) =  18.18 sec
