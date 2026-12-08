@@ -1,0 +1,11 @@
+2026-12-08T23:08:35.4409282Z WORLD cells=2048 workers=2
+2026-12-08T23:08:35.4777579Z ADMITTED_MUTUAL_CONFLICT canonical=PASS walls=837,933 uids=1,2
+2026-12-08T23:08:35.4778919Z ALTERNATE_PREFLIGHT live=1 peer_safe=1 remaining=4047
+2026-12-08T23:08:35.4805489Z SUPPORT_LOSS face=851 footing=595 safe_hold=PASS
+2026-12-08T23:08:35.5356596Z PASS interruption recovery mode=support_resume side=16 ticks=136 journal=2
+2026-12-08T23:08:35.5386800Z WORLD cells=2048 workers=2
+2026-12-08T23:08:35.5762103Z ADMITTED_MUTUAL_CONFLICT canonical=PASS walls=837,933 uids=1,2
+2026-12-08T23:08:35.5763312Z ALTERNATE_PREFLIGHT live=1 peer_safe=1 remaining=4047
+2026-12-08T23:08:35.5790831Z SUPPORT_LOSS face=851 footing=595 safe_hold=PASS
+2026-12-08T23:08:35.6339733Z PASS interruption recovery mode=support_resume side=16 ticks=136 journal=2
+2026-12-08T23:08:35.6380720Z PASS interruption recovery mode=support_resume side=16 ticks=136 journal=2

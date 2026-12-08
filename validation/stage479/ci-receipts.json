@@ -1,0 +1,103 @@
+{
+  "version": "0.35.8d.4d.2g.4.74",
+  "tested_commit": "e8f1f1c2000f63a2249df5ed337e1ea3b6d40067",
+  "run_id": 48183591948,
+  "production_source_unchanged": true,
+  "prior_native_verified": 551,
+  "prior_native_remaining": 38,
+  "prior_replay_verified": 433,
+  "prior_windows_verified": 27,
+  "jobs": [
+    {
+      "id": 147892690050,
+      "name": "MSVC physical topology regression",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147892690537,
+      "name": "Interruption support_resume",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147892690559,
+      "name": "Interruption thermal_resume",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147892690572,
+      "name": "Populated conflict side 256",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147892690742,
+      "name": "Populated conflict side 128",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "results": [
+    {
+      "job_id": 147892690537,
+      "name": "Interruption support_resume",
+      "conclusion": "success",
+      "verified": true,
+      "log": "validation/stage479/job-147892690537-receipt.log",
+      "mode": "support_resume",
+      "ticks": 136,
+      "journal_commands": 2,
+      "independent_trials": 2
+    },
+    {
+      "job_id": 147892690559,
+      "name": "Interruption thermal_resume",
+      "conclusion": "success",
+      "verified": true,
+      "log": "validation/stage479/job-147892690559-receipt.log",
+      "mode": "thermal_resume",
+      "ticks": 136,
+      "journal_commands": 2,
+      "independent_trials": 2
+    },
+    {
+      "job_id": 147892690742,
+      "name": "Populated conflict side 128",
+      "conclusion": "success",
+      "verified": true,
+      "log": "validation/stage479/job-147892690742-receipt.log",
+      "side": 128,
+      "cells": 524288,
+      "workers": 100,
+      "ticks": 139,
+      "allocation_calls": 1305,
+      "peak_requested_bytes": 4207616,
+      "total_requested_bytes": 4356648,
+      "operations": 235,
+      "publication_ms": 90.8444,
+      "rss_kib": 291552
+    }
+  ],
+  "errors": [],
+  "artifacts": [
+    {
+      "id": 16228940808,
+      "name": "stage479-support_resume",
+      "expired": false
+    },
+    {
+      "id": 16228168275,
+      "name": "stage479-thermal_resume",
+      "expired": false
+    },
+    {
+      "id": 16227324398,
+      "name": "stage479-populated-128",
+      "expired": false
+    }
+  ],
+  "series_closed": false,
+  "status": "QUALIFICATION_EVIDENCE_SNAPSHOT"
+}

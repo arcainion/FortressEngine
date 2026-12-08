@@ -1,0 +1,9 @@
+2026-12-08T23:08:23.8132850Z WORLD cells=524288 workers=100
+2026-12-08T23:08:31.6457148Z ADMITTED_MUTUAL_CONFLICT canonical=PASS walls=49669,50437 uids=1,2
+2026-12-08T23:08:31.6482042Z ALTERNATE_PREFLIGHT live=1 peer_safe=1 remaining=4047
+2026-12-08T23:08:33.1688444Z PUBLICATION_PROFILE side=128 calls=1305 peak_requested=4207616 total_requested=4356648 operations=235 ms=90.8444
+2026-12-08T23:08:33.2557536Z AUTONOMOUS_RESULT side=128 ticks=139 replanned=1 replacement_solid=0 originalA_solid=1 kit_states=4,4
+2026-12-08T23:08:39.6401487Z PASS autonomous same-goal conflict replan and replay
+2026-12-08T23:08:39.6462706Z 	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:15.98
+2026-12-08T23:08:39.6465043Z 	Maximum resident set size (kbytes): 291552
+2026-12-08T23:08:39.6500961Z PASS autonomous same-goal conflict replan and replay
