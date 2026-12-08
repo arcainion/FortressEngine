@@ -75,8 +75,8 @@
   "executed_fault_trials": 36,
   "shared_library_sha256": "e13ca040bbb826371416b8edd18e3410c231b957792bed6ae68c1201e187077e",
   "new_native_passed": 0,
-  "new_replay_passed": 0,
-  "new_windows_passed": 0,
+  "new_replay_passed": 325,
+  "new_windows_passed": 27,
   "jobs": [
     {
       "id": 147884808340,
@@ -219,26 +219,26 @@
     {
       "id": 147885267961,
       "name": "Replay shard 1",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 147885268008,
       "name": "Replay shard 3",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 147885268016,
       "name": "Replay shard 2",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 147885268022,
       "name": "Replay shard 6",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 147885268025,
@@ -249,14 +249,14 @@
     {
       "id": 147885268049,
       "name": "Replay shard 7",
-      "status": "queued",
+      "status": "in_progress",
       "conclusion": null
     },
     {
       "id": 147885268073,
       "name": "Replay shard 0",
-      "status": "queued",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     }
   ],
   "artifacts": [
@@ -286,8 +286,33 @@
       "expired": false
     },
     {
+      "id": 16227275979,
+      "name": "stage478-replay-3",
+      "expired": false
+    },
+    {
+      "id": 16227246032,
+      "name": "stage478-replay-1",
+      "expired": false
+    },
+    {
+      "id": 16226721810,
+      "name": "stage478-replay-6",
+      "expired": false
+    },
+    {
+      "id": 16226194005,
+      "name": "stage478-replay-0",
+      "expired": false
+    },
+    {
       "id": 16225354329,
       "name": "stage478-windows-0",
+      "expired": false
+    },
+    {
+      "id": 16225309525,
+      "name": "stage478-replay-2",
       "expired": false
     },
     {
@@ -302,5 +327,71 @@
     }
   ],
   "series_closed": false,
-  "status": "TARGETED_HARDENING_VALIDATED_REGRESSIONS_PENDING"
+  "status": "TARGETED_HARDENING_VALIDATED_REGRESSION_SNAPSHOT",
+  "verified_shards": [
+    {
+      "kind": "windows",
+      "shard": 0,
+      "job_id": 147884808340,
+      "passes": 9,
+      "log": "validation/stage478/windows-shard-0-receipt.log"
+    },
+    {
+      "kind": "windows",
+      "shard": 1,
+      "job_id": 147884808985,
+      "passes": 9,
+      "log": "validation/stage478/windows-shard-1-receipt.log"
+    },
+    {
+      "kind": "windows",
+      "shard": 2,
+      "job_id": 147884809007,
+      "passes": 9,
+      "log": "validation/stage478/windows-shard-2-receipt.log"
+    },
+    {
+      "kind": "replay",
+      "shard": 1,
+      "job_id": 147885267961,
+      "passes": 54,
+      "log": "validation/stage478/replay-shard-1-receipt.log"
+    },
+    {
+      "kind": "replay",
+      "shard": 3,
+      "job_id": 147885268008,
+      "passes": 54,
+      "log": "validation/stage478/replay-shard-3-receipt.log"
+    },
+    {
+      "kind": "replay",
+      "shard": 2,
+      "job_id": 147885268016,
+      "passes": 54,
+      "log": "validation/stage478/replay-shard-2-receipt.log"
+    },
+    {
+      "kind": "replay",
+      "shard": 6,
+      "job_id": 147885268022,
+      "passes": 54,
+      "log": "validation/stage478/replay-shard-6-receipt.log"
+    },
+    {
+      "kind": "replay",
+      "shard": 4,
+      "job_id": 147885268025,
+      "passes": 54,
+      "log": "validation/stage478/replay-shard-4-receipt.log"
+    },
+    {
+      "kind": "replay",
+      "shard": 0,
+      "job_id": 147885268073,
+      "passes": 55,
+      "log": "validation/stage478/replay-shard-0-receipt.log"
+    }
+  ],
+  "unreconciled_completed_jobs": []
 }
