@@ -1,0 +1,380 @@
+{
+  "version": "0.35.8d.4d.2g.4.68",
+  "tested_commit": "916b26ee60d3b18b238b8c6f2a489e575123332f",
+  "run_id": 48165351766,
+  "run_url": "https://github.com/arcainion/FortressEngine/actions/runs/48165351766",
+  "jobs": [
+    {
+      "id": 147828627226,
+      "name": "Windows MSVC native consumer and structural tests",
+      "status": "in_progress",
+      "conclusion": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Configure and build Release DLL and native tests",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Execute Windows native consumer and structural regression cases",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "id": 147828627688,
+      "name": "Landing fault injection side 256",
+      "status": "in_progress",
+      "conclusion": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compile and execute actual protected landing",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "id": 147828627782,
+      "name": "Linux native basalt",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build selected registered targets",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Execute exact outstanding registered cases",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "log_excerpt": "validation/stage473/ci-job-147828627782-excerpt.log",
+      "passed_names": [
+        "structural_basalt_recovery_activation_tests",
+        "structural_basalt_recovery_aggregation_tests",
+        "structural_basalt_recovery_reconstruct_tests",
+        "structural_basalt_recovery_hotkit_tests",
+        "structural_basalt_recovery_rescue_tests",
+        "structural_basalt_recovery_bridge_tests",
+        "structural_basalt_logistics_activation_tests",
+        "structural_basalt_logistics_transport_tests",
+        "structural_basalt_logistics_egress_tests"
+      ],
+      "verified_native": true
+    },
+    {
+      "id": 147828627809,
+      "name": "Landing fault injection side 32",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compile and execute actual protected landing",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "log_excerpt": "validation/stage473/ci-job-147828627809-excerpt.log",
+      "landing": {
+        "side": 32,
+        "rejected": 6,
+        "allocations": 260,
+        "cells": 12288,
+        "workers": 100,
+        "phases": 5,
+        "checkpoint_bytes": 468888,
+        "requested_bytes": 2086176,
+        "positions": [
+          0,
+          1,
+          65,
+          130,
+          195,
+          259
+        ]
+      },
+      "verified_landing": true
+    },
+    {
+      "id": 147828627825,
+      "name": "Linux native evacuation",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build selected registered targets",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Execute exact outstanding registered cases",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "log_excerpt": "validation/stage473/ci-job-147828627825-excerpt.log",
+      "passed_names": [
+        "structural_demolition_evacuation_evac_tests",
+        "structural_demolition_evacuation_replace_tests",
+        "structural_demolition_evacuation_index_tests",
+        "structural_demolition_evacuation_queue_tests",
+        "structural_demolition_evacuation_haul_tests",
+        "structural_egress_safety_peers_tests",
+        "structural_egress_safety_single_tests",
+        "structural_egress_safety_activation_tests",
+        "structural_egress_safety_scheduled_tests",
+        "structural_emergency_closure_fatal_tests",
+        "structural_emergency_closure_dependent_tests",
+        "structural_emergency_closure_activation_tests",
+        "structural_hazard_evacuation_corridor_tests",
+        "structural_hazard_evacuation_dependent_tests",
+        "structural_hazard_evacuation_activation_tests"
+      ],
+      "verified_native": true
+    },
+    {
+      "id": 147828627866,
+      "name": "Landing fault injection side 128",
+      "status": "in_progress",
+      "conclusion": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compile and execute actual protected landing",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "id": 147828627952,
+      "name": "Linux native foundation-debris",
+      "status": "in_progress",
+      "conclusion": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build selected registered targets",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Execute exact outstanding registered cases",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16219032497,
+      "name": "stage473-native-evacuation",
+      "size_in_bytes": 17843,
+      "expired": false
+    },
+    {
+      "id": 16218333052,
+      "name": "stage473-landing-32",
+      "size_in_bytes": 887358,
+      "expired": false
+    },
+    {
+      "id": 16217254170,
+      "name": "stage473-native-basalt",
+      "size_in_bytes": 16749,
+      "expired": false
+    }
+  ],
+  "new_registered_linux_passes": [
+    "structural_basalt_logistics_activation_tests",
+    "structural_basalt_logistics_egress_tests",
+    "structural_basalt_logistics_transport_tests",
+    "structural_basalt_recovery_activation_tests",
+    "structural_basalt_recovery_aggregation_tests",
+    "structural_basalt_recovery_bridge_tests",
+    "structural_basalt_recovery_hotkit_tests",
+    "structural_basalt_recovery_reconstruct_tests",
+    "structural_basalt_recovery_rescue_tests",
+    "structural_demolition_evacuation_evac_tests",
+    "structural_demolition_evacuation_haul_tests",
+    "structural_demolition_evacuation_index_tests",
+    "structural_demolition_evacuation_queue_tests",
+    "structural_demolition_evacuation_replace_tests",
+    "structural_egress_safety_activation_tests",
+    "structural_egress_safety_peers_tests",
+    "structural_egress_safety_scheduled_tests",
+    "structural_egress_safety_single_tests",
+    "structural_emergency_closure_activation_tests",
+    "structural_emergency_closure_dependent_tests",
+    "structural_emergency_closure_fatal_tests",
+    "structural_hazard_evacuation_activation_tests",
+    "structural_hazard_evacuation_corridor_tests",
+    "structural_hazard_evacuation_dependent_tests"
+  ],
+  "registered_native_passed": 387,
+  "registered_native_total": 589,
+  "remaining_native": 202,
+  "landing_verified": 1,
+  "windows_targeted_verified": false,
+  "historical_frozen_replay_passed": 433,
+  "series_closed": false,
+  "status": "CI_EVIDENCE_SNAPSHOT_SERIES_OPEN"
+}

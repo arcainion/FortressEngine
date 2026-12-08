@@ -1,0 +1,17 @@
+2026-12-08T21:28:24.1890932Z  1/15 Test #269: structural_demolition_evacuation_evac_tests ......   Passed    0.10 sec
+2026-12-08T21:28:24.2832701Z  2/15 Test #270: structural_demolition_evacuation_replace_tests ...   Passed    0.09 sec
+2026-12-08T21:28:24.4155949Z  3/15 Test #271: structural_demolition_evacuation_index_tests .....   Passed    0.13 sec
+2026-12-08T21:28:25.9762800Z  4/15 Test #272: structural_demolition_evacuation_queue_tests .....   Passed    1.56 sec
+2026-12-08T21:28:26.0636306Z  5/15 Test #273: structural_demolition_evacuation_haul_tests ......   Passed    0.09 sec
+2026-12-08T21:28:26.2078925Z  6/15 Test #288: structural_egress_safety_peers_tests .............   Passed    0.14 sec
+2026-12-08T21:28:26.3500838Z  7/15 Test #289: structural_egress_safety_single_tests ............   Passed    0.14 sec
+2026-12-08T21:28:26.3946501Z  8/15 Test #290: structural_egress_safety_activation_tests ........   Passed    0.04 sec
+2026-12-08T21:28:26.7810543Z  9/15 Test #291: structural_egress_safety_scheduled_tests .........   Passed    0.39 sec
+2026-12-08T21:28:31.5424472Z 10/15 Test #292: structural_emergency_closure_fatal_tests .........   Passed    4.76 sec
+2026-12-08T21:28:33.2137297Z 11/15 Test #293: structural_emergency_closure_dependent_tests .....   Passed    1.67 sec
+2026-12-08T21:28:33.2694671Z 12/15 Test #294: structural_emergency_closure_activation_tests ....   Passed    0.06 sec
+2026-12-08T21:28:33.8316547Z 13/15 Test #295: structural_hazard_evacuation_corridor_tests ......   Passed    0.56 sec
+2026-12-08T21:28:34.3998197Z 14/15 Test #296: structural_hazard_evacuation_dependent_tests .....   Passed    0.57 sec
+2026-12-08T21:28:34.4402357Z 15/15 Test #297: structural_hazard_evacuation_activation_tests ....   Passed    0.04 sec
+2026-12-08T21:28:34.4405982Z 100% tests passed, 0 tests failed out of 15
+2026-12-08T21:28:34.4406276Z Total Test time (real) =  10.38 sec

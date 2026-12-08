@@ -1,0 +1,11 @@
+2026-12-08T21:28:04.8523738Z 1/9 Test #335: structural_basalt_recovery_activation_tests ....   Passed    0.05 sec
+2026-12-08T21:28:04.9948008Z 2/9 Test #336: structural_basalt_recovery_aggregation_tests ...   Passed    0.14 sec
+2026-12-08T21:28:05.9282831Z 3/9 Test #337: structural_basalt_recovery_reconstruct_tests ...   Passed    0.93 sec
+2026-12-08T21:28:06.4883622Z 4/9 Test #338: structural_basalt_recovery_hotkit_tests ........   Passed    0.56 sec
+2026-12-08T21:28:06.7594490Z 5/9 Test #339: structural_basalt_recovery_rescue_tests ........   Passed    0.27 sec
+2026-12-08T21:28:08.3215785Z 6/9 Test #340: structural_basalt_recovery_bridge_tests ........   Passed    1.56 sec
+2026-12-08T21:28:08.3679591Z 7/9 Test #345: structural_basalt_logistics_activation_tests ...   Passed    0.05 sec
+2026-12-08T21:28:08.7084207Z 8/9 Test #346: structural_basalt_logistics_transport_tests ....   Passed    0.34 sec
+2026-12-08T21:28:09.0695406Z 9/9 Test #347: structural_basalt_logistics_egress_tests .......   Passed    0.36 sec
+2026-12-08T21:28:09.0696415Z 100% tests passed, 0 tests failed out of 9
+2026-12-08T21:28:09.0696827Z Total Test time (real) =   4.28 sec
