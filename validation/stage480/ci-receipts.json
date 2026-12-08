@@ -153,10 +153,31 @@
       "job_id": 147897301265,
       "passes": 54,
       "log": "validation/stage480/replay-shard-5-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 11,
+      "job_id": 147897024728,
+      "passes": 36,
+      "log": "validation/stage480/linux-shard-11-receipt.log"
+    },
+    {
+      "kind": "replay",
+      "shard": 1,
+      "job_id": 147897301203,
+      "passes": 54,
+      "log": "validation/stage480/replay-shard-1-receipt.log"
+    },
+    {
+      "kind": "replay",
+      "shard": 7,
+      "job_id": 147897301270,
+      "passes": 54,
+      "log": "validation/stage480/replay-shard-7-receipt.log"
     }
   ],
-  "new_native_passed": 0,
-  "new_replay_passed": 325,
+  "new_native_passed": 36,
+  "new_replay_passed": 433,
   "new_windows_passed": 27,
   "jobs": [
     {
@@ -258,8 +279,8 @@
     {
       "id": 147897024728,
       "name": "Linux clean shard 11",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 147897024751,
@@ -330,8 +351,8 @@
     {
       "id": 147897301203,
       "name": "Replay shard 1",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 147897301265,
@@ -342,11 +363,16 @@
     {
       "id": 147897301270,
       "name": "Replay shard 7",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     }
   ],
   "artifacts": [
+    {
+      "id": 16229780197,
+      "name": "stage480-replay-7",
+      "expired": false
+    },
     {
       "id": 16229585329,
       "name": "stage480-benchmark-128",
@@ -355,6 +381,11 @@
     {
       "id": 16229500480,
       "name": "stage480-replay-3",
+      "expired": false
+    },
+    {
+      "id": 16229400839,
+      "name": "stage480-replay-1",
       "expired": false
     },
     {
@@ -375,6 +406,11 @@
     {
       "id": 16228892039,
       "name": "stage480-windows-1",
+      "expired": false
+    },
+    {
+      "id": 16228477572,
+      "name": "stage480-linux-11",
       "expired": false
     },
     {

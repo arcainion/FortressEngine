@@ -15,3 +15,7 @@ Run 48184842679: optimized shared library compiled, SHA-256 985abd6f37108e82cc2e
 Side 128: baseline cold 88.3669 ms / 4207616 peak requested bytes, candidate 55.6252 ms / 452016 bytes; warm 0.455074 vs 0.465595 ms. Cold/warm canonical publication equality, full recovery and replay PASS.
 
 Fresh exact native 0/589, Windows 27/27, replay 325/433. 0 receipt errors; pending jobs not counted. No full acceptance claim.
+
+## Updated evidence
+
+Fresh exact native 36/589, Windows 27/27, replay 433/433; verified benchmarks 1/2; 0 receipt errors. No pending work credited. Next: reconcile outstanding CI, profile residual cold rebuild cost, retain safety checks and complete Windows/Unity gates. Series remains open.
