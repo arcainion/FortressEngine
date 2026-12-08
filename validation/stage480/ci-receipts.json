@@ -237,9 +237,37 @@
       "job_id": 147897024981,
       "passes": 33,
       "log": "validation/stage480/linux-shard-14-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 6,
+      "job_id": 147897024197,
+      "passes": 30,
+      "log": "validation/stage480/linux-shard-6-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 7,
+      "job_id": 147897024546,
+      "passes": 33,
+      "log": "validation/stage480/linux-shard-7-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 0,
+      "job_id": 147897024663,
+      "passes": 65,
+      "log": "validation/stage480/linux-shard-0-receipt.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 5,
+      "job_id": 147897024781,
+      "passes": 36,
+      "log": "validation/stage480/linux-shard-5-receipt.log"
     }
   ],
-  "new_native_passed": 350,
+  "new_native_passed": 514,
   "new_replay_passed": 433,
   "new_windows_passed": 27,
   "jobs": [
@@ -258,8 +286,8 @@
     {
       "id": 147897024197,
       "name": "Linux clean shard 6",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 147897024231,
@@ -300,8 +328,8 @@
     {
       "id": 147897024546,
       "name": "Linux clean shard 7",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 147897024576,
@@ -318,8 +346,8 @@
     {
       "id": 147897024663,
       "name": "Linux clean shard 0",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 147897024664,
@@ -360,8 +388,8 @@
     {
       "id": 147897024781,
       "name": "Linux clean shard 5",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 147897024797,
@@ -437,8 +465,18 @@
       "expired": false
     },
     {
+      "id": 16229665164,
+      "name": "stage480-linux-5",
+      "expired": false
+    },
+    {
       "id": 16229645751,
       "name": "stage480-linux-14",
+      "expired": false
+    },
+    {
+      "id": 16229640063,
+      "name": "stage480-linux-7",
       "expired": false
     },
     {
@@ -474,6 +512,11 @@
     {
       "id": 16229171809,
       "name": "stage480-replay-6",
+      "expired": false
+    },
+    {
+      "id": 16229157417,
+      "name": "stage480-linux-0",
       "expired": false
     },
     {
@@ -534,6 +577,11 @@
     {
       "id": 16227343669,
       "name": "stage480-replay-2",
+      "expired": false
+    },
+    {
+      "id": 16227304178,
+      "name": "stage480-linux-6",
       "expired": false
     },
     {

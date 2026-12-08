@@ -23,3 +23,7 @@ Fresh exact native 36/589, Windows 27/27, replay 433/433; verified benchmarks 1/
 ## Qualification handoff
 
 Fresh exact native 350/589, Windows 27/27, replay 433/433; verified paired benchmarks 1/2; 0 receipt errors. Side 128: cold 88.3669 -> 55.6252 ms, peak requested 4207616 -> 452016 bytes; both replays pass. Outstanding jobs not credited. Next: reconcile native and maximum-world receipts; profile residual cold cache traversal, preserve deterministic behavior, expand Windows acceptance, and obtain licensed Unity evidence. Series remains open.
+
+## Final observed acceptance snapshot
+
+Fresh exact native 514/589, Windows 27/27, replay 433/433; verified paired benchmarks 1/2. 0 receipt errors. Side 128: cold 88.3669 -> 55.6252 ms, peak requested 4207616 -> 452016 bytes. No pending jobs credited. Series remains open.
