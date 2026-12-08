@@ -1,0 +1,35 @@
+2026-12-08T22:33:04.0182561Z  1/33 Test   #2: environmental_telemetry_tests .................................   Passed    0.11 sec
+2026-12-08T22:33:07.6794876Z  2/33 Test  #13: geology_tests .................................................   Passed    3.66 sec
+2026-12-08T22:33:08.2645253Z  3/33 Test  #26: portal_tests ..................................................   Passed    0.58 sec
+2026-12-08T22:33:08.2706746Z  4/33 Test  #41: structural_evacuation_tests ...................................   Passed    0.01 sec
+2026-12-08T22:33:08.2810746Z  5/33 Test  #56: structural_rescue_comparison_tests ............................   Passed    0.01 sec
+2026-12-08T22:33:08.5299213Z  6/33 Test  #79: structural_hauling_tests ......................................   Passed    0.25 sec
+2026-12-08T22:33:08.6347536Z  7/33 Test  #95: structural_construction_orientation_tests .....................   Passed    0.10 sec
+2026-12-08T22:33:15.3033206Z  8/33 Test #111: structural_graph_cache_tests ..................................   Passed    6.67 sec
+2026-12-08T22:33:19.4135432Z  9/33 Test #127: structural_component_readiness_tests ..........................   Passed    4.11 sec
+2026-12-08T22:33:22.8762106Z 10/33 Test #139: structural_general_access_tests ...............................   Passed    3.46 sec
+2026-12-08T22:33:24.5766286Z 11/33 Test #140: structural_general_access_512_tests ...........................   Passed    1.70 sec
+2026-12-08T22:33:26.0425108Z 12/33 Test #141: structural_cost_aware_access_512_tests ........................   Passed    1.47 sec
+2026-12-08T22:33:27.1466637Z 13/33 Test #142: structural_general_access_interruption_tests ..................   Passed    1.10 sec
+2026-12-08T22:33:29.4850648Z 14/33 Test #157: structural_access_safety_tests ................................   Passed    2.34 sec
+2026-12-08T22:33:29.6203010Z 15/33 Test #158: structural_access_safety_capacity_tests .......................   Passed    0.13 sec
+2026-12-08T22:33:33.9974856Z 16/33 Test #159: structural_access_safety_integrated_tests .....................   Passed    4.38 sec
+2026-12-08T22:33:38.8273785Z 17/33 Test #160: structural_access_safety_repeated_tests .......................   Passed    4.83 sec
+2026-12-08T22:33:46.7509160Z 18/33 Test #161: structural_access_safety_differential_tests ...................   Passed    7.92 sec
+2026-12-08T22:33:51.6490469Z 19/33 Test #165: structural_fair_access_repeated_tests .........................   Passed    4.90 sec
+2026-12-08T22:33:56.6365585Z 20/33 Test #169: structural_durable_access_repeated_tests ......................   Passed    4.99 sec
+2026-12-08T22:33:56.6967922Z 21/33 Test #345: structural_basalt_logistics_activation_tests ..................   Passed    0.06 sec
+2026-12-08T22:33:57.1376862Z 22/33 Test #346: structural_basalt_logistics_transport_tests ...................   Passed    0.44 sec
+2026-12-08T22:33:57.6004368Z 23/33 Test #347: structural_basalt_logistics_egress_tests ......................   Passed    0.46 sec
+2026-12-08T22:33:57.7687451Z 24/33 Test #448: physical_bridge_cancel_replacement_tests ......................   Passed    0.17 sec
+2026-12-08T22:33:58.1517418Z 25/33 Test #449: physical_bridge_published_upper_retarget_tests ................   Passed    0.38 sec
+2026-12-08T22:33:58.5496488Z 26/33 Test #465: physical_bridge_source_upper_retarget_tests ...................   Passed    0.40 sec
+2026-12-08T22:33:58.7280038Z 27/33 Test #466: physical_bridge_exhaustion_replacement_tests ..................   Passed    0.18 sec
+2026-12-08T22:33:59.5411201Z 28/33 Test #532: physical_bridge_mixed_direction_recovery_tests ................   Passed    0.81 sec
+2026-12-08T22:34:01.0837221Z 29/33 Test #533: physical_bridge_mixed_direction_recovery_three_tests ..........   Passed    1.54 sec
+2026-12-08T22:34:02.1864934Z 30/33 Test #534: physical_bridge_mixed_direction_recovery_publishfault_tests ...   Passed    1.10 sec
+2026-12-08T22:34:08.4456211Z 31/33 Test #535: physical_bridge_mixed_direction_recovery_firstfault_tests .....   Passed    6.26 sec
+2026-12-08T22:34:14.7113839Z 32/33 Test #536: physical_bridge_mixed_direction_recovery_secondfault_tests ....   Passed    6.27 sec
+2026-12-08T22:34:21.2936477Z 33/33 Test #537: physical_bridge_mixed_direction_recovery_thirdfault_tests .....   Passed    6.58 sec
+2026-12-08T22:34:21.2943084Z 100% tests passed, 0 tests failed out of 33
+2026-12-08T22:34:21.2943888Z Total Test time (real) =  77.41 sec

@@ -1,0 +1,295 @@
+{
+  "version": "0.35.8d.4d.2g.4.71",
+  "native_tested_commit": "999efc6829e1e3a285bff48c20a4025e758bc1b1",
+  "run_id": 48176909447,
+  "cumulative_linux": {
+    "batch_counts": [
+      353,
+      10,
+      31,
+      44,
+      136,
+      15
+    ],
+    "passed": 589,
+    "total": 589,
+    "unique": 589,
+    "missing": [],
+    "extra": []
+  },
+  "fresh_linux": {
+    "verified_shards": [
+      0,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "passed": 514,
+    "total": 589,
+    "remaining": 75
+  },
+  "windows": {
+    "additional_passed": 27,
+    "distinct_cumulative": 46
+  },
+  "replay": {
+    "stage474_fresh": 433,
+    "production_source_unchanged": true
+  },
+  "conflict": {
+    "latest_tested_commit": "c9b3860efdc441ee2305abaac247a93521da3ba1",
+    "latest_run": 48177855679,
+    "status": "in_progress_or_unreconciled",
+    "verified": false,
+    "prior_failed_runs": [
+      48176909447,
+      48177010101,
+      48177201504,
+      48177472862
+    ],
+    "first_load_rejection": "nested construction envelope nv>=50&&nv<=54"
+  },
+  "jobs": [
+    {
+      "id": 147869279269,
+      "name": "conflict",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 147869279572,
+      "name": "Windows consumers 2",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147869279724,
+      "name": "Windows consumers 1",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147869279743,
+      "name": "Linux clean shard 2",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147869279887,
+      "name": "Windows consumers 0",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147869279992,
+      "name": "Linux clean shard 1",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 147869280178,
+      "name": "Linux clean shard 3",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147869280190,
+      "name": "Linux clean shard 4",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147869280208,
+      "name": "Linux clean shard 8",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147869280232,
+      "name": "Linux clean shard 6",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147869280260,
+      "name": "Linux clean shard 0",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147869280295,
+      "name": "Linux clean shard 5",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147869280309,
+      "name": "Linux clean shard 12",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147869280321,
+      "name": "Linux clean shard 15",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147869280343,
+      "name": "Linux clean shard 9",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147869280353,
+      "name": "Linux clean shard 10",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147869280383,
+      "name": "Linux clean shard 7",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147869280402,
+      "name": "Linux clean shard 13",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147869280420,
+      "name": "Linux clean shard 14",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 147869280441,
+      "name": "Linux clean shard 11",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16226595457,
+      "name": "stage476-windows-0",
+      "size_in_bytes": 6476,
+      "expired": false
+    },
+    {
+      "id": 16226516192,
+      "name": "stage476-linux-15",
+      "size_in_bytes": 32112,
+      "expired": false
+    },
+    {
+      "id": 16226445704,
+      "name": "stage476-conflict",
+      "size_in_bytes": 1456,
+      "expired": false
+    },
+    {
+      "id": 16226306049,
+      "name": "stage476-windows-2",
+      "size_in_bytes": 6224,
+      "expired": false
+    },
+    {
+      "id": 16226225772,
+      "name": "stage476-linux-3",
+      "size_in_bytes": 31271,
+      "expired": false
+    },
+    {
+      "id": 16225930688,
+      "name": "stage476-windows-1",
+      "size_in_bytes": 6274,
+      "expired": false
+    },
+    {
+      "id": 16225921051,
+      "name": "stage476-linux-5",
+      "size_in_bytes": 31592,
+      "expired": false
+    },
+    {
+      "id": 16225901940,
+      "name": "stage476-linux-10",
+      "size_in_bytes": 31295,
+      "expired": false
+    },
+    {
+      "id": 16225816045,
+      "name": "stage476-linux-14",
+      "size_in_bytes": 31499,
+      "expired": false
+    },
+    {
+      "id": 16225666150,
+      "name": "stage476-linux-8",
+      "size_in_bytes": 30797,
+      "expired": false
+    },
+    {
+      "id": 16225462480,
+      "name": "stage476-linux-7",
+      "size_in_bytes": 31337,
+      "expired": false
+    },
+    {
+      "id": 16225216524,
+      "name": "stage476-linux-13",
+      "size_in_bytes": 32057,
+      "expired": false
+    },
+    {
+      "id": 16225131417,
+      "name": "stage476-linux-4",
+      "size_in_bytes": 31480,
+      "expired": false
+    },
+    {
+      "id": 16225056549,
+      "name": "stage476-linux-11",
+      "size_in_bytes": 31341,
+      "expired": false
+    },
+    {
+      "id": 16224498027,
+      "name": "stage476-linux-9",
+      "size_in_bytes": 31578,
+      "expired": false
+    },
+    {
+      "id": 16224493011,
+      "name": "stage476-linux-12",
+      "size_in_bytes": 31189,
+      "expired": false
+    },
+    {
+      "id": 16224403209,
+      "name": "stage476-linux-6",
+      "size_in_bytes": 30955,
+      "expired": false
+    },
+    {
+      "id": 16224398387,
+      "name": "stage476-linux-0",
+      "size_in_bytes": 34518,
+      "expired": false
+    }
+  ],
+  "series_closed": false
+}
