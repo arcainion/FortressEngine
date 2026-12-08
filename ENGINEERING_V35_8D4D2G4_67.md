@@ -19,14 +19,18 @@ Run from a checkout:
 bash validation/stage472/run-scaled-autonomous.sh /tmp/stage472-64 64 0 900
 ```
 
-## GitHub Actions evidence snapshot
+## GitHub Actions qualification results
 
 Tested commit: `e8a2b89f1acd218973b1b2c4f0635d715e89498e`; [run 48163815837](https://github.com/arcainion/FortressEngine/actions/runs/48163815837).
 
 - Scaled autonomous side 64: completed, success; end tick 782, dual-active ticks 28, removed barriers 5, final states 4/4.
 - Scaled autonomous side 32: completed, success; end tick 781, dual-active ticks 28, removed barriers 5, final states 4/4.
 - Scaled autonomous side 128: completed, success; end tick 781, dual-active ticks 28, removed barriers 5, final states 4/4.
-- Scaled autonomous side 256: in_progress, no final conclusion.
+- Scaled autonomous side 256: completed, success; end tick 781, dual-active ticks 28, removed barriers 5, final states 4/4.
 - Outstanding registered native cases: completed, success; restricted-O1 shared engine and three direct targets compiled; exact ten previously outstanding cases passed.
 
-3/4 scaled cases have successful completed jobs and matching full-tick canonical/replay log markers. Cumulative registered native passes: 363/589 (226 outstanding); no increase inferred from running jobs. CI job log excerpts and artifact identities are recorded in `validation/stage472/ci-receipts.json` and adjacent excerpts; original full logs and artifacts are hosted by GitHub Actions. No fresh frozen-binary replay sweep or platform qualification claimed. Master unchanged; series remains open.
+All four scaled jobs completed successfully with canonical restore and replay equality, both original kit UIDs 5 and 6 installed, and five observed barrier removals. The maximum-world prepared checkpoint was 155,320,560 bytes. 363/589 cumulative registered native passes (226 outstanding); 10 newly compiled and executed cases, no failures in this selected batch. The fresh CI library is not the historical frozen ELF; the 433/433 historical replay receipts remain scoped to that prior binary. No fresh full replay sweep or platform qualification claimed. Evidence: `validation/stage472/ci-receipts.json`, committed log excerpts and GitHub Actions artifacts.
+
+## Recommended next engineering target
+
+Reconcile remaining 226 native cases from the stage471 list excluding the ten stage472 passes; prioritize additional independent structural closure suites and sampled actual structural landing allocation-failure rollback, including maximum-world where feasible. Add a Windows/MSVC native CI qualification job and retain licensed Unity as an explicit external gate. Establish a real mutual-topology conflict fixture or request explicitly scoped closure. Preserve existing feature and ABI/persistence identities. Full series closure not approved.

@@ -3,7 +3,7 @@
   "tested_commit": "e8a2b89f1acd218973b1b2c4f0635d715e89498e",
   "run_id": 48163815837,
   "run_url": "https://github.com/arcainion/FortressEngine/actions/runs/48163815837",
-  "status": "CI_SNAPSHOT_NOT_FULL_SERIES_CLOSURE",
+  "status": "TARGETED_VALIDATED_SCALED_AUTONOMOUS_AND_TEN_NATIVE_CASES_SERIES_OPEN",
   "jobs": [
     {
       "id": 147823160814,
@@ -152,8 +152,8 @@
     {
       "id": 147823161500,
       "name": "Scaled autonomous side 256",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "steps": [
         {
           "name": "Set up job",
@@ -167,21 +167,35 @@
         },
         {
           "name": "Compile and qualify exact checkout",
-          "status": "in_progress",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Preserve evidence including failed or timed-out cases",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
         },
         {
           "name": "Post Run actions/checkout@v4",
-          "status": "pending",
-          "conclusion": null
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
         }
       ],
-      "log_url": "https://github.com/arcainion/FortressEngine/actions/runs/48163815837/job/147823161500"
+      "log_url": "https://github.com/arcainion/FortressEngine/actions/runs/48163815837/job/147823161500",
+      "trajectory": {
+        "end_tick": 781,
+        "dual_ticks": 28,
+        "carved": 5,
+        "kit4": 4,
+        "kit5": 4
+      },
+      "verified_scaled_pass": true,
+      "log_excerpt": "validation/stage472/ci-job-147823161500-excerpt.log"
     },
     {
       "id": 147823161690,
@@ -250,6 +264,12 @@
       "expired": false
     },
     {
+      "id": 16219927067,
+      "name": "stage472-scaled-256",
+      "size_in_bytes": 888580,
+      "expired": false
+    },
+    {
       "id": 16219646305,
       "name": "stage472-native",
       "size_in_bytes": 5154,
@@ -268,9 +288,19 @@
       "expired": false
     }
   ],
-  "scaled_verified": 3,
+  "scaled_verified": 4,
   "registered_native_passed": 363,
   "registered_native_total": 589,
   "frozen_replay_historical_passed": 433,
-  "series_closed": false
+  "series_closed": false,
+  "workflow_run": {
+    "id": 48163815837,
+    "name": "Stage472 scaled reconstruction qualification",
+    "status": "completed",
+    "conclusion": "success",
+    "run_number": 1,
+    "jobs_url": "https://api.github.com/repos/arcainion/FortressEngine/actions/runs/48163815837/jobs",
+    "logs_url": "https://api.github.com/repos/arcainion/FortressEngine/actions/runs/48163815837/logs",
+    "workflow_id": 446100684
+  }
 }
