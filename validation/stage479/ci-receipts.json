@@ -3,16 +3,16 @@
   "tested_commit": "e8f1f1c2000f63a2249df5ed337e1ea3b6d40067",
   "run_id": 48183591948,
   "production_source_unchanged": true,
-  "prior_native_verified": 551,
-  "prior_native_remaining": 38,
+  "prior_native_verified": 589,
+  "prior_native_remaining": 0,
   "prior_replay_verified": 433,
   "prior_windows_verified": 27,
   "jobs": [
     {
       "id": 147892690050,
       "name": "MSVC physical topology regression",
-      "status": "in_progress",
-      "conclusion": null
+      "status": "completed",
+      "conclusion": "success"
     },
     {
       "id": 147892690537,
@@ -78,10 +78,34 @@
       "operations": 235,
       "publication_ms": 90.8444,
       "rss_kib": 291552
+    },
+    {
+      "job_id": 147892690050,
+      "name": "MSVC physical topology regression",
+      "conclusion": "success",
+      "verified": true,
+      "log": "validation/stage479/job-147892690050-receipt.log",
+      "passed_names": [
+        "structural_surface_navigation_tests",
+        "structural_support_graph_tests",
+        "physical_bridge_carry_replacement_tests",
+        "physical_bridge_install_replacement_tests",
+        "physical_bridge_dual_bank_recovery_tests",
+        "physical_bridge_concurrent_topology_control_tests",
+        "physical_bridge_concurrent_topology_cancel_tests",
+        "physical_bridge_concurrent_topology_hazard_tests",
+        "physical_bridge_concurrent_topology_physical_tests",
+        "physical_bridge_concurrent_topology_dormant_tests"
+      ]
     }
   ],
   "errors": [],
   "artifacts": [
+    {
+      "id": 16229106045,
+      "name": "stage479-windows",
+      "expired": false
+    },
     {
       "id": 16228940808,
       "name": "stage479-support_resume",
@@ -99,5 +123,5 @@
     }
   ],
   "series_closed": false,
-  "status": "QUALIFICATION_EVIDENCE_SNAPSHOT"
+  "status": "PARTIAL_TARGETED_VALIDATED_SERIES_OPEN"
 }

@@ -1,0 +1,14 @@
+2026-12-08T23:08:46.2364231Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T23:09:12.3565879Z   FortressEngine.vcxproj -> D:\a\FortressEngine\FortressEngine\build\Release\FortressEngine.dll
+2026-12-08T23:10:05.1930872Z  1/10 Test #102: structural_surface_navigation_tests ..................   Passed    0.01 sec
+2026-12-08T23:10:05.2110067Z  2/10 Test #109: structural_support_graph_tests .......................   Passed    0.02 sec
+2026-12-08T23:10:05.2393824Z  3/10 Test #410: physical_bridge_carry_replacement_tests ..............   Passed    0.03 sec
+2026-12-08T23:10:05.2656249Z  4/10 Test #411: physical_bridge_install_replacement_tests ............   Passed    0.03 sec
+2026-12-08T23:10:05.3432483Z  5/10 Test #412: physical_bridge_dual_bank_recovery_tests .............   Passed    0.07 sec
+2026-12-08T23:10:05.4742093Z  6/10 Test #559: physical_bridge_concurrent_topology_control_tests ....   Passed    0.13 sec
+2026-12-08T23:10:05.5900653Z  7/10 Test #560: physical_bridge_concurrent_topology_cancel_tests .....   Passed    0.12 sec
+2026-12-08T23:10:05.7072919Z  8/10 Test #561: physical_bridge_concurrent_topology_hazard_tests .....   Passed    0.12 sec
+2026-12-08T23:10:07.3129610Z  9/10 Test #562: physical_bridge_concurrent_topology_physical_tests ...   Passed    1.60 sec
+2026-12-08T23:10:07.3518394Z 10/10 Test #563: physical_bridge_concurrent_topology_dormant_tests ....   Passed    0.04 sec
+2026-12-08T23:10:07.3525934Z 100% tests passed, 0 tests failed out of 10
+2026-12-08T23:10:07.3527317Z Total Test time (real) =   2.21 sec

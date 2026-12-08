@@ -1,7 +1,7 @@
 {
   "tested_commit": "2fed1c1d7996cad5a7123aa056120b3bbf0f85ec",
   "run_id": 48181340952,
-  "verified_native": 551,
+  "verified_native": 589,
   "shards": [
     {
       "kind": "linux",
@@ -107,46 +107,14 @@
       "job_id": 147884810099,
       "passes": 35,
       "log": "validation/stage479/prior-linux-shard-15.log"
+    },
+    {
+      "kind": "linux",
+      "shard": 1,
+      "job_id": 147884810013,
+      "passes": 38,
+      "log": "validation/stage479/prior-linux-shard-1.log"
     }
   ],
-  "remaining": [
-    "structural_closure_rollback_profile_small_tests",
-    "structural_closure_rollback_profile_medium_tests",
-    "structural_closure_rollback_profile_large_tests",
-    "structural_closure_broad_egress_tests",
-    "structural_closure_resumable_state_tests",
-    "structural_closure_resumable_invalidation_tests",
-    "structural_closure_resumable_narrow_tests",
-    "structural_closure_resumable_egress96_tests",
-    "structural_closure_resumable_egress128_tests",
-    "structural_closure_max_world_rollback_tests",
-    "structural_closure_multi_region_egress_tests",
-    "structural_closure_scan_atomicity_tests",
-    "structural_closure_max_scan_profile_tests",
-    "structural_closure_chunk_rollback_isolation_tests",
-    "structural_closure_dense_rollback_isolation_tests",
-    "structural_closure_repeated_max_profile_tests",
-    "physical_bridge_recovery_liveness_death_tests",
-    "physical_bridge_recovery_liveness_collapse_tests",
-    "physical_bridge_recovery_liveness_publication_tests",
-    "physical_bridge_recovery_liveness_hazard_tests",
-    "physical_bridge_recovery_liveness_publication_full_tests",
-    "structural_strength_coupling_activation_tests",
-    "structural_strength_coupling_foundation_tests",
-    "structural_strength_coupling_burial_tests",
-    "structural_strength_coupling_fatal_tests",
-    "structural_scheduled_operations_haul_tests",
-    "structural_scheduled_operations_nutrition_tests",
-    "structural_scheduled_operations_mixed_tests",
-    "structural_cooled_access_tests",
-    "structural_cooled_access_1000_tests",
-    "metallurgy_tests",
-    "persistence_tests",
-    "rescue_reservations_tests",
-    "structural_rescue_localized_tests",
-    "structural_stored_crafting_tests",
-    "structural_gravity_safety_tests",
-    "structural_dependency_propagation_tests",
-    "structural_local_terrain_tests"
-  ]
+  "remaining": []
 }
