@@ -1,0 +1,257 @@
+{
+  "version": "0.35.8d.4d.2g.4.67",
+  "tested_commit": "e8a2b89f1acd218973b1b2c4f0635d715e89498e",
+  "run_id": 48163815837,
+  "run_url": "https://github.com/arcainion/FortressEngine/actions/runs/48163815837",
+  "status": "CI_SNAPSHOT_NOT_FULL_SERIES_CLOSURE",
+  "jobs": [
+    {
+      "id": 147823160814,
+      "name": "Scaled autonomous side 64",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compile and qualify exact checkout",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Preserve evidence including failed or timed-out cases",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "log_url": "https://github.com/arcainion/FortressEngine/actions/runs/48163815837/job/147823160814",
+      "log_excerpt": "validation/stage472/ci-job-147823160814-excerpt.log",
+      "trajectory": {
+        "end_tick": 782,
+        "dual_ticks": 28,
+        "carved": 5,
+        "kit4": 4,
+        "kit5": 4
+      },
+      "verified_scaled_pass": true
+    },
+    {
+      "id": 147823161294,
+      "name": "Scaled autonomous side 32",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compile and qualify exact checkout",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Preserve evidence including failed or timed-out cases",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "log_url": "https://github.com/arcainion/FortressEngine/actions/runs/48163815837/job/147823161294",
+      "log_excerpt": "validation/stage472/ci-job-147823161294-excerpt.log",
+      "trajectory": {
+        "end_tick": 781,
+        "dual_ticks": 28,
+        "carved": 5,
+        "kit4": 4,
+        "kit5": 4
+      },
+      "verified_scaled_pass": true
+    },
+    {
+      "id": 147823161459,
+      "name": "Scaled autonomous side 128",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compile and qualify exact checkout",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Preserve evidence including failed or timed-out cases",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "log_url": "https://github.com/arcainion/FortressEngine/actions/runs/48163815837/job/147823161459",
+      "log_excerpt": "validation/stage472/ci-job-147823161459-excerpt.log",
+      "trajectory": {
+        "end_tick": 781,
+        "dual_ticks": 28,
+        "carved": 5,
+        "kit4": 4,
+        "kit5": 4
+      },
+      "verified_scaled_pass": true
+    },
+    {
+      "id": 147823161500,
+      "name": "Scaled autonomous side 256",
+      "status": "in_progress",
+      "conclusion": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Compile and qualify exact checkout",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "name": "Preserve evidence including failed or timed-out cases",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "pending",
+          "conclusion": null
+        }
+      ],
+      "log_url": "https://github.com/arcainion/FortressEngine/actions/runs/48163815837/job/147823161500"
+    },
+    {
+      "id": 147823161690,
+      "name": "Outstanding registered native cases",
+      "status": "in_progress",
+      "conclusion": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build engine and three outstanding direct test targets",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run exact previously outstanding native cases",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Preserve native qualification evidence",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "in_progress",
+          "conclusion": null
+        }
+      ],
+      "log_url": "https://github.com/arcainion/FortressEngine/actions/runs/48163815837/job/147823161690"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16220161091,
+      "name": "stage472-scaled-32",
+      "size_in_bytes": 888565,
+      "expired": false
+    },
+    {
+      "id": 16219646305,
+      "name": "stage472-native",
+      "size_in_bytes": 5154,
+      "expired": false
+    },
+    {
+      "id": 16219011845,
+      "name": "stage472-scaled-128",
+      "size_in_bytes": 888575,
+      "expired": false
+    },
+    {
+      "id": 16216673277,
+      "name": "stage472-scaled-64",
+      "size_in_bytes": 888570,
+      "expired": false
+    }
+  ],
+  "scaled_verified": 3,
+  "registered_native_passed": 353,
+  "registered_native_total": 589,
+  "frozen_replay_historical_passed": 433,
+  "series_closed": false
+}

@@ -18,3 +18,15 @@ Run from a checkout:
 ```bash
 bash validation/stage472/run-scaled-autonomous.sh /tmp/stage472-64 64 0 900
 ```
+
+## GitHub Actions evidence snapshot
+
+Tested commit: `e8a2b89f1acd218973b1b2c4f0635d715e89498e`; [run 48163815837](https://github.com/arcainion/FortressEngine/actions/runs/48163815837).
+
+- Scaled autonomous side 64: completed, success; end tick 782, dual-active ticks 28, removed barriers 5, final states 4/4.
+- Scaled autonomous side 32: completed, success; end tick 781, dual-active ticks 28, removed barriers 5, final states 4/4.
+- Scaled autonomous side 128: completed, success; end tick 781, dual-active ticks 28, removed barriers 5, final states 4/4.
+- Scaled autonomous side 256: in_progress, no final conclusion.
+- Outstanding registered native cases: in_progress, no final conclusion.
+
+3/4 scaled cases have a successful completed job and matching full-tick canonical/replay log marker. Cumulative registered native passes: 353/589 (236 outstanding); no increase inferred from running jobs. CI job log excerpts and artifact identities are recorded in `validation/stage472/ci-receipts.json` and adjacent excerpts; original full logs and artifacts are hosted by GitHub Actions. No fresh frozen-binary replay sweep or platform qualification claimed. Master unchanged; series remains open.

@@ -1,0 +1,16 @@
+2026-12-08T21:19:55.7228366Z embedded geometry audit PASS cells=65536 workers=25 stairs=12
+2026-12-08T21:19:55.7233321Z canonical input PASS bytes=2431344
+2026-12-08T21:19:55.7233762Z original kit uids=5,6
+2026-12-08T21:19:55.7234206Z full tick=540 kit4=0 kit5=0 A=25096 B=28937 carved=1
+2026-12-08T21:19:55.7234770Z full tick=565 kit4=0 kit5=0 A=21063 B=28936 carved=3
+2026-12-08T21:19:55.7235542Z full tick=590 kit4=2 kit5=0 A=-1 B=28873 carved=4
+2026-12-08T21:19:55.7236105Z full tick=615 kit4=0 kit5=0 A=-1 B=-1 carved=5
+2026-12-08T21:19:55.7236593Z full tick=640 kit4=1 kit5=0 A=-1 B=-1 carved=5
+2026-12-08T21:19:55.7237080Z full tick=665 kit4=2 kit5=0 A=-1 B=-1 carved=5
+2026-12-08T21:19:55.7237552Z full tick=690 kit4=4 kit5=0 A=-1 B=-1 carved=5
+2026-12-08T21:19:55.7241790Z full tick=715 kit4=4 kit5=0 A=-1 B=-1 carved=5
+2026-12-08T21:19:55.7243025Z full tick=740 kit4=4 kit5=1 A=-1 B=-1 carved=5
+2026-12-08T21:19:55.7253736Z full tick=765 kit4=4 kit5=2 A=-1 B=-1 carved=5
+2026-12-08T21:19:55.7254368Z full tick=782 kit4=4 kit5=4 A=-1 B=-1 carved=5
+2026-12-08T21:19:55.7255060Z scaled full ticks canonical and replay PASS end=782 dual_ticks=28 carved=5 kit4=4 kit5=4
+2026-12-08T21:19:55.7255724Z PASS scaled autonomous reconstruction after canonical prepared admission
