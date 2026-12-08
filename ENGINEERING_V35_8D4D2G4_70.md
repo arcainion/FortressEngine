@@ -7,3 +7,14 @@ Reconciled stage473 maximum-world job 147828627688 (run 48165351766): completed 
 Independent C++ component fixture constructs two supported upper corridors with crossed material destinations. Four combinations of alternate paths test the production peer guard in both directions, comparing against a separate actual support-removal connectivity oracle. Synthetic component records are intentionally not scheduler-admitted full bridge projects: even a mutually rejected component result does not prove a live mutual reconstruction deadlock or establish resolution. No forced production carve or arbitration changes.
 
 All 151 remaining registered Linux cases are partitioned without duplication across 12 target groups, with post-build exact registration and executable validation. Ten additional distinct Windows structural cases selected. Fresh stage474 replay qualification retained for unchanged production sources, not claimed as a new replay execution. No production code, ABI, envelope, journal or Unity changes. CI pending; series closure remains open.
+
+## Verified independent component experiment
+
+Initial geometry run [48170471618](https://github.com/arcainion/FortressEngine/actions/runs/48170471618) reproduced the no-alternate-path mutual guard rejection but failed the alternate-path positive control because the prepared corridors lacked the open headroom required by production dry navigation. Commit `789d8bb116674102ac422d54479f903d53a55a42` adds headroom only in the test fixture. Geometry-only retry [48170706177](https://github.com/arcainion/FortressEngine/actions/runs/48170706177), job 147847584537, completed successfully. Both independent executions returned identical results:
+
+- mask=0 primary_safe=0 secondary_safe=0 physical_oracle=PASS
+- mask=1 primary_safe=1 secondary_safe=0 physical_oracle=PASS
+- mask=2 primary_safe=0 secondary_safe=1 physical_oracle=PASS
+- mask=3 primary_safe=1 secondary_safe=1 physical_oracle=PASS
+
+Physical support-loss connectivity oracle agrees in all four configurations. This establishes mutual guard deferral and conditional physical path restoration at component scope, not a scheduler-admitted mutual conflict or autonomous resolution. Production sources unchanged. Native and Windows qualification proceeds on initial implementation commit bc2a1d846511abb33dfb5c17dd2e9f52f020932b independently of the geometry retry.

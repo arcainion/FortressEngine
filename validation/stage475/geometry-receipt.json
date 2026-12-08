@@ -1,0 +1,25 @@
+{
+  "tested_commit": "789d8bb116674102ac422d54479f903d53a55a42",
+  "run_id": 48170706177,
+  "job_id": 147847584537,
+  "conclusion": "success",
+  "initial_run_id": 48170471618,
+  "initial_job_id": 147846764547,
+  "initial_conclusion": "failure",
+  "cause": "fixture omitted dry-route headroom",
+  "independent_trials": 2,
+  "configurations": [
+    "mask=0 primary_safe=0 secondary_safe=0 physical_oracle=PASS",
+    "mask=1 primary_safe=1 secondary_safe=0 physical_oracle=PASS",
+    "mask=2 primary_safe=0 secondary_safe=1 physical_oracle=PASS",
+    "mask=3 primary_safe=1 secondary_safe=1 physical_oracle=PASS"
+  ],
+  "scope": "component_only",
+  "artifacts": [
+    {
+      "id": 16221557620,
+      "name": "stage475-geometry",
+      "expired": false
+    }
+  ]
+}

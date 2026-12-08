@@ -1,0 +1,11 @@
+2026-12-08T21:56:33.3959024Z SUPPORT_GEOMETRY mask=0 primary_safe=0 secondary_safe=0 physical_oracle=PASS
+2026-12-08T21:56:33.3968355Z SUPPORT_GEOMETRY mask=1 primary_safe=1 secondary_safe=0 physical_oracle=PASS
+2026-12-08T21:56:33.3969277Z SUPPORT_GEOMETRY mask=2 primary_safe=0 secondary_safe=1 physical_oracle=PASS
+2026-12-08T21:56:33.3979189Z SUPPORT_GEOMETRY mask=3 primary_safe=1 secondary_safe=1 physical_oracle=PASS
+2026-12-08T21:56:33.3979754Z PASS independent two-way support-loss guard geometry (component scope)
+2026-12-08T21:56:33.4005091Z SUPPORT_GEOMETRY mask=0 primary_safe=0 secondary_safe=0 physical_oracle=PASS
+2026-12-08T21:56:33.4018450Z SUPPORT_GEOMETRY mask=1 primary_safe=1 secondary_safe=0 physical_oracle=PASS
+2026-12-08T21:56:33.4035120Z SUPPORT_GEOMETRY mask=2 primary_safe=0 secondary_safe=1 physical_oracle=PASS
+2026-12-08T21:56:33.4037368Z SUPPORT_GEOMETRY mask=3 primary_safe=1 secondary_safe=1 physical_oracle=PASS
+2026-12-08T21:56:33.4038196Z PASS independent two-way support-loss guard geometry (component scope)
+2026-12-08T21:56:33.4108440Z PASS independent two-way support-loss guard geometry (component scope)

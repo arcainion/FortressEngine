@@ -1,0 +1,3 @@
+2026-12-08T21:55:12.3294897Z SUPPORT_GEOMETRY mask=0 primary_safe=0 secondary_safe=0 physical_oracle=PASS
+2026-12-08T21:55:12.3308380Z line 43: sa==bool(mask&1)&&sb==bool(mask&2)
+2026-12-08T21:55:12.3349333Z ##[error]Process completed with exit code 1.
