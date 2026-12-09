@@ -311,7 +311,14 @@ int main(int argc,char** argv){
    }}}
    if(stairPartial&&elapsed==0){auto q=restore(snap(w.get()));CHECK(q&&stair_reclaimable(q.get(),327));auto at=q->pos(327);CHECK(!df_designate_structural_stockpile(q.get(),at[0],at[1],at[2]));CHECK(!q->autonomousClearance.count(327)&&!stair_reclaimable(q.get(),327)&&!df_audit_logistics(q.get()));stairAdoption=true;}
    if(stairPartial&&elapsed==180){auto before=snap(w.get());auto q=restore(before);CHECK(q);std::array<int,2> pair{*spares.begin(),*spares.rbegin()};auto op=[&](DFWorld* n){return reclaim_stair_footprint(n,327,328,339,pair,span);};CHECK(op(q.get())&&q->salvageProject.lower==327&&!df_audit_logistics(q.get()));auto expected=snap(q.get());CHECK(restore(expected)&&snap(restore(expected).get())==expected);bool done=false;
-    for(int k=0;k<4096;++k){auto trial=restore(before);CHECK(trial);bool threw=false,ok=false;fail_after=k;try{ok=op(trial.get());}catch(const std::bad_alloc&){threw=true;trial->reservation_preflight_failed();}bool injected=fail_after<0;fail_after=-1;if(threw){++stairRejected;CHECK(injected&&snap(trial.get())==before&&!df_audit_logistics(trial.get()));CHECK(op(trial.get()));}else CHECK(ok);CHECK(snap(trial.get())==expected&&!df_audit_logistics(trial.get()));if(!injected){done=true;break;}}
+    for(int k=0;k<4096;++k){auto trial=restore(before);CHECK(trial);bool threw=false,ok=false;fail_after=k;try{ok=op(trial.get());}catch(const std::bad_alloc&){threw=true;trial->reservation_preflight_failed();}bool injected=fail_after<0;fail_after=-1;if(threw){++stairRejected;auto actual=snap(trial.get());int audit=df_audit_logistics(trial.get());
+      if(!injected||actual!=before||audit){
+       size_t diff=0;while(diff<std::min(actual.size(),before.size())&&actual[diff]==before[diff])++diff;
+       std::cerr<<"STAIR_FAULT_DIAGNOSTIC position="<<k<<" injected="<<injected<<" before_bytes="<<before.size()<<" actual_bytes="<<actual.size()<<" first_difference="<<diff<<" audit="<<audit<<" before_byte="<<(diff<before.size()?int(before[diff]):-1)<<" actual_byte="<<(diff<actual.size()?int(actual[diff]):-1)<<std::endl;
+      }
+      CHECK(injected&&actual==before&&!audit);CHECK(op(trial.get()));
+     }else{if(!ok)std::cerr<<"STAIR_FAULT_UNEXPECTED_REJECTION position="<<k<<" injected="<<injected<<std::endl;CHECK(ok);}
+     CHECK(snap(trial.get())==expected&&!df_audit_logistics(trial.get()));if(!injected){done=true;break;}}
     CHECK(done&&stairRejected>0);std::cout<<"stair publication allocation rejections="<<stairRejected<<" unchanged and retry PASS\n";
    }
    if(gravity){transferBefore=w->deliveryKit;dropBefore=transferBefore>=0?w->gravity_landing(w->deliveryShaft):-1;if(transferBefore>=0){gravityObserved.insert(transferBefore);if(w->autonomousClearance.count(dropBefore)){auto at=w->itemsByTile.find(dropBefore);if(at!=w->itemsByTile.end())for(int id:at->second)if(w->items[id].type==2&&w->items[id].state==3)deliveryOre.emplace(id,dropBefore);}}}
@@ -533,8 +540,16 @@ int main(int argc,char** argv){
  }
  if(argc==3&&std::string(argv[1])=="project_clearance_migrate"){
   std::ifstream f(argv[2],std::ios::binary);std::vector<uint8_t> base((std::istreambuf_iterator<char>(f)),{});auto ref=restore(base);CHECK(ref&&ref->clearanceLifecycle&&!ref->perProjectClearance&&ref->autonomousClearance.size()==2&&!df_journal_begin(ref.get()));CHECK(!df_enable_project_clearance(ref.get())&&ref->clearanceOwners.size()==2);for(auto e:ref->clearanceOwners)CHECK(e.second==-1);auto expected=snap(ref.get());int rejects=0;bool done=false;
-  for(int k=0;k<32;++k){auto q=restore(base);CHECK(q&&!df_journal_begin(q.get()));fail_after=k;int rc=df_enable_project_clearance(q.get());bool injected=fail_after<0;fail_after=-1;if(rc){++rejects;CHECK(injected&&rc==-3&&snap(q.get())==base&&!df_journal_count(q.get())&&!df_audit_logistics(q.get()));CHECK(!df_enable_project_clearance(q.get()));}CHECK(snap(q.get())==expected&&df_journal_count(q.get())==1&&!df_audit_logistics(q.get()));if(!injected){done=true;break;}}
-  CHECK(done&&rejects==3);DFCommand cmd{};CHECK(df_journal_copy(ref.get(),&cmd,1)==1&&cmd.kind==168);World replay(df_replay(base.data(),uint32_t(base.size()),&cmd,1,ref->s.tick),df_destroy);CHECK(replay&&snap(replay.get())==expected);std::cout<<"legacy migration two conservative owners; allocation rejections="<<rejects<<"; activation replay PASS\n";return 0;
+  // STL implementations may allocate container sentinels. Measure the
+  // actual successful activation and require every allocation to reject.
+  auto probe=restore(base);CHECK(probe&&!df_journal_begin(probe.get()));measured_calls=measured_bytes=0;measure_allocations=true;int controlRc=df_enable_project_clearance(probe.get());measure_allocations=false;
+  const uint64_t sites=measured_calls;CHECK(controlRc==0&&sites>=3&&sites<1024&&snap(probe.get())==expected);
+  for(uint64_t k=0;k<=sites;++k){auto q=restore(base);CHECK(q&&!df_journal_begin(q.get()));fail_after=long(k);int rc=df_enable_project_clearance(q.get());bool injected=fail_after<0;fail_after=-1;
+   if(k<sites){++rejects;CHECK(injected&&rc==-3&&snap(q.get())==base&&!df_journal_count(q.get())&&!df_audit_logistics(q.get()));CHECK(!df_enable_project_clearance(q.get()));}
+   else{CHECK(!injected&&rc==0);done=true;}
+   CHECK(snap(q.get())==expected&&df_journal_count(q.get())==1&&!df_audit_logistics(q.get()));
+  }
+  CHECK(done&&uint64_t(rejects)==sites);DFCommand cmd{};CHECK(df_journal_copy(ref.get(),&cmd,1)==1&&cmd.kind==168);World replay(df_replay(base.data(),uint32_t(base.size()),&cmd,1,ref->s.tick),df_destroy);CHECK(replay&&snap(replay.get())==expected);std::cout<<"legacy migration two conservative owners; allocation rejections="<<rejects<<"; activation replay PASS\n";return 0;
  }
  if(argc==3&&std::string(argv[1])=="project_clearance_held"){
   std::ifstream f(argv[2],std::ios::binary);std::vector<uint8_t> initial((std::istreambuf_iterator<char>(f)),{});auto w=restore(initial);CHECK(w&&w->perProjectClearance&&w->autonomousClearance.size()==2);int oreSource=*w->autonomousClearance.begin(),coalSource=*w->autonomousClearance.rbegin();CHECK(w->clearance_complete(oreSource)&&w->clearance_complete(coalSource));

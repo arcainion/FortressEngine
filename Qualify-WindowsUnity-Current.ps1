@@ -24,7 +24,7 @@ $run = Join-Path $EvidenceRoot ((Get-Date).ToString('yyyyMMdd-HHmmss-fff') + '-'
 New-Item -ItemType Directory -Path $run | Out-Null
 $build = Join-Path $run 'native-build'
 $statePath = Join-Path $run 'qualification-status.json'
-$state = [ordered]@{ version='0.35.8d.4d.2g.4.92'; portabilityTestBlob='0ac2b8da13ebdf699372ba9d32ac29fe1343e998'; baselineCommit='8b5dc271a1a0155b12d21b03d0838b34571b13c0'; checkoutCommit=$null; feature=221; abi=1; status='IN_PROGRESS'; nativeBuild='NOT_RUN'; ctest='NOT_RUN'; nativeAbiAndReplay='NOT_RUN'; foundationRecovery='NOT_RUN'; unityPlayerBuild='NOT_RUN'; unityPlayerRuntime='NOT_RUN'; memorySmoke='NOT_RUN'; sourceSha256=$null; dllSha256=$null; playerDllSha256=$null; failure=$null; evidence=$run; frozenInputsBefore='NOT_RUN'; frozenInputsAfter='NOT_RUN'; manifestSha256=$null; registrySha256=$null; nativeOnly=[bool]$NativeOnly; verifyInputsOnly=[bool]$VerifyInputsOnly; jobs=$Jobs; testJobs=$TestJobs }
+$state = [ordered]@{ version='0.35.8d.4d.2g.4.93'; portabilityTestBlob='8c75cfc9bc2276380fc55e76c5768c9acc2e2e34'; candidateEngineBlob='df66ac7e8adb9329edef8b7f77e035cdc9b52344'; baselineCommit='8b5dc271a1a0155b12d21b03d0838b34571b13c0'; checkoutCommit=$null; feature=221; abi=1; status='IN_PROGRESS'; nativeBuild='NOT_RUN'; ctest='NOT_RUN'; nativeAbiAndReplay='NOT_RUN'; foundationRecovery='NOT_RUN'; unityPlayerBuild='NOT_RUN'; unityPlayerRuntime='NOT_RUN'; memorySmoke='NOT_RUN'; sourceSha256=$null; dllSha256=$null; playerDllSha256=$null; failure=$null; evidence=$run; frozenInputsBefore='NOT_RUN'; frozenInputsAfter='NOT_RUN'; manifestSha256=$null; registrySha256=$null; nativeOnly=[bool]$NativeOnly; verifyInputsOnly=[bool]$VerifyInputsOnly; jobs=$Jobs; testJobs=$TestJobs }
 $registryPath = Join-Path $root 'validation/stage471/registry.json'
 $receipts = New-Object System.Collections.ArrayList
 $script:inputHashes = $null
@@ -39,8 +39,8 @@ function Verify-FrozenInputs {
     $state.checkoutCommit = [string]$head
     & git -C $root merge-base --is-ancestor $base HEAD
     if ($LASTEXITCODE -ne 0) { throw 'Accepted production revision is not an ancestor of checkout.' }
-    # Only the explicitly identified test-header fix is permitted relative to the accepted baseline.
-    & git -C $root diff --quiet $base HEAD -- @paths ':(exclude)tests/physical_bridge_atomic.cpp'
+    # Permit only exact candidate engine and test blobs; historical baseline remains unchanged.
+    & git -C $root diff --quiet $base HEAD -- @paths ':(exclude)tests/physical_bridge_atomic.cpp' ':(exclude)src/engine.cpp'
     if ($LASTEXITCODE -ne 0) { throw 'Accepted production or managed input differs.' }
     # Enumerate exact fixture triples from the accepted tree; compare the
     # complete tracked inventory as well as file content before/after.
@@ -58,10 +58,14 @@ function Verify-FrozenInputs {
         # Git filters normalize checkout CRLF for comparison to the exact blob.
         $blob = (& git -C $root hash-object "--path=$name" -- $file)
         if ($LASTEXITCODE -ne 0) { throw "Cannot hash input: $name" }
-        if ($name -ceq 'tests/physical_bridge_atomic.cpp') {
+        if ($name -ceq 'src/engine.cpp') {
+            $expected = $state.candidateEngineBlob
+            $headBlob = (& git -C $root rev-parse "HEAD:$name")
+            if ($LASTEXITCODE -ne 0 -or $headBlob -ne $expected) { throw 'Candidate engine blob differs.' }
+        } elseif ($name -ceq 'tests/physical_bridge_atomic.cpp') {
             $expected = $state.portabilityTestBlob
             $headBlob = (& git -C $root rev-parse "HEAD:$name")
-            if ($LASTEXITCODE -ne 0 -or $headBlob -ne $expected) { throw 'Portability test blob differs from approved header fix.' }
+            if ($LASTEXITCODE -ne 0 -or $headBlob -ne $expected) { throw 'Portability test blob differs from exact candidate.' }
         } else { $expected = (& git -C $root rev-parse "${base}:$name") }
         if ($LASTEXITCODE -ne 0 -or $blob -ne $expected) { throw "Input differs: $name" }
         $hashes[$name] = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()

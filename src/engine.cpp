@@ -4859,6 +4859,13 @@ static void erase_stair_clearance(DFWorld* w,int a){
 // Scoped publication / reservation rollback, not whole-tick rollback.
 static bool reclaim_stair_footprint(DFWorld* w,int lower,int first,int second,std::array<int,2> kits,int span){
  std::array<int,3> cells{lower,first,second};auto in_footprint=[&](int a){return std::find(cells.begin(),cells.end(),a)!=cells.end();};
+ // No occupied footprint means no reclamation transaction.
+ if(std::none_of(cells.begin(),cells.end(),[&](int a){return w->structuralStockpiles.count(a)!=0;}))return false;
+ // Protect fallible support/route preflight as well as publication.
+ DFWorld backup(*w);
+ backup.tiles.changedChunks.reserve(w->tiles.changedChunks.capacity());backup.tiles.accessChangedChunks.reserve(w->tiles.accessChangedChunks.capacity());backup.tiles.wakeTiles.reserve(w->tiles.wakeTiles.capacity());backup.structuralFrontier.reserve(w->structuralFrontier.capacity());backup.structuralEvents.reserve(w->structuralEvents.capacity());backup.corridorDigs.reserve(w->corridorDigs.capacity());backup.generalDigs.reserve(w->generalDigs.capacity());
+ try{
+ static_assert(std::is_nothrow_move_assignable<DFWorld>::value,"stair reclaim rollback must not allocate");
  int source=-1,material=-1;bool any=false;
  for(int a:cells)if(w->structuralStockpiles.count(a)){if(!stair_reclaimable(w,a))return false;any=true;auto at=w->itemsByTile.find(a);if(at!=w->itemsByTile.end()&&source<0){source=a;material=*at->second.begin();}}
  if(!any)return false;
@@ -4882,9 +4889,6 @@ static bool reclaim_stair_footprint(DFWorld* w,int lower,int first,int second,st
    }
   }
  }
- DFWorld backup(*w);
- backup.tiles.changedChunks.reserve(w->tiles.changedChunks.capacity());backup.tiles.accessChangedChunks.reserve(w->tiles.accessChangedChunks.capacity());backup.tiles.wakeTiles.reserve(w->tiles.wakeTiles.capacity());backup.structuralFrontier.reserve(w->structuralFrontier.capacity());backup.structuralEvents.reserve(w->structuralEvents.capacity());backup.corridorDigs.reserve(w->corridorDigs.capacity());backup.generalDigs.reserve(w->generalDigs.capacity());
- try{
   if(source>=0){if(create){if(recycle>=0)erase_stair_clearance(w,recycle);w->structuralStockpiles.insert(dest);w->autonomousClearance.insert(dest);w->clearanceOwners.emplace(dest,span);w->free_destination_insert(dest);}w->commit_single_reservation(size_t(worker),material,dest);w->structural_restart();return true;}
   for(int a:cells)if(w->autonomousClearance.count(a))erase_stair_clearance(w,a);
   int rc=designate_construction_pair(w,lower,first,8);if(rc==-3)throw std::bad_alloc();if(rc){*w=std::move(backup);return false;}
