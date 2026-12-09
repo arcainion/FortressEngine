@@ -6098,6 +6098,40 @@ static int32_t fluid_excavate_unchecked(DFWorld* w,int32_t x,int32_t y,int32_t z
 // A deliberate edit to the foundation of a natural stair can recursively
 // invalidate navigation, release hauling and mutate structural indexes.
 // Keep the edit and all induced pruning in one rollback boundary.
+// Empty, ordinary legacy hydrology has no worker, structural or thermal
+// side effects. Stage its fallible incremental graph publication before
+// publishing terrain revisions and the journal. Other modes retain the
+// full rollback image and existing command path.
+static int32_t excavate_empty_legacy_boundary(DFWorld* w,int a,int x,int y,int z){
+ if(std::as_const(w->tiles)[a].designation)return -2;
+ if(w->recording&&w->journal.size()>=1000000)return -2;
+ try{
+  const int k=w->chunk(a);
+  auto local=w->local,components=w->components;
+  auto boundary=w->boundary[k],regions=w->regions[k];
+  auto candidates=w->portalCandidates[k];
+  const auto nav=w->nav;const auto graph=w->graph;
+  // Reserve all publication storage before touching the terrain.
+  if(w->recording)w->journal.reserve(w->journal.size()+1);
+  w->tiles.changedChunks.reserve(w->tiles.chunks.size());
+  w->tiles.accessChangedChunks.reserve(w->tiles.chunks.size());
+  if(w->tiles.trackWake)w->tiles.wakeTiles.reserve(w->tiles.wakeLimit);
+  auto& tile=w->tiles[a];const DFTile prior=tile;
+  tile.material=tile.hardness=tile.ore=0;
+  try{w->add_edges(a);}
+  catch(...){
+   tile=prior;w->local.swap(local);w->components.swap(components);
+   w->boundary[k].swap(boundary);w->regions[k].swap(regions);
+   w->portalCandidates[k]=std::move(candidates);
+   w->nav=nav;w->graph=graph;return -3;
+  }
+  // This scope has no active rescue, structural, thermal or worker state.
+  w->invalidate_rescue_topology(a);
+  w->tiles.changed(a);w->structural_restart();
+  if(w->recording)w->journal.push_back({w->s.tick,32,x,y,z});
+  return 0;
+ }catch(...){return -3;}
+}
 int32_t DF_CALL df_fluid_excavate(DFWorld* w,int32_t x,int32_t y,int32_t z){
  // Scoped legacy hydrology boundary insertion can allocate after the
  // terrain edit while publishing derived regions and portal candidates.
@@ -6105,6 +6139,13 @@ int32_t DF_CALL df_fluid_excavate(DFWorld* w,int32_t x,int32_t y,int32_t z){
  if(w&&w->fluidEnabled&&!w->structuralEnabled&&!w->thermalEnabled&&!w->surfaceNavigation&&!w->connectivityDirty){
   const int cell=w->index(x,y,z);
   if(cell>=0&&w->solid(cell)&&w->on_boundary(cell)&&!w->terrain_footprint_reserved(cell)){
+   if(!w->populatedFluid&&!w->unrestrictedFluid&&w->dwarves.empty()&&w->routes.empty()&&
+      !w->burial&&!w->concurrentRescue&&!w->incrementalStructural&&!w->adaptiveAccess&&
+      !w->immediateAccess&&!w->naturalStairRecovery&&!w->structuralHistory&&!w->coupledMagma&&
+      !w->corridorAccess&&!w->persistentAccess&&!w->adaptiveRescue&&!w->accessDig.victim&&
+      !w->componentReadinessScheduling&&w->rescueFailures.empty()&&w->rescueFrontiers.empty()&&
+      !w->local.empty()&&w->portalCandidates.size()==w->boundary.size())
+    return excavate_empty_legacy_boundary(w,cell,x,y,z);
    try{
     DFWorld backup(*w);
     backup.tiles.changedChunks.reserve(w->tiles.changedChunks.capacity());
