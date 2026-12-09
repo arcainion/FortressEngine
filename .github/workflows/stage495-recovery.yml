@@ -1,0 +1,37 @@
+name: Stage495 single-runner qualification recovery
+on:
+  push:
+    branches: [chatgpt/v4.76-connectivity-traversal]
+    paths:
+      - 'validation/stage495/**'
+      - '.github/workflows/stage495-recovery.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: stage495-recovery-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Runner and compiler preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          uname -a
+          command -v clang++ python3 git sha256sum
+          clang++ --version
+          printf 'int main(){return 0;}\n' > "$RUNNER_TEMP/smoke.cpp"
+          clang++ -std=c++17 "$RUNNER_TEMP/smoke.cpp" -o "$RUNNER_TEMP/smoke"
+          "$RUNNER_TEMP/smoke"
+      - uses: actions/checkout@v4
+      - name: Serial production compilation and qualification
+        shell: bash
+        run: bash validation/stage495/run.sh all "$RUNNER_TEMP/stage495"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage495-recovery-evidence
+          path: ${{ runner.temp }}/stage495/
