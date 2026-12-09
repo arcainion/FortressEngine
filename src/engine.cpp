@@ -6210,14 +6210,27 @@ int32_t DF_CALL df_fluid_excavate(DFWorld* w,int32_t x,int32_t y,int32_t z){
     backup.tiles.changedChunks.reserve(w->tiles.changedChunks.capacity());
     backup.tiles.accessChangedChunks.reserve(w->tiles.accessChangedChunks.capacity());
     backup.tiles.wakeTiles.reserve(w->tiles.wakeTiles.capacity());
-    backup.structuralFrontier.reserve(w->structuralFrontier.capacity());
     backup.structuralEvents.reserve(w->structuralEvents.capacity());
     backup.corridorDigs.reserve(w->corridorDigs.capacity());
     backup.generalDigs.reserve(w->generalDigs.capacity());
     static_assert(std::is_nothrow_move_assignable<DFWorld>::value,"support column excavation rollback must not allocate");
-    const int rc=fluid_excavate_unchecked(w,x,y,z);
-    if(rc)*w=std::move(backup);
-    return rc;
+    // A synchronous excavation restarts structural discovery; it never
+    // appends to the incremental frontier. Keep its original preallocated
+    // storage in the rollback image rather than reserving a second full
+    // lattice-sized queue. The working copy retains the same entries.
+    backup.structuralFrontier.swap(w->structuralFrontier);
+    int rc;
+    try{rc=fluid_excavate_unchecked(w,x,y,z);}
+    catch(...){*w=std::move(backup);return -3;}
+    if(rc){*w=std::move(backup);return rc;}
+    // Successful excavation has restarted discovery. Reclaim original
+    // queue capacity without allocation; no old entry is published.
+    if(w->incrementalStructural&&w->structuralStage==1&&
+       w->structuralHead==0&&w->structuralCursor==0&&w->structuralFrontier.empty()){
+     backup.structuralFrontier.clear();
+     backup.structuralFrontier.swap(w->structuralFrontier);
+    }
+    return 0;
    }catch(...){return -3;}
   }
  }
