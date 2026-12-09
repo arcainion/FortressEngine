@@ -2,6 +2,9 @@ name: Stage482 concentrated seam qualification
 on:
   push:
     branches: [chatgpt/v4.76-connectivity-traversal]
+    paths:
+      - 'validation/stage482/**'
+      - '.github/workflows/stage482-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

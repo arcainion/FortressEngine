@@ -2,6 +2,17 @@ name: Stage481 sparse connectivity and own-route certificate qualification
 on:
   push:
     branches: [chatgpt/v4.76-connectivity-traversal]
+    paths:
+      - 'src/**'
+      - 'include/**'
+      - 'tests/**'
+      - 'CMakeLists.txt'
+      - 'validation/stage471/**'
+      - 'validation/stage474/**'
+      - 'validation/stage476/**'
+      - 'validation/stage480/**'
+      - 'validation/stage481/**'
+      - '.github/workflows/stage481-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

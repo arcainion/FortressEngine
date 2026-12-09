@@ -1,0 +1,7 @@
+# v4.81 — scoped warm legacy boundary excavation transaction
+
+Baseline caf10f4e0de846b32fdac441bbd878bed7aa0983. Stage483 3/3 passed; Stage484 both populated differential/fault and paired benchmarks passed. Stage485 paired failed before compile: global stage-number substitution corrupted baseline SHA 7e567948457c2f54cfedef59de37dcff0d19f85d. Correct exact SHA in Stage485/486. Prior Stage485 dependency jobs not yet reconciled.
+
+Production: protect actual public excavation of a solid chunk-boundary cell in warm nonstructural, nonthermal legacy hydrology with an existing DFWorld rollback image. Preserve tile queue capacities in rollback image, restore on nonzero result. No structural/thermal mutation guarantees added. Cost: additional full logical world copy for this scoped path; copy-on-write pages retained, performance not yet measured. Stage486 exhaustively injects ordinary allocation rejection into this scoped public command from a legal journaled warm fixture and checks canonical bytes, journal count, cache counters and same-world retry. No whole-tick or remote support claim.
+
+CI: Stage481 retains production-triggered cumulative suite; Stage482–485 only run automatically when their own probes/workflows change, remain manually dispatchable. Stage486 triggers on production and probe changes. No cancellations or previous evidence deletion. Status candidate, qualification pending; series open.

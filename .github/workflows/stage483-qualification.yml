@@ -2,6 +2,9 @@ name: Stage483 portal candidate cache qualification
 on:
   push:
     branches: [chatgpt/v4.76-connectivity-traversal]
+    paths:
+      - 'validation/stage483/**'
+      - '.github/workflows/stage483-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

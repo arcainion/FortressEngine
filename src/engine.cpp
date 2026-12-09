@@ -6099,6 +6099,24 @@ static int32_t fluid_excavate_unchecked(DFWorld* w,int32_t x,int32_t y,int32_t z
 // invalidate navigation, release hauling and mutate structural indexes.
 // Keep the edit and all induced pruning in one rollback boundary.
 int32_t DF_CALL df_fluid_excavate(DFWorld* w,int32_t x,int32_t y,int32_t z){
+ // Scoped legacy hydrology boundary insertion can allocate after the
+ // terrain edit while publishing derived regions and portal candidates.
+ // Protect the warm-cache path, without changing structural/thermal modes.
+ if(w&&w->fluidEnabled&&!w->structuralEnabled&&!w->thermalEnabled&&!w->surfaceNavigation&&!w->connectivityDirty){
+  const int cell=w->index(x,y,z);
+  if(cell>=0&&w->solid(cell)&&w->on_boundary(cell)&&!w->terrain_footprint_reserved(cell)){
+   try{
+    DFWorld backup(*w);
+    backup.tiles.changedChunks.reserve(w->tiles.changedChunks.capacity());
+    backup.tiles.accessChangedChunks.reserve(w->tiles.accessChangedChunks.capacity());
+    backup.tiles.wakeTiles.reserve(w->tiles.wakeTiles.capacity());
+    static_assert(std::is_nothrow_move_assignable<DFWorld>::value,"legacy boundary excavation rollback must not allocate");
+    const int rc=fluid_excavate_unchecked(w,x,y,z);
+    if(rc)*w=std::move(backup);
+    return rc;
+   }catch(...){return -3;}
+  }
+ }
  if(!w||!w->stagedTerrainRecovery||w->naturalStairs.empty())return fluid_excavate_unchecked(w,x,y,z);
  int a=w->index(x,y,z);bool affects=false;
  if(a>=0&&w->solid(a))for(int lower:w->naturalStairs){for(int b=w->neighbors(lower)[4];b>=0;b=w->neighbors(b)[4])if(b==a){affects=true;break;}if(affects)break;}
