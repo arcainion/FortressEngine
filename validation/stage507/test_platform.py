@@ -11,7 +11,7 @@ hashes={k:{v} for k,v in inputs.items()}
 s=dict(expected,version=VERSION,status="WINDOWS_UNITY_PLATFORM_PASS",nativeOnly=False,verifyInputsOnly=False,failure=None,feature=221,abi=1,sourceSha256=inputs["src/engine.cpp"],registrySha256=inputs["validation/stage471/registry.json"],dllSha256="a"*64,playerDllSha256="a"*64,manifestSha256=sha(enc(inputs)))
 s.update({k:"PASS" for k in GATES})
 data={n:b"synthetic" for n in REQUIRED}
-data.update({STATUS:enc(s),INPUTS:enc(inputs),RECEIPTS:enc([{"log":n,"exitCode":0} for n in sorted(LOGS)]),JUNIT:("<testsuite>"+"".join(f'<testcase name="{n}" status="run"/>' for n in sorted(tests))+"</testsuite>").encode(),"native-consumer.log":"\n".join(NATIVE).encode(),"foundation-acceptance.log":b"FOUNDATION_DEPENDENT_RESCUE_PASS","unity-build-pass.txt":b"UNITY_WINDOWS_PLAYER_BUILD_PASS","unity-runtime-pass.txt":"\n".join(PROOF).encode(),"unity-runtime.log":("\n".join(RUNTIME+[f"WINDOWS_MEMORY_SAMPLE cycle={i} privateBytes=100000 workingSetBytes=100000" for i in list(range(10,101,10))+[101]])+"\n").encode()})
+data.update({STATUS:enc(s),INPUTS:enc(inputs),RECEIPTS:enc([{"log":n,"exitCode":0} for n in sorted(LOGS)]),JUNIT:("<testsuite>"+"".join(f'<testcase name="{n}" status="run"/>' for n in sorted(tests))+"</testsuite>").encode(),"native-consumer.log":"\n".join(NATIVE).encode(),"foundation-acceptance.log":b"FOUNDATION_DEPENDENT_RESCUE_PASS","unity-build-pass.txt":b"UNITY_WINDOWS_PLAYER_BUILD_PASS","unity-runtime-pass.txt":"\n".join(PROOF).encode(),"unity-runtime.log":("\n".join(list(RUNTIME)+[f"WINDOWS_MEMORY_SAMPLE cycle={i} privateBytes=100000 workingSetBytes=100000" for i in list(range(10,101,10))+[101]])+"\n").encode()})
 def index(d): d[INDEX]=enc({"version":VERSION,"files":{n:sha(b) for n,b in d.items() if n!=INDEX}})
 index(data)
 count=0
@@ -56,3 +56,11 @@ with tempfile.TemporaryDirectory() as t:
     except ValueError:count+=1
     else:raise AssertionError("unsafe path accepted")
 print(f"PASS synthetic platform evidence contract {count}/{count}; licensed Unity NOT_RUN")
+
+# Exercise the actual Git binding separately from synthetic payload checks.
+# This is source qualification only, not a real platform receipt.
+head=git("rev-parse","HEAD").decode().strip()
+contract,registered,real_hashes=load_contract({STATUS:enc({"checkoutCommit":head})})
+assert len(registered)==589 and len(real_hashes)>=1299
+assert contract["checkoutCommit"]==head and contract["candidateEngineBlob"]==git("rev-parse","HEAD:src/engine.cpp").decode().strip()
+print(f"PASS real frozen Git input digest contract tests={len(registered)} inputs={len(real_hashes)}; licensed Unity NOT_RUN")

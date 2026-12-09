@@ -13,3 +13,6 @@ Return actual platform-evidence.zip (or raw evidence if packaging fails). On a c
 python validation/stage507/verify_platform.py path/to/platform-evidence.zip
 ```
 Verifier rejects preflight/native-only/failed receipts, wrong version/checkout/tree, incomplete or tampered evidence hashes, missing/failed process exits, wrong 589 test inventory, missing native/managed replay/ABI/foundation/build/runtime markers, DLL hash disagreement, missing or excessive memory samples. Checks input manifest against exact Git blobs (allow Windows CRLF text). Hashes establish internal consistency, not independent proof of host execution or authenticity; owner must accept evidence provenance. Synthetic tests are not real Unity evidence. No licensed run or closure waiver exists. Formal closure remains NOT_APPROVED.
+
+## Stage507 corrective follow-up
+Initial candidate 52e6562ed3c10a46346a442575065ee00ca68a1b, run 48416708919, job 148706678829 passed the native source equivalence verifier but synthetic fixture construction failed with tuple/list concatenation before native compilation. Corrected list conversion and added actual Git-blob digest contract execution. No native source changes. Fresh rerun required.
