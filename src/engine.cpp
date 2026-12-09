@@ -4844,13 +4844,15 @@ static bool provision_clearance(DFWorld* w,int target,int span){
  }
 // Only idle autonomous cells or cells containing a single unreserved stored
 // ore item are eligible. Never repurpose user storage or industrial inputs.
-static bool stair_reclaimable(DFWorld* w,int a){
+static bool stair_reclaimable(const DFWorld* w,int a){
  if(!w->autonomousClearance.count(a)||!w->structuralStockpiles.count(a)||a==w->kitchen||w->structuralWorkshops.count(a)||w->construction_owned(a)||w->salvage_reserved(a)||w->bridge_column_site(a))return false;
  for(const auto& d:w->dwarves)if(d.health&&w->index(d.x,d.y,d.z)==a)return false;
  for(const auto& v:w->items)if((v.state==1||v.state==2||v.state==9||v.state==13)&&(v.tile==a||v.destination==a))return false;
  auto at=w->itemsByTile.find(a);if(at==w->itemsByTile.end())return w->clearance_idle(a);
  if(at->second.size()!=1)return false;int id=*at->second.begin();const auto& v=w->items[id];
- return v.type==2&&v.state==3&&!v.worker&&w->materialAvailable[2].count(id)&&!w->unsafe_item_source(id)&&!w->bridge_kit_for_other_job(id,-1);
+ // Ore is never a bridge kit; the generic predicate at staging -1 only
+ // additionally screens exclusive terrain-project ownership for type 2.
+ return v.type==2&&v.state==3&&!v.worker&&w->materialAvailable[2].count(id)&&!w->unsafe_item_source(id)&&!w->terrain_project_kit(id);
 }
 static void erase_stair_clearance(DFWorld* w,int a){
  w->freeStockpiles.erase(a);w->structuralStockpiles.erase(a);w->autonomousClearance.erase(a);w->clearanceOwners.erase(a);
@@ -4896,7 +4898,9 @@ static bool reclaim_stair_footprint(DFWorld* w,int lower,int first,int second,st
  // read-only screen and the isolated candidate in this single-threaded tick.
  bool occupied=false;
  for(int a:{lower,first,second})if(w->structuralStockpiles.count(a)){
-  if(!w->autonomousClearance.count(a))return false;
+  // All eligibility checks here are read-only and allocation-free. Keep
+  // candidate validation as a defensive second screen.
+  if(!stair_reclaimable(w,a))return false;
   occupied=true;
  }
  if(!occupied)return false;
