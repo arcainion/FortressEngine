@@ -6141,6 +6141,34 @@ static int32_t excavate_empty_legacy_boundary(DFWorld* w,int a,int x,int y,int z
  }catch(...){return -3;}
 }
 int32_t DF_CALL df_fluid_excavate(DFWorld* w,int32_t x,int32_t y,int32_t z){
+ // A completed support column can own resources and induce remote surface
+ // destruction. Preserve the entire logical state until the public edit
+ // succeeds. Narrow scope: nonthermal structural support-graph worlds
+ // without advanced built-kit or stair dependency modes.
+ if(w&&w->structuralEnabled&&w->surfaceNavigation&&w->graphSupport&&
+    !w->thermalEnabled&&!w->builtKitProvenance&&!w->staircaseSupport&&
+    !w->naturalStairRecovery&&!w->debrisImpact){
+  const int cell=w->index(x,y,z);
+  if(cell>=0&&w->solid(cell)&&w->completed_column(cell)&&
+     !w->destroyedColumns.count(cell)&&!w->terrain_footprint_reserved(cell)&&
+     !std::as_const(w->tiles)[cell].designation){
+   try{
+    DFWorld backup(*w);
+    backup.tiles.changedChunks.reserve(w->tiles.changedChunks.capacity());
+    backup.tiles.accessChangedChunks.reserve(w->tiles.accessChangedChunks.capacity());
+    backup.tiles.wakeTiles.reserve(w->tiles.wakeTiles.capacity());
+    backup.structuralFrontier.reserve(w->structuralFrontier.capacity());
+    backup.structuralEvents.reserve(w->structuralEvents.capacity());
+    backup.corridorDigs.reserve(w->corridorDigs.capacity());
+    backup.generalDigs.reserve(w->generalDigs.capacity());
+    static_assert(std::is_nothrow_move_assignable<DFWorld>::value,"support column excavation rollback must not allocate");
+    const int rc=fluid_excavate_unchecked(w,x,y,z);
+    if(rc)*w=std::move(backup);
+    return rc;
+   }catch(...){return -3;}
+  }
+ }
+
  // Scoped legacy hydrology boundary insertion can allocate after the
  // terrain edit while publishing derived regions and portal candidates.
  // Protect the warm-cache path, without changing structural/thermal modes.
