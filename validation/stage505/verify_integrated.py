@@ -31,9 +31,10 @@ def verify(xml, log):
         return matches[0]
     a=one(r"^STAIR_INTEGRATED_ADMISSION elapsed=181 warm=PASS cold=PASS fault_retry=PASS journal_silent=PASS$")
     b=one(r"^STAIR_EXTERNAL_SUFFIX elapsed=200 commands=2 ordered_intent=PASS$")
+    p=one(r"^STAIR_PAUSED_REPLAY endpoint_rejection=PASS interior_api=PASS checkpoint=PASS$")
     d=one(r"^saturated bottom-up physical access PASS ticks=(\d+)$")
     e=one(r"^STAIR_INTEGRATED_REPLAY elapsed=(\d+) suffix_commands=(\d+) original_and_recovered=PASS$")
-    require(a.start()<b.start()<d.start()<e.start(),"out-of-order evidence")
+    require(a.start()<b.start()<p.start()<d.start()<e.start(),"out-of-order evidence")
     require(int(d.group(1))==int(e.group(1))>200 and int(e.group(2))>=2,"inconsistent recovery ticks or empty suffix")
     print(f"PASS integrated saturated stair admission and recovered suffix replay ticks={e.group(1)} commands={e.group(2)}")
 if __name__=="__main__":

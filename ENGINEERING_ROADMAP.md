@@ -1,3 +1,11 @@
+# Current v0.35.8d.4d.2g.4.102 — Corrected public bridge intent and intermediate replay
+
+**SERIES OPEN / FRESH QUALIFICATION PENDING.** v4.101 Stage505 native tests passed admission 181 then failed because the fixture passed a bank coordinate to the interior-only bridge-intent API. Four saturated ledger jobs and evidence contract passed. v4.102 uses geometry-verified interior coordinates, tests endpoint rejection, and requires exact paused-state replay before resuming. Production engine frozen. Stage496 trigger includes native test and engine changes. See `ENGINEERING_V35_8D4D2G4_102.md` and `validation/stage505/closure.json`.
+
+**Next:** recover Stage506 and fresh cumulative gates; licensed Unity runtime qualification or explicit scoped disposition remains required before formal series closure.
+
+---
+
 # Current v0.35.8d.4d.2g.4.101 — Integrated bounded stair closure evidence repair
 
 **SERIES OPEN / FRESH QUALIFICATION PENDING.** Parent v4.100 native 589/589 Windows, ABI/replay PASS; Stage504 native integrated executables PASS but evidence verifier failed on late marker, four ledger jobs PASS. Stage505 repairs evidence handling and requires nonempty external suffix replay. Production engine frozen. Historical v4.99 18/18 workflows passed, maximum empty publication peak 412 bytes, occupied peak 1,295,448 bytes, cap recycling qualified. See `ENGINEERING_V35_8D4D2G4_101.md` and `validation/stage505/closure.json`.

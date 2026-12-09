@@ -3,6 +3,9 @@ on:
   push:
     branches: [chatgpt/v4.76-connectivity-traversal]
     paths:
+      - 'src/**'
+      - 'include/**'
+      - 'tests/physical_bridge_atomic.cpp'
       - 'validation/stage496/**'
       - '.github/workflows/stage496-portability.yml'
       - 'Qualify-WindowsUnity-Current.ps1'

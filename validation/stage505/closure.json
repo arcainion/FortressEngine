@@ -1,9 +1,9 @@
 {
   "series": "0.35.8d.4d.2g.4",
-  "candidate": "0.35.8d.4d.2g.4.101",
-  "parent": "5f86b3ce6cb4585d333ed05de80bfc608759f3dc",
+  "candidate": "0.35.8d.4d.2g.4.102",
+  "parent": "96ba198e3abf48ac5c1ee9bd36272109b2df4bd2",
   "engine_blob": "03d6c2f196594c759e88720b83881c1af635f180",
-  "test_blob": "702640319b34cd26ca04e3f31061a55fc929a386",
+  "test_blob": "8ce50e7bf4fd522239dd1a474387adddd96baa66",
   "baseline": {
     "commit": "83eb42405e649d92e8d39ceb362c9d0a51cb0645",
     "workflows_passed": 18,
@@ -61,10 +61,24 @@
       "run": 48381850257,
       "preflight": "PASS",
       "licensed_unity": "NOT_RUN"
-    }
+    },
+    "stage505": {
+      "run": 48388235188,
+      "jobs_passed": 5,
+      "jobs_total": 7,
+      "ledger_faults": 28,
+      "evidence_contract": "PASS",
+      "native_integrated": "FAIL_ENDPOINT_TEST_COORDINATE",
+      "native_failure_jobs": [
+        148604504100,
+        148604504102
+      ],
+      "admission_elapsed": 181
+    },
+    "note": "Stage504 and Stage496 entries reference v4.100; v4.101 Stage505 ledger and evidence contract pass, native integration fails at endpoint test."
   },
   "fresh_gates": {
-    "stage505": "PENDING",
+    "stage506": "PENDING",
     "windows_native_abi": "PENDING",
     "licensed_unity": "NOT_RUN",
     "closure": "NOT_APPROVED"

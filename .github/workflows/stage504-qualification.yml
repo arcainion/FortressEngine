@@ -1,4 +1,4 @@
-name: Stage505 integrated closure evidence repair and consolidation
+name: Stage506 corrected public bridge intent and intermediate replay
 on:
   push:
     branches: [chatgpt/v4.76-connectivity-traversal]
@@ -39,7 +39,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: stage505-msvc
+          name: stage506-msvc
           path: ${{ runner.temp }}/stage504/
   clang:
     runs-on: ubuntu-24.04
@@ -61,7 +61,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: stage505-clang
+          name: stage506-clang
           path: evidence/
   ledger-clang:
     runs-on: ubuntu-24.04
@@ -86,7 +86,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: stage505-ledger-clang-${{ matrix.mode }}
+          name: stage506-ledger-clang-${{ matrix.mode }}
           path: evidence/
   ledger-msvc:
     runs-on: windows-2022
@@ -115,7 +115,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: stage505-ledger-msvc-${{ matrix.mode }}
+          name: stage506-ledger-msvc-${{ matrix.mode }}
           path: evidence/
   evidence-contract:
     runs-on: ubuntu-24.04

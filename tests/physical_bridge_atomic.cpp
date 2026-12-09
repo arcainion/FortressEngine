@@ -309,11 +309,29 @@ int main(int argc,char** argv){
    // journal order matters but net authoritative intent is unchanged.
    if(stairPartial&&elapsed==200){
     CHECK(stairIntegrated&&w->bridge_intent(other)==0);
-    auto before=snap(w.get());int count=df_journal_count(w.get());auto xyz=w->pos(other);
+    auto before=snap(w.get());int count=df_journal_count(w.get());
+    int stride=0,length=0;CHECK(w->bridge_geometry(other,w->bridgePlans.at(other),stride,length)&&length>=2);
+    const int interior=other+stride;CHECK(w->bridge_span(interior).first==other);
+    auto bank=w->pos(other);auto xyz=w->pos(interior);
+    int32_t intent=-1;
+    // Endpoint rejection is part of the current public API contract.
+    CHECK(df_get_bridge_span_intent(w.get(),bank[0],bank[1],bank[2],&intent)==0);
+    CHECK(df_set_bridge_span_intent(w.get(),bank[0],bank[1],bank[2],1)==-2);
+    CHECK(df_journal_count(w.get())==count&&snap(w.get())==before);
+    CHECK(df_get_bridge_span_intent(w.get(),xyz[0],xyz[1],xyz[2],&intent)==1&&intent==0);
     CHECK(!df_set_bridge_span_intent(w.get(),xyz[0],xyz[1],xyz[2],1)&&w->bridge_intent(other)==1);
+    CHECK(df_get_bridge_span_intent(w.get(),xyz[0],xyz[1],xyz[2],&intent)==1&&intent==1);
+    // Verify a nontrivial paused checkpoint, not only the net-zero pair.
+    std::vector<DFCommand> partialJournal(df_journal_count(w.get()));
+    CHECK(df_journal_copy(w.get(),partialJournal.data(),int(partialJournal.size()))==int(partialJournal.size()));
+    CHECK(partialJournal.size()>stairResumeJournal&&partialJournal.back().kind==158&&partialJournal.back().a==other&&partialJournal.back().b==1);
+    const auto paused=snap(w.get());CHECK(paused!=before);
+    World pausedReplay(df_replay(stairResume.data(),uint32_t(stairResume.size()),partialJournal.data()+stairResumeJournal,int(partialJournal.size()-stairResumeJournal),w->s.tick),df_destroy);
+    CHECK(pausedReplay&&pausedReplay->bridge_intent(other)==1&&snap(pausedReplay.get())==paused&&!df_audit_logistics(pausedReplay.get()));
     CHECK(!df_set_bridge_span_intent(w.get(),xyz[0],xyz[1],xyz[2],0)&&w->bridge_intent(other)==0);
     CHECK(df_journal_count(w.get())==count+2&&snap(w.get())==before&&!df_audit_logistics(w.get()));
     std::cout<<"STAIR_EXTERNAL_SUFFIX elapsed=200 commands=2 ordered_intent=PASS"<<std::endl;
+    std::cout<<"STAIR_PAUSED_REPLAY endpoint_rejection=PASS interior_api=PASS checkpoint=PASS"<<std::endl;
    }
    for(size_t i=0;i<w->dwarves.size();++i)if(w->nutrition[i]>=0&&w->dwarves[i].food>=3000&&w->dwarves[i].drink>=3000)earlyNourish=true;
    // Probe the exact buffer publication boundary on a clone, leaving the
