@@ -13,3 +13,6 @@ Return platform-evidence.zip. Use:
 python validation/stage508/release_gate.py --bundle platform-evidence.zip
 ```
 Review returned binding and statement. A genuine owner may explicitly provide a separate JSON containing those exact binding fields plus decision APPROVE_SERIES_CLOSURE, statement matching statement_to_review, and approved_by. Then invoke with --approval path/to/approval.json. Do not create real approval on behalf of owner. Evidence hashes prove consistency, not authenticity. No closure commit or tag until actual evidence and genuine owner authorization are available. No more version-only iterations while waiting for external gate.
+
+## Closure gate hardening
+Stage508 initial run 48421689164 job 148724361177 passed 19/19 and produced a blocked-closure receipt. Additional gate checks bind all 1557 input blobs across accepted native, refreshed and current commits; reject dirty tracked qualification inputs and untracked production or retained fixtures; reject malformed platform checkout/DLL digests and placeholder owner declarations. CLI negative cases cover approval without bundle, invalid ZIP, and a deliberately dirty tracked input restored after test. No actual approval or platform evidence. Fresh Stage508 required.

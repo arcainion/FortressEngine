@@ -21,6 +21,8 @@ def sha(b): return hashlib.sha256(b).hexdigest()
 def binding(m,receipt,bundle_sha):
     require(receipt.get("status")=="EVIDENCE_CONSISTENT_OWNER_ACCEPTANCE_REQUIRED","platform evidence not verified")
     require(platform.hashval(bundle_sha),"invalid bundle digest")
+    require(isinstance(receipt.get("checkout"),str) and len(receipt["checkout"])==40 and all(c in "0123456789abcdef" for c in receipt["checkout"]),"invalid platform checkout")
+    require(platform.hashval(receipt.get("bundle_dll_sha256")),"invalid player DLL digest")
     return {"schema":SCHEMA,"series":m["series"],"candidate":m["candidate"],
             "qualified_native_commit":m["refreshed_acceptance"]["qualified_commit"],
             "engine_blob":m["engine_blob"],"test_blob":m["test_blob"],
@@ -38,6 +40,7 @@ def decide(m,receipt,bundle_sha,approval=None):
     require(approval["decision"]=="APPROVE_SERIES_CLOSURE" and approval["statement"]==STATEMENT,"missing explicit closure approval")
     owner=approval["approved_by"]
     require(isinstance(owner,str) and bool(owner.strip()) and len(owner)<=256,"missing owner identity")
+    require(owner.strip().upper() not in {"REPLACE_ME","PENDING","NOT_APPROVED"},"placeholder owner identity")
     result.update(status="READY_FOR_OWNER_AUTHORIZED_CLOSURE_COMMIT",approved_by=owner)
     return result
 def verify_release_manifest(m):
@@ -50,7 +53,18 @@ def verify_release_manifest(m):
     require(m["fresh_gates"]["licensed_unity"]=="NOT_RUN" and m["fresh_gates"]["closure"]=="NOT_APPROVED","unexpected committed closure state")
     head=platform.git("rev-parse","HEAD").decode().strip()
     require(subprocess.run(["git","-C",str(ROOT),"merge-base","--is-ancestor",r["qualified_commit"],head]).returncode==0,"native closure source is not ancestor")
-    require(platform.tree(head)==platform.tree(r["qualified_commit"]),"native/managed/fixture inputs changed")
+    actual=platform.tree(head)
+    require(actual==platform.tree(r["qualified_commit"])==platform.tree(a["qualified_commit"])==platform.tree(r["source_equivalent_commit"]),"native/managed/fixture inputs changed")
+    require(len(actual)==1557 and actual["src/engine.cpp"]==m["engine_blob"] and actual["tests/physical_bridge_atomic.cpp"]==m["test_blob"],"wrong native input inventory or source binding")
+    # A committed tree is not sufficient if the executing checkout is dirty.
+    # Guard tracked inputs and qualification scripts; evidence may be untracked.
+    guarded=(*platform.SCOPES,"Qualify-WindowsUnity-Current.ps1","validation/stage505","validation/stage507","validation/stage508")
+    require(subprocess.run(["git","-C",str(ROOT),"diff","--quiet","HEAD","--",*guarded]).returncode==0,"dirty qualification inputs")
+    require(subprocess.run(["git","-C",str(ROOT),"diff","--quiet","HEAD","--","validation",":(exclude)validation/stage505/**",":(exclude)validation/stage507/**",":(exclude)validation/stage508/**"]).returncode==0,"dirty retained validation inputs")
+    for n in platform.git("ls-files","--others","--exclude-standard","-z","--",*platform.SCOPES,"validation").split(b"\0"):
+        if not n:continue
+        name=n.decode()
+        require(not(any(name==q or name.startswith(q+"/") for q in platform.SCOPES) or name.endswith((".initial",".journal",".expected"))),"untracked production or fixture input: "+name)
     require(platform.git("rev-parse","HEAD:Qualify-WindowsUnity-Current.ps1").decode().strip()==p["harness_blob"],"harness blob changed")
 def verify_bundle(path):
     # Read a bounded snapshot once. Verification and approval digest refer
