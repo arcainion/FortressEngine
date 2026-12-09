@@ -3,6 +3,7 @@
 #include <iostream>
 #include <chrono>
 #include <cstdint>
+#include <string>
 static bool measure_allocations=false;
 static uint64_t measured_bytes=0,measured_calls=0;
 static long fail_after=-1;

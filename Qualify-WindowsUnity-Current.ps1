@@ -5,6 +5,7 @@
 param(
     [string]$UnityEditor,
     [switch]$NativeOnly,
+    [switch]$VerifyInputsOnly,
     [ValidateRange(1,32)][int]$Jobs = 2,
     [ValidateRange(1,32)][int]$TestJobs = 1,
     [ValidateRange(60,86400)][int]$UnityTimeoutSeconds = 3600,
@@ -13,7 +14,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = [System.IO.Path]::GetFullPath($PSScriptRoot)
 if ($env:OS -ne 'Windows_NT' -or -not [Environment]::Is64BitProcess) { throw 'Run this script in 64-bit Windows PowerShell or pwsh.' }
-if (-not $NativeOnly) {
+if (-not $NativeOnly -and -not $VerifyInputsOnly) {
     if ([string]::IsNullOrWhiteSpace($UnityEditor)) { throw 'Supply -UnityEditor with the exact licensed Unity.exe path, or explicitly use -NativeOnly.' }
     $UnityEditor = (Resolve-Path -LiteralPath $UnityEditor).Path
     if (-not (Test-Path -LiteralPath $UnityEditor -PathType Leaf)) { throw 'Unity executable not found.' }
@@ -23,7 +24,7 @@ $run = Join-Path $EvidenceRoot ((Get-Date).ToString('yyyyMMdd-HHmmss-fff') + '-'
 New-Item -ItemType Directory -Path $run | Out-Null
 $build = Join-Path $run 'native-build'
 $statePath = Join-Path $run 'qualification-status.json'
-$state = [ordered]@{ version='0.35.8d.4d.2g.4.91'; baselineCommit='8b5dc271a1a0155b12d21b03d0838b34571b13c0'; checkoutCommit=$null; feature=221; abi=1; status='IN_PROGRESS'; nativeBuild='NOT_RUN'; ctest='NOT_RUN'; nativeAbiAndReplay='NOT_RUN'; foundationRecovery='NOT_RUN'; unityPlayerBuild='NOT_RUN'; unityPlayerRuntime='NOT_RUN'; memorySmoke='NOT_RUN'; sourceSha256=$null; dllSha256=$null; playerDllSha256=$null; failure=$null; evidence=$run; frozenInputsBefore='NOT_RUN'; frozenInputsAfter='NOT_RUN'; manifestSha256=$null; registrySha256=$null; nativeOnly=[bool]$NativeOnly; jobs=$Jobs; testJobs=$TestJobs }
+$state = [ordered]@{ version='0.35.8d.4d.2g.4.92'; portabilityTestBlob='0ac2b8da13ebdf699372ba9d32ac29fe1343e998'; baselineCommit='8b5dc271a1a0155b12d21b03d0838b34571b13c0'; checkoutCommit=$null; feature=221; abi=1; status='IN_PROGRESS'; nativeBuild='NOT_RUN'; ctest='NOT_RUN'; nativeAbiAndReplay='NOT_RUN'; foundationRecovery='NOT_RUN'; unityPlayerBuild='NOT_RUN'; unityPlayerRuntime='NOT_RUN'; memorySmoke='NOT_RUN'; sourceSha256=$null; dllSha256=$null; playerDllSha256=$null; failure=$null; evidence=$run; frozenInputsBefore='NOT_RUN'; frozenInputsAfter='NOT_RUN'; manifestSha256=$null; registrySha256=$null; nativeOnly=[bool]$NativeOnly; verifyInputsOnly=[bool]$VerifyInputsOnly; jobs=$Jobs; testJobs=$TestJobs }
 $registryPath = Join-Path $root 'validation/stage471/registry.json'
 $receipts = New-Object System.Collections.ArrayList
 $script:inputHashes = $null
@@ -38,7 +39,8 @@ function Verify-FrozenInputs {
     $state.checkoutCommit = [string]$head
     & git -C $root merge-base --is-ancestor $base HEAD
     if ($LASTEXITCODE -ne 0) { throw 'Accepted production revision is not an ancestor of checkout.' }
-    & git -C $root diff --quiet $base HEAD -- @paths
+    # Only the explicitly identified test-header fix is permitted relative to the accepted baseline.
+    & git -C $root diff --quiet $base HEAD -- @paths ':(exclude)tests/physical_bridge_atomic.cpp'
     if ($LASTEXITCODE -ne 0) { throw 'Accepted production or managed input differs.' }
     # Enumerate exact fixture triples from the accepted tree; compare the
     # complete tracked inventory as well as file content before/after.
@@ -56,7 +58,11 @@ function Verify-FrozenInputs {
         # Git filters normalize checkout CRLF for comparison to the exact blob.
         $blob = (& git -C $root hash-object "--path=$name" -- $file)
         if ($LASTEXITCODE -ne 0) { throw "Cannot hash input: $name" }
-        $expected = (& git -C $root rev-parse "${base}:$name")
+        if ($name -ceq 'tests/physical_bridge_atomic.cpp') {
+            $expected = $state.portabilityTestBlob
+            $headBlob = (& git -C $root rev-parse "HEAD:$name")
+            if ($LASTEXITCODE -ne 0 -or $headBlob -ne $expected) { throw 'Portability test blob differs from approved header fix.' }
+        } else { $expected = (& git -C $root rev-parse "${base}:$name") }
         if ($LASTEXITCODE -ne 0 -or $blob -ne $expected) { throw "Input differs: $name" }
         $hashes[$name] = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
     }
@@ -125,6 +131,16 @@ function Invoke-UnityProcess {
 function Require-LogText { param([string]$File,[string]$Text) if (-not (Test-Path -LiteralPath $File) -or -not (Select-String -LiteralPath $File -SimpleMatch $Text -Quiet)) { throw "Required evidence absent: $Text in $File" } }
 Write-State
 try {
+    if ($VerifyInputsOnly) {
+        $state.sourceSha256 = (Get-FileHash -LiteralPath (Join-Path $root 'src/engine.cpp') -Algorithm SHA256).Hash.ToLowerInvariant()
+        Verify-FrozenInputs
+        $state.frozenInputsBefore='PASS'
+        Verify-FrozenInputs
+        $state.frozenInputsAfter='PASS'
+        $state.status='INPUTS_VERIFIED_UNITY_NOT_RUN'; Write-State
+        Write-Host "PASS current Unity qualification input verification: $run"
+        return
+    }
     $cmake = (Get-Command cmake -CommandType Application | Select-Object -First 1).Source
     $ctest = (Get-Command ctest -CommandType Application | Select-Object -First 1).Source
     $state.sourceSha256 = (Get-FileHash -LiteralPath (Join-Path $root 'src/engine.cpp') -Algorithm SHA256).Hash.ToLowerInvariant()

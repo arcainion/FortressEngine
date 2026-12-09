@@ -1,0 +1,41 @@
+name: Stage497 current Windows Unity harness preflight
+on:
+  push:
+    branches: [chatgpt/v4.76-connectivity-traversal]
+    paths:
+      - 'validation/stage497/**'
+      - '.github/workflows/stage497-preflight.yml'
+      - 'Qualify-WindowsUnity-Current.ps1'
+      - 'tests/physical_bridge_atomic.cpp'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  frozen-inputs:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate current harness syntax and exact frozen inputs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tokens=$null; $errors=$null
+          [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'Qualify-WindowsUnity-Current.ps1').Path,[ref]$tokens,[ref]$errors)
+          if ($errors.Count) { throw ($errors | Out-String) }
+          $e=Join-Path $env:RUNNER_TEMP 'stage497'
+          & ./Qualify-WindowsUnity-Current.ps1 -VerifyInputsOnly -EvidenceRoot $e
+          $runs=@(Get-ChildItem $e -Directory)
+          if ($runs.Count -ne 1) { throw 'Unexpected receipt inventory' }
+          $state=Get-Content (Join-Path $runs[0].FullName 'qualification-status.json') -Raw | ConvertFrom-Json
+          if ($state.status -ne 'INPUTS_VERIFIED_UNITY_NOT_RUN' -or $state.frozenInputsBefore -ne 'PASS' -or $state.frozenInputsAfter -ne 'PASS' -or $state.checkoutCommit -ne (git rev-parse HEAD) -or $state.unityPlayerRuntime -ne 'NOT_RUN') { throw 'Input preflight receipt rejected' }
+          $manifest=Get-Content (Join-Path $runs[0].FullName 'current-input-sha256.json') -Raw | ConvertFrom-Json
+          if (@($manifest.PSObject.Properties | Where-Object { $_.Name -match '\.initial$' }).Count -ne 433) { throw 'Replay inventory mismatch' }
+          Write-Host 'PASS current Unity input preflight; licensed execution NOT_RUN'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage497-unity-input-preflight
+          path: ${{ runner.temp }}/stage497/
