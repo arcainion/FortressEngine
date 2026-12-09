@@ -1,3 +1,11 @@
+# Current v0.35.8d.4d.2g.4.101 — Integrated bounded stair closure evidence repair
+
+**SERIES OPEN / FRESH QUALIFICATION PENDING.** Parent v4.100 native 589/589 Windows, ABI/replay PASS; Stage504 native integrated executables PASS but evidence verifier failed on late marker, four ledger jobs PASS. Stage505 repairs evidence handling and requires nonempty external suffix replay. Production engine frozen. Historical v4.99 18/18 workflows passed, maximum empty publication peak 412 bytes, occupied peak 1,295,448 bytes, cap recycling qualified. See `ENGINEERING_V35_8D4D2G4_101.md` and `validation/stage505/closure.json`.
+
+**Next:** recover Stage505 and fresh cumulative gates, obtain licensed Unity runtime qualification or explicit scoped disposition, then request formal v4-series closure approval.
+
+---
+
 # Current v0.35.8d.4d.2g.4.66 — Structural landing qualification and scaled autonomous reconstruction
 
 **TARGETED VALIDATED / SERIES OPEN.** Both previously outstanding maximum-world structural landing and repeated profile tests passed; structural closure qualification 16/16 cumulative. 353/589 registered native passes, 433/433 frozen ELF clean replays retained. Prepared 12,288-cell concurrent reconstruction passed complete autonomous ticks after admission, both kits installed and deterministic replay verified. Maximum-world protected landing equivalence is not exhaustive injected rollback. Medium/max autonomous recovery, remaining native regressions, conflict scope and Windows/Unity acceptance remain open. See `ENGINEERING_V35_8D4D2G4_66.md` and `validation/stage471/`.

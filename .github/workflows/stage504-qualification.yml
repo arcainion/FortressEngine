@@ -1,4 +1,4 @@
-name: Stage504 integrated bounded stair closure
+name: Stage505 integrated closure evidence repair and consolidation
 on:
   push:
     branches: [chatgpt/v4.76-connectivity-traversal]
@@ -6,6 +6,7 @@ on:
       - 'src/**'
       - 'tests/physical_bridge_atomic.cpp'
       - 'validation/stage504/**'
+      - 'validation/stage505/**'
       - '.github/workflows/stage504-qualification.yml'
   workflow_dispatch:
 permissions:
@@ -29,16 +30,16 @@ jobs:
           cmake --build build --config Release --target physical_bridge_atomic_tests --parallel 1 2>&1 | Tee-Object "$e/build.log"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-FileHash build/Release/physical_bridge_atomic_tests.exe -Algorithm SHA256 | ConvertTo-Json | Set-Content "$e/executable.json"
-          ctest --test-dir build -C Release --no-tests=error -R '^physical_bridge_saturated_stair_access_tests$' -V --output-on-failure --timeout 900 --output-junit "$e/ctest.xml" 2>&1 | Tee-Object "$e/run.log"
+          ctest --test-dir build -C Release --no-tests=error -R '^physical_bridge_saturated_stair_access_tests$' -V --output-on-failure --timeout 900 --test-output-size-passed 1048576 --output-junit "$e/ctest.xml" 2>&1 | Tee-Object "$e/run.log"
           $rc=$LASTEXITCODE
           $rc | Set-Content "$e/ctest.exit"
           if ($rc -ne 0) { exit $rc }
-          python validation/stage504/verify-integrated.py "$e/ctest.xml"
+          python validation/stage505/verify_integrated.py "$e/ctest.xml" "$e/run.log"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: stage504-msvc
+          name: stage505-msvc
           path: ${{ runner.temp }}/stage504/
   clang:
     runs-on: ubuntu-24.04
@@ -55,12 +56,12 @@ jobs:
           cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize' 2>&1 | tee evidence/configure.log
           cmake --build build --target physical_bridge_atomic_tests --parallel 1 2>&1 | tee evidence/build.log
           sha256sum build/physical_bridge_atomic_tests > evidence/executable.sha256
-          ctest --test-dir build --no-tests=error -R '^physical_bridge_saturated_stair_access_tests$' -V --output-on-failure --timeout 900 --output-junit "$PWD/evidence/ctest.xml" 2>&1 | tee evidence/run.log
-          python3 validation/stage504/verify-integrated.py evidence/ctest.xml
+          ctest --test-dir build --no-tests=error -R '^physical_bridge_saturated_stair_access_tests$' -V --output-on-failure --timeout 900 --test-output-size-passed 1048576 --output-junit "$PWD/evidence/ctest.xml" 2>&1 | tee evidence/run.log
+          python3 validation/stage505/verify_integrated.py evidence/ctest.xml evidence/run.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: stage504-clang
+          name: stage505-clang
           path: evidence/
   ledger-clang:
     runs-on: ubuntu-24.04
@@ -85,7 +86,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: stage504-ledger-clang-${{ matrix.mode }}
+          name: stage505-ledger-clang-${{ matrix.mode }}
           path: evidence/
   ledger-msvc:
     runs-on: windows-2022
@@ -114,5 +115,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: stage504-ledger-msvc-${{ matrix.mode }}
+          name: stage505-ledger-msvc-${{ matrix.mode }}
           path: evidence/
+  evidence-contract:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify closure evidence contract and frozen production source
+        run: |
+          set -euo pipefail
+          python3 validation/stage505/test_verifier.py
+          python3 validation/stage505/verify_closure.py

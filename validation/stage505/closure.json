@@ -1,0 +1,73 @@
+{
+  "series": "0.35.8d.4d.2g.4",
+  "candidate": "0.35.8d.4d.2g.4.101",
+  "parent": "5f86b3ce6cb4585d333ed05de80bfc608759f3dc",
+  "engine_blob": "03d6c2f196594c759e88720b83881c1af635f180",
+  "test_blob": "702640319b34cd26ca04e3f31061a55fc929a386",
+  "baseline": {
+    "commit": "83eb42405e649d92e8d39ceb362c9d0a51cb0645",
+    "workflows_passed": 18,
+    "workflows_total": 18,
+    "stage503": {
+      "run": 48289269675,
+      "jobs_passed": 6,
+      "exhaustive_faults": 274,
+      "sampled_faults": 6,
+      "clang_empty_peak_bytes": [
+        412,
+        412,
+        412
+      ],
+      "max_cells": 4194304,
+      "max_workers": 1000,
+      "max_latency_us": 59.817
+    },
+    "stage502": {
+      "run": 48283030838,
+      "exhaustive_faults": 496,
+      "sampled_faults": 12,
+      "max_occupied_peak_bytes": 1295448
+    }
+  },
+  "parent_evidence": {
+    "workflows_passed": 14,
+    "workflows_total": 15,
+    "stage504": {
+      "run": 48381850410,
+      "ledger_jobs_passed": 4,
+      "ledger_faults": 28,
+      "integrated_native_passes": 2,
+      "integrated_verifier_failures": 2,
+      "admission_elapsed": 181,
+      "ascent_elapsed": 496,
+      "external_suffix_commands": 0,
+      "job_ids": [
+        148581689807,
+        148581690617,
+        148581690576,
+        148581690756,
+        148581690403,
+        148581690278
+      ]
+    },
+    "stage496": {
+      "run": 48381850355,
+      "aggregate_job": 148599427947,
+      "passed": 589,
+      "total": 589,
+      "abi_replay": "PASS"
+    },
+    "stage497": {
+      "run": 48381850257,
+      "preflight": "PASS",
+      "licensed_unity": "NOT_RUN"
+    }
+  },
+  "fresh_gates": {
+    "stage505": "PENDING",
+    "windows_native_abi": "PENDING",
+    "licensed_unity": "NOT_RUN",
+    "closure": "NOT_APPROVED"
+  },
+  "scope": "Scoped authoritative transaction rollback; no whole-tick rollback claim. Prepared scaled fixtures; actual autonomous saturated fixture. Licensed Unity player runtime remains open."
+}

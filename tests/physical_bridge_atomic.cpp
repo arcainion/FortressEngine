@@ -304,6 +304,17 @@ int main(int argc,char** argv){
   for(;elapsed<1800&&!w->clearance_span_complete(span,w->bridgePlans.at(span));++elapsed){
    // Same explicit cooling as the prior extended diagnostic. No need or health writes.
    if(exchange||unprovisioned)for(int x=1;x<=8;++x)for(int y=0;y<=1;++y)for(int zz=z-1;zz<=z;++zz){DFThermalTile temp{};CHECK(!df_get_thermal_tile(w.get(),x,y,zz,&temp));for(int k=0;k<30&&temp.temperature>300;++k)CHECK(!df_remove_heat(w.get(),x,y,zz)&&!df_get_thermal_tile(w.get(),x,y,zz,&temp));}
+   // A real, nonempty external suffix after the recovered admission.
+   // Pause and resume an independent span at the same completed tick:
+   // journal order matters but net authoritative intent is unchanged.
+   if(stairPartial&&elapsed==200){
+    CHECK(stairIntegrated&&w->bridge_intent(other)==0);
+    auto before=snap(w.get());int count=df_journal_count(w.get());auto xyz=w->pos(other);
+    CHECK(!df_set_bridge_span_intent(w.get(),xyz[0],xyz[1],xyz[2],1)&&w->bridge_intent(other)==1);
+    CHECK(!df_set_bridge_span_intent(w.get(),xyz[0],xyz[1],xyz[2],0)&&w->bridge_intent(other)==0);
+    CHECK(df_journal_count(w.get())==count+2&&snap(w.get())==before&&!df_audit_logistics(w.get()));
+    std::cout<<"STAIR_EXTERNAL_SUFFIX elapsed=200 commands=2 ordered_intent=PASS"<<std::endl;
+   }
    for(size_t i=0;i<w->dwarves.size();++i)if(w->nutrition[i]>=0&&w->dwarves[i].food>=3000&&w->dwarves[i].drink>=3000)earlyNourish=true;
    // Probe the exact buffer publication boundary on a clone, leaving the
    // recovering world to execute ordinary simulation ticks only.
@@ -432,8 +443,11 @@ int main(int argc,char** argv){
   std::vector<DFCommand> journal(df_journal_count(w.get()));CHECK(df_journal_copy(w.get(),journal.data(),journal.size())==int(journal.size()));auto expected=snap(w.get());World replay(df_replay(initial.data(),initial.size(),journal.data(),journal.size(),w->s.tick),df_destroy);CHECK(replay&&snap(replay.get())==expected);
   if(stairPartial){
    CHECK(stairIntegrated&&!stairResume.empty()&&stairResumeJournal<=journal.size());
-   const auto remaining=journal.size()-stairResumeJournal;
-   const DFCommand* tail=remaining?journal.data()+stairResumeJournal:nullptr;
+   const auto remaining=journal.size()-stairResumeJournal;CHECK(remaining>=2);
+   const DFCommand* tail=journal.data()+stairResumeJournal;
+   size_t toggles=0;
+   for(size_t k=0;k+1<remaining;++k)if(tail[k].kind==158&&tail[k].a==other&&tail[k].b==1&&tail[k].c==0&&tail[k+1].tick==tail[k].tick&&tail[k+1].kind==158&&tail[k+1].a==other&&tail[k+1].b==0&&tail[k+1].c==0)++toggles;
+   CHECK(toggles==1);
    World resumed(df_replay(stairResume.data(),uint32_t(stairResume.size()),tail,int(remaining),w->s.tick),df_destroy);
    CHECK(resumed&&snap(resumed.get())==expected&&!df_audit_logistics(resumed.get()));
    std::cout<<"STAIR_INTEGRATED_REPLAY elapsed="<<elapsed<<" suffix_commands="<<remaining<<" original_and_recovered=PASS"<<std::endl;
