@@ -6141,16 +6141,22 @@ static int32_t excavate_empty_legacy_boundary(DFWorld* w,int a,int x,int y,int z
  }catch(...){return -3;}
 }
 int32_t DF_CALL df_fluid_excavate(DFWorld* w,int32_t x,int32_t y,int32_t z){
- // A completed support column can own resources and induce remote surface
- // destruction. Preserve the entire logical state until the public edit
- // succeeds. Narrow scope: nonthermal structural support-graph worlds
- // without advanced built-kit or stair dependency modes.
+ // A completed support column or an embedded built kit and its direct
+ // footing can induce remote surface or stacked staircase destruction.
+ // Keep all dependency worklists, ownership and journal state transactional.
+ // Thermal, natural-stair and debris-impact modes remain separate scopes.
  if(w&&w->structuralEnabled&&w->surfaceNavigation&&w->graphSupport&&
-    !w->thermalEnabled&&!w->builtKitProvenance&&!w->staircaseSupport&&
-    !w->naturalStairRecovery&&!w->debrisImpact){
+    !w->thermalEnabled&&!w->naturalStairRecovery&&!w->debrisImpact){
   const int cell=w->index(x,y,z);
-  if(cell>=0&&w->solid(cell)&&w->completed_column(cell)&&
-     !w->destroyedColumns.count(cell)&&!w->terrain_footprint_reserved(cell)&&
+  bool protectedSupport=false;
+  if(cell>=0&&w->solid(cell)){
+   protectedSupport=w->completed_column(cell)&&!w->destroyedColumns.count(cell);
+   if(w->builtKitProvenance){
+    auto live=[&](int a){auto it=w->builtKits.find(a);return it!=w->builtKits.end()&&!it->second.destroyed;};
+    protectedSupport=protectedSupport||live(cell)||(w->staircaseSupport&&live(w->neighbors(cell)[5]));
+   }
+  }
+  if(protectedSupport&&!w->terrain_footprint_reserved(cell)&&
      !std::as_const(w->tiles)[cell].designation){
    try{
     DFWorld backup(*w);

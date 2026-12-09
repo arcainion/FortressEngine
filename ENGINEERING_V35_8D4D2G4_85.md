@@ -1,0 +1,7 @@
+# v4.85 — advanced nonthermal structural support transactions
+
+Baseline 5d403b6f160f1fa0f70353da4da7537ca75fb61d. Stage489 passed: 89/89 dry and 90/90 flooded allocation rejections, canonical rollback and retry, original three kit UIDs recovered, cross-seam replay. Stage488 regression 2/2 passed. v4.83 Stage487 5/5 passed; maximum median 0.720417 -> 0.065117 ms, 2784372 -> 69412 requested peak bytes, 1042 -> 6 allocations, byte-identical checkpoints.
+
+Production: expand existing full logical rollback guard to completed support columns in nonthermal built-kit and staircase-support worlds, direct excavation of a live embedded built kit, and direct solid footing of a live built kit in staircase mode. Preserve capacity and deterministic ordering. Natural-stair and debris-impact modes remain excluded (existing natural-stair transaction unchanged); arbitrary remote foundation excavation is not covered by this extension. No C ABI/save changes.
+
+Stage490 runs original dry/wet column sweep plus advanced provenance/worklist dry/wet variants; stacked up/down staircase built via public commands with unaffected remote kit; every measured ordinary allocation position, rollback and retry, original UID ownership, exact DSU/reference and checkpoint/replay. Log allocation cost and elapsed time for individual small fixture edits, not maximum-world populated performance. New qualification pending. Large populated rollback cost, multi-column remote foundation coverage, full native/replay/Windows and licensed Unity remain open. Series open.
