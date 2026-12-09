@@ -91,7 +91,7 @@ int main(int argc,char** argv){
  // A legal restored world, warm graph, and explicit dirty requests isolate
  // failure of derived reconstruction without mutating authority.
  auto prepare_dirty=[&](){
-  auto q=restore(before);CHECK(q);cold(*q);q->ensure_connectivity();
+  auto q=restore(before);if(!q)throw std::runtime_error("dirty fixture restore failed");cold(*q);q->ensure_connectivity();
   q->dirtyChunks.insert(0);q->dirtyChunks.insert(1);q->connectivityDirty=true;
   return q;
  };

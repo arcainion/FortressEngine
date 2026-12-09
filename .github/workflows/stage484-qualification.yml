@@ -1,0 +1,81 @@
+name: Stage484 portal dependency and paired performance qualification
+on:
+  push:
+    branches: [chatgpt/v4.76-connectivity-traversal]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  seam:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [19, 128, 256]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and qualify exact traversal
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          clang++ --version > evidence/compiler.txt
+          sha256sum src/engine.cpp include/*.h validation/stage484/connectivity-probe.cpp > evidence/inputs.sha256
+          clang++ -std=c++17 -DDF_BUILD -Iinclude -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize validation/stage484/connectivity-probe.cpp -o evidence/probe 2>&1 | tee evidence/build.log
+          sha256sum evidence/probe > evidence/executable.sha256
+          /usr/bin/time -v evidence/probe ${{ matrix.side }} 2>&1 | tee evidence/run.log
+          grep -F 'PASS ' evidence/run.log
+          sha256sum -c evidence/inputs.sha256
+          sha256sum -c evidence/executable.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage484-seam-${{ matrix.side }}
+          path: evidence/
+  paired:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [128,256]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile exact baseline and candidate and compare
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          git fetch --depth=1 origin 7e567948457c2f54cfedef59de37dcff0d19f85d
+          git worktree add --detach "$RUNNER_TEMP/base" 7e567948457c2f54cfedef59de37dcff0d19f85d
+          mkdir -p "$RUNNER_TEMP/base/validation/stage484"
+          cp validation/stage484/paired.cpp "$RUNNER_TEMP/base/validation/stage484/"
+          flags=(-std=c++17 -DDF_BUILD -Iinclude -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize)
+          (cd "$RUNNER_TEMP/base"; clang++ "${flags[@]}" validation/stage484/paired.cpp -o "$RUNNER_TEMP/baseline")
+          clang++ "${flags[@]}" validation/stage484/paired.cpp -o "$RUNNER_TEMP/candidate"
+          sha256sum "$RUNNER_TEMP/baseline" "$RUNNER_TEMP/candidate" > evidence/executables.sha256
+          for mode in baseline candidate; do
+            /usr/bin/time -v "$RUNNER_TEMP/$mode" ${{ matrix.side }} 2>&1 | tee "evidence/$mode.log"
+            grep -Fx 'PASS paired traversal and copy probe' "evidence/$mode.log"
+          done
+          python3 - <<'PY'
+          import re, statistics
+          def read(mode):
+              lines=open('evidence/'+mode+'.log').readlines()
+              rows=[dict(re.findall(r'(\w+)=([^ ]+)',line.strip())) for line in lines if line.startswith('PAIR ')]
+              assert len(rows)==14
+              return rows
+          a,b=read('baseline'),read('candidate')
+          for x,y in zip(a,b):
+              assert all(x[k]==y[k] for k in ('side','trial','dirty','components','portals'))
+          for dirty in ('0','1'):
+              print('MEDIAN',dirty,*[statistics.median(float(x['ms']) for x in rows if x['dirty']==dirty) for rows in (a,b)])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage484-paired-${{ matrix.side }}
+          path: evidence/

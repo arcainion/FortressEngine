@@ -1,0 +1,3 @@
+# v4.79 — Stage483 harness correction and dependency/performance qualification
+
+Baseline e629af390515ce39bcfd833a3e68edf216aeefb7. Stage483 failed compilation because CHECK returns int inside a World-returning lambda. Replace with a throwing restore guard. Production engine unchanged. Stage484 adds public incremental stair insertion and adjacent removal in prepared surface mode, exact dirty graph oracle, and paired sparse/cold/copy measurement against v4.77 commit 7e567948457c2f54cfedef59de37dcff0d19f85d. Benchmark includes allocation request counts and peak plus process RSS; no direct persistent-cache byte measurement yet. No actual topology mutation fault sweep or remote support certification claimed. No performance acceptance before results. Series open.
