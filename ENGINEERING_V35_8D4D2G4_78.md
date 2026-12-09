@@ -1,0 +1,5 @@
+# v4.78 candidate — immutable geometric portal candidates
+
+Baseline 7e567948457c2f54cfedef59de37dcff0d19f85d; Stage482 all three targeted jobs passed. Store ordered per-chunk positive-face geometry using immutable shared vectors. Invalidate on local boundary rebuild, incremental insertion, cold initialization and failure cleanup. Physical edge checks remain live on every global union: adjacent and remote support changes need no cached eligibility invalidation. No sparse union, ABI or save change. This deliberately narrows the proposed physical-edge cache to geometry because remote support dependencies are not proven local.
+
+Stage483 retains exact oracle comparisons and adds sparse warm candidate reuse and six sampled dirty rebuild allocation failures per populated scale, with canonical checkpoint and same-world cold retry. Dirty fault requests are explicit derived invalidations on a legal unchanged world, not whole-tick rollback. Extra cache memory and performance remain to be measured. Status: implemented, qualification pending; series open.

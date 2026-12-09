@@ -1354,7 +1354,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   }return false;
  }
  bool scoped_access_kit(int id)const{return exhaustionRecovery&&salvageProject.lower>=0&&(id==salvageProject.kit1||id==salvageProject.kit2);}
- void reservation_preflight_failed(){local.clear();components.clear();boundary.clear();regions.clear();dirtyChunks.clear();connectivityDirty=true;groundCache.clear();groundDependents.clear();pendingSupport.clear();destinationIndexValid=false;workshopComponentValid=false;invalidate_material_index();}
+ void reservation_preflight_failed(){portalCandidates.clear();local.clear();components.clear();boundary.clear();regions.clear();dirtyChunks.clear();connectivityDirty=true;groundCache.clear();groundDependents.clear();pendingSupport.clear();destinationIndexValid=false;workshopComponentValid=false;invalidate_material_index();}
  void commit_single_reservation(size_t i,int candidate,int b){
   auto& v=items[candidate];if(v.state==3){v.storedInput=true;extendedCrafting=true;}
   v.state=1;v.worker=dwarves[i].id;v.destination=b;freeStockpiles.erase(b);looseItems.erase(candidate);materialAvailable[v.type].erase(candidate);hauling[i]=candidate;
@@ -1685,6 +1685,8 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  // Local DSU within each chunk; global DSU over local region representatives.
  RollbackPages<int> local, components;
  std::vector<std::vector<int>> boundary, regions;
+ // Immutable geometric candidates; physical eligibility is always checked live.
+ std::vector<std::shared_ptr<const std::vector<int>>> portalCandidates;
  std::set<int> dirtyChunks;
  bool connectivityDirty=true;
  DFNavStats nav{};
@@ -1694,7 +1696,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  int root(int a){return find_root(components,find_root(local,a));}
  void join(int a,int b){a=root(a);b=root(b);if(a==b)return;merge(components,a,b);--nav.components;}
  bool on_boundary(int a){auto ns=neighbors(a);for(int b:ns)if(b>=0&&chunk(b)!=chunk(a))return true;return false;}
- void add_edges(int a){if(!walkable(a))return;invalidate_material_index();destinationIndexValid=false;workshopComponentValid=false;int k=chunk(a);if(local[a]==INT32_MIN){local[a]=components[a]=-1;++nav.components;regions[k].push_back(a);if(on_boundary(a)){auto& bs=boundary[k];bs.insert(std::lower_bound(bs.begin(),bs.end(),a),a);}}auto ns=neighbors(a);for(int d=0;d<6;++d){int b=ns[d];if(edge(a,b,d)&&local[b]!=INT32_MIN){join(a,b);if(chunk(b)==k)merge(local,a,b);}}}
+ void add_edges(int a){if(!walkable(a))return;invalidate_material_index();destinationIndexValid=false;workshopComponentValid=false;int k=chunk(a);if(local[a]==INT32_MIN){local[a]=components[a]=-1;++nav.components;regions[k].push_back(a);if(on_boundary(a)){if(size_t(k)<portalCandidates.size())portalCandidates[k].reset();auto& bs=boundary[k];bs.insert(std::lower_bound(bs.begin(),bs.end(),a),a);}}auto ns=neighbors(a);for(int d=0;d<6;++d){int b=ns[d];if(edge(a,b,d)&&local[b]!=INT32_MIN){join(a,b);if(chunk(b)==k)merge(local,a,b);}}}
  // A changed tile affects its passability, stair edges, and the safety of the tile below.
  // Retain only frontiers whose discovered region cannot have queried these dependencies.
  void invalidate_rescue_topology(int a){
@@ -1723,6 +1725,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   const int plane=c.width*c.height;
   const auto& data=*tiles.chunks[k];
   const auto* below=cz?tiles.chunks[k-tiles.nx*tiles.ny].get():nullptr;
+  if(size_t(k)<portalCandidates.size())portalCandidates[k].reset();
   auto& bs=boundary[k];auto& rs=regions[k];bs.clear();rs.clear();
   std::vector<int> members;
   for(int z=z0;z<z1;++z)for(int y=y0;y<y1;++y)for(int x=x0;x<x1;++x){
@@ -1754,22 +1757,34 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   const auto oldNav=nav;const auto oldGraph=graph;
   try{
    invalidate_material_index();destinationIndexValid=false;workshopComponentValid=false;
-   if(local.empty()){local.assign_uniform_shared(tiles.size(),INT32_MIN);boundary.resize(tiles.chunks.size());regions.resize(tiles.chunks.size());for(int k=0;k<int(boundary.size());++k)dirtyChunks.insert(k);}
+   if(local.empty()){portalCandidates.clear();local.assign_uniform_shared(tiles.size(),INT32_MIN);boundary.resize(tiles.chunks.size());regions.resize(tiles.chunks.size());for(int k=0;k<int(boundary.size());++k)dirtyChunks.insert(k);}
    for(int k:dirtyChunks)rebuild_chunk(k);
    components.assign_uniform_shared(tiles.size(),INT32_MIN);nav.components=0;
    for(auto& rs:regions)for(int a:rs)if(std::as_const(local)[a]<0&&std::as_const(local)[a]!=INT32_MIN){components[a]=-1;++nav.components;}
    graph.portal_edges=0;
    // Do not evaluate physical edges that cannot cross a chunk boundary.
-   // A positive portal exists only on a full chunk's positive face.
-   // Keep chunk, boundary-cell and x/y/z merge order exactly unchanged.
-   // Retain the physical edge predicate (incremental additions can leave
-   // local labels unsuitable as a substitute for current walkability).
+   // Cache only geometry, not physical eligibility or DSU roots.
+   // A remote support change or adjacent dirty chunk may change edge()
+   // without changing the source boundary; evaluate it on every union.
+   portalCandidates.resize(boundary.size());
    const int plane=c.width*c.height;
-   for(const auto& bs:boundary)for(int a:bs){
-    const auto p=pos(a);
-    if((p[0]&15)==15&&p[0]+1<c.width&&edge(a,a+1,1)){join(a,a+1);++graph.portal_edges;}
-    if((p[1]&15)==15&&p[1]+1<c.height&&edge(a,a+c.width,3)){join(a,a+c.width);++graph.portal_edges;}
-    if((p[2]&15)==15&&p[2]+1<c.levels&&edge(a,a+plane,5)){join(a,a+plane);++graph.portal_edges;}
+   for(size_t k=0;k<boundary.size();++k){
+    auto& cache=portalCandidates[k];
+    if(!cache){
+     auto next=std::make_shared<std::vector<int>>();
+     for(int a:boundary[k]){
+      const auto p=pos(a);
+      if((p[0]&15)==15&&p[0]+1<c.width)next->push_back(a*4);
+      if((p[1]&15)==15&&p[1]+1<c.height)next->push_back(a*4+1);
+      if((p[2]&15)==15&&p[2]+1<c.levels)next->push_back(a*4+2);
+     }
+     cache=std::move(next);
+    }
+    for(int entry:*cache){
+     const int a=entry/4,axis=entry%4;
+     const int b=a+(axis==0?1:axis==1?c.width:plane);
+     if(edge(a,b,axis*2+1)){join(a,b);++graph.portal_edges;}
+    }
    }
    dirtyChunks.clear();connectivityDirty=false;++nav.rebuilds;
   }catch(...){
@@ -5056,7 +5071,7 @@ static void schedule_bridge_spans(DFWorld* w){
  }catch(...){
   // Connectivity construction can have allocated only part of its derived lattice.
   // Drop that partial cache without allocating; a later retry rebuilds from authority.
-  w->local.clear();w->components.clear();w->boundary.clear();w->regions.clear();w->dirtyChunks.clear();w->connectivityDirty=true;
+  w->portalCandidates.clear();w->local.clear();w->components.clear();w->boundary.clear();w->regions.clear();w->dirtyChunks.clear();w->connectivityDirty=true;
   w->groundCache.clear();w->groundDependents.clear();w->pendingSupport.clear();
   w->destinationIndexValid=false;w->workshopComponentValid=false;w->invalidate_material_index();throw;
  }
