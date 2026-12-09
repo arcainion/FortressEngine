@@ -37,18 +37,31 @@ int main(int argc,char** argv){
  DFConfig cfg{side,side==19?21:side,side==19?19:side/4,side==256?1000:side==128?100:2,42};
  World w(df_create(&cfg),df_destroy);CHECK(w);w->surfaceNavigation=true;cold(*w);
  if(side==19){
-  // Public stair insertion into unsupported open space adds a boundary
-  // member. Prepared surface mode is isolated from persisted fixtures.
+  // Surface mode intentionally invalidates connectivity on public stair
+  // changes. Check that contract instead of expecting incremental union.
   const int a=w->index(15,5,16), k=w->chunk(a);
   w->ensure_connectivity();CHECK(w->local[a]==INT32_MIN);
-  auto held=w->portalCandidates[k];CHECK(held);
-  CHECK(df_set_stairs(w.get(),15,5,16)==0);
-  CHECK(!w->connectivityDirty&&w->local[a]!=INT32_MIN&&!w->portalCandidates[k]);
-  CHECK(df_set_stairs(w.get(),16,5,16)==0);
+  CHECK(df_set_stairs(w.get(),15,5,16)==0&&w->connectivityDirty);
+  {World oracle(new DFWorld(*w),df_destroy);reference(*oracle);w->ensure_connectivity();CHECK(equal(*w,*oracle));}
+  CHECK(w->local[a]!=INT32_MIN);
+  CHECK(df_set_stairs(w.get(),16,5,16)==0&&w->connectivityDirty);
+  w->ensure_connectivity();
   CHECK(df_remove_stairs(w.get(),16,5,16)==0&&w->connectivityDirty);
-  World oracle(new DFWorld(*w),df_destroy);reference(*oracle);w->ensure_connectivity();CHECK(equal(*w,*oracle));
-  CHECK(w->portalCandidates[k]&&w->portalCandidates[k]!=held);
-  std::cout<<"PASS public boundary insertion and adjacent stair removal"<<std::endl;
+  {World oracle(new DFWorld(*w),df_destroy);reference(*oracle);w->ensure_connectivity();CHECK(equal(*w,*oracle));}
+  CHECK(w->local[w->index(16,5,16)]==INT32_MIN);
+  std::cout<<"PASS public surface stair insertion and adjacent removal"<<std::endl;
+  // Legacy hydrology has a genuine incremental topology-added path.
+  DFConfig legacy{19,21,19,0,42};w.reset(df_create(&legacy));CHECK(w);
+  CHECK(df_enable_hydrology(w.get())==0);
+  const int x=15,y=5,lz=legacy.levels/2,cell=w->index(x,y,lz),ck=w->chunk(cell);
+  CHECK(df_place_wall(w.get(),x,y,lz)==0);w->ensure_connectivity();
+  CHECK(w->local[cell]==INT32_MIN&&w->portalCandidates[ck]);
+  CHECK(df_fluid_excavate(w.get(),x,y,lz)==0);
+  CHECK(!w->connectivityDirty&&w->local[cell]!=INT32_MIN&&!w->portalCandidates[ck]);
+  CHECK(df_place_wall(w.get(),16,y,lz)==0&&w->connectivityDirty);
+  {World oracle(new DFWorld(*w),df_destroy);reference(*oracle);w->ensure_connectivity();CHECK(equal(*w,*oracle));}
+  CHECK(w->portalCandidates[ck]);
+  std::cout<<"PASS public legacy incremental boundary insertion and adjacent wall"<<std::endl;
   w.reset(df_create(&cfg));CHECK(w);cold(*w);
   for(int surface=0;surface<2;++surface){w->surfaceNavigation=surface;cold(*w);World r(new DFWorld(*w),df_destroy);reference(*r);w->ensure_connectivity();CHECK(equal(*w,*r));
    for(int i=0;i<48;++i){int x=i%2?15:16,y=(i*7)%cfg.height,z=(i*11)%cfg.levels;edit(*w,x,y,z,i%3);edit(*r,x,y,z,i%3);reference(*r);w->ensure_connectivity();CHECK(equal(*w,*r));}
@@ -80,6 +93,9 @@ int main(int argc,char** argv){
   edit(*w,15,16,cfg.levels/2,trial%3);edit(*r,15,16,cfg.levels/2,trial%3);
   reference(*r);w->ensure_connectivity();CHECK(equal(*w,*r));
   CHECK(w->portalCandidates.back()==retained);
+  size_t entries=0,capacity=0,nonempty=0;
+  for(const auto& v:w->portalCandidates){CHECK(v);entries+=v->size();capacity+=v->capacity();if(!v->empty())++nonempty;}
+  std::cout<<"CACHE_STORAGE side="<<side<<" slots="<<w->portalCandidates.size()<<" nonempty="<<nonempty<<" entries="<<entries<<" payload_capacity_bytes="<<capacity*sizeof(int)<<" slot_capacity_bytes="<<w->portalCandidates.capacity()*sizeof(w->portalCandidates[0])<<std::endl;
  }
  // Differential terrain edits above are prepared diagnostics, not a
  // persisted feature chain. Build an independent legal surface-mode world

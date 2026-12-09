@@ -1768,17 +1768,24 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    // without changing the source boundary; evaluate it on every union.
    portalCandidates.resize(boundary.size());
    const int plane=c.width*c.height;
+   // Empty chunks need no individually allocated candidate payload.
+   // The aliasing pointer has no control block and refers to immutable
+   // static storage; copies and resets remain nonallocating.
+   static const std::vector<int> noCandidates;
+   const std::shared_ptr<const std::vector<int>> emptyCandidates(
+       std::shared_ptr<const std::vector<int>>{}, &noCandidates);
    for(size_t k=0;k<boundary.size();++k){
     auto& cache=portalCandidates[k];
     if(!cache){
-     auto next=std::make_shared<std::vector<int>>();
+     std::vector<int> next;
      for(int a:boundary[k]){
       const auto p=pos(a);
-      if((p[0]&15)==15&&p[0]+1<c.width)next->push_back(a*4);
-      if((p[1]&15)==15&&p[1]+1<c.height)next->push_back(a*4+1);
-      if((p[2]&15)==15&&p[2]+1<c.levels)next->push_back(a*4+2);
+      if((p[0]&15)==15&&p[0]+1<c.width)next.push_back(a*4);
+      if((p[1]&15)==15&&p[1]+1<c.height)next.push_back(a*4+1);
+      if((p[2]&15)==15&&p[2]+1<c.levels)next.push_back(a*4+2);
      }
-     cache=std::move(next);
+     if(next.empty())cache=emptyCandidates;
+     else cache=std::make_shared<const std::vector<int>>(std::move(next));
     }
     for(int entry:*cache){
      const int a=entry/4,axis=entry%4;
