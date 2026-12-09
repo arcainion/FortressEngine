@@ -1,3 +1,11 @@
+# Current v0.35.8d.4d.2g.4.103 — Native acceptance consolidated; licensed platform pending
+
+**NATIVE_QUALIFIED / SERIES OPEN.** v4.102 all 15 workflows passed; Stage506 7/7, exact paused and final recovered replay at elapsed 200/496, native Windows 589/589, 284 exports, 433 retained replays, foundation rescue PASS. Source frozen; v4.103 adds source-bound closure manifest and fail-closed offline platform evidence verifier. Stage507 and refreshed Windows/preflight gates pending. Licensed Unity NOT_RUN, no waiver or owner approval. See `ENGINEERING_V35_8D4D2G4_103.md`.
+
+**Next:** recover Stage507, run the licensed Windows Unity harness, independently validate its returned evidence bundle and obtain explicit series closure approval.
+
+---
+
 # Current v0.35.8d.4d.2g.4.102 — Corrected public bridge intent and intermediate replay
 
 **SERIES OPEN / FRESH QUALIFICATION PENDING.** v4.101 Stage505 native tests passed admission 181 then failed because the fixture passed a bank coordinate to the interior-only bridge-intent API. Four saturated ledger jobs and evidence contract passed. v4.102 uses geometry-verified interior coordinates, tests endpoint rejection, and requires exact paused-state replay before resuming. Production engine frozen. Stage496 trigger includes native test and engine changes. See `ENGINEERING_V35_8D4D2G4_102.md` and `validation/stage505/closure.json`.

@@ -1,7 +1,7 @@
 {
   "series": "0.35.8d.4d.2g.4",
-  "candidate": "0.35.8d.4d.2g.4.102",
-  "parent": "96ba198e3abf48ac5c1ee9bd36272109b2df4bd2",
+  "candidate": "0.35.8d.4d.2g.4.103",
+  "parent": "6c5684c5bc3fddd6469de83bff34e34ae9fa82ff",
   "engine_blob": "03d6c2f196594c759e88720b83881c1af635f180",
   "test_blob": "8ce50e7bf4fd522239dd1a474387adddd96baa66",
   "baseline": {
@@ -78,10 +78,66 @@
     "note": "Stage504 and Stage496 entries reference v4.100; v4.101 Stage505 ledger and evidence contract pass, native integration fails at endpoint test."
   },
   "fresh_gates": {
-    "stage506": "PENDING",
+    "stage507": "PENDING",
     "windows_native_abi": "PENDING",
     "licensed_unity": "NOT_RUN",
     "closure": "NOT_APPROVED"
   },
-  "scope": "Scoped authoritative transaction rollback; no whole-tick rollback claim. Prepared scaled fixtures; actual autonomous saturated fixture. Licensed Unity player runtime remains open."
+  "scope": "Scoped authoritative transaction rollback; no whole-tick rollback claim. Prepared scaled fixtures; actual autonomous saturated fixture. Licensed Unity player runtime remains open.",
+  "native_acceptance": {
+    "qualified_commit": "6c5684c5bc3fddd6469de83bff34e34ae9fa82ff",
+    "workflows_passed": 15,
+    "workflows_total": 15,
+    "workflow_runs": [
+      48390795122,
+      48390795039,
+      48390794945,
+      48390795085,
+      48390795010,
+      48390795238,
+      48390795088,
+      48390795053,
+      48390795208,
+      48390795038,
+      48390795004,
+      48390794832,
+      48390794890,
+      48390794902,
+      48390794851
+    ],
+    "stage506": {
+      "run": 48390794890,
+      "jobs_passed": 7,
+      "jobs_total": 7,
+      "clang_job": 148613747127,
+      "msvc_job": 148613746906,
+      "admission_elapsed": 181,
+      "external_elapsed": 200,
+      "external_commands": 2,
+      "paused_checkpoint": "PASS",
+      "final_elapsed": 496,
+      "recovered_replay": "PASS",
+      "ledger_faults": 28,
+      "ledger_clang_peak": 2756,
+      "ledger_msvc_peak": 2900,
+      "evidence_verifier_cases": 11
+    },
+    "stage496": {
+      "run": 48390795122,
+      "aggregate_job": 148633199181,
+      "abi_job": 148613747815,
+      "passed": 589,
+      "total": 589,
+      "exports": 284,
+      "retained_replays": 433,
+      "continuous_ticks": 10000,
+      "foundation_rescue": "PASS"
+    },
+    "stage497": {
+      "run": 48390795004,
+      "job": 148613746800,
+      "preflight": "PASS",
+      "licensed_unity": "NOT_RUN"
+    }
+  }
 }

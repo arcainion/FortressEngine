@@ -1,0 +1,42 @@
+name: Stage507 native closure and platform evidence contract
+on:
+  push:
+    branches: [chatgpt/v4.76-connectivity-traversal]
+    paths:
+      - 'validation/stage507/**'
+      - 'validation/stage505/closure.json'
+      - 'Qualify-WindowsUnity-Current.ps1'
+      - '.github/workflows/stage507-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-and-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify acceptance source binding and platform evidence rejection contract
+        run: |
+          set -euo pipefail
+          python3 validation/stage507/verify_native.py
+          python3 validation/stage507/test_platform.py
+          python3 validation/stage505/test_verifier.py
+      - name: Compile and execute frozen integrated native recovery
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          git rev-parse HEAD > evidence/commit.txt
+          git rev-parse HEAD:src/engine.cpp > evidence/source-blob.txt
+          cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize' 2>&1 | tee evidence/configure.log
+          cmake --build build --target physical_bridge_atomic_tests --parallel 1 2>&1 | tee evidence/build.log
+          sha256sum build/physical_bridge_atomic_tests > evidence/executable.sha256
+          ctest --test-dir build --no-tests=error -R '^physical_bridge_saturated_stair_access_tests$' -V --output-on-failure --timeout 900 --test-output-size-passed 1048576 --output-junit "$PWD/evidence/ctest.xml" 2>&1 | tee evidence/run.log
+          python3 validation/stage505/verify_integrated.py evidence/ctest.xml evidence/run.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage507-native-and-contract
+          path: evidence/
