@@ -309,7 +309,29 @@ int main(int argc,char** argv){
     for(int k=0;k<4096;++k){auto trial=restore(before);CHECK(trial);bool threw=false,ok=false;fail_after=k;try{ok=provision_clearance(trial.get(),292,span);}catch(const std::bad_alloc&){threw=true;trial->reservation_preflight_failed();}bool injected=fail_after<0;fail_after=-1;if(threw){++rejected;CHECK(injected&&snap(trial.get())==before&&!df_audit_logistics(trial.get()));CHECK(provision_clearance(trial.get(),292,span));}else CHECK(ok);CHECK(snap(trial.get())==expected&&!df_audit_logistics(trial.get()));if(!injected){done=true;break;}}
     CHECK(done&&rejected>0);std::cout<<"borrowed-buffer publication: "<<rejected<<" injected allocation rejections, unchanged and retry PASS; dest="<<fresh<<" blocker UID="<<w->items[blocker].uid<<"\n";bufferAtomic=true;
    }}}
-   if(stairPartial&&elapsed==0){auto q=restore(snap(w.get()));CHECK(q&&stair_reclaimable(q.get(),327));auto at=q->pos(327);CHECK(!df_designate_structural_stockpile(q.get(),at[0],at[1],at[2]));CHECK(!q->autonomousClearance.count(327)&&!stair_reclaimable(q.get(),327)&&!df_audit_logistics(q.get()));stairAdoption=true;}
+   if(stairPartial&&elapsed==0){
+    auto q=restore(snap(w.get()));CHECK(q&&stair_reclaimable(q.get(),327));auto at=q->pos(327);
+    CHECK(!df_designate_structural_stockpile(q.get(),at[0],at[1],at[2]));
+    CHECK(q->structuralStockpiles.count(327)&&!q->autonomousClearance.count(327)&&!stair_reclaimable(q.get(),327)&&!df_audit_logistics(q.get()));
+    const auto adopted=snap(q.get());CHECK(!adopted.empty()&&restore(adopted)&&snap(restore(adopted).get())==adopted);
+    std::array<int,2> pair{*spares.begin(),*spares.rbegin()};
+    // Fail the first allocation if any occurs. Check the sentinel before
+    // snapshotting; neither rejection nor its verification may mask a fault.
+    auto reject_without_allocation=[&](const std::array<int,3>& cells){
+     bool threw=false,ok=false;fail_after=0;
+     try{ok=reclaim_stair_footprint(q.get(),cells[0],cells[1],cells[2],pair,span);}catch(const std::bad_alloc&){threw=true;}
+     bool untouched=fail_after==0;fail_after=-1;
+     return !threw&&!ok&&untouched&&snap(q.get())==adopted&&!df_audit_logistics(q.get());
+    };
+    std::array<int,3> cells{327,328,339};int permutations=0;
+    do{CHECK(reject_without_allocation(cells));++permutations;}while(std::next_permutation(cells.begin(),cells.end()));
+    CHECK(permutations==6);
+    std::array<int,3> empty{-1,-1,-1};size_t found=0;
+    for(int a=0;a<int(q->tiles.size())&&found<empty.size();++a)if(!q->structuralStockpiles.count(a))empty[found++]=a;
+    CHECK(found==empty.size()&&reject_without_allocation(empty));
+    std::cout<<"STAIR_REJECTION_PROFILE user_owned="<<permutations<<" empty=1 allocations=0 unchanged and audit PASS"<<std::endl;
+    stairAdoption=true;
+   }
    if(stairPartial&&elapsed==180){auto before=snap(w.get());auto q=restore(before);CHECK(q&&snap(q.get())==before);std::array<int,2> pair{*spares.begin(),*spares.rbegin()};auto op=[&](DFWorld* n){return reclaim_stair_footprint(n,327,328,339,pair,span);};
     // A plain copy must be canonical before it is used for publication.
     {DFWorld copy(*q);CHECK(snap(&copy)==before);}
@@ -338,7 +360,7 @@ int main(int argc,char** argv){
      CHECK(snap(trial.get())==expected&&!df_audit_logistics(trial.get()));
      if(k<sites)CHECK(injected);else{CHECK(!injected&&!threw);done=true;}
     }
-    CHECK(done&&stairRejected>0&&uint64_t(stairRejected)+equivalent==sites);std::cout<<"stair publication allocation rejections="<<stairRejected<<" unchanged and retry PASS; equivalent_success="<<equivalent<<" sites="<<sites<<"\\n";
+    CHECK(done&&stairRejected>0&&uint64_t(stairRejected)+equivalent==sites);std::cout<<"stair publication allocation rejections="<<stairRejected<<" unchanged and retry PASS; equivalent_success="<<equivalent<<" sites="<<sites<<"\n";
    }
    if(gravity){transferBefore=w->deliveryKit;dropBefore=transferBefore>=0?w->gravity_landing(w->deliveryShaft):-1;if(transferBefore>=0){gravityObserved.insert(transferBefore);if(w->autonomousClearance.count(dropBefore)){auto at=w->itemsByTile.find(dropBefore);if(at!=w->itemsByTile.end())for(int id:at->second)if(w->items[id].type==2&&w->items[id].state==3)deliveryOre.emplace(id,dropBefore);}}}
    CHECK(!df_step(w.get(),1)&&!df_audit_logistics(w.get())&&w->autonomousClearance.size()<=32);for(auto o:w->clearanceOwners)if(o.second==span)exchange=true;

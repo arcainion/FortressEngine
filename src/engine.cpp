@@ -4891,7 +4891,15 @@ static bool reclaim_stair_footprint_candidate(DFWorld* w,int lower,int first,int
 // isolated world. An exception or rejection discards the candidate:
 // never depend on exception-time assignment of a rollback image.
 static bool reclaim_stair_footprint(DFWorld* w,int lower,int first,int second,std::array<int,2> kits,int span){
- if(!w->structuralStockpiles.count(lower)&&!w->structuralStockpiles.count(first)&&!w->structuralStockpiles.count(second))return false;
+ // Reject empty footprints and player-owned stockpiles without allocating a
+ // rollback image. Ownership is authoritative and cannot change between this
+ // read-only screen and the isolated candidate in this single-threaded tick.
+ bool occupied=false;
+ for(int a:{lower,first,second})if(w->structuralStockpiles.count(a)){
+  if(!w->autonomousClearance.count(a))return false;
+  occupied=true;
+ }
+ if(!occupied)return false;
  DFWorld candidate(*w);
  candidate.tiles.changedChunks.reserve(w->tiles.changedChunks.capacity());candidate.tiles.accessChangedChunks.reserve(w->tiles.accessChangedChunks.capacity());candidate.tiles.wakeTiles.reserve(w->tiles.wakeTiles.capacity());candidate.structuralFrontier.reserve(w->structuralFrontier.capacity());candidate.structuralEvents.reserve(w->structuralEvents.capacity());candidate.corridorDigs.reserve(w->corridorDigs.capacity());candidate.generalDigs.reserve(w->generalDigs.capacity());
  if(!reclaim_stair_footprint_candidate(&candidate,lower,first,second,kits,span))return false;
