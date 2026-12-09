@@ -4514,15 +4514,20 @@ extern "C" {
 int32_t DF_CALL df_enable_structural_hauling(DFWorld* w){if(!w)return -1;if(w->structuralHauling)return 0;if(!w->structuralEnabled)return -2;try{auto free=w->structuralStockpiles;if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,70,0,0,0});}w->freeStockpiles=std::move(free);w->structuralHauling=true;return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_designate_structural_kitchen(DFWorld* w,int32_t x,int32_t y,int32_t z){if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->terrain_footprint_reserved(a))return -2;if(w->kitchen==a)return 0;if(w->bridge_span(a).first>=0||w->construction_owned(a)||w->kitchen>=0||!w->structuralNutrition||w->structuralStockpiles.count(a)||!w->pass(a)||w->tiles[a].stairs)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->structuralStockpiles.insert(a);try{w->free_destination_insert(a);}catch(...){w->structuralStockpiles.erase(a);throw;}w->kitchen=a;w->structural_restart();if(w->recording)w->journal.push_back({w->s.tick,74,x,y,z});return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_designate_structural_workshop(DFWorld* w,int32_t recipe,int32_t x,int32_t y,int32_t z){if(!w||recipe>7||!DFWorld::structural_recipe(recipe).ticks)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->terrain_footprint_reserved(a))return -2;auto it=w->structuralWorkshops.find(a);if(it!=w->structuralWorkshops.end())return it->second.recipe==recipe?0:-2;if(w->bridge_span(a).first>=0||(recipe==7&&w->bridge_span(w->construction_target(a)).first>=0)||(recipe==7&&(!w->construction_clear(a)||w->construction_owned(w->construction_target(a))))||w->construction_owned(a)||!w->structuralNutrition||w->structuralWorkshops.size()>=w->workshop_limit()||w->structuralStockpiles.count(a)||!w->pass(a)||w->tiles[a].stairs)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->structuralWorkshops.emplace(a,DFWorld::StructuralWorkshop{recipe});try{w->structuralStockpiles.insert(a);w->free_destination_insert(a);}catch(...){w->structuralWorkshops.erase(a);w->structuralStockpiles.erase(a);w->free_destination_erase(a);throw;}if(recipe>=3)w->extendedCrafting=true;if(DFWorld::structural_recipe(recipe).second)w->multiCrafting=true;if(recipe==6)w->quantityCrafting=true;w->structural_restart();if(w->recording)w->journal.push_back({w->s.tick,76,recipe,a,0});return 0;}catch(...){return -3;}}
-static int designate_construction_pair(DFWorld* w,int target,int staging,int recipe=7,bool ledge=false){
+static int construction_pair_preflight(const DFWorld* w,int target,int staging,int recipe,bool ledge,bool reclaim){
  if(!w||!DFWorld::is_construction(recipe)||target<0||staging<0||target>=int(w->tiles.size())||staging>=int(w->tiles.size()))return -1;
  if(w->terrain_footprint_reserved(target)||w->terrain_footprint_reserved(staging))return -2;
  auto t=w->pos(target),a=w->pos(staging);if((recipe==8||recipe==10)&&t[2]+1>=w->c.levels)return -2;if((recipe==9||recipe==10)&&t[2]==0)return -2;if((t[2]!=a[2]||std::abs(t[0]-a[0])+std::abs(t[1]-a[1])!=1)&&!(ledge&&w->salvage_ledge_geometry(target,staging,recipe)&&w->salvage_ledge_safe(target,staging)))return -2;
  auto span=w->bridge_span(target);bool planned=span.first>=0;
  if(planned&&(w->bridge_intent(span.first)!=0||recipe!=13||!w->bridge_stage(target,staging)))return -2;
  if(w->bridge_span(staging).first>=0&&(!planned||!w->bridge_deck_stage(target,staging)))return -2;
- if(!w->structuralNutrition||w->structuralWorkshops.size()>=w->workshop_limit()||w->structuralStockpiles.count(staging)||(w->construction_owned(staging)&&!w->bridge_deck_stage(target,staging))||w->construction_owned(target)||!w->walkable(staging)||w->tiles[staging].stairs||!w->pass(target)||w->tiles[target].stairs||w->tiles[target].water||(w->structuralStockpiles.count(target)&&!(planned&&w->bridge_stage_site(target))))return -2;
+ if(!w->structuralNutrition||w->structuralWorkshops.size()>=w->workshop_limit()||(w->structuralStockpiles.count(staging)&&!(reclaim&&w->autonomousClearance.count(staging)))||(w->construction_owned(staging)&&!w->bridge_deck_stage(target,staging))||w->construction_owned(target)||!w->walkable(staging)||w->tiles[staging].stairs||!w->pass(target)||w->tiles[target].stairs||w->tiles[target].water||(w->structuralStockpiles.count(target)&&!(reclaim&&w->autonomousClearance.count(target))&&!(planned&&w->bridge_stage_site(target))))return -2;
  if((recipe>=11&&!w->infrastructure_supported(target,recipe))||(w->staircaseSupport&&recipe>=8&&recipe<=10&&!w->staircase_supported(target)))return -2;
+
+ return 0;
+}
+static int designate_construction_pair(DFWorld* w,int target,int staging,int recipe=7,bool ledge=false){
+ if(int rc=construction_pair_preflight(w,target,staging,recipe,ledge,false))return rc;
  // Explicit wall designations may await physical clearance.
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
  w->constructionTargets.emplace(staging,target);try{w->structuralWorkshops.emplace(staging,DFWorld::StructuralWorkshop{recipe,1});w->structuralStockpiles.insert(staging);w->free_destination_insert(staging);}catch(...){w->constructionTargets.erase(staging);w->structuralWorkshops.erase(staging);w->structuralStockpiles.erase(staging);w->free_destination_erase(staging);throw;}
@@ -4913,8 +4918,44 @@ static bool reclaim_stair_footprint_candidate(DFWorld* w,int lower,int first,int
   int rc=designate_construction_pair(w,lower,first,8);if(rc==-3)throw std::bad_alloc();if(rc)return false;
   w->salvageProject={lower,first,second,kits[0],kits[1],span};w->salvageCursor=span;return true;
 }
-// Occupied reclamation has a preallocated narrow publication path.
-// Empty construction retains the independently qualified isolated candidate.
+// The empty footprint has already passed the complete ownership screen.
+// Validate as though its autonomous stockpiles were removed, without removing
+// anything before every authoritative publication record has been allocated.
+static bool publish_empty_stair(DFWorld* w,const std::array<int,3>& cells,std::array<int,2> kits,int span){
+ const int lower=cells[0],first=cells[1],second=cells[2];
+ std::map<int,int> targets;
+ std::map<int,DFWorld::StructuralWorkshop> jobs;
+ std::set<int> stock,free;
+ try{
+  if(construction_pair_preflight(w,lower,first,8,false,true))return false;
+  if(w->constructionTargets.count(first)||w->structuralWorkshops.count(first))return false;
+  if(w->recording&&w->journal.size()>=1000000)return false;
+  targets.emplace(first,lower);jobs.emplace(first,DFWorld::StructuralWorkshop{8,1});
+  stock.insert(first);free.insert(first);
+  if(w->recording)w->journal.reserve(w->journal.size()+1);
+  // Normal activation/load already reserves the full history capacity.
+  // Preserve the no-allocation guarantee even for a reduced-capacity world.
+  if(w->structuralHistory&&w->structuralEvents.size()<DFWorld::historyLimit&&w->structuralEvents.capacity()<DFWorld::historyLimit)
+   w->structuralEvents.reserve(DFWorld::historyLimit);
+ }catch(...){w->reservation_preflight_failed();throw;}
+ // Commit boundary: integer-key node transfers, erasures, fixed records
+ // and pre-reserved vector appends only. No derived cache inserts.
+ for(int a:cells)if(w->autonomousClearance.count(a))erase_stair_clearance(w,a);
+ w->constructionTargets.insert(targets.extract(first));
+ w->structuralWorkshops.insert(jobs.extract(first));
+ w->structuralStockpiles.insert(stock.extract(first));
+ w->freeStockpiles.insert(free.extract(first));
+ // Retain the frozen within-tick ordinal snapshot. Force authoritative
+ // membership reconstruction at the next scheduling boundary.
+ w->pendingMembershipFull=true;
+ w->pending_membership_changed(first);
+ w->extendedCrafting=true;w->structural_restart();
+ w->history_event(1,lower,8,0);
+ if(w->recording)w->journal.push_back({w->s.tick,84,lower,first,8});
+ w->salvageProject={lower,first,second,kits[0],kits[1],span};w->salvageCursor=span;
+ return true;
+}
+// Both occupied and empty footprint reclamation now use preallocated publication.
 static bool reclaim_stair_footprint(DFWorld* w,int lower,int first,int second,std::array<int,2> kits,int span){
  // Reject empty footprints and player-owned stockpiles without allocating a
  // rollback image. Ownership is authoritative and cannot change between this
@@ -4939,12 +4980,7 @@ static bool reclaim_stair_footprint(DFWorld* w,int lower,int first,int second,st
   publish_stair_ore(w,material,p,stock,clearance,owners);
   return true;
  }
- DFWorld candidate(*w);
- candidate.tiles.changedChunks.reserve(w->tiles.changedChunks.capacity());candidate.tiles.accessChangedChunks.reserve(w->tiles.accessChangedChunks.capacity());candidate.tiles.wakeTiles.reserve(w->tiles.wakeTiles.capacity());candidate.structuralFrontier.reserve(w->structuralFrontier.capacity());candidate.structuralEvents.reserve(w->structuralEvents.capacity());candidate.corridorDigs.reserve(w->corridorDigs.capacity());candidate.generalDigs.reserve(w->generalDigs.capacity());
- if(!reclaim_stair_footprint_candidate(&candidate,lower,first,second,kits,span))return false;
- static_assert(std::is_nothrow_move_assignable<DFWorld>::value,"stair candidate publication must not allocate");
- *w=std::move(candidate);
- return true;
+ return publish_empty_stair(w,cells,kits,span);
 }
 // One-level access through existing open shafts. Ordinary construction owns kits.
 static void schedule_salvage_access(DFWorld* w){

@@ -1,0 +1,88 @@
+name: Stage503 bounded empty construction and clearance-cap recycling
+on:
+  push:
+    branches: [chatgpt/v4.76-connectivity-traversal]
+    paths:
+      - 'src/**'
+      - 'include/**'
+      - 'validation/stage503/**'
+      - 'tests/large_world_terrain_commit_profile.cpp'
+      - '.github/workflows/stage503-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scaled:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {side: 32, probe: empty}
+          - {side: 128, probe: empty}
+          - {side: 256, probe: empty}
+          - {side: 32, probe: recycle}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and execute actual production stair transaction
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          git rev-parse HEAD > evidence/commit.txt
+          git rev-parse HEAD:src/engine.cpp > evidence/source-blob.txt
+          clang++ --version > evidence/compiler.txt
+          sha256sum src/engine.cpp include/*.h tests/large_world_terrain_commit_profile.cpp validation/stage503/* > evidence/inputs.sha256
+          clang++ -std=c++17 -DDF_BUILD -Iinclude -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize validation/stage503/${{ matrix.probe }}.cpp -o evidence/probe 2>&1 | tee evidence/build.log
+          sha256sum evidence/probe > evidence/executable.sha256
+          /usr/bin/time -v evidence/probe ${{ matrix.side }} ${{ matrix.probe == 'recycle' && 'recycle' || '' }} 2>&1 | tee evidence/run.log
+          if [ '${{ matrix.probe }}' = recycle ]; then
+            python3 validation/stage503/verify-recycle.py 32 recycle evidence/run.log
+          else
+            python3 validation/stage503/verify-empty.py ${{ matrix.side }} evidence/run.log
+          fi
+          sha256sum -c evidence/inputs.sha256
+          sha256sum -c evidence/executable.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage503-side-${{ matrix.side }}-${{ matrix.probe }}
+          path: evidence/
+  msvc:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        probe: [empty,recycle]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Compile and exhaustively fault-test bounded publication
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          New-Item -ItemType Directory evidence | Out-Null
+          git rev-parse HEAD | Set-Content evidence/commit.txt
+          git rev-parse HEAD:src/engine.cpp | Set-Content evidence/source-blob.txt
+          cl /std:c++17 /EHsc /O1 /DNDEBUG /MD /bigobj /DDF_BUILD /Iinclude validation/stage503/${{ matrix.probe }}.cpp /Feevidence/probe.exe 2>&1 | Tee-Object evidence/build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-FileHash evidence/probe.exe -Algorithm SHA256 | ConvertTo-Json | Set-Content evidence/executable.json
+          if ('${{ matrix.probe }}' -eq 'recycle') {
+            & evidence/probe.exe 32 recycle 2>&1 | Tee-Object evidence/run.log
+          } else {
+            & evidence/probe.exe 32 2>&1 | Tee-Object evidence/run.log
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ('${{ matrix.probe }}' -eq 'recycle') {
+            python validation/stage503/verify-recycle.py 32 recycle evidence/run.log msvc
+          } else {
+            python validation/stage503/verify-empty.py 32 evidence/run.log msvc
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage503-msvc-${{ matrix.probe }}
+          path: evidence/
