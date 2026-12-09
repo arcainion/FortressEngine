@@ -1,0 +1,43 @@
+name: Stage500 scaled stair publication resource qualification
+on:
+  push:
+    branches: [chatgpt/v4.76-connectivity-traversal]
+    paths:
+      - 'src/**'
+      - 'include/**'
+      - 'validation/stage500/**'
+      - 'tests/large_world_terrain_commit_profile.cpp'
+      - '.github/workflows/stage500-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scaled:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [32,128,256]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and execute actual production stair transaction
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          git rev-parse HEAD > evidence/commit.txt
+          git rev-parse HEAD:src/engine.cpp > evidence/source-blob.txt
+          clang++ --version > evidence/compiler.txt
+          sha256sum src/engine.cpp include/*.h tests/large_world_terrain_commit_profile.cpp validation/stage500/* > evidence/inputs.sha256
+          clang++ -std=c++17 -DDF_BUILD -Iinclude -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize validation/stage500/stair-profile.cpp -o evidence/probe 2>&1 | tee evidence/build.log
+          sha256sum evidence/probe > evidence/executable.sha256
+          /usr/bin/time -v evidence/probe ${{ matrix.side }} 2>&1 | tee evidence/run.log
+          python3 validation/stage500/verify.py ${{ matrix.side }} evidence/run.log
+          sha256sum -c evidence/inputs.sha256
+          sha256sum -c evidence/executable.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage500-side-${{ matrix.side }}
+          path: evidence/
