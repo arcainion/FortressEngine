@@ -1,0 +1,64 @@
+name: Stage499 isolated stair publication and migration qualification
+on:
+  push:
+    branches: [chatgpt/v4.76-connectivity-traversal]
+    paths:
+      - 'src/**'
+      - 'tests/physical_bridge_atomic.cpp'
+      - 'validation/stage499/**'
+      - '.github/workflows/stage499-portability.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  msvc:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and qualify the two previously failing cases
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $e=Join-Path $env:RUNNER_TEMP 'stage499'
+          New-Item -ItemType Directory $e | Out-Null
+          git rev-parse HEAD | Set-Content "$e/commit.txt"
+          git rev-parse HEAD:src/engine.cpp | Set-Content "$e/source-blob.txt"
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DBUILD_TESTING=ON '-DCMAKE_CXX_FLAGS_RELEASE=/O1 /DNDEBUG /MD /bigobj' 2>&1 | Tee-Object "$e/configure.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build --config Release --target physical_bridge_atomic_tests --parallel 1 2>&1 | Tee-Object "$e/build.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-FileHash build/Release/physical_bridge_atomic_tests.exe -Algorithm SHA256 | ConvertTo-Json | Set-Content "$e/executable.json"
+          ctest --test-dir build -C Release --no-tests=error -R '^physical_bridge_(project_clearance_migrate|saturated_stair_access)_tests$' -V --output-on-failure --timeout 900 --output-junit "$e/ctest.xml" 2>&1 | Tee-Object "$e/run.log"
+          $rc=$LASTEXITCODE
+          $rc | Set-Content "$e/ctest.exit"
+          if ($rc -ne 0) { exit $rc }
+          python validation/stage499/verify.py "$e/ctest.xml"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage499-msvc
+          path: ${{ runner.temp }}/stage499/
+  clang:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and qualify the same two cases
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          git rev-parse HEAD > evidence/commit.txt
+          git rev-parse HEAD:src/engine.cpp > evidence/source-blob.txt
+          cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize' 2>&1 | tee evidence/configure.log
+          cmake --build build --target physical_bridge_atomic_tests --parallel 1 2>&1 | tee evidence/build.log
+          sha256sum build/physical_bridge_atomic_tests > evidence/executable.sha256
+          ctest --test-dir build --no-tests=error -R '^physical_bridge_(project_clearance_migrate|saturated_stair_access)_tests$' -V --output-on-failure --timeout 900 --output-junit "$PWD/evidence/ctest.xml" 2>&1 | tee evidence/run.log
+          python3 validation/stage499/verify.py evidence/ctest.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage499-clang
+          path: evidence/

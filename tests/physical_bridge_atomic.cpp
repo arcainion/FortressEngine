@@ -310,16 +310,35 @@ int main(int argc,char** argv){
     CHECK(done&&rejected>0);std::cout<<"borrowed-buffer publication: "<<rejected<<" injected allocation rejections, unchanged and retry PASS; dest="<<fresh<<" blocker UID="<<w->items[blocker].uid<<"\n";bufferAtomic=true;
    }}}
    if(stairPartial&&elapsed==0){auto q=restore(snap(w.get()));CHECK(q&&stair_reclaimable(q.get(),327));auto at=q->pos(327);CHECK(!df_designate_structural_stockpile(q.get(),at[0],at[1],at[2]));CHECK(!q->autonomousClearance.count(327)&&!stair_reclaimable(q.get(),327)&&!df_audit_logistics(q.get()));stairAdoption=true;}
-   if(stairPartial&&elapsed==180){auto before=snap(w.get());auto q=restore(before);CHECK(q);std::array<int,2> pair{*spares.begin(),*spares.rbegin()};auto op=[&](DFWorld* n){return reclaim_stair_footprint(n,327,328,339,pair,span);};CHECK(op(q.get())&&q->salvageProject.lower==327&&!df_audit_logistics(q.get()));auto expected=snap(q.get());CHECK(restore(expected)&&snap(restore(expected).get())==expected);bool done=false;
-    for(int k=0;k<4096;++k){auto trial=restore(before);CHECK(trial);bool threw=false,ok=false;fail_after=k;try{ok=op(trial.get());}catch(const std::bad_alloc&){threw=true;trial->reservation_preflight_failed();}bool injected=fail_after<0;fail_after=-1;if(threw){++stairRejected;auto actual=snap(trial.get());int audit=df_audit_logistics(trial.get());
-      if(!injected||actual!=before||audit){
+   if(stairPartial&&elapsed==180){auto before=snap(w.get());auto q=restore(before);CHECK(q&&snap(q.get())==before);std::array<int,2> pair{*spares.begin(),*spares.rbegin()};auto op=[&](DFWorld* n){return reclaim_stair_footprint(n,327,328,339,pair,span);};
+    // A plain copy must be canonical before it is used for publication.
+    {DFWorld copy(*q);CHECK(snap(&copy)==before);}
+    measured_calls=measured_bytes=0;auto started=std::chrono::steady_clock::now();measure_allocations=true;
+    bool success=op(q.get());measure_allocations=false;
+    auto elapsedUs=std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now()-started).count();
+    const auto sites=measured_calls,bytes=measured_bytes;
+    CHECK(success&&sites>0&&sites<8192&&q->salvageProject.lower==327&&!df_audit_logistics(q.get()));
+    auto expected=snap(q.get());CHECK(restore(expected)&&snap(restore(expected).get())==expected);
+    std::cout<<"STAIR_TRANSACTION_PROFILE calls="<<sites<<" requested_bytes="<<bytes<<" elapsed_us="<<elapsedUs<<" cells="<<w->tiles.size()<<" workers="<<w->dwarves.size()<<std::endl;
+    bool done=false;uint64_t equivalent=0;
+    for(uint64_t k=0;k<=sites;++k){auto trial=restore(before);CHECK(trial&&snap(trial.get())==before);bool threw=false,ok=false;fail_after=long(k);
+     try{ok=op(trial.get());}catch(const std::bad_alloc&){threw=true;}
+     bool injected=fail_after<0;fail_after=-1;
+     if(threw){++stairRejected;
+      auto actual=snap(trial.get());int audit=df_audit_logistics(trial.get());bool beforeCleanup=actual==before;
+      // Keep the existing derived-cache cleanup requirement separate so
+      // a failure can be attributed to the transaction or to cleanup.
+      trial->reservation_preflight_failed();auto cleaned=snap(trial.get());int cleanAudit=df_audit_logistics(trial.get());
+      if(!injected||!beforeCleanup||audit||cleaned!=before||cleanAudit){
        size_t diff=0;while(diff<std::min(actual.size(),before.size())&&actual[diff]==before[diff])++diff;
-       std::cerr<<"STAIR_FAULT_DIAGNOSTIC position="<<k<<" injected="<<injected<<" before_bytes="<<before.size()<<" actual_bytes="<<actual.size()<<" first_difference="<<diff<<" audit="<<audit<<" before_byte="<<(diff<before.size()?int(before[diff]):-1)<<" actual_byte="<<(diff<actual.size()?int(actual[diff]):-1)<<std::endl;
+       std::cerr<<"STAIR_FAULT_DIAGNOSTIC position="<<k<<" injected="<<injected<<" before_bytes="<<before.size()<<" actual_bytes="<<actual.size()<<" first_difference="<<diff<<" audit="<<audit<<" cleanup_bytes="<<cleaned.size()<<" cleanup_audit="<<cleanAudit<<" before_cleanup_equal="<<beforeCleanup<<" piles="<<trial->structuralStockpiles.size()<<"/"<<w->structuralStockpiles.size()<<" clearance="<<trial->autonomousClearance.size()<<"/"<<w->autonomousClearance.size()<<" frontier="<<trial->structuralFrontier.size()<<"/"<<w->structuralFrontier.size()<<" stage="<<trial->structuralStage<<"/"<<w->structuralStage<<std::endl;
       }
-      CHECK(injected&&actual==before&&!audit);CHECK(op(trial.get()));
-     }else{if(!ok)std::cerr<<"STAIR_FAULT_UNEXPECTED_REJECTION position="<<k<<" injected="<<injected<<std::endl;CHECK(ok);}
-     CHECK(snap(trial.get())==expected&&!df_audit_logistics(trial.get()));if(!injected){done=true;break;}}
-    CHECK(done&&stairRejected>0);std::cout<<"stair publication allocation rejections="<<stairRejected<<" unchanged and retry PASS\n";
+      CHECK(injected&&beforeCleanup&&!audit&&cleaned==before&&!cleanAudit);CHECK(op(trial.get()));
+     }else{if(!ok)std::cerr<<"STAIR_FAULT_UNEXPECTED_REJECTION position="<<k<<" injected="<<injected<<std::endl;CHECK(ok);if(injected)++equivalent;}
+     CHECK(snap(trial.get())==expected&&!df_audit_logistics(trial.get()));
+     if(k<sites)CHECK(injected);else{CHECK(!injected&&!threw);done=true;}
+    }
+    CHECK(done&&stairRejected>0&&uint64_t(stairRejected)+equivalent==sites);std::cout<<"stair publication allocation rejections="<<stairRejected<<" unchanged and retry PASS; equivalent_success="<<equivalent<<" sites="<<sites<<"\\n";
    }
    if(gravity){transferBefore=w->deliveryKit;dropBefore=transferBefore>=0?w->gravity_landing(w->deliveryShaft):-1;if(transferBefore>=0){gravityObserved.insert(transferBefore);if(w->autonomousClearance.count(dropBefore)){auto at=w->itemsByTile.find(dropBefore);if(at!=w->itemsByTile.end())for(int id:at->second)if(w->items[id].type==2&&w->items[id].state==3)deliveryOre.emplace(id,dropBefore);}}}
    CHECK(!df_step(w.get(),1)&&!df_audit_logistics(w.get())&&w->autonomousClearance.size()<=32);for(auto o:w->clearanceOwners)if(o.second==span)exchange=true;

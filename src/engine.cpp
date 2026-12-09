@@ -4857,15 +4857,8 @@ static void erase_stair_clearance(DFWorld* w,int a){
  w->destinationIndexValid=false;w->clearanceIndexValid=false;w->pendingFreeValid=false;w->workshopComponentValid=false;
 }
 // Scoped publication / reservation rollback, not whole-tick rollback.
-static bool reclaim_stair_footprint(DFWorld* w,int lower,int first,int second,std::array<int,2> kits,int span){
+static bool reclaim_stair_footprint_candidate(DFWorld* w,int lower,int first,int second,std::array<int,2> kits,int span){
  std::array<int,3> cells{lower,first,second};auto in_footprint=[&](int a){return std::find(cells.begin(),cells.end(),a)!=cells.end();};
- // No occupied footprint means no reclamation transaction.
- if(std::none_of(cells.begin(),cells.end(),[&](int a){return w->structuralStockpiles.count(a)!=0;}))return false;
- // Protect fallible support/route preflight as well as publication.
- DFWorld backup(*w);
- backup.tiles.changedChunks.reserve(w->tiles.changedChunks.capacity());backup.tiles.accessChangedChunks.reserve(w->tiles.accessChangedChunks.capacity());backup.tiles.wakeTiles.reserve(w->tiles.wakeTiles.capacity());backup.structuralFrontier.reserve(w->structuralFrontier.capacity());backup.structuralEvents.reserve(w->structuralEvents.capacity());backup.corridorDigs.reserve(w->corridorDigs.capacity());backup.generalDigs.reserve(w->generalDigs.capacity());
- try{
- static_assert(std::is_nothrow_move_assignable<DFWorld>::value,"stair reclaim rollback must not allocate");
  int source=-1,material=-1;bool any=false;
  for(int a:cells)if(w->structuralStockpiles.count(a)){if(!stair_reclaimable(w,a))return false;any=true;auto at=w->itemsByTile.find(a);if(at!=w->itemsByTile.end()&&source<0){source=a;material=*at->second.begin();}}
  if(!any)return false;
@@ -4891,9 +4884,20 @@ static bool reclaim_stair_footprint(DFWorld* w,int lower,int first,int second,st
  }
   if(source>=0){if(create){if(recycle>=0)erase_stair_clearance(w,recycle);w->structuralStockpiles.insert(dest);w->autonomousClearance.insert(dest);w->clearanceOwners.emplace(dest,span);w->free_destination_insert(dest);}w->commit_single_reservation(size_t(worker),material,dest);w->structural_restart();return true;}
   for(int a:cells)if(w->autonomousClearance.count(a))erase_stair_clearance(w,a);
-  int rc=designate_construction_pair(w,lower,first,8);if(rc==-3)throw std::bad_alloc();if(rc){*w=std::move(backup);return false;}
+  int rc=designate_construction_pair(w,lower,first,8);if(rc==-3)throw std::bad_alloc();if(rc)return false;
   w->salvageProject={lower,first,second,kits[0],kits[1],span};w->salvageCursor=span;return true;
- }catch(...){*w=std::move(backup);throw;}
+}
+// All fallible route, support, and publication work takes place on an
+// isolated world. An exception or rejection discards the candidate:
+// never depend on exception-time assignment of a rollback image.
+static bool reclaim_stair_footprint(DFWorld* w,int lower,int first,int second,std::array<int,2> kits,int span){
+ if(!w->structuralStockpiles.count(lower)&&!w->structuralStockpiles.count(first)&&!w->structuralStockpiles.count(second))return false;
+ DFWorld candidate(*w);
+ candidate.tiles.changedChunks.reserve(w->tiles.changedChunks.capacity());candidate.tiles.accessChangedChunks.reserve(w->tiles.accessChangedChunks.capacity());candidate.tiles.wakeTiles.reserve(w->tiles.wakeTiles.capacity());candidate.structuralFrontier.reserve(w->structuralFrontier.capacity());candidate.structuralEvents.reserve(w->structuralEvents.capacity());candidate.corridorDigs.reserve(w->corridorDigs.capacity());candidate.generalDigs.reserve(w->generalDigs.capacity());
+ if(!reclaim_stair_footprint_candidate(&candidate,lower,first,second,kits,span))return false;
+ static_assert(std::is_nothrow_move_assignable<DFWorld>::value,"stair candidate publication must not allocate");
+ *w=std::move(candidate);
+ return true;
 }
 // One-level access through existing open shafts. Ordinary construction owns kits.
 static void schedule_salvage_access(DFWorld* w){
