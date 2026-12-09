@@ -1,0 +1,111 @@
+name: Stage496 full MSVC portability and native ABI qualification
+on:
+  push:
+    branches: [chatgpt/v4.76-connectivity-traversal]
+    paths:
+      - 'validation/stage496/**'
+      - '.github/workflows/stage496-portability.yml'
+      - 'Qualify-WindowsUnity-Current.ps1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-native:
+    name: Windows full native shard ${{ matrix.shard }}
+    runs-on: windows-2022
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and qualify complete native inventory shard
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $e = Join-Path $env:RUNNER_TEMP 'stage496'
+          New-Item -ItemType Directory -Path $e | Out-Null
+          git rev-parse HEAD | Set-Content "$e/commit.txt"
+          git rev-parse HEAD:src/engine.cpp | Set-Content "$e/source-blob.txt"
+          $g = (Get-Content validation/stage476/linux-groups.json -Raw | ConvertFrom-Json)[${{ matrix.shard }}]
+          $targets = @($g.targets)
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DBUILD_TESTING=ON '-DCMAKE_CXX_FLAGS_RELEASE=/O1 /DNDEBUG /MD /bigobj' 2>&1 | Tee-Object "$e/configure.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build --config Release --parallel 2 --target FortressEngine @targets 2>&1 | Tee-Object "$e/build.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem build/Release -File | Get-FileHash -Algorithm SHA256 | ConvertTo-Json | Set-Content "$e/executables.json"
+          ctest --test-dir build -C Release --show-only=json-v1 | Set-Content "$e/inventory.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $pattern = python validation/stage496/verify-windows.py ${{ matrix.shard }} "$e/inventory.json"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ctest --test-dir build -C Release -R "^($pattern)$" --no-tests=error --timeout 900 --output-on-failure --output-junit "$e/ctest.xml" 2>&1 | Tee-Object "$e/ctest.log"
+          $rc = $LASTEXITCODE
+          $rc | Set-Content "$e/ctest.exit"
+          if ($rc -ne 0) { exit $rc }
+          python validation/stage496/verify-windows.py ${{ matrix.shard }} "$e/inventory.json" "$e/ctest.xml" | Tee-Object "$e/acceptance.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage496-windows-${{ matrix.shard }}
+          path: ${{ runner.temp }}/stage496/
+  windows-abi:
+    runs-on: windows-2022
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile shared DLL and standalone public ABI consumers
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $e = Join-Path $env:RUNNER_TEMP 'stage496-abi'
+          New-Item -ItemType Directory -Path $e | Out-Null
+          git rev-parse HEAD | Set-Content "$e/commit.txt"
+          git rev-parse HEAD:src/engine.cpp | Set-Content "$e/source-blob.txt"
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DBUILD_TESTING=OFF -DFE_PLATFORM_QUALIFICATION=ON '-DCMAKE_CXX_FLAGS_RELEASE=/O1 /DNDEBUG /MD /bigobj' 2>&1 | Tee-Object "$e/configure.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build --config Release --parallel 2 --target FortressEngine fortress_platform_probe fortress_foundation_acceptance 2>&1 | Tee-Object "$e/build.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $dll = 'build/Release/FortressEngine.dll'
+          $hash = (Get-FileHash $dll -Algorithm SHA256).Hash
+          $hash | Set-Content "$e/dll-sha256.txt"
+          & ./build/Release/fortress_platform_probe.exe --fixtures (Resolve-Path validation).Path 2>&1 | Tee-Object "$e/native-consumer.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($marker in @('ALL_NATIVE_EXPORTS_PASS 284','NATIVE_ABI_SMOKE_PASS','CONTINUOUS_SIMULATION_PASS 10000 ticks','RETAINED_REPLAY_PASS 433/433')) {
+            if (-not (Select-String -LiteralPath "$e/native-consumer.log" -SimpleMatch $marker -Quiet)) { throw "Missing $marker" }
+          }
+          & ./build/Release/fortress_foundation_acceptance.exe 2>&1 | Tee-Object "$e/foundation-acceptance.log"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Select-String -LiteralPath "$e/foundation-acceptance.log" -SimpleMatch 'FOUNDATION_DEPENDENT_RESCUE_PASS' -Quiet)) { throw 'Foundation acceptance missing' }
+          if ((Get-FileHash $dll -Algorithm SHA256).Hash -ne $hash) { throw 'DLL changed' }
+          'PASS Windows native ABI, replay and foundation recovery' | Tee-Object "$e/acceptance.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage496-abi
+          path: ${{ runner.temp }}/stage496-abi/
+  aggregate:
+    needs: [windows-native,windows-abi]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: stage496-*
+          path: receipts
+      - name: Reconcile full MSVC acceptance inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in {0..15}; do
+            d="receipts/stage496-windows-$i"
+            test "$(tr -d '\r\n' < "$d/commit.txt")" = "$(git rev-parse HEAD)"
+            test "$(tr -d '\r\n' < "$d/source-blob.txt")" = "$(git rev-parse HEAD:src/engine.cpp)"
+            python3 validation/stage496/verify-windows.py "$i" "$d/inventory.json" "$d/ctest.xml"
+          done
+          test "$(tr -d '\r\n' < receipts/stage496-abi/commit.txt)" = "$(git rev-parse HEAD)"
+          test "$(tr -d '\r\n' < receipts/stage496-abi/source-blob.txt)" = "$(git rev-parse HEAD:src/engine.cpp)"
+          grep -F 'PASS Windows native ABI, replay and foundation recovery' receipts/stage496-abi/acceptance.log
+          echo 'PASS full Windows native 589/589 and ABI/replay qualification; licensed Unity not run'
