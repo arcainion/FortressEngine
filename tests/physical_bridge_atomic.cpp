@@ -297,7 +297,10 @@ int main(int argc,char** argv){
   std::set<int> original;for(auto k:w->pendingInfrastructureRepair)original.insert(k.second);for(auto k:w->destroyedSurfaces)if(w->surfaceKits.count(k))original.insert(w->surfaceKits.at(k));for(auto k:w->destroyedColumns)if(w->columnKits.count(k))original.insert(w->columnKits.at(k));CHECK(original.size()==7);
   std::set<int> spares;for(int id:w->materialAvailable[4])if(!w->bridge_provenance_kit_blocked(id,-1))spares.insert(id);CHECK(spares.size()==2);int selfTarget=-1,selfKit=-1;if(partial){auto q=restore(snap(w.get()));CHECK(q);for(size_t i=0;i<q->dwarves.size();++i){auto d=q->dwarves[i];int id=q->reserve_self_blocking_repair(i,q->index(d.x,d.y,d.z));if(id>=0){selfKit=id;selfTarget=q->construction_target(q->items[id].destination);break;}}CHECK(selfTarget>=0);}bool exchange=false,earlyNourish=false,provisioned=false;int elapsed=0;
   std::map<int,int> originalColumns;for(auto k:w->pendingInfrastructureRepair)if(w->bridge_column_site(k.first)&&w->reconstruction_stage(k.first)>=0&&w->structuralWorkshops.at(w->reconstruction_stage(k.first)).recipe==14)originalColumns.emplace(k);for(int site:w->destroyedColumns)if(w->columnKits.count(site))originalColumns.emplace(site,w->columnKits.at(site));
-  if(crossBuffer)CHECK(originalColumns.size()==3&&originalColumns.count(292));bool borrowed=false,bufferAtomic=false;int bufferSite=-1,blocker=-1;std::set<int> gravityObserved,gravityDelivered;int transferBefore=-1,dropBefore=-1;std::map<int,int> deliveryOre;std::set<int> reclaimed,drained;std::map<int,int> initialOre;bool stairPublished=false,stairAscended=false,stairProtected=false,stairAdoption=false;int stairRejected=0;int lastProject=-1;std::array<int,3> footprint{-1,-1,-1};for(auto a:w->autonomousClearance){auto at=w->itemsByTile.find(a);if(at!=w->itemsByTile.end())for(int id:at->second)if(w->items[id].type==2)initialOre.emplace(id,a);}
+  if(crossBuffer)CHECK(originalColumns.size()==3&&originalColumns.count(292));bool borrowed=false,bufferAtomic=false;int bufferSite=-1,blocker=-1;std::set<int> gravityObserved,gravityDelivered;int transferBefore=-1,dropBefore=-1;std::map<int,int> deliveryOre;std::set<int> reclaimed,drained;std::map<int,int> initialOre;bool stairPublished=false,stairAscended=false,stairProtected=false,stairAdoption=false;int stairRejected=0;int lastProject=-1;
+  // Integrated checkpoint at the actual autonomous admission boundary.
+  World stairCold(nullptr,df_destroy),stairWarm(nullptr,df_destroy),stairFault(nullptr,df_destroy);
+  std::vector<uint8_t> stairResume;size_t stairResumeJournal=0;bool stairIntegrated=false;std::array<int,3> footprint{-1,-1,-1};for(auto a:w->autonomousClearance){auto at=w->itemsByTile.find(a);if(at!=w->itemsByTile.end())for(int id:at->second)if(w->items[id].type==2)initialOre.emplace(id,a);}
   for(;elapsed<1800&&!w->clearance_span_complete(span,w->bridgePlans.at(span));++elapsed){
    // Same explicit cooling as the prior extended diagnostic. No need or health writes.
    if(exchange||unprovisioned)for(int x=1;x<=8;++x)for(int y=0;y<=1;++y)for(int zz=z-1;zz<=z;++zz){DFThermalTile temp{};CHECK(!df_get_thermal_tile(w.get(),x,y,zz,&temp));for(int k=0;k<30&&temp.temperature>300;++k)CHECK(!df_remove_heat(w.get(),x,y,zz)&&!df_get_thermal_tile(w.get(),x,y,zz,&temp));}
@@ -361,9 +364,33 @@ int main(int argc,char** argv){
      if(k<sites)CHECK(injected);else{CHECK(!injected&&!threw);done=true;}
     }
     CHECK(done&&stairRejected>0&&uint64_t(stairRejected)+equivalent==sites);std::cout<<"stair publication allocation rejections="<<stairRejected<<" unchanged and retry PASS; equivalent_success="<<equivalent<<" sites="<<sites<<"\n";
+    // Do NOT publish directly on these continuation worlds. Recover a
+    // rejected scoped transaction, then let ordinary df_step admit the stair.
+    stairCold=restore(before);stairWarm=restore(before);stairFault=restore(before);
+    CHECK(stairCold&&stairWarm&&stairFault);
+    stairCold->reservation_preflight_failed();
+    stairWarm->ensure_connectivity();CHECK(stairWarm->staircase_supported(327));
+    CHECK(snap(stairCold.get())==before&&snap(stairWarm.get())==before);
+    CHECK(!df_journal_begin(stairFault.get()));bool failed=false;fail_after=0;
+    try{op(stairFault.get());}catch(const std::bad_alloc&){failed=true;}
+    bool injected=fail_after<0;fail_after=-1;
+    CHECK(failed&&injected&&stairFault->recording&&df_journal_count(stairFault.get())==0&&snap(stairFault.get())==before&&!df_audit_logistics(stairFault.get()));
+    stairResumeJournal=size_t(df_journal_count(w.get()));
+
    }
    if(gravity){transferBefore=w->deliveryKit;dropBefore=transferBefore>=0?w->gravity_landing(w->deliveryShaft):-1;if(transferBefore>=0){gravityObserved.insert(transferBefore);if(w->autonomousClearance.count(dropBefore)){auto at=w->itemsByTile.find(dropBefore);if(at!=w->itemsByTile.end())for(int id:at->second)if(w->items[id].type==2&&w->items[id].state==3)deliveryOre.emplace(id,dropBefore);}}}
    CHECK(!df_step(w.get(),1)&&!df_audit_logistics(w.get())&&w->autonomousClearance.size()<=32);for(auto o:w->clearanceOwners)if(o.second==span)exchange=true;
+   if(stairPartial&&elapsed==180){
+    CHECK(stairCold&&stairWarm&&stairFault);
+    auto after=snap(w.get());CHECK(w->salvageProject.lower==327&&size_t(df_journal_count(w.get()))==stairResumeJournal);
+    for(auto* p:{stairCold.get(),stairWarm.get(),stairFault.get()}){
+     CHECK(!df_step(p,1)&&p->salvageProject.lower==327&&!df_audit_logistics(p)&&snap(p)==after);
+    }
+    CHECK(stairFault->recording&&df_journal_count(stairFault.get())==0);
+    stairResume=snap(stairFault.get());CHECK(stairResume==after);
+    stairCold.reset();stairWarm.reset();stairFault.reset();stairIntegrated=true;
+    std::cout<<"STAIR_INTEGRATED_ADMISSION elapsed=181 warm=PASS cold=PASS fault_retry=PASS journal_silent=PASS"<<std::endl;
+   }
    if(gravity&&transferBefore>=0&&w->deliveryKit!=transferBefore&&w->items[transferBefore].state==0&&w->items[transferBefore].tile==dropBefore){gravityDelivered.insert(transferBefore);std::cout<<"gravity delivered UID="<<w->items[transferBefore].uid<<" landing="<<dropBefore<<" at="<<elapsed+1<<" cap="<<w->autonomousClearance.size()<<"\n";for(auto v:deliveryOre)if(v.second==dropBefore)CHECK(w->items[v.first].state==3&&w->items[v.first].tile==dropBefore&&!w->freeStockpiles.count(dropBefore));if(gravityPartial&&gravityDelivered.size()==2){++elapsed;break;}}
    if(stair){
     for(auto o:initialOre){const auto& v=w->items[o.first];if(v.state==1&&v.tile==o.second&&(o.second==327||o.second==328||o.second==339)){CHECK(!stair_reclaimable(w.get(),o.second));stairProtected=true;}}
@@ -403,6 +430,14 @@ int main(int argc,char** argv){
   else if(gravityPartial){CHECK(gravityDelivered.size()==2&&gravityObserved==gravityDelivered&&!deliveryOre.empty()&&w->deliveryKit<0&&w->deliveryTemporaryStage<0);std::cout<<"saturated physical delivery with stored ore ownership preserved PASS ticks="<<elapsed<<"\n";}
   else{CHECK(complete&&exchange&&earlyNourish);for(int id:original)CHECK(w->items[id].state==4);if(deck){for(auto k:originalDeck){CHECK(w->surfaceKits.count(k.first)&&w->surfaceKits.at(k.first)==k.second&&!w->destroyedSurfaces.count(k.first)&&w->items[k.second].state==4);std::cout<<"restored original deck target="<<k.first<<" UID="<<w->items[k.second].uid<<"\n";}for(auto k:originalColumns)CHECK(w->columnKits.count(k.first)&&w->columnKits.at(k.first)==k.second&&!w->destroyedColumns.count(k.first));std::cout<<"full saturated original seven structural kits restored PASS ticks="<<elapsed<<"\n";}}for(auto d:w->dwarves)CHECK(d.health>0);
   std::vector<DFCommand> journal(df_journal_count(w.get()));CHECK(df_journal_copy(w.get(),journal.data(),journal.size())==int(journal.size()));auto expected=snap(w.get());World replay(df_replay(initial.data(),initial.size(),journal.data(),journal.size(),w->s.tick),df_destroy);CHECK(replay&&snap(replay.get())==expected);
+  if(stairPartial){
+   CHECK(stairIntegrated&&!stairResume.empty()&&stairResumeJournal<=journal.size());
+   const auto remaining=journal.size()-stairResumeJournal;
+   const DFCommand* tail=remaining?journal.data()+stairResumeJournal:nullptr;
+   World resumed(df_replay(stairResume.data(),uint32_t(stairResume.size()),tail,int(remaining),w->s.tick),df_destroy);
+   CHECK(resumed&&snap(resumed.get())==expected&&!df_audit_logistics(resumed.get()));
+   std::cout<<"STAIR_INTEGRATED_REPLAY elapsed="<<elapsed<<" suffix_commands="<<remaining<<" original_and_recovered=PASS"<<std::endl;
+  }
   if(const char* prefix=std::getenv("FE_BRIDGE_FIXTURE")){auto write=[&](const char* ext,const std::vector<uint8_t>& b){std::ofstream out(std::string(prefix)+ext,std::ios::binary);out.write(reinterpret_cast<const char*>(b.data()),b.size());return bool(out);};Writer j;j.u(w->s.tick);j.u(uint32_t(journal.size()));for(auto c:journal)j.words(c);CHECK(write(".initial",initial)&&write(".expected",expected)&&write(".journal",j.b));}return 0;
  }
  if(argc==3&&std::string(argv[1])=="survivable_material_nutrition"){
