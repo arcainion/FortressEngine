@@ -4859,14 +4859,14 @@ static void erase_stair_clearance(DFWorld* w,int a){
  w->destinationIndexValid=false;w->clearanceIndexValid=false;w->pendingFreeValid=false;w->workshopComponentValid=false;
 }
 // Scoped publication / reservation rollback, not whole-tick rollback.
-static bool reclaim_stair_footprint_candidate(DFWorld* w,int lower,int first,int second,std::array<int,2> kits,int span){
- std::array<int,3> cells{lower,first,second};auto in_footprint=[&](int a){return std::find(cells.begin(),cells.end(),a)!=cells.end();};
- int source=-1,material=-1;bool any=false;
- for(int a:cells)if(w->structuralStockpiles.count(a)){if(!stair_reclaimable(w,a))return false;any=true;auto at=w->itemsByTile.find(a);if(at!=w->itemsByTile.end()&&source<0){source=a;material=*at->second.begin();}}
- if(!any)return false;
+struct StairOrePlan {int worker=-1,dest=-1,recycle=-1;bool create=false;};
+// All potentially allocating route/support preparation precedes publication.
+// Only derived topology/support caches can change during this search.
+static bool plan_stair_ore(DFWorld* w,const std::array<int,3>& cells,int source,int span,StairOrePlan& plan){
+ auto in_footprint=[&](int a){return std::find(cells.begin(),cells.end(),a)!=cells.end();};
  auto safe=[&](int a,int b){std::vector<int> path;DFRouteStats stats{};return !w->safe_route(a,b,4096,path,stats,true);};
- int worker=-1,dest=-1,recycle=-1;bool create=false;
- if(source>=0){
+ auto& [worker,dest,recycle,create]=plan;
+ {
   for(size_t i=0;i<w->dwarves.size();++i){auto& d=w->dwarves[i];if(!d.health||w->hauling[i]>=0||w->tasks[i].target>=0||w->building[i]>=0||w->nutrition[i]>=0||(w->burial&&w->burial->buried(d.id))||w->demolition_rescue_reserved(d.id))continue;if(safe(w->index(d.x,d.y,d.z),source)){worker=int(i);break;}}
   if(worker<0)return false;
   for(int a:w->freeStockpiles){if(in_footprint(a)||a==w->kitchen||w->structuralWorkshops.count(a)||w->construction_owned(a)||w->itemsByTile.count(a)||!w->walkable(a)||!w->salvage_open(a)||w->salvage_reserved(a)||w->clearance_complete(a)||!safe(source,a))continue;dest=a;break;}
@@ -4884,26 +4884,61 @@ static bool reclaim_stair_footprint_candidate(DFWorld* w,int lower,int first,int
    }
   }
  }
-  if(source>=0){if(create){if(recycle>=0)erase_stair_clearance(w,recycle);w->structuralStockpiles.insert(dest);w->autonomousClearance.insert(dest);w->clearanceOwners.emplace(dest,span);w->free_destination_insert(dest);}w->commit_single_reservation(size_t(worker),material,dest);w->structural_restart();return true;}
+ return true;
+}
+// Preallocate at most three authoritative nodes in same-allocator containers.
+// The destination is immediately reserved; it never needs a free-pile node.
+// Ordinary reservation invalidates the derived free/material/workshop indexes.
+static void publish_stair_ore(DFWorld* w,int material,const StairOrePlan& p,std::set<int>& stock,std::set<int>& clearance,std::map<int,int>& owners) noexcept {
+ if(p.create){
+  if(p.recycle>=0)erase_stair_clearance(w,p.recycle);
+  w->structuralStockpiles.insert(stock.extract(p.dest));
+  w->autonomousClearance.insert(clearance.extract(p.dest));
+  w->clearanceOwners.insert(owners.extract(p.dest));
+ }
+ w->commit_single_reservation(size_t(p.worker),material,p.dest);
+ w->structural_restart();
+}
+static bool reclaim_stair_footprint_candidate(DFWorld* w,int lower,int first,int second,std::array<int,2> kits,int span){
+ std::array<int,3> cells{lower,first,second};
+ int source=-1,material=-1;bool any=false;
+ for(int a:cells)if(w->structuralStockpiles.count(a)){if(!stair_reclaimable(w,a))return false;any=true;auto at=w->itemsByTile.find(a);if(at!=w->itemsByTile.end()&&source<0){source=a;material=*at->second.begin();}}
+ if(!any)return false;
+ if(source>=0){
+  StairOrePlan p;if(!plan_stair_ore(w,cells,source,span,p))return false;
+  if(p.create){if(p.recycle>=0)erase_stair_clearance(w,p.recycle);w->structuralStockpiles.insert(p.dest);w->autonomousClearance.insert(p.dest);w->clearanceOwners.emplace(p.dest,span);w->free_destination_insert(p.dest);}
+  w->commit_single_reservation(size_t(p.worker),material,p.dest);w->structural_restart();return true;
+ }
   for(int a:cells)if(w->autonomousClearance.count(a))erase_stair_clearance(w,a);
   int rc=designate_construction_pair(w,lower,first,8);if(rc==-3)throw std::bad_alloc();if(rc)return false;
   w->salvageProject={lower,first,second,kits[0],kits[1],span};w->salvageCursor=span;return true;
 }
-// All fallible route, support, and publication work takes place on an
-// isolated world. An exception or rejection discards the candidate:
-// never depend on exception-time assignment of a rollback image.
+// Occupied reclamation has a preallocated narrow publication path.
+// Empty construction retains the independently qualified isolated candidate.
 static bool reclaim_stair_footprint(DFWorld* w,int lower,int first,int second,std::array<int,2> kits,int span){
  // Reject empty footprints and player-owned stockpiles without allocating a
  // rollback image. Ownership is authoritative and cannot change between this
  // read-only screen and the isolated candidate in this single-threaded tick.
- bool occupied=false;
- for(int a:{lower,first,second})if(w->structuralStockpiles.count(a)){
+ bool occupied=false;int source=-1,material=-1;
+ const std::array<int,3> cells{lower,first,second};
+ for(int a:cells)if(w->structuralStockpiles.count(a)){
   // All eligibility checks here are read-only and allocation-free. Keep
   // candidate validation as a defensive second screen.
   if(!stair_reclaimable(w,a))return false;
   occupied=true;
+  auto at=w->itemsByTile.find(a);if(source<0&&at!=w->itemsByTile.end()){source=a;material=*at->second.begin();}
  }
  if(!occupied)return false;
+ if(source>=0){
+  StairOrePlan p;
+  std::set<int> stock,clearance;std::map<int,int> owners;
+  try{
+   if(!plan_stair_ore(w,cells,source,span,p))return false;
+   if(p.create){stock.insert(p.dest);clearance.insert(p.dest);owners.emplace(p.dest,span);}
+  }catch(...){w->reservation_preflight_failed();throw;}
+  publish_stair_ore(w,material,p,stock,clearance,owners);
+  return true;
+ }
  DFWorld candidate(*w);
  candidate.tiles.changedChunks.reserve(w->tiles.changedChunks.capacity());candidate.tiles.accessChangedChunks.reserve(w->tiles.accessChangedChunks.capacity());candidate.tiles.wakeTiles.reserve(w->tiles.wakeTiles.capacity());candidate.structuralFrontier.reserve(w->structuralFrontier.capacity());candidate.structuralEvents.reserve(w->structuralEvents.capacity());candidate.corridorDigs.reserve(w->corridorDigs.capacity());candidate.generalDigs.reserve(w->generalDigs.capacity());
  if(!reclaim_stair_footprint_candidate(&candidate,lower,first,second,kits,span))return false;

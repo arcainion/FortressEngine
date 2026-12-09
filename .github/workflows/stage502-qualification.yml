@@ -1,0 +1,73 @@
+name: Stage502 bounded occupied stair transaction
+on:
+  push:
+    branches: [chatgpt/v4.76-connectivity-traversal]
+    paths:
+      - 'src/**'
+      - 'include/**'
+      - 'validation/stage502/**'
+      - 'tests/large_world_terrain_commit_profile.cpp'
+      - '.github/workflows/stage502-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scaled:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [32,128,256]
+        mode: [existing,create]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and execute actual production stair transaction
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          git rev-parse HEAD > evidence/commit.txt
+          git rev-parse HEAD:src/engine.cpp > evidence/source-blob.txt
+          clang++ --version > evidence/compiler.txt
+          sha256sum src/engine.cpp include/*.h tests/large_world_terrain_commit_profile.cpp validation/stage502/* > evidence/inputs.sha256
+          clang++ -std=c++17 -DDF_BUILD -Iinclude -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize validation/stage502/stair-profile.cpp -o evidence/probe 2>&1 | tee evidence/build.log
+          sha256sum evidence/probe > evidence/executable.sha256
+          /usr/bin/time -v evidence/probe ${{ matrix.side }} ${{ matrix.mode }} 2>&1 | tee evidence/run.log
+          python3 validation/stage502/verify.py ${{ matrix.side }} ${{ matrix.mode }} evidence/run.log
+          sha256sum -c evidence/inputs.sha256
+          sha256sum -c evidence/executable.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage502-side-${{ matrix.side }}-${{ matrix.mode }}
+          path: evidence/
+  msvc:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [existing,create]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Compile and exhaustively fault-test bounded occupied publication
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          New-Item -ItemType Directory evidence | Out-Null
+          git rev-parse HEAD | Set-Content evidence/commit.txt
+          git rev-parse HEAD:src/engine.cpp | Set-Content evidence/source-blob.txt
+          cl /std:c++17 /EHsc /O1 /DNDEBUG /MD /bigobj /DDF_BUILD /Iinclude validation/stage502/stair-profile.cpp /Feevidence/probe.exe 2>&1 | Tee-Object evidence/build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-FileHash evidence/probe.exe -Algorithm SHA256 | ConvertTo-Json | Set-Content evidence/executable.json
+          & evidence/probe.exe 32 ${{ matrix.mode }} 2>&1 | Tee-Object evidence/run.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python validation/stage502/verify.py 32 ${{ matrix.mode }} evidence/run.log msvc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage502-msvc-${{ matrix.mode }}
+          path: evidence/
