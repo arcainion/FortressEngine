@@ -6111,6 +6111,11 @@ static int32_t excavate_empty_legacy_boundary(DFWorld* w,int a,int x,int y,int z
   auto boundary=w->boundary[k],regions=w->regions[k];
   auto candidates=w->portalCandidates[k];
   const auto nav=w->nav;const auto graph=w->graph;
+  // add_edges invalidates these derived indices before fallible DSU work.
+  // Their contents are untouched, so restore validity on rejection.
+  std::array<bool,12> materialValid{};
+  for(size_t i=0;i<materialValid.size();++i)materialValid[i]=w->componentIndex[i].valid;
+  const bool destinationValid=w->destinationIndexValid,workshopValid=w->workshopComponentValid;
   // Reserve all publication storage before touching the terrain.
   if(w->recording)w->journal.reserve(w->journal.size()+1);
   w->tiles.changedChunks.reserve(w->tiles.chunks.size());
@@ -6123,7 +6128,10 @@ static int32_t excavate_empty_legacy_boundary(DFWorld* w,int a,int x,int y,int z
    tile=prior;w->local.swap(local);w->components.swap(components);
    w->boundary[k].swap(boundary);w->regions[k].swap(regions);
    w->portalCandidates[k]=std::move(candidates);
-   w->nav=nav;w->graph=graph;return -3;
+   w->nav=nav;w->graph=graph;
+   for(size_t i=0;i<materialValid.size();++i)w->componentIndex[i].valid=materialValid[i];
+   w->destinationIndexValid=destinationValid;w->workshopComponentValid=workshopValid;
+   return -3;
   }
   // This scope has no active rescue, structural, thermal or worker state.
   w->invalidate_rescue_topology(a);
