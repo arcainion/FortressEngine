@@ -6159,9 +6159,22 @@ static bool remote_support_edit_requires_rollback(const DFWorld& w,int cell){
   }
   return false;
  };
- for(const auto& e:w.builtKits)if(!e.second.destroyed){
-  const int recipe=w.completed_built_recipe(e.first);
-  if(!recipe||affected(e.first,recipe))return true;
+ // Match live built-kit records against completed authoritative workshops
+ // in one traversal instead of scanning all workshops once per kit.
+ // Incomplete coverage is conservative, including a cold worklist.
+ size_t liveBuilt=0,matchedBuilt=0;
+ for(const auto& e:w.builtKits)if(!e.second.destroyed)++liveBuilt;
+ if(liveBuilt){
+  for(const auto& e:w.structuralWorkshops){
+   const int recipe=e.second.recipe;
+   if(e.second.orders||recipe<7||recipe>10)continue;
+   const int a=w.construction_target(e.first);
+   auto kit=w.builtKits.find(a);
+   if(kit==w.builtKits.end()||kit->second.destroyed)continue;
+   if(affected(a,recipe))return true;
+   ++matchedBuilt;
+  }
+  if(matchedBuilt!=liveBuilt)return true;
  }
  for(const auto& e:w.constructionTargets){
   auto job=w.structuralWorkshops.find(e.first);

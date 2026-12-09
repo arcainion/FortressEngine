@@ -1,0 +1,77 @@
+name: Stage492 multi-column structural rollback and populated profiling
+on:
+  push:
+    branches: [chatgpt/v4.76-connectivity-traversal]
+    paths:
+      - 'src/**'
+      - 'include/**'
+      - 'tests/**'
+      - 'validation/stage492/**'
+      - '.github/workflows/stage492-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        probe: [multi-column, remote-foundation]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and execute scoped acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          clang++ --version > evidence/compiler.txt
+          sha256sum src/engine.cpp include/*.h validation/stage492/*.cpp tests/large_world_terrain_commit_profile.cpp > evidence/inputs.sha256
+          clang++ -std=c++17 -DDF_BUILD -Iinclude -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize validation/stage492/${{ matrix.probe }}.cpp -o evidence/probe 2>&1 | tee evidence/build.log
+          sha256sum evidence/probe > evidence/executable.sha256
+          /usr/bin/time -v evidence/probe 19 2>&1 | tee evidence/run.log
+          grep -F 'PASS ' evidence/run.log
+          sha256sum -c evidence/inputs.sha256
+          sha256sum -c evidence/executable.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage492-${{ matrix.probe }}
+          path: evidence/
+  populated:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [128,256]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and profile actual populated public excavation
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          clang++ --version > evidence/compiler.txt
+          sha256sum src/engine.cpp include/*.h validation/stage492/profile.cpp tests/large_world_terrain_commit_profile.cpp > evidence/inputs.sha256
+          clang++ -std=c++17 -DDF_BUILD -Iinclude -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize validation/stage492/profile.cpp -o evidence/probe 2>&1 | tee evidence/build.log
+          sha256sum evidence/probe > evidence/executable.sha256
+          /usr/bin/time -v evidence/probe ${{ matrix.side }} 2>&1 | tee evidence/run.log
+          grep -F 'PASS populated structural transaction profile' evidence/run.log
+          python3 - <<'PY'
+          import re,statistics
+          rows=[dict(re.findall(r'(\w+)=([^ ]+)',line.strip())) for line in open('evidence/run.log') if line.startswith('PROFILE ')]
+          assert len(rows)==5
+          for key in ('ms','calls','peak','requested','selector_ns'):
+              print('MEDIAN',key,statistics.median(float(row[key]) for row in rows))
+          PY
+          sha256sum -c evidence/inputs.sha256
+          sha256sum -c evidence/executable.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage492-populated-${{ matrix.side }}
+          path: evidence/
