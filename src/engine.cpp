@@ -1760,7 +1760,17 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    for(auto& rs:regions)for(int a:rs)if(std::as_const(local)[a]<0&&std::as_const(local)[a]!=INT32_MIN){components[a]=-1;++nav.components;}
    graph.portal_edges=0;
    // Do not evaluate physical edges that cannot cross a chunk boundary.
-   for(auto& bs:boundary)for(int a:bs){auto ns=neighbors(a);const int k=chunk(a);for(int d:{1,3,5})if(ns[d]>=0&&chunk(ns[d])!=k&&edge(a,ns[d],d)){join(a,ns[d]);++graph.portal_edges;}}
+   // A positive portal exists only on a full chunk's positive face.
+   // Keep chunk, boundary-cell and x/y/z merge order exactly unchanged.
+   // Retain the physical edge predicate (incremental additions can leave
+   // local labels unsuitable as a substitute for current walkability).
+   const int plane=c.width*c.height;
+   for(const auto& bs:boundary)for(int a:bs){
+    const auto p=pos(a);
+    if((p[0]&15)==15&&p[0]+1<c.width&&edge(a,a+1,1)){join(a,a+1);++graph.portal_edges;}
+    if((p[1]&15)==15&&p[1]+1<c.height&&edge(a,a+c.width,3)){join(a,a+c.width);++graph.portal_edges;}
+    if((p[2]&15)==15&&p[2]+1<c.levels&&edge(a,a+plane,5)){join(a,a+plane);++graph.portal_edges;}
+   }
    dirtyChunks.clear();connectivityDirty=false;++nav.rebuilds;
   }catch(...){
    // A partially initialized DSU is never a usable cache. Retry from
