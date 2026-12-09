@@ -6206,7 +6206,19 @@ int32_t DF_CALL df_fluid_excavate(DFWorld* w,int32_t x,int32_t y,int32_t z){
   if(protectedSupport&&!w->terrain_footprint_reserved(cell)&&
      !std::as_const(w->tiles)[cell].designation){
    try{
-    DFWorld backup(*w);
+    // Synchronous nonthermal excavation only restarts the incremental
+    // structural scheduler. The dense support marks are read/written by
+    // later structural ticks, never by this command. Exclude them from
+    // the logical copy while preserving the original storage in place.
+    // Restore even if the world copy constructor throws.
+    DFWorld backup=[&](){
+     struct RetainMarks {
+      DFWorld& world;std::vector<uint8_t> marks;
+      explicit RetainMarks(DFWorld& q) noexcept:world(q){marks.swap(world.structuralMarks);}
+      ~RetainMarks(){marks.swap(world.structuralMarks);}
+     } retain(*w);
+     return DFWorld(*w);
+    }();
     backup.tiles.changedChunks.reserve(w->tiles.changedChunks.capacity());
     backup.tiles.accessChangedChunks.reserve(w->tiles.accessChangedChunks.capacity());
     backup.tiles.wakeTiles.reserve(w->tiles.wakeTiles.capacity());
@@ -6221,8 +6233,8 @@ int32_t DF_CALL df_fluid_excavate(DFWorld* w,int32_t x,int32_t y,int32_t z){
     backup.structuralFrontier.swap(w->structuralFrontier);
     int rc;
     try{rc=fluid_excavate_unchecked(w,x,y,z);}
-    catch(...){*w=std::move(backup);return -3;}
-    if(rc){*w=std::move(backup);return rc;}
+    catch(...){backup.structuralMarks.swap(w->structuralMarks);*w=std::move(backup);return -3;}
+    if(rc){backup.structuralMarks.swap(w->structuralMarks);*w=std::move(backup);return rc;}
     // Successful excavation has restarted discovery. Reclaim original
     // queue capacity without allocation; no old entry is published.
     if(w->incrementalStructural&&w->structuralStage==1&&
