@@ -6140,6 +6140,39 @@ static int32_t excavate_empty_legacy_boundary(DFWorld* w,int a,int x,int y,int z
   return 0;
  }catch(...){return -3;}
 }
+// A missing, stale or incomplete positive support proof cannot exclude
+// a remote collapse. Read only authoritative live targets and existing
+// certificates here: transaction selection must not populate caches or
+// allocate before the rollback boundary. A disjoint current proof for
+// every live target permits the ordinary (not failure-atomic) edit path.
+static bool remote_support_edit_requires_rollback(const DFWorld& w,int cell){
+ const int chunk=w.chunk(cell);
+ auto affected=[&](int a,int recipe){
+  if(!w.use_structure_worklist()||!w.structureWorkReady||
+     w.structureSeenMutation!=w.tiles.mutationRevision)return true;
+  auto cert=w.structureCertificates.find(a);
+  if(cert==w.structureCertificates.end()||cert->second.recipe!=recipe||
+     cert->second.dependencies.empty())return true;
+  for(auto d:cert->second.dependencies){
+   if(d.first==chunk||d.first<0||size_t(d.first)>=w.tiles.revisions.size()||
+      w.tiles.revisions[d.first]!=d.second)return true;
+  }
+  return false;
+ };
+ for(const auto& e:w.builtKits)if(!e.second.destroyed){
+  const int recipe=w.completed_built_recipe(e.first);
+  if(!recipe||affected(e.first,recipe))return true;
+ }
+ for(const auto& e:w.constructionTargets){
+  auto job=w.structuralWorkshops.find(e.first);
+  if(job==w.structuralWorkshops.end())return true;
+  if(job->second.orders)continue;
+  const int recipe=job->second.recipe;
+  if(recipe==14&&!w.destroyedColumns.count(e.second)&&affected(e.second,recipe))return true;
+  if(recipe>=11&&recipe<=13&&!w.destroyedSurfaces.count(e.second)&&affected(e.second,recipe))return true;
+ }
+ return false;
+}
 int32_t DF_CALL df_fluid_excavate(DFWorld* w,int32_t x,int32_t y,int32_t z){
  // A completed support column or an embedded built kit and its direct
  // footing can induce remote surface or stacked staircase destruction.
@@ -6155,6 +6188,7 @@ int32_t DF_CALL df_fluid_excavate(DFWorld* w,int32_t x,int32_t y,int32_t z){
     auto live=[&](int a){auto it=w->builtKits.find(a);return it!=w->builtKits.end()&&!it->second.destroyed;};
     protectedSupport=protectedSupport||live(cell)||(w->staircaseSupport&&live(w->neighbors(cell)[5]));
    }
+   if(!protectedSupport)protectedSupport=remote_support_edit_requires_rollback(*w,cell);
   }
   if(protectedSupport&&!w->terrain_footprint_reserved(cell)&&
      !std::as_const(w->tiles)[cell].designation){
