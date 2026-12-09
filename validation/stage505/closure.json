@@ -1,7 +1,7 @@
 {
   "series": "0.35.8d.4d.2g.4",
-  "candidate": "0.35.8d.4d.2g.4.103",
-  "parent": "6c5684c5bc3fddd6469de83bff34e34ae9fa82ff",
+  "candidate": "0.35.8d.4d.2g.4.104",
+  "parent": "04831b3a37300e7da3da7b94d2d2cdf788055b73",
   "engine_blob": "03d6c2f196594c759e88720b83881c1af635f180",
   "test_blob": "8ce50e7bf4fd522239dd1a474387adddd96baa66",
   "baseline": {
@@ -78,12 +78,12 @@
     "note": "Stage504 and Stage496 entries reference v4.100; v4.101 Stage505 ledger and evidence contract pass, native integration fails at endpoint test."
   },
   "fresh_gates": {
+    "stage508": "PENDING",
     "stage507": "PENDING",
-    "windows_native_abi": "PENDING",
     "licensed_unity": "NOT_RUN",
     "closure": "NOT_APPROVED"
   },
-  "scope": "Scoped authoritative transaction rollback; no whole-tick rollback claim. Prepared scaled fixtures; actual autonomous saturated fixture. Licensed Unity player runtime remains open.",
+  "scope": "Native qualified; scoped authoritative transaction rollback, not whole-tick rollback. Licensed Unity player runtime and explicit owner closure decision pending.",
   "native_acceptance": {
     "qualified_commit": "6c5684c5bc3fddd6469de83bff34e34ae9fa82ff",
     "workflows_passed": 15,
@@ -139,5 +139,43 @@
       "preflight": "PASS",
       "licensed_unity": "NOT_RUN"
     }
+  },
+  "refreshed_acceptance": {
+    "qualified_commit": "04831b3a37300e7da3da7b94d2d2cdf788055b73",
+    "stage507": {
+      "run": 48416852304,
+      "job": 148707199896,
+      "status": "PASS",
+      "synthetic_cases": 20,
+      "input_digests": 1557,
+      "integrated_verifier_cases": 11,
+      "admission_elapsed": 181,
+      "external_commands": 2,
+      "final_elapsed": 496
+    },
+    "source_equivalent_commit": "52e6562ed3c10a46346a442575065ee00ca68a1b",
+    "stage496": {
+      "run": 48416708616,
+      "aggregate_job": 148722397472,
+      "abi_job": 148706679126,
+      "native_tests": 589,
+      "exports": 284,
+      "retained_replays": 433,
+      "foundation_rescue": "PASS"
+    },
+    "stage506": {
+      "run": 48416708739,
+      "status": "PASS"
+    },
+    "stage497": {
+      "run": 48416708639,
+      "status": "PASS_PREFLIGHT_ONLY"
+    }
+  },
+  "platform_contract": {
+    "harness_version": "0.35.8d.4d.2g.4.103",
+    "harness_blob": "bb7165a392cc7cc04d3e4619a17248e1f6c85944",
+    "owner_approval_required": true,
+    "waiver_supported": false
   }
 }

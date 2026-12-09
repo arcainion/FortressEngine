@@ -1,0 +1,31 @@
+name: Stage508 formal closure decision contract
+on:
+  push:
+    branches: [chatgpt/v4.76-connectivity-traversal]
+    paths:
+      - 'validation/stage508/**'
+      - 'validation/stage505/closure.json'
+      - '.github/workflows/stage508-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  closure-contract:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify source equivalence and fail-closed release decision
+        run: |
+          set -euo pipefail
+          python3 validation/stage508/test_release_gate.py
+          rc=0
+          python3 validation/stage508/release_gate.py > blocked.json || rc=$?
+          test "$rc" = 2
+          python3 -c 'import json; d=json.load(open("blocked.json")); assert d["status"]=="BLOCKED_LICENSED_UNITY_EVIDENCE_REQUIRED" and d["closure"]=="NOT_APPROVED"'
+          cat blocked.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage508-blocked-closure
+          path: blocked.json

@@ -1,3 +1,11 @@
+# Current v0.35.8d.4d.2g.4.104 — Native-qualified release; licensed Unity and owner closure pending
+
+**NATIVE_QUALIFIED / SERIES OPEN.** v4.103 corrected Stage507 PASS (20/20 platform evidence synthetic tests, 1557 frozen input hashes, integrated recovery through tick 496), fresh source-equivalent Windows 589/589, 284 exports, 433/433 replays, Stage506 PASS, Stage497 preflight PASS. New Stage508 decision gate requires exact bundle-bound owner approval; no waiver, no automatic closure. The v4.103 Windows harness remains byte-identical and is deliberately accepted for the v4.104 release candidate. See `ENGINEERING_V35_8D4D2G4_104.md`.
+
+**Next:** obtain actual licensed Unity evidence and explicit owner closure decision; do not create more version-only iterations while these external prerequisites are absent.
+
+---
+
 # Current v0.35.8d.4d.2g.4.103 — Native acceptance consolidated; licensed platform pending
 
 **NATIVE_QUALIFIED / SERIES OPEN.** v4.102 all 15 workflows passed; Stage506 7/7, exact paused and final recovered replay at elapsed 200/496, native Windows 589/589, 284 exports, 433 retained replays, foundation rescue PASS. Source frozen; v4.103 adds source-bound closure manifest and fail-closed offline platform evidence verifier. Stage507 and refreshed Windows/preflight gates pending. Licensed Unity NOT_RUN, no waiver or owner approval. See `ENGINEERING_V35_8D4D2G4_103.md`.
