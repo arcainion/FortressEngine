@@ -1,3 +1,11 @@
+# Current v0.35.8d.4d.2g.5.3 — Generalized world structural load graph
+
+**SERIES OPEN / TARGETED QUALIFICATION PENDING.** v5.2 all 20 reported workflows PASS, Stage512 both compilers and full Windows native 589/589. v5.3 introduces one read-only global load ledger, reverse geological support BFS, rank-decreasing deterministic surface transfers, planned bridge reaction reuse, and single-count physical source accounting. Stage513 actual dry/wet platform and multi-span fixtures, bridge support loss, fault injection and replay pending. No public ABI, serialization or collapse enforcement changes. See `ENGINEERING_V35_8D4D2G5_3.md`.
+
+**Next:** recover Stage513, qualify scaling and intersecting/stacked live spans with shared foundation, then design an explicit opt-in overload failure transaction. Do not treat the historical licensed v4 evidence as fresh v5 platform qualification.
+
+---
+
 # Current v0.35.8d.4d.2g.5.2 — Deterministic bridge load sharing
 
 **SERIES OPEN / TARGETED QUALIFICATION PENDING.** v5.1 all 18 workflows successful, Stage511 identical Clang/MSVC vertical results. v5.2 adds read-only span-local integer reactions to nearest reachable banks/piers, no transfer across gaps, conservative vertical footing credit, and combined horizontal/vertical conservation with no double-counted deck mass. Actual construction and support-loss qualification Stage512 pending. No collapse enforcement, global load graph, public ABI or persistence changes. See `ENGINEERING_V35_8D4D2G5_2.md`.

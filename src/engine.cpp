@@ -1862,6 +1862,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  // v5.1 derived vertical-only inspection. No serialized state or C ABI changes.
  bool inspect_vertical_loads(int x,int y,fortress::load::ColumnSnapshot& out) const noexcept;
  bool inspect_bridge_loads(int bank,fortress::load::SpanSnapshot& out) const noexcept;
+ int inspect_world_loads(fortress::load::WorldSnapshot& out) const noexcept;
  int constructed_surface(int a)const{for(auto e:constructionTargets){if(e.second!=a)continue;auto w=structuralWorkshops.find(e.first);if(w!=structuralWorkshops.end()&&!w->second.orders&&w->second.recipe>=11&&w->second.recipe<=13)return w->second.recipe;}return 0;}
  bool walkable(int a)const{if(!pass(a))return false;if(!surfaceNavigation)return true;if(tiles[a].stairs||pos(a)[2]==0||solid(neighbors(a)[4]))return true;int recipe=constructed_surface(a);return recipe&&!destroyedSurfaces.count(a)&&infrastructure_supported(a,recipe);}
  // Gravity is independent of water depth: flooded supported ground is not a void.
@@ -5838,6 +5839,138 @@ bool DFWorld::inspect_bridge_loads(int bank,fortress::load::SpanSnapshot& out) c
   if(n.anchor){const auto& footing=col.cells[z-1];n.footingTotal=footing.total;n.footingCapacity=footing.capacity;n.footingRating=footing.rating;}
  }
  out=result;return true;
+}
+
+// v5.3 read-only global load ledger. Phase order forms an acyclic graph:
+// open payload -> floor/platform -> bridge -> solid -> foundation.
+// Geological and general-surface edges strictly decrease a BFS rank.
+// Planned bridges retain their v5.2 distance-weighted split.
+int DFWorld::inspect_world_loads(fortress::load::WorldSnapshot& out) const noexcept {
+ using namespace fortress::load;
+ if(!structuralEnabled)return -2;
+ try{
+  WorldSnapshot r;const int n=int(tiles.size()),plane=c.width*c.height;
+  r.cells.resize(n);auto& v=r.cells;
+  for(int a=0;a<n;++a){
+   const auto& t=tiles[a];v[a].kind=t.material==1?Stone:t.material==2?Soil:Empty;
+  }
+  for(int a:destroyedColumns)if(a>=0&&a<n)v[a].blocked=true;
+  for(const auto& e:constructionTargets){
+   const int a=e.second;auto it=structuralWorkshops.find(e.first);
+   if(a<0||a>=n||it==structuralWorkshops.end()||it->second.orders)continue;
+   auto& node=v[a];const int recipe=it->second.recipe;
+   if(recipe==14&&node.support_node())node.kind=Column;
+   else if(recipe==7&&node.support_node()){auto k=builtKits.find(a);if(k==builtKits.end()||!k->second.destroyed)node.kind=Wall;}
+   else if(recipe>=11&&recipe<=13&&node.kind==Empty&&!destroyedSurfaces.count(a)){node.kind=Surface;node.recipe=uint8_t(recipe);}
+  }
+  for(const auto& d:dwarves)if(d.health){int a=index(d.x,d.y,d.z);if(a>=0)v[a].worker+=worker_weight;}
+  for(const auto& item:items)if(item.state!=4&&item.tile>=0&&item.tile<n)v[item.tile].resource+=resource_weight(item.type,item.basaltUnits);
+  uint32_t surfaces=0;
+  for(auto& node:v){node.self=self_weight(node.kind);r.input+=node.source();surfaces+=node.kind==Surface;}
+  // Reverse search of the existing no-upward support graph. Cache-free,
+  // exact groundedness, each node enters a queue at most once.
+  std::vector<int> geology;geology.reserve(n);
+  auto solid_visit=[&](int a,int rank){if(a>=0&&v[a].support_node()&&v[a].rank<0){v[a].rank=rank;geology.push_back(a);}};
+  for(int a=0;a<plane;++a)solid_visit(a,0);
+  for(size_t i=0;i<geology.size();++i){
+   int a=geology[i],rank=v[a].rank+1;auto ns=neighbors(a);
+   solid_visit(ns[5],rank);if(graphSupport)for(int k=0;k<4;++k)solid_visit(ns[k],rank);
+  }
+  r.groundedSolids=uint32_t(geology.size());
+  auto grounded=[&](int a){return a>=0&&v[a].support_node()&&v[a].rank>=0;};
+  auto bank=[&](int a){return a>=plane&&a<n&&!solid(a)&&!tiles[a].stairs&&grounded(a-plane);};
+  auto direct=[&](int a){return a<plane||grounded(a-plane);};
+  std::vector<int> floorQueue;floorQueue.reserve(surfaces);
+  auto seed_surface=[&](int a){if(v[a].rank<0){v[a].rank=0;floorQueue.push_back(a);}};
+  // Register planned spans before general surfaces. Only live deck cells
+  // participate; an incomplete gap is never treated as a support edge.
+  r.spans.reserve(bridgePlans.size());
+  for(auto e:bridgePlans){
+   int stride=0,length=0;if(!bridge_geometry(e.first,e.second,stride,length)||length+1>max_span_nodes)return -2;
+   SpanSnapshot s;s.count=length+1;
+   for(int i=0;i<s.count;++i){
+    int a=e.first+i*stride;auto& node=s.nodes[i];node.tile=a;
+    node.deck=i>0&&i<length&&v[a].kind==Surface&&v[a].recipe==13;
+    if(node.deck){v[a].planned=true;node.load=1;}
+    node.anchor=bank(a)&&(i==0||i==length||(node.deck&&automaticBridgeSpans&&v[a-plane].kind==Column));
+   }
+   distribute(s);
+   for(int i=1;i<length;++i)if(s.nodes[i].deck&&(s.nodes[i].left>=0||s.nodes[i].right>=0))seed_surface(s.nodes[i].tile);
+   r.spans.push_back(s);
+  }
+  // Legacy single-cell bridges have opposing-bank support. Prefer X over Y
+  // for a deterministic choice when both pairs qualify. They are terminal
+  // anchors for connected floors, not paths back into floors.
+  auto legacy_pair=[&](int a){
+   auto ns=neighbors(a);for(int k:{0,2})if(bank(ns[k])&&bank(ns[k+1]))return std::array<int,2>{ns[k],ns[k+1]};
+   return std::array<int,2>{-1,-1};
+  };
+  for(int a=0;a<n;++a)if(v[a].kind==Surface&&!v[a].planned){
+   if(v[a].recipe==13){if(legacy_pair(a)[0]>=0)seed_surface(a);}
+   else if(direct(a))seed_surface(a);
+  }
+  if(graphSupport)for(size_t i=0;i<floorQueue.size();++i){
+   int a=floorQueue[i];auto ns=neighbors(a);
+   for(int k=0;k<4;++k){int b=ns[k];if(b>=0&&v[b].kind==Surface&&!v[b].planned&&v[b].recipe!=13&&v[b].rank<0){v[b].rank=v[a].rank+1;floorQueue.push_back(b);}}
+  }
+  r.groundedSurfaces=uint32_t(floorQueue.size());
+  // Unsupported payload is not permitted to jump a void. Payload on an
+  // open cell immediately above a solid is credited even if that solid is
+  // ungrounded (it will terminate in the unresolved ledger).
+  for(int a=0;a<n;++a)if(v[a].kind==Empty){
+   uint64_t w=v[a].total();if(a<plane)r.foundation+=w;
+   else if(v[a-plane].support_node())v[a-plane].incoming+=w;
+   else r.unresolved+=w;
+  }
+  // Route general surfaces from largest rank toward a terminal. Transfer
+  // equal shares to all shortest-path peers, lower tile ID owns remainder.
+  auto split_to=[&](uint64_t weight,std::array<int,4>& ids,int count){
+   std::sort(ids.begin(),ids.begin()+count);uint64_t shares[4]{};
+   split_equal(weight,count,shares);for(int i=0;i<count;++i)v[ids[i]].incoming+=shares[i];
+  };
+  for(auto it=floorQueue.rbegin();it!=floorQueue.rend();++it){
+   int a=*it;auto& node=v[a];if(node.planned||node.recipe==13)continue;
+   uint64_t w=node.total();
+   if(node.rank==0){if(a<plane)r.foundation+=w;else v[a-plane].incoming+=w;}
+   else{
+    auto ns=neighbors(a);std::array<int,4> ids{};int count=0;
+    for(int k=0;k<4;++k){int b=ns[k];if(b>=0&&v[b].kind==Surface&&v[b].rank==node.rank-1)ids[count++]=b;}
+    if(!count)return -3;
+    split_to(w,ids,count);r.surfaceLateral+=w;
+   }
+  }
+  for(int a=0;a<n;++a)if(v[a].kind==Surface&&!v[a].planned){
+   auto& node=v[a];uint64_t w=node.total();
+   if(node.rank<0)r.unresolved+=w;
+   else if(node.recipe==13){auto pair=legacy_pair(a);if(pair[0]<0)return -3;
+    v[pair[0]-plane].incoming+=w-w/2;v[pair[1]-plane].incoming+=w/2;
+    r.bridgeInput+=w;r.bridgeReactions+=w;
+   }
+  }
+  // One global span ledger, not a sum of independent column snapshots:
+  // every deck source and incoming surface share enters exactly one span.
+  for(auto& s:r.spans){
+   for(int i=1;i<s.count-1;++i){auto& node=s.nodes[i];if(node.deck){node.load=v[node.tile].total();node.deckRating=v[node.tile].rating();}}
+   distribute(s);r.bridgeInput+=s.deckInput;r.bridgeReactions+=s.reactions;r.bridgeUnresolved+=s.deckUnresolved;r.unresolved+=s.deckUnresolved;
+   for(int i=0;i<s.count;++i){auto& node=s.nodes[i];if(node.anchor)v[node.tile-plane].incoming+=node.reaction;}
+  }
+  // Transfer solids in reverse BFS order. Prefer a directly lower ranked
+  // footing; otherwise divide among shortest horizontal paths. No upward
+  // transfer, no cycles, no duplicate source terms.
+  for(auto it=geology.rbegin();it!=geology.rend();++it){
+   int a=*it;const auto& node=v[a];uint64_t w=node.total();
+   if(a<plane){r.foundation+=w;continue;}
+   if(grounded(a-plane)&&v[a-plane].rank==node.rank-1){v[a-plane].incoming+=w;continue;}
+   std::array<int,4> ids{};int count=0;auto ns=neighbors(a);
+   if(graphSupport)for(int k=0;k<4;++k){int b=ns[k];if(grounded(b)&&v[b].rank==node.rank-1)ids[count++]=b;}
+   if(!count)return -3;
+   split_to(w,ids,count);r.geologicalLateral+=w;
+  }
+  for(const auto& node:v){if(node.solid_node()&&node.rank<0)r.unresolved+=node.total();if(node.rating()==Overloaded)++r.overloaded;}
+  for(auto& s:r.spans)for(int i=0;i<s.count;++i){auto& node=s.nodes[i];if(node.anchor){auto& f=v[node.tile-plane];node.footingTotal=f.total();node.footingCapacity=capacity(f.kind);node.footingRating=f.rating();}}
+  if(r.input!=r.foundation+r.unresolved||r.bridgeInput!=r.bridgeReactions+r.bridgeUnresolved)return -3;
+  out=std::move(r);return 0;
+ }catch(...){return -3;}
 }
 
 uint32_t DF_CALL df_abi_version(){return 1;}

@@ -1,6 +1,7 @@
 #pragma once
 #include <array>
 #include <cstdint>
+#include <vector>
 namespace fortress {
 namespace load {
 constexpr int max_levels=64;
@@ -102,6 +103,32 @@ inline void distribute(SpanSnapshot& s) noexcept {
         if(n.right>=0)s.nodes[n.right].reaction+=n.rightShare;
     }
     for(int i=0;i<s.count;++i)s.reactions+=s.nodes[i].reaction;
+}
+// World-wide inspection: one record per physical tile. Incoming load is a
+// transfer, never an additional source in the global conservation equation.
+struct WorldNode {
+    uint64_t self=0,worker=0,resource=0,incoming=0;
+    int rank=-1;
+    Kind kind=Empty;
+    uint8_t recipe=0;
+    bool planned=false,blocked=false;
+    uint64_t source() const noexcept {return self+worker+resource;}
+    uint64_t total() const noexcept {return source()+incoming;}
+    Rating rating() const noexcept {return classify(capacity(kind),total());}
+    bool solid_node() const noexcept {return kind!=Empty&&kind!=Surface;}
+    bool support_node() const noexcept {return solid_node()&&!blocked;}
+};
+struct WorldSnapshot {
+    std::vector<WorldNode> cells;
+    std::vector<SpanSnapshot> spans;
+    uint64_t input=0,foundation=0,unresolved=0;
+    uint64_t geologicalLateral=0,surfaceLateral=0,bridgeInput=0,bridgeReactions=0,bridgeUnresolved=0;
+    uint32_t groundedSolids=0,groundedSurfaces=0,overloaded=0;
+};
+// Ascending tile indices own the indivisible remainder, no floating point.
+inline void split_equal(uint64_t weight,int count,uint64_t* shares) noexcept {
+    if(count<=0)return;
+    for(int i=0;i<count;++i)shares[i]=weight/uint64_t(count)+(uint64_t(i)<weight%uint64_t(count));
 }
 }
 }
