@@ -1861,6 +1861,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  bool solid(int i)const{return i>=0&&(tiles[i].material==1||tiles[i].material==2);}
  // v5.1 derived vertical-only inspection. No serialized state or C ABI changes.
  bool inspect_vertical_loads(int x,int y,fortress::load::ColumnSnapshot& out) const noexcept;
+ bool inspect_bridge_loads(int bank,fortress::load::SpanSnapshot& out) const noexcept;
  int constructed_surface(int a)const{for(auto e:constructionTargets){if(e.second!=a)continue;auto w=structuralWorkshops.find(e.first);if(w!=structuralWorkshops.end()&&!w->second.orders&&w->second.recipe>=11&&w->second.recipe<=13)return w->second.recipe;}return 0;}
  bool walkable(int a)const{if(!pass(a))return false;if(!surfaceNavigation)return true;if(tiles[a].stairs||pos(a)[2]==0||solid(neighbors(a)[4]))return true;int recipe=constructed_surface(a);return recipe&&!destroyedSurfaces.count(a)&&infrastructure_supported(a,recipe);}
  // Gravity is independent of water depth: flooded supported ground is not a void.
@@ -5801,6 +5802,42 @@ bool DFWorld::inspect_vertical_loads(int x,int y,fortress::load::ColumnSnapshot&
  for(const auto& v:items)if(v.state!=4&&in_column(v.tile))
   result.cells[v.tile/plane].resource+=resource_weight(v.type,v.basaltUnits);
  resolve(result);out=result;return true;
+}
+
+// Combined ledger for one canonical physical bridge span. No cache mutation:
+// only continuous vertical foundations get credit; lateral geological paths
+// remain unresolved until a conservative general load graph is implemented.
+bool DFWorld::inspect_bridge_loads(int bank,fortress::load::SpanSnapshot& out) const noexcept {
+ using namespace fortress::load;
+ auto plan=bridgePlans.find(bank);int stride=0,length=0;
+ if(!structuralEnabled||plan==bridgePlans.end()||!bridge_geometry(bank,plan->second,stride,length)||length+1>max_span_nodes)return false;
+ SpanSnapshot result{};result.count=length+1;
+ std::array<ColumnSnapshot,max_span_nodes> columns{};
+ const int z=pos(bank)[2],plane=c.width*c.height;
+ for(int i=0;i<result.count;++i){
+  int a=bank+i*stride;auto p=pos(a);auto& n=result.nodes[i];auto& col=columns[i];n.tile=a;
+  if(!inspect_vertical_loads(p[0],p[1],col))return false;
+  result.input+=col.input;
+  n.deck=i>0&&i<length&&!solid(a)&&!destroyedSurfaces.count(a)&&constructed_surface(a)==13;
+  bool grounded=!solid(a)&&!tiles[a].stairs;
+  for(int below=a-plane;grounded&&below>=0;below-=plane)
+   grounded=solid(below)&&!destroyedColumns.count(below);
+  n.anchor=grounded&&(i==0||i==length||(n.deck&&automaticBridgeSpans&&completed_column(a-plane)));
+  if(n.deck){
+   auto& cell=col.cells[z];n.load=cell.total;n.deckRating=cell.rating;
+   // Remove deck self/payload from the local ledger once; put it back
+   // through anchor reactions or explicit unresolved load.
+   cell.kind=Empty;cell.worker=cell.resource=cell.horizontal=0;
+  }
+ }
+ distribute(result);result.unresolved=result.deckUnresolved;
+ for(int i=0;i<result.count;++i){
+  auto& col=columns[i];auto& n=result.nodes[i];
+  col.cells[z-1].horizontal+=n.reaction;resolve(col);
+  result.foundation+=col.foundation;result.unresolved+=col.unresolved;
+  if(n.anchor){const auto& footing=col.cells[z-1];n.footingTotal=footing.total;n.footingCapacity=footing.capacity;n.footingRating=footing.rating;}
+ }
+ out=result;return true;
 }
 
 uint32_t DF_CALL df_abi_version(){return 1;}

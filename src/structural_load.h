@@ -11,7 +11,7 @@ struct Cell {
     Kind kind=Empty;
     Rating rating=NotStructural;
     bool verticalFoundation=false;
-    uint64_t self=0,worker=0,resource=0,transferred=0,total=0,capacity=0;
+    uint64_t self=0,worker=0,resource=0,horizontal=0,transferred=0,total=0,capacity=0;
 };
 struct ColumnSnapshot {
     int levels=0;
@@ -49,16 +49,59 @@ inline void resolve(ColumnSnapshot& s) noexcept {
         c.self=self_weight(c.kind);c.capacity=capacity(c.kind);c.transferred=c.total=0;
         bool below=z>0&&s.cells[z-1].kind!=Empty&&s.cells[z-1].kind!=Surface;
         c.verticalFoundation=z==0||(below&&s.cells[z-1].verticalFoundation);
-        s.input+=c.self+c.worker+c.resource;
+        s.input+=c.self+c.worker+c.resource+c.horizontal;
     }
     for(int z=s.levels-1;z>=0;--z){
-        auto& c=s.cells[z];c.total=c.self+c.worker+c.resource+c.transferred;
+        auto& c=s.cells[z];c.total=c.self+c.worker+c.resource+c.horizontal+c.transferred;
         c.rating=classify(c.capacity,c.total);
         if(z==0)s.foundation+=c.total;
         else if(s.cells[z-1].kind!=Empty&&s.cells[z-1].kind!=Surface)
             s.cells[z-1].transferred+=c.total;
         else s.unresolved+=c.total;
     }
+}
+// Four interior deck cells, two banks. Each node may have a grounded pier.
+constexpr int max_span_nodes=6;
+struct SpanNode {
+    int tile=-1;
+    bool deck=false,anchor=false;
+    uint64_t load=0,reaction=0,leftShare=0,rightShare=0;
+    int left=-1,right=-1;
+    uint64_t footingTotal=0,footingCapacity=0;
+    Rating footingRating=NotStructural,deckRating=NotStructural;
+};
+struct SpanSnapshot {
+    int count=0;
+    std::array<SpanNode,max_span_nodes> nodes{};
+    uint64_t deckInput=0,reactions=0,deckUnresolved=0;
+    uint64_t input=0,foundation=0,unresolved=0;
+};
+// floor(weight * numerator / denominator) without overflow (numerator <= denominator).
+constexpr uint64_t fraction(uint64_t weight,unsigned numerator,unsigned denominator) noexcept {
+    return (weight/denominator)*numerator+((weight%denominator)*numerator)/denominator;
+}
+// Nearest connected anchors, distance-weighted integer reaction; gaps break paths.
+inline void distribute(SpanSnapshot& s) noexcept {
+    s.deckInput=s.reactions=s.deckUnresolved=0;
+    for(int i=0;i<s.count;++i){auto& n=s.nodes[i];n.reaction=n.leftShare=n.rightShare=0;n.left=n.right=-1;}
+    for(int i=1;i<s.count-1;++i){
+        auto& n=s.nodes[i];if(!n.deck)continue;
+        s.deckInput+=n.load;
+        if(n.anchor){n.left=i;n.leftShare=n.load;}
+        else{
+            for(int j=i-1;j>=0;--j){if(s.nodes[j].anchor){n.left=j;break;}if(!s.nodes[j].deck)break;}
+            for(int j=i+1;j<s.count;++j){if(s.nodes[j].anchor){n.right=j;break;}if(!s.nodes[j].deck)break;}
+            if(n.left>=0&&n.right>=0){
+                n.rightShare=fraction(n.load,unsigned(i-n.left),unsigned(n.right-n.left));
+                n.leftShare=n.load-n.rightShare; // rounding remainder to lower tile index
+            }else if(n.left>=0)n.leftShare=n.load;
+            else if(n.right>=0)n.rightShare=n.load;
+            else s.deckUnresolved+=n.load;
+        }
+        if(n.left>=0)s.nodes[n.left].reaction+=n.leftShare;
+        if(n.right>=0)s.nodes[n.right].reaction+=n.rightShare;
+    }
+    for(int i=0;i<s.count;++i)s.reactions+=s.nodes[i].reaction;
 }
 }
 }

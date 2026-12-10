@@ -1,3 +1,11 @@
+# Current v0.35.8d.4d.2g.5.2 — Deterministic bridge load sharing
+
+**SERIES OPEN / TARGETED QUALIFICATION PENDING.** v5.1 all 18 workflows successful, Stage511 identical Clang/MSVC vertical results. v5.2 adds read-only span-local integer reactions to nearest reachable banks/piers, no transfer across gaps, conservative vertical footing credit, and combined horizontal/vertical conservation with no double-counted deck mass. Actual construction and support-loss qualification Stage512 pending. No collapse enforcement, global load graph, public ABI or persistence changes. See `ENGINEERING_V35_8D4D2G5_2.md`.
+
+**Next:** recover Stage512 and cumulative qualification, generalize reaction routing to supported non-bridge horizontal structures and geological paths; qualify coupled multi-span world accounting before any overload destruction.
+
+---
+
 # Current v0.35.8d.4d.2g.5.1 — Deterministic vertical load inspection foundation
 
 **SERIES OPEN / TARGETED QUALIFICATION PENDING.** Closed v4.105 Stage510 PASS (13/13 closure contract and fresh integrated replay). Next roadmap family 2g.5 structural loads and cascading collapse. First production increment adds an allocation-free, read-only vertical-column load snapshot, integer self-weight, applied worker/resource mass, vertical load transfer, explicit unresolved loads, material-specific capacities and exact safety-factor classifications. No lateral transfer, collapse enforcement, ABI or persistence changes. Stage511 Clang/MSVC and existing cumulative gates pending. See `ENGINEERING_V35_8D4D2G5_1.md`.
