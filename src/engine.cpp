@@ -852,6 +852,63 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  // Two slots serviced in the existing deterministic worker order.
  bool concurrentTerrainRecovery=false, concurrentTopologyRecovery=false, concurrentDisasterRecovery=false, crossLevelRecovery=false, recoveryLiveness=false;
  bool automaticOverload=false; // persisted only in envelope 171
+ // Derived negative certificate: exact input equality, not a hash or a
+ // mutation counter. Never persisted; immutable when shared by rollback copies.
+ struct LoadNegativeCertificate {
+  std::vector<uint8_t> terrain;
+  std::vector<uint64_t> sparse;
+ };
+ std::shared_ptr<const LoadNegativeCertificate> loadNegativeCertificate;
+ static constexpr size_t loadCertificateWordLimit=262144,loadCertificateTerrainLimit=8388608;
+ static uint8_t load_tile_key(const DFTile& t) noexcept {
+  return uint8_t((t.material==1?1:t.material==2?2:0)|(t.stairs?4:0));
+ }
+ // Enumerate every sparse dependency read by inspect_world_loads. Counts
+ // separate variable-length collections. Extra inputs may cause false
+ // misses, never false hits. Physical identities are rechecked on positives.
+ template<class Emit> void visit_load_dependencies(Emit emit) const {
+  emit(c.width);emit(c.height);emit(c.levels);emit(graphSupport);emit(automaticBridgeSpans);
+  emit(destroyedColumns.size());for(int a:destroyedColumns)emit(a);
+  emit(destroyedSurfaces.size());for(int a:destroyedSurfaces)emit(a);
+  emit(constructionTargets.size());
+  for(const auto& e:constructionTargets){
+   emit(e.first);emit(e.second);
+   auto it=structuralWorkshops.find(e.first);emit(it!=structuralWorkshops.end());
+   if(it!=structuralWorkshops.end()){emit(it->second.recipe);emit(it->second.orders!=0);}
+   auto k=builtKits.find(e.second);emit(k!=builtKits.end());
+   if(k!=builtKits.end())emit(k->second.destroyed);
+  }
+  emit(bridgePlans.size());for(const auto& e:bridgePlans){emit(e.first);emit(e.second);}
+  emit(dwarves.size());for(const auto& d:dwarves){emit(d.health!=0);if(d.health)emit(index(d.x,d.y,d.z));}
+  emit(items.size());for(const auto& item:items){
+   bool active=item.state!=4&&item.tile>=0&&size_t(item.tile)<tiles.size();
+   emit(active);if(active){emit(item.tile);emit(fortress::load::resource_weight(item.type,item.basaltUnits));}
+  }
+ }
+ bool load_negative_matches() const noexcept {
+  const auto& key=loadNegativeCertificate;if(!key)return false;
+  size_t at=0;bool same=true;
+  visit_load_dependencies([&](uint64_t x){if(at>=key->sparse.size()||key->sparse[at]!=x)same=false;++at;});
+  if(!same||at!=key->sparse.size()||key->terrain.size()!=tiles.chunks.size()*ChunkGrid::volume)return false;
+  at=0;for(const auto& chunk:tiles.chunks)for(const auto& t:*chunk)
+   if(key->terrain[at++]!=load_tile_key(t))return false;
+  return true;
+ }
+ void remember_load_negative() noexcept {
+  // Optional acceleration must not turn a successful dense inspection
+  // into a failed simulation boundary. Oversize and OOM fall back to dense.
+  loadNegativeCertificate.reset();
+  try{
+   if(tiles.chunks.size()>loadCertificateTerrainLimit/ChunkGrid::volume)return;
+   auto key=std::make_shared<LoadNegativeCertificate>();bool overflow=false;
+   visit_load_dependencies([&](uint64_t x){if(key->sparse.size()<loadCertificateWordLimit)key->sparse.push_back(x);else overflow=true;});
+   if(overflow)return;
+   key->terrain.reserve(tiles.chunks.size()*ChunkGrid::volume);
+   for(const auto& chunk:tiles.chunks)for(const auto& t:*chunk)key->terrain.push_back(load_tile_key(t));
+   loadNegativeCertificate=std::move(key);
+  }catch(...){/* cache absent; next boundary uses the authoritative graph */}
+ }
+
  TerrainAccessDig secondaryTerrainDig;
  int secondaryPinnedKit=-1, secondaryDeferredKit=-1;
  unsigned secondaryMisses=0, secondarySearches=0;
@@ -5393,7 +5450,7 @@ int32_t DF_CALL df_set_automatic_overload(DFWorld* w,int32_t enabled){
  if(w->automaticOverload==bool(enabled))return 0;
  if(enabled&&!overload_mode(w))return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,207,enabled,0,0});}
-  w->automaticOverload=bool(enabled);return 0;
+  w->automaticOverload=bool(enabled);w->loadNegativeCertificate.reset();return 0;
  }catch(...){return -3;}
 }
 int32_t DF_CALL df_get_structural_overload(const DFWorld* w,int32_t* tile,int32_t* uid,uint64_t* excess){
@@ -5502,11 +5559,13 @@ static int automatic_overload_boundary(DFWorld* w){
  if((w->burial&&w->burial->size())||w->rescueWorker||!w->rescueJobs.jobs().empty()||
     w->accessDig.worker||!w->corridorDigs.empty()||!w->generalDigs.empty()||
     w->terrainAccessDig.worker||w->secondaryTerrainDig.worker)return 0;
- if(!has_load_construction(w))return 0;
+ if(!has_load_construction(w)){w->loadNegativeCertificate.reset();return 0;}
+ if(w->load_negative_matches())return 0;
+ w->loadNegativeCertificate.reset();
  int32_t tile=-1,uid=0;uint64_t excess=0;
  int rc=df_get_structural_overload(w,&tile,&uid,&excess);
  if(rc==-2)return 0;if(rc)return rc;
- if(tile<0)return 0;
+ if(tile<0){w->remember_load_negative();return 0;}
  rc=apply_overload_selected(w,tile,uid,false);
  return rc==-2?0:rc;
 }
