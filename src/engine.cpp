@@ -859,6 +859,16 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   std::vector<uint64_t> sparse;
  };
  std::shared_ptr<const LoadNegativeCertificate> loadNegativeCertificate;
+ // Bounded immutable previous solution for solid-only dynamic propagation.
+ // Exact topology metadata is shared across warm publications; no authority
+ // or mutable terrain is retained. Larger and surface worlds use v5.12.
+ struct DynamicLoadCache {
+  std::shared_ptr<const LoadNegativeCertificate> topology;
+  fortress::load::WorldSnapshot snapshot;
+  std::vector<int> sources;
+ };
+ mutable std::shared_ptr<const DynamicLoadCache> dynamicLoadCache;
+ static constexpr size_t dynamicLoadCellLimit=131072;
  // Immutable derived solid-routing topology. No dynamic load or physical
  // identity lives here; copies of a world can share only read-only data.
  struct SolidLoadTopology {
@@ -901,7 +911,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  // Enumerate every sparse dependency read by inspect_world_loads. Counts
  // separate variable-length collections. Extra inputs may cause false
  // misses, never false hits. Physical identities are rechecked on positives.
- template<class Emit> void visit_load_dependencies(Emit emit) const {
+ template<class Emit> void visit_load_topology_dependencies(Emit emit) const {
   emit(c.width);emit(c.height);emit(c.levels);emit(graphSupport);emit(automaticBridgeSpans);
   emit(destroyedColumns.size());for(int a:destroyedColumns)emit(a);
   emit(destroyedSurfaces.size());for(int a:destroyedSurfaces)emit(a);
@@ -914,11 +924,45 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    if(k!=builtKits.end())emit(k->second.destroyed);
   }
   emit(bridgePlans.size());for(const auto& e:bridgePlans){emit(e.first);emit(e.second);}
+ }
+ template<class Emit> void visit_load_dependencies(Emit emit) const {
+  visit_load_topology_dependencies(emit);
   emit(dwarves.size());for(const auto& d:dwarves){emit(d.health!=0);if(d.health)emit(index(d.x,d.y,d.z));}
   emit(items.size());for(const auto& item:items){
    bool active=item.state!=4&&item.tile>=0&&size_t(item.tile)<tiles.size();
    emit(active);if(active){emit(item.tile);emit(fortress::load::resource_weight(item.type,item.basaltUnits));}
   }
+ }
+ bool dynamic_load_matches() const noexcept {
+  if(!dynamicLoadCache||!bridgePlans.empty()||tiles.size()>dynamicLoadCellLimit)return false;
+  const auto& key=dynamicLoadCache->topology;
+  if(!key||dynamicLoadCache->snapshot.cells.size()!=tiles.size())return false;
+  size_t at=0;bool same=true;
+  visit_load_topology_dependencies([&](uint64_t x){if(at>=key->sparse.size()||key->sparse[at]!=x)same=false;++at;});
+  if(!same||at!=key->sparse.size()||key->terrain.size()!=tiles.chunks.size()*ChunkGrid::volume)return false;
+  at=0;for(const auto& chunk:tiles.chunks)for(const auto& t:*chunk)
+   if(key->terrain[at++]!=load_tile_key(t))return false;
+  return true;
+ }
+ void remember_dynamic_load(const fortress::load::WorldSnapshot& r,
+       std::shared_ptr<const LoadNegativeCertificate> topology={}) const noexcept {
+  using namespace fortress::load;
+  try{
+   if(tiles.size()>dynamicLoadCellLimit||!bridgePlans.empty()||!r.spans.empty()||
+      tiles.chunks.size()>loadCertificateTerrainLimit/ChunkGrid::volume)return;
+   for(const auto& node:r.cells)if(node.kind==Surface)return;
+   if(!topology){
+    auto key=std::make_shared<LoadNegativeCertificate>();bool overflow=false;
+    visit_load_topology_dependencies([&](uint64_t x){if(key->sparse.size()<loadCertificateWordLimit)key->sparse.push_back(x);else overflow=true;});
+    if(overflow)return;
+    key->terrain.reserve(tiles.chunks.size()*ChunkGrid::volume);
+    for(const auto& chunk:tiles.chunks)for(const auto& t:*chunk)key->terrain.push_back(load_tile_key(t));
+    topology=std::move(key);
+   }
+   auto next=std::make_shared<DynamicLoadCache>();next->topology=std::move(topology);
+   for(size_t a=0;a<r.cells.size();++a)if(r.cells[a].worker||r.cells[a].resource)next->sources.push_back(int(a));
+   next->snapshot=r;dynamicLoadCache=std::move(next);
+  }catch(...){/* publication is optional; prior immutable solution remains valid for its own key */}
  }
  bool load_negative_matches() const noexcept {
   const auto& key=loadNegativeCertificate;if(!key)return false;
@@ -1957,6 +2001,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  bool inspect_bridge_loads(int bank,fortress::load::SpanSnapshot& out) const noexcept;
  int inspect_world_loads(fortress::load::WorldSnapshot& out) const noexcept;
  int inspect_world_loads_impl(fortress::load::WorldSnapshot& out,bool reuseSolidTopology) const noexcept;
+ int inspect_world_loads_incremental(fortress::load::WorldSnapshot& out,size_t* propagated=nullptr) const noexcept;
  int constructed_surface(int a)const{for(auto e:constructionTargets){if(e.second!=a)continue;auto w=structuralWorkshops.find(e.first);if(w!=structuralWorkshops.end()&&!w->second.orders&&w->second.recipe>=11&&w->second.recipe<=13)return w->second.recipe;}return 0;}
  bool walkable(int a)const{if(!pass(a))return false;if(!surfaceNavigation)return true;if(tiles[a].stairs||pos(a)[2]==0||solid(neighbors(a)[4]))return true;int recipe=constructed_surface(a);return recipe&&!destroyedSurfaces.count(a)&&infrastructure_supported(a,recipe);}
  // Gravity is independent of water depth: flooded supported ground is not a void.
@@ -5486,13 +5531,13 @@ int32_t DF_CALL df_set_automatic_overload(DFWorld* w,int32_t enabled){
  if(w->automaticOverload==bool(enabled))return 0;
  if(enabled&&!overload_mode(w))return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,207,enabled,0,0});}
-  w->automaticOverload=bool(enabled);w->loadNegativeCertificate.reset();w->solidLoadTopology.reset();return 0;
+  w->automaticOverload=bool(enabled);w->loadNegativeCertificate.reset();w->solidLoadTopology.reset();w->dynamicLoadCache.reset();return 0;
  }catch(...){return -3;}
 }
 static int get_structural_overload_impl(const DFWorld* w,int32_t* tile,int32_t* uid,uint64_t* excess,bool reuseSolidTopology){
  if(!w||!tile||!uid||!excess||tile==uid)return -1;
  if(!overload_mode(w))return -2;
- fortress::load::WorldSnapshot s;int rc=w->inspect_world_loads_impl(s,reuseSolidTopology);if(rc)return rc;
+ fortress::load::WorldSnapshot s;int rc=reuseSolidTopology?w->inspect_world_loads_incremental(s):w->inspect_world_loads(s);if(rc)return rc;
  const auto selected=s.selected;
  int32_t id=0;
  if(selected.tile>=0){
@@ -5598,7 +5643,7 @@ static int automatic_overload_boundary(DFWorld* w){
  if((w->burial&&w->burial->size())||w->rescueWorker||!w->rescueJobs.jobs().empty()||
     w->accessDig.worker||!w->corridorDigs.empty()||!w->generalDigs.empty()||
     w->terrainAccessDig.worker||w->secondaryTerrainDig.worker)return 0;
- if(!has_load_construction(w)){w->loadNegativeCertificate.reset();w->solidLoadTopology.reset();return 0;}
+ if(!has_load_construction(w)){w->loadNegativeCertificate.reset();w->solidLoadTopology.reset();w->dynamicLoadCache.reset();return 0;}
  if(w->load_negative_matches())return 0;
  w->loadNegativeCertificate.reset();
  int32_t tile=-1,uid=0;uint64_t excess=0;
@@ -6241,6 +6286,84 @@ int DFWorld::inspect_world_loads_impl(fortress::load::WorldSnapshot& out,bool re
   if(r.input!=r.foundation+r.unresolved||r.bridgeInput!=r.bridgeReactions+r.bridgeUnresolved)return -3;
   if(reuseSolidTopology&&!warm)remember_solid_load_topology(coldGeology,r);
   out=std::move(r);return 0;
+ }catch(...){return -3;}
+}
+
+// Incremental solid-only load transfer. The dense reference remains unchanged.
+// Every changed incoming edge replaces its previous integer share with the
+// newly rounded share, not a rounded delta. Higher ranks always settle first.
+int DFWorld::inspect_world_loads_incremental(fortress::load::WorldSnapshot& out,size_t* propagated) const noexcept {
+ using namespace fortress::load;
+ if(!structuralEnabled)return -2;
+ if(!dynamic_load_matches()){
+  dynamicLoadCache.reset();
+  int rc=inspect_world_loads_impl(out,true);
+  if(!rc){remember_dynamic_load(out);if(propagated)*propagated=0;}
+  return rc;
+ }
+ try{
+  const auto prior=dynamicLoadCache;const auto& old=prior->snapshot;
+  WorldSnapshot r=old;auto& v=r.cells;const int n=int(v.size()),plane=c.width*c.height;
+  std::vector<uint8_t> seen(n),queued(n);
+  std::vector<int> sources=prior->sources;
+  for(int a:sources){seen[a]=1;v[a].worker=v[a].resource=0;}
+  auto mark=[&](int a){if(!seen[a]){seen[a]=1;sources.push_back(a);}};
+  for(const auto& d:dwarves)if(d.health){int a=index(d.x,d.y,d.z);if(a>=0){mark(a);v[a].worker+=worker_weight;}}
+  for(const auto& item:items)if(item.state!=4&&item.tile>=0&&item.tile<n){
+   int a=item.tile;mark(a);v[a].resource+=resource_weight(item.type,item.basaltUnits);
+  }
+  std::priority_queue<std::pair<int,int>> dirty;
+  auto enqueue=[&](int a){if(!queued[a]){queued[a]=1;dirty.emplace(v[a].rank,a);}};
+  auto replace_weight=[](uint64_t& value,uint64_t before,uint64_t after){
+   if(value<before||UINT64_MAX-(value-before)<after)throw std::logic_error("load ledger delta");
+   value=value-before+after;
+  };
+  auto incoming=[&](int a,uint64_t before,uint64_t after){
+   if(before==after)return;
+   replace_weight(v[a].incoming,before,after);
+   if(v[a].rank<0)replace_weight(r.unresolved,before,after);else enqueue(a);
+  };
+  for(int a:sources){
+   const uint64_t before=old.cells[a].source(),after=v[a].source();
+   if(before==after)continue;
+   replace_weight(r.input,before,after);
+   if(v[a].kind==Empty){
+    if(a<plane)replace_weight(r.foundation,before,after);
+    else if(v[a-plane].support_node())incoming(a-plane,before,after);
+    else replace_weight(r.unresolved,before,after);
+   }else if(v[a].rank<0)replace_weight(r.unresolved,before,after);
+   else enqueue(a);
+  }
+  size_t visited=0;
+  while(!dirty.empty()){
+   const int a=dirty.top().second;dirty.pop();++visited;
+   const auto& node=v[a];const uint64_t before=old.cells[a].total(),after=node.total();
+   if(before==after)continue;
+   if(a<plane){replace_weight(r.foundation,before,after);continue;}
+   if(v[a-plane].support_node()&&v[a-plane].rank==node.rank-1){incoming(a-plane,before,after);continue;}
+   std::array<int,4> ids{};int count=0;
+   if(graphSupport){const auto ns=neighbors(a);for(int k=0;k<4;++k){
+    int b=ns[k];if(b>=0&&v[b].support_node()&&v[b].rank==node.rank-1)ids[count++]=b;
+   }}
+   if(!count)return -3;
+   std::sort(ids.begin(),ids.begin()+count);
+   uint64_t oldShares[4]{},newShares[4]{};split_equal(before,count,oldShares);split_equal(after,count,newShares);
+   for(int i=0;i<count;++i)incoming(ids[i],oldShares[i],newShares[i]);
+   replace_weight(r.geologicalLateral,before,after);
+  }
+  // Keep full diagnostic output exact; this bounded first implementation
+  // still copies/scans the snapshot, but transfers only dirty dependencies.
+  r.overloaded=0;r.selected={};
+  for(int a=0;a<n;++a){
+   const auto& node=v[a];if(node.rating()!=Overloaded)continue;
+   ++r.overloaded;
+   if(node.blocked||node.rank<0||(node.kind!=Wall&&node.kind!=Column))continue;
+   const uint64_t excess=node.total()-fortress::load::capacity(node.kind);
+   if(excess>r.selected.excess)r.selected={a,excess};
+  }
+  if(r.input!=r.foundation+r.unresolved)return -3;
+  remember_dynamic_load(r,prior->topology);
+  out=std::move(r);if(propagated)*propagated=visited;return 0;
  }catch(...){return -3;}
 }
 
