@@ -36,6 +36,7 @@ static int scheduled(){
  World control(df_load(enabled.data(),uint32_t(enabled.size())),df_destroy);CHECK(control);
  size_t base=scalar_allocations;CHECK(!automatic_overload_boundary(control.get()));size_t alloc=scalar_allocations-base;
  auto expected=snap(control.get());CHECK(alloc>12&&!control->solid(a)&&control->solid(b));
+ int rr=0,ii=0;CHECK(df_get_construction_provenance(control.get(),1,1,z,&rr,&ii)==3&&rr==7&&ii==1);
  unsigned rejected=0;
  for(size_t k:std::set<size_t>{0,1,2,3,alloc/4,alloc/2,alloc*3/4,alloc-2,alloc-1}){
   World q(df_load(enabled.data(),uint32_t(enabled.size())),df_destroy);CHECK(q);
@@ -50,8 +51,10 @@ static int scheduled(){
  CHECK(!df_set_automatic_overload(n,0)&&df_get_automatic_overload(n)==0&&word(snap(n),4)!=171);
  CHECK(!df_step(n,2)&&n->solid(b)&&!df_set_automatic_overload(n,1));
  CHECK(!df_step(n,1)&&!n->solid(b)&&df_get_automatic_overload(n)==1&&checkpoint(n)&&!df_audit_logistics(n));
- int r=0,id=0;CHECK(df_get_construction_provenance(n,1,1,z,&r,&id)==3&&id==1);
- CHECK(df_get_construction_provenance(n,5,1,z,&r,&id)==3&&id==2);
+ // The normal tick reopens destroyed wall jobs. Verify pending repair is
+ // backed by the original released kit, not a newly created identity.
+ int r=0,id=0;CHECK(!n->solid(a)&&df_get_construction_provenance(n,1,1,z,&r,&id)==4&&r==7&&id==1);
+ CHECK(!n->solid(b)&&df_get_construction_provenance(n,5,1,z,&r,&id)==4&&r==7&&id==2);
  CHECK(replay_equal(n,initial));std::vector<DFCommand> journal(df_journal_count(n));CHECK(df_journal_copy(n,journal.data(),int(journal.size()))==int(journal.size()));
  int toggles=0,generated=0;for(auto cmd:journal){toggles+=cmd.kind==207;generated+=cmd.kind==206;}CHECK(toggles==3&&!generated);
  auto malformed=journal;for(auto& cmd:malformed)if(cmd.kind==207){cmd.b=1;break;}CHECK(!df_replay(initial.data(),uint32_t(initial.size()),malformed.data(),int(malformed.size()),n->s.tick));
@@ -60,25 +63,93 @@ static int scheduled(){
  return 0;
 }
 static int rescue_gate(){
- // Actual public structural collapse and real rescue assignment. Build a
- // distant wall first, then create a geological burial above a live worker.
+ // Use actual masonry impact rather than a falling geological roof:
+ // the evacuation policy can correctly prevent burial under a roof.
  DFConfig cfg{8,8,8,3,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto initial=snap(n);CHECK(!df_journal_begin(n)&&modes(n));
  int z=n->dwarves[0].z;CHECK(!df_designate_structural_wall(n,5,5,z,4)&&!df_supply_structural_item(n,4,0,0,z)&&wait_built(n,5,5,z,7,1));
- // Place an unsupported natural stone one level above each eligible worker.
- bool roof=false;for(const auto& d:n->dwarves){if(d.health&&d.z==z&&d.x<4&&df_place_wall(n,d.x,d.y,z+1)==0){roof=true;break;}}CHECK(roof);
- bool assigned=false;
- for(int i=0;i<100;++i){CHECK(!df_step(n,1)&&!df_audit_logistics(n));if(n->burial&&n->burial->size()&&!n->rescueJobs.jobs().empty()){assigned=true;break;}}
- CHECK(assigned);
+ int x=3,y=2,top=n->index(x,y,z),bottom=n->index(x,y,z-1);
+ CHECK(!df_fluid_excavate(n,x,y+1,z-1)&&!df_set_stairs(n,x,y+1,z)&&!df_set_stairs(n,x,y+1,z-1));
+ CHECK(!df_designate_structural_infrastructure(n,x,y,z,1,1)&&!df_supply_structural_item(n,4,0,1,z)&&wait_built(n,x,y,z,11,2));
+ CHECK(!df_set_reconstruction_enabled(n,x,y,z,0));
+ CHECK(!df_designate_structural_stockpile(n,0,3,z)&&!df_supply_structural_item(n,7,x,y,z));
+ int victim=0;for(int i=0;i<300;++i){CHECK(!df_step(n,1)&&!df_audit_logistics(n));
+  for(const auto& item:n->items)if(item.uid==3&&item.state==2&&item.tile==top)victim=item.worker;
+  if(victim)break;
+ }
+ CHECK(victim>0);
+ CHECK(!df_fluid_excavate(n,x,y,z-1)&&n->destroyedSurfaces.count(top));
+ bool assigned=false;for(int i=0;i<100;++i){
+  CHECK(!df_step(n,1)&&!df_audit_logistics(n));
+  if(n->burial&&n->burial->buried(victim)&&!n->rescueJobs.jobs().empty()){assigned=true;break;}
+ }
+ CHECK(assigned&&n->solid(bottom));
  for(int i=0;i<5;++i)CHECK(!df_supply_structural_item(n,7,5,5,z+1));
  int tile=-1,uid=0;uint64_t excess=0;CHECK(get(n,tile,uid,excess)&&tile==n->index(5,5,z)&&uid==1);
  CHECK(!df_set_automatic_overload(n,1));auto before=snap(n);int j=df_journal_count(n);
  CHECK(!automatic_overload_boundary(n)&&snap(n)==before&&df_journal_count(n)==j);
  CHECK(!df_step(n,1)&&n->solid(tile)&&!df_audit_logistics(n));
  CHECK(replay_equal(n,initial)&&checkpoint(n));
- std::cout<<"AUTO_RESCUE actual_burial=PASS active_rescue=PASS deferred_root=PASS replay=PASS tick="<<n->s.tick<<"\n";return 0;
+ unsigned deferred=1;for(int i=0;i<150&&n->solid(tile);++i){
+  bool active=(n->burial&&n->burial->size())||!n->rescueJobs.jobs().empty()||n->rescueWorker||n->accessDig.worker||!n->corridorDigs.empty()||!n->generalDigs.empty();
+  CHECK(!df_step(n,1)&&!df_audit_logistics(n));
+  if(active){++deferred;CHECK(n->solid(tile));}
+ }
+ CHECK(!n->solid(tile)&&n->rescueRecovered>=1&&!n->burial->buried(victim));
+ int recipe=0,id=0;CHECK(df_get_construction_provenance(n,5,5,z,&recipe,&id)==4&&recipe==7&&id==1);
+ CHECK(replay_equal(n,initial)&&checkpoint(n));
+ std::cout<<"AUTO_RESCUE actual_masonry_burial=PASS active_rescue=PASS deferred_ticks="<<deferred<<" recovered_and_resumed=PASS replay=PASS tick="<<n->s.tick<<"\n";return 0;
 }
+static int cascade(){
+ DFConfig cfg{8,8,8,1,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto initial=snap(n);
+ CHECK(!df_journal_begin(n)&&modes(n)&&!df_enable_automatic_bridge_spans(n));int z=n->dwarves[0].z;
+ for(int x:{1,3})CHECK(!df_designate_structural_infrastructure(n,x,1,z,4,4)&&!df_supply_structural_item(n,4,0,0,z)&&wait_built(n,x,1,z,14,x==1?1:2));
+ CHECK(!df_set_stairs(n,0,1,z)&&!df_set_stairs(n,0,1,z+1));
+ CHECK(!df_designate_bridge_span(n,1,1,3,1,z+1)&&!df_supply_structural_item(n,4,0,0,z)&&wait_built(n,2,1,z+1,13,3));
+ // A separate actual wall job moves the worker off both upper banks.
+ CHECK(!df_designate_structural_wall(n,5,5,z,4)&&!df_supply_structural_item(n,4,0,0,z)&&wait_built(n,5,5,z,7,4));
+ for(int x:{1,3})CHECK(!df_set_reconstruction_enabled(n,x,1,z,0));
+ CHECK(!df_set_reconstruction_enabled(n,2,1,z+1,0));
+ for(int i=0;i<7;++i)CHECK(!df_supply_structural_item(n,7,1,1,z+1));
+ for(int i=0;i<6;++i)CHECK(!df_supply_structural_item(n,7,3,1,z+1));
+ CHECK(!df_supply_structural_item(n,7,2,1,z+1));
+ int left=n->index(1,1,z),right=n->index(3,1,z),deck=n->index(2,1,z+1);
+ WorldSnapshot s;CHECK(!n->inspect_world_loads(s)&&s.spans.size()==1);
+ CHECK(s.cells[left].total()>fortress::load::capacity(Column)&&s.cells[right].total()<=fortress::load::capacity(Column)&&s.cells[deck].total()<fortress::load::capacity(Surface));
+ int tile=-1,uid=0;uint64_t excess=0;CHECK(get(n,tile,uid,excess)&&tile==left&&uid==1);
+ auto rightBefore=s.cells[right].total();
+ CHECK(!df_set_automatic_overload(n,1));int j=df_journal_count(n);auto tick=n->s.tick;
+ CHECK(!df_step(n,1)&&!n->solid(left)&&n->solid(right)&&!n->destroyedSurfaces.count(deck)&&n->s.tick==tick+1);
+ WorldSnapshot shifted;CHECK(!n->inspect_world_loads(shifted)&&shifted.spans.size()==1);
+ CHECK(!shifted.spans[0].nodes[0].anchor&&shifted.spans[0].nodes[2].reaction==shifted.spans[0].deckInput);
+ CHECK(shifted.cells[right].total()>fortress::load::capacity(Column)&&get(n,tile,uid,excess)&&tile==right&&uid==2);
+ auto rightAfter=shifted.cells[right].total();CHECK(checkpoint(n)&&!df_audit_logistics(n)&&df_journal_count(n)==j);
+ CHECK(!df_step(n,1)&&n->s.tick==tick+2&&!n->solid(right)&&n->destroyedSurfaces.count(deck)&&df_journal_count(n)==j);
+ int recipe=0,id=0;for(int x:{1,3})CHECK(df_get_construction_provenance(n,x,1,z,&recipe,&id)==3&&recipe==14&&id==(x==1?1:2));
+ CHECK(df_get_construction_provenance(n,2,1,z+1,&recipe,&id)==3&&recipe==13&&id==3);
+ CHECK(df_get_construction_provenance(n,5,5,z,&recipe,&id)==2&&recipe==7&&id==4);
+ std::vector<DFItem> items(df_copy_items(n,nullptr,0));CHECK(items.size()==17&&df_copy_items(n,items.data(),int(items.size()))==17);
+ std::set<int> ids;for(auto item:items)CHECK(ids.insert(item.id).second&&item.id!=4);CHECK(ids.count(1)&&ids.count(2)&&ids.count(3));
+ CHECK(!df_audit_logistics(n)&&checkpoint(n)&&replay_equal(n,initial));
+ std::cout<<"AUTO_CASCADE right_load_before="<<rightBefore<<" right_load_after="<<rightAfter<<" two_root_ticks=PASS dependent_deck=PASS original_kits=PASS replay=PASS\n";return 0;
+}
+static int cadence(){
+ DFConfig cfg{64,64,17,1,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto initial=snap(n);
+ CHECK(!df_journal_begin(n)&&modes(n));int z=n->dwarves[0].z;
+ CHECK(!df_designate_structural_wall(n,1,1,z,4)&&!df_supply_structural_item(n,4,0,0,z)&&wait_built(n,1,1,z,7,1));
+ CHECK(!df_set_reconstruction_enabled(n,1,1,z,0));
+ while(n->s.tick%10!=1)CHECK(!df_step(n,1));
+ for(int i=0;i<5;++i)CHECK(!df_supply_structural_item(n,7,1,1,z+1));
+ int tile=-1,uid=0;uint64_t excess=0;CHECK(get(n,tile,uid,excess)&&tile==n->index(1,1,z)&&uid==1);
+ CHECK(!df_set_automatic_overload(n,1));int j=df_journal_count(n);auto tick=n->s.tick;
+ for(int i=0;i<9;++i)CHECK(!df_step(n,1)&&n->solid(tile)&&df_journal_count(n)==j);
+ CHECK(n->s.tick==tick+9&&checkpoint(n));
+ CHECK(!df_step(n,1)&&!n->solid(tile)&&n->s.tick==tick+10&&df_journal_count(n)==j);
+ CHECK(checkpoint(n)&&!df_audit_logistics(n)&&replay_equal(n,initial));
+ std::cout<<"AUTO_CADENCE cells="<<n->tiles.size()<<" deferred_ticks=9 due_tick=PASS checkpoint=PASS replay=PASS\n";return 0;
+}
+
 int main(int argc,char** argv){
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;std::string mode=argc>1?argv[1]:"scheduled";
- int rc=mode=="scheduled"?scheduled():mode=="rescue"?rescue_gate():1;
+ int rc=mode=="scheduled"?scheduled():mode=="rescue"?rescue_gate():mode=="cascade"?cascade():mode=="cadence"?cadence():1;
  if(!rc)std::cout<<"PASS Stage517 "<<mode<<'\n';return rc;
 }
