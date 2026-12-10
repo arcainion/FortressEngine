@@ -35,7 +35,7 @@ static bool equal_world(const WorldSnapshot& a,const WorldSnapshot& b){
  return true;
 }
 static bool world_check(DFWorld* w,WorldSnapshot& out,bool faults=false){
- auto before=snap(w);int j=df_journal_count(w);if(w->inspect_world_loads(out)||out.input!=out.foundation+out.unresolved||out.bridgeInput!=out.bridgeReactions+out.bridgeUnresolved)return false;
+ std::cout<<"WORLD_LOAD_QUERY_BEGIN tick="<<w->s.tick<<'\n';auto before=snap(w);int j=df_journal_count(w);if(w->inspect_world_loads(out)||out.input!=out.foundation+out.unresolved||out.bridgeInput!=out.bridgeReactions+out.bridgeUnresolved)return false;
  uint64_t source=0,worker=0,resource=0;for(auto& c:out.cells){source+=c.source();worker+=c.worker;resource+=c.resource;}
  uint64_t expected=0,workers=0;for(auto& d:w->dwarves)if(d.health)workers+=fortress::load::worker_weight;
  for(auto& v:w->items)if(v.state!=4&&v.tile>=0&&v.tile<int(w->tiles.size()))expected+=fortress::load::resource_weight(v.type,v.basaltUnits);
@@ -198,6 +198,7 @@ static int multi(){
  std::cout<<"WORLD_LOAD_MULTI spans="<<s.spans.size()<<" input="<<s.input<<" foundation="<<s.foundation<<" unresolved="<<s.unresolved<<" independent_source_oracle=PASS\n";return 0;
 }
 int main(int argc,char** argv){
+ std::cout<<std::unitbuf;std::cerr<<std::unitbuf;std::cout<<"WORLD_LOAD_BEGIN"<<'\n';
  std::string mode=argc>1?argv[1]:"normal";int rc=mode=="graph"?graph_case(false):mode=="wet"?graph_case(true):mode=="multi"?multi():bridge_case(argc,argv);
  if(!rc)std::cout<<"PASS generalized world load graph\n";return rc;
 }

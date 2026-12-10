@@ -23,8 +23,16 @@ jobs:
           git rev-parse HEAD:src/engine.cpp > evidence/source-blob.txt
           cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize'
           cmake --build build --target FortressEngine --parallel 1 2>&1 | tee evidence/build.log
-          clang++ -std=c++17 -DDF_BUILD -Iinclude -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize validation/stage513/world_load.cpp -o evidence/probe
-          for mode in normal reverse_y pier graph wet multi; do evidence/probe "$mode" 2>&1 | tee "evidence/$mode.log"; grep -F 'PASS generalized world load graph inspection' "evidence/$mode.log"; done
+          clang++ -std=c++17 -DDF_BUILD -Iinclude -O1 -gline-tables-only -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize validation/stage513/world_load.cpp -o evidence/probe
+          failed=0
+          for mode in normal reverse_y pier graph wet multi; do
+            echo "RUN $mode"
+            if ! evidence/probe "$mode" 2>&1 | tee "evidence/$mode.log"; then
+              failed=1
+              if command -v gdb >/dev/null; then gdb --batch -ex run -ex bt --args evidence/probe "$mode" 2>&1 | tee "evidence/$mode-backtrace.log" || true; fi
+            elif ! grep -F 'PASS generalized world load graph' "evidence/$mode.log"; then failed=1; fi
+          done
+          exit "$failed"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -45,11 +53,15 @@ jobs:
           git rev-parse HEAD:src/engine.cpp | Set-Content evidence/source-blob.txt
           cl /std:c++17 /EHsc /O1 /DNDEBUG /MD /bigobj /DDF_BUILD /Iinclude validation/stage513/world_load.cpp /Feevidence/probe.exe 2>&1 | Tee-Object evidence/build.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $failed=0
           foreach ($mode in @('normal','reverse_y','pier','graph','wet','multi')) {
+            Write-Host "RUN $mode"
             & evidence/probe.exe $mode 2>&1 | Tee-Object "evidence/$mode.log"
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            if (-not (Select-String -LiteralPath "evidence/$mode.log" -SimpleMatch 'PASS generalized world load graph inspection' -Quiet)) { throw 'Missing load qualification' }
+            $rc=$LASTEXITCODE; Write-Host "MODE $mode EXIT $rc"
+            if ($rc -ne 0) { $failed=1; continue }
+            if (-not (Select-String -LiteralPath "evidence/$mode.log" -SimpleMatch 'PASS generalized world load graph' -Quiet)) { $failed=1 }
           }
+          exit $failed
       - uses: actions/upload-artifact@v4
         if: always()
         with:
