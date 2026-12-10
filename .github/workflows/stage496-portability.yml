@@ -1,7 +1,7 @@
 name: Stage496 full MSVC portability and native ABI qualification
 on:
   push:
-    branches: [chatgpt/v4.76-connectivity-traversal]
+    branches: [master]
     paths:
       - 'src/**'
       - 'include/**'

@@ -1,7 +1,7 @@
 name: Stage502 bounded occupied stair transaction
 on:
   push:
-    branches: [chatgpt/v4.76-connectivity-traversal]
+    branches: [master]
     paths:
       - 'src/**'
       - 'include/**'

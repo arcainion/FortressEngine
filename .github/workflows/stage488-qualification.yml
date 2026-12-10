@@ -1,7 +1,7 @@
 name: Stage488 populated structural seam and rollback validity
 on:
   push:
-    branches: [chatgpt/v4.76-connectivity-traversal]
+    branches: [master]
     paths:
       - 'src/**'
       - 'include/**'

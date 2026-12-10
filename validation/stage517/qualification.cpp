@@ -148,8 +148,11 @@ static int cadence(){
  std::cout<<"AUTO_CADENCE cells="<<n->tiles.size()<<" deferred_ticks=9 due_tick=PASS checkpoint=PASS replay=PASS\n";return 0;
 }
 
+#ifndef FE_STAGE517_NO_MAIN
 int main(int argc,char** argv){
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;std::string mode=argc>1?argv[1]:"scheduled";
  int rc=mode=="scheduled"?scheduled():mode=="rescue"?rescue_gate():mode=="cascade"?cascade():mode=="cadence"?cadence():1;
  if(!rc)std::cout<<"PASS Stage517 "<<mode<<'\n';return rc;
 }
+
+#endif

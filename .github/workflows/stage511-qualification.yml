@@ -1,7 +1,7 @@
 name: Stage511 vertical structural load inspection
 on:
   push:
-    branches: [chatgpt/v4.76-connectivity-traversal]
+    branches: [master]
     paths:
       - 'src/**'
       - 'validation/stage511/**'

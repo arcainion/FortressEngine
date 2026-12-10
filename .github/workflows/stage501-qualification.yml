@@ -1,7 +1,7 @@
 name: Stage501 occupied stair publication and physical ore transfer
 on:
   push:
-    branches: [chatgpt/v4.76-connectivity-traversal]
+    branches: [master]
     paths:
       - 'src/**'
       - 'include/**'

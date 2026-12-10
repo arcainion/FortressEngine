@@ -1,7 +1,7 @@
 name: Stage518 sparse overload admission and maximum-world cadence
 on:
   push:
-    branches: [chatgpt/v4.76-connectivity-traversal]
+    branches: [master]
     paths:
       - 'src/**'
       - 'validation/stage518/**'

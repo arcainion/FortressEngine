@@ -33,6 +33,7 @@ static bool equal_load(const SpanSnapshot& a,const SpanSnapshot& b){
 }
 using fortress::load::WorldSnapshot;
 static bool equal_world(const WorldSnapshot& a,const WorldSnapshot& b){
+ if(a.selected.tile!=b.selected.tile||a.selected.excess!=b.selected.excess)return false;
  if(std::tie(a.input,a.foundation,a.unresolved,a.geologicalLateral,a.surfaceLateral,a.bridgeInput,a.bridgeReactions,a.bridgeUnresolved,a.groundedSolids,a.groundedSurfaces,a.overloaded)!=std::tie(b.input,b.foundation,b.unresolved,b.geologicalLateral,b.surfaceLateral,b.bridgeInput,b.bridgeReactions,b.bridgeUnresolved,b.groundedSolids,b.groundedSurfaces,b.overloaded)||a.cells.size()!=b.cells.size()||a.spans.size()!=b.spans.size())return false;
  for(size_t i=0;i<a.cells.size();++i){const auto& x=a.cells[i];const auto& y=b.cells[i];
   if(std::tie(x.self,x.worker,x.resource,x.incoming,x.rank,x.kind,x.recipe,x.planned,x.blocked)!=std::tie(y.self,y.worker,y.resource,y.incoming,y.rank,y.kind,y.recipe,y.planned,y.blocked))return false;}
@@ -41,6 +42,8 @@ static bool equal_world(const WorldSnapshot& a,const WorldSnapshot& b){
 }
 static bool world_check(DFWorld* w,WorldSnapshot& out,bool faults=false){
  std::cout<<"WORLD_LOAD_QUERY_BEGIN tick="<<w->s.tick<<'\n';auto before=snap(w);int j=df_journal_count(w);if(w->inspect_world_loads(out)||out.input!=out.foundation+out.unresolved||out.bridgeInput!=out.bridgeReactions+out.bridgeUnresolved)return false;
+ const auto reference=fortress::load::select_constructed_overload(out);
+ if(out.selected.tile!=reference.tile||out.selected.excess!=reference.excess)return false;
  uint64_t source=0,worker=0,resource=0;for(auto& c:out.cells){source+=c.source();worker+=c.worker;resource+=c.resource;}
  uint64_t expected=0,workers=0;for(auto& d:w->dwarves)if(d.health)workers+=fortress::load::worker_weight;
  for(auto& v:w->items)if(v.state!=4&&v.tile>=0&&v.tile<int(w->tiles.size()))expected+=fortress::load::resource_weight(v.type,v.basaltUnits);

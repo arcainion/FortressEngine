@@ -1,7 +1,7 @@
 name: Stage492 multi-column structural rollback and populated profiling
 on:
   push:
-    branches: [chatgpt/v4.76-connectivity-traversal]
+    branches: [master]
     paths:
       - 'src/**'
       - 'include/**'

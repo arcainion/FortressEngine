@@ -1,7 +1,7 @@
 name: Stage512 horizontal bridge load conservation
 on:
   push:
-    branches: [chatgpt/v4.76-connectivity-traversal]
+    branches: [master]
     paths:
       - 'src/**'
       - 'validation/stage512/**'

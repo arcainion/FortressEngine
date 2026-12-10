@@ -1,7 +1,7 @@
 name: Stage516 explicit transactional overload failure
 on:
   push:
-    branches: [chatgpt/v4.76-connectivity-traversal]
+    branches: [master]
     paths:
       - 'src/**'
       - 'validation/stage516/**'

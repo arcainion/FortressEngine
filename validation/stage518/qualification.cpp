@@ -1,6 +1,5 @@
-#define main stage517_main
+#define FE_STAGE517_NO_MAIN
 #include "../stage517/qualification.cpp"
-#undef main
 static bool no_scan(DFWorld* n){
  size_t count=scalar_allocations;fail_after=0;int rc=automatic_overload_boundary(n);fail_after=-1;
  return rc==0&&scalar_allocations==count;
@@ -11,6 +10,7 @@ static int sparse(bool large){
  auto initial=large?std::vector<uint8_t>{}:snap(n);
  CHECK(!df_journal_begin(n)&&modes(n)&&!df_set_automatic_overload(n,1));
  int z=n->dwarves[0].z;CHECK(!df_designate_structural_wall(n,1,1,z,4));
+ if(large)while(n->s.tick%10)CHECK(!df_step(n,1));
  CHECK(!has_load_construction(n)&&no_scan(n));int tile=-1,uid=0;uint64_t excess=0;
  CHECK(get(n,tile,uid,excess)&&tile==-1&&uid==0&&excess==0);
  CHECK(!df_supply_structural_item(n,4,0,0,z)&&wait_built(n,1,1,z,7,1));

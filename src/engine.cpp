@@ -5400,7 +5400,7 @@ int32_t DF_CALL df_get_structural_overload(const DFWorld* w,int32_t* tile,int32_
  if(!w||!tile||!uid||!excess||tile==uid)return -1;
  if(!overload_mode(w))return -2;
  fortress::load::WorldSnapshot s;int rc=w->inspect_world_loads(s);if(rc)return rc;
- auto selected=fortress::load::select_constructed_overload(s);
+ const auto selected=s.selected;
  int32_t id=0;
  if(selected.tile>=0){
   auto p=w->pos(selected.tile);int32_t recipe=0;
@@ -6116,7 +6116,18 @@ int DFWorld::inspect_world_loads(fortress::load::WorldSnapshot& out) const noexc
    if(!count)return -3;
    split_to(w,ids,count);r.geologicalLateral+=w;
   }
-  for(const auto& node:v){if(node.solid_node()&&node.rank<0)r.unresolved+=node.total();if(node.rating()==Overloaded)++r.overloaded;}
+  // All transfers are now final. Fuse candidate selection into the existing
+  // conservation/rating pass, avoiding a second dense traversal. Keep the
+  // standalone selector as an independent differential reference.
+  for(int a=0;a<n;++a){
+   const auto& node=v[a];
+   if(node.solid_node()&&node.rank<0)r.unresolved+=node.total();
+   if(node.rating()!=Overloaded)continue;
+   ++r.overloaded;
+   if(node.blocked||node.rank<0||(node.kind!=Wall&&node.kind!=Column&&node.kind!=Surface))continue;
+   const uint64_t excess=node.total()-fortress::load::capacity(node.kind);
+   if(excess>r.selected.excess)r.selected={a,excess}; // ascending tile, stable tie
+  }
   for(auto& s:r.spans)for(int i=0;i<s.count;++i){auto& node=s.nodes[i];if(node.anchor){auto& f=v[node.tile-plane];node.footingTotal=f.total();node.footingCapacity=fortress::load::capacity(f.kind);node.footingRating=f.rating();}}
   if(r.input!=r.foundation+r.unresolved||r.bridgeInput!=r.bridgeReactions+r.bridgeUnresolved)return -3;
   out=std::move(r);return 0;

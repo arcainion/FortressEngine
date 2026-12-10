@@ -1,7 +1,7 @@
 name: Stage481 sparse connectivity and own-route certificate qualification
 on:
   push:
-    branches: [chatgpt/v4.76-connectivity-traversal]
+    branches: [master]
     paths:
       - 'src/**'
       - 'include/**'

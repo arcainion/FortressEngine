@@ -1,7 +1,7 @@
 name: Stage490 advanced support-column and staircase footing transactions
 on:
   push:
-    branches: [chatgpt/v4.76-connectivity-traversal]
+    branches: [master]
     paths:
       - 'src/**'
       - 'include/**'

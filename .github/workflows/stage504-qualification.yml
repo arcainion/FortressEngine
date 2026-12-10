@@ -1,7 +1,7 @@
 name: Stage506 corrected public bridge intent and intermediate replay
 on:
   push:
-    branches: [chatgpt/v4.76-connectivity-traversal]
+    branches: [master]
     paths:
       - 'src/**'
       - 'tests/physical_bridge_atomic.cpp'

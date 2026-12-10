@@ -1,7 +1,7 @@
 name: Stage503 bounded empty construction and clearance-cap recycling
 on:
   push:
-    branches: [chatgpt/v4.76-connectivity-traversal]
+    branches: [master]
     paths:
       - 'src/**'
       - 'include/**'

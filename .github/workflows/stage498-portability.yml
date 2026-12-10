@@ -1,7 +1,7 @@
 name: Stage498 focused cross-platform stair and migration rollback acceptance
 on:
   push:
-    branches: [chatgpt/v4.76-connectivity-traversal]
+    branches: [master]
     paths:
       - 'src/**'
       - 'tests/physical_bridge_atomic.cpp'

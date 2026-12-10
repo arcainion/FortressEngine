@@ -1,0 +1,9 @@
+# v5.10 — Fused exact overload selection and repository consolidation
+
+Parent 6c0bc58fe552e5d7cdd6bd2d0eded2503487e730. v5.9 production compiled and 25/26 workflow runs passed, including Stage517; Stage518 failed on both compilers because nested test sources redefined main. Correct by explicit FE_STAGE517_NO_MAIN guard and ensure maximum-world pending-only admission is tested on a due tick.
+
+Production: compute the selected overload root in the existing final dense conservation/rating traversal, after all vertical, lateral and bridge reactions. Ascending tile order and strictly greater excess preserve tie policy. Keep the standalone dense selector as independent differential reference; no new authoritative state, persistence, journal, ABI or feature version. This removes a redundant dense pass, not the dense graph itself. Stage513 differential coverage compares fused result with reference and restored snapshots. Stage519 adds physical stronger-root and sequential collapse tests, retained equal-root and cascade fixtures.
+
+Repository consolidation: master is 92 commits behind prior active branch, no divergence; nine old engineering branches are ancestors. Preserve branches as historical references, no forced updates or deletion. Incorporate isolated Stage509 frozen-reference commit (8529db628c79ef8a821a3c5bd84f935a86d1ddad) as a merge parent; pin its workflow checkout to that exact commit to preserve the frozen evidence. Exclude the explicitly nonproduction connection smoke-test branch. Move active CI triggers to master, historical release-evidence workflows remain scoped. New executable receipts pending. Local clone blocked by DNS. No full dirty-region or dependency-aware graph cache, no new licensed Unity run.
+
+Next: confirm Stage518 and 519 plus cumulative CI on master; then derive a dependency-aware dirty graph with independent dense comparison before accepting any cached results.

@@ -1,7 +1,7 @@
 name: Stage514 public stacked structural loads and paired reference
 on:
   push:
-    branches: [chatgpt/v4.76-connectivity-traversal]
+    branches: [master]
     paths:
       - 'src/**'
       - 'validation/stage513/**'

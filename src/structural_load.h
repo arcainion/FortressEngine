@@ -119,21 +119,22 @@ struct WorldNode {
     bool solid_node() const noexcept {return kind!=Empty&&kind!=Surface;}
     bool support_node() const noexcept {return solid_node()&&!blocked;}
 };
+struct OverloadCandidate {
+    int tile=-1;
+    uint64_t excess=0;
+};
 struct WorldSnapshot {
     std::vector<WorldNode> cells;
     std::vector<SpanSnapshot> spans;
     uint64_t input=0,foundation=0,unresolved=0;
     uint64_t geologicalLateral=0,surfaceLateral=0,bridgeInput=0,bridgeReactions=0,bridgeUnresolved=0;
     uint32_t groundedSolids=0,groundedSurfaces=0,overloaded=0;
+    OverloadCandidate selected; // derived after complete load propagation, never serialized
 };
 // Read-only policy prerequisite, not a failure command. Exclude natural
 // terrain, already unsupported/blocked nodes and nonstructural payloads.
 // Greatest absolute excess first; equal excess retains the lowest tile ID.
 // A later opt-in failure transaction must revalidate against current authority.
-struct OverloadCandidate {
-    int tile=-1;
-    uint64_t excess=0;
-};
 inline OverloadCandidate select_constructed_overload(const WorldSnapshot& s) noexcept {
     OverloadCandidate best;
     for(std::size_t i=0;i<s.cells.size();++i){

@@ -1,7 +1,7 @@
 name: Stage499 isolated stair publication and migration qualification
 on:
   push:
-    branches: [chatgpt/v4.76-connectivity-traversal]
+    branches: [master]
     paths:
       - 'src/**'
       - 'tests/physical_bridge_atomic.cpp'

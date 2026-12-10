@@ -1,7 +1,7 @@
 name: Stage500 scaled stair publication resource qualification
 on:
   push:
-    branches: [chatgpt/v4.76-connectivity-traversal]
+    branches: [master]
     paths:
       - 'src/**'
       - 'include/**'

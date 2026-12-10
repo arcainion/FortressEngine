@@ -1,7 +1,7 @@
 name: Stage494 structural mark retention and phase qualification
 on:
   push:
-    branches: [chatgpt/v4.76-connectivity-traversal]
+    branches: [master]
     paths:
       - 'src/**'
       - 'include/**'
