@@ -5892,9 +5892,18 @@ int DFWorld::inspect_world_loads(fortress::load::WorldSnapshot& out) const noexc
   std::vector<int> geology;geology.reserve(supportCount);
   auto solid_visit=[&](int a,int rank){if(a>=0&&v[a].support_node()&&v[a].rank<0){v[a].rank=rank;geology.push_back(a);}};
   for(int a=0;a<plane;++a)solid_visit(a,0);
+  // Canonical upward, west, east, north, south admission order is
+  // unchanged. Avoid coordinate conversion for vertical-only traversal;
+  // graph traversal needs only the in-plane coordinate.
+  auto lateral_neighbors=[&](int a){
+   const int local=a%plane,x=local%c.width;
+   return std::array<int,4>{x>0?a-1:-1,x+1<c.width?a+1:-1,
+     local>=c.width?a-c.width:-1,local<plane-c.width?a+c.width:-1};
+  };
   for(size_t i=0;i<geology.size();++i){
-   int a=geology[i],rank=v[a].rank+1;auto ns=neighbors(a);
-   solid_visit(ns[5],rank);if(graphSupport)for(int k=0;k<4;++k)solid_visit(ns[k],rank);
+   int a=geology[i],rank=v[a].rank+1;
+   if(a<n-plane)solid_visit(a+plane,rank);
+   if(graphSupport)for(int b:lateral_neighbors(a))solid_visit(b,rank);
   }
   r.groundedSolids=uint32_t(geology.size());
   auto grounded=[&](int a){return a>=0&&v[a].support_node()&&v[a].rank>=0;};
@@ -5973,8 +5982,8 @@ int DFWorld::inspect_world_loads(fortress::load::WorldSnapshot& out) const noexc
    int a=*it;const auto& node=v[a];uint64_t w=node.total();
    if(a<plane){r.foundation+=w;continue;}
    if(grounded(a-plane)&&v[a-plane].rank==node.rank-1){v[a-plane].incoming+=w;continue;}
-   std::array<int,4> ids{};int count=0;auto ns=neighbors(a);
-   if(graphSupport)for(int k=0;k<4;++k){int b=ns[k];if(grounded(b)&&v[b].rank==node.rank-1)ids[count++]=b;}
+   std::array<int,4> ids{};int count=0;
+   if(graphSupport)for(int b:lateral_neighbors(a)){if(grounded(b)&&v[b].rank==node.rank-1)ids[count++]=b;}
    if(!count)return -3;
    split_to(w,ids,count);r.geologicalLateral+=w;
   }

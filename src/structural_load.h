@@ -1,6 +1,7 @@
 #pragma once
 #include <array>
 #include <cstdint>
+#include <cstddef>
 #include <vector>
 namespace fortress {
 namespace load {
@@ -125,6 +126,24 @@ struct WorldSnapshot {
     uint64_t geologicalLateral=0,surfaceLateral=0,bridgeInput=0,bridgeReactions=0,bridgeUnresolved=0;
     uint32_t groundedSolids=0,groundedSurfaces=0,overloaded=0;
 };
+// Read-only policy prerequisite, not a failure command. Exclude natural
+// terrain, already unsupported/blocked nodes and nonstructural payloads.
+// Greatest absolute excess first; equal excess retains the lowest tile ID.
+// A later opt-in failure transaction must revalidate against current authority.
+struct OverloadCandidate {
+    int tile=-1;
+    uint64_t excess=0;
+};
+inline OverloadCandidate select_constructed_overload(const WorldSnapshot& s) noexcept {
+    OverloadCandidate best;
+    for(std::size_t i=0;i<s.cells.size();++i){
+        const auto& n=s.cells[i];
+        if(n.blocked||n.rank<0||(n.kind!=Wall&&n.kind!=Column&&n.kind!=Surface))continue;
+        const uint64_t cap=capacity(n.kind),total=n.total();
+        if(total>cap&&total-cap>best.excess)best={int(i),total-cap};
+    }
+    return best;
+}
 // Ascending tile indices own the indivisible remainder, no floating point.
 inline void split_equal(uint64_t weight,int count,uint64_t* shares) noexcept {
     if(count<=0)return;

@@ -1,0 +1,70 @@
+name: Stage514 public stacked structural loads and paired reference
+on:
+  push:
+    branches: [chatgpt/v4.76-connectivity-traversal]
+    paths:
+      - 'src/**'
+      - 'validation/stage513/**'
+      - 'validation/stage514/**'
+      - '.github/workflows/stage514-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  clang:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compile and execute pinned-reference and public-construction gates
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          git rev-parse HEAD > evidence/commit.txt
+          git rev-parse HEAD:src/engine.cpp > evidence/source-blob.txt
+          python3 validation/stage514/generate_reference.py
+          clang++ -std=c++17 -DDF_BUILD -Iinclude -Isrc -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize validation/stage514/qualification.cpp -o evidence/probe 2>&1 | tee evidence/build.log
+          failed=0
+          for mode in public paired; do
+            if ! evidence/probe "$mode" 2>&1 | tee "evidence/$mode.log"; then failed=1
+            elif ! grep -F "PASS Stage514 $mode" "evidence/$mode.log"; then failed=1; fi
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage514-clang
+          path: evidence/
+  msvc:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Compile and execute pinned-reference and public-construction gates
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          New-Item -ItemType Directory evidence | Out-Null
+          git rev-parse HEAD | Set-Content evidence/commit.txt
+          git rev-parse HEAD:src/engine.cpp | Set-Content evidence/source-blob.txt
+          python validation/stage514/generate_reference.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cl /std:c++17 /EHsc /O1 /DNDEBUG /MD /bigobj /DDF_BUILD /Iinclude /Isrc validation/stage514/qualification.cpp /Feevidence/probe.exe 2>&1 | Tee-Object evidence/build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $failed=0
+          foreach ($mode in @('public','paired')) {
+            & evidence/probe.exe $mode 2>&1 | Tee-Object "evidence/$mode.log"
+            if ($LASTEXITCODE -ne 0) { $failed=1; continue }
+            if (-not (Select-String -LiteralPath "evidence/$mode.log" -SimpleMatch "PASS Stage514 $mode" -Quiet)) { $failed=1 }
+          }
+          exit $failed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage514-msvc
+          path: evidence/

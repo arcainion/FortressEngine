@@ -5,7 +5,10 @@ static long fail_after=-1;
 void* operator new(std::size_t n){if(forbid_alloc||fail_after==0)throw std::bad_alloc();if(fail_after>0)--fail_after;if(void* p=std::malloc(n?n:1))return p;throw std::bad_alloc();}
 void operator delete(void* p) noexcept{std::free(p);}
 void operator delete(void* p,std::size_t) noexcept{std::free(p);}
-#include "../../src/engine.cpp"
+#ifndef FE_WORLD_LOAD_ENGINE
+#define FE_WORLD_LOAD_ENGINE "../../src/engine.cpp"
+#endif
+#include FE_WORLD_LOAD_ENGINE
 #include <iostream>
 #include <chrono>
 #include <vector>
