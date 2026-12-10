@@ -1,0 +1,25 @@
+name: Stage509 independent platform evidence reference
+on:
+  push:
+    branches: [chatgpt/stage509-platform-evidence-reference]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  frozen-reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Produce independent exact Git blob and CRLF digest inventory
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          python3 validation/stage509/reference.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage509-frozen-input-reference
+          path: evidence/
+          if-no-files-found: error
