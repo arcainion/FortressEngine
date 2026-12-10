@@ -5851,8 +5851,16 @@ int DFWorld::inspect_world_loads(fortress::load::WorldSnapshot& out) const noexc
  try{
   WorldSnapshot r;const int n=int(tiles.size()),plane=c.width*c.height;
   r.cells.resize(n);auto& v=r.cells;
-  for(int a=0;a<n;++a){
-   const auto& t=tiles[a];v[a].kind=t.material==1?Stone:t.material==2?Soil:Empty;
+  // Read chunk-local storage without per-tile chunk-index divisions.
+  // Clip partial edge chunks; output remains in canonical global tile order.
+  for(int cz=0;cz<tiles.nz;++cz)for(int cy=0;cy<tiles.ny;++cy)for(int cx=0;cx<tiles.nx;++cx){
+   const auto& block=*tiles.chunks[(cz*tiles.ny+cy)*tiles.nx+cx];
+   const int x0=cx*16,y0=cy*16,z0=cz*16;
+   const int dx=std::min(16,c.width-x0),dy=std::min(16,c.height-y0),dz=std::min(16,c.levels-z0);
+   for(int z=0;z<dz;++z)for(int y=0;y<dy;++y){
+    const int base=((z0+z)*c.height+y0+y)*c.width+x0,local=(z*16+y)*16;
+    for(int x=0;x<dx;++x){const auto& t=block[local+x];v[base+x].kind=t.material==1?Stone:t.material==2?Soil:Empty;}
+   }
   }
   for(int a:destroyedColumns)if(a>=0&&a<n)v[a].blocked=true;
   for(const auto& e:constructionTargets){
@@ -5865,11 +5873,23 @@ int DFWorld::inspect_world_loads(fortress::load::WorldSnapshot& out) const noexc
   }
   for(const auto& d:dwarves)if(d.health){int a=index(d.x,d.y,d.z);if(a>=0)v[a].worker+=worker_weight;}
   for(const auto& item:items)if(item.state!=4&&item.tile>=0&&item.tile<n)v[item.tile].resource+=resource_weight(item.type,item.basaltUnits);
-  uint32_t surfaces=0;
-  for(auto& node:v){node.self=self_weight(node.kind);r.input+=node.source();surfaces+=node.kind==Surface;}
+  std::vector<int> surfaceIds;surfaceIds.reserve(constructionTargets.size());
+  size_t supportCount=0;
+  // Enumerate surfaces in canonical order and account for open payloads once.
+  // Incoming is not a source, so this may precede the grounding search.
+  for(int a=0;a<n;++a){
+   auto& node=v[a];node.self=self_weight(node.kind);const uint64_t w=node.source();r.input+=w;
+   if(node.kind==Surface)surfaceIds.push_back(a);
+   else if(node.support_node())++supportCount;
+   else if(node.kind==Empty&&w){
+    if(a<plane)r.foundation+=w;
+    else if(v[a-plane].support_node())v[a-plane].incoming+=w;
+    else r.unresolved+=w;
+   }
+  }
   // Reverse search of the existing no-upward support graph. Cache-free,
   // exact groundedness, each node enters a queue at most once.
-  std::vector<int> geology;geology.reserve(n);
+  std::vector<int> geology;geology.reserve(supportCount);
   auto solid_visit=[&](int a,int rank){if(a>=0&&v[a].support_node()&&v[a].rank<0){v[a].rank=rank;geology.push_back(a);}};
   for(int a=0;a<plane;++a)solid_visit(a,0);
   for(size_t i=0;i<geology.size();++i){
@@ -5880,7 +5900,7 @@ int DFWorld::inspect_world_loads(fortress::load::WorldSnapshot& out) const noexc
   auto grounded=[&](int a){return a>=0&&v[a].support_node()&&v[a].rank>=0;};
   auto bank=[&](int a){return a>=plane&&a<n&&!solid(a)&&!tiles[a].stairs&&grounded(a-plane);};
   auto direct=[&](int a){return a<plane||grounded(a-plane);};
-  std::vector<int> floorQueue;floorQueue.reserve(surfaces);
+  std::vector<int> floorQueue;floorQueue.reserve(surfaceIds.size());
   auto seed_surface=[&](int a){if(v[a].rank<0){v[a].rank=0;floorQueue.push_back(a);}};
   // Register planned spans before general surfaces. Only live deck cells
   // participate; an incomplete gap is never treated as a support edge.
@@ -5905,7 +5925,7 @@ int DFWorld::inspect_world_loads(fortress::load::WorldSnapshot& out) const noexc
    auto ns=neighbors(a);for(int k:{0,2})if(bank(ns[k])&&bank(ns[k+1]))return std::array<int,2>{ns[k],ns[k+1]};
    return std::array<int,2>{-1,-1};
   };
-  for(int a=0;a<n;++a)if(v[a].kind==Surface&&!v[a].planned){
+  for(int a:surfaceIds)if(!v[a].planned){
    if(v[a].recipe==13){if(legacy_pair(a)[0]>=0)seed_surface(a);}
    else if(direct(a))seed_surface(a);
   }
@@ -5914,14 +5934,6 @@ int DFWorld::inspect_world_loads(fortress::load::WorldSnapshot& out) const noexc
    for(int k=0;k<4;++k){int b=ns[k];if(b>=0&&v[b].kind==Surface&&!v[b].planned&&v[b].recipe!=13&&v[b].rank<0){v[b].rank=v[a].rank+1;floorQueue.push_back(b);}}
   }
   r.groundedSurfaces=uint32_t(floorQueue.size());
-  // Unsupported payload is not permitted to jump a void. Payload on an
-  // open cell immediately above a solid is credited even if that solid is
-  // ungrounded (it will terminate in the unresolved ledger).
-  for(int a=0;a<n;++a)if(v[a].kind==Empty){
-   uint64_t w=v[a].total();if(a<plane)r.foundation+=w;
-   else if(v[a-plane].support_node())v[a-plane].incoming+=w;
-   else r.unresolved+=w;
-  }
   // Route general surfaces from largest rank toward a terminal. Transfer
   // equal shares to all shortest-path peers, lower tile ID owns remainder.
   auto split_to=[&](uint64_t weight,std::array<int,4>& ids,int count){
@@ -5939,7 +5951,7 @@ int DFWorld::inspect_world_loads(fortress::load::WorldSnapshot& out) const noexc
     split_to(w,ids,count);r.surfaceLateral+=w;
    }
   }
-  for(int a=0;a<n;++a)if(v[a].kind==Surface&&!v[a].planned){
+  for(int a:surfaceIds)if(!v[a].planned){
    auto& node=v[a];uint64_t w=node.total();
    if(node.rank<0)r.unresolved+=w;
    else if(node.recipe==13){auto pair=legacy_pair(a);if(pair[0]<0)return -3;

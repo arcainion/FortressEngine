@@ -7,6 +7,7 @@ void operator delete(void* p) noexcept{std::free(p);}
 void operator delete(void* p,std::size_t) noexcept{std::free(p);}
 #include "../../src/engine.cpp"
 #include <iostream>
+#include <chrono>
 #include <vector>
 #include <memory>
 #include <set>
@@ -186,6 +187,74 @@ static int graph_case(bool wet){
  if(wet){CHECK(!df_step(n,1));uint64_t water=0;for(size_t i=0;i<n->tiles.size();++i){CHECK(!n->solid(i)||!n->tiles[i].water);water+=n->tiles[i].water;}CHECK(water==7&&n->fluidVolume==7);}cp=snap(n);auto bad=cp;for(int i=0;i<4;++i)bad[16+i]=255;auto sum=checksum(bad.data(),bad.size()-4);for(int i=0;i<4;++i)bad[bad.size()-4+i]=uint8_t(sum>>(8*i));CHECK(!df_load(bad.data(),bad.size()));World loaded2(df_load(cp.data(),cp.size()),df_destroy);CHECK(loaded2&&snap(loaded2.get())==cp);std::vector<DFCommand> j(df_journal_count(n));CHECK(df_journal_copy(n,j.data(),j.size())==int(j.size()));World replay(df_replay(initial.data(),initial.size(),j.data(),j.size(),n->s.tick),df_destroy);CHECK(replay&&snap(replay.get())==cp);WorldSnapshot last,replayed;CHECK(world_check(n,last)&&!replay->inspect_world_loads(replayed)&&equal_world(last,replayed));std::cout<<(wet?"wet ":"dry ")<<"horizontal dependency, column provenance, cascading platforms, checkpoint/replay PASS ticks="<<n->s.tick<<'\n';return 0;
 }
 
+// Prepared diagnostic topology: two decks at different heights share a
+// geological footing. This intentionally is not a public construction replay.
+static int stacked_shared_footing(){
+ using namespace fortress::load;
+ DFConfig cfg{8,8,8,0,42};DFWorld w(cfg);
+ w.structuralEnabled=true;w.graphSupport=true;
+ for(size_t i=0;i<w.tiles.size();++i){auto& t=w.tiles[i];t.material=0;t.hardness=0;t.ore=0;}
+ auto stone=[&](int x,int y,int z){auto& t=w.tiles[w.index(x,y,z)];t.material=1;t.hardness=5;};
+ stone(1,2,0);stone(1,2,1);
+ for(int z=1;z<=3;++z)stone(1,1,z);
+ auto span=[&](int y,int z){
+  int a=w.index(1,y,z),d=w.index(2,y,z),b=w.index(3,y,z);
+  w.bridgePlans.emplace(a,b);w.constructionTargets.emplace(a,d);
+  w.structuralWorkshops.emplace(a,DFWorld::StructuralWorkshop{13});
+ };
+ span(2,2);span(1,4);CHECK(w.bridge_plan_geometry_valid());
+ WorldSnapshot s;CHECK(!w.inspect_world_loads(s));
+ CHECK(s.input==98&&s.foundation==98&&s.unresolved==0);
+ CHECK(s.spans.size()==2&&s.bridgeInput==28&&s.bridgeReactions==28&&!s.bridgeUnresolved);
+ const int shared=w.index(1,2,1),root=w.index(1,2,0);
+ CHECK(s.cells[shared].incoming==70&&s.cells[shared].total()==84&&s.cells[root].total()==98);
+ CHECK(s.spans[0].nodes[0].footingTotal==84&&s.spans[1].nodes[0].footingTotal==28);
+ CHECK(s.cells[shared].rating()==HighlyLoaded&&s.cells[root].rating()==HighlyLoaded);
+ for(const auto& b:s.spans)CHECK(b.count==3&&b.nodes[0].anchor&&!b.nodes[2].anchor&&b.nodes[0].reaction==14);
+ auto& gap=w.tiles[w.index(1,1,2)];gap.material=0;gap.hardness=0;
+ WorldSnapshot lost;CHECK(!w.inspect_world_loads(lost));
+ CHECK(lost.input==84&&lost.foundation==56&&lost.unresolved==28);
+ CHECK(lost.bridgeInput==28&&lost.bridgeReactions==14&&lost.bridgeUnresolved==14);
+ CHECK(lost.spans[0].nodes[0].anchor&&!lost.spans[1].nodes[0].anchor);
+ std::cout<<"WORLD_LOAD_STACKED prepared_shared_footing=PASS reaction=28 foundation=98 support_loss=PASS unresolved=28\n";
+ return 0;
+}
+// Public-generated populated worlds, including partial chunks and maximum
+// supported dimensions. Independent terrain/source oracle; no synthetic decks.
+static int world_scale(){
+ using namespace fortress::load;
+ const DFConfig configs[]={{19,17,21,31,42},{128,128,32,250,42},{256,256,64,1000,42}};
+ for(const auto& cfg:configs){
+  World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();
+  CHECK(!df_enable_populated_structural(n));
+  auto before=snap(n);CHECK(!before.empty());int journal=df_journal_count(n);
+  uint64_t expected=uint64_t(cfg.dwarves)*8,solids=0;
+  const auto& tiles=static_cast<const DFWorld&>(*n).tiles;
+  for(size_t i=0;i<tiles.size();++i){auto m=tiles[i].material;expected+=m==1?14:m==2?7:0;solids+=m==1||m==2;}
+  WorldSnapshot s;
+  auto start=std::chrono::steady_clock::now();CHECK(!n->inspect_world_loads(s));
+  auto ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
+  CHECK(s.cells.size()==tiles.size()&&s.input==expected&&s.foundation==expected&&!s.unresolved&&s.groundedSolids==solids);
+  CHECK(s.spans.empty()&&!s.bridgeInput&&!s.groundedSurfaces);
+  uint64_t sources=0,workers=0;
+  const int plane=cfg.width*cfg.height;
+  for(size_t i=0;i<s.cells.size();++i){
+   const auto& a=s.cells[i];auto m=tiles[i].material;
+   CHECK(a.kind==(m==1?Stone:m==2?Soil:Empty));
+   CHECK(a.rank==(m?int(i/plane):-1));sources+=a.source();workers+=a.worker;
+  }
+  CHECK(sources==expected&&workers==uint64_t(cfg.dwarves)*8);
+  for(int k=0;k<2;++k){
+   WorldSnapshot sentinel;sentinel.input=123;sentinel.cells.resize(1);sentinel.cells[0].self=456;
+   fail_after=k;int rc=n->inspect_world_loads(sentinel);fail_after=-1;
+   CHECK(rc==-3&&sentinel.input==123&&sentinel.cells.size()==1&&sentinel.cells[0].self==456);
+  }
+  WorldSnapshot retry;CHECK(!n->inspect_world_loads(retry)&&equal_world(s,retry));
+  CHECK(snap(n)==before&&df_journal_count(n)==journal);
+  std::cout<<"WORLD_LOAD_SCALE cells="<<tiles.size()<<" workers="<<cfg.dwarves<<" solids="<<solids<<" input="<<expected<<" query_ms="<<ms<<" output_bytes="<<s.cells.capacity()*sizeof(WorldNode)<<" geology_bound_bytes="<<solids*sizeof(int)<<" oracle=PASS fault_retry=PASS checkpoint=PASS\n";
+ }
+ return 0;
+}
 static int multi(){
  // A retained fortress has two actual span plans and physical resource
  // identities. Compare whole-world source terms against the old per-column
@@ -195,7 +264,7 @@ static int multi(){
  WorldSnapshot s;CHECK(world_check(w.get(),s,true));
  uint64_t oracle=0;for(int y=0;y<w->c.height;++y)for(int x=0;x<w->c.width;++x){fortress::load::ColumnSnapshot c;CHECK(w->inspect_vertical_loads(x,y,c));oracle+=c.input;}
  CHECK(s.input==oracle&&s.spans.size()==w->bridgePlans.size());
- std::cout<<"WORLD_LOAD_MULTI spans="<<s.spans.size()<<" input="<<s.input<<" foundation="<<s.foundation<<" unresolved="<<s.unresolved<<" independent_source_oracle=PASS\n";return 0;
+ std::cout<<"WORLD_LOAD_MULTI spans="<<s.spans.size()<<" input="<<s.input<<" foundation="<<s.foundation<<" unresolved="<<s.unresolved<<" independent_source_oracle=PASS\n";CHECK(!stacked_shared_footing());CHECK(!world_scale());return 0;
 }
 int main(int argc,char** argv){
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;std::cout<<"WORLD_LOAD_BEGIN"<<'\n';
