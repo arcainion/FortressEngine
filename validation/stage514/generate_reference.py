@@ -13,5 +13,9 @@ source = source.replace(declaration, declaration + "\n int inspect_world_loads_r
 start = old.index("int DFWorld::inspect_world_loads(")
 end = old.index("\n}\n", start) + 3
 reference = old[start:end].replace("DFWorld::inspect_world_loads(", "DFWorld::inspect_world_loads_reference(", 1)
-assert "out=std::move(r);return 0;" in reference
+# The v5.3 implementation predates the derived selected field. Adapt only
+# the result metadata using the independent selector, leaving the pinned
+# load transfers and all cell/span/conservation comparisons intact.
+assert reference.count("out=std::move(r);return 0;") == 1
+reference = reference.replace("out=std::move(r);return 0;", "r.selected=fortress::load::select_constructed_overload(r);out=std::move(r);return 0;")
 (root / "validation/stage514/generated_engine.cpp").write_text(source + "\n" + reference + "\n", encoding="utf-8")

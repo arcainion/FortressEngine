@@ -9,3 +9,7 @@ Stage520 candidate: actual wall construction, cold dense negative result and all
 Branch consolidation: all production/evidence refs already ancestors of master; only isolated connector smoke test 2db380044e36c1e80f03c3e87e726e399023c7d1 remained divergent. Keep that explicitly nonproduction test file out of the production tree while including its commit as a merge parent for complete history at the user's request. Retain historical refs, no force pushes or deletes. Master is canonical and active alias is fast-forwarded.
 
 Next: reconcile Stage520 plus cumulative CI, then introduce topology-only reusable routing dependencies and exact dirty-source propagation with differential comparisons; never replace the dense reference until correctness and resource gates pass.
+
+## Stage514 reference compatibility retry
+
+v5.10 master Stage518 run 48660588681 and Stage519 run 48660588824 both succeeded on Clang/MSVC. Stage514 run 48660588814 failed on both platforms: its public overloaded fixture compared the new fused selected field against the pinned v5.3 result where the field was default-initialized; the paired no-overload worlds passed. Adapt the generated reference result metadata with the independent selector after the unchanged pinned solver, not the production solver or the old transfer algorithm. Retain comparison of selected root and every original load field. Retry Stage514 on unchanged v5.11 production. New receipts pending.
