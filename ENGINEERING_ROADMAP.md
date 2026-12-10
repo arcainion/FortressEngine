@@ -1,3 +1,11 @@
+# Current v0.35.8d.4d.2g.5.1 — Deterministic vertical load inspection foundation
+
+**SERIES OPEN / TARGETED QUALIFICATION PENDING.** Closed v4.105 Stage510 PASS (13/13 closure contract and fresh integrated replay). Next roadmap family 2g.5 structural loads and cascading collapse. First production increment adds an allocation-free, read-only vertical-column load snapshot, integer self-weight, applied worker/resource mass, vertical load transfer, explicit unresolved loads, material-specific capacities and exact safety-factor classifications. No lateral transfer, collapse enforcement, ABI or persistence changes. Stage511 Clang/MSVC and existing cumulative gates pending. See `ENGINEERING_V35_8D4D2G5_1.md`.
+
+**Next:** recover Stage511, qualify vertical inspection across additional actual construction/resource ownership scenarios and develop deterministic horizontal support transfer before enabling overload failure. Preserve v4 closure as a historical baseline; do not claim the changed v5 source is licensed-platform qualified.
+
+---
+
 # Current v0.35.8d.4d.2g.4.105 — FORMALLY CLOSED / OWNER APPROVED
 
 The v0.35.8d.4d.2g.4 series (generalized multi-cell physical bridges) is closed within its qualified scope. Native 589/589, 284 exports, 433 retained native and managed replays, actual licensed Unity Windows player build/runtime and memory smoke PASS; 1557 input digests and 17 indexed evidence files verified. Owner expressly accepted the licensed evidence provenance and approved formal closure. Authoritative release record: `validation/stage510/series-closure.json`. The v4.104 candidate manifest is retained as historical input to the exact approval binding, not a current blocker. Production engine, managed inputs, test and v4.103 harness frozen. Stage510 closure record CI and fresh native replay pending at commit creation.

@@ -121,7 +121,9 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Verify closure evidence contract and frozen production source
+        with:
+          ref: 9f3f97c8df36a97ef6038497943193da38f79d1c
+      - name: Verify historical v4 closure evidence contract at the closed revision
         run: |
           set -euo pipefail
           python3 validation/stage505/test_verifier.py

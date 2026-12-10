@@ -2,6 +2,7 @@
 #include "burial.h"
 #include "rescue_reservations.h"
 #include "rescue_frontier.h"
+#include "structural_load.h"
 #include <algorithm>
 #include <iterator>
 #ifdef DF_RESCUE_PROFILE
@@ -1858,6 +1859,8 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  int index(int x,int y,int z) const {if(x<0||y<0||z<0||x>=c.width||y>=c.height||z>=c.levels)return -1;return (z*c.height+y)*c.width+x;}
  std::array<int,3> pos(int i)const{return {i%c.width,(i/c.width)%c.height,i/(c.width*c.height)};}
  bool solid(int i)const{return i>=0&&(tiles[i].material==1||tiles[i].material==2);}
+ // v5.1 derived vertical-only inspection. No serialized state or C ABI changes.
+ bool inspect_vertical_loads(int x,int y,fortress::load::ColumnSnapshot& out) const noexcept;
  int constructed_surface(int a)const{for(auto e:constructionTargets){if(e.second!=a)continue;auto w=structuralWorkshops.find(e.first);if(w!=structuralWorkshops.end()&&!w->second.orders&&w->second.recipe>=11&&w->second.recipe<=13)return w->second.recipe;}return 0;}
  bool walkable(int a)const{if(!pass(a))return false;if(!surfaceNavigation)return true;if(tiles[a].stairs||pos(a)[2]==0||solid(neighbors(a)[4]))return true;int recipe=constructed_surface(a);return recipe&&!destroyedSurfaces.count(a)&&infrastructure_supported(a,recipe);}
  // Gravity is independent of water depth: flooded supported ground is not a void.
@@ -5769,6 +5772,37 @@ int32_t DF_CALL df_copy_job_details(const DFWorld* w,DFJobDetail* out,int32_t ca
 int32_t DF_CALL df_get_work_stats(const DFWorld* w,DFWorkStats* out){if(!w||!out)return -1;*out=w->work;return 0;}
 int32_t DF_CALL df_copy_jobs(const DFWorld* w,DFJob* out,int32_t cap){if(!w||cap<0)return -1;if(!out)return int(w->designated.size());if(cap<int(w->designated.size()))return -1;int n=0;for(int a:w->designated){auto p=w->pos(a);auto it=w->owners.find(a);int worker=0,progress=0;if(it!=w->owners.end()){worker=w->dwarves[it->second].id;progress=w->tasks[it->second].progress;}out[n++]={a,p[0],p[1],p[2],worker,progress,w->tiles[a].hardness*10};}return n;}
 int32_t DF_CALL df_get_portal_work_stats(const DFWorld* w,DFPortalWorkStats* out){if(!w||!out)return -1;*out=w->portalWork;return 0;}
+bool DFWorld::inspect_vertical_loads(int x,int y,fortress::load::ColumnSnapshot& out) const noexcept {
+ using namespace fortress::load;
+ if(x<0||x>=c.width||y<0||y>=c.height||!structuralEnabled)return false;
+ ColumnSnapshot result{};result.levels=c.levels;
+ const int plane=c.width*c.height,base=index(x,y,0);
+ auto in_column=[&](int a){return a>=0&&a<int(tiles.size())&&a%plane==base;};
+ for(int z=0;z<c.levels;++z){
+  auto& row=result.cells[z];const auto& t=tiles[base+z*plane];
+  row.kind=t.material==1?Stone:t.material==2?Soil:Empty;
+ }
+ // Completed construction ownership overrides natural material only when
+ // the corresponding physical structure still exists. Built kits are
+ // represented in self-weight and not counted again as active resources.
+ for(const auto& e:constructionTargets){
+  if(!in_column(e.second))continue;
+  auto it=structuralWorkshops.find(e.first);
+  if(it==structuralWorkshops.end()||it->second.orders)continue;
+  auto& row=result.cells[e.second/plane];int recipe=it->second.recipe;
+  if(recipe==14&&solid(e.second)&&!destroyedColumns.count(e.second))row.kind=Column;
+  else if(recipe==7&&solid(e.second)){auto k=builtKits.find(e.second);if(k==builtKits.end()||!k->second.destroyed)row.kind=Wall;}
+  else if(recipe>=11&&recipe<=13&&row.kind==Empty&&!destroyedSurfaces.count(e.second))row.kind=Surface;
+ }
+ // Each living worker and each nonconsumed physical item contributes once
+ // at its current tile, not its reserved destination or staging target.
+ for(const auto& d:dwarves)if(d.health&&d.x==x&&d.y==y&&d.z>=0&&d.z<c.levels)
+  result.cells[d.z].worker+=worker_weight;
+ for(const auto& v:items)if(v.state!=4&&in_column(v.tile))
+  result.cells[v.tile/plane].resource+=resource_weight(v.type,v.basaltUnits);
+ resolve(result);out=result;return true;
+}
+
 uint32_t DF_CALL df_abi_version(){return 1;}
 uint32_t DF_CALL df_feature_version(){return 221;}
 int32_t DF_CALL df_get_config(const DFWorld* w,DFConfig* out){if(!w||!out)return -1;*out=w->c;return 0;}
