@@ -5468,6 +5468,29 @@ int32_t DF_CALL df_apply_structural_overload(DFWorld* w,int32_t expected_tile,in
  if(tile!=expected_tile||uid!=expected_uid||!excess)return -2;
  return apply_overload_selected(w,tile,uid,true);
 }
+// Shared classification with the dense reference graph. An allocation-free
+// negative admission check avoids building a world graph for pending-only or
+// destroyed-only construction inventories. Positive admission still uses the
+// complete graph, including remote load transfer and canonical tie breaking.
+static void classify_load_construction(const DFWorld* w,int a,int recipe,fortress::load::WorldNode& node){
+ using namespace fortress::load;
+ if(recipe==14&&node.support_node())node.kind=Column;
+ else if(recipe==7&&node.support_node()){auto k=w->builtKits.find(a);if(k==w->builtKits.end()||!k->second.destroyed)node.kind=Wall;}
+ else if(recipe>=11&&recipe<=13&&node.kind==Empty&&!w->destroyedSurfaces.count(a)){node.kind=Surface;node.recipe=uint8_t(recipe);}
+}
+static bool has_load_construction(const DFWorld* w){
+ using namespace fortress::load;
+ for(const auto& e:w->constructionTargets){
+  const int a=e.second;auto it=w->structuralWorkshops.find(e.first);
+  if(a<0||size_t(a)>=w->tiles.size()||it==w->structuralWorkshops.end()||it->second.orders)continue;
+  WorldNode node;const auto& t=w->tiles[a];
+  node.kind=t.material==1?Stone:t.material==2?Soil:Empty;
+  node.blocked=w->destroyedColumns.count(a)!=0;
+  classify_load_construction(w,a,it->second.recipe,node);
+  if(!node.blocked&&(node.kind==Wall||node.kind==Column||node.kind==Surface))return true;
+ }
+ return false;
+}
 // One selected root failure per due boundary; existing dependent topology
 // failures may cascade inside that transaction. No generated journal entry:
 // replay derives the same boundary from the persisted flag and absolute tick.
@@ -5479,6 +5502,7 @@ static int automatic_overload_boundary(DFWorld* w){
  if((w->burial&&w->burial->size())||w->rescueWorker||!w->rescueJobs.jobs().empty()||
     w->accessDig.worker||!w->corridorDigs.empty()||!w->generalDigs.empty()||
     w->terrainAccessDig.worker||w->secondaryTerrainDig.worker)return 0;
+ if(!has_load_construction(w))return 0;
  int32_t tile=-1,uid=0;uint64_t excess=0;
  int rc=df_get_structural_overload(w,&tile,&uid,&excess);
  if(rc==-2)return 0;if(rc)return rc;
@@ -5974,9 +5998,7 @@ int DFWorld::inspect_world_loads(fortress::load::WorldSnapshot& out) const noexc
    const int a=e.second;auto it=structuralWorkshops.find(e.first);
    if(a<0||a>=n||it==structuralWorkshops.end()||it->second.orders)continue;
    auto& node=v[a];const int recipe=it->second.recipe;
-   if(recipe==14&&node.support_node())node.kind=Column;
-   else if(recipe==7&&node.support_node()){auto k=builtKits.find(a);if(k==builtKits.end()||!k->second.destroyed)node.kind=Wall;}
-   else if(recipe>=11&&recipe<=13&&node.kind==Empty&&!destroyedSurfaces.count(a)){node.kind=Surface;node.recipe=uint8_t(recipe);}
+   classify_load_construction(this,a,recipe,node);
   }
   for(const auto& d:dwarves)if(d.health){int a=index(d.x,d.y,d.z);if(a>=0)v[a].worker+=worker_weight;}
   for(const auto& item:items)if(item.state!=4&&item.tile>=0&&item.tile<n)v[item.tile].resource+=resource_weight(item.type,item.basaltUnits);
