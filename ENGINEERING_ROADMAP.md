@@ -1,3 +1,11 @@
+# Current v0.35.8d.4d.2g.4.105 — FORMALLY CLOSED / OWNER APPROVED
+
+The v0.35.8d.4d.2g.4 series (generalized multi-cell physical bridges) is closed within its qualified scope. Native 589/589, 284 exports, 433 retained native and managed replays, actual licensed Unity Windows player build/runtime and memory smoke PASS; 1557 input digests and 17 indexed evidence files verified. Owner expressly accepted the licensed evidence provenance and approved formal closure. Authoritative release record: `validation/stage510/series-closure.json`. The v4.104 candidate manifest is retained as historical input to the exact approval binding, not a current blocker. Production engine, managed inputs, test and v4.103 harness frozen. Stage510 closure record CI and fresh native replay pending at commit creation.
+
+**Next:** establish the next series scope from this closed release baseline; no further v4-series version churn. No next-series feature authorization implied.
+
+---
+
 # Current v0.35.8d.4d.2g.4.104 — Native-qualified release; licensed Unity and owner closure pending
 
 **NATIVE_QUALIFIED / SERIES OPEN.** v4.103 corrected Stage507 PASS (20/20 platform evidence synthetic tests, 1557 frozen input hashes, integrated recovery through tick 496), fresh source-equivalent Windows 589/589, 284 exports, 433/433 replays, Stage506 PASS, Stage497 preflight PASS. New Stage508 decision gate requires exact bundle-bound owner approval; no waiver, no automatic closure. The v4.103 Windows harness remains byte-identical and is deliberately accepted for the v4.104 release candidate. See `ENGINEERING_V35_8D4D2G4_104.md`.
