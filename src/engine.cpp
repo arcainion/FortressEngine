@@ -5967,7 +5967,7 @@ int DFWorld::inspect_world_loads(fortress::load::WorldSnapshot& out) const noexc
    split_to(w,ids,count);r.geologicalLateral+=w;
   }
   for(const auto& node:v){if(node.solid_node()&&node.rank<0)r.unresolved+=node.total();if(node.rating()==Overloaded)++r.overloaded;}
-  for(auto& s:r.spans)for(int i=0;i<s.count;++i){auto& node=s.nodes[i];if(node.anchor){auto& f=v[node.tile-plane];node.footingTotal=f.total();node.footingCapacity=capacity(f.kind);node.footingRating=f.rating();}}
+  for(auto& s:r.spans)for(int i=0;i<s.count;++i){auto& node=s.nodes[i];if(node.anchor){auto& f=v[node.tile-plane];node.footingTotal=f.total();node.footingCapacity=fortress::load::capacity(f.kind);node.footingRating=f.rating();}}
   if(r.input!=r.foundation+r.unresolved||r.bridgeInput!=r.bridgeReactions+r.bridgeUnresolved)return -3;
   out=std::move(r);return 0;
  }catch(...){return -3;}
