@@ -193,6 +193,7 @@
     "df_enable_vertical_access",
     "df_feature_version",
     "df_fluid_excavate",
+    "df_get_automatic_overload",
     "df_get_basalt_recovery_stats",
     "df_get_basalt_units",
     "df_get_bridge_span",
@@ -274,6 +275,7 @@
     "df_save_size",
     "df_seed_geological_reservoirs",
     "df_set_auto_production",
+    "df_set_automatic_overload",
     "df_set_bridge_span_intent",
     "df_set_coal_deposit",
     "df_set_hydraulic_boundary",
@@ -1971,7 +1973,7 @@
       ]
     }
   ],
-  "signature_count": 286,
+  "signature_count": 288,
   "record_count": 39,
   "field_count": 274
 }

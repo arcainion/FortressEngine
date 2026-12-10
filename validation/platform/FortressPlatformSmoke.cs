@@ -181,7 +181,7 @@ public sealed class FortressPlatformSmoke : MonoBehaviour {
         string evidence=null; FortressSimulation sim=null;
         try {
             evidence=Arg("-feEvidence"); Check(Application.platform==RuntimePlatform.WindowsPlayer && !Application.isEditor,"Windows standalone player required");
-            Check(IntPtr.Size==8 && Native.df_abi_version()==1 && Native.df_feature_version()==222,"platform/ABI feature");
+            Check(IntPtr.Size==8 && Native.df_abi_version()==1 && Native.df_feature_version()==223,"platform/ABI feature");
             FortressPlatformLayouts.Verify(); Debug.Log("MANAGED_LAYOUT_PASS 39 structures 274 fields");
             sim=new GameObject("Qualification simulation").AddComponent<FortressSimulation>();
         } catch(Exception e) { Fail(e); yield break; }
@@ -236,7 +236,7 @@ public sealed class FortressPlatformSmoke : MonoBehaviour {
             Destroy(sim.gameObject);
         } catch(Exception e) { Fail(e); yield break; }
         yield return null; // allow actual Unity OnDestroy to release the component's native handle
-        try { File.WriteAllText(evidence,"UNITY_WINDOWS_PLAYER_PASS\nfeature=222\nabi=1\nlayouts=39\nfields=274\nfixtures=433\npaired_ticks=20000\ncontinuous_ticks=10000\nmemory_smoke=PASS\nmemory_samples=11\ncoupled_heat=PASS\ncoupled_phases=PASS\ncoupled_magma=PASS\ncoupled_strength=PASS\nitem_enthalpy=PASS\nbasalt_recovery=PASS\nbasalt_provenance=PASS\nfair_thermal_egress=PASS\nshared_thermal_egress=PASS\n"); Debug.Log("UNITY_WINDOWS_PLAYER_PASS"); Application.Quit(0); }
+        try { File.WriteAllText(evidence,"UNITY_WINDOWS_PLAYER_PASS\nfeature=223\nabi=1\nlayouts=39\nfields=274\nfixtures=433\npaired_ticks=20000\ncontinuous_ticks=10000\nmemory_smoke=PASS\nmemory_samples=11\ncoupled_heat=PASS\ncoupled_phases=PASS\ncoupled_magma=PASS\ncoupled_strength=PASS\nitem_enthalpy=PASS\nbasalt_recovery=PASS\nbasalt_provenance=PASS\nfair_thermal_egress=PASS\nshared_thermal_egress=PASS\n"); Debug.Log("UNITY_WINDOWS_PLAYER_PASS"); Application.Quit(0); }
         catch(Exception e) { Fail(e); }
     }
     static void Fail(Exception e){Debug.LogException(e);Application.Quit(1);}

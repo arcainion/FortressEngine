@@ -302,6 +302,10 @@ DF_API int32_t DF_CALL df_salvage_bridge_segment(DFWorld*,int32_t x,int32_t y,in
 // -1 invalid arguments, -2 ineligible/stale/unsupported mode, -3 transaction failure.
 DF_API int32_t DF_CALL df_get_structural_overload(const DFWorld*,int32_t* tile,int32_t* uid,uint64_t* excess);
 DF_API int32_t DF_CALL df_apply_structural_overload(DFWorld*,int32_t expected_tile,int32_t expected_uid);
+// Persistent opt-in. One selected root failure per due pre-tick boundary;
+// worlds above 65536 cells scan every ten ticks. 0/1 state, -1 invalid.
+DF_API int32_t DF_CALL df_get_automatic_overload(const DFWorld*);
+DF_API int32_t DF_CALL df_set_automatic_overload(DFWorld*,int32_t enabled);
 
 DF_API int32_t DF_CALL df_get_bridge_span_intent(const DFWorld*,int32_t x,int32_t y,int32_t z,int32_t* state);
 DF_API int32_t DF_CALL df_designate_bridge_span(DFWorld*,int32_t x1,int32_t y1,int32_t x2,int32_t y2,int32_t z);

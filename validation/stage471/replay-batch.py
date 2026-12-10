@@ -6,7 +6,7 @@ root=Path(__file__).resolve().parents[1]
 def one(libpath, rel):
     if not __debug__: raise RuntimeError("replay assertions require Python without -O")
     spec=importlib.util.spec_from_file_location('helpers',root/'fe317-compare-replay.py');h=importlib.util.module_from_spec(spec);spec.loader.exec_module(h)
-    lib=h.engine(libpath);assert lib.df_feature_version()==222
+    lib=h.engine(libpath);assert lib.df_feature_version()==223
     src=root/rel;initial=src.read_bytes();expected=src.with_suffix('.expected').read_bytes();j=src.with_suffix('.journal').read_bytes();tick,n=struct.unpack_from('<II',j);assert len(j)==8+n*20
     cmds=(h.Command*n)(*(h.Command(*r) for r in struct.iter_unpack('<Iiiii',j[8:])))
     assert h.replay(lib,initial,cmds,tick)==expected

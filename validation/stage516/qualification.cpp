@@ -93,8 +93,11 @@ static int surface_case(bool floor){
  std::cout<<"OVERLOAD_SURFACE recipe="<<10+kind<<" excess="<<excess<<" original_kits=PASS dependent_failure="<<(floor?"PASS":"not_applicable")<<"\n";
  return finish(n,initial,tile,uid);
 }
+#ifndef FE_STAGE516_NO_MAIN
 int main(int argc,char** argv){
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;std::string mode=argc>1?argv[1]:"wall";
  int rc=mode=="wall"?wall_case(false):mode=="maximum"?wall_case(true):mode=="floor"?surface_case(true):mode=="platform"?surface_case(false):1;
  if(!rc)std::cout<<"PASS Stage516 "<<mode<<'\n';return rc;
 }
+
+#endif
