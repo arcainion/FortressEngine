@@ -1,0 +1,54 @@
+name: One-time merged branch cleanup (2026-12-11)
+on:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/one-time-branch-cleanup-20261211.yml'
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    if: github.repository == 'arcainion/FortressEngine' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify exact branch set and delete merged refs atomically
+        shell: bash
+        run: |
+          set -euo pipefail
+          # One-shot guard: only the initial authorized cleanup commit may run.
+          test "$(git rev-parse HEAD^)" = "338c53881d5f71de266cff2771cd552773723823"
+          test "$(git ls-remote --heads origin refs/heads/master | cut -f1)" = "$GITHUB_SHA"
+          cat > /tmp/expected-branches <<'EOF'
+          2db380044e36c1e80f03c3e87e726e399023c7d1 refs/heads/chatgpt/connection-test-2026-12-09
+          8529db628c79ef8a821a3c5bd84f935a86d1ddad refs/heads/chatgpt/stage509-platform-evidence-reference
+          fe298fc267054f2480e00f122474af16b802cc8b refs/heads/chatgpt/v4.67-scaled-qualification
+          66cf99dd9b2c0571e5eae688dd48738c97818d23 refs/heads/chatgpt/v4.68-landing-qualification
+          c67af0f646ecaaba91c8fb13a56de83c5ed9d825 refs/heads/chatgpt/v4.69-topology-qualification
+          dd8435ea17c92813fd3cbfb7511de5e3ab485ad8 refs/heads/chatgpt/v4.70-regression-convergence
+          9ae44f1f4aa309c5b384d583b3c8cef9e415ce90 refs/heads/chatgpt/v4.71-admitted-conflict
+          cde946deb40e6787d6fb298e727830d360b9641e refs/heads/chatgpt/v4.72-autonomous-replan
+          12c050293fe5ddb7d3f56ceaeeafa4dddf25a44a refs/heads/chatgpt/v4.73-replan-hardening
+          dd1b5e53254bed062f72c8a54fec87d0b6eeb97e refs/heads/chatgpt/v4.74-dynamic-recovery
+          988aba5b0d94301c9659d0cec7438ce87ca4d765 refs/heads/chatgpt/v4.75-replan-resource
+          338c53881d5f71de266cff2771cd552773723823 refs/heads/chatgpt/v4.76-connectivity-traversal
+          EOF
+          git ls-remote --heads origin | awk '$2 != "refs/heads/master" {print $1 " " $2}' | sort > /tmp/actual-branches
+          sort /tmp/expected-branches > /tmp/sorted-expected
+          diff -u /tmp/sorted-expected /tmp/actual-branches
+          leases=()
+          deletes=()
+          while read -r sha ref; do
+            git merge-base --is-ancestor "$sha" "$GITHUB_SHA"
+            echo "Verified merged: $ref ($sha)"
+            leases+=("--force-with-lease=$ref:$sha")
+            deletes+=(":$ref")
+          done < /tmp/expected-branches
+          git push --atomic "${leases[@]}" origin "${deletes[@]}"
+          git ls-remote --heads origin | tee /tmp/remaining-branches
+          test "$(wc -l < /tmp/remaining-branches)" -eq 1
+          grep -F 'refs/heads/master' /tmp/remaining-branches
+          echo 'PASS: only master remains'
