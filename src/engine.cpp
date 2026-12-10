@@ -5415,7 +5415,8 @@ int32_t DF_CALL df_apply_structural_overload(DFWorld* w,int32_t expected_tile,in
   staged.tiles.changedChunks.reserve(w->tiles.changedChunks.capacity());
   staged.tiles.accessChangedChunks.reserve(w->tiles.accessChangedChunks.capacity());
   staged.tiles.wakeTiles.reserve(w->tiles.wakeTiles.capacity());
-  staged.structuralFrontier.reserve(w->structuralFrontier.capacity());
+  // Restart clears this queue. Reuse the authoritative reservation at the
+  // final nonthrowing publication boundary rather than reserving a duplicate.
   staged.structuralEvents.reserve(w->structuralEvents.capacity());
   staged.corridorDigs.reserve(w->corridorDigs.capacity());
   staged.generalDigs.reserve(w->generalDigs.capacity());
@@ -5440,6 +5441,10 @@ int32_t DF_CALL df_apply_structural_overload(DFWorld* w,int32_t expected_tile,in
   staged.recording=recording;
   if(recording)staged.journal.push_back({staged.s.tick,206,tile,uid,0});
   static_assert(std::is_nothrow_move_assignable<DFWorld>::value,"overload publication must not allocate");
+  if(staged.structuralFrontier.empty()&&staged.incrementalStructural&&staged.structuralStage==1&&
+     !staged.structuralHead&&!staged.structuralCursor){
+   w->structuralFrontier.clear();staged.structuralFrontier.swap(w->structuralFrontier);
+  }else staged.structuralFrontier.reserve(w->structuralFrontier.capacity());
   *w=std::move(staged);return 0;
  }catch(...){return -3;}
 }

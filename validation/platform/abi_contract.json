@@ -5,6 +5,7 @@
     "df_add_heat",
     "df_add_magma",
     "df_add_water",
+    "df_apply_structural_overload",
     "df_audit_logistics",
     "df_cancel_mine",
     "df_cancel_structural_demolition",
@@ -230,6 +231,7 @@
     "df_get_structural_escapes",
     "df_get_structural_impact",
     "df_get_structural_infrastructure",
+    "df_get_structural_overload",
     "df_get_structural_schedule",
     "df_get_structural_stats",
     "df_get_structural_strength_stats",
@@ -1969,7 +1971,7 @@
       ]
     }
   ],
-  "signature_count": 284,
+  "signature_count": 286,
   "record_count": 39,
   "field_count": 274
 }

@@ -95,8 +95,11 @@ static int column_case(){
  std::cout<<"OVERLOAD_COLUMN released_uid="<<uid<<" retained_deck="<<deckUid<<" right_reaction="<<span.nodes[2].reaction<<" excess="<<excess<<"\n";
  return finish(n,initial,tile,uid);
 }
+#ifndef FE_STAGE515_NO_MAIN
 int main(int argc,char** argv){
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
  std::string mode=argc>1?argv[1]:"deck";int rc=mode=="deck"?deck_case():mode=="column"?column_case():1;
  if(!rc)std::cout<<"PASS Stage515 "<<mode<<'\n';return rc;
 }
+
+#endif

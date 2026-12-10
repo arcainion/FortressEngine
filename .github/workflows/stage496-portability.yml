@@ -76,7 +76,7 @@ jobs:
           $hash | Set-Content "$e/dll-sha256.txt"
           & ./build/Release/fortress_platform_probe.exe --fixtures (Resolve-Path validation).Path 2>&1 | Tee-Object "$e/native-consumer.log"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          foreach ($marker in @('ALL_NATIVE_EXPORTS_PASS 284','NATIVE_ABI_SMOKE_PASS','CONTINUOUS_SIMULATION_PASS 10000 ticks','RETAINED_REPLAY_PASS 433/433')) {
+          foreach ($marker in @('ALL_NATIVE_EXPORTS_PASS 286','NATIVE_ABI_SMOKE_PASS','ADDITIVE_OVERLOAD_ABI_PASS','CONTINUOUS_SIMULATION_PASS 10000 ticks','RETAINED_REPLAY_PASS 433/433')) {
             if (-not (Select-String -LiteralPath "$e/native-consumer.log" -SimpleMatch $marker -Quiet)) { throw "Missing $marker" }
           }
           & ./build/Release/fortress_foundation_acceptance.exe 2>&1 | Tee-Object "$e/foundation-acceptance.log"
