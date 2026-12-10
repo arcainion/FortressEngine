@@ -190,6 +190,8 @@ namespace FortressEngine {
  public int EnableAutomaticBridgeSpans(){if(world==IntPtr.Zero||Native.df_feature_version()<175)return -1;int rc=Native.df_enable_automatic_bridge_spans(world);if(rc==0)Refresh();return rc;}
  public int SetBridgeSpanIntent(int x,int y,int z,int state){if(world==IntPtr.Zero||Native.df_feature_version()<176)return -1;int rc=Native.df_set_bridge_span_intent(world,x,y,z,state);if(rc==0)Refresh();return rc;}
  public int SalvageBridgeSegment(int x,int y,int z){if(world==IntPtr.Zero||Native.df_feature_version()<177)return -1;int rc=Native.df_salvage_bridge_segment(world,x,y,z);if(rc==0)Refresh();return rc;}
+ public int GetStructuralOverload(out int tile,out int uid,out ulong excess){tile=-1;uid=0;excess=0;return world==IntPtr.Zero||Native.df_feature_version()<222?-1:Native.df_get_structural_overload(world,out tile,out uid,out excess);}
+ public int ApplyStructuralOverload(int expectedTile,int expectedUid){if(world==IntPtr.Zero||Native.df_feature_version()<222)return -1;int rc=Native.df_apply_structural_overload(world,expectedTile,expectedUid);if(rc==0)Refresh();return rc;}
  public int GetBridgeSpanIntent(int x,int y,int z,out int state){state=0;return world==IntPtr.Zero||Native.df_feature_version()<176?-1:Native.df_get_bridge_span_intent(world,x,y,z,out state);}
  public int DesignateBridgeSpan(int x1,int y1,int x2,int y2,int z){if(world==IntPtr.Zero||Native.df_feature_version()<174)return -1;int rc=Native.df_designate_bridge_span(world,x1,y1,x2,y2,z);if(rc==0)Refresh();return rc;}
  public int EnableResumableThermalEgress(){if(world==IntPtr.Zero||Native.df_feature_version()<173)return -1;int rc=Native.df_enable_resumable_thermal_egress(world);if(rc==0)Refresh();return rc;}

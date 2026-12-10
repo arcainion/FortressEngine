@@ -163,6 +163,8 @@ namespace FortressEngine {
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_cancel_terrain_access_project(IntPtr world);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_set_bridge_span_intent(IntPtr world,int x,int y,int z,int state);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_salvage_bridge_segment(IntPtr world,int x,int y,int z);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_get_structural_overload(IntPtr world,out int tile,out int uid,out ulong excess);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_apply_structural_overload(IntPtr world,int expectedTile,int expectedUid);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_get_bridge_span_intent(IntPtr world,int x,int y,int z,out int state);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_designate_bridge_span(IntPtr world,int x1,int y1,int x2,int y2,int z);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_get_bridge_span(IntPtr world,int x,int y,int z,out Point first,out Point last);
