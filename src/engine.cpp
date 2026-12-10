@@ -859,6 +859,41 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   std::vector<uint64_t> sparse;
  };
  std::shared_ptr<const LoadNegativeCertificate> loadNegativeCertificate;
+ // Immutable derived solid-routing topology. No dynamic load or physical
+ // identity lives here; copies of a world can share only read-only data.
+ struct SolidLoadTopology {
+  int width=0,height=0,levels=0;bool graph=false;
+  std::vector<uint8_t> material;
+  std::vector<int> destroyed,order,ranks;
+ };
+ mutable std::shared_ptr<const SolidLoadTopology> solidLoadTopology;
+ static constexpr size_t solidLoadCellLimit=4194304;
+ static uint8_t load_material_key(const DFTile& t) noexcept {
+  return uint8_t(t.material==1?1:t.material==2?2:0);
+ }
+ bool solid_load_topology_matches() const noexcept {
+  const auto& key=solidLoadTopology;
+  if(!key||key->width!=c.width||key->height!=c.height||key->levels!=c.levels||
+     key->graph!=graphSupport||key->destroyed.size()!=destroyedColumns.size()||
+     key->material.size()!=tiles.chunks.size()*ChunkGrid::volume||
+     key->order.size()!=key->ranks.size())return false;
+  if(!std::equal(key->destroyed.begin(),key->destroyed.end(),destroyedColumns.begin()))return false;
+  size_t at=0;for(const auto& chunk:tiles.chunks)for(const auto& t:*chunk)
+   if(key->material[at++]!=load_material_key(t))return false;
+  return true;
+ }
+ void remember_solid_load_topology(std::vector<int>& order,const fortress::load::WorldSnapshot& r) const noexcept {
+  try{
+   if(tiles.size()>solidLoadCellLimit||tiles.chunks.size()>loadCertificateTerrainLimit/ChunkGrid::volume||
+      destroyedColumns.size()>loadCertificateWordLimit||order.size()>solidLoadCellLimit)return;
+   auto key=std::make_shared<SolidLoadTopology>();key->width=c.width;key->height=c.height;key->levels=c.levels;key->graph=graphSupport;
+   key->destroyed.assign(destroyedColumns.begin(),destroyedColumns.end());
+   key->material.reserve(tiles.chunks.size()*ChunkGrid::volume);
+   for(const auto& chunk:tiles.chunks)for(const auto& t:*chunk)key->material.push_back(load_material_key(t));
+   key->ranks.reserve(order.size());for(int a:order)key->ranks.push_back(r.cells[a].rank);
+   key->order=std::move(order);solidLoadTopology=std::move(key);
+  }catch(...){/* optional cache publication must never fail a valid solve */}
+ }
  static constexpr size_t loadCertificateWordLimit=262144,loadCertificateTerrainLimit=8388608;
  static uint8_t load_tile_key(const DFTile& t) noexcept {
   return uint8_t((t.material==1?1:t.material==2?2:0)|(t.stairs?4:0));
@@ -1921,6 +1956,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  bool inspect_vertical_loads(int x,int y,fortress::load::ColumnSnapshot& out) const noexcept;
  bool inspect_bridge_loads(int bank,fortress::load::SpanSnapshot& out) const noexcept;
  int inspect_world_loads(fortress::load::WorldSnapshot& out) const noexcept;
+ int inspect_world_loads_impl(fortress::load::WorldSnapshot& out,bool reuseSolidTopology) const noexcept;
  int constructed_surface(int a)const{for(auto e:constructionTargets){if(e.second!=a)continue;auto w=structuralWorkshops.find(e.first);if(w!=structuralWorkshops.end()&&!w->second.orders&&w->second.recipe>=11&&w->second.recipe<=13)return w->second.recipe;}return 0;}
  bool walkable(int a)const{if(!pass(a))return false;if(!surfaceNavigation)return true;if(tiles[a].stairs||pos(a)[2]==0||solid(neighbors(a)[4]))return true;int recipe=constructed_surface(a);return recipe&&!destroyedSurfaces.count(a)&&infrastructure_supported(a,recipe);}
  // Gravity is independent of water depth: flooded supported ground is not a void.
@@ -5450,13 +5486,13 @@ int32_t DF_CALL df_set_automatic_overload(DFWorld* w,int32_t enabled){
  if(w->automaticOverload==bool(enabled))return 0;
  if(enabled&&!overload_mode(w))return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,207,enabled,0,0});}
-  w->automaticOverload=bool(enabled);w->loadNegativeCertificate.reset();return 0;
+  w->automaticOverload=bool(enabled);w->loadNegativeCertificate.reset();w->solidLoadTopology.reset();return 0;
  }catch(...){return -3;}
 }
-int32_t DF_CALL df_get_structural_overload(const DFWorld* w,int32_t* tile,int32_t* uid,uint64_t* excess){
+static int get_structural_overload_impl(const DFWorld* w,int32_t* tile,int32_t* uid,uint64_t* excess,bool reuseSolidTopology){
  if(!w||!tile||!uid||!excess||tile==uid)return -1;
  if(!overload_mode(w))return -2;
- fortress::load::WorldSnapshot s;int rc=w->inspect_world_loads(s);if(rc)return rc;
+ fortress::load::WorldSnapshot s;int rc=w->inspect_world_loads_impl(s,reuseSolidTopology);if(rc)return rc;
  const auto selected=s.selected;
  int32_t id=0;
  if(selected.tile>=0){
@@ -5467,6 +5503,9 @@ int32_t DF_CALL df_get_structural_overload(const DFWorld* w,int32_t* tile,int32_
   if(recipe!=7&&(recipe<11||recipe>14))return -2;
  }
  *tile=selected.tile;*uid=id;*excess=selected.excess;return 0;
+}
+int32_t DF_CALL df_get_structural_overload(const DFWorld* w,int32_t* tile,int32_t* uid,uint64_t* excess){
+ return get_structural_overload_impl(w,tile,uid,excess,false);
 }
 // Internal callers supply a candidate from the immediately preceding read-only query.
 static int apply_overload_selected(DFWorld* w,int tile,int uid,bool external){
@@ -5559,11 +5598,11 @@ static int automatic_overload_boundary(DFWorld* w){
  if((w->burial&&w->burial->size())||w->rescueWorker||!w->rescueJobs.jobs().empty()||
     w->accessDig.worker||!w->corridorDigs.empty()||!w->generalDigs.empty()||
     w->terrainAccessDig.worker||w->secondaryTerrainDig.worker)return 0;
- if(!has_load_construction(w)){w->loadNegativeCertificate.reset();return 0;}
+ if(!has_load_construction(w)){w->loadNegativeCertificate.reset();w->solidLoadTopology.reset();return 0;}
  if(w->load_negative_matches())return 0;
  w->loadNegativeCertificate.reset();
  int32_t tile=-1,uid=0;uint64_t excess=0;
- int rc=df_get_structural_overload(w,&tile,&uid,&excess);
+ int rc=get_structural_overload_impl(w,&tile,&uid,&excess,true);
  if(rc==-2)return 0;if(rc)return rc;
  if(tile<0){w->remember_load_negative();return 0;}
  rc=apply_overload_selected(w,tile,uid,false);
@@ -6036,6 +6075,9 @@ bool DFWorld::inspect_bridge_loads(int bank,fortress::load::SpanSnapshot& out) c
 // Geological and general-surface edges strictly decrease a BFS rank.
 // Planned bridges retain their v5.2 distance-weighted split.
 int DFWorld::inspect_world_loads(fortress::load::WorldSnapshot& out) const noexcept {
+ return inspect_world_loads_impl(out,false);
+}
+int DFWorld::inspect_world_loads_impl(fortress::load::WorldSnapshot& out,bool reuseSolidTopology) const noexcept {
  using namespace fortress::load;
  if(!structuralEnabled)return -2;
  try{
@@ -6075,11 +6117,14 @@ int DFWorld::inspect_world_loads(fortress::load::WorldSnapshot& out) const noexc
     else r.unresolved+=w;
    }
   }
-  // Reverse search of the existing no-upward support graph. Cache-free,
-  // exact groundedness, each node enters a queue at most once.
-  std::vector<int> geology;geology.reserve(supportCount);
-  auto solid_visit=[&](int a,int rank){if(a>=0&&v[a].support_node()&&v[a].rank<0){v[a].rank=rank;geology.push_back(a);}};
-  for(int a=0;a<plane;++a)solid_visit(a,0);
+  // Grounding depends only on solid material, blocked columns and graph
+  // mode. Completed wall/column classification preserves support_node(),
+  // and surfaces can only replace Empty. Exact keys avoid relying on edit hooks.
+  const bool warm=reuseSolidTopology&&solid_load_topology_matches();
+  std::vector<int> coldGeology;
+  if(!warm)coldGeology.reserve(supportCount);
+  const auto& geology=warm?solidLoadTopology->order:coldGeology;
+  auto solid_visit=[&](int a,int rank){if(a>=0&&v[a].support_node()&&v[a].rank<0){v[a].rank=rank;coldGeology.push_back(a);}};
   // Canonical upward, west, east, north, south admission order is
   // unchanged. Avoid coordinate conversion for vertical-only traversal;
   // graph traversal needs only the in-plane coordinate.
@@ -6088,10 +6133,15 @@ int DFWorld::inspect_world_loads(fortress::load::WorldSnapshot& out) const noexc
    return std::array<int,4>{x>0?a-1:-1,x+1<c.width?a+1:-1,
      local>=c.width?a-c.width:-1,local<plane-c.width?a+c.width:-1};
   };
-  for(size_t i=0;i<geology.size();++i){
-   int a=geology[i],rank=v[a].rank+1;
-   if(a<n-plane)solid_visit(a+plane,rank);
-   if(graphSupport)for(int b:lateral_neighbors(a))solid_visit(b,rank);
+  if(warm){
+   for(size_t i=0;i<geology.size();++i)v[geology[i]].rank=solidLoadTopology->ranks[i];
+  }else{
+   for(int a=0;a<plane;++a)solid_visit(a,0);
+   for(size_t i=0;i<geology.size();++i){
+    int a=geology[i],rank=v[a].rank+1;
+    if(a<n-plane)solid_visit(a+plane,rank);
+    if(graphSupport)for(int b:lateral_neighbors(a))solid_visit(b,rank);
+   }
   }
   r.groundedSolids=uint32_t(geology.size());
   auto grounded=[&](int a){return a>=0&&v[a].support_node()&&v[a].rank>=0;};
@@ -6189,6 +6239,7 @@ int DFWorld::inspect_world_loads(fortress::load::WorldSnapshot& out) const noexc
   }
   for(auto& s:r.spans)for(int i=0;i<s.count;++i){auto& node=s.nodes[i];if(node.anchor){auto& f=v[node.tile-plane];node.footingTotal=f.total();node.footingCapacity=fortress::load::capacity(f.kind);node.footingRating=f.rating();}}
   if(r.input!=r.foundation+r.unresolved||r.bridgeInput!=r.bridgeReactions+r.bridgeUnresolved)return -3;
+  if(reuseSolidTopology&&!warm)remember_solid_load_topology(coldGeology,r);
   out=std::move(r);return 0;
  }catch(...){return -3;}
 }
