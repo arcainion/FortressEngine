@@ -53,8 +53,8 @@ template<class T> struct RollbackOwned : std::unique_ptr<T> {
 // Dense lattice and navigation state: share bounded pages in a rollback image.
 // Page indices are linear tile indices; serialization remains unchanged.
 // Copying the directory can allocate, but never modifies its source.
-template<class T> class RollbackPages {
- static constexpr size_t pageSize=4096;
+template<class T,size_t PageSize=4096> class RollbackPages {
+ static constexpr size_t pageSize=PageSize;
  using Page=std::array<T,pageSize>;
  std::vector<std::shared_ptr<Page>> pages;
  size_t count=0;
@@ -862,13 +862,29 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  // Bounded immutable previous solution for phased dynamic propagation.
  // Exact topology metadata is shared across warm publications; no authority
  // or mutable terrain is retained. Larger worlds use v5.12.
+ static constexpr size_t dynamicLoadCellLimit=262144,dynamicLoadPageSize=256;
+ struct PagedLoadSnapshot : fortress::load::WorldLoadLedger {
+  RollbackPages<fortress::load::WorldNode,dynamicLoadPageSize> cells;
+  std::vector<fortress::load::SpanSnapshot> spans;
+ };
+ struct DynamicLoadWork {
+  bool warm=false;
+  size_t floors=0,spans=0,solids=0,ratedCells=0,detachedPages=0;
+ };
  struct DynamicLoadCache {
   std::shared_ptr<const LoadNegativeCertificate> topology;
-  fortress::load::WorldSnapshot snapshot;
+  PagedLoadSnapshot snapshot;
   std::vector<int> sources;
+  // Highest excess first via reverse iteration, then lowest physical tile.
+  std::set<std::pair<uint64_t,int>> candidates;
+  DynamicLoadWork work;
  };
  mutable std::shared_ptr<const DynamicLoadCache> dynamicLoadCache;
- static constexpr size_t dynamicLoadCellLimit=131072;
+ static uint64_t load_candidate_excess(const fortress::load::WorldNode& node) noexcept {
+  using namespace fortress::load;
+  if(node.blocked||node.rank<0||(node.kind!=Wall&&node.kind!=Column&&node.kind!=Surface)||node.rating()!=Overloaded)return 0;
+  return node.total()-fortress::load::capacity(node.kind);
+ }
  // Immutable derived solid-routing topology. No dynamic load or physical
  // identity lives here; copies of a world can share only read-only data.
  struct SolidLoadTopology {
@@ -959,8 +975,16 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
     topology=std::move(key);
    }
    auto next=std::make_shared<DynamicLoadCache>();next->topology=std::move(topology);
-   for(size_t a=0;a<r.cells.size();++a)if(r.cells[a].worker||r.cells[a].resource)next->sources.push_back(int(a));
-   next->snapshot=r;dynamicLoadCache=std::move(next);
+   auto& dst=next->snapshot;
+   static_cast<WorldLoadLedger&>(dst)=static_cast<const WorldLoadLedger&>(r);
+   dst.spans=r.spans;dst.cells.assign(r.cells.size(),WorldNode{});
+   for(size_t a=0;a<r.cells.size();++a){
+    const auto& node=r.cells[a];dst.cells[a]=node;
+    if(node.worker||node.resource)next->sources.push_back(int(a));
+    const uint64_t excess=load_candidate_excess(node);
+    if(excess)next->candidates.emplace(excess,-int(a));
+   }
+   next->work.ratedCells=r.cells.size();dynamicLoadCache=std::move(next);
   }catch(...){/* publication is optional; prior immutable solution remains valid for its own key */}
  }
  bool load_negative_matches() const noexcept {
@@ -2001,6 +2025,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  int inspect_world_loads(fortress::load::WorldSnapshot& out) const noexcept;
  int inspect_world_loads_impl(fortress::load::WorldSnapshot& out,bool reuseSolidTopology) const noexcept;
  int inspect_world_loads_incremental(fortress::load::WorldSnapshot& out,size_t* propagated=nullptr) const noexcept;
+ int inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot* out,fortress::load::OverloadCandidate* selected,size_t* propagated) const noexcept;
  int constructed_surface(int a)const{for(auto e:constructionTargets){if(e.second!=a)continue;auto w=structuralWorkshops.find(e.first);if(w!=structuralWorkshops.end()&&!w->second.orders&&w->second.recipe>=11&&w->second.recipe<=13)return w->second.recipe;}return 0;}
  bool walkable(int a)const{if(!pass(a))return false;if(!surfaceNavigation)return true;if(tiles[a].stairs||pos(a)[2]==0||solid(neighbors(a)[4]))return true;int recipe=constructed_surface(a);return recipe&&!destroyedSurfaces.count(a)&&infrastructure_supported(a,recipe);}
  // Gravity is independent of water depth: flooded supported ground is not a void.
@@ -5536,8 +5561,11 @@ int32_t DF_CALL df_set_automatic_overload(DFWorld* w,int32_t enabled){
 static int get_structural_overload_impl(const DFWorld* w,int32_t* tile,int32_t* uid,uint64_t* excess,bool reuseSolidTopology){
  if(!w||!tile||!uid||!excess||tile==uid)return -1;
  if(!overload_mode(w))return -2;
- fortress::load::WorldSnapshot s;int rc=reuseSolidTopology?w->inspect_world_loads_incremental(s):w->inspect_world_loads(s);if(rc)return rc;
- const auto selected=s.selected;
+ fortress::load::OverloadCandidate selected;
+ int rc=0;
+ if(reuseSolidTopology)rc=w->inspect_world_loads_incremental_impl(nullptr,&selected,nullptr);
+ else{fortress::load::WorldSnapshot s;rc=w->inspect_world_loads(s);if(!rc)selected=s.selected;}
+ if(rc)return rc;
  int32_t id=0;
  if(selected.tile>=0){
   auto p=w->pos(selected.tile);int32_t recipe=0;
@@ -6292,25 +6320,36 @@ int DFWorld::inspect_world_loads_impl(fortress::load::WorldSnapshot& out,bool re
 // Every changed incoming edge replaces its previous integer share with the
 // newly rounded share, not a rounded delta. Higher ranks always settle first.
 int DFWorld::inspect_world_loads_incremental(fortress::load::WorldSnapshot& out,size_t* propagated) const noexcept {
+ return inspect_world_loads_incremental_impl(&out,nullptr,propagated);
+}
+int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot* out,fortress::load::OverloadCandidate* selected,size_t* propagated) const noexcept {
  using namespace fortress::load;
  if(!structuralEnabled)return -2;
  if(!dynamic_load_matches()){
   dynamicLoadCache.reset();
-  int rc=inspect_world_loads_impl(out,true);
-  if(!rc){remember_dynamic_load(out);if(propagated)*propagated=0;}
+  WorldSnapshot dense;int rc=inspect_world_loads_impl(dense,true);
+  if(!rc){remember_dynamic_load(dense);if(selected)*selected=dense.selected;
+   if(out)*out=std::move(dense);if(propagated)*propagated=0;}
   return rc;
  }
  try{
   const auto prior=dynamicLoadCache;const auto& old=prior->snapshot;
-  WorldSnapshot r=old;auto& v=r.cells;const int n=int(v.size()),plane=c.width*c.height;
-  std::vector<uint8_t> seen(n),queued(n);
-  std::vector<int> sources=prior->sources;
-  for(int a:sources){seen[a]=1;v[a].worker=v[a].resource=0;}
-  auto mark=[&](int a){if(!seen[a]){seen[a]=1;sources.push_back(a);}};
-  for(const auto& d:dwarves)if(d.health){int a=index(d.x,d.y,d.z);if(a>=0){mark(a);v[a].worker+=worker_weight;}}
+  auto next=std::make_shared<DynamicLoadCache>(*prior);auto& r=next->snapshot;
+  next->work={};next->work.warm=true;
+  // All reads use the const view; only real writes detach 256-cell pages.
+  const auto& v=std::as_const(r.cells);const int n=int(v.size()),plane=c.width*c.height;
+  std::vector<uint8_t> touched(n),queued(n);std::vector<int> changed;
+  auto write=[&](int a)->WorldNode&{
+   if(!touched[a]){touched[a]=1;changed.push_back(a);}
+   return r.cells[a];
+  };
+  struct SourceLoad {int tile;uint64_t worker,resource;};
+  std::vector<SourceLoad> live;
+  for(const auto& d:dwarves)if(d.health){int a=index(d.x,d.y,d.z);if(a>=0)live.push_back({a,worker_weight,0});}
   for(const auto& item:items)if(item.state!=4&&item.tile>=0&&item.tile<n){
-   int a=item.tile;mark(a);v[a].resource+=resource_weight(item.type,item.basaltUnits);
+   const auto weight=resource_weight(item.type,item.basaltUnits);if(weight)live.push_back({item.tile,0,weight});
   }
+  std::sort(live.begin(),live.end(),[](const SourceLoad& a,const SourceLoad& b){return a.tile<b.tile;});
   // Floor ranks and solid ranks belong to different DAGs. All floor
   // changes settle first, then span reactions, then geological transfers.
   std::priority_queue<std::pair<int,int>> dirty,floors;
@@ -6330,25 +6369,37 @@ int DFWorld::inspect_world_loads_incremental(fortress::load::WorldSnapshot& out,
   };
   auto incoming=[&](int a,uint64_t before,uint64_t after){
    if(before==after)return;
-   replace_weight(v[a].incoming,before,after);
+   replace_weight(write(a).incoming,before,after);
    if(v[a].rank<0&&!v[a].planned)replace_weight(r.unresolved,before,after);else enqueue(a);
   };
-  for(int a:sources){
-   const uint64_t before=old.cells[a].source(),after=v[a].source();
-   if(before==after)continue;
+  auto apply_source=[&](int a,uint64_t worker,uint64_t resource){
+   const auto& prev=old.cells[a];if(prev.worker==worker&&prev.resource==resource)return;
+   const uint64_t before=prev.source();auto& node=write(a);node.worker=worker;node.resource=resource;
+   const uint64_t after=node.source();if(before==after)return;
    replace_weight(r.input,before,after);
-   if(v[a].kind==Empty){
+   if(node.kind==Empty){
     if(a<plane)replace_weight(r.foundation,before,after);
     else if(v[a-plane].support_node())incoming(a-plane,before,after);
     else replace_weight(r.unresolved,before,after);
-   }else if(v[a].rank<0&&!v[a].planned)replace_weight(r.unresolved,before,after);
+   }else if(node.rank<0&&!node.planned)replace_weight(r.unresolved,before,after);
    else enqueue(a);
+  };
+  // Merge sorted old occupied tiles with newly aggregated physical loads.
+  // Stationary workers and materials do not detach any storage.
+  next->sources.clear();size_t p=0,q=0;
+  while(p<prior->sources.size()||q<live.size()){
+   int a=std::min(p<prior->sources.size()?prior->sources[p]:n,q<live.size()?live[q].tile:n);
+   if(p<prior->sources.size()&&prior->sources[p]==a)++p;
+   uint64_t worker=0,resource=0;
+   while(q<live.size()&&live[q].tile==a){worker+=live[q].worker;resource+=live[q].resource;++q;}
+   if(worker||resource)next->sources.push_back(a);
+   apply_source(a,worker,resource);
   }
   size_t visited=0;
   auto grounded=[&](int a){return a>=0&&v[a].support_node()&&v[a].rank>=0;};
   auto bank=[&](int a){return a>=plane&&a<n&&!solid(a)&&!tiles[a].stairs&&grounded(a-plane);};
   while(!floors.empty()){
-   int a=floors.top().second;floors.pop();++visited;
+   int a=floors.top().second;floors.pop();++visited;++next->work.floors;
    const auto& node=v[a];uint64_t before=old.cells[a].total(),after=node.total();
    if(before==after)continue;
    if(node.recipe==13){
@@ -6372,7 +6423,7 @@ int DFWorld::inspect_world_loads_incremental(fortress::load::WorldSnapshot& out,
    }
   }
   for(size_t i=0;i<r.spans.size();++i)if(dirtySpans[i]){
-   auto& span=r.spans[i];const auto& prev=old.spans[i];++visited;
+   auto& span=r.spans[i];const auto& prev=old.spans[i];++visited;++next->work.spans;
    for(int j=1;j<span.count-1;++j){auto& node=span.nodes[j];if(node.deck){
     node.load=v[node.tile].total();node.deckRating=v[node.tile].rating();
    }}
@@ -6387,7 +6438,7 @@ int DFWorld::inspect_world_loads_incremental(fortress::load::WorldSnapshot& out,
     incoming(span.nodes[j].tile-plane,prev.nodes[j].reaction,span.nodes[j].reaction);
   }
   while(!dirty.empty()){
-   const int a=dirty.top().second;dirty.pop();++visited;
+   const int a=dirty.top().second;dirty.pop();++visited;++next->work.solids;
    const auto& node=v[a];const uint64_t before=old.cells[a].total(),after=node.total();
    if(before==after)continue;
    if(a<plane){replace_weight(r.foundation,before,after);continue;}
@@ -6402,16 +6453,24 @@ int DFWorld::inspect_world_loads_incremental(fortress::load::WorldSnapshot& out,
    for(int i=0;i<count;++i)incoming(ids[i],oldShares[i],newShares[i]);
    replace_weight(r.geologicalLateral,before,after);
   }
-  // Keep full diagnostic output exact; this bounded first implementation
-  // still copies/scans the snapshot, but transfers only dirty dependencies.
-  r.overloaded=0;r.selected={};
-  for(int a=0;a<n;++a){
-   const auto& node=v[a];if(node.rating()!=Overloaded)continue;
-   ++r.overloaded;
-   if(node.blocked||node.rank<0||(node.kind!=Wall&&node.kind!=Column&&node.kind!=Surface))continue;
-   const uint64_t excess=node.total()-fortress::load::capacity(node.kind);
-   if(excess>r.selected.excess)r.selected={a,excess};
+  // Ratings and candidate order are exact incremental indexes. Natural
+  // overloads contribute to the count but never enter the failure index.
+  for(int a:changed){
+   const auto& before=old.cells[a];const auto& after=v[a];
+   const bool was=before.rating()==Overloaded,is=after.rating()==Overloaded;
+   if(was&&!is){if(!r.overloaded)return -3;--r.overloaded;}
+   else if(!was&&is)++r.overloaded;
+   const uint64_t oldExcess=load_candidate_excess(before),newExcess=load_candidate_excess(after);
+   if(oldExcess!=newExcess){
+    if(oldExcess&&next->candidates.erase({oldExcess,-a})!=1)return -3;
+    if(newExcess&&!next->candidates.emplace(newExcess,-a).second)return -3;
+   }
   }
+  r.selected={};
+  if(!next->candidates.empty()){auto best=*next->candidates.rbegin();r.selected={-best.second,best.first};}
+  next->work.ratedCells=changed.size();
+  for(size_t a=0;a<v.size();a+=dynamicLoadPageSize)
+   if(v.page_identity(a)!=old.cells.page_identity(a))++next->work.detachedPages;
   // A footing may receive a changed load from a different span or
   // geological path even when this span itself was not dirty.
   for(auto& span:r.spans)for(int j=0;j<span.count;++j){auto& node=span.nodes[j];if(node.anchor){
@@ -6419,8 +6478,18 @@ int DFWorld::inspect_world_loads_incremental(fortress::load::WorldSnapshot& out,
    node.footingCapacity=fortress::load::capacity(f.kind);node.footingRating=f.rating();
   }}
   if(r.input!=r.foundation+r.unresolved||r.bridgeInput!=r.bridgeReactions+r.bridgeUnresolved)return -3;
-  remember_dynamic_load(r,prior->topology);
-  out=std::move(r);if(propagated)*propagated=visited;return 0;
+  // Diagnostic callers still receive the complete original vector format.
+  // The automatic scheduler requests only the selected candidate: no
+  // full cell materialization and no dense ratings pass on a warm hit.
+  if(out){
+   WorldSnapshot dense;static_cast<WorldLoadLedger&>(dense)=static_cast<const WorldLoadLedger&>(r);
+   dense.spans=r.spans;dense.cells.resize(v.size());
+   for(size_t a=0;a<v.size();++a)dense.cells[a]=v[a];
+   *out=std::move(dense);
+  }
+  if(selected)*selected=r.selected;
+  dynamicLoadCache=std::move(next);
+  if(propagated)*propagated=visited;return 0;
  }catch(...){return -3;}
 }
 

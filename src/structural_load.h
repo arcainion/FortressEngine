@@ -123,13 +123,15 @@ struct OverloadCandidate {
     int tile=-1;
     uint64_t excess=0;
 };
-struct WorldSnapshot {
-    std::vector<WorldNode> cells;
-    std::vector<SpanSnapshot> spans;
+struct WorldLoadLedger {
     uint64_t input=0,foundation=0,unresolved=0;
     uint64_t geologicalLateral=0,surfaceLateral=0,bridgeInput=0,bridgeReactions=0,bridgeUnresolved=0;
     uint32_t groundedSolids=0,groundedSurfaces=0,overloaded=0;
     OverloadCandidate selected; // derived after complete load propagation, never serialized
+};
+struct WorldSnapshot : WorldLoadLedger {
+    std::vector<WorldNode> cells;
+    std::vector<SpanSnapshot> spans;
 };
 // Read-only policy prerequisite, not a failure command. Exclude natural
 // terrain, already unsupported/blocked nodes and nonstructural payloads.
