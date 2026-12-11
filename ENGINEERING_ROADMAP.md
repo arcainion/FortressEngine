@@ -1,3 +1,11 @@
+# Current v0.35.8d.4d.2g.5.26 — Scaled autonomous reconstruction and full-mode dual rescue
+
+**SERIES OPEN / FRESH QUALIFICATION PENDING.** Parent Stage533/534 both compilers PASS (16/16 modes): original wall kits restored at ticks 200/213 with two concurrent carriers, single actual rescue followed by independent overload and stable repair PASS. Stage535 requires medium and maximum-world autonomous recovery and two actual concurrent full-mode rescue jobs followed by independent reconstruction. Production frozen pending new evidence. See `ENGINEERING_V35_8D4D2G5_26.md`.
+
+**Next:** recover Stage535; diagnose and fix demonstrated scale or dual-rescue liveness defects, qualify integrated scaled multi-disaster recovery, repeated failures and formal closure criteria. Licensed Unity outstanding.
+
+---
+
 # Current v0.35.8d.4d.2g.5.25 — Legal storage admission and rescue-gated independent overload recovery
 
 **SERIES OPEN / FRESH QUALIFICATION PENDING.** Parent Stage533 both compilers built; 8/10 executable modes passed. Two actual overlapping rescues recovered at tick 14; independent recovery failed during fixture storage admission (solid eastern boundary), not during recovery. Corrected Stage533 preserves strict recovery assertions; Stage534 exercises a full-mode physical rescue followed by two automatic independent failures and original-kit restoration. Production frozen pending liveness evidence. See `ENGINEERING_V35_8D4D2G5_25.md`.
