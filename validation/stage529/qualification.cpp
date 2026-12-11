@@ -102,8 +102,11 @@ static int projects(){
  CHECK(replay&&snap(replay.get())==expected&&!df_audit_logistics(replay.get()));
  std::cout<<"MAX_PROJECTS cells=4194304 workers=3 concurrent_pending=3 max_carriers="<<maxCarriers<<" original_kits=PASS autonomous_completion=PASS dependent_bridge_collapse=PASS replay=PASS commands="<<count<<" peak_bytes="<<peak_rss()<<"\n";return 0;
 }
+#ifndef FE_STAGE529_NO_MAIN
 int main(int argc,char** argv){
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;std::string mode=argc>1?argv[1]:"budget";
  int rc=mode=="budget"?budget_faults():mode=="broad"?broad():mode=="projects"?projects():mode=="rescue"?rescue_gate():1;
  if(!rc)std::cout<<"PASS Stage529 "<<mode<<'\n';return rc;
 }
+
+#endif

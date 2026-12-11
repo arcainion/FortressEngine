@@ -879,6 +879,10 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  // Admission estimate for one published derived solution, not a process
  // RSS limit. Dense inspection remains authoritative if admission fails.
  static constexpr size_t dynamicLoadPublicationBudget=256u*1024u*1024u;
+ // Modeled incremental scratch limit, not a process RSS or dense solve cap.
+ static constexpr size_t dynamicLoadScratchBudget=96u*1024u*1024u;
+ enum class LoadFallback {None,PageCoverage,ScratchBudget};
+ struct LoadAdaptiveStop {LoadFallback reason;};
  struct PagedLoadSnapshot : fortress::load::WorldLoadLedger {
   RollbackPages<fortress::load::WorldNode,dynamicLoadPageSize> cells;
   RollbackPages<fortress::load::SpanSnapshot,dynamicSpanPageSize> spans;
@@ -896,6 +900,8 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   size_t floors=0,spans=0,solids=0,ratedCells=0,detachedPages=0;
   size_t candidatePages=0,candidateScannedCells=0,candidateTreeWrites=0,scratchPages=0;
   size_t footingRefreshes=0,detachedSpanPages=0;
+  LoadFallback fallback=LoadFallback::None;
+  size_t scratchBytes=0,abandonedPages=0;
  };
  // A leaf summarizes one load page; internal nodes summarize the
  // better child. COW tree pages share all untouched summaries.
@@ -1097,7 +1103,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  }
  void remember_dynamic_load(const fortress::load::WorldSnapshot& r,
        std::shared_ptr<const LoadNegativeCertificate> topology={},
-       size_t budget=dynamicLoadPublicationBudget) const noexcept {
+       size_t budget=dynamicLoadPublicationBudget,const DynamicLoadWork* fallbackWork=nullptr) const noexcept {
   using namespace fortress::load;
   try{
    if(tiles.size()>dynamicLoadCellLimit||
@@ -1136,7 +1142,8 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
     if(node.worker||node.resource)next->sources.push_back(int(a));
     next->candidates.seed(a,load_candidate_excess(node));return node;
    });
-   next->candidates.finish();next->work.ratedCells=r.cells.size();dynamicLoadCache=std::move(next);
+   next->candidates.finish();if(fallbackWork)next->work=*fallbackWork;
+   next->work.ratedCells=r.cells.size();dynamicLoadCache=std::move(next);
   }catch(...){/* publication is optional; prior immutable solution remains valid for its own key */}
  }
  bool load_negative_matches(bool* terrainMismatch=nullptr) const noexcept {
@@ -2186,7 +2193,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  int inspect_world_loads(fortress::load::WorldSnapshot& out) const noexcept;
  int inspect_world_loads_impl(fortress::load::WorldSnapshot& out,bool reuseSolidTopology) const noexcept;
  int inspect_world_loads_incremental(fortress::load::WorldSnapshot& out,size_t* propagated=nullptr) const noexcept;
- int inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot* out,fortress::load::OverloadCandidate* selected,size_t* propagated,size_t publicationBudget=dynamicLoadPublicationBudget) const noexcept;
+ int inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot* out,fortress::load::OverloadCandidate* selected,size_t* propagated,size_t publicationBudget=dynamicLoadPublicationBudget,size_t scratchBudget=dynamicLoadScratchBudget) const noexcept;
  int constructed_surface(int a)const{for(auto e:constructionTargets){if(e.second!=a)continue;auto w=structuralWorkshops.find(e.first);if(w!=structuralWorkshops.end()&&!w->second.orders&&w->second.recipe>=11&&w->second.recipe<=13)return w->second.recipe;}return 0;}
  bool walkable(int a)const{if(!pass(a))return false;if(!surfaceNavigation)return true;if(tiles[a].stairs||pos(a)[2]==0||solid(neighbors(a)[4]))return true;int recipe=constructed_surface(a);return recipe&&!destroyedSurfaces.count(a)&&infrastructure_supported(a,recipe);}
  // Gravity is independent of water depth: flooded supported ground is not a void.
@@ -6490,7 +6497,7 @@ int DFWorld::inspect_world_loads_impl(fortress::load::WorldSnapshot& out,bool re
 int DFWorld::inspect_world_loads_incremental(fortress::load::WorldSnapshot& out,size_t* propagated) const noexcept {
  return inspect_world_loads_incremental_impl(&out,nullptr,propagated);
 }
-int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot* out,fortress::load::OverloadCandidate* selected,size_t* propagated,size_t publicationBudget) const noexcept {
+int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot* out,fortress::load::OverloadCandidate* selected,size_t* propagated,size_t publicationBudget,size_t scratchBudget) const noexcept {
  using namespace fortress::load;
  if(!structuralEnabled)return -2;
  if(!dynamic_load_matches()){
@@ -6500,8 +6507,24 @@ int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot*
    if(out)*out=std::move(dense);if(propagated)*propagated=0;}
   return rc;
  }
+ // Only explicit policy stops may retry using the dense solver.
+ DynamicLoadWork attempt;
+ auto charge=[&](size_t count,size_t unit){
+  if(unit&&count>(scratchBudget-attempt.scratchBytes)/unit)
+   throw LoadAdaptiveStop{LoadFallback::ScratchBudget};
+  attempt.scratchBytes+=count*unit;
+ };
  try{
   const auto prior=dynamicLoadCache;const auto& old=prior->snapshot;
+  const size_t pages=(old.cells.size()+dynamicLoadPageSize-1)/dynamicLoadPageSize;
+  const size_t spanPages=(old.spans.size()+dynamicSpanPageSize-1)/dynamicSpanPageSize;
+  const size_t summaryPages=(prior->candidates.tree.size()+63)/64;
+  // Preserve Stage529's 3,399-page maximum-world sparse fixture.
+  const size_t pageLimit=std::max<size_t>(64,pages/4);
+  charge(1,sizeof(DynamicLoadCache)+4096);
+  charge(pages+spanPages+summaryPages,2*sizeof(std::shared_ptr<void>));
+  charge(prior->sources.size(),2*sizeof(int));
+  charge(dwarves.size(),64);charge(items.size(),64);
   auto next=std::make_shared<DynamicLoadCache>(*prior);auto& r=next->snapshot;
   next->work={};next->work.warm=true;
   // All reads use the const view; only real writes detach 256-cell pages.
@@ -6509,7 +6532,9 @@ int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot*
   const auto& spanView=std::as_const(r.spans);
   const auto& dependencies=*prior->bridgeDependencies;
   auto write_span=[&](size_t i)->SpanSnapshot&{
-   if(spanView.page_identity(i)==old.spans.page_identity(i))++next->work.detachedSpanPages;
+   if(spanView.page_identity(i)==old.spans.page_identity(i)){
+    charge(1,dynamicSpanPageSize*sizeof(SpanSnapshot)+64);++next->work.detachedSpanPages;
+   }
    return r.spans[i];
   };
   // Allocate marker storage only for visited pages. Bounded by the number
@@ -6520,10 +6545,19 @@ int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot*
    uint64_t bit=uint64_t(1)<<(offset%64);auto& word=bits[offset/64];
    bool fresh=!(word&bit);word|=bit;return fresh;
   };
+  auto marker=[&](int a)->DirtyPage&{
+   size_t page=size_t(a)/dynamicLoadPageSize;auto it=marks.find(page);
+   if(it!=marks.end())return it->second;
+   charge(1,sizeof(DirtyPage)+96);return marks.try_emplace(page).first->second;
+  };
   auto write=[&](int a)->WorldNode&{
-   auto& page=marks[size_t(a)/dynamicLoadPageSize];
-   if(mark_bit(page.touched,size_t(a)%dynamicLoadPageSize))changed.push_back(a);
-   if(!page.detached){page.detached=true;++next->work.detachedPages;}
+   auto& page=marker(a);
+   if(!page.detached){
+    if(attempt.abandonedPages>=pageLimit)throw LoadAdaptiveStop{LoadFallback::PageCoverage};
+    charge(1,dynamicLoadPageSize*sizeof(WorldNode)+64);
+    page.detached=true;++next->work.detachedPages;++attempt.abandonedPages;
+   }
+   if(mark_bit(page.touched,size_t(a)%dynamicLoadPageSize)){charge(1,2*sizeof(int));changed.push_back(a);}
    return r.cells[a];
   };
   struct SourceLoad {int tile;uint64_t worker,resource;};
@@ -6538,9 +6572,13 @@ int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot*
   std::priority_queue<std::pair<int,int>> dirty,floors;
   std::set<size_t> dirtySpans;
   auto enqueue=[&](int a){
-   if(v[a].kind==Surface&&v[a].planned){dirtySpans.insert(dependencies.deckOwner.at(a));return;}
-   auto& page=marks[size_t(a)/dynamicLoadPageSize];
+   if(v[a].kind==Surface&&v[a].planned){
+    size_t span=dependencies.deckOwner.at(a);
+    if(!dirtySpans.count(span)){charge(1,64);dirtySpans.insert(span);}return;
+   }
+   auto& page=marker(a);
    if(mark_bit(page.queued,size_t(a)%dynamicLoadPageSize)){
+    charge(1,2*sizeof(std::pair<int,int>));
     if(v[a].kind==Surface)floors.emplace(v[a].rank,a);else dirty.emplace(v[a].rank,a);
    }
   };
@@ -6643,7 +6681,10 @@ int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot*
    if(was&&!is){if(!r.overloaded)return -3;--r.overloaded;}
    else if(!was&&is)++r.overloaded;
    const uint64_t oldExcess=load_candidate_excess(before),newExcess=load_candidate_excess(after);
-   if(oldExcess!=newExcess)candidatePages.insert(size_t(a)/dynamicLoadPageSize);
+   if(oldExcess!=newExcess){
+    size_t page=size_t(a)/dynamicLoadPageSize;
+    if(!candidatePages.count(page)){charge(1,64);candidatePages.insert(page);}
+   }
   }
   for(size_t page:candidatePages){
    LoadCandidateIndex::Summary summary;
@@ -6652,6 +6693,8 @@ int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot*
     const uint64_t excess=load_candidate_excess(v[a]);if(excess)
      summary=LoadCandidateIndex::combine(summary,{{int(a),excess},1});
    }
+   size_t depth=1;for(size_t p=next->candidates.leaves;p>1;p/=2)++depth;
+   charge(depth,64*sizeof(LoadCandidateIndex::Summary)+64);
    next->candidates.replace_page(page,summary,next->work.candidateTreeWrites);
    next->work.candidateScannedCells+=end-begin;
   }
@@ -6680,9 +6723,20 @@ int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot*
    for(size_t a=0;a<v.size();++a)dense.cells[a]=v[a];
    *out=std::move(dense);
   }
+  next->work.scratchBytes=attempt.scratchBytes;
   if(selected)*selected=r.selected;
   dynamicLoadCache=std::move(next);
   if(propagated)*propagated=visited;return 0;
+ }catch(const LoadAdaptiveStop& stop){
+  // Partial COW image and queues have unwound. Keep the old immutable
+  // publication until the authoritative dense retry succeeds.
+  attempt.fallback=stop.reason;
+  WorldSnapshot dense;int rc=inspect_world_loads_impl(dense,true);
+  if(rc)return rc;
+  dynamicLoadCache.reset();
+  remember_dynamic_load(dense,{},publicationBudget,&attempt);
+  if(selected)*selected=dense.selected;
+  if(out)*out=std::move(dense);if(propagated)*propagated=0;return 0;
  }catch(...){return -3;}
 }
 
