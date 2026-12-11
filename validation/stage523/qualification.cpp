@@ -77,8 +77,11 @@ static int retained(){
  CHECK(exact(n,true));d.x=x;CHECK(exact(n,true)&&snap(n)==cp);
  std::cout<<"MIXED_DIRTY retained_multi_span=PASS worker_change=PASS checkpoint=PASS\n";return 0;
 }
+#ifndef FE_STAGE523_NO_MAIN
 int main(int argc,char** argv){
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;std::string mode=argc>1?argv[1]:"actual";
  int rc=mode=="actual"?actual_bridge():mode=="mixed"?mixed():mode=="retained"?retained():mode=="rescue"?rescue_gate():1;
  if(!rc)std::cout<<"PASS Stage523 "<<mode<<'\n';return rc;
 }
+
+#endif

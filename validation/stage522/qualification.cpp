@@ -72,13 +72,13 @@ static int scale(){
  d.x=oldx;CHECK(compare_incremental(n,true)&&snap(n)==before&&checkpoint(n));
  std::cout<<"DIRTY_LOAD cells="<<n->tiles.size()<<" workers="<<n->dwarves.size()<<" dirty_nodes="<<visited<<" cold_ms="<<cold<<" warm_ms="<<warm<<" differential=PASS\n";return 0;
 }
-static int maximum_fallback(){
+static int maximum_admission(){
  DFConfig cfg{256,256,64,1000,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();CHECK(!df_enable_populated_structural(n));
- CHECK(compare_incremental(n,false)&&!n->dynamicLoadCache);
- std::cout<<"DIRTY_LOAD maximum_cells="<<n->tiles.size()<<" workers="<<n->dwarves.size()<<" bounded_fallback=PASS\n";return 0;
+ CHECK(compare_incremental(n,false)&&n->dynamic_load_matches()&&n->dynamicLoadCache->snapshot.cells.size()==n->tiles.size());
+ std::cout<<"DIRTY_LOAD maximum_cells="<<n->tiles.size()<<" workers="<<n->dwarves.size()<<" maximum_admission=PASS\n";return 0;
 }
 int main(int argc,char** argv){
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;std::string mode=argc>1?argv[1]:"physical";
- int rc=mode=="physical"?physical():mode=="splits"?splits():mode=="medium"?scale():mode=="maximum"?maximum_fallback():mode=="cascade"?cascade():1;
+ int rc=mode=="physical"?physical():mode=="splits"?splits():mode=="medium"?scale():mode=="maximum"?maximum_admission():mode=="cascade"?cascade():1;
  if(!rc)std::cout<<"PASS Stage522 "<<mode<<'\n';return rc;
 }

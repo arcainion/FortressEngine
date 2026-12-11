@@ -1,8 +1,7 @@
 // Retain the qualified actual bridge, mixed and multi-span fixtures in
-// this executable; rename their entry point, not their test logic.
-#define main stage523_entry
+// this executable; explicit guard survives the nested Stage515 main macro.
+#define FE_STAGE523_NO_MAIN
 #include "../stage523/qualification.cpp"
-#undef main
 static bool candidate_exact(DFWorld* n){
  using namespace fortress::load;
  WorldSnapshot dense;if(n->inspect_world_loads(dense))return false;
@@ -67,7 +66,7 @@ static int two_million(){
  auto start=std::chrono::steady_clock::now();
  CHECK(!n->inspect_world_loads_incremental_impl(nullptr,&candidate,nullptr)&&n->dynamic_load_matches());
  double cold=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
- auto prior=n->dynamicLoadCache;CHECK(prior->snapshot.cells.size()==DFWorld::dynamicLoadCellLimit&&n->graphSupport);
+ auto prior=n->dynamicLoadCache;CHECK(prior->snapshot.cells.size()==2097152&&prior->snapshot.cells.size()<=DFWorld::dynamicLoadCellLimit&&n->graphSupport);
  auto& d=n->dwarves[0];auto x=d.x;d.x=(d.x+1)%cfg.width;
  size_t visits=0,alloc=scalar_allocations;auto peak0=peak_rss();start=std::chrono::steady_clock::now();
  CHECK(!n->inspect_world_loads_incremental_impl(nullptr,&candidate,&visits));
@@ -90,8 +89,11 @@ static int two_million(){
  n->items.back().state=4;CHECK(candidate_exact(n));
  std::cout<<"BRIDGE_SCALE_MIXED spans=64 deck_tiles=128 dirty_spans="<<mixedWork.spans<<" shared_span_pages="<<shared<<" footing_refreshes="<<mixedWork.footingRefreshes<<" differential=PASS prepared=PASS\n";return 0;
 }
+#ifndef FE_STAGE527_NO_MAIN
 int main(int argc,char** argv){
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;std::string mode=argc>1?argv[1]:"shared";
  int rc=mode=="shared"?shared_bank():mode=="scale"?two_million():mode=="actual"?actual_bridge():mode=="mixed"?mixed():mode=="retained"?retained():mode=="rescue"?rescue_gate():1;
  if(!rc)std::cout<<"PASS Stage527 "<<mode<<'\n';return rc;
 }
+
+#endif

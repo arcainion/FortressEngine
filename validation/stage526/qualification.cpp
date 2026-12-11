@@ -90,7 +90,7 @@ static int million(){
  double cold=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
  auto prior=n->dynamicLoadCache;CHECK(prior->snapshot.cells.size()==1048576&&prior->snapshot.cells.size()<=DFWorld::dynamicLoadCellLimit&&n->graphSupport);
  const auto& terrain=prior->topology->terrain;size_t checked=0,mismatch=0;
- start=std::chrono::steady_clock::now();CHECK(n->load_terrain_matches(terrain,&checked,&mismatch));
+ start=std::chrono::steady_clock::now();CHECK(n->load_terrain_matches_block(terrain,&checked,&mismatch));
  double blockMs=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
  start=std::chrono::steady_clock::now();CHECK(scalar_terrain(n,terrain));
  double scalarMs=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();

@@ -77,6 +77,17 @@ public:
   if(n){auto p=std::make_shared<Page>();p->fill(value);next.pages.assign((n+pageSize-1)/pageSize,p);}
   next.count=n;swap(next);
  }
+ // Sequential cold publication: fill pages directly rather than calling
+ // prepare()/operator[] for every cell. No partially published directory.
+ template<class Generate> void assign_generated(size_t n,Generate generate){
+  RollbackPages next;next.pages.reserve((n+pageSize-1)/pageSize);
+  for(size_t i=0;i<n;i+=pageSize){
+   auto p=std::make_shared<Page>();size_t length=std::min(pageSize,n-i);
+   for(size_t j=0;j<length;++j)(*p)[j]=generate(i+j);
+   next.pages.push_back(std::move(p));
+  }
+  next.count=n;swap(next);
+ }
  void resize(size_t n){if(n==count)return;RollbackPages next(n);for(size_t i=0;i<std::min(n,count);++i)next[i]=std::as_const(*this)[i];swap(next);}
  const T& operator[](size_t i)const noexcept{return (*pages[i/pageSize])[i%pageSize];}
  void prepare(size_t i){auto& p=pages[i/pageSize];if(!p.unique())p=std::make_shared<Page>(*p);}
@@ -863,8 +874,8 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  std::shared_ptr<const LoadNegativeCertificate> loadNegativeCertificate;
  // Bounded immutable previous solution for phased dynamic propagation.
  // Exact topology metadata is shared across warm publications; no authority
- // or mutable terrain is retained. Larger worlds use v5.12.
- static constexpr size_t dynamicLoadCellLimit=2097152,dynamicLoadPageSize=256,dynamicSpanPageSize=16;
+ // or mutable terrain is retained. Full legal world sizes are admitted.
+ static constexpr size_t dynamicLoadCellLimit=4194304,dynamicLoadPageSize=256,dynamicSpanPageSize=16;
  struct PagedLoadSnapshot : fortress::load::WorldLoadLedger {
   RollbackPages<fortress::load::WorldNode,dynamicLoadPageSize> cells;
   RollbackPages<fortress::load::SpanSnapshot,dynamicSpanPageSize> spans;
@@ -981,8 +992,8 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  // the platform's byte comparison operate on contiguous bytes. No hash,
  // mutable chunk identity, revision assumption or notification dependency.
  // Include padded chunk cells exactly as the earlier scalar certificate did.
- bool load_terrain_matches(const std::vector<uint8_t>& key,size_t* checkedChunks=nullptr,
-                           size_t* mismatchChunk=nullptr) const noexcept {
+ bool load_terrain_matches_block(const std::vector<uint8_t>& key,size_t* checkedChunks=nullptr,
+                                 size_t* mismatchChunk=nullptr) const noexcept {
   if(checkedChunks)*checkedChunks=0;
   if(mismatchChunk)*mismatchChunk=SIZE_MAX;
   if(key.size()!=tiles.chunks.size()*ChunkGrid::volume)return false;
@@ -996,6 +1007,30 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    }
   }
   return true;
+ }
+ // MSVC Stage526 measured scalar faster than the block encoder; preserve
+ // exact semantics and chunk diagnostics in both implementations.
+ bool load_terrain_matches_scalar(const std::vector<uint8_t>& key,size_t* checkedChunks=nullptr,
+                                  size_t* mismatchChunk=nullptr) const noexcept {
+  if(checkedChunks)*checkedChunks=0;
+  if(mismatchChunk)*mismatchChunk=SIZE_MAX;
+  if(key.size()!=tiles.chunks.size()*ChunkGrid::volume)return false;
+  size_t at=0;
+  for(size_t k=0;k<tiles.chunks.size();++k){
+   if(checkedChunks)++*checkedChunks;
+   for(const auto& t:*tiles.chunks[k])if(key[at++]!=load_tile_key(t)){
+    if(mismatchChunk)*mismatchChunk=k;return false;
+   }
+  }
+  return true;
+ }
+ bool load_terrain_matches(const std::vector<uint8_t>& key,size_t* checkedChunks=nullptr,
+                           size_t* mismatchChunk=nullptr) const noexcept {
+#if defined(_MSC_VER) && !defined(__clang__)
+  return load_terrain_matches_scalar(key,checkedChunks,mismatchChunk);
+#else
+  return load_terrain_matches_block(key,checkedChunks,mismatchChunk);
+#endif
  }
  // Enumerate every sparse dependency read by inspect_world_loads. Counts
  // separate variable-length collections. Extra inputs may cause false
@@ -1063,13 +1098,12 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
     }
    }
    next->bridgeDependencies=std::move(dependencies);
-   dst.cells.assign(r.cells.size(),WorldNode{});next->candidates.init(r.cells.size());
-   for(size_t a=0;a<r.cells.size();++a){
-    const auto& node=r.cells[a];dst.cells[a]=node;
+   next->candidates.init(r.cells.size());
+   dst.cells.assign_generated(r.cells.size(),[&](size_t a){
+    const auto& node=r.cells[a];
     if(node.worker||node.resource)next->sources.push_back(int(a));
-    const uint64_t excess=load_candidate_excess(node);
-    next->candidates.seed(a,excess);
-   }
+    next->candidates.seed(a,load_candidate_excess(node));return node;
+   });
    next->candidates.finish();next->work.ratedCells=r.cells.size();dynamicLoadCache=std::move(next);
   }catch(...){/* publication is optional; prior immutable solution remains valid for its own key */}
  }
