@@ -1,3 +1,11 @@
+# Current v0.35.8d.4d.2g.5.24 — Independent autonomous disaster recovery qualification
+
+**SERIES OPEN / FRESH QUALIFICATION PENDING.** Parent v5.23 all 40 push workflows successful; Stage532 both compilers passed exact source aggregation and admission, maximum-world projects, rescue and rollback. Stage533 adds strict actual independent overload recovery, original-kit and cargo conservation, intermediate clone continuation, stable reconstruction and overlapping physical rescue. Production frozen pending liveness evidence. See `ENGINEERING_V35_8D4D2G5_24.md`.
+
+**Next:** recover Stage533, diagnose any failed liveness assertion and implement scoped repair if indicated; combine overlapping rescue and independent overload reconstruction in one full-mode world, qualify scaled recovery and closure. Licensed Unity outstanding.
+
+---
+
 # Current v0.35.8d.4d.2g.5.23 — Early source preflight and concentrated load aggregation
 
 **SERIES OPEN / FRESH QUALIFICATION PENDING.** Parent v5.22 all 39 reported workflows successful; Stage531 both compilers passed crossover, independent maximum-world failures, rollback, concurrent projects and rescue. v5.23 coalesces repeated live source records for large admissions and stops before optional paged generation allocation when changed-source coverage reaches the existing deterministic cutoff. New Stage532 directly compares published cells, spans, ledger and candidates with dense reference at adjacent cutoff workloads and concentrated source distributions. No ABI, persistence or journal changes. See `ENGINEERING_V35_8D4D2G5_23.md`.
