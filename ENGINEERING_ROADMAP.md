@@ -1,3 +1,11 @@
+# Current v0.35.8d.4d.2g.5.25 — Legal storage admission and rescue-gated independent overload recovery
+
+**SERIES OPEN / FRESH QUALIFICATION PENDING.** Parent Stage533 both compilers built; 8/10 executable modes passed. Two actual overlapping rescues recovered at tick 14; independent recovery failed during fixture storage admission (solid eastern boundary), not during recovery. Corrected Stage533 preserves strict recovery assertions; Stage534 exercises a full-mode physical rescue followed by two automatic independent failures and original-kit restoration. Production frozen pending liveness evidence. See `ENGINEERING_V35_8D4D2G5_25.md`.
+
+**Next:** recover both stages, diagnose any real liveness failures, integrate overlapping full-mode rescue and scaled autonomous reconstruction, then closure criteria. Licensed Unity outstanding.
+
+---
+
 # Current v0.35.8d.4d.2g.5.24 — Independent autonomous disaster recovery qualification
 
 **SERIES OPEN / FRESH QUALIFICATION PENDING.** Parent v5.23 all 40 push workflows successful; Stage532 both compilers passed exact source aggregation and admission, maximum-world projects, rescue and rollback. Stage533 adds strict actual independent overload recovery, original-kit and cargo conservation, intermediate clone continuation, stable reconstruction and overlapping physical rescue. Production frozen pending liveness evidence. See `ENGINEERING_V35_8D4D2G5_24.md`.

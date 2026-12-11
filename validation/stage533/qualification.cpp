@@ -12,6 +12,22 @@ static bool rescue_active(DFWorld* n){
  n->accessDig.worker||!n->corridorDigs.empty()||!n->generalDigs.empty()||
  n->terrainAccessDig.worker||n->secondaryTerrainDig.worker;
 }
+// The generated eastern boundary is solid. Reserve only legal, distinct,
+// ground-supported ordinary destinations, excluding construction stages.
+static bool reserve_recovery_storage(DFWorld* n,int z,size_t required){
+ size_t admitted=0;
+ for(int y=n->c.height-1;y>=0&&admitted<required;--y)
+  for(int x=0;x<n->c.width&&admitted<required;++x){
+   int a=n->index(x,y,z);
+   if(!n->walkable(a)||n->tiles[a].stairs||n->construction_owned(a)||
+      n->structuralStockpiles.count(a)||n->terrain_footprint_reserved(a)||n->bridge_span(a).first>=0)continue;
+   int rc=df_designate_structural_stockpile(n,x,y,z);
+   if(rc){std::cerr<<"STORAGE_REJECT x="<<x<<" y="<<y<<" z="<<z<<" rc="<<rc<<"\n";return false;}
+   ++admitted;
+  }
+ std::cout<<"STORAGE_ADMITTED count="<<admitted<<" required="<<required<<"\n";
+ return admitted==required;
+}
 static int recovery_pair(){
  DFConfig cfg{8,8,8,3,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();
  auto initial=snap(n);CHECK(!initial.empty()&&!df_journal_begin(n)&&modes(n));
@@ -20,7 +36,9 @@ static int recovery_pair(){
  CHECK(!df_designate_structural_wall(n,5,5,z,4)&&!df_supply_structural_item(n,4,0,0,z)&&wait_built(n,5,5,z,7,3));
  // Reserve sufficient ordinary storage for all released overload cargo.
  // Designate before loading so no user interventions follow activation.
- for(int y:{6,7})for(int x=0;x<8;++x)CHECK(!df_designate_structural_stockpile(n,x,y,z));
+ auto storageBefore=snap(n);int storageJournal=df_journal_count(n);
+ CHECK(n->solid(n->index(7,6,z))&&df_designate_structural_stockpile(n,7,6,z)==-2&&snap(n)==storageBefore&&df_journal_count(n)==storageJournal);
+ CHECK(reserve_recovery_storage(n,z,16));
  for(int x:{1,5})for(int i=0;i<(x==1?7:5);++i)CHECK(!df_supply_structural_item(n,7,x,1,z+1));
  int a=n->index(1,1,z),b=n->index(5,1,z),c=n->index(5,5,z);
  int tile=-1,uid=0;uint64_t excess=0;CHECK(get(n,tile,uid,excess)&&tile==a&&uid==1);
@@ -91,8 +109,11 @@ static int overlapping_rescue(){
  std::cout<<"OVERLAP_RESCUE peak_jobs="<<peakJobs<<" peak_buried="<<peakBuried<<" recovered="<<st.recovered<<" reservation_uniqueness=PASS continuation=PASS replay=PASS tick="<<n->s.tick<<"\n";
  return 0;
 }
+#ifndef FE_STAGE533_NO_MAIN
 int main(int argc,char** argv){
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;std::string mode=argc>1?argv[1]:"recovery";
  int rc=mode=="recovery"?recovery_pair():mode=="overlap"?overlapping_rescue():mode=="rescue_gate"?rescue_gate():mode=="projects"?projects():mode=="policy"?policy():1;
  if(!rc)std::cout<<"PASS Stage533 "<<mode<<'\n';return rc;
 }
+
+#endif
