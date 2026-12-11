@@ -88,7 +88,7 @@ static int million(){
  auto cp=snap(n);CHECK(!cp.empty());OverloadCandidate selected;
  auto start=std::chrono::steady_clock::now();CHECK(!n->inspect_world_loads_incremental_impl(nullptr,&selected,nullptr)&&n->dynamic_load_matches());
  double cold=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
- auto prior=n->dynamicLoadCache;CHECK(prior->snapshot.cells.size()==DFWorld::dynamicLoadCellLimit&&n->graphSupport);
+ auto prior=n->dynamicLoadCache;CHECK(prior->snapshot.cells.size()==1048576&&prior->snapshot.cells.size()<=DFWorld::dynamicLoadCellLimit&&n->graphSupport);
  const auto& terrain=prior->topology->terrain;size_t checked=0,mismatch=0;
  start=std::chrono::steady_clock::now();CHECK(n->load_terrain_matches(terrain,&checked,&mismatch));
  double blockMs=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();

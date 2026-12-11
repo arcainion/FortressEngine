@@ -864,15 +864,24 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  // Bounded immutable previous solution for phased dynamic propagation.
  // Exact topology metadata is shared across warm publications; no authority
  // or mutable terrain is retained. Larger worlds use v5.12.
- static constexpr size_t dynamicLoadCellLimit=1048576,dynamicLoadPageSize=256;
+ static constexpr size_t dynamicLoadCellLimit=2097152,dynamicLoadPageSize=256,dynamicSpanPageSize=16;
  struct PagedLoadSnapshot : fortress::load::WorldLoadLedger {
   RollbackPages<fortress::load::WorldNode,dynamicLoadPageSize> cells;
-  std::vector<fortress::load::SpanSnapshot> spans;
+  RollbackPages<fortress::load::SpanSnapshot,dynamicSpanPageSize> spans;
+ };
+ // Built once per exact topology. Span indices follow canonical plan order.
+ // A shared bank can have multiple anchor consumers, including another
+ // span whose deck loads did not change.
+ struct BridgeLoadDependencies {
+  struct Anchor {size_t span;int node;};
+  std::map<int,size_t> deckOwner;
+  std::map<int,std::vector<Anchor>> footingConsumers;
  };
  struct DynamicLoadWork {
   bool warm=false;
   size_t floors=0,spans=0,solids=0,ratedCells=0,detachedPages=0;
   size_t candidatePages=0,candidateScannedCells=0,candidateTreeWrites=0,scratchPages=0;
+  size_t footingRefreshes=0,detachedSpanPages=0;
  };
  // A leaf summarizes one load page; internal nodes summarize the
  // better child. COW tree pages share all untouched summaries.
@@ -916,6 +925,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  };
  struct DynamicLoadCache {
   std::shared_ptr<const LoadNegativeCertificate> topology;
+  std::shared_ptr<const BridgeLoadDependencies> bridgeDependencies;
   PagedLoadSnapshot snapshot;
   std::vector<int> sources;
   LoadCandidateIndex candidates;
@@ -1038,7 +1048,22 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    auto next=std::make_shared<DynamicLoadCache>();next->topology=std::move(topology);
    auto& dst=next->snapshot;
    static_cast<WorldLoadLedger&>(dst)=static_cast<const WorldLoadLedger&>(r);
-   dst.spans=r.spans;dst.cells.assign(r.cells.size(),WorldNode{});next->candidates.init(r.cells.size());
+   auto dependencies=std::make_shared<BridgeLoadDependencies>();
+   dst.spans.assign(r.spans.size(),SpanSnapshot{});
+   const int plane=c.width*c.height;
+   for(size_t i=0;i<r.spans.size();++i){
+    const auto& span=r.spans[i];dst.spans[i]=span;
+    for(int j=0;j<span.count;++j){
+     const auto& node=span.nodes[j];
+     if(node.deck&&!dependencies->deckOwner.emplace(node.tile,i).second)return;
+     if(node.anchor){
+      if(node.tile<plane||size_t(node.tile)>=r.cells.size())return;
+      dependencies->footingConsumers[node.tile-plane].push_back({i,j});
+     }
+    }
+   }
+   next->bridgeDependencies=std::move(dependencies);
+   dst.cells.assign(r.cells.size(),WorldNode{});next->candidates.init(r.cells.size());
    for(size_t a=0;a<r.cells.size();++a){
     const auto& node=r.cells[a];dst.cells[a]=node;
     if(node.worker||node.resource)next->sources.push_back(int(a));
@@ -6415,6 +6440,12 @@ int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot*
   next->work={};next->work.warm=true;
   // All reads use the const view; only real writes detach 256-cell pages.
   const auto& v=std::as_const(r.cells);const int n=int(v.size()),plane=c.width*c.height;
+  const auto& spanView=std::as_const(r.spans);
+  const auto& dependencies=*prior->bridgeDependencies;
+  auto write_span=[&](size_t i)->SpanSnapshot&{
+   if(spanView.page_identity(i)==old.spans.page_identity(i))++next->work.detachedSpanPages;
+   return r.spans[i];
+  };
   // Allocate marker storage only for visited pages. Bounded by the number
   // of admitted load pages; no n-cell zero fill on localized changes.
   struct DirtyPage {std::array<uint64_t,4> touched{},queued{};bool detached=false;};
@@ -6439,12 +6470,9 @@ int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot*
   // Floor ranks and solid ranks belong to different DAGs. All floor
   // changes settle first, then span reactions, then geological transfers.
   std::priority_queue<std::pair<int,int>> dirty,floors;
-  std::vector<uint8_t> dirtySpans(r.spans.size());
-  std::map<int,size_t> deckOwner;
-  for(size_t i=0;i<r.spans.size();++i)for(int j=1;j<r.spans[i].count-1;++j)
-   if(r.spans[i].nodes[j].deck&&!deckOwner.emplace(r.spans[i].nodes[j].tile,i).second)return -3;
+  std::set<size_t> dirtySpans;
   auto enqueue=[&](int a){
-   if(v[a].kind==Surface&&v[a].planned){dirtySpans.at(deckOwner.at(a))=1;return;}
+   if(v[a].kind==Surface&&v[a].planned){dirtySpans.insert(dependencies.deckOwner.at(a));return;}
    auto& page=marks[size_t(a)/dynamicLoadPageSize];
    if(mark_bit(page.queued,size_t(a)%dynamicLoadPageSize)){
     if(v[a].kind==Surface)floors.emplace(v[a].rank,a);else dirty.emplace(v[a].rank,a);
@@ -6509,8 +6537,8 @@ int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot*
     replace_weight(r.surfaceLateral,before,after);
    }
   }
-  for(size_t i=0;i<r.spans.size();++i)if(dirtySpans[i]){
-   auto& span=r.spans[i];const auto& prev=old.spans[i];++visited;++next->work.spans;
+  for(size_t i:dirtySpans){
+   auto& span=write_span(i);const auto& prev=old.spans[i];++visited;++next->work.spans;
    for(int j=1;j<span.count-1;++j){auto& node=span.nodes[j];if(node.deck){
     node.load=v[node.tile].total();node.deckRating=v[node.tile].rating();
    }}
@@ -6564,19 +6592,25 @@ int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot*
   r.selected=next->candidates.best();
   next->work.candidatePages=candidatePages.size();
   next->work.ratedCells=changed.size();next->work.scratchPages=marks.size();
-  // A footing may receive a changed load from a different span or
-  // geological path even when this span itself was not dirty.
-  for(auto& span:r.spans)for(int j=0;j<span.count;++j){auto& node=span.nodes[j];if(node.anchor){
-   const auto& f=v[node.tile-plane];node.footingTotal=f.total();
-   node.footingCapacity=fortress::load::capacity(f.kind);node.footingRating=f.rating();
-  }}
+  // Exact topology keeps footing kind/capacity fixed. Only changed
+  // final totals need refresh, including consumers on untouched decks.
+  for(int a:changed){
+   const auto& f=v[a];if(f.total()==old.cells[a].total())continue;
+   auto found=dependencies.footingConsumers.find(a);if(found==dependencies.footingConsumers.end())continue;
+   for(const auto& anchor:found->second){
+    auto& node=write_span(anchor.span).nodes[anchor.node];
+    node.footingTotal=f.total();node.footingCapacity=fortress::load::capacity(f.kind);
+    node.footingRating=f.rating();++next->work.footingRefreshes;
+   }
+  }
   if(r.input!=r.foundation+r.unresolved||r.bridgeInput!=r.bridgeReactions+r.bridgeUnresolved)return -3;
   // Diagnostic callers still receive the complete original vector format.
   // The automatic scheduler requests only the selected candidate: no
   // full cell materialization and no dense ratings pass on a warm hit.
   if(out){
    WorldSnapshot dense;static_cast<WorldLoadLedger&>(dense)=static_cast<const WorldLoadLedger&>(r);
-   dense.spans=r.spans;dense.cells.resize(v.size());
+   dense.spans.resize(spanView.size());for(size_t i=0;i<spanView.size();++i)dense.spans[i]=spanView[i];
+   dense.cells.resize(v.size());
    for(size_t a=0;a<v.size();++a)dense.cells[a]=v[a];
    *out=std::move(dense);
   }
