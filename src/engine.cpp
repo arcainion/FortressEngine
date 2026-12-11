@@ -864,7 +864,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  // Bounded immutable previous solution for phased dynamic propagation.
  // Exact topology metadata is shared across warm publications; no authority
  // or mutable terrain is retained. Larger worlds use v5.12.
- static constexpr size_t dynamicLoadCellLimit=524288,dynamicLoadPageSize=256;
+ static constexpr size_t dynamicLoadCellLimit=1048576,dynamicLoadPageSize=256;
  struct PagedLoadSnapshot : fortress::load::WorldLoadLedger {
   RollbackPages<fortress::load::WorldNode,dynamicLoadPageSize> cells;
   std::vector<fortress::load::SpanSnapshot> spans;
@@ -964,7 +964,28 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  }
  static constexpr size_t loadCertificateWordLimit=262144,loadCertificateTerrainLimit=8388608;
  static uint8_t load_tile_key(const DFTile& t) noexcept {
-  return uint8_t((t.material==1?1:t.material==2?2:0)|(t.stairs?4:0));
+  return uint8_t(unsigned(t.material==1)+2u*unsigned(t.material==2)+4u*unsigned(t.stairs!=0));
+ }
+ // Chunk-local exact byte certificates. Compute a contiguous block before
+ // comparing it: avoid a data-dependent per-cell mismatch branch and let
+ // the platform's byte comparison operate on contiguous bytes. No hash,
+ // mutable chunk identity, revision assumption or notification dependency.
+ // Include padded chunk cells exactly as the earlier scalar certificate did.
+ bool load_terrain_matches(const std::vector<uint8_t>& key,size_t* checkedChunks=nullptr,
+                           size_t* mismatchChunk=nullptr) const noexcept {
+  if(checkedChunks)*checkedChunks=0;
+  if(mismatchChunk)*mismatchChunk=SIZE_MAX;
+  if(key.size()!=tiles.chunks.size()*ChunkGrid::volume)return false;
+  std::array<uint8_t,ChunkGrid::volume> actual;
+  for(size_t k=0;k<tiles.chunks.size();++k){
+   const auto& chunk=*tiles.chunks[k];
+   for(size_t i=0;i<actual.size();++i)actual[i]=load_tile_key(chunk[i]);
+   if(checkedChunks)++*checkedChunks;
+   if(std::memcmp(actual.data(),key.data()+k*ChunkGrid::volume,actual.size())!=0){
+    if(mismatchChunk)*mismatchChunk=k;return false;
+   }
+  }
+  return true;
  }
  // Enumerate every sparse dependency read by inspect_world_loads. Counts
  // separate variable-length collections. Extra inputs may cause false
@@ -997,10 +1018,8 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   if(!key||dynamicLoadCache->snapshot.cells.size()!=tiles.size())return false;
   size_t at=0;bool same=true;
   visit_load_topology_dependencies([&](uint64_t x){if(at>=key->sparse.size()||key->sparse[at]!=x)same=false;++at;});
-  if(!same||at!=key->sparse.size()||key->terrain.size()!=tiles.chunks.size()*ChunkGrid::volume)return false;
-  at=0;for(const auto& chunk:tiles.chunks)for(const auto& t:*chunk)
-   if(key->terrain[at++]!=load_tile_key(t))return false;
-  return true;
+  if(!same||at!=key->sparse.size())return false;
+  return load_terrain_matches(key->terrain);
  }
  void remember_dynamic_load(const fortress::load::WorldSnapshot& r,
        std::shared_ptr<const LoadNegativeCertificate> topology={}) const noexcept {
@@ -1029,15 +1048,15 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    next->candidates.finish();next->work.ratedCells=r.cells.size();dynamicLoadCache=std::move(next);
   }catch(...){/* publication is optional; prior immutable solution remains valid for its own key */}
  }
- bool load_negative_matches() const noexcept {
+ bool load_negative_matches(bool* terrainMismatch=nullptr) const noexcept {
+  if(terrainMismatch)*terrainMismatch=false;
   const auto& key=loadNegativeCertificate;if(!key)return false;
   size_t at=0;bool same=true;
   visit_load_dependencies([&](uint64_t x){if(at>=key->sparse.size()||key->sparse[at]!=x)same=false;++at;});
-  const auto& terrain=key->terrain_key();
-  if(!same||at!=key->sparse.size()||terrain.size()!=tiles.chunks.size()*ChunkGrid::volume)return false;
-  at=0;for(const auto& chunk:tiles.chunks)for(const auto& t:*chunk)
-   if(terrain[at++]!=load_tile_key(t))return false;
-  return true;
+  if(!same||at!=key->sparse.size())return false;
+  bool match=load_terrain_matches(key->terrain_key());
+  if(terrainMismatch)*terrainMismatch=!match;
+  return match;
  }
  void remember_load_negative() noexcept {
   // Optional acceleration must not turn a successful dense inspection
@@ -5722,7 +5741,14 @@ static int automatic_overload_boundary(DFWorld* w){
     w->accessDig.worker||!w->corridorDigs.empty()||!w->generalDigs.empty()||
     w->terrainAccessDig.worker||w->secondaryTerrainDig.worker)return 0;
  if(!has_load_construction(w)){w->loadNegativeCertificate.reset();w->solidLoadTopology.reset();w->dynamicLoadCache.reset();return 0;}
- if(w->load_negative_matches())return 0;
+ bool terrainMismatch=false;
+ if(w->load_negative_matches(&terrainMismatch))return 0;
+ // If both certificates reference the identical immutable terrain bytes,
+ // a proven negative-certificate terrain mismatch also invalidates the
+ // dynamic solution. Do not compare those same bytes a second time.
+ if(terrainMismatch&&w->dynamicLoadCache&&w->loadNegativeCertificate&&
+    w->loadNegativeCertificate->sharedTerrain.get()==&w->dynamicLoadCache->topology->terrain)
+  w->dynamicLoadCache.reset();
  w->loadNegativeCertificate.reset();
  int32_t tile=-1,uid=0;uint64_t excess=0;
  int rc=get_structural_overload_impl(w,&tile,&uid,&excess,true);

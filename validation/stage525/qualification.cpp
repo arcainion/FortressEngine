@@ -75,7 +75,7 @@ static int scale(){
  OverloadCandidate selected;auto start=std::chrono::steady_clock::now();
  CHECK(!n->inspect_world_loads_incremental_impl(nullptr,&selected,nullptr)&&n->dynamic_load_matches());
  double cold=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
- auto prior=n->dynamicLoadCache;CHECK(prior->snapshot.cells.size()==DFWorld::dynamicLoadCellLimit&&n->graphSupport);
+ auto prior=n->dynamicLoadCache;CHECK(prior->snapshot.cells.size()==524288&&prior->snapshot.cells.size()<=DFWorld::dynamicLoadCellLimit&&n->graphSupport);
  auto& d=n->dwarves[0];auto oldx=d.x;d.x=(d.x+1)%cfg.width;
  size_t visits=0,alloc=scalar_allocations;auto peak0=peak_rss();start=std::chrono::steady_clock::now();
  CHECK(!n->inspect_world_loads_incremental_impl(nullptr,&selected,&visits));
