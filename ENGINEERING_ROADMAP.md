@@ -1,3 +1,11 @@
+# Current v0.35.8d.4d.2g.5.23 — Early source preflight and concentrated load aggregation
+
+**SERIES OPEN / FRESH QUALIFICATION PENDING.** Parent v5.22 all 39 reported workflows successful; Stage531 both compilers passed crossover, independent maximum-world failures, rollback, concurrent projects and rescue. v5.23 coalesces repeated live source records for large admissions and stops before optional paged generation allocation when changed-source coverage reaches the existing deterministic cutoff. New Stage532 directly compares published cells, spans, ledger and candidates with dense reference at adjacent cutoff workloads and concentrated source distributions. No ABI, persistence or journal changes. See `ENGINEERING_V35_8D4D2G5_23.md`.
+
+**Next:** recover Stage532 and cumulative CI, qualify integrated independent autonomous reconstruction and overlapping rescues, then refine spatial work prediction and establish formal closure criteria. Licensed Unity qualification remains outstanding for v5.
+
+---
+
 # Current v0.35.8d.4d.2g.5.3 — Generalized world structural load graph
 
 **SERIES OPEN / TARGETED QUALIFICATION PENDING.** v5.2 all 20 reported workflows PASS, Stage512 both compilers and full Windows native 589/589. v5.3 introduces one read-only global load ledger, reverse geological support BFS, rank-decreasing deterministic surface transfers, planned bridge reaction reuse, and single-count physical source accounting. Stage513 actual dry/wet platform and multi-span fixtures, bridge support loss, fault injection and replay pending. No public ABI, serialization or collapse enforcement changes. See `ENGINEERING_V35_8D4D2G5_3.md`.

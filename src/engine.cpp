@@ -6521,14 +6521,52 @@ int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot*
   const size_t summaryPages=(prior->candidates.tree.size()+63)/64;
   // Preserve Stage529's 3,399-page maximum-world sparse fixture.
   const size_t pageLimit=pageLimitOverride?pageLimitOverride:std::max<size_t>(64,pages/4);
+  const int n=int(old.cells.size()),plane=c.width*c.height;
+  charge(dwarves.size(),64);charge(items.size(),64);
+  struct SourceLoad {int tile;uint64_t worker,resource;};
+  std::vector<SourceLoad> live;
+  for(const auto& d:dwarves)if(d.health){int a=index(d.x,d.y,d.z);if(a>=0)live.push_back({a,worker_weight,0});}
+  for(const auto& item:items)if(item.state!=4&&item.tile>=0&&item.tile<n){
+   const auto weight=resource_weight(item.type,item.basaltUnits);if(weight)live.push_back({item.tile,0,weight});
+  }
+  std::sort(live.begin(),live.end(),[](const SourceLoad& a,const SourceLoad& b){return a.tile<b.tile;});
+  // Large source redistributions often touch far more pages than their
+  // surface footprint. Compare actual aggregated old/new loads before
+  // detaching any page. This is a deterministic heuristic, not a proof
+  // of closure size; the exact dense path preserves the same result.
+  const size_t sourceLimit=std::max<size_t>(2048,size_t(n)/192);
+  if(sourcePreflight&&prior->sources.size()+live.size()>=sourceLimit){
+   // Coalesce in place only on the large-source path. The unique-tile
+   // upper bound can rule out preflight for concentrated stockpiles.
+   size_t unique=0;
+   for(size_t i=0;i<live.size();++i){
+    const auto entry=live[i];
+    if(unique&&live[unique-1].tile==entry.tile){
+     live[unique-1].worker+=entry.worker;live[unique-1].resource+=entry.resource;
+    }else live[unique++]=entry;
+   }
+   live.resize(unique);
+  }
+  if(sourcePreflight&&prior->sources.size()+live.size()>=sourceLimit){
+   size_t p=0,q=0;
+   while(p<prior->sources.size()||q<live.size()){
+    int a=std::min(p<prior->sources.size()?prior->sources[p]:n,q<live.size()?live[q].tile:n);
+    if(p<prior->sources.size()&&prior->sources[p]==a)++p;
+    uint64_t worker=0,resource=0;
+    while(q<live.size()&&live[q].tile==a){worker+=live[q].worker;resource+=live[q].resource;++q;}
+    const auto& prev=old.cells[a];
+    if(prev.worker!=worker||prev.resource!=resource)
+     if(++attempt.changedSources>=sourceLimit)throw LoadAdaptiveStop{LoadFallback::SourceCoverage};
+   }
+  }
+  // Do not allocate or copy the paged generation on a source-policy stop.
   charge(1,sizeof(DynamicLoadCache)+4096);
   charge(pages+spanPages+summaryPages,2*sizeof(std::shared_ptr<void>));
   charge(prior->sources.size(),2*sizeof(int));
-  charge(dwarves.size(),64);charge(items.size(),64);
   auto next=std::make_shared<DynamicLoadCache>(*prior);auto& r=next->snapshot;
   next->work={};next->work.warm=true;
   // All reads use the const view; only real writes detach 256-cell pages.
-  const auto& v=std::as_const(r.cells);const int n=int(v.size()),plane=c.width*c.height;
+  const auto& v=std::as_const(r.cells);
   const auto& spanView=std::as_const(r.spans);
   const auto& dependencies=*prior->bridgeDependencies;
   auto write_span=[&](size_t i)->SpanSnapshot&{
@@ -6560,30 +6598,6 @@ int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot*
    if(mark_bit(page.touched,size_t(a)%dynamicLoadPageSize)){charge(1,2*sizeof(int));changed.push_back(a);}
    return r.cells[a];
   };
-  struct SourceLoad {int tile;uint64_t worker,resource;};
-  std::vector<SourceLoad> live;
-  for(const auto& d:dwarves)if(d.health){int a=index(d.x,d.y,d.z);if(a>=0)live.push_back({a,worker_weight,0});}
-  for(const auto& item:items)if(item.state!=4&&item.tile>=0&&item.tile<n){
-   const auto weight=resource_weight(item.type,item.basaltUnits);if(weight)live.push_back({item.tile,0,weight});
-  }
-  std::sort(live.begin(),live.end(),[](const SourceLoad& a,const SourceLoad& b){return a.tile<b.tile;});
-  // Large source redistributions often touch far more pages than their
-  // surface footprint. Compare actual aggregated old/new loads before
-  // detaching any page. This is a deterministic heuristic, not a proof
-  // of closure size; the exact dense path preserves the same result.
-  const size_t sourceLimit=std::max<size_t>(2048,size_t(n)/192);
-  if(sourcePreflight&&prior->sources.size()+live.size()>=sourceLimit){
-   size_t p=0,q=0;
-   while(p<prior->sources.size()||q<live.size()){
-    int a=std::min(p<prior->sources.size()?prior->sources[p]:n,q<live.size()?live[q].tile:n);
-    if(p<prior->sources.size()&&prior->sources[p]==a)++p;
-    uint64_t worker=0,resource=0;
-    while(q<live.size()&&live[q].tile==a){worker+=live[q].worker;resource+=live[q].resource;++q;}
-    const auto& prev=old.cells[a];
-    if(prev.worker!=worker||prev.resource!=resource)
-     if(++attempt.changedSources>=sourceLimit)throw LoadAdaptiveStop{LoadFallback::SourceCoverage};
-   }
-  }
   // Floor ranks and solid ranks belong to different DAGs. All floor
   // changes settle first, then span reactions, then geological transfers.
   std::priority_queue<std::pair<int,int>> dirty,floors;
