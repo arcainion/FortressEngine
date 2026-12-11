@@ -57,7 +57,7 @@ static int certificate(bool large){
  int recipe=0,id=0;CHECK(df_get_construction_provenance(n,1,1,z,&recipe,&id)==3&&recipe==7&&id==1);
  if(!large)CHECK(checkpoint(n)&&replay_equal(n,initial));
  else {auto after=snap(n);CHECK(!after.empty());w.reset();World restored(df_load(after.data(),uint32_t(after.size())),df_destroy);CHECK(restored&&!restored->loadNegativeCertificate&&snap(restored.get())==after&&!df_audit_logistics(restored.get()));}
- std::cout<<"NEGATIVE_CERTIFICATE cells="<<size_t(cfg.width)*cfg.height*cfg.levels<<" cold_ms="<<cold<<" warm_ms="<<warm<<" terrain_bytes="<<key->terrain.size()<<" sparse_words="<<key->sparse.size()<<" hit_zero_alloc=PASS invalidation=PASS rollback=PASS kit=PASS canonical=PASS replay="<<(large?"not_run":"PASS")<<"\n";return 0;
+ std::cout<<"NEGATIVE_CERTIFICATE cells="<<size_t(cfg.width)*cfg.height*cfg.levels<<" cold_ms="<<cold<<" warm_ms="<<warm<<" terrain_bytes="<<key->terrain_key().size()<<" sparse_words="<<key->sparse.size()<<" hit_zero_alloc=PASS invalidation=PASS rollback=PASS kit=PASS canonical=PASS replay="<<(large?"not_run":"PASS")<<"\n";return 0;
 }
 int main(int argc,char** argv){
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;std::string mode=argc>1?argv[1]:"small";

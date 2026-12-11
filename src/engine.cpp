@@ -856,13 +856,15 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  // mutation counter. Never persisted; immutable when shared by rollback copies.
  struct LoadNegativeCertificate {
   std::vector<uint8_t> terrain;
+  std::shared_ptr<const std::vector<uint8_t>> sharedTerrain;
   std::vector<uint64_t> sparse;
+  const std::vector<uint8_t>& terrain_key() const noexcept {return sharedTerrain?*sharedTerrain:terrain;}
  };
  std::shared_ptr<const LoadNegativeCertificate> loadNegativeCertificate;
  // Bounded immutable previous solution for phased dynamic propagation.
  // Exact topology metadata is shared across warm publications; no authority
  // or mutable terrain is retained. Larger worlds use v5.12.
- static constexpr size_t dynamicLoadCellLimit=262144,dynamicLoadPageSize=256;
+ static constexpr size_t dynamicLoadCellLimit=524288,dynamicLoadPageSize=256;
  struct PagedLoadSnapshot : fortress::load::WorldLoadLedger {
   RollbackPages<fortress::load::WorldNode,dynamicLoadPageSize> cells;
   std::vector<fortress::load::SpanSnapshot> spans;
@@ -870,13 +872,53 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  struct DynamicLoadWork {
   bool warm=false;
   size_t floors=0,spans=0,solids=0,ratedCells=0,detachedPages=0;
+  size_t candidatePages=0,candidateScannedCells=0,candidateTreeWrites=0,scratchPages=0;
+ };
+ // A leaf summarizes one load page; internal nodes summarize the
+ // better child. COW tree pages share all untouched summaries.
+ struct LoadCandidateIndex {
+  using Candidate=fortress::load::OverloadCandidate;
+  struct Summary {Candidate best;size_t count=0;};
+  RollbackPages<Summary,64> tree;
+  size_t leaves=0;
+  static Summary combine(const Summary& a,const Summary& b) noexcept {
+   Summary result=a;result.count+=b.count;
+   if(b.best.excess>a.best.excess||(b.best.excess&&b.best.excess==a.best.excess&&b.best.tile<a.best.tile))result.best=b.best;
+   return result;
+  }
+  static bool equal(const Summary& a,const Summary& b) noexcept {
+   return a.count==b.count&&a.best.tile==b.best.tile&&a.best.excess==b.best.excess;
+  }
+  void init(size_t cells){
+   size_t pages=(cells+dynamicLoadPageSize-1)/dynamicLoadPageSize;leaves=1;while(leaves<pages)leaves*=2;
+   tree.assign_uniform_shared(2*leaves,Summary{});
+  }
+  void seed(size_t a,uint64_t excess){
+   if(!excess)return;
+   size_t p=leaves+a/dynamicLoadPageSize;
+   Summary one{{int(a),excess},1};tree[p]=combine(std::as_const(tree)[p],one);
+  }
+  void finish(){
+   for(size_t p=leaves-1;p>0;--p){
+    const auto& view=std::as_const(tree);auto sum=combine(view[2*p],view[2*p+1]);
+    if(sum.count)tree[p]=sum;
+   }
+  }
+  void replace_page(size_t page,Summary sum,size_t& writes){
+   size_t p=leaves+page;const auto& view=std::as_const(tree);
+   while(!equal(view[p],sum)){
+    tree[p]=sum;++writes;if(p==1)break;p/=2;sum=combine(view[2*p],view[2*p+1]);
+   }
+  }
+  size_t size() const noexcept {return leaves?tree[1].count:0;}
+  bool empty() const noexcept {return !size();}
+  Candidate best() const noexcept {return leaves?tree[1].best:Candidate{};}
  };
  struct DynamicLoadCache {
   std::shared_ptr<const LoadNegativeCertificate> topology;
   PagedLoadSnapshot snapshot;
   std::vector<int> sources;
-  // Highest excess first via reverse iteration, then lowest physical tile.
-  std::set<std::pair<uint64_t,int>> candidates;
+  LoadCandidateIndex candidates;
   DynamicLoadWork work;
  };
  mutable std::shared_ptr<const DynamicLoadCache> dynamicLoadCache;
@@ -977,23 +1019,24 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    auto next=std::make_shared<DynamicLoadCache>();next->topology=std::move(topology);
    auto& dst=next->snapshot;
    static_cast<WorldLoadLedger&>(dst)=static_cast<const WorldLoadLedger&>(r);
-   dst.spans=r.spans;dst.cells.assign(r.cells.size(),WorldNode{});
+   dst.spans=r.spans;dst.cells.assign(r.cells.size(),WorldNode{});next->candidates.init(r.cells.size());
    for(size_t a=0;a<r.cells.size();++a){
     const auto& node=r.cells[a];dst.cells[a]=node;
     if(node.worker||node.resource)next->sources.push_back(int(a));
     const uint64_t excess=load_candidate_excess(node);
-    if(excess)next->candidates.emplace(excess,-int(a));
+    next->candidates.seed(a,excess);
    }
-   next->work.ratedCells=r.cells.size();dynamicLoadCache=std::move(next);
+   next->candidates.finish();next->work.ratedCells=r.cells.size();dynamicLoadCache=std::move(next);
   }catch(...){/* publication is optional; prior immutable solution remains valid for its own key */}
  }
  bool load_negative_matches() const noexcept {
   const auto& key=loadNegativeCertificate;if(!key)return false;
   size_t at=0;bool same=true;
   visit_load_dependencies([&](uint64_t x){if(at>=key->sparse.size()||key->sparse[at]!=x)same=false;++at;});
-  if(!same||at!=key->sparse.size()||key->terrain.size()!=tiles.chunks.size()*ChunkGrid::volume)return false;
+  const auto& terrain=key->terrain_key();
+  if(!same||at!=key->sparse.size()||terrain.size()!=tiles.chunks.size()*ChunkGrid::volume)return false;
   at=0;for(const auto& chunk:tiles.chunks)for(const auto& t:*chunk)
-   if(key->terrain[at++]!=load_tile_key(t))return false;
+   if(terrain[at++]!=load_tile_key(t))return false;
   return true;
  }
  void remember_load_negative() noexcept {
@@ -1005,8 +1048,16 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    auto key=std::make_shared<LoadNegativeCertificate>();bool overflow=false;
    visit_load_dependencies([&](uint64_t x){if(key->sparse.size()<loadCertificateWordLimit)key->sparse.push_back(x);else overflow=true;});
    if(overflow)return;
-   key->terrain.reserve(tiles.chunks.size()*ChunkGrid::volume);
-   for(const auto& chunk:tiles.chunks)for(const auto& t:*chunk)key->terrain.push_back(load_tile_key(t));
+   // Called only after successful candidate inspection. A non-null dynamic
+   // cache was just published for this topology (cold miss clears old key).
+   // Reuse its immutable exact terrain bytes, never mutable chunk storage.
+   if(dynamicLoadCache){
+    auto topology=dynamicLoadCache->topology;
+    key->sharedTerrain=std::shared_ptr<const std::vector<uint8_t>>(topology,&topology->terrain);
+   }else{
+    key->terrain.reserve(tiles.chunks.size()*ChunkGrid::volume);
+    for(const auto& chunk:tiles.chunks)for(const auto& t:*chunk)key->terrain.push_back(load_tile_key(t));
+   }
    loadNegativeCertificate=std::move(key);
   }catch(...){/* cache absent; next boundary uses the authoritative graph */}
  }
@@ -6338,9 +6389,18 @@ int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot*
   next->work={};next->work.warm=true;
   // All reads use the const view; only real writes detach 256-cell pages.
   const auto& v=std::as_const(r.cells);const int n=int(v.size()),plane=c.width*c.height;
-  std::vector<uint8_t> touched(n),queued(n);std::vector<int> changed;
+  // Allocate marker storage only for visited pages. Bounded by the number
+  // of admitted load pages; no n-cell zero fill on localized changes.
+  struct DirtyPage {std::array<uint64_t,4> touched{},queued{};bool detached=false;};
+  std::map<size_t,DirtyPage> marks;std::vector<int> changed;
+  auto mark_bit=[](std::array<uint64_t,4>& bits,size_t offset){
+   uint64_t bit=uint64_t(1)<<(offset%64);auto& word=bits[offset/64];
+   bool fresh=!(word&bit);word|=bit;return fresh;
+  };
   auto write=[&](int a)->WorldNode&{
-   if(!touched[a]){touched[a]=1;changed.push_back(a);}
+   auto& page=marks[size_t(a)/dynamicLoadPageSize];
+   if(mark_bit(page.touched,size_t(a)%dynamicLoadPageSize))changed.push_back(a);
+   if(!page.detached){page.detached=true;++next->work.detachedPages;}
    return r.cells[a];
   };
   struct SourceLoad {int tile;uint64_t worker,resource;};
@@ -6359,7 +6419,8 @@ int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot*
    if(r.spans[i].nodes[j].deck&&!deckOwner.emplace(r.spans[i].nodes[j].tile,i).second)return -3;
   auto enqueue=[&](int a){
    if(v[a].kind==Surface&&v[a].planned){dirtySpans.at(deckOwner.at(a))=1;return;}
-   if(!queued[a]){queued[a]=1;
+   auto& page=marks[size_t(a)/dynamicLoadPageSize];
+   if(mark_bit(page.queued,size_t(a)%dynamicLoadPageSize)){
     if(v[a].kind==Surface)floors.emplace(v[a].rank,a);else dirty.emplace(v[a].rank,a);
    }
   };
@@ -6453,24 +6514,30 @@ int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot*
    for(int i=0;i<count;++i)incoming(ids[i],oldShares[i],newShares[i]);
    replace_weight(r.geologicalLateral,before,after);
   }
-  // Ratings and candidate order are exact incremental indexes. Natural
-  // overloads contribute to the count but never enter the failure index.
+  // Only candidate pages with changed eligible excess need rebuilding.
+  // Natural overloads contribute to the count but never enter the index.
+  std::set<size_t> candidatePages;
   for(int a:changed){
    const auto& before=old.cells[a];const auto& after=v[a];
    const bool was=before.rating()==Overloaded,is=after.rating()==Overloaded;
    if(was&&!is){if(!r.overloaded)return -3;--r.overloaded;}
    else if(!was&&is)++r.overloaded;
    const uint64_t oldExcess=load_candidate_excess(before),newExcess=load_candidate_excess(after);
-   if(oldExcess!=newExcess){
-    if(oldExcess&&next->candidates.erase({oldExcess,-a})!=1)return -3;
-    if(newExcess&&!next->candidates.emplace(newExcess,-a).second)return -3;
-   }
+   if(oldExcess!=newExcess)candidatePages.insert(size_t(a)/dynamicLoadPageSize);
   }
-  r.selected={};
-  if(!next->candidates.empty()){auto best=*next->candidates.rbegin();r.selected={-best.second,best.first};}
-  next->work.ratedCells=changed.size();
-  for(size_t a=0;a<v.size();a+=dynamicLoadPageSize)
-   if(v.page_identity(a)!=old.cells.page_identity(a))++next->work.detachedPages;
+  for(size_t page:candidatePages){
+   LoadCandidateIndex::Summary summary;
+   const size_t begin=page*dynamicLoadPageSize,end=std::min(begin+dynamicLoadPageSize,v.size());
+   for(size_t a=begin;a<end;++a){
+    const uint64_t excess=load_candidate_excess(v[a]);if(excess)
+     summary=LoadCandidateIndex::combine(summary,{{int(a),excess},1});
+   }
+   next->candidates.replace_page(page,summary,next->work.candidateTreeWrites);
+   next->work.candidateScannedCells+=end-begin;
+  }
+  r.selected=next->candidates.best();
+  next->work.candidatePages=candidatePages.size();
+  next->work.ratedCells=changed.size();next->work.scratchPages=marks.size();
   // A footing may receive a changed load from a different span or
   // geological path even when this span itself was not dirty.
   for(auto& span:r.spans)for(int j=0;j<span.count;++j){auto& node=span.nodes[j];if(node.anchor){
