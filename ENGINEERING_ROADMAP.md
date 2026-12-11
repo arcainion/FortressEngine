@@ -1,3 +1,11 @@
+# Current v0.35.8d.4d.2g.5.28 — Maximum-scale repeated recovery and installed-floor provenance
+
+**SERIES OPEN / FRESH QUALIFICATION PENDING.** Parent Stage535/536 14/14 modes PASS both compilers; two physical concurrent full-mode rescues and two complete medium-world disaster waves, 24 cargo UIDs, original kits, continuous activation and replay PASS. Stage537 requires maximum-world repeated and dual-rescue recovery and two independent installed-floor overload repairs. See `ENGINEERING_V35_8D4D2G5_28.md`.
+
+**Next:** reconcile Stage537, fix demonstrated defects, consolidate native source-blob evidence, address outstanding dual installed-floor burial scope and licensed Unity before formal closure.
+
+---
+
 # Current v0.35.8d.4d.2g.5.27 — Repeated disaster resilience and dual masonry impact
 
 **SERIES OPEN / FRESH QUALIFICATION PENDING.** Parent Stage535 medium and maximum worlds PASS both compilers, original kits restored 212/226, 2 concurrent carriers, exact suffix/replay. Dual-floor setup failed before burial; retained as diagnostic. Default dual now uses observed worker landings and public loose masonry gravity, with strict overlapping rescue and spare-kit conservation. Stage536 repeats two overload/reconstruction cycles under uninterrupted activation. See `ENGINEERING_V35_8D4D2G5_27.md`.
