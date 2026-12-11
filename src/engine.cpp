@@ -876,6 +876,9 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  // Exact topology metadata is shared across warm publications; no authority
  // or mutable terrain is retained. Full legal world sizes are admitted.
  static constexpr size_t dynamicLoadCellLimit=4194304,dynamicLoadPageSize=256,dynamicSpanPageSize=16;
+ // Admission estimate for one published derived solution, not a process
+ // RSS limit. Dense inspection remains authoritative if admission fails.
+ static constexpr size_t dynamicLoadPublicationBudget=256u*1024u*1024u;
  struct PagedLoadSnapshot : fortress::load::WorldLoadLedger {
   RollbackPages<fortress::load::WorldNode,dynamicLoadPageSize> cells;
   RollbackPages<fortress::load::SpanSnapshot,dynamicSpanPageSize> spans;
@@ -941,6 +944,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   std::vector<int> sources;
   LoadCandidateIndex candidates;
   DynamicLoadWork work;
+  size_t estimatedPublicationBytes=0;
  };
  mutable std::shared_ptr<const DynamicLoadCache> dynamicLoadCache;
  static uint64_t load_candidate_excess(const fortress::load::WorldNode& node) noexcept {
@@ -1066,12 +1070,40 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   if(!same||at!=key->sparse.size())return false;
   return load_terrain_matches(key->terrain);
  }
+ // Saturating budget accounting includes logical page payloads and
+ // directories, candidate summaries, certificate bounds, source capacity
+ // and a conservative bridge index allowance. Allocator overhead, old
+ // retained generations, dense scratch and world authority are separate.
+ size_t estimate_dynamic_publication(const fortress::load::WorldSnapshot& r,
+                                     size_t budget=dynamicLoadPublicationBudget) const noexcept {
+  using namespace fortress::load;
+  size_t bytes=0;bool exceeded=false;
+  auto charge=[&](size_t count,size_t unit){
+   if(exceeded||!unit)return;
+   if(count>(budget-bytes)/unit){exceeded=true;return;}bytes+=count*unit;
+  };
+  const size_t pages=(r.cells.size()+dynamicLoadPageSize-1)/dynamicLoadPageSize;
+  const size_t spanPages=(r.spans.size()+dynamicSpanPageSize-1)/dynamicSpanPageSize;
+  size_t leaves=1;while(leaves<pages)leaves*=2;
+  charge(1,sizeof(DynamicLoadCache)+sizeof(BridgeLoadDependencies)+sizeof(LoadNegativeCertificate)+4096);
+  charge(pages,dynamicLoadPageSize*sizeof(WorldNode)+64);
+  charge(spanPages,dynamicSpanPageSize*sizeof(SpanSnapshot)+64);
+  charge((2*leaves+63)/64,64*sizeof(LoadCandidateIndex::Summary)+64);
+  charge(tiles.chunks.size(),ChunkGrid::volume);
+  charge(loadCertificateWordLimit,2*sizeof(uint64_t));
+  charge(dwarves.size(),2*sizeof(int));charge(items.size(),2*sizeof(int));
+  for(const auto& span:r.spans)charge(size_t(span.count),256);
+  return exceeded?SIZE_MAX:bytes;
+ }
  void remember_dynamic_load(const fortress::load::WorldSnapshot& r,
-       std::shared_ptr<const LoadNegativeCertificate> topology={}) const noexcept {
+       std::shared_ptr<const LoadNegativeCertificate> topology={},
+       size_t budget=dynamicLoadPublicationBudget) const noexcept {
   using namespace fortress::load;
   try{
    if(tiles.size()>dynamicLoadCellLimit||
       tiles.chunks.size()>loadCertificateTerrainLimit/ChunkGrid::volume)return;
+   const size_t estimate=estimate_dynamic_publication(r,budget);
+   if(estimate==SIZE_MAX)return;
    if(!topology){
     auto key=std::make_shared<LoadNegativeCertificate>();bool overflow=false;
     visit_load_topology_dependencies([&](uint64_t x){if(key->sparse.size()<loadCertificateWordLimit)key->sparse.push_back(x);else overflow=true;});
@@ -1080,7 +1112,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
     for(const auto& chunk:tiles.chunks)for(const auto& t:*chunk)key->terrain.push_back(load_tile_key(t));
     topology=std::move(key);
    }
-   auto next=std::make_shared<DynamicLoadCache>();next->topology=std::move(topology);
+   auto next=std::make_shared<DynamicLoadCache>();next->topology=std::move(topology);next->estimatedPublicationBytes=estimate;
    auto& dst=next->snapshot;
    static_cast<WorldLoadLedger&>(dst)=static_cast<const WorldLoadLedger&>(r);
    auto dependencies=std::make_shared<BridgeLoadDependencies>();
@@ -2154,7 +2186,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  int inspect_world_loads(fortress::load::WorldSnapshot& out) const noexcept;
  int inspect_world_loads_impl(fortress::load::WorldSnapshot& out,bool reuseSolidTopology) const noexcept;
  int inspect_world_loads_incremental(fortress::load::WorldSnapshot& out,size_t* propagated=nullptr) const noexcept;
- int inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot* out,fortress::load::OverloadCandidate* selected,size_t* propagated) const noexcept;
+ int inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot* out,fortress::load::OverloadCandidate* selected,size_t* propagated,size_t publicationBudget=dynamicLoadPublicationBudget) const noexcept;
  int constructed_surface(int a)const{for(auto e:constructionTargets){if(e.second!=a)continue;auto w=structuralWorkshops.find(e.first);if(w!=structuralWorkshops.end()&&!w->second.orders&&w->second.recipe>=11&&w->second.recipe<=13)return w->second.recipe;}return 0;}
  bool walkable(int a)const{if(!pass(a))return false;if(!surfaceNavigation)return true;if(tiles[a].stairs||pos(a)[2]==0||solid(neighbors(a)[4]))return true;int recipe=constructed_surface(a);return recipe&&!destroyedSurfaces.count(a)&&infrastructure_supported(a,recipe);}
  // Gravity is independent of water depth: flooded supported ground is not a void.
@@ -6458,13 +6490,13 @@ int DFWorld::inspect_world_loads_impl(fortress::load::WorldSnapshot& out,bool re
 int DFWorld::inspect_world_loads_incremental(fortress::load::WorldSnapshot& out,size_t* propagated) const noexcept {
  return inspect_world_loads_incremental_impl(&out,nullptr,propagated);
 }
-int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot* out,fortress::load::OverloadCandidate* selected,size_t* propagated) const noexcept {
+int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot* out,fortress::load::OverloadCandidate* selected,size_t* propagated,size_t publicationBudget) const noexcept {
  using namespace fortress::load;
  if(!structuralEnabled)return -2;
  if(!dynamic_load_matches()){
   dynamicLoadCache.reset();
   WorldSnapshot dense;int rc=inspect_world_loads_impl(dense,true);
-  if(!rc){remember_dynamic_load(dense);if(selected)*selected=dense.selected;
+  if(!rc){remember_dynamic_load(dense,{},publicationBudget);if(selected)*selected=dense.selected;
    if(out)*out=std::move(dense);if(propagated)*propagated=0;}
   return rc;
  }

@@ -91,8 +91,11 @@ static int maximum_replay(){
  CHECK(df_get_construction_provenance(replay.get(),1,1,z,&recipe,&id)==3&&recipe==7&&id==1);
  std::cout<<"MAX_REPLAY cells=4194304 workers=1 actual_wall=PASS warm_candidate=PASS rollback=PASS original_kit=PASS byte_identical_replay=PASS commands="<<j<<" peak_bytes="<<peak_rss()<<"\n";return 0;
 }
+#ifndef FE_STAGE528_NO_MAIN
 int main(int argc,char** argv){
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;std::string mode=argc>1?argv[1]:"maximum";
  int rc=mode=="maximum"?full_scale():mode=="mixed"?max_mixed():mode=="replay"?maximum_replay():mode=="shared"?shared_bank():mode=="actual"?actual_bridge():mode=="rescue"?rescue_gate():1;
  if(!rc)std::cout<<"PASS Stage528 "<<mode<<'\n';return rc;
 }
+
+#endif
