@@ -56,12 +56,12 @@ static int splits(){
  }
  w.items[0].state=4;CHECK(compare_incremental(&w,true));
  d.health=0;CHECK(compare_incremental(&w,true));d.health=10000;CHECK(compare_incremental(&w,true));
- // A surface introduction must invalidate the exact topology key and fall
- // back to dense evaluation without publishing a solid-only snapshot.
+ // A surface introduction must invalidate the exact topology key and
+ // rebuild from dense before v5.14 may reuse the mixed solution.
  int a=w.index(4,4,1);w.constructionTargets.emplace(a,a);
  w.structuralWorkshops.emplace(a,DFWorld::StructuralWorkshop{11});
- CHECK(compare_incremental(&w,false)&&!w.dynamicLoadCache);
- std::cout<<"DIRTY_LOAD odd_split=PASS source_removal=PASS floating=PASS blocked=PASS surface_fallback=PASS\n";return 0;
+ CHECK(compare_incremental(&w,false)&&w.dynamic_load_matches()&&compare_incremental(&w,true));
+ std::cout<<"DIRTY_LOAD odd_split=PASS source_removal=PASS floating=PASS blocked=PASS surface_rebuild=PASS\n";return 0;
 }
 static int scale(){
  DFConfig cfg{64,64,17,128,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();CHECK(modes(n));
