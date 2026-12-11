@@ -1,3 +1,11 @@
+# Current v0.35.8d.4d.2g.5.27 — Repeated disaster resilience and dual masonry impact
+
+**SERIES OPEN / FRESH QUALIFICATION PENDING.** Parent Stage535 medium and maximum worlds PASS both compilers, original kits restored 212/226, 2 concurrent carriers, exact suffix/replay. Dual-floor setup failed before burial; retained as diagnostic. Default dual now uses observed worker landings and public loose masonry gravity, with strict overlapping rescue and spare-kit conservation. Stage536 repeats two overload/reconstruction cycles under uninterrupted activation. See `ENGINEERING_V35_8D4D2G5_27.md`.
+
+**Next:** reconcile Stage535/536, fix any demonstrated production ownership/liveness failures, extend repeated recovery to maximum scale and qualify dual installed-floor and licensed platform evidence before closure.
+
+---
+
 # Current v0.35.8d.4d.2g.5.26 — Scaled autonomous reconstruction and full-mode dual rescue
 
 **SERIES OPEN / FRESH QUALIFICATION PENDING.** Parent Stage533/534 both compilers PASS (16/16 modes): original wall kits restored at ticks 200/213 with two concurrent carriers, single actual rescue followed by independent overload and stable repair PASS. Stage535 requires medium and maximum-world autonomous recovery and two actual concurrent full-mode rescue jobs followed by independent reconstruction. Production frozen pending new evidence. See `ENGINEERING_V35_8D4D2G5_26.md`.
