@@ -1,0 +1,57 @@
+name: Stage538 v5 managed recovery and platform input preflight
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'validation/stage538/**'
+      - 'Qualify-WindowsUnity-V5.ps1'
+      - '.github/workflows/stage538-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-managed:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Verify v5 platform inputs (not licensed Unity)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          ./Qualify-WindowsUnity-V5.ps1 -VerifyInputsOnly -EvidenceRoot "$env:RUNNER_TEMP/stage538-inputs"
+      - name: Build actual DLL and managed public ABI consumer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          New-Item -ItemType Directory evidence | Out-Null
+          git rev-parse HEAD | Set-Content evidence/commit.txt
+          git rev-parse HEAD:src/engine.cpp | Set-Content evidence/source-blob.txt
+          cmake -S . -B build -G 'Visual Studio 17 2022' -A x64 -DBUILD_TESTING=OFF '-DCMAKE_CXX_FLAGS_RELEASE=/O1 /DNDEBUG /MD /bigobj'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build --config Release --target FortressEngine --parallel 1 2>&1 | Tee-Object evidence/build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet new console --framework net8.0 -o managed
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item Unity/Assets/FortressEngine/Scripts/FortressNative.cs managed/
+          Copy-Item validation/stage538/FortressV5Smoke.cs managed/
+          'FortressV5Smoke.Run(System.Console.WriteLine);' | Set-Content managed/Program.cs
+          dotnet build managed -c Release 2>&1 | Tee-Object evidence/managed-build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item build/Release/FortressEngine.dll managed/bin/Release/net8.0/
+          Get-FileHash build/Release/FortressEngine.dll -Algorithm SHA256 | Format-List | Out-File evidence/dll-hash.txt
+          dotnet managed/bin/Release/net8.0/managed.dll 2>&1 | Tee-Object evidence/managed-runtime.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Select-String -LiteralPath evidence/managed-runtime.log -SimpleMatch 'MANAGED_V5_OVERLOAD_RECOVERY_PASS' -Quiet)) { throw 'Missing managed recovery evidence' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage538-managed
+          path: |
+            evidence/
+            ${{ runner.temp }}/stage538-inputs/**/platform-evidence.zip
