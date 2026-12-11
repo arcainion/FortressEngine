@@ -881,7 +881,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  static constexpr size_t dynamicLoadPublicationBudget=256u*1024u*1024u;
  // Modeled incremental scratch limit, not a process RSS or dense solve cap.
  static constexpr size_t dynamicLoadScratchBudget=96u*1024u*1024u;
- enum class LoadFallback {None,PageCoverage,ScratchBudget};
+ enum class LoadFallback {None,PageCoverage,ScratchBudget,SourceCoverage};
  struct LoadAdaptiveStop {LoadFallback reason;};
  struct PagedLoadSnapshot : fortress::load::WorldLoadLedger {
   RollbackPages<fortress::load::WorldNode,dynamicLoadPageSize> cells;
@@ -901,7 +901,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   size_t candidatePages=0,candidateScannedCells=0,candidateTreeWrites=0,scratchPages=0;
   size_t footingRefreshes=0,detachedSpanPages=0;
   LoadFallback fallback=LoadFallback::None;
-  size_t scratchBytes=0,abandonedPages=0;
+  size_t scratchBytes=0,abandonedPages=0,changedSources=0;
  };
  // A leaf summarizes one load page; internal nodes summarize the
  // better child. COW tree pages share all untouched summaries.
@@ -2193,7 +2193,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  int inspect_world_loads(fortress::load::WorldSnapshot& out) const noexcept;
  int inspect_world_loads_impl(fortress::load::WorldSnapshot& out,bool reuseSolidTopology) const noexcept;
  int inspect_world_loads_incremental(fortress::load::WorldSnapshot& out,size_t* propagated=nullptr) const noexcept;
- int inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot* out,fortress::load::OverloadCandidate* selected,size_t* propagated,size_t publicationBudget=dynamicLoadPublicationBudget,size_t scratchBudget=dynamicLoadScratchBudget) const noexcept;
+ int inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot* out,fortress::load::OverloadCandidate* selected,size_t* propagated,size_t publicationBudget=dynamicLoadPublicationBudget,size_t scratchBudget=dynamicLoadScratchBudget,size_t pageLimitOverride=0,bool sourcePreflight=true) const noexcept;
  int constructed_surface(int a)const{for(auto e:constructionTargets){if(e.second!=a)continue;auto w=structuralWorkshops.find(e.first);if(w!=structuralWorkshops.end()&&!w->second.orders&&w->second.recipe>=11&&w->second.recipe<=13)return w->second.recipe;}return 0;}
  bool walkable(int a)const{if(!pass(a))return false;if(!surfaceNavigation)return true;if(tiles[a].stairs||pos(a)[2]==0||solid(neighbors(a)[4]))return true;int recipe=constructed_surface(a);return recipe&&!destroyedSurfaces.count(a)&&infrastructure_supported(a,recipe);}
  // Gravity is independent of water depth: flooded supported ground is not a void.
@@ -6497,7 +6497,7 @@ int DFWorld::inspect_world_loads_impl(fortress::load::WorldSnapshot& out,bool re
 int DFWorld::inspect_world_loads_incremental(fortress::load::WorldSnapshot& out,size_t* propagated) const noexcept {
  return inspect_world_loads_incremental_impl(&out,nullptr,propagated);
 }
-int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot* out,fortress::load::OverloadCandidate* selected,size_t* propagated,size_t publicationBudget,size_t scratchBudget) const noexcept {
+int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot* out,fortress::load::OverloadCandidate* selected,size_t* propagated,size_t publicationBudget,size_t scratchBudget,size_t pageLimitOverride,bool sourcePreflight) const noexcept {
  using namespace fortress::load;
  if(!structuralEnabled)return -2;
  if(!dynamic_load_matches()){
@@ -6520,7 +6520,7 @@ int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot*
   const size_t spanPages=(old.spans.size()+dynamicSpanPageSize-1)/dynamicSpanPageSize;
   const size_t summaryPages=(prior->candidates.tree.size()+63)/64;
   // Preserve Stage529's 3,399-page maximum-world sparse fixture.
-  const size_t pageLimit=std::max<size_t>(64,pages/4);
+  const size_t pageLimit=pageLimitOverride?pageLimitOverride:std::max<size_t>(64,pages/4);
   charge(1,sizeof(DynamicLoadCache)+4096);
   charge(pages+spanPages+summaryPages,2*sizeof(std::shared_ptr<void>));
   charge(prior->sources.size(),2*sizeof(int));
@@ -6567,6 +6567,23 @@ int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot*
    const auto weight=resource_weight(item.type,item.basaltUnits);if(weight)live.push_back({item.tile,0,weight});
   }
   std::sort(live.begin(),live.end(),[](const SourceLoad& a,const SourceLoad& b){return a.tile<b.tile;});
+  // Large source redistributions often touch far more pages than their
+  // surface footprint. Compare actual aggregated old/new loads before
+  // detaching any page. This is a deterministic heuristic, not a proof
+  // of closure size; the exact dense path preserves the same result.
+  const size_t sourceLimit=std::max<size_t>(2048,size_t(n)/192);
+  if(sourcePreflight&&prior->sources.size()+live.size()>=sourceLimit){
+   size_t p=0,q=0;
+   while(p<prior->sources.size()||q<live.size()){
+    int a=std::min(p<prior->sources.size()?prior->sources[p]:n,q<live.size()?live[q].tile:n);
+    if(p<prior->sources.size()&&prior->sources[p]==a)++p;
+    uint64_t worker=0,resource=0;
+    while(q<live.size()&&live[q].tile==a){worker+=live[q].worker;resource+=live[q].resource;++q;}
+    const auto& prev=old.cells[a];
+    if(prev.worker!=worker||prev.resource!=resource)
+     if(++attempt.changedSources>=sourceLimit)throw LoadAdaptiveStop{LoadFallback::SourceCoverage};
+   }
+  }
   // Floor ranks and solid ranks belong to different DAGs. All floor
   // changes settle first, then span reactions, then geological transfers.
   std::priority_queue<std::pair<int,int>> dirty,floors;
@@ -6723,7 +6740,7 @@ int DFWorld::inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot*
    for(size_t a=0;a<v.size();++a)dense.cells[a]=v[a];
    *out=std::move(dense);
   }
-  next->work.scratchBytes=attempt.scratchBytes;
+  next->work.scratchBytes=attempt.scratchBytes;next->work.changedSources=attempt.changedSources;
   if(selected)*selected=r.selected;
   dynamicLoadCache=std::move(next);
   if(propagated)*propagated=visited;return 0;

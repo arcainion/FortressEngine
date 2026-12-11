@@ -37,7 +37,8 @@ static int coverage(){
  for(size_t i=0;i<n->dwarves.size();++i){auto& d=n->dwarves[i];d.x=int(i%256);d.y=220+int(i/256);}
  OverloadCandidate selected;size_t visits=SIZE_MAX,alloc=scalar_allocations;auto peak0=peak_rss();
  auto start=std::chrono::steady_clock::now();
- CHECK(!n->inspect_world_loads_incremental_impl(nullptr,&selected,&visits));
+ // Isolate the original page cutoff independently of the new source preflight.
+ CHECK(!n->inspect_world_loads_incremental_impl(nullptr,&selected,&visits,DFWorld::dynamicLoadPublicationBudget,DFWorld::dynamicLoadScratchBudget,0,false));
  double elapsed=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();alloc=scalar_allocations-alloc;
  auto key=n->dynamicLoadCache;CHECK(key);auto work=key->work;auto peak1=peak_rss();
  CHECK(!visits&&!work.warm&&work.fallback==DFWorld::LoadFallback::PageCoverage&&work.abandonedPages==4096&&work.scratchBytes<=DFWorld::dynamicLoadScratchBudget);
@@ -47,8 +48,11 @@ static int coverage(){
  CHECK(!n->inspect_world_loads_incremental_impl(nullptr,&selected,&visits)&&visits>0&&n->dynamicLoadCache->work.warm&&paged_exact(n));
  std::cout<<"ADAPTIVE_MAX cells="<<n->tiles.size()<<" moved_resources=16384 workers=1000 page_cutoff="<<work.abandonedPages<<" scratch_bytes="<<work.scratchBytes<<" elapsed_ms="<<elapsed<<" allocations="<<alloc<<" peak_before="<<peak0<<" peak_after="<<peak1<<" dense_exact=PASS sparse_resume=PASS\n";return 0;
 }
+#ifndef FE_STAGE530_NO_MAIN
 int main(int argc,char** argv){
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;std::string mode=argc>1?argv[1]:"policy";
  int rc=mode=="policy"?policy():mode=="coverage"?coverage():mode=="broad"?broad():mode=="projects"?projects():mode=="rescue"?rescue_gate():1;
  if(!rc)std::cout<<"PASS Stage530 "<<mode<<'\n';return rc;
 }
+
+#endif
