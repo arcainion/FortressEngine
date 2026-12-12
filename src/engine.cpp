@@ -2364,6 +2364,13 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   for(size_t i=0;i<dwarves.size();++i){auto& d=dwarves[i];if(!d.health||(burial&&burial->buried(uint32_t(i+1))))continue;int a=index(d.x,d.y,d.z),b=gravity_landing(a);if(a==b)continue;
    // Impact invalidates service ownership immediately, even at the final gravity boundary.
    if(impactRecovery){auto id=uint32_t(i+1);for(auto& e:demolitionJobs)if(e.second.worker==id)reset_demolition(e.second);demolitionWorked.erase(id);evacuationRoutes.erase(id);}
+   // Falling terrain workers cannot continue their old work face. Keep the
+   // original pin so a surviving or replacement worker can replan from the
+   // actual landing. Do not alter historical non-strict trajectories.
+   if(strictRepairClaims&&concurrentTerrainRecovery){
+    if(terrainAccessDig.worker==int(i+1))terrainAccessDig={};
+    if(secondaryTerrainDig.worker==int(i+1))secondaryTerrainDig={};
+   }
    cancel_falling_rescue(i);drop_haul(i,d.health<=250*(d.z-pos(b)[2])?4:1);release_nutrition(i);release_build(i);release(i);routes[i]=Route{};auto p=pos(b);int levels=d.z-p[2];d.x=p[0];d.y=p[1];d.z=p[2];d.health=std::max(0,d.health-250*levels);d.activity=0;}
   // Release reservations before moving any resource. Held inputs are released with the primary haul.
   for(size_t i=0;i<hauling.size();++i){int id=hauling[i];if(id<0)continue;const auto& item=items[id];bool falling=gravity_landing(item.tile)!=item.tile||gravity_landing(item.destination)!=item.destination;
@@ -3407,6 +3414,36 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   }
   return none;
  }
+ // Start at the stranded material instead of sweeping an unrelated worker
+ // radius. Every candidate still passes the same dry route, footprint, peer
+ // and stair-capacity checks. The search is a bounded hint, not a reachability
+ // certificate; fall back to the established search on a miss.
+ TerrainAccessDig find_claim_local_descent(size_t i,int origin,int& remaining,bool nonbridge,bool interruptedOnly=false){
+  TerrainAccessDig none;
+  if(!strictRepairClaims||!downwardTerrainRecovery||remaining<=0||natural_stair_occupied()>=naturalStairLimit)return none;
+  int search=std::min(1024,remaining/2),initial=search;
+  for(auto ct:constructionTargets){
+   if(search<=0)break;--search;--budget;++work.expansions;
+   int target=ct.second,id=strict_repair_original(target);
+   if(id<0||strict_nonbridge_target(target)!=nonbridge||!terrain_goal_allowed(id))continue;
+   if(interruptedOnly&&std::none_of(logistics.begin(),logistics.end(),[&](const LogisticsRecord& l){return l.phase==4&&(l.reason==3||l.reason==4)&&l.target==target&&l.uid==uint32_t(public_id(id));}))continue;
+   if(frontier_repair_stage(id)!=ct.first||!freeStockpiles.count(ct.first)||!construction_terrain_clear(ct.first)||!connected(origin,ct.first))continue;
+   const auto& v=items[id];if(v.type!=4||(v.state!=0&&v.state!=3)||v.worker||!materialAvailable[4].count(id)||unsafe_item_source(id)||connected(origin,v.tile))continue;
+   auto p=pos(v.tile);
+   // First test the actual landing and its dry component within distance 4.
+   for(int radius=0;radius<=4&&search>0;++radius)for(int dy=-radius;dy<=radius&&search>0;++dy)for(int dx=-radius;dx<=radius&&search>0;++dx){
+    if(std::abs(dx)+std::abs(dy)!=radius)continue;--search;--budget;++work.expansions;
+    int far=index(p[0]+dx,p[1]+dy,p[2]);if(!salvage_open(far)||!walkable(far)||!connected(far,v.tile)||connected(origin,far))continue;
+    for(int k=0;k<4&&search>0;++k){
+     --search;--budget;++work.expansions;int wall=neighbors(far)[k];if(!natural_stair_candidate(wall,int(i)))continue;
+     int face=neighbors(wall)[5];if(face<0||!connected(origin,face))continue;
+     TerrainAccessDig q{wall,face,far,id,-1,int(i+1),0};std::vector<int> path;
+     if(downward_live(q,origin,search,path)){remaining-=initial-search;return q;}
+    }
+   }
+  }
+  remaining-=initial-search;return none;
+ }
  // Alternating scheduled search opportunities need no new persisted cursor.
  // A retained pin (or due deferred goal) overrides category arbitration.
  bool prefer_strict_nonbridge(size_t i)const{
@@ -3417,7 +3454,12 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   bool span=bridge_disaster_pending(),other=strict_nonbridge_recovery_pending();
   if(!span&&!other)return result;
   unsigned alive=0;for(const auto& d:dwarves)if(d.health)++alive;if(alive!=1&&!concurrentTerrainRecovery)return result;
-  if(!span)return find_strict_nonbridge_access(i,origin,remaining);
+  if(!span){
+   if(std::any_of(logistics.begin(),logistics.end(),[](const LogisticsRecord& l){return l.phase==4&&(l.reason==3||l.reason==4);})){
+    auto q=find_claim_local_descent(i,origin,remaining,true,true);if(q.wall>=0)return q;
+   }
+   return find_strict_nonbridge_access(i,origin,remaining);
+  }
   if(!other)return find_registered_terrain_access(i,origin,remaining);
   int pin=pinnedTerrainKit>=0?pinnedTerrainKit:(!deferredTerrainSearches?deferredTerrainKit:-1);
   if(pin>=0){
@@ -3429,6 +3471,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   // Neither search changes authoritative ownership or the peer slot.
   bool nonbridge=prefer_strict_nonbridge(i);
   auto search=[&](bool otherCategory,int& available){
+   auto local=find_claim_local_descent(i,origin,available,otherCategory);if(local.wall>=0)return local;
    if(otherCategory)return find_strict_nonbridge_access(i,origin,available);
    // Try a direct descent first in mixed demand. Keep the established deeper
    // registered search as fallback, never change the pure-span trajectory.

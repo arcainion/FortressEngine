@@ -44,10 +44,14 @@ static int stage552_mixed_categories(){
   if(installedA<0&&state(n,3,3,z,2,13,1))installedA=n->s.tick;
   if(installedB<0&&state(n,8,3,z,2,13,2))installedB=n->s.tick;
   CHECK(ca||installedA>=0);CHECK(cb||installedB>=0);
-  if(t%25==0)CHECK(checkpoint(n));
+  if(t%25==0){
+   CHECK(checkpoint(n));
+   std::cout<<"MIXED_PROGRESS tick="<<n->s.tick<<" claims="<<ca<<","<<cb<<" projects="<<n->terrainAccessDig.kit1<<","<<n->secondaryTerrainDig.kit1<<" pins="<<n->pinnedTerrainKit<<","<<n->secondaryPinnedKit<<" stages="<<n->reconstruction_stage(a)<<","<<n->reconstruction_stage(b)<<" item_tiles="<<n->items[0].tile<<","<<n->items[1].tile<<" item_states="<<n->items[0].state<<","<<n->items[1].state<<" stairs="<<n->naturalStairs.size()<<" installed="<<installedA<<","<<installedB<<" salvage="<<n->salvageProject.lower<<" delivery="<<n->deliveryKit<<"\n";
+  }
   if(installedA>=0&&installedB>=0)break;
  }
- CHECK(sawNonspan&&sawSpan&&overlap&&installedA>=0&&installedB>=0&&n->naturalStairs.size()>=2);
+ std::cout<<"MIXED_RESULT nonspan="<<sawNonspan<<" span="<<sawSpan<<" overlap="<<overlap<<" installed="<<installedA<<","<<installedB<<" stairs="<<n->naturalStairs.size()<<"\n";
+ CHECK(sawNonspan);CHECK(sawSpan);CHECK(overlap);CHECK(installedA>=0);CHECK(installedB>=0);CHECK(n->naturalStairs.size()>=2);
  CHECK(checkpoint(n)&&replay_equal(n,origin)&&!n->strict_nonbridge_recovery_pending()&&!n->bridge_disaster_pending());
  std::cout<<"STRICT_MIXED_CATEGORY first_nonspan="<<firstA<<" first_span="<<firstB<<" installed_ticks="<<installedA<<","<<installedB<<" alternate_epochs=PASS nonspan_during_span_claim=PASS original_uids=PASS replay=PASS\n";return 0;
 }

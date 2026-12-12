@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.14 — Physical carrier disaster and local access
+
+**IMPLEMENTED / CI PENDING / SERIES OPEN.** v2h.13 57/58 workflows PASS. Stage553 carrier death and replacement PASS both compilers; Stage552 wall_column PASS, mixed final acceptance failure. Added bounded claim-local descent, strict falling connector retirement and precise Stage552 diagnostics. Stage554 fatal gravity fall from prepared carried-kit checkpoint candidate. [Engineering report](ENGINEERING_V35_8D4D2H_14.md).
+
+---
+
 # Current v0.35.8d.4d.2h.13 — Interrupted original-material carrier reassignment
 
 **IMPLEMENTED / CI PENDING / SERIES OPEN.** v2h.12 56/57 workflows PASS; Stage552 duplicate test symbol corrected, executable rerun required. Strict non-span dead/buried carrier reassignment via authoritative provenance and bounded route checks. Stage553 actual fatal needs tick from prepared carried-kit checkpoint and autonomous replacement candidate. [Engineering report](ENGINEERING_V35_8D4D2H_13.md).
