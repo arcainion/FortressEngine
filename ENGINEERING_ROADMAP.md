@@ -1,3 +1,11 @@
+# Current v0.35.8d.4d.2g.5.32 — Formal owner-approved structural-load closure
+
+**SERIES CLOSED / OWNER APPROVED / ALL SCOPED TECHNICAL GATES PASS.** Owner explicitly accepted licensed Unity provenance and scoped memory qualification and authorized closure. Frozen production blob `e36e0719507901d230910fd3d0e170deced4ac9e`; ABI 1, feature 223, envelope 171, journal ceiling 207. Stage539 actual dual installed-floor burial and Stage540 actual returned evidence audit PASS. 40 cumulative native workflows, 589 native CTest cases, 433 native and managed replays each, 1560 frozen inputs, zero scoped private memory growth. Closure manifest `validation/stage541/series-closure.json`; Stage541 closure binding and mutation verification pending. No production or existing qualification inputs changed; no raw private logs published.
+
+**Next:** v0.35.8d.4d.2h — Construction cancellation and deconstruction (roadmap 1.7). Begin from this frozen closure, audit existing cancellation/demolition/salvage mechanisms before implementing new behavior. Historical licensed platform evidence is not transferable to a changed production revision. Total rollback memory remains OPEN_SCOPED outside the closed gate.
+
+---
+
 # Current v0.35.8d.4d.2g.5.31 — Platform evidence audit complete; closure approval pending
 
 **SERIES OPEN / ALL SCOPED TECHNICAL GATES PASS / OWNER APPROVAL PENDING.** Stage539 actual dual installed-floor burial PASS both compilers. Stage540 frozen reference PASS; actual returned Windows/Unity archive audited locally, exit 0, all 1560 frozen input hashes, 589 CTest cases, 433 native and managed replay paths each, 17 evidence digests and 11 process receipts verified. Unity and managed v5 recovery PASS_RECORDED; scoped private-memory growth zero. See `validation/stage540/platform-acceptance-record.json` and `ENGINEERING_V35_8D4D2G5_31.md`. Production unchanged. No private raw evidence published.
@@ -1825,6 +1833,8 @@ Proposed structural connectivity model, replacing isolated local support checks.
 - Bridge-dependent industrial supply chains.
 
 ## **1.6 v0.35.8d.4d.2g.5 — Structural loads and cascading collapse**
+
+**CLOSED — v0.35.8d.4d.2g.5.32, owner-approved scoped qualification.** See `validation/stage541/series-closure.json`. Gameplay-oriented structural capacity, overload, reconstruction and rescue qualification complete; universal rollback memory bounds remain outside the accepted scope.
 
 Introduce a deterministic gameplay-oriented structural load model.
 

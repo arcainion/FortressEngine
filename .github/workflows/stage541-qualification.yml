@@ -1,0 +1,36 @@
+name: Stage541 formal owner-approved v5 closure
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'validation/stage541/**'
+      - '.github/workflows/stage541-qualification.yml'
+  workflow_dispatch:
+    inputs:
+      closure_ref:
+        description: Frozen v5.32 closure commit (leave empty for current checkout)
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  closure:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify historical closure and rejection cases
+        env:
+          CLOSURE_REF: ${{ inputs.closure_ref }}
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          python3 validation/stage541/verify_closed.py --ref "${CLOSURE_REF:-HEAD}" | tee evidence/closure.log
+          git rev-parse "${CLOSURE_REF:-HEAD}^{commit}" > evidence/closure-commit.txt
+          git show "${CLOSURE_REF:-HEAD}:validation/stage541/series-closure.json" > evidence/series-closure.json
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: stage541-closure
+          path: evidence/
