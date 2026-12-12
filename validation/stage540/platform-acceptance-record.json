@@ -1,0 +1,52 @@
+{
+  "version": "0.35.8d.4d.2g.5.31",
+  "qualifiedHarnessVersion": "0.35.8d.4d.2g.5.29",
+  "checkout": "51bb3c60a4765a60ef78693e8075cdbce71504fd",
+  "source_blob": "e36e0719507901d230910fd3d0e170deced4ac9e",
+  "feature": 223,
+  "abi": 1,
+  "saveEnvelope": 171,
+  "journalCeiling": 207,
+  "platformEvidenceSha256": "6668293691f1524004d4660dc3119592b934eeb763121a85b5676191595b0986",
+  "referenceGeneratorCommit": "0959bd62b9809320aa2c41b813f86c971a96aa34",
+  "referenceRun": 48914056901,
+  "referenceArtifact": 16589174988,
+  "referenceArtifactSha256": "5077d31f6e334beb30ab8e5889c72d4fe3a5a9d44bc5b487d609b323a510d81e",
+  "frozenReferenceSha256": "d6bc750aa8320c12123304e07798699f2939092f8cac45f67c90af6aa6e39f49",
+  "offlineAuditorSha256": "5bdb6790a8b8a1988a7839465215c1e86fa362d49ed3aa6045bd30c3bc3d8ca8",
+  "auditExit": 0,
+  "input_count": 1560,
+  "input_hashes_matched": 1560,
+  "archive_file_hashes": 17,
+  "zero_process_exits": 11,
+  "native_ctest_passed": 589,
+  "native_replay_passed": 433,
+  "managed_replay_passed": 433,
+  "windows_native": "PASS_RECORDED",
+  "unity": "PASS_RECORDED",
+  "managed_v5_recovery": "PASS_RECORDED",
+  "memory_smoke": "PASS_RECORDED",
+  "private_memory_growth_bytes": 0,
+  "evidence_integrity": "PASS",
+  "stage539": {
+    "run": 48903944167,
+    "jobs": [
+      150401849622,
+      150401849911,
+      150401849990
+    ],
+    "conclusion": "success",
+    "victims": 2,
+    "rescueJobs": 2,
+    "recoveredTick": 143,
+    "roots": [
+      144,
+      145
+    ],
+    "originalCarriers": 2
+  },
+  "total_rollback_memory": "OPEN_SCOPED",
+  "owner_provenance_accepted": false,
+  "series_closed": false,
+  "note": "Consistency audit of owner-supplied records, not independent execution or cryptographic attestation. Private submitted archive and logs not published. Formal closure requires explicit owner approval."
+}

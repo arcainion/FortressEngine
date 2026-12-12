@@ -1,8 +1,9 @@
-# Current v0.35.8d.4d.2g.5.31 — Frozen platform reference and closure preparation
+# Current v0.35.8d.4d.2g.5.31 — Platform evidence audit complete; closure approval pending
 
-**SERIES OPEN / NATIVE AND MANAGED QUALIFIED / RETURNED UNITY EVIDENCE UNDER AUDIT.** Stage539 all three jobs PASS, including actual concurrent installed-floor burials, two original carriers and stable recovery. Owner supplied fresh licensed Unity records; direct archive checks pass, exact frozen input hash reconciliation pending Stage540 independent reference. See `ENGINEERING_V35_8D4D2G5_31.md`.
+**SERIES OPEN / ALL SCOPED TECHNICAL GATES PASS / OWNER APPROVAL PENDING.** Stage539 actual dual installed-floor burial PASS both compilers. Stage540 frozen reference PASS; actual returned Windows/Unity archive audited locally, exit 0, all 1560 frozen input hashes, 589 CTest cases, 433 native and managed replay paths each, 17 evidence digests and 11 process receipts verified. Unity and managed v5 recovery PASS_RECORDED; scoped private-memory growth zero. See `validation/stage540/platform-acceptance-record.json` and `ENGINEERING_V35_8D4D2G5_31.md`. Production unchanged. No private raw evidence published.
 
-**Next:** reconcile Stage540 reference against the actual private archive, obtain explicit owner provenance acceptance and formal closure approval. No raw owner logs published.
+**Next:** obtain explicit owner provenance acceptance, acceptance of scoped memory qualification (total rollback memory remains open) and formal closure approval; create v5.32 formal frozen closure record. Do not presume approval.
+
 
 ---
 
