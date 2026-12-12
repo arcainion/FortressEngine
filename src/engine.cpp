@@ -4849,6 +4849,24 @@ void require(bool ok){if(!ok)throw std::runtime_error("invalid save");}
 extern "C" {
 // Internal salvage cancellation retains its own existing outer transaction.
 static int32_t abandon_construction_unchecked(DFWorld*,int32_t,int32_t,int32_t);
+static int32_t abandon_group_unchecked(DFWorld* w,const int* targets,size_t count){
+ for(size_t i=0;i<count;++i){auto p=w->pos(targets[i]);int rc=abandon_construction_unchecked(w,p[0],p[1],p[2]);if(rc)return rc;}
+ return 0;
+}
+// Shared rollback image for lifecycle transactions. Preserve reserved
+// capacity contracts before allowing the first authoritative mutation.
+static DFWorld lifecycle_rollback_image(const DFWorld* w){
+ DFWorld backup(*w);
+ backup.tiles.changedChunks.reserve(w->tiles.changedChunks.capacity());
+ backup.tiles.accessChangedChunks.reserve(w->tiles.accessChangedChunks.capacity());
+ backup.tiles.wakeTiles.reserve(w->tiles.wakeTiles.capacity());
+ backup.structuralFrontier.reserve(w->structuralFrontier.capacity());
+ backup.structuralEvents.reserve(w->structuralEvents.capacity());
+ backup.corridorDigs.reserve(w->corridorDigs.capacity());
+ backup.generalDigs.reserve(w->generalDigs.capacity());
+ static_assert(std::is_nothrow_move_assignable<DFWorld>::value,"lifecycle rollback must not allocate");
+ return backup;
+}
 int32_t DF_CALL df_enable_structural_hauling(DFWorld* w){if(!w)return -1;if(w->structuralHauling)return 0;if(!w->structuralEnabled)return -2;try{auto free=w->structuralStockpiles;if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,70,0,0,0});}w->freeStockpiles=std::move(free);w->structuralHauling=true;return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_designate_structural_kitchen(DFWorld* w,int32_t x,int32_t y,int32_t z){if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->terrain_footprint_reserved(a))return -2;if(w->kitchen==a)return 0;if(w->bridge_span(a).first>=0||w->construction_owned(a)||w->kitchen>=0||!w->structuralNutrition||w->structuralStockpiles.count(a)||!w->pass(a)||w->tiles[a].stairs)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->structuralStockpiles.insert(a);try{w->free_destination_insert(a);}catch(...){w->structuralStockpiles.erase(a);throw;}w->kitchen=a;w->structural_restart();if(w->recording)w->journal.push_back({w->s.tick,74,x,y,z});return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_designate_structural_workshop(DFWorld* w,int32_t recipe,int32_t x,int32_t y,int32_t z){if(!w||recipe>7||!DFWorld::structural_recipe(recipe).ticks)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->terrain_footprint_reserved(a))return -2;auto it=w->structuralWorkshops.find(a);if(it!=w->structuralWorkshops.end())return it->second.recipe==recipe?0:-2;if(w->bridge_span(a).first>=0||(recipe==7&&w->bridge_span(w->construction_target(a)).first>=0)||(recipe==7&&(!w->construction_clear(a)||w->construction_owned(w->construction_target(a))))||w->construction_owned(a)||!w->structuralNutrition||w->structuralWorkshops.size()>=w->workshop_limit()||w->structuralStockpiles.count(a)||!w->pass(a)||w->tiles[a].stairs)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->structuralWorkshops.emplace(a,DFWorld::StructuralWorkshop{recipe});try{w->structuralStockpiles.insert(a);w->free_destination_insert(a);}catch(...){w->structuralWorkshops.erase(a);w->structuralStockpiles.erase(a);w->free_destination_erase(a);throw;}if(recipe>=3)w->extendedCrafting=true;if(DFWorld::structural_recipe(recipe).second)w->multiCrafting=true;if(recipe==6)w->quantityCrafting=true;w->structural_restart();if(w->recording)w->journal.push_back({w->s.tick,76,recipe,a,0});return 0;}catch(...){return -3;}}
@@ -5347,20 +5365,21 @@ static void schedule_salvage_access(DFWorld* w){
   auto usable=[&](int stage,int id){if(id<0)return false;const auto& v=w->items[id];return v.state!=4&&!w->unsafe_item_source(id)&&reachable(stage)&&safe(v.tile,stage);};
   auto cancel_unchecked=[&](){
     if(w->accessReassignment){for(int slot=0;slot<2;++slot){int id=slot?p.kit2:p.kit1,stage=slot?p.second:p.first;if(id<0)continue;const auto& v=w->items[id];if((v.state==1||v.state==2)&&v.destination==stage&&v.worker>0)w->cancelledAccessHauls[slot]={id,v.worker,w->s.tick};}}
-    for(auto a:{std::make_tuple(p.first,p.lower,8),std::make_tuple(p.second,upper,9)}){
-    if(!pending(std::get<0>(a),std::get<1>(a),std::get<2>(a)))continue;auto q=w->pos(std::get<1>(a));int rc=abandon_construction_unchecked(w,q[0],q[1],q[2]);if(rc==-3)throw std::bad_alloc();if(rc)return;}
+    // Modern managed salvage cancels its published members as a group
+    // inside the existing outer transaction. Preserve legacy per-member
+    // discovery for historical worlds without transactional salvage.
+    if(w->transactionalSupportSalvage){
+     int targets[2];size_t count=0;
+     for(auto a:{std::make_tuple(p.first,p.lower,8),std::make_tuple(p.second,upper,9)})
+      if(pending(std::get<0>(a),std::get<1>(a),std::get<2>(a)))targets[count++]=std::get<1>(a);
+     int rc=abandon_group_unchecked(w,targets,count);if(rc==-3)throw std::bad_alloc();if(rc)return;
+    }else for(auto a:{std::make_tuple(p.first,p.lower,8),std::make_tuple(p.second,upper,9)}){
+     if(!pending(std::get<0>(a),std::get<1>(a),std::get<2>(a)))continue;auto q=w->pos(std::get<1>(a));int rc=abandon_construction_unchecked(w,q[0],q[1],q[2]);if(rc==-3)throw std::bad_alloc();if(rc)return;
+    }
     w->salvageProject={};};
   auto cancel=[&](){
    if(!w->transactionalSupportSalvage){cancel_unchecked();return;}
-   DFWorld backup(*w);
-   backup.tiles.changedChunks.reserve(w->tiles.changedChunks.capacity());
-   backup.tiles.accessChangedChunks.reserve(w->tiles.accessChangedChunks.capacity());
-   backup.tiles.wakeTiles.reserve(w->tiles.wakeTiles.capacity());
-   backup.structuralFrontier.reserve(w->structuralFrontier.capacity());
-   backup.structuralEvents.reserve(w->structuralEvents.capacity());
-   backup.corridorDigs.reserve(w->corridorDigs.capacity());
-   backup.generalDigs.reserve(w->generalDigs.capacity());
-   static_assert(std::is_nothrow_move_assignable<DFWorld>::value,"access rollback must not allocate");
+   DFWorld backup=lifecycle_rollback_image(w);
    try{cancel_unchecked();if(w->salvageProject.lower>=0)*w=std::move(backup);}
    catch(...){*w=std::move(backup);throw;}
   };
@@ -5568,9 +5587,22 @@ int32_t DF_CALL df_enable_general_reconstruction(DFWorld* w){if(!w)return -1;if(
 int32_t DF_CALL df_set_reconstruction_enabled(DFWorld* w,int32_t x,int32_t y,int32_t z,int32_t enabled){
  if(!w||(enabled!=0&&enabled!=1))return -1;int target=w->index(x,y,z);if(target<0)return -1;
  if(!w->reconstructionPolicy)return -2;int stage=w->reconstruction_stage(target);if(stage<0)return -2;
- try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
- if(enabled)w->suppressedReconstruction.erase(target);else w->suppress_reconstruction(target,stage);
- if(w->recording)w->journal.push_back({w->s.tick,125,target,enabled,0});return 0;}catch(...){return -3;}
+ if(w->recording&&w->journal.size()>=1000000)return -2;
+ try{
+  // Enabling is allocation-free after journal reservation. Suppression may
+  // release a carried kit and transfer pending repair provenance to a
+  // destroyed record; all those changes must share one rollback boundary.
+  if(enabled){if(w->recording)w->journal.reserve(w->journal.size()+1);
+   w->suppressedReconstruction.erase(target);
+   if(w->recording)w->journal.push_back({w->s.tick,125,target,enabled,0});return 0;
+  }
+  DFWorld backup=lifecycle_rollback_image(w);
+  try{
+   if(w->recording)w->journal.reserve(w->journal.size()+1);
+   w->suppress_reconstruction(target,stage);
+   if(w->recording)w->journal.push_back({w->s.tick,125,target,enabled,0});return 0;
+  }catch(...){*w=std::move(backup);return -3;}
+ }catch(...){return -3;}
 }
 int32_t DF_CALL df_get_reconstruction_enabled(const DFWorld* w,int32_t x,int32_t y,int32_t z,int32_t* enabled){
  if(!w||!enabled)return -1;int target=w->index(x,y,z);if(target<0)return -1;if(!w->reconstructionPolicy||w->reconstruction_stage(target)<0)return -2;
@@ -5698,15 +5730,7 @@ static int32_t construction_lifecycle_transaction(DFWorld* w,int32_t x,int32_t y
  }else{if(status==0)return 0;if(status==2)return -2;}
  if(w->recording&&w->journal.size()>=1000000)return -2;
  try{
-  DFWorld backup(*w);
-  backup.tiles.changedChunks.reserve(w->tiles.changedChunks.capacity());
-  backup.tiles.accessChangedChunks.reserve(w->tiles.accessChangedChunks.capacity());
-  backup.tiles.wakeTiles.reserve(w->tiles.wakeTiles.capacity());
-  backup.structuralFrontier.reserve(w->structuralFrontier.capacity());
-  backup.structuralEvents.reserve(w->structuralEvents.capacity());
-  backup.corridorDigs.reserve(w->corridorDigs.capacity());
-  backup.generalDigs.reserve(w->generalDigs.capacity());
-  static_assert(std::is_nothrow_move_assignable<DFWorld>::value,"construction lifecycle rollback must not allocate");
+  DFWorld backup=lifecycle_rollback_image(w);
   try{
    int rc=deconstruct?deconstruct_construction_unchecked(w,x,y,z):abandon_construction_unchecked(w,x,y,z);
    if(rc)*w=std::move(backup);
@@ -5714,8 +5738,32 @@ static int32_t construction_lifecycle_transaction(DFWorld* w,int32_t x,int32_t y
   }catch(...){*w=std::move(backup);return -3;}
  }catch(...){return -3;}
 }
+// Internal bounded group transaction. Order is caller order, recorded as
+// ordinary command127 entries at one tick. Public single-site semantics
+// (including absent-site no-op) are retained; no new public batch ABI yet.
+static int32_t abandon_construction_group(DFWorld* w,const int* targets,size_t count){
+ if(!w||!targets||!count||count>32)return -1;
+ size_t edits=0;
+ for(size_t i=0;i<count;++i){
+  int a=targets[i];if(a<0||size_t(a)>=w->tiles.size())return -1;
+  for(size_t j=0;j<i;++j)if(targets[j]==a)return -1;
+  auto p=w->pos(a);int r=0,u=0,status=df_get_construction_provenance(w,p[0],p[1],p[2],&r,&u);
+  if(status<0)return status;if(status==2||(!status&&count>1))return -2;
+  if(status)++edits;
+ }
+ if(!edits)return 0;
+ if(w->recording&&(w->journal.size()>1000000||edits>1000000-w->journal.size()))return -2;
+ try{
+  DFWorld backup=lifecycle_rollback_image(w);
+  try{
+   if(w->recording)w->journal.reserve(w->journal.size()+edits);
+   int rc=abandon_group_unchecked(w,targets,count);if(rc)*w=std::move(backup);return rc;
+  }catch(...){*w=std::move(backup);return -3;}
+ }catch(...){return -3;}
+}
 int32_t DF_CALL df_abandon_structural_construction(DFWorld* w,int32_t x,int32_t y,int32_t z){
- return construction_lifecycle_transaction(w,x,y,z,false);
+ if(!w)return -1;int target=w->index(x,y,z);
+ return abandon_construction_group(w,&target,1);
 }
 int32_t DF_CALL df_deconstruct_structural_construction(DFWorld* w,int32_t x,int32_t y,int32_t z){
  return construction_lifecycle_transaction(w,x,y,z,true);

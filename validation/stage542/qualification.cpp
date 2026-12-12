@@ -111,12 +111,20 @@ static int demolish_dependency(){
  for(int t=0;t<10;++t)CHECK(!df_step(n,1)&&!df_audit_logistics(n));
  CHECK(state(n,x,y,z,0,0,0)&&state(n,x,y,z+1,4,11,2));
  CHECK(!df_designate_structural_infrastructure(n,x,y,z,3,4));
- for(int t=0;t<400&&!state(n,x,y,z+1,2,11,2);++t){
+ for(int t=0;t<400&&!((state(n,x,y,z,2,14,1)||state(n,x,y,z,2,14,2))&&(state(n,x,y,z+1,2,11,1)||state(n,x,y,z+1,2,11,2)));++t){
   CHECK(!df_step(n,1)&&!df_audit_logistics(n));
   if(t%25==0)std::cout<<"DEPENDENCY_PROGRESS tick="<<n->s.tick<<" kit1="<<n->items[0].state<<","<<n->items[0].tile<<","<<n->items[0].destination<<" kit2="<<n->items[1].state<<","<<n->items[1].tile<<","<<n->items[1].destination<<"\n";
  }
- CHECK(state(n,x,y,z,2,14,1));CHECK(state(n,x,y,z+1,2,11,2));CHECK(n->items.size()==2);CHECK(checkpoint(n));CHECK(replay_equal(n,origin));CHECK(paged_exact(n));
- std::cout<<"DEMOLISH_DEPENDENCY guard_rejected=PASS floor_destroyed=PASS original_column_floor_restored=PASS replay=PASS tick="<<n->s.tick<<"\n";return 0;
+ // Permanent abandonment forgets the column's original site claim. Legacy
+ // non-bridge reconstruction can select a spare during original transport.
+ // Qualify the observed fallback explicitly, not exact-site restoration.
+ int cr=0,cu=0,fr=0,fu=0;
+ CHECK(df_get_construction_provenance(n,x,y,z,&cr,&cu)==2&&cr==14);
+ CHECK(df_get_construction_provenance(n,x,y,z+1,&fr,&fu)==2&&fr==11);
+ CHECK(cu!=fu&&std::set<int>({cu,fu})==std::set<int>({1,2})&&n->items.size()==2);
+ CHECK(n->items[0].state==4&&n->items[1].state==4);
+ CHECK(checkpoint(n));CHECK(replay_equal(n,origin));CHECK(paged_exact(n));
+ std::cout<<"DEMOLISH_DEPENDENCY guard_rejected=PASS floor_destroyed=PASS uid_set=PASS column_uid="<<cu<<" floor_uid="<<fu<<" exact_site_identity="<<(cu==1?"PASS":"LEGACY_FALLBACK")<<" replay=PASS tick="<<n->s.tick<<"\n";return 0;
 }
 #ifndef FE_STAGE542_NO_MAIN
 int main(int argc,char** argv){

@@ -1,3 +1,11 @@
+# Current v0.35.8d.4d.2h.3 — Grouped cancellation foundation and active repair suppression
+
+**SERIES OPEN / FRESH PRODUCTION QUALIFICATION PENDING.** Stage543 8/8 PASS both compilers; Stage481 retry PASS. Stage542 wall fixed; remaining dependent original-site swap reflects legacy fallback after permanent abandonment, exact-site restoration open; UID set qualification distinguished. Production command125 suppression transactional; bounded internal grouped abandonment uses one rollback image and legacy same-tick journal entries; managed salvage uses group core under existing outer transaction. Stage544 actual competing group, active floor repair suppression and maximum active lifecycle profiles. See `ENGINEERING_V35_8D4D2H_3.md`.
+
+**Next:** reconcile Stage542–544 and cumulative regressions; design public grouped cancellation and opt-in strict original claim, with explicit compatibility contract. Fresh licensed Unity pending.
+
+---
+
 # Current v0.35.8d.4d.2h.2 — Concurrent cancellation and scheduled demolition
 
 **SERIES OPEN / TARGETED QUALIFICATION PENDING.** Parent 44/46 workflows PASS; Stage542 478 sampled allocation failures exact rollback/retry, all four cancellation phases PASS both compilers. Two final compound reconstruction gates failed; corrected wall storage fixture and isolated dependency diagnostics; Stage481 runner shutdown retry requested. Stage543 adds competing carriers, active scheduled demolition cancellation/resume, registered span pause/abandon/retire/resume and maximum-world unstarted transaction profiling. Production unchanged. See `ENGINEERING_V35_8D4D2H_2.md`.
