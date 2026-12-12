@@ -1,3 +1,11 @@
+# Current v0.35.8d.4d.2h.4 — Cross-platform lifecycle transaction stabilization
+
+**SERIES OPEN / MSVC REGRESSION CORRECTION PENDING QUALIFICATION.** Parent 46/49 workflows PASS; Stage542–544 Clang all modes PASS, active repair suppression PASS both compilers, MSVC cancellation/group fault runs fail-fast 0xC0000409. Remove named-return rollback world move path, restore single-site direct transaction, preserve group core and command125; Stage545 exhaustive scalar fault and mixed group qualification, diagnostic phase/index in Stage542–544. See `ENGINEERING_V35_8D4D2H_4.md`.
+
+**Next:** reconcile Stage542–545 and cumulative CI, resolve any remaining MSVC termination, then implement compatibility-gated original claim and public grouped API. No new public ABI or save/journal changes yet. Licensed Unity pending.
+
+---
+
 # Current v0.35.8d.4d.2h.3 — Grouped cancellation foundation and active repair suppression
 
 **SERIES OPEN / FRESH PRODUCTION QUALIFICATION PENDING.** Stage543 8/8 PASS both compilers; Stage481 retry PASS. Stage542 wall fixed; remaining dependent original-site swap reflects legacy fallback after permanent abandonment, exact-site restoration open; UID set qualification distinguished. Production command125 suppression transactional; bounded internal grouped abandonment uses one rollback image and legacy same-tick journal entries; managed salvage uses group core under existing outer transaction. Stage544 actual competing group, active floor repair suppression and maximum active lifecycle profiles. See `ENGINEERING_V35_8D4D2H_3.md`.

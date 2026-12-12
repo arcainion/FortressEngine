@@ -36,7 +36,7 @@ static int scheduled_cancel(){
  CHECK(progress(2));auto cancelTick=n->s.tick;auto cp=snap(n);
  // Exercise command132 journal allocation boundary on a fresh restored world.
  World probe(df_load(cp.data(),uint32_t(cp.size())),df_destroy);CHECK(probe&&!df_journal_begin(probe.get()));
- fail_after=0;int rc=df_cancel_structural_demolition(probe.get(),x,y,z);fail_after=-1;
+ arm_lifecycle_fault("scheduled_cancel",0);int rc=df_cancel_structural_demolition(probe.get(),x,y,z);disarm_lifecycle_fault();
  if(rc){CHECK(rc==-3&&snap(probe.get())==cp&&df_journal_count(probe.get())==0);CHECK(!df_cancel_structural_demolition(probe.get(),x,y,z));}
  CHECK(df_journal_count(probe.get())==1&&df_copy_demolition_jobs(probe.get(),nullptr,0)==0&&state(probe.get(),x,y,z,2,7,1));
  CHECK(!df_cancel_structural_demolition(n,x,y,z)&&snap(n)==snap(probe.get()));probe.reset();
@@ -80,7 +80,7 @@ static int maximum_cancel(){
  int z=n->dwarves[0].z,a=n->index(1,1,z),stage=n->index(1,2,z);
  CHECK(!df_designate_structural_wall(n,1,1,z,4)&&!df_journal_begin(n));
  auto before=snap(n);CHECK(!before.empty());auto tick=n->s.tick;
- fail_after=0;int rc=edit(n,a,false);fail_after=-1;
+ arm_lifecycle_fault("maximum_unstarted",0);int rc=edit(n,a,false);disarm_lifecycle_fault();
  CHECK(rc==-3&&snap(n)==before&&df_journal_count(n)==0);
  const auto prePeak=peak_rss();auto start=std::chrono::steady_clock::now();auto count=scalar_allocations;
  CHECK(!edit(n,a,false));auto ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
@@ -91,7 +91,7 @@ static int maximum_cancel(){
  std::cout<<"MAX_CANCEL cells="<<replay->tiles.size()<<" elapsed_ms="<<ms<<" allocations="<<allocations<<" pre_peak_bytes="<<prePeak<<" edit_peak_bytes="<<editPeak<<" total_peak_bytes="<<peak_rss()<<" replay=PASS rollback=PASS\n";return 0;
 }
 int main(int argc,char** argv){
- std::cout<<std::unitbuf;std::cerr<<std::unitbuf;std::string mode=argc>1?argv[1]:"competing";
+ lifecycle_diagnostics();std::cout<<std::unitbuf;std::cerr<<std::unitbuf;std::string mode=argc>1?argv[1]:"competing";
  int rc=mode=="competing"?competing_cancellation():mode=="scheduled"?scheduled_cancel():mode=="bridge"?bridge_cancel():mode=="maximum"?maximum_cancel():1;
  if(!rc)std::cout<<"PASS Stage543 "<<mode<<'\n';return rc;
 }

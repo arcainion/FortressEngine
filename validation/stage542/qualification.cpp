@@ -1,5 +1,19 @@
 #define FE_STAGE535_NO_MAIN
 #include "../stage535/qualification.cpp"
+#include <exception>
+#include <cstdio>
+
+// Allocation-free diagnostic context, including unexpected noexcept termination.
+static const char* lifecycle_fault_phase="outside injection";
+static long lifecycle_fault_point=-1;
+static void lifecycle_diagnostics(){
+ std::set_terminate([](){std::fprintf(stderr,"LIFECYCLE_TERMINATE phase=%s point=%ld remaining=%ld forbid=%d\n",lifecycle_fault_phase,lifecycle_fault_point,fail_after,int(forbid_alloc));std::fflush(stderr);std::abort();});
+}
+static void arm_lifecycle_fault(const char* phase,long point){
+ lifecycle_fault_phase=phase;lifecycle_fault_point=point;
+ std::fprintf(stderr,"LIFECYCLE_INJECT phase=%s point=%ld\n",phase,point);std::fflush(stderr);fail_after=point;
+}
+static void disarm_lifecycle_fault(){fail_after=-1;lifecycle_fault_phase="outside injection";lifecycle_fault_point=-1;}
 
 static bool state(DFWorld* w,int x,int y,int z,int expected,int recipe,int uid){
  int r=-1,u=-1;return df_get_construction_provenance(w,x,y,z,&r,&u)==expected&&r==recipe&&u==uid;
@@ -39,7 +53,7 @@ static int lifecycle_faults(DFWorld* source,int target,bool demolition,const cha
  unsigned rejected=0,completed=0;
  for(auto k:points){
   World w(df_load(cp.data(),uint32_t(cp.size())),df_destroy);CHECK(w&&!df_journal_begin(w.get()));
-  fail_after=long(k);int rc=edit(w.get(),target,demolition);fail_after=-1;
+  arm_lifecycle_fault(phase,long(k));int rc=edit(w.get(),target,demolition);disarm_lifecycle_fault();
   if(rc){
    CHECK(rc==-3&&snap(w.get())==cp&&journal_of(w.get()).empty()&&!df_audit_logistics(w.get()));++rejected;
    CHECK(!edit(w.get(),target,demolition));
@@ -128,7 +142,7 @@ static int demolish_dependency(){
 }
 #ifndef FE_STAGE542_NO_MAIN
 int main(int argc,char** argv){
- std::cout<<std::unitbuf;std::cerr<<std::unitbuf;std::string mode=argc>1?argv[1]:"cancel";
+ lifecycle_diagnostics();std::cout<<std::unitbuf;std::cerr<<std::unitbuf;std::string mode=argc>1?argv[1]:"cancel";
  int rc=mode=="cancel"?cancel_phases():mode=="wall"?demolish_wall():mode=="dependency"?demolish_dependency():1;
  if(!rc)std::cout<<"PASS Stage542 "<<mode<<'\n';return rc;
 }

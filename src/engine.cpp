@@ -4855,8 +4855,10 @@ static int32_t abandon_group_unchecked(DFWorld* w,const int* targets,size_t coun
 }
 // Shared rollback image for lifecycle transactions. Preserve reserved
 // capacity contracts before allowing the first authoritative mutation.
-static DFWorld lifecycle_rollback_image(const DFWorld* w){
- DFWorld backup(*w);
+static void prepare_lifecycle_rollback(DFWorld& backup,const DFWorld* w){
+ // Construct the rollback image directly in the caller. Do not rely on
+ // optional named-return elision: an STL move constructor can allocate
+ // (notably MSVC node-container sentinels) during fault injection.
  backup.tiles.changedChunks.reserve(w->tiles.changedChunks.capacity());
  backup.tiles.accessChangedChunks.reserve(w->tiles.accessChangedChunks.capacity());
  backup.tiles.wakeTiles.reserve(w->tiles.wakeTiles.capacity());
@@ -4865,7 +4867,6 @@ static DFWorld lifecycle_rollback_image(const DFWorld* w){
  backup.corridorDigs.reserve(w->corridorDigs.capacity());
  backup.generalDigs.reserve(w->generalDigs.capacity());
  static_assert(std::is_nothrow_move_assignable<DFWorld>::value,"lifecycle rollback must not allocate");
- return backup;
 }
 int32_t DF_CALL df_enable_structural_hauling(DFWorld* w){if(!w)return -1;if(w->structuralHauling)return 0;if(!w->structuralEnabled)return -2;try{auto free=w->structuralStockpiles;if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,70,0,0,0});}w->freeStockpiles=std::move(free);w->structuralHauling=true;return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_designate_structural_kitchen(DFWorld* w,int32_t x,int32_t y,int32_t z){if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->terrain_footprint_reserved(a))return -2;if(w->kitchen==a)return 0;if(w->bridge_span(a).first>=0||w->construction_owned(a)||w->kitchen>=0||!w->structuralNutrition||w->structuralStockpiles.count(a)||!w->pass(a)||w->tiles[a].stairs)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->structuralStockpiles.insert(a);try{w->free_destination_insert(a);}catch(...){w->structuralStockpiles.erase(a);throw;}w->kitchen=a;w->structural_restart();if(w->recording)w->journal.push_back({w->s.tick,74,x,y,z});return 0;}catch(...){return -3;}}
@@ -5379,7 +5380,7 @@ static void schedule_salvage_access(DFWorld* w){
     w->salvageProject={};};
   auto cancel=[&](){
    if(!w->transactionalSupportSalvage){cancel_unchecked();return;}
-   DFWorld backup=lifecycle_rollback_image(w);
+   DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
    try{cancel_unchecked();if(w->salvageProject.lower>=0)*w=std::move(backup);}
    catch(...){*w=std::move(backup);throw;}
   };
@@ -5596,7 +5597,7 @@ int32_t DF_CALL df_set_reconstruction_enabled(DFWorld* w,int32_t x,int32_t y,int
    w->suppressedReconstruction.erase(target);
    if(w->recording)w->journal.push_back({w->s.tick,125,target,enabled,0});return 0;
   }
-  DFWorld backup=lifecycle_rollback_image(w);
+  DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
   try{
    if(w->recording)w->journal.reserve(w->journal.size()+1);
    w->suppress_reconstruction(target,stage);
@@ -5730,7 +5731,7 @@ static int32_t construction_lifecycle_transaction(DFWorld* w,int32_t x,int32_t y
  }else{if(status==0)return 0;if(status==2)return -2;}
  if(w->recording&&w->journal.size()>=1000000)return -2;
  try{
-  DFWorld backup=lifecycle_rollback_image(w);
+  DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
   try{
    int rc=deconstruct?deconstruct_construction_unchecked(w,x,y,z):abandon_construction_unchecked(w,x,y,z);
    if(rc)*w=std::move(backup);
@@ -5743,6 +5744,8 @@ static int32_t construction_lifecycle_transaction(DFWorld* w,int32_t x,int32_t y
 // (including absent-site no-op) are retained; no new public batch ABI yet.
 static int32_t abandon_construction_group(DFWorld* w,const int* targets,size_t count){
  if(!w||!targets||!count||count>32)return -1;
+ if(count==1){int a=targets[0];if(a<0||size_t(a)>=w->tiles.size())return -1;
+  auto p=w->pos(a);return construction_lifecycle_transaction(w,p[0],p[1],p[2],false);}
  size_t edits=0;
  for(size_t i=0;i<count;++i){
   int a=targets[i];if(a<0||size_t(a)>=w->tiles.size())return -1;
@@ -5754,7 +5757,7 @@ static int32_t abandon_construction_group(DFWorld* w,const int* targets,size_t c
  if(!edits)return 0;
  if(w->recording&&(w->journal.size()>1000000||edits>1000000-w->journal.size()))return -2;
  try{
-  DFWorld backup=lifecycle_rollback_image(w);
+  DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
   try{
    if(w->recording)w->journal.reserve(w->journal.size()+edits);
    int rc=abandon_group_unchecked(w,targets,count);if(rc)*w=std::move(backup);return rc;
@@ -5762,8 +5765,8 @@ static int32_t abandon_construction_group(DFWorld* w,const int* targets,size_t c
  }catch(...){return -3;}
 }
 int32_t DF_CALL df_abandon_structural_construction(DFWorld* w,int32_t x,int32_t y,int32_t z){
- if(!w)return -1;int target=w->index(x,y,z);
- return abandon_construction_group(w,&target,1);
+ // Keep the qualified single-site path independent of group pre-reservation.
+ return construction_lifecycle_transaction(w,x,y,z,false);
 }
 int32_t DF_CALL df_deconstruct_structural_construction(DFWorld* w,int32_t x,int32_t y,int32_t z){
  return construction_lifecycle_transaction(w,x,y,z,true);
