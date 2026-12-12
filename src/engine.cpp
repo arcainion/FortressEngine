@@ -3071,6 +3071,13 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  int frontier_repair_stage(int id)const{
   int other=strict_nonbridge_goal_target(id,true);
   if(other>=0)return suppressedReconstruction.count(other)?-1:reconstruction_stage(other);
+  // A strict registered deck can retain its original UID in either ledger.
+  if(strictRepairClaims)for(const auto& e:pendingInfrastructureRepair)if(e.second==id){
+   auto span=bridge_span(e.first);
+   if(span.first<0||bridge_intent(span.first)!=0||suppressedReconstruction.count(e.first))continue;
+   int stage=reconstruction_stage(e.first);
+   if(stage>=0&&structuralWorkshops.at(stage).recipe==13&&bridge_stage(e.first,stage))return stage;
+  }
   for(const auto& e:surfaceKits)if(e.second==id&&destroyedSurfaces.count(e.first)&&bridge_span(e.first).first>=0){
    if(strictRepairClaims&&suppressedReconstruction.count(e.first))continue;
    int stage=reconstruction_stage(e.first);if(stage>=0&&structuralWorkshops.at(stage).recipe==13&&bridge_stage(e.first,stage)&&bridge_intent(bridge_span(e.first).first)==0)return stage;
@@ -3438,7 +3445,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
      --search;--budget;++work.expansions;int wall=neighbors(far)[k];if(!natural_stair_candidate(wall,int(i)))continue;
      int face=neighbors(wall)[5];if(face<0||!connected(origin,face))continue;
      TerrainAccessDig q{wall,face,far,id,-1,int(i+1),0};std::vector<int> path;
-     if(downward_live(q,origin,search,path)){remaining-=initial-search;return q;}
+     if(terrain_access_live(q,origin,search,path)){remaining-=initial-search;return q;}
     }
    }
   }
@@ -3460,10 +3467,16 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    }
    return find_strict_nonbridge_access(i,origin,remaining);
   }
-  if(!other)return find_registered_terrain_access(i,origin,remaining);
+  if(!other){
+   // Retain the bounded local original-material probe after mixed demand ends.
+   // Otherwise expensive legacy mixed/deep searches can starve nearby landings.
+   if(strictRepairClaims){auto q=find_claim_local_descent(i,origin,remaining,false);if(q.wall>=0)return q;}
+   return find_registered_terrain_access(i,origin,remaining);
+  }
   int pin=pinnedTerrainKit>=0?pinnedTerrainKit:(!deferredTerrainSearches?deferredTerrainKit:-1);
   if(pin>=0){
    if(strict_nonbridge_goal_target(pin,true)>=0)return find_strict_nonbridge_access(i,origin,remaining);
+   if(strictRepairClaims){auto q=find_claim_local_descent(i,origin,remaining,false);if(q.wall>=0)return q;}
    return find_registered_terrain_access(i,origin,remaining);
   }
   // No starvation by category priority: reserve a quarter of the same budget

@@ -9,6 +9,30 @@ static bool overload_one(DFWorld* n,int x,int y,int z,int expected){
   if(tile!=-1||df_supply_structural_item(n,7,x,y,z))return false;
  }return false;
 }
+// Diagnostic probe uses independent clones and never modifies the trajectory.
+static bool stage552_span_probe(DFWorld* n,int target,const char* phase){
+ auto bytes=snap(n);if(bytes.empty())return false;
+ for(size_t i=0;i<n->dwarves.size();++i){
+  World q(df_load(bytes.data(),uint32_t(bytes.size())),df_destroy);if(!q)return false;
+  auto& d=q->dwarves[i];if(!d.health)continue;
+  int origin=q->index(d.x,d.y,d.z),stage=q->frontier_repair_stage(1),remaining=4096;
+  q->budget=4096;
+  auto result=q->find_claim_local_descent(i,origin,remaining,false);
+  std::cout<<"SPAN_PROBE phase="<<phase<<" tick="<<q->s.tick<<" worker="<<i+1
+   <<" pending="<<q->pendingInfrastructureRepair.count(target)<<" destroyed="<<q->destroyedSurfaces.count(target)
+   <<" stage="<<stage<<" stage_connected="<<(stage>=0&&q->connected(origin,stage))
+   <<" stage_free="<<(stage>=0&&q->freeStockpiles.count(stage))
+   <<" stage_clear="<<(stage>=0&&q->construction_terrain_clear(stage))
+   <<" source_connected="<<q->connected(origin,q->items[1].tile)
+   <<" source_available="<<q->materialAvailable[4].count(1)
+   <<" allowed="<<q->terrain_goal_allowed(1)<<" wall="<<result.wall<<" budget_used="<<4096-remaining<<"\n";
+  if(result.wall>=0){
+   std::vector<int> path;
+   if(result.kit1!=1||result.kit2!=-1||!q->terrain_access_live(result,origin,remaining,path))return false;
+  }
+ }
+ return snap(n)==bytes;
+}
 static int stage552_mixed_categories(){
  DFConfig cfg{12,12,8,3,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);
  CHECK(!origin.empty()&&!df_journal_begin(n)&&modes(n)&&!df_enable_structural_history(n)&&!df_enable_strict_repair_claims(n));
@@ -21,6 +45,7 @@ static int stage552_mixed_categories(){
  CHECK(overload_one(n,3,3,z,1)&&overload_one(n,8,3,z,2));
  CHECK(n->items[0].tile==pa&&n->items[1].tile==pb&&n->bridge_disaster_pending()&&claim_at(n,3,3,z,1)&&claim_at(n,8,3,z,2));
  CHECK(full_access(n)&&n->strict_nonbridge_recovery_pending()&&checkpoint(n)&&replay_equal(n,origin));
+ CHECK(stage552_span_probe(n,b,"mixed_origin"));
  // Verify exact first-category rotation without modifying the authoritative
  // trajectory. The two cloned searches use distinct scheduled epochs;
  // do not assert the first category is always feasible in every world.
@@ -41,7 +66,7 @@ static int stage552_mixed_categories(){
    if(q.kit1==0){sawNonspan=true;if(firstA<0)firstA=n->s.tick;overlap|=cb;}
    if(q.kit1==1){sawSpan=true;if(firstB<0)firstB=n->s.tick;}
   }
-  if(installedA<0&&state(n,3,3,z,2,13,1))installedA=n->s.tick;
+  if(installedA<0&&state(n,3,3,z,2,13,1)){installedA=n->s.tick;if(installedB<0)CHECK(stage552_span_probe(n,b,"nonspan_restored"));}
   if(installedB<0&&state(n,8,3,z,2,13,2))installedB=n->s.tick;
   CHECK(ca||installedA>=0);CHECK(cb||installedB>=0);
   if(t%25==0){

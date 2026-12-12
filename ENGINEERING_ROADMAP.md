@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.15 — Registered-span original recovery liveness
+
+**IMPLEMENTED CANDIDATE / CI PENDING / SERIES OPEN.** v2h.14 58/59 workflows PASS. Stage554 fatal fall PASS both toolchains; Stage552 mixed UID1 installed tick153, UID2 never admitted. Strict registered span-only/pinned claim-local descent and pending-deck provenance lookup; full live candidate preflight. Stage552 cloned per-worker diagnostics and unchanged real recovery gates. [Engineering report](ENGINEERING_V35_8D4D2H_15.md).
+
+---
+
 # Current v0.35.8d.4d.2h.14 — Physical carrier disaster and local access
 
 **IMPLEMENTED / CI PENDING / SERIES OPEN.** v2h.13 57/58 workflows PASS. Stage553 carrier death and replacement PASS both compilers; Stage552 wall_column PASS, mixed final acceptance failure. Added bounded claim-local descent, strict falling connector retirement and precise Stage552 diagnostics. Stage554 fatal gravity fall from prepared carried-kit checkpoint candidate. [Engineering report](ENGINEERING_V35_8D4D2H_14.md).
