@@ -101,4 +101,7 @@ static int standalone(){
  CHECK(project&&activeRoundtrip&&carved&&installed>=0&&n->naturalStairs.size()>0&&claim_at(n,x,y,z,0)&&checkpoint(n)&&replay_equal(n,origin));
  std::cout<<"STRICT_NONSPAN_ACCESS fresh_world=PASS registered_spans=0 first_project="<<first<<" installed="<<installed<<" distinct_carves="<<sites.size()<<" original_uid=1 spare_preserved=PASS active_checkpoint=PASS legacy_inner_rejected=PASS replay=PASS\n";return 0;
 }
+#ifndef FE_STAGE551_NO_MAIN
 int main(){lifecycle_diagnostics();std::cout<<std::unitbuf;std::cerr<<std::unitbuf;int rc=standalone();if(!rc)std::cout<<"PASS Stage551 standalone\n";return rc;}
+
+#endif

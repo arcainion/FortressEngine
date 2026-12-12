@@ -1,0 +1,78 @@
+#define FE_STAGE551_NO_MAIN
+#include "../stage551/qualification.cpp"
+
+static bool overload_one(DFWorld* n,int x,int y,int z,int expected){
+ int tile=-1,uid=0;uint64_t excess=0;
+ for(int cargo=0;cargo<16;++cargo){
+  if(!get(n,tile,uid,excess))return false;
+  if(tile==n->index(x,y,z)&&uid==expected&&excess)return !df_apply_structural_overload(n,tile,uid)&&claim_at(n,x,y,z,expected);
+  if(tile!=-1||df_supply_structural_item(n,7,x,y,z))return false;
+ }return false;
+}
+static int mixed(){
+ DFConfig cfg{12,12,8,3,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);
+ CHECK(!origin.empty()&&!df_journal_begin(n)&&modes(n)&&!df_enable_structural_history(n)&&!df_enable_strict_repair_claims(n));
+ int z=n->dwarves[0].z,a=n->index(3,3,z),b=n->index(8,3,z),pa=n->index(3,3,z-1),pb=n->index(8,3,z-1);
+ CHECK(!df_fluid_excavate(n,3,3,z-1)&&!df_fluid_excavate(n,8,3,z-1));
+ CHECK(!df_designate_structural_infrastructure(n,3,3,z,4,3)&&!df_supply_structural_item(n,4,0,0,z)&&wait_built(n,3,3,z,13,1));
+ CHECK(!df_enable_automatic_bridge_spans(n)&&!df_designate_bridge_span(n,7,3,9,3,z));
+ CHECK(!df_supply_structural_item(n,4,0,0,z)&&wait_built(n,8,3,z,13,2));
+ CHECK(reserve_recovery_storage(n,z,16));
+ CHECK(overload_one(n,3,3,z,1)&&overload_one(n,8,3,z,2));
+ CHECK(n->items[0].tile==pa&&n->items[1].tile==pb&&n->bridge_disaster_pending()&&claim_at(n,3,3,z,1)&&claim_at(n,8,3,z,2));
+ CHECK(full_access(n)&&n->strict_nonbridge_recovery_pending()&&checkpoint(n)&&replay_equal(n,origin));
+ // Verify exact first-category rotation without modifying the authoritative
+ // trajectory. The two cloned searches use distinct scheduled epochs;
+ // do not assert the first category is always feasible in every world.
+ auto cp=snap(n);for(size_t worker=0;worker<n->dwarves.size();++worker){
+  World q(df_load(cp.data(),uint32_t(cp.size())),df_destroy);CHECK(q);
+  while((q->s.tick+worker)%10)++q->s.tick;
+  bool first=q->prefer_strict_nonbridge(worker);q->s.tick+=10;
+  CHECK(q->prefer_strict_nonbridge(worker)!=first);q->s.tick+=10;CHECK(q->prefer_strict_nonbridge(worker)==first);
+ }
+ // Actual simulation: both original kits must be restored while the other
+ // claim cannot be consumed as a spare. No explicit terrain commands here.
+ bool sawNonspan=false,sawSpan=false,overlap=false;int firstA=-1,firstB=-1,installedA=-1,installedB=-1;auto j=journal_of(n);
+ for(int t=0;t<1000;++t){
+  CHECK(!df_step(n,1)&&!df_audit_logistics(n)&&command_equal(j,journal_of(n)));
+  bool ca=claim_at(n,3,3,z,1),cb=claim_at(n,8,3,z,2);
+  for(auto q:{n->terrainAccessDig,n->secondaryTerrainDig})if(q.wall>=0){
+   CHECK(q.kit2==-1&&n->strict_terrain_claim_valid(q));
+   if(q.kit1==0){sawNonspan=true;if(firstA<0)firstA=n->s.tick;overlap|=cb;}
+   if(q.kit1==1){sawSpan=true;if(firstB<0)firstB=n->s.tick;}
+  }
+  if(installedA<0&&state(n,3,3,z,2,13,1))installedA=n->s.tick;
+  if(installedB<0&&state(n,8,3,z,2,13,2))installedB=n->s.tick;
+  CHECK(ca||installedA>=0);CHECK(cb||installedB>=0);
+  if(t%25==0)CHECK(checkpoint(n));
+  if(installedA>=0&&installedB>=0)break;
+ }
+ CHECK(sawNonspan&&sawSpan&&overlap&&installedA>=0&&installedB>=0&&n->naturalStairs.size()>=2);
+ CHECK(checkpoint(n)&&replay_equal(n,origin)&&!n->strict_nonbridge_recovery_pending()&&!n->bridge_disaster_pending());
+ std::cout<<"STRICT_MIXED_CATEGORY first_nonspan="<<firstA<<" first_span="<<firstB<<" installed_ticks="<<installedA<<","<<installedB<<" alternate_epochs=PASS nonspan_during_span_claim=PASS original_uids=PASS replay=PASS\n";return 0;
+}
+static int wall_column(){
+ DFConfig cfg{8,8,8,3,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);
+ CHECK(!origin.empty()&&!df_journal_begin(n)&&modes(n)&&!df_enable_structural_history(n)&&!df_enable_strict_repair_claims(n));
+ int z=n->dwarves[0].z;
+ CHECK(!df_designate_structural_wall(n,1,1,z,4)&&!df_supply_structural_item(n,4,0,0,z)&&wait_built(n,1,1,z,7,1));
+ CHECK(!df_designate_structural_infrastructure(n,5,1,z,4,4)&&!df_supply_structural_item(n,4,0,0,z)&&wait_built(n,5,1,z,14,2));
+ CHECK(!df_fluid_excavate(n,1,1,z)&&!df_fluid_excavate(n,5,1,z));
+ CHECK(!df_step(n,1)&&!df_audit_logistics(n)&&claim_at(n,1,1,z,1)&&claim_at(n,5,1,z,2));
+ bool directA=false,directB=false;int sa=n->reconstruction_stage(n->index(1,1,z)),sb=n->reconstruction_stage(n->index(5,1,z));
+ CHECK(sa>=0&&sb>=0&&n->structuralStockpiles.size()==2);
+ for(int t=0;t<500;++t){
+  directA|=(n->items[0].state==1||n->items[0].state==2)&&n->items[0].destination==sa;
+  directB|=(n->items[1].state==1||n->items[1].state==2)&&n->items[1].destination==sb;
+  if(state(n,1,1,z,2,7,1)&&state(n,5,1,z,2,14,2))break;
+  CHECK(!df_step(n,1)&&!df_audit_logistics(n));
+ }
+ CHECK(directA&&directB&&state(n,1,1,z,2,7,1)&&state(n,5,1,z,2,14,2)&&n->items.size()==2&&n->structuralStockpiles.size()==2);
+ CHECK(checkpoint(n)&&replay_equal(n,origin));
+ std::cout<<"STRICT_WALL_COLUMN actual_destruction=PASS direct_original_hauls=2 ordinary_clearance_piles=0 original_uids=1,2 replay=PASS\n";return 0;
+}
+int main(int argc,char** argv){
+ lifecycle_diagnostics();std::cout<<std::unitbuf;std::cerr<<std::unitbuf;std::string mode=argc>1?argv[1]:"mixed";
+ int rc=mode=="mixed"?mixed():mode=="wall_column"?wall_column():1;
+ if(!rc)std::cout<<"PASS Stage552 "<<mode<<"\n";return rc;
+}

@@ -2926,6 +2926,9 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   return true;
  }
  bool terrain_original_only()const{return concurrentTerrainRecovery||(pinnedGoalRecovery&&(pinnedTerrainKit>=0||(fairGoalRecovery&&deferredTerrainKit>=0)));}
+ bool registered_terrain_goal_allowed(int id)const{
+  return terrain_goal_allowed(id)&&strict_nonbridge_goal_target(id,true)<0;
+ }
  // Non-span repairs share the authoritative construction/provenance ledger.
  // Registered span decks and their support columns retain historical priority.
  bool strict_nonbridge_target(int a)const{
@@ -3108,7 +3111,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  TerrainAccessDig find_downward_terrain(size_t i,int origin,int& remaining,bool repairs=true,bool sparePairs=true){
   TerrainAccessDig result;if(!downwardTerrainRecovery||natural_stair_occupied()>=naturalStairLimit||pos(origin)[2]<2)return result;
   int search=std::min(2048,remaining/2),initial=search;auto p=pos(origin);std::vector<int> goals,spares;
-  if(repairs)for(auto e:surfaceKits){if(search<=0||goals.size()>=64)break;--search;--budget;++work.expansions;if(!terrain_goal_allowed(e.second))continue;int stage=frontier_repair_stage(e.second);if(stage>=0&&connected(origin,stage)&&!connected(origin,items[e.second].tile))goals.push_back(e.second);}
+  if(repairs)for(auto e:surfaceKits){if(search<=0||goals.size()>=64)break;--search;--budget;++work.expansions;if(!registered_terrain_goal_allowed(e.second))continue;int stage=frontier_repair_stage(e.second);if(stage>=0&&connected(origin,stage)&&!connected(origin,items[e.second].tile))goals.push_back(e.second);}
   if(sparePairs&&!terrain_original_only())for(int id:materialAvailable[4]){if(search<=0||spares.size()>=64)break;--search;--budget;++work.expansions;if(terrain_access_kit(id)&&!connected(origin,items[id].tile))spares.push_back(id);}
   if(capacityAwareTerrainRecovery&&goals.empty()&&spares.size()<2){remaining-=initial-search;return result;}
   for(int radius=0;radius<=16&&search>0;++radius)for(int dy=-radius;dy<=radius&&search>0;++dy)for(int dx=-radius;dx<=radius&&search>0;++dx){
@@ -3135,7 +3138,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  TerrainAccessDig find_multistage_descent(size_t i,int origin,int& remaining,unsigned minimumDepth=2){
   TerrainAccessDig result;if(!multistageDownwardRecovery||natural_stair_occupied()+minimumDepth>naturalStairLimit||pos(origin)[2]<=int(minimumDepth))return result;
   int search=remaining-std::min(1024,remaining/4),initial=search;auto p=pos(origin);std::vector<int> goals;
-  for(auto e:surfaceKits){if(search<=0||goals.size()>=64)break;--search;--budget;++work.expansions;if(!terrain_goal_allowed(e.second))continue;int stage=frontier_repair_stage(e.second);if(stage>=0&&connected(origin,stage)&&!connected(origin,items[e.second].tile))if(minimumDepth==2||p[2]-pos(items[e.second].tile)[2]>=int(minimumDepth))goals.push_back(e.second);}
+  for(auto e:surfaceKits){if(search<=0||goals.size()>=64)break;--search;--budget;++work.expansions;if(!registered_terrain_goal_allowed(e.second))continue;int stage=frontier_repair_stage(e.second);if(stage>=0&&connected(origin,stage)&&!connected(origin,items[e.second].tile))if(minimumDepth==2||p[2]-pos(items[e.second].tile)[2]>=int(minimumDepth))goals.push_back(e.second);}
   if(!goals.empty())for(unsigned limit=minimumDepth;limit<=4&&limit+natural_stair_occupied()<=naturalStairLimit&&limit<unsigned(p[2])&&search>0;++limit){
    for(int radius=0;radius<=16&&search>0;++radius)for(int dy=-radius;dy<=radius&&search>0;++dy)for(int dx=-radius;dx<=radius&&search>0;++dx){
     if(std::abs(dx)+std::abs(dy)!=radius)continue;--search;--budget;++work.expansions;int f=index(p[0]+dx,p[1]+dy,p[2]);if(f<0||!connected(origin,f))continue;int a=neighbors(f)[4];if(!natural_stair_candidate(a,int(i)))continue;
@@ -3225,7 +3228,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    if(std::abs(dx)+std::abs(dy)!=radius)continue;--search;--budget;++work.expansions;
    int wall=index(p[0]+dx,p[1]+dy,p[2]);if(!natural_stair_candidate(wall))continue;auto ns=neighbors(wall);int far=ns[5];if(connected(origin,far))continue;
    for(int k=0;k<4&&search>0;++k){int face=ns[k];if(face<0||!connected(origin,face))continue;
-    for(const auto& e:surfaceKits){if(search<=0)break;--search;--budget;++work.expansions;if(!terrain_goal_allowed(e.second)||!destroyedSurfaces.count(e.first))continue;
+    for(const auto& e:surfaceKits){if(search<=0)break;--search;--budget;++work.expansions;if(!registered_terrain_goal_allowed(e.second)||!destroyedSurfaces.count(e.first))continue;
      TerrainAccessDig q{wall,face,far,e.second,-1,int(i+1),0};q.route[0]=wall;q.faces[0]=face;q.upward=1;
      int stage=frontier_repair_stage(e.second);if(stage<0||!connected(far,stage)||!terrain_footprint_clear(q))continue;std::vector<int> path;
      if(frontier_repair_live(q,origin,search)&&terrain_access_route(origin,face,search,path)){remaining-=initial-search;return q;}
@@ -3240,7 +3243,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   TerrainAccessDig result;if(!saturatedHorizontalRecovery||natural_stair_occupied()!=naturalStairLimit||remaining<=0)return result;
   int search=remaining,initial=search;std::vector<int> goals;
   for(const auto& e:surfaceKits){if(search<=0||goals.size()>=64)break;--search;--budget;++work.expansions;
-   int id=e.second;if(!terrain_goal_allowed(id))continue;int stage=frontier_repair_stage(id);if(stage<0)continue;const auto& v=items[id];
+   int id=e.second;if(!registered_terrain_goal_allowed(id))continue;int stage=frontier_repair_stage(id);if(stage<0)continue;const auto& v=items[id];
    if(v.type!=4||(v.state!=0&&v.state!=3)||v.worker||!materialAvailable[4].count(id)||unsafe_item_source(id))continue;
    bool localStage=connected(origin,stage),localKit=connected(origin,v.tile);if(localStage==localKit)continue;
    std::vector<int> path;if(terrain_access_route(origin,localStage?stage:v.tile,search,path))goals.push_back(id);
@@ -3274,7 +3277,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   TerrainAccessDig result;if(!mixedDirectionRecovery||natural_stair_occupied()>=naturalStairLimit||remaining<=0)return result;
   int search=remaining-std::min(1024,remaining/4),initial=search;std::vector<int> goals,faces;auto p=pos(origin);
   for(auto e:surfaceKits){if(search<=0||goals.size()>=64)break;--search;--budget;++work.expansions;
-   if(!terrain_goal_allowed(e.second))continue;int stage=frontier_repair_stage(e.second);if(stage<0)continue;const auto& v=items[e.second];if(v.type!=4||(v.state!=0&&v.state!=3)||v.worker||!materialAvailable[4].count(e.second)||unsafe_item_source(e.second))continue;
+   if(!registered_terrain_goal_allowed(e.second))continue;int stage=frontier_repair_stage(e.second);if(stage<0)continue;const auto& v=items[e.second];if(v.type!=4||(v.state!=0&&v.state!=3)||v.worker||!materialAvailable[4].count(e.second)||unsafe_item_source(e.second))continue;
    if(connected(origin,stage)==connected(origin,v.tile))continue;goals.push_back(e.second);
   }
   if(!goals.empty())for(int r=0;r<=8&&search>0;++r)for(int dy=-r;dy<=r&&search>0;++dy)for(int dx=-r;dx<=r&&search>0;++dx){
@@ -3363,14 +3366,51 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    }search-=before-descent;
   }
   if(stagedTerrainRecovery&&search>0)none=find_staged_terrain(i,origin,goals,search,true);
-  remaining-=initial-search;return none;
+  remaining-=initial-search;
+  if(none.wall<0&&remaining>0&&recoveryLiveness){
+   int pin=pinnedTerrainKit>=0?pinnedTerrainKit:(!deferredTerrainSearches?deferredTerrainKit:-1);
+   if(strict_nonbridge_goal_target(pin,true)>=0){
+    none=find_cross_level_descent(i,origin,remaining);
+    if(none.wall<0&&remaining>0)none=find_cross_level_recovery(i,origin,remaining);
+   }
+  }
+  return none;
+ }
+ // Alternating scheduled search opportunities need no new persisted cursor.
+ // A retained pin (or due deferred goal) overrides category arbitration.
+ bool prefer_strict_nonbridge(size_t i)const{
+  return ((uint64_t(s.tick)+i)/10)%2==0;
  }
  TerrainAccessDig find_terrain_access(size_t i,int origin,int& remaining){
   TerrainAccessDig result;if(!terrainAccessRecovery||remaining<=0||salvageProject.lower>=0||deliveryKit>=0)return result;
-  bool span=bridge_disaster_pending();
-  if(!span&&!strict_nonbridge_recovery_pending())return result;
+  bool span=bridge_disaster_pending(),other=strict_nonbridge_recovery_pending();
+  if(!span&&!other)return result;
   unsigned alive=0;for(const auto& d:dwarves)if(d.health)++alive;if(alive!=1&&!concurrentTerrainRecovery)return result;
   if(!span)return find_strict_nonbridge_access(i,origin,remaining);
+  if(!other)return find_registered_terrain_access(i,origin,remaining);
+  int pin=pinnedTerrainKit>=0?pinnedTerrainKit:(!deferredTerrainSearches?deferredTerrainKit:-1);
+  if(pin>=0){
+   if(strict_nonbridge_goal_target(pin,true)>=0)return find_strict_nonbridge_access(i,origin,remaining);
+   return find_registered_terrain_access(i,origin,remaining);
+  }
+  // No starvation by category priority: reserve a quarter of the same budget
+  // for the other category if the first search cannot publish a connector.
+  // Neither search changes authoritative ownership or the peer slot.
+  bool nonbridge=prefer_strict_nonbridge(i);
+  auto search=[&](bool otherCategory,int& available){
+   if(otherCategory)return find_strict_nonbridge_access(i,origin,available);
+   // Try a direct descent first in mixed demand. Keep the established deeper
+   // registered search as fallback, never change the pure-span trajectory.
+   if(downwardTerrainRecovery){auto q=find_downward_terrain(i,origin,available,true,false);if(q.wall>=0)return q;}
+   return find_registered_terrain_access(i,origin,available);
+  };
+  int first=remaining-remaining/4,initial=first;
+  auto q=search(nonbridge,first);remaining-=initial-first;
+  if(q.wall>=0)return q;
+  return search(!nonbridge,remaining);
+ }
+ TerrainAccessDig find_registered_terrain_access(size_t i,int origin,int& remaining){
+  TerrainAccessDig result;
   if(recoveryLiveness){auto q=find_cross_level_descent(i,origin,remaining);if(q.wall>=0)return q;}
   if(crossLevelRecovery){auto q=find_cross_level_recovery(i,origin,remaining);if(q.wall>=0)return q;}
   if(saturatedHorizontalRecovery&&natural_stair_occupied()==naturalStairLimit){auto q=find_saturated_horizontal(i,origin,remaining);if(q.wall>=0)return q;}
@@ -3388,7 +3428,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    // full stair capacity. Do not spend the spare-material budget on dead ends.
    int search=remaining/2,initial=search;std::vector<int> goals;
    for(const auto& e:surfaceKits){if(search<=0||goals.size()>=64)break;--search;--budget;++work.expansions;
-    if(!terrain_goal_allowed(e.second))continue;int stage=frontier_repair_stage(e.second);if(stage<0||(!capacityAwareTerrainRecovery&&connected(origin,stage)))continue;
+    if(!registered_terrain_goal_allowed(e.second))continue;int stage=frontier_repair_stage(e.second);if(stage<0||(!capacityAwareTerrainRecovery&&connected(origin,stage)))continue;
     const auto& v=items[e.second];if(v.type!=4||(v.state!=0&&v.state!=3)||v.worker||!materialAvailable[4].count(e.second)||unsafe_item_source(e.second))continue;
     std::vector<int> path;if(capacityAwareTerrainRecovery&&connected(origin,stage)){
      if(!connected(origin,v.tile)&&terrain_access_route(origin,stage,search,path))goals.push_back(e.second);

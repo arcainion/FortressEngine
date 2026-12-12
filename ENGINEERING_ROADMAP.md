@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.12 — Mixed category strict disaster fairness
+
+**IMPLEMENTED / CI PENDING / SERIES OPEN.** v2h.11 56/56 workflows PASS; Stage551 fresh world original UID1 installed tick101 on both toolchains. Mixed category alternating budgeted searches, retained pins, registered goal filtering and non-span pinned cross-level fallback. Stage552 fresh mixed disaster and physical wall/column candidates. [Engineering report](ENGINEERING_V35_8D4D2H_12.md).
+
+---
+
 # Current v0.35.8d.4d.2h.11 — Generalized original-material access
 
 **IMPLEMENTED / CI PENDING / SERIES OPEN.** v2h.10 55/55 workflows PASS; Stage550 1302 exhaustive cancellation faults and dual physical disaster recovery PASS. Generalized non-span strict connector discovery and scoped load authorization. Stage551 fresh-world public-command standalone bridge candidate. [Engineering report](ENGINEERING_V35_8D4D2H_11.md).
