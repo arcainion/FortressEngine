@@ -1,0 +1,45 @@
+name: Stage540 frozen release reference for offline platform audit
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'validation/stage540/**'
+      - '.github/workflows/stage540-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Export trusted reference from frozen repository objects
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          python3 validation/stage540/export-reference.py evidence/frozen-reference.json
+          cp validation/stage540/audit-offline.py evidence/
+          git rev-parse HEAD > evidence/reference-generator-commit.txt
+          sha256sum evidence/frozen-reference.json evidence/audit-offline.py > evidence/reference-sha256.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: stage538-managed
+          run-id: 48902270427
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: prior
+      - name: Verify offline audit matches online input-only audit
+        run: |
+          set -euo pipefail
+          bundle="$(find prior -name platform-evidence.zip -print -quit)"
+          test -n "$bundle"
+          python3 validation/stage540/audit-offline.py "$bundle" evidence/frozen-reference.json --allow-preflight | tee evidence/preflight-audit.json
+          if python3 validation/stage540/audit-offline.py "$bundle" evidence/frozen-reference.json; then exit 1; fi
+          echo 'PASS offline preflight classification; licensed execution evidence must be independently provided'
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: stage540-frozen-reference
+          path: evidence/

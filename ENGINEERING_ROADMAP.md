@@ -1,3 +1,11 @@
+# Current v0.35.8d.4d.2g.5.31 — Frozen platform reference and closure preparation
+
+**SERIES OPEN / NATIVE AND MANAGED QUALIFIED / RETURNED UNITY EVIDENCE UNDER AUDIT.** Stage539 all three jobs PASS, including actual concurrent installed-floor burials, two original carriers and stable recovery. Owner supplied fresh licensed Unity records; direct archive checks pass, exact frozen input hash reconciliation pending Stage540 independent reference. See `ENGINEERING_V35_8D4D2G5_31.md`.
+
+**Next:** reconcile Stage540 reference against the actual private archive, obtain explicit owner provenance acceptance and formal closure approval. No raw owner logs published.
+
+---
+
 # Current v0.35.8d.4d.2g.5.30 — Installed-floor disaster integration and platform evidence audit
 
 **SERIES OPEN / MANAGED PREFLIGHT PASS / LICENSED UNITY PENDING.** Stage538 actual MSVC DLL/.NET consumer PASS at tick 233, frozen inputs verified. Stage539 adds public-command bounded floor-haul synchronization and concurrent installed-floor burial recovery, independent v5 archive audit and mutation suite. See `ENGINEERING_V35_8D4D2G5_30.md`. Production unchanged.
