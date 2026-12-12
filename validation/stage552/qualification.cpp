@@ -9,7 +9,7 @@ static bool overload_one(DFWorld* n,int x,int y,int z,int expected){
   if(tile!=-1||df_supply_structural_item(n,7,x,y,z))return false;
  }return false;
 }
-static int mixed(){
+static int stage552_mixed_categories(){
  DFConfig cfg{12,12,8,3,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);
  CHECK(!origin.empty()&&!df_journal_begin(n)&&modes(n)&&!df_enable_structural_history(n)&&!df_enable_strict_repair_claims(n));
  int z=n->dwarves[0].z,a=n->index(3,3,z),b=n->index(8,3,z),pa=n->index(3,3,z-1),pb=n->index(8,3,z-1);
@@ -73,6 +73,6 @@ static int wall_column(){
 }
 int main(int argc,char** argv){
  lifecycle_diagnostics();std::cout<<std::unitbuf;std::cerr<<std::unitbuf;std::string mode=argc>1?argv[1]:"mixed";
- int rc=mode=="mixed"?mixed():mode=="wall_column"?wall_column():1;
+ int rc=mode=="mixed"?stage552_mixed_categories():mode=="wall_column"?wall_column():1;
  if(!rc)std::cout<<"PASS Stage552 "<<mode<<"\n";return rc;
 }

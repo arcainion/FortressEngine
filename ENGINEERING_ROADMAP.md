@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.13 — Interrupted original-material carrier reassignment
+
+**IMPLEMENTED / CI PENDING / SERIES OPEN.** v2h.12 56/57 workflows PASS; Stage552 duplicate test symbol corrected, executable rerun required. Strict non-span dead/buried carrier reassignment via authoritative provenance and bounded route checks. Stage553 actual fatal needs tick from prepared carried-kit checkpoint and autonomous replacement candidate. [Engineering report](ENGINEERING_V35_8D4D2H_13.md).
+
+---
+
 # Current v0.35.8d.4d.2h.12 — Mixed category strict disaster fairness
 
 **IMPLEMENTED / CI PENDING / SERIES OPEN.** v2h.11 56/56 workflows PASS; Stage551 fresh world original UID1 installed tick101 on both toolchains. Mixed category alternating budgeted searches, retained pins, registered goal filtering and non-span pinned cross-level fallback. Stage552 fresh mixed disaster and physical wall/column candidates. [Engineering report](ENGINEERING_V35_8D4D2H_12.md).

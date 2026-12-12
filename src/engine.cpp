@@ -1838,6 +1838,36 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    commit_single_reservation(i,id,stage);job->second.activeAuto=false;return id;
   }}catch(...){reservation_preflight_failed();throw;}return -1;
  }
+ // Recover a deceased or buried carrier's original non-span kit before
+ // ordinary clearance or new production takes this worker. The existing
+ // persisted logistics record is a hint only; current provenance, availability,
+ // destination ownership and both dry routes remain the authority.
+ int reserve_interrupted_original(size_t i,int a){
+  if(!strictRepairClaims||hauling[i]>=0||!dwarves[i].health||budget<=0)return -1;
+  if(std::none_of(logistics.begin(),logistics.end(),[](const LogisticsRecord& l){return l.phase==4&&(l.reason==3||l.reason==4);}))return -1;
+  try{
+   int remaining=std::min(4096,budget);
+   // Rotating worker-log order avoids static priority between interrupted hauls.
+   for(size_t k=0;k<logistics.size()&&remaining>0;++k){
+    --remaining;--budget;++work.expansions;
+    size_t previous=(size_t(s.tick)+i+k)%logistics.size();
+    const auto& l=logistics[previous];
+    if(previous==i||l.phase!=4||(l.reason!=3&&l.reason!=4)||l.target<0||
+       (dwarves[previous].health&&(!burial||!burial->buried(uint32_t(previous+1)))))continue;
+    int target=l.target;
+    if(!strict_nonbridge_target(target)||suppressedReconstruction.count(target))continue;
+    int id=strict_repair_original(target);if(id<0||id>=int(items.size())||uint32_t(public_id(id))!=l.uid)continue;
+    const auto& v=items[id];
+    if(v.type!=4||(v.state!=0&&v.state!=3)||v.worker||!materialAvailable[4].count(id)||unsafe_item_source(id))continue;
+    int stage=reconstruction_stage(target);if(stage<0||!freeStockpiles.count(stage)||!construction_clear(stage))continue;
+    auto job=structuralWorkshops.find(stage);if(job==structuralWorkshops.end()||!job->second.orders||!is_construction(job->second.recipe)||bridge_kit_for_other_job(id,stage)||scoped_access_kit(id)||access_worker_deferred(id,stage,i))continue;
+    std::vector<int> path;
+    if(!terrain_access_route(a,v.tile,remaining,path)||!terrain_access_route(v.tile,stage,remaining,path))continue;
+    commit_single_reservation(i,id,stage);job->second.activeAuto=false;return id;
+   }
+  }catch(...){reservation_preflight_failed();throw;}
+  return -1;
+ }
  // Move a cross-claimed blocker only to its own ready repair job.
  int reserve_cross_claim_repair(size_t i,int a){
   if(!crossClaimRecovery||hauling[i]>=0||!dwarves[i].health)return -1;
@@ -1883,6 +1913,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    if(survivableBridgeRecovery&&!componentBridgeRecovery&&autonomousClearance.size()==clearancePileLimit&&bridge_disaster_pending())id=reserve_exhaustion_drain(i,a);
    if(id<0&&gravityMaterialDelivery)id=reserve_gravity_delivery(i,a);
    if(id<0&&(componentBridgeRecovery||strictRepairClaims))id=reserve_self_blocking_repair(i,a);
+   if(id<0&&strictRepairClaims)id=reserve_interrupted_original(i,a);
    if(id<0&&crossClaimRecovery)id=reserve_cross_claim_repair(i,a);
    // Clear explicit construction targets using ordinary, exclusively reserved stockpile hauling.
    if(id<0&&structuralHauling&&!constructionTargets.empty()){
@@ -3639,8 +3670,8 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   if(!d.health){release_nutrition(i);drop_haul(i,4);release_build(i);release(i);d.activity=0;return;}
   int mood=0,stress=0;for(int v:{d.food,d.drink,d.sleep,d.social,d.work}){mood+=v<2000?-10:v<4000?-5:v>8000?2:0;stress+=v<3000?2:0;}d.mood=clamp(d.mood+mood);d.stress=clamp(d.stress+stress-(d.mood>7000?1:0));
   d.stamina=clamp(d.stamina+(d.activity==1?-50:100));d.activity=0;
-  if(thermalHazards){int at=index(d.x,d.y,d.z),damage=thermal_damage(at);if(damage||(basaltLogistics&&steam[at])||(sharedThermalEgress&&thermal_exposed(at))){if(coupledHeat){cancel_falling_rescue(i);evacuationRoutes.erase(uint32_t(i+1));for(auto& e:demolitionJobs)if(e.second.worker==i+1)reset_demolition(e.second);}environmental_damage(d,at,true);release_nutrition(i);drop_haul(i);release_build(i);release(i);if(d.health){int b=thermal_escape(at);evacuation_result(b);if(b>=0){auto p=pos(b);d.x=p[0];d.y=p[1];d.z=p[2];}}return;}}
-  if(unrestrictedFluid&&tiles[index(d.x,d.y,d.z)].water==7){environmental_damage(d,index(d.x,d.y,d.z),false);release_nutrition(i);drop_haul(i);release_build(i);release(i);if(!d.health)return;int escape=escape_step(index(d.x,d.y,d.z));evacuation_result(escape);if(escape>=0){auto p=pos(escape);d.x=p[0];d.y=p[1];d.z=p[2];}return;}
+  if(thermalHazards){int at=index(d.x,d.y,d.z),damage=thermal_damage(at);if(damage||(basaltLogistics&&steam[at])||(sharedThermalEgress&&thermal_exposed(at))){if(coupledHeat){cancel_falling_rescue(i);evacuationRoutes.erase(uint32_t(i+1));for(auto& e:demolitionJobs)if(e.second.worker==i+1)reset_demolition(e.second);}environmental_damage(d,at,true);release_nutrition(i);drop_haul(i,strictRepairClaims&&!d.health?4:1);release_build(i);release(i);if(d.health){int b=thermal_escape(at);evacuation_result(b);if(b>=0){auto p=pos(b);d.x=p[0];d.y=p[1];d.z=p[2];}}return;}}
+  if(unrestrictedFluid&&tiles[index(d.x,d.y,d.z)].water==7){environmental_damage(d,index(d.x,d.y,d.z),false);release_nutrition(i);drop_haul(i,strictRepairClaims&&!d.health?4:1);release_build(i);release(i);if(!d.health)return;int escape=escape_step(index(d.x,d.y,d.z));evacuation_result(escape);if(escape>=0){auto p=pos(escape);d.x=p[0];d.y=p[1];d.z=p[2];}return;}
   if(populatedFluid){int at=index(d.x,d.y,d.z);if(tiles[at].water>=5){int escape=-1;auto ns=neighbors(at);for(int k=0;k<6;++k){int b=ns[k];if(edge(at,b,k)&&tiles[b].water<tiles[at].water&&(escape<0||tiles[b].water<tiles[escape].water))escape=b;}if(escape<0)escape=escape_step(at);if(escape>=0){release_nutrition(i);drop_haul(i);release_build(i);release(i);auto p=pos(escape);d.x=p[0];d.y=p[1];d.z=p[2];return;}}}
   if(structuralNutrition&&structural_nourish(i))return;
   if(physicalNutrition&&nourish(i))return;
