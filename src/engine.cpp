@@ -1639,8 +1639,9 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   if(original>=0&&candidate!=original)return true; // no spare substitution
   for(auto e:builtKits)if(e.second.destroyed&&e.second.item==candidate&&e.first!=target)return true;
   for(auto e:pendingInfrastructureRepair)if(e.second==candidate&&e.first!=target)return true;
-  for(auto e:columnKits)if(e.second==candidate&&e.first!=target&&destroyedColumns.count(e.first))return true;
-  for(auto e:surfaceKits)if(e.second==candidate&&e.first!=target&&destroyedSurfaces.count(e.first))return true;
+  // Iterate destroyed records, not the entire installed infrastructure inventory.
+  for(int a:destroyedColumns)if(a!=target){auto k=columnKits.find(a);if(k!=columnKits.end()&&k->second==candidate)return true;}
+  for(int a:destroyedSurfaces)if(a!=target){auto k=surfaceKits.find(a);if(k!=surfaceKits.end()&&k->second==candidate)return true;}
   return false;
  }
  bool strict_repair_claims_valid()const{
@@ -1816,12 +1817,19 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  }
  // A repair kit can itself obstruct its target. Route it directly into
  // its existing construction reservation when pickup alone clears the site.
+ // Strict mode generalizes the qualified bridge-column path to every explicit
+ // repair recipe: no intermediate ordinary stockpile or substitute kit needed.
  int reserve_self_blocking_repair(size_t i,int a){
-  if(!componentBridgeRecovery||hauling[i]>=0||!dwarves[i].health)return -1;
+  if((!componentBridgeRecovery&&!strictRepairClaims)||hauling[i]>=0||!dwarves[i].health)return -1;
   try{for(auto ct:constructionTargets){int stage=ct.first,target=ct.second;
-   auto job=structuralWorkshops.find(stage);if(job==structuralWorkshops.end()||!job->second.orders||job->second.recipe!=14||!bridge_column_site(target)||!freeStockpiles.count(stage)||!construction_terrain_clear(stage))continue;
-   auto repair=pendingInfrastructureRepair.find(target);if(repair==pendingInfrastructureRepair.end())continue;
-   int id=repair->second;auto at=itemsByTile.find(target);if(at==itemsByTile.end()||at->second.size()!=1||!at->second.count(id))continue;
+   auto job=structuralWorkshops.find(stage);if(job==structuralWorkshops.end()||!job->second.orders||(!strictRepairClaims&&(job->second.recipe!=14||!bridge_column_site(target)))||!freeStockpiles.count(stage)||!construction_terrain_clear(stage))continue;
+   int id=-1;
+   if(strictRepairClaims&&is_construction(job->second.recipe)&&!suppressedReconstruction.count(target))id=strict_repair_original(target);
+   if(id<0&&componentBridgeRecovery&&job->second.recipe==14&&bridge_column_site(target)){
+    auto repair=pendingInfrastructureRepair.find(target);if(repair!=pendingInfrastructureRepair.end())id=repair->second;
+   }
+   if(id<0)continue;
+   auto at=itemsByTile.find(target);if(at==itemsByTile.end()||at->second.size()!=1||!at->second.count(id))continue;
    const auto& v=items[id];if(v.type!=4||v.state!=0||v.worker||v.tile!=target||!materialAvailable[4].count(id)||unsafe_item_source(id)||bridge_kit_for_other_job(id,stage))continue;
    std::vector<int> path;DFRouteStats first{},second{};if(safe_route(a,target,4096,path,first,true)||safe_route(target,stage,4096,path,second,true))continue;
    commit_single_reservation(i,id,stage);job->second.activeAuto=false;return id;
@@ -1871,7 +1879,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    // before an exchange becomes possible. Existing hauls are not preempted.
    if(survivableBridgeRecovery&&!componentBridgeRecovery&&autonomousClearance.size()==clearancePileLimit&&bridge_disaster_pending())id=reserve_exhaustion_drain(i,a);
    if(id<0&&gravityMaterialDelivery)id=reserve_gravity_delivery(i,a);
-   if(id<0&&componentBridgeRecovery)id=reserve_self_blocking_repair(i,a);
+   if(id<0&&(componentBridgeRecovery||strictRepairClaims))id=reserve_self_blocking_repair(i,a);
    if(id<0&&crossClaimRecovery)id=reserve_cross_claim_repair(i,a);
    // Clear explicit construction targets using ordinary, exclusively reserved stockpile hauling.
    if(id<0&&structuralHauling&&!constructionTargets.empty()){

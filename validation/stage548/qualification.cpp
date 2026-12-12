@@ -53,12 +53,16 @@ static int dual_wall(){
  int sa=n->reconstruction_stage(a),sb=n->reconstruction_stage(b);CHECK(sa>=0&&sb>=0&&sa!=sb);
  CHECK(!n->strict_repair_kit_blocked(0,sa)&&n->strict_repair_kit_blocked(0,sb)&&n->strict_repair_kit_blocked(1,sa)&&!n->strict_repair_kit_blocked(1,sb)&&n->strict_repair_kit_blocked(0,-1)&&n->strict_repair_kit_blocked(1,-1));
  auto dual=snap(n);CHECK(!dual.empty()&&checkpoint(n)&&replay_equal(n,origin));
- // Prepared malformed inner bytes are accepted by the legacy rules but
- // rejected when the valid-checksum strict wrapper asserts exclusive ownership.
+ // Check strict authority directly, then reject a valid-checksum malformed
+ // outer checkpoint. The nested legacy loader may also reject the corruption;
+ // its acceptance is neither necessary nor desirable as a strict-mode gate.
  for(int id:{0,2}){
-  World q(df_load(dual.data(),uint32_t(dual.size())),df_destroy);CHECK(q);q->strictRepairClaims=false;q->builtKits.at(b).item=id;
-  auto inner=snap(q.get());CHECK(!inner.empty());World old(df_load(inner.data(),uint32_t(inner.size())),df_destroy);CHECK(old);
+  World q(df_load(dual.data(),uint32_t(dual.size())),df_destroy);CHECK(q);q->builtKits.at(b).item=id;
+  CHECK(!q->strict_repair_claims_valid()&&df_audit_logistics(q.get())==-2);
+  q->strictRepairClaims=false;auto inner=snap(q.get());CHECK(!inner.empty());
+  World legacy(df_load(inner.data(),uint32_t(inner.size())),df_destroy);
   auto malformed=strict_wrapper(inner);World bad(df_load(malformed.data(),uint32_t(malformed.size())),df_destroy);CHECK(!bad);
+  std::cout<<"STRICT_MALFORMED_OWNER id="<<id<<" legacy_loader="<<(legacy?"accepted":"rejected")<<" strict_validator=REJECT strict_loader=REJECT\n";
  }
  // One original is deliberately suppressed while the other is actually
  // carried to its own repair stage. Both claims must persist.
