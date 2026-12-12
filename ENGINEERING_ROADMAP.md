@@ -1,3 +1,11 @@
+# Current v0.35.8d.4d.2h.2 — Concurrent cancellation and scheduled demolition
+
+**SERIES OPEN / TARGETED QUALIFICATION PENDING.** Parent 44/46 workflows PASS; Stage542 478 sampled allocation failures exact rollback/retry, all four cancellation phases PASS both compilers. Two final compound reconstruction gates failed; corrected wall storage fixture and isolated dependency diagnostics; Stage481 runner shutdown retry requested. Stage543 adds competing carriers, active scheduled demolition cancellation/resume, registered span pause/abandon/retire/resume and maximum-world unstarted transaction profiling. Production unchanged. See `ENGINEERING_V35_8D4D2H_2.md`.
+
+**Next:** reconcile Stage542/543 and Stage481 retry, correct demonstrated defects, qualify scaled active lifecycle edits and grouped cancellation semantics. Licensed Unity pending.
+
+---
+
 # Current v0.35.8d.4d.2h.1 — Transactional construction lifecycle foundation
 
 **SERIES OPEN / FRESH QUALIFICATION PENDING.** v5.32 Stage541 18/18 PASS on frozen closure. Existing lifecycle cancellation, deconstruction, preview, scheduled demolition and salvage mechanisms retained. Production public commands 127/128 now use COW backup transaction with rollback on failed edit; successful behavior unchanged, no ABI/save/journal changes. Stage542 requires actual cancellation in four ownership phases, wall and dependent-column deconstruction, fault injection, original UIDs, exact checkpoint/journal/replay. See `ENGINEERING_V35_8D4D2H_1.md`.

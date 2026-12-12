@@ -84,12 +84,17 @@ static int demolish_wall(){
  DFConfig cfg{16,16,8,2,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);CHECK(!origin.empty()&&!df_journal_begin(n)&&modes(n)&&!df_enable_structural_history(n));
  int x=7,y=7,z=n->dwarves[0].z,a=n->index(x,y,z),stage=n->index(x+1,y,z);
  CHECK(!df_designate_structural_wall(n,x,y,z,2)&&!df_supply_structural_item(n,4,1,1,z)&&wait_built(n,x,y,z,7,1));
+ CHECK(!df_designate_structural_stockpile(n,x-1,y,z));
  auto cp=snap(n);DFDeconstructionImpact impact{};CHECK(!df_preview_structural_deconstruction(n,x,y,z,&impact)&&snap(n)==cp&&!impact.dependent_losses&&!impact.workers_affected);
  CHECK(!lifecycle_faults(n,a,true,"live_wall"));
  CHECK(!df_guarded_structural_deconstruction(n,x,y,z)&&released_site(n,a,stage)&&!n->solid(a)&&n->items.size()==1&&n->items[0].uid==1&&n->items[0].state!=4);
  auto gone=snap(n);int j=df_journal_count(n);forbid_alloc=true;int rc=edit(n,a,true);forbid_alloc=false;
  CHECK(rc==-2&&snap(n)==gone&&df_journal_count(n)==j);
- CHECK(!df_designate_structural_wall(n,x,y,z,2)&&wait_built(n,x,y,z,7,1)&&n->items.size()==1&&checkpoint(n)&&replay_equal(n,origin)&&paged_exact(n));
+ for(int t=0;t<200&&n->items[0].state!=3;++t)CHECK(!df_step(n,1)&&!df_audit_logistics(n));
+ CHECK(n->items[0].state==3&&n->items[0].uid==1);
+ std::cout<<"WALL_SALVAGE stored_tick="<<n->s.tick<<" tile="<<n->items[0].tile<<"\n";
+ CHECK(!df_designate_structural_wall(n,x,y,z,2));
+ CHECK(wait_built(n,x,y,z,7,1));CHECK(n->items.size()==1);CHECK(checkpoint(n));CHECK(replay_equal(n,origin));CHECK(paged_exact(n));
  std::cout<<"DEMOLISH_WALL preview=PASS guard=PASS salvage=PASS rebuilt_original=PASS replay=PASS tick="<<n->s.tick<<"\n";return 0;
 }
 static int demolish_dependency(){
@@ -105,11 +110,19 @@ static int demolish_dependency(){
  CHECK(!edit(n,a,true)&&released_site(n,a,stage)&&state(n,x,y,z+1,3,11,2)&&!n->walkable(upper)&&n->items[0].uid==1&&n->items[0].state!=4);
  for(int t=0;t<10;++t)CHECK(!df_step(n,1)&&!df_audit_logistics(n));
  CHECK(state(n,x,y,z,0,0,0)&&state(n,x,y,z+1,4,11,2));
- CHECK(!df_designate_structural_infrastructure(n,x,y,z,3,4)&&wait_built(n,x,y,z,14,1)&&wait_built(n,x,y,z+1,11,2)&&n->items.size()==2&&checkpoint(n)&&replay_equal(n,origin)&&paged_exact(n));
+ CHECK(!df_designate_structural_infrastructure(n,x,y,z,3,4));
+ for(int t=0;t<400&&!state(n,x,y,z+1,2,11,2);++t){
+  CHECK(!df_step(n,1)&&!df_audit_logistics(n));
+  if(t%25==0)std::cout<<"DEPENDENCY_PROGRESS tick="<<n->s.tick<<" kit1="<<n->items[0].state<<","<<n->items[0].tile<<","<<n->items[0].destination<<" kit2="<<n->items[1].state<<","<<n->items[1].tile<<","<<n->items[1].destination<<"\n";
+ }
+ CHECK(state(n,x,y,z,2,14,1));CHECK(state(n,x,y,z+1,2,11,2));CHECK(n->items.size()==2);CHECK(checkpoint(n));CHECK(replay_equal(n,origin));CHECK(paged_exact(n));
  std::cout<<"DEMOLISH_DEPENDENCY guard_rejected=PASS floor_destroyed=PASS original_column_floor_restored=PASS replay=PASS tick="<<n->s.tick<<"\n";return 0;
 }
+#ifndef FE_STAGE542_NO_MAIN
 int main(int argc,char** argv){
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;std::string mode=argc>1?argv[1]:"cancel";
  int rc=mode=="cancel"?cancel_phases():mode=="wall"?demolish_wall():mode=="dependency"?demolish_dependency():1;
  if(!rc)std::cout<<"PASS Stage542 "<<mode<<'\n';return rc;
 }
+
+#endif
