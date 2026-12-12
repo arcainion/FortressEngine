@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.10 — Strict autonomous terrain recovery integration
+
+**IMPLEMENTED / CI PENDING / SERIES OPEN.** v2h.9 54/54 workflows PASS, 642 exhaustive rollback points, Stage549 maximum-world direct repair and dry/flooded isolation PASS. Strict terrain connector admission/audit/reconciliation, immediate suppression cancellation; Stage550 dual retained-disaster original claims, worker replacement and rollback candidates. [Engineering report](ENGINEERING_V35_8D4D2H_10.md).
+
+---
+
 # Current v0.35.8d.4d.2h.9 — Inaccessible original material and direct self-blocking repair
 
 **IMPLEMENTED / CI PENDING / SERIES OPEN.** v2h.8 52/53 workflows PASS including Stage496; Stage548 active strict suppression 295 exhaustive allocation faults PASS, dual-wall negative test stopped on legacy loader assumption. Corrected negative test; strict direct self-blocking haul generalization and destroyed-infrastructure lookup reduction. Stage549 dry/flooded isolated bridge candidate and scoped maximum-world one-claim profiling. [Engineering report](ENGINEERING_V35_8D4D2H_9.md).

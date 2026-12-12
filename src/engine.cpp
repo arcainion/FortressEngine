@@ -1661,6 +1661,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   for(auto e:pendingInfrastructureRepair)if(!check(e.first,e.second))return false;
   for(auto a:destroyedColumns){auto k=columnKits.find(a);if(k==columnKits.end()||!check(a,k->second))return false;}
   for(auto a:destroyedSurfaces){auto k=surfaceKits.find(a);if(k==surfaceKits.end()||!check(a,k->second))return false;}
+  if(!strict_terrain_claim_valid(terrainAccessDig)||(concurrentTerrainRecovery&&!strict_terrain_claim_valid(secondaryTerrainDig)))return false;
   return true;
  }
  bool bridge_provenance_kit_blocked(int candidate,int staging)const{
@@ -2905,8 +2906,18 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   if(!downward_project(q)||q.face<0||q.far<0||q.far>=int(tiles.size()))return false;
   auto ns=neighbors(q.wall);return std::find(ns.begin(),ns.begin()+4,q.far)!=ns.begin()+4;
  }
+ // Strict original-only access projects own a route to an active repair,
+ // not the material itself. Spare-pair projects must not claim repair kits.
+ bool strict_terrain_claim_valid(const TerrainAccessDig& q)const{
+  if(!strictRepairClaims||q.wall<0)return true;
+  if(q.kit1<0||q.kit1>=int(items.size()))return false;
+  if(q.kit2==-1)return terrain_goal_pending(q.kit1)&&strict_repair_kit_blocked(q.kit1,-1);
+  if(q.kit2<0||q.kit2>=int(items.size()))return false;
+  return !strict_repair_kit_blocked(q.kit1,-1)&&!strict_repair_kit_blocked(q.kit2,-1);
+ }
  // A pin owns the search objective, not physical material or an excavation footprint.
  bool terrain_goal_allowed(int id)const{
+  if(strictRepairClaims&&(!terrain_goal_pending(id)||!strict_repair_kit_blocked(id,-1)))return false;
   if(concurrentTerrainRecovery&&(id==secondaryPinnedKit||id==secondaryDeferredKit))return false;
   if(pinnedGoalRecovery&&pinnedTerrainKit>=0)return pinnedTerrainKit==id;
   if(fairGoalRecovery&&deferredTerrainKit>=0)return deferredTerrainSearches?deferredTerrainKit!=id:deferredTerrainKit==id;
@@ -2927,6 +2938,12 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  }
  bool terrain_goal_pending()const{return terrain_goal_pending(pinnedTerrainKit);}
  void reconcile_terrain_goal(){
+  // Release only the invalid connector. Pins for a still-pending original
+  // remain available for deterministic replan by a replacement worker.
+  if(strictRepairClaims){
+   if(!strict_terrain_claim_valid(terrainAccessDig))terrainAccessDig={};
+   if(concurrentTerrainRecovery&&!strict_terrain_claim_valid(secondaryTerrainDig))secondaryTerrainDig={};
+  }
   if(pinnedGoalRecovery&&pinnedTerrainKit>=0&&!terrain_goal_pending()){terrainAccessDig={};pinnedTerrainKit=-1;terrainGoalMisses=0;}
   if(fairGoalRecovery&&deferredTerrainKit>=0&&!terrain_goal_pending(deferredTerrainKit)){deferredTerrainKit=-1;deferredTerrainSearches=0;}
   if(concurrentTerrainRecovery){if(secondaryPinnedKit>=0&&!terrain_goal_pending(secondaryPinnedKit)){secondaryTerrainDig={};secondaryPinnedKit=-1;secondaryMisses=0;}
@@ -2986,6 +3003,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  // This record never claims a spare, nor changes the existing 16-pair limit.
  int frontier_repair_stage(int id)const{
   for(const auto& e:surfaceKits)if(e.second==id&&destroyedSurfaces.count(e.first)&&bridge_span(e.first).first>=0){
+   if(strictRepairClaims&&suppressedReconstruction.count(e.first))continue;
    int stage=reconstruction_stage(e.first);if(stage>=0&&structuralWorkshops.at(stage).recipe==13&&bridge_stage(e.first,stage)&&bridge_intent(bridge_span(e.first).first)==0)return stage;
   }return -1;
  }
@@ -3096,6 +3114,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   }remaining-=initial-search;return result;
  }
  bool terrain_access_live(const TerrainAccessDig& q,int origin,int& remaining,std::vector<int>& path){
+  if(!strict_terrain_claim_valid(q))return false;
   if(globalStairReservations&&!terrain_stair_capacity(q))return false;
   if(mixed_project(q))return terrain_turning_safe(q)&&terrain_footprint_clear(q)&&!connected(origin,q.far)&&terrain_transits_safe(q,remaining)&&repair_frontier_live(q,origin,remaining)&&terrain_access_route(origin,q.face,remaining,path);
   if(staged_descent(q)){
@@ -4750,6 +4769,10 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  // designation, staging ownership and salvage record, but release active kit hauling.
  void suppress_reconstruction(int target,int stage){
   suppressedReconstruction.insert(target);
+  // Suppression is an authoritative edit, not a later scheduler hint.
+  // Retain material provenance but immediately retire its access objective
+  // within the same rollback boundary, including an unpinned connector.
+  if(strictRepairClaims)reconcile_terrain_goal();
   auto& job=structuralWorkshops.at(stage);
   if(!job.orders)return;
   for(size_t i=0;i<hauling.size();++i)if(hauling[i]>=0&&items[hauling[i]].destination==stage)drop_haul(i);
