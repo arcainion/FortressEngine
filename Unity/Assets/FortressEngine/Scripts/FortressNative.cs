@@ -194,6 +194,9 @@ namespace FortressEngine {
   return df_abandon_structural_construction_group(world,sites,sites.Length);
  }
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_enable_general_reconstruction(IntPtr world);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_enable_strict_repair_claims(IntPtr world);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_get_strict_repair_claims(IntPtr world);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_get_strict_repair_claim(IntPtr world,int x,int y,int z,out int uid);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_set_reconstruction_enabled(IntPtr world,int x,int y,int z,int enabled);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_get_reconstruction_enabled(IntPtr world,int x,int y,int z,out int enabled);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_enable_extended_approach(IntPtr world);

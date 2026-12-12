@@ -62,7 +62,7 @@ def mtype(arg):
 cf={n:(ctype(r),[ctype(a) for a in args.split(',') if a.strip()!='void']) for r,n,args in re.findall(r'DF_API\s+(.+?)\s+DF_CALL\s+(df_\w+)\(([^()]*)\)\s*;',h)}
 matches=re.findall(r'\[DllImport\(Lib,CallingConvention=CallingConvention.Cdecl\)\]\s*public static extern\s+(\w+)\s+(df_\w+)\(([^()]*)\);',cs)
 mf={n:(r,[mtype(a) for a in args.split(',') if a.strip()]) for r,n,args in matches}
-assert len(cf)==len(mf)==len(matches)==289,(len(cf),len(mf),len(matches))
+assert len(cf)==len(mf)==len(matches)==292,(len(cf),len(mf),len(matches))
 assert cf.keys()==mf.keys(),(cf.keys()-mf.keys(),mf.keys()-cf.keys())
 for n in sorted(cf): assert cf[n]==mf[n],(n,cf[n],mf[n])
 assert cs.count('[DllImport(')==len(matches)

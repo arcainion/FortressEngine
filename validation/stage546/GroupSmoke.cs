@@ -10,7 +10,7 @@ static class GroupSmoke {
   Check(Native.df_save(w,b,n)==0,"save");return b;
  }
  static void Main() {
-  Check(Native.df_abi_version()==1 && Native.df_feature_version()==224,"version");
+  Check(Native.df_abi_version()==1 && Native.df_feature_version()==225,"version");
   var cfg=new Native.Config {width=16,height=16,levels=8,dwarves=3,seed=42};
   var w=Native.df_create(ref cfg);Check(w!=IntPtr.Zero,"create");
   try {

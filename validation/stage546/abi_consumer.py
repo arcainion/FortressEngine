@@ -5,7 +5,7 @@ class Config(c.Structure):_fields_=[('width',U),('height',U),('levels',U),('dwar
 class Point(c.Structure):_fields_=[('x',I),('y',I),('z',I)]
 def bind(name,rest,*args):
  f=getattr(lib,name);f.restype=rest;f.argtypes=list(args);return f
-assert bind('df_abi_version',U)()==1 and bind('df_feature_version',U)()==224
+assert bind('df_abi_version',U)()==1 and bind('df_feature_version',U)()==225
 create=bind('df_create',P,c.POINTER(Config));destroy=bind('df_destroy',None,P)
 group=bind('df_abandon_structural_construction_group',I,P,c.POINTER(Point),I)
 w=create(c.byref(Config(8,8,8,1,42)));assert w
@@ -14,7 +14,7 @@ try:
  assert group(None,points,2)==-1
  assert group(w,None,2)==-1 and group(w,points,0)==-1 and group(w,points,33)==-1
  assert group(w,points,2)==-2
- print('PUBLIC_GROUP_ABI_PASS feature=224 abi=1 negative input contract')
+ print('PUBLIC_GROUP_ABI_PASS feature=225 abi=1 negative input contract')
 finally:destroy(w)
 
 # Exercise successful public calls on the actual shared library, without

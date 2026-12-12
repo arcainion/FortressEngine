@@ -5,7 +5,7 @@ P=C.c_void_p; I=C.c_int32; U=C.c_uint64
 class Config(C.Structure): _fields_=[('width',I),('height',I),('levels',I),('dwarves',I),('seed',C.c_uint32)]
 def bind(name, ret, *args):
  f=getattr(L,name);f.argtypes=args;f.restype=ret;return f
-assert bind('df_abi_version',I)()==1 and bind('df_feature_version',I)()==224
+assert bind('df_abi_version',I)()==1 and bind('df_feature_version',I)()==225
 create=bind('df_create',P,C.POINTER(Config));destroy=bind('df_destroy',None,P)
 query=bind('df_get_structural_overload',I,P,C.POINTER(I),C.POINTER(I),C.POINTER(U))
 apply=bind('df_apply_structural_overload',I,P,I,I)

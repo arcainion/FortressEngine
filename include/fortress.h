@@ -111,6 +111,12 @@ DF_API int32_t DF_CALL df_enable_stair_reconstruction(DFWorld*);
 // Opt-in policy: explicit stair removal suppresses rebuilding; physical explicit walls may rebuild.
 DF_API int32_t DF_CALL df_enable_reconstruction_policy(DFWorld*);
 DF_API int32_t DF_CALL df_enable_general_reconstruction(DFWorld*);
+// Feature 225: initial opt-in only, after general reconstruction and before
+// explicit construction. Claims persist during suppression until abandonment.
+DF_API int32_t DF_CALL df_enable_strict_repair_claims(DFWorld*);
+DF_API int32_t DF_CALL df_get_strict_repair_claims(const DFWorld*);
+// 1 claimed (original UID), 0 no claim (UID 0), -2 disabled, -1 invalid.
+DF_API int32_t DF_CALL df_get_strict_repair_claim(const DFWorld*,int32_t,int32_t,int32_t,int32_t*);
 // Explicit construction provenance: 0 absent, 1 initial pending, 2 live, 3 destroyed, 4 pending repair.
 // Outputs recipe and historical/current physical kit UID (0 if no kit has been incorporated).
 DF_API int32_t DF_CALL df_get_construction_provenance(const DFWorld*,int32_t,int32_t,int32_t,int32_t*,int32_t*);

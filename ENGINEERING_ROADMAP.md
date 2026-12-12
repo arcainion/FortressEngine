@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.7 — Persistent strict original repair claims
+
+**IMPLEMENTED / CI PENDING / SERIES OPEN.** v2h.6 compatibility gates recovered, all 13 triggered workflows PASS. Feature225 / ABI1 / 292 exports, opt-in outer envelope172 / journal210, derived physical ownership claims; suppression retains original, permanent abandonment releases, no spare substitution. Stage547 candidate qualification and scope: [engineering report](ENGINEERING_V35_8D4D2H_7.md).
+
+---
+
 # Current v0.35.8d.4d.2h.5 — Public atomic grouped cancellation
 
 **SERIES OPEN / ADDITIVE ABI QUALIFICATION PENDING.** Parent all50 workflows PASS, Stage545 502 exhaustive allocation faults PASS across Clang/MSVC. Public grouped abandonment 1..32 sites, feature224/ABI1/289 exports, journal208/209 framed group, save171 unchanged, C# binding; Stage546 exhaustive actual carried-group rollback and malformed frame rejection. Strict original repair claim policy deferred to separate persisted opt-in. See `ENGINEERING_V35_8D4D2H_5.md`.
