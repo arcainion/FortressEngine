@@ -1,6 +1,7 @@
 {
   "functions": [
     "df_abandon_structural_construction",
+    "df_abandon_structural_construction_group",
     "df_abi_version",
     "df_add_heat",
     "df_add_magma",
@@ -1973,7 +1974,7 @@
       ]
     }
   ],
-  "signature_count": 288,
+  "signature_count": 289,
   "record_count": 39,
   "field_count": 274
 }

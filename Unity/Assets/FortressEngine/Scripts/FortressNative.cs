@@ -186,6 +186,13 @@ namespace FortressEngine {
 
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_copy_structural_history(IntPtr world,[Out] StructuralHistoryEvent[] events,int capacity,out uint omitted);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_abandon_structural_construction(IntPtr world,int x,int y,int z);
+ // Feature >=224. Pass a validated array of 1..32 distinct sites.
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_abandon_structural_construction_group(IntPtr world,Point[] sites,int count);
+ public static int AbandonConstructionGroup(IntPtr world,Point[] sites) {
+  if(world==IntPtr.Zero || sites==null || sites.Length<1 || sites.Length>32) return -1;
+  if(df_feature_version()<224) return -2;
+  return df_abandon_structural_construction_group(world,sites,sites.Length);
+ }
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_enable_general_reconstruction(IntPtr world);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_set_reconstruction_enabled(IntPtr world,int x,int y,int z,int enabled);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_get_reconstruction_enabled(IntPtr world,int x,int y,int z,out int enabled);

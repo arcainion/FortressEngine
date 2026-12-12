@@ -1,3 +1,11 @@
+# Current v0.35.8d.4d.2h.5 — Public atomic grouped cancellation
+
+**SERIES OPEN / ADDITIVE ABI QUALIFICATION PENDING.** Parent all50 workflows PASS, Stage545 502 exhaustive allocation faults PASS across Clang/MSVC. Public grouped abandonment 1..32 sites, feature224/ABI1/289 exports, journal208/209 framed group, save171 unchanged, C# binding; Stage546 exhaustive actual carried-group rollback and malformed frame rejection. Strict original repair claim policy deferred to separate persisted opt-in. See `ENGINEERING_V35_8D4D2H_5.md`.
+
+**Next:** reconcile Stage546 and cumulative feature/version/ABI regressions; positive native and managed consumer, group size/journal caps, strict claim policy. Fresh licensed Unity outstanding.
+
+---
+
 # Current v0.35.8d.4d.2h.4 — Cross-platform lifecycle transaction stabilization
 
 **SERIES OPEN / MSVC REGRESSION CORRECTION PENDING QUALIFICATION.** Parent 46/49 workflows PASS; Stage542–544 Clang all modes PASS, active repair suppression PASS both compilers, MSVC cancellation/group fault runs fail-fast 0xC0000409. Remove named-return rollback world move path, restore single-site direct transaction, preserve group core and command125; Stage545 exhaustive scalar fault and mixed group qualification, diagnostic phase/index in Stage542–544. See `ENGINEERING_V35_8D4D2H_4.md`.

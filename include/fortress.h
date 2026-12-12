@@ -351,6 +351,10 @@ DF_API int32_t DF_CALL df_get_nav_stats(const DFWorld*,DFNavStats*);
 typedef struct {uint32_t attempts,accepted,fallbacks,operations;} DFPortalWorkStats;
 DF_API int32_t DF_CALL df_get_portal_work_stats(const DFWorld*,DFPortalWorkStats*);
 typedef struct {int32_t x,y,z;} DFPoint;
+/* Feature 224: atomically abandon 1..32 distinct unfinished/destroyed sites.
+   -1 invalid arguments/duplicates; -2 absent/live/ineligible or journal full;
+   -3 allocation failure. Caller order is retained. No partial edit on error. */
+DF_API int32_t DF_CALL df_abandon_structural_construction_group(DFWorld*,const DFPoint* sites,int32_t count);
 DF_API int32_t DF_CALL df_get_bridge_span(const DFWorld*,int32_t x,int32_t y,int32_t z,DFPoint* first,DFPoint* last);
 /* Free spatial workshop designation; one physical stone -> one block (type 3).
    One active order per workshop. df_cancel_wall cancels either order kind. */
