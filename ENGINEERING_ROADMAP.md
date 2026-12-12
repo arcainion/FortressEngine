@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.8 — Concurrent strict repair ownership and active cancellation
+
+**IMPLEMENTED / CI PENDING / SERIES OPEN.** v2h.7 Stage547 and 51/52 workflows PASS; Windows ABI marker stale despite 292 exports and 433/433 replays. Strict-only explicit construction admission correction; Stage548 concurrent claims, active suppression, atomic abandonment, malformed ownership and deterministic recovery. Feature225 / ABI1 / 292 exports / envelope172 / journal210 unchanged. [Engineering report](ENGINEERING_V35_8D4D2H_8.md).
+
+---
+
 # Current v0.35.8d.4d.2h.7 — Persistent strict original repair claims
 
 **IMPLEMENTED / CI PENDING / SERIES OPEN.** v2h.6 compatibility gates recovered, all 13 triggered workflows PASS. Feature225 / ABI1 / 292 exports, opt-in outer envelope172 / journal210, derived physical ownership claims; suppression retains original, permanent abandonment releases, no spare substitution. Stage547 candidate qualification and scope: [engineering report](ENGINEERING_V35_8D4D2H_7.md).

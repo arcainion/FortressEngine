@@ -1,0 +1,9 @@
+# v0.35.8d.4d.2h.8 — Concurrent strict repair ownership and active cancellation
+
+Baseline d18f75142be66fc651415580effbd87af096e4a4: 51/52 workflows PASS. Stage547 Clang/MSVC both PASS, Stage481 PASS, all 16 Stage496 native shards PASS. Stage496 DLL emitted ALL_NATIVE_EXPORTS_PASS 292, 20,000 paired ticks, 10,000 continuous ticks, 433/433 replay; obsolete expected marker 289 prevented foundation/aggregate. Correct marker to 292; do not waive any other gate.
+
+Production strict policy now excludes legacy implicit construction workshops (recipe7 without explicit constructionTargets mapping), at activation, new workshop admission and strict checkpoint audit. This prevents untracked destroyed provenance in strict worlds. Disabled legacy behavior unchanged; explicit structural wall designation is the supported alternative. Feature225/ABI1/292 exports/envelope172/journal210 unchanged.
+
+Stage548 adds three executable modes: explicit-only admission and forged-wrapper rejection; genuine carried floor repair suppression with exhaustive scalar allocation injection, physical UID retention, retry and replay; dual real wall overloads, simultaneous exclusive claims, active plus suppressed group abandonment with exhaustive injection, mixed live rejection, valid-checksum legacy inner duplicate/consumed UID cases, overlapping resumed repair with original UIDs. Malformed ownership cases use intentionally edited legacy provenance, not live simulation. Current candidate CI pending; no local build claimed. No new licensed Unity execution.
+
+Next: reconcile Stage548 and Stage496 results; extend unavailable original scenarios (disconnected or flooded material), strict bridge/column/stair and full recovery modes; bound lookup work and audit memory at maximum scale. Explicit implicit-workshop exclusion is a compatibility decision scoped only to opt-in strict worlds.
