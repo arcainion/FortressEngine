@@ -1,3 +1,11 @@
+# Current v0.35.8d.4d.2g.5.30 — Installed-floor disaster integration and platform evidence audit
+
+**SERIES OPEN / MANAGED PREFLIGHT PASS / LICENSED UNITY PENDING.** Stage538 actual MSVC DLL/.NET consumer PASS at tick 233, frozen inputs verified. Stage539 adds public-command bounded floor-haul synchronization and concurrent installed-floor burial recovery, independent v5 archive audit and mutation suite. See `ENGINEERING_V35_8D4D2G5_30.md`. Production unchanged.
+
+**Next:** reconcile Stage539, resolve installed-floor burial scope, audit licensed Unity `platform-evidence.zip`, obtain owner approval and formal closure.
+
+---
+
 # Current v0.35.8d.4d.2g.5.29 — Native evidence consolidation and managed platform preflight
 
 **SERIES OPEN / NATIVE CANDIDATE QUALIFIED / PLATFORM PENDING.** Stage537 8/8 PASS both compilers; max repeated and dual rescue, independent installed floors original-kit restoration validated. Cumulative native 40/40 workflows at unchanged production baseline; corrected Stage533–537 38/38 cases. Stage538 adds managed v5 overload recovery against actual DLL and frozen Windows input preflight; licensed Unity NOT_RUN. Use `Qualify-WindowsUnity-V5.ps1`. See `ENGINEERING_V35_8D4D2G5_29.md`.
