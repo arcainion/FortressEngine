@@ -39,6 +39,7 @@ jobs:
           git diff --exit-code -- validation/platform/abi_exports.generated.h validation/platform/abi_contract.json validation/platform/abi_layout.generated.h validation/platform/FortressPlatformLayouts.generated.cs
           python3 validation/stage516/abi_consumer.py "$PWD/build/libFortressEngine.so" | tee evidence/abi.log
           python3 validation/stage546/abi_consumer.py "$PWD/build/libFortressEngine.so" | tee evidence/group-abi.log
+          LD_LIBRARY_PATH="$PWD/build:${LD_LIBRARY_PATH:-}" dotnet run --project validation/stage546/GroupSmoke.csproj -c Release 2>&1 | tee evidence/managed-group.log
           failed=0
           for mode in public; do
             echo "RUN $mode"
@@ -75,6 +76,9 @@ jobs:
           python validation/stage516/abi_consumer.py (Resolve-Path build/Release/FortressEngine.dll).Path 2>&1 | Tee-Object evidence/abi.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python validation/stage546/abi_consumer.py (Resolve-Path build/Release/FortressEngine.dll).Path 2>&1 | Tee-Object evidence/group-abi.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:PATH = (Resolve-Path build/Release).Path + ';' + $env:PATH
+          dotnet run --project validation/stage546/GroupSmoke.csproj -c Release 2>&1 | Tee-Object evidence/managed-group.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $failed=0
           foreach ($mode in @('public')) {

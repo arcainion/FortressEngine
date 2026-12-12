@@ -42,4 +42,28 @@ static int public_group(){
  CHECK(cr==7&&fr==7&&cu!=fu&&std::set<int>({cu,fu})==std::set<int>({1,2})&&n->items.size()==2&&checkpoint(n)&&replay_equal(n,origin)&&paged_exact(n));
  std::cout<<"PUBLIC_GROUP frame=208,209,209 malformed_rejected=12 invalid_inputs=6 canonical_legacy_equivalence=PASS physical_uid_set=PASS replay=PASS tick="<<n->s.tick<<"\n";return 0;
 }
-int main(){lifecycle_diagnostics();std::cout<<std::unitbuf;std::cerr<<std::unitbuf;int rc=public_group();if(!rc)std::cout<<"PASS Stage546 public group\n";return rc;}
+// A deliberately synthetic journal prefix isolates the exact cap boundary;
+// physical sites are admitted via the real public API. Only the suffix is
+// replayed; the synthetic prefix is not a historical replay receipt.
+static int maximum_group(){
+ DFConfig cfg{32,32,8,3,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();
+ CHECK(modes(n)&&!df_enable_structural_history(n));
+ int z=n->dwarves[0].z;std::vector<DFPoint> sites;
+ for(int y=2;y<30&&sites.size()<32;y+=3)for(int x=2;x<30&&sites.size()<32;x+=3){
+  if(df_designate_structural_wall(n,x,y,z,4)==0){CHECK(state(n,x,y,z,1,7,0));sites.push_back({x,y,z});}
+ }
+ CHECK(sites.size()==32&&!df_audit_logistics(n));auto cp=snap(n);CHECK(!cp.empty()&&!df_journal_begin(n));
+ DFCommand marker{n->s.tick,127,0,0,0};
+ n->journal.assign(999968,marker);
+ CHECK(df_abandon_structural_construction_group(n,sites.data(),32)==-2&&n->recording&&n->journal.size()==999968&&snap(n)==cp);
+ CHECK(std::all_of(n->journal.begin(),n->journal.end(),[&](const DFCommand& c){return c.tick==marker.tick&&c.kind==marker.kind&&c.a==0&&c.b==0&&c.c==0;}));
+ n->journal.pop_back();
+ CHECK(!df_abandon_structural_construction_group(n,sites.data(),32)&&n->recording&&n->journal.size()==1000000&&!df_audit_logistics(n));
+ CHECK(std::all_of(n->journal.begin(),n->journal.begin()+999967,[&](const DFCommand& c){return c.tick==marker.tick&&c.kind==marker.kind&&c.a==0&&c.b==0&&c.c==0;}));
+ const auto* frame=n->journal.data()+999967;CHECK(frame[0].tick==n->s.tick&&frame[0].kind==208&&frame[0].a==32&&!frame[0].b&&!frame[0].c);
+ for(int i=0;i<32;++i){auto p=sites[i];CHECK(state(n,p.x,p.y,p.z,0,0,0)&&frame[i+1].tick==n->s.tick&&frame[i+1].kind==209&&frame[i+1].a==n->index(p.x,p.y,p.z)&&!frame[i+1].b&&!frame[i+1].c);}
+ auto after=snap(n);World rp(df_replay(cp.data(),uint32_t(cp.size()),frame,33,n->s.tick),df_destroy);CHECK(rp&&snap(rp.get())==after&&!df_audit_logistics(rp.get())&&checkpoint(n));
+ World silent(df_load(cp.data(),uint32_t(cp.size())),df_destroy);CHECK(silent&&!silent->recording&&!df_abandon_structural_construction_group(silent.get(),sites.data(),32)&&!df_journal_count(silent.get())&&snap(silent.get())==after);
+ std::cout<<"PUBLIC_GROUP_CAP sites=32 journal=1000000 insufficient_space_rollback=PASS exact_capacity=PASS suffix_replay=PASS recording_disabled=PASS\n";return 0;
+}
+int main(){lifecycle_diagnostics();std::cout<<std::unitbuf;std::cerr<<std::unitbuf;int rc=public_group();if(!rc)rc=maximum_group();if(!rc)std::cout<<"PASS Stage546 public group\n";return rc;}

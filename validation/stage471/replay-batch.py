@@ -6,16 +6,16 @@ root=Path(__file__).resolve().parents[1]
 def one(libpath, rel):
     if not __debug__: raise RuntimeError("replay assertions require Python without -O")
     spec=importlib.util.spec_from_file_location('helpers',root/'fe317-compare-replay.py');h=importlib.util.module_from_spec(spec);spec.loader.exec_module(h)
-    lib=h.engine(libpath);assert lib.df_feature_version()==223
+    lib=h.engine(libpath);assert lib.df_feature_version()==224, 'expected native feature 224'
     src=root/rel;initial=src.read_bytes();expected=src.with_suffix('.expected').read_bytes();j=src.with_suffix('.journal').read_bytes();tick,n=struct.unpack_from('<II',j);assert len(j)==8+n*20
     cmds=(h.Command*n)(*(h.Command(*r) for r in struct.iter_unpack('<Iiiii',j[8:])))
-    assert h.replay(lib,initial,cmds,tick)==expected
+    assert h.replay(lib,initial,cmds,tick)==expected, 'historical replay bytes differ'
     lib.df_load.argtypes=[C.c_void_p,C.c_uint32];lib.df_load.restype=C.c_void_p
-    w=lib.df_load(expected,len(expected));assert w
+    w=lib.df_load(expected,len(expected));assert w, 'historical checkpoint rejected'
     try:
-        assert lib.df_audit_logistics(w)==0
+        assert lib.df_audit_logistics(w)==0, 'historical checkpoint logistics audit failed'
         size=C.c_uint32();assert lib.df_save_size(w,C.byref(size))==0
-        b=C.create_string_buffer(size.value);assert lib.df_save(w,b,size.value)==0 and b.raw==expected
+        b=C.create_string_buffer(size.value);assert lib.df_save(w,b,size.value)==0 and b.raw==expected, 'historical checkpoint roundtrip bytes differ'
     finally:lib.df_destroy(w)
     print('PASS '+rel,flush=True)
 def run(lib,rel,timeout):
