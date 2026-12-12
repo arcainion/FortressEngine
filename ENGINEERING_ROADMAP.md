@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.11 — Generalized original-material access
+
+**IMPLEMENTED / CI PENDING / SERIES OPEN.** v2h.10 55/55 workflows PASS; Stage550 1302 exhaustive cancellation faults and dual physical disaster recovery PASS. Generalized non-span strict connector discovery and scoped load authorization. Stage551 fresh-world public-command standalone bridge candidate. [Engineering report](ENGINEERING_V35_8D4D2H_11.md).
+
+---
+
 # Current v0.35.8d.4d.2h.10 — Strict autonomous terrain recovery integration
 
 **IMPLEMENTED / CI PENDING / SERIES OPEN.** v2h.9 54/54 workflows PASS, 642 exhaustive rollback points, Stage549 maximum-world direct repair and dry/flooded isolation PASS. Strict terrain connector admission/audit/reconciliation, immediate suppression cancellation; Stage550 dual retained-disaster original claims, worker replacement and rollback candidates. [Engineering report](ENGINEERING_V35_8D4D2H_10.md).

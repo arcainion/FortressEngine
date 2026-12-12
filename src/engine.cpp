@@ -34,6 +34,8 @@ static void collect_demolition_hazards(DFWorld* w);
 static void schedule_bridge_spans(DFWorld* w);
 // Supply outer envelope geometry to nested legacy validation on this thread only.
 static thread_local const std::map<int,int>* bridgeLoadPlans=nullptr;
+// Only envelope172 may authorize generalized strict terrain records in its inner bridge envelope.
+static thread_local bool strictTerrainLoad=false;
 static thread_local const std::set<int>* naturalStairLoadPairs=nullptr;
 static thread_local bool bridgeLoadAutomatic=false, bridgeLoadAccess=false, bridgeLoadDrain=false, bridgeLoadBottom=false;
 struct BridgeLoadScope {
@@ -2924,14 +2926,38 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   return true;
  }
  bool terrain_original_only()const{return concurrentTerrainRecovery||(pinnedGoalRecovery&&(pinnedTerrainKit>=0||(fairGoalRecovery&&deferredTerrainKit>=0)));}
+ // Non-span repairs share the authoritative construction/provenance ledger.
+ // Registered span decks and their support columns retain historical priority.
+ bool strict_nonbridge_target(int a)const{
+  return bridge_span(a).first<0&&!bridge_column_site(a);
+ }
+ int strict_nonbridge_goal_target(int id,bool pendingOnly)const{
+  if(!strictRepairClaims||!generalizedFrontierRecovery||id<0||id>=int(items.size())||items[id].type!=4)return -1;
+  for(auto e:constructionTargets){
+   int a=e.second;if(!strict_nonbridge_target(a))continue;
+   if(strict_repair_original(a)==id)return a;
+   if(!pendingOnly){
+    auto b=builtKits.find(a);if(b!=builtKits.end()&&b->second.item==id)return a;
+    auto c=columnKits.find(a);if(c!=columnKits.end()&&c->second==id)return a;
+    auto s=surfaceKits.find(a);if(s!=surfaceKits.end()&&s->second==id)return a;
+   }
+  }return -1;
+ }
+ bool strict_nonbridge_recovery_pending()const{
+  if(!strictRepairClaims||!generalizedFrontierRecovery)return false;
+  for(auto e:constructionTargets)if(strict_nonbridge_target(e.second)&&!suppressedReconstruction.count(e.second)&&strict_repair_original(e.second)>=0)return true;
+  return false;
+ }
  bool terrain_goal_known(int id)const{
   if(id<0||id>=int(items.size())||items[id].type!=4)return false;
+  if(strict_nonbridge_goal_target(id,false)>=0)return true;
   for(auto e:surfaceKits)if(e.second==id&&bridge_span(e.first).first>=0)return true;
   for(auto e:pendingInfrastructureRepair)if(e.second==id&&bridge_span(e.first).first>=0)return true;
   return false;
  }
  bool terrain_goal_pending(int id)const{
   if(id<0||id>=int(items.size())||items[id].type!=4||items[id].state==4)return false;
+  int target=strict_nonbridge_goal_target(id,true);if(target>=0)return !suppressedReconstruction.count(target);
   for(auto e:surfaceKits)if(e.second==id&&destroyedSurfaces.count(e.first)){auto span=bridge_span(e.first);return span.first>=0&&bridge_intent(span.first)==0&&!suppressedReconstruction.count(e.first);}
   for(auto e:pendingInfrastructureRepair)if(e.second==id){auto span=bridge_span(e.first);return span.first>=0&&bridge_intent(span.first)==0&&!suppressedReconstruction.count(e.first);}
   return false;
@@ -3002,6 +3028,8 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  // Original deck kit identifies a repair-frontier project (kit2 == -1).
  // This record never claims a spare, nor changes the existing 16-pair limit.
  int frontier_repair_stage(int id)const{
+  int other=strict_nonbridge_goal_target(id,true);
+  if(other>=0)return suppressedReconstruction.count(other)?-1:reconstruction_stage(other);
   for(const auto& e:surfaceKits)if(e.second==id&&destroyedSurfaces.count(e.first)&&bridge_span(e.first).first>=0){
    if(strictRepairClaims&&suppressedReconstruction.count(e.first))continue;
    int stage=reconstruction_stage(e.first);if(stage>=0&&structuralWorkshops.at(stage).recipe==13&&bridge_stage(e.first,stage)&&bridge_intent(bridge_span(e.first).first)==0)return stage;
@@ -3010,8 +3038,11 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  bool frontier_repair_live(const TerrainAccessDig& q,int origin,int& remaining){
   if(!frontierTerrainRecovery||q.kit2!=-1||q.kit1<0||q.kit1>=int(items.size()))return false;
   int stage=frontier_repair_stage(q.kit1);if(stage<0||!freeStockpiles.count(stage)||!walkable(stage)||!salvage_open(stage)||tiles[stage].stairs||connected(origin,stage))return false;
-  int target=construction_target(stage);if(suppressedReconstruction.count(target)||!bridge_segment_supported(target)||!construction_terrain_clear(stage))return false;
-  auto span=bridge_span(target);if(stage==span.first||stage==span.second){if(!bridge_bank(stage))return false;}else if(!bridge_deck_stage(target,stage)||!bridge_segment_supported(stage))return false;
+  int target=construction_target(stage);if(suppressedReconstruction.count(target)||!construction_terrain_clear(stage))return false;
+  if(!(strictRepairClaims&&generalizedFrontierRecovery&&strict_nonbridge_target(target))){
+   if(!bridge_segment_supported(target))return false;
+   auto span=bridge_span(target);if(stage==span.first||stage==span.second){if(!bridge_bank(stage))return false;}else if(!bridge_deck_stage(target,stage)||!bridge_segment_supported(stage))return false;
+  }
   const auto& v=items[q.kit1];if(v.type!=4||(v.state!=0&&v.state!=3)||v.worker||!materialAvailable[4].count(q.kit1)||unsafe_item_source(q.kit1))return false;
   std::vector<int> path;return terrain_access_route(origin,v.tile,remaining,path)&&terrain_access_route(q.far,stage,remaining,path);
  }
@@ -3302,9 +3333,44 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   }
   remaining-=initial-search;return none;
  }
+ // Generalized non-span access uses the same persisted connector, route
+ // preflight, footprint exclusion and natural-stair transaction as bridge work.
+ // Search is bounded by the caller's 4096-operation budget, in staging order.
+ TerrainAccessDig find_strict_nonbridge_access(size_t i,int origin,int& remaining){
+  TerrainAccessDig none;if(!strict_nonbridge_recovery_pending()||remaining<=0)return none;
+  int search=remaining-std::min(1024,remaining/4),initial=search;
+  std::vector<int> goals;auto p=pos(origin);
+  for(auto e:constructionTargets){
+   if(search<=0||goals.size()>=64)break;--search;--budget;++work.expansions;
+   int id=strict_repair_original(e.second);if(id<0||!strict_nonbridge_target(e.second)||!terrain_goal_allowed(id))continue;
+   const auto& v=items[id];if(v.type!=4||(v.state!=0&&v.state!=3)||v.worker||!materialAvailable[4].count(id)||unsafe_item_source(id))continue;
+   if(!freeStockpiles.count(e.first)||!construction_terrain_clear(e.first)||connected(origin,e.first)==connected(origin,v.tile))continue;
+   goals.push_back(id);
+  }
+  if(goals.empty()){remaining-=initial-search;return none;}
+  if(downwardTerrainRecovery&&natural_stair_occupied()<naturalStairLimit&&p[2]>=2){
+   int descent=std::min(2048,search/2),before=descent;
+   for(int radius=0;radius<=16&&descent>0;++radius)for(int dy=-radius;dy<=radius&&descent>0;++dy)for(int dx=-radius;dx<=radius&&descent>0;++dx){
+    if(std::abs(dx)+std::abs(dy)!=radius)continue;--descent;--budget;++work.expansions;
+    int face=index(p[0]+dx,p[1]+dy,p[2]);if(face<0||!connected(origin,face))continue;
+    int wall=neighbors(face)[4];if(!natural_stair_candidate(wall,int(i)))continue;auto ns=neighbors(wall);
+    for(int k=0;k<4&&descent>0;++k){int far=ns[k];if(!salvage_open(far)||!walkable(far)||connected(origin,far))continue;
+     for(int id:goals){if(descent<=0)break;--descent;--budget;++work.expansions;
+      TerrainAccessDig q{wall,face,far,id,-1,int(i+1),0};std::vector<int> route;
+      if(downward_live(q,origin,descent,route)){search-=before-descent;remaining-=initial-search;return q;}
+     }
+    }
+   }search-=before-descent;
+  }
+  if(stagedTerrainRecovery&&search>0)none=find_staged_terrain(i,origin,goals,search,true);
+  remaining-=initial-search;return none;
+ }
  TerrainAccessDig find_terrain_access(size_t i,int origin,int& remaining){
-  TerrainAccessDig result;if(!terrainAccessRecovery||remaining<=0||!bridge_disaster_pending()||salvageProject.lower>=0||deliveryKit>=0)return result;
+  TerrainAccessDig result;if(!terrainAccessRecovery||remaining<=0||salvageProject.lower>=0||deliveryKit>=0)return result;
+  bool span=bridge_disaster_pending();
+  if(!span&&!strict_nonbridge_recovery_pending())return result;
   unsigned alive=0;for(const auto& d:dwarves)if(d.health)++alive;if(alive!=1&&!concurrentTerrainRecovery)return result;
+  if(!span)return find_strict_nonbridge_access(i,origin,remaining);
   if(recoveryLiveness){auto q=find_cross_level_descent(i,origin,remaining);if(q.wall>=0)return q;}
   if(crossLevelRecovery){auto q=find_cross_level_recovery(i,origin,remaining);if(q.wall>=0)return q;}
   if(saturatedHorizontalRecovery&&natural_stair_occupied()==naturalStairLimit){auto q=find_saturated_horizontal(i,origin,remaining);if(q.wall>=0)return q;}
@@ -3485,7 +3551,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   if(!terrainAccessRecovery)return false;
   reconcile_terrain_goal();
   if(terrainAccessDig.worker&&terrainAccessDig.worker!=int(i+1))return false;
-  if(!bridge_disaster_pending()||salvageProject.lower>=0||deliveryKit>=0){terrainAccessDig={};return false;}
+  if((!bridge_disaster_pending()&&!strict_nonbridge_recovery_pending())||salvageProject.lower>=0||deliveryKit>=0){terrainAccessDig={};return false;}
   int remaining=std::min(4096,budget);if(remaining<=0)return false;
   auto q=terrainAccessDig;bool fresh=q.wall<0;const bool scheduled=fresh;
   if(fresh){if((s.tick+i)%10!=0)return false;if(fairGoalRecovery&&!concurrentTerrainRecovery&&std::count_if(dwarves.begin(),dwarves.end(),[](const auto& d){return d.health>0;})!=1)return false;try{q=find_terrain_access(i,origin,remaining);}catch(...){if(naturalStairRecovery)reservation_preflight_failed();throw;}if(q.wall<0){terrain_fair_search_result(false);return false;}if(!corridorTerrainRecovery)terrainAccessDig=q;}
@@ -7294,6 +7360,9 @@ DFWorld* DF_CALL df_load(const uint8_t* data,uint32_t len){
   require(!bridgeLoadPlans);auto inner=r.u();require(inner>=84&&uint64_t(inner)+16==len);
   Reader tail{data+len-4,4};require(tail.u()==checksum(data,len-4));
   Reader nested{data+r.at,inner};require(nested.u()==0x46534644&&nested.u()<172);
+  // Inner envelope validates terrain records before the outer flag is set.
+  // Scope authorization to this decode only; legacy envelopes cannot opt in.
+  require(!strictTerrainLoad);struct StrictLoadScope{StrictLoadScope(){strictTerrainLoad=true;}~StrictLoadScope(){strictTerrainLoad=false;}} strictScope;
   std::unique_ptr<DFWorld> w(df_load(data+r.at,inner));require(w&&!w->strictRepairClaims);
   w->strictRepairClaims=true;require(w->strict_repair_claims_valid()&&w->audit_logistics());return w.release();
  }
@@ -7324,7 +7393,7 @@ DFWorld* DF_CALL df_load(const uint8_t* data,uint32_t len){
   require(uint64_t(r.at)+inner+4==len);require(version!=126||!intents.empty());BridgeLoadScope scope(&plans,version>=125,version>=127,version>=135,version>=141,version>=147?&natural:nullptr);std::unique_ptr<DFWorld> w(df_load(data+r.at,inner));require(w&&w->bridgePlans==plans&&w->graphSupport&&w->surfaceDebris&&w->dynamicConstructionStaging&&w->structuralNutrition);
   for(auto e:w->constructionTargets){auto j=w->structuralWorkshops.find(e.first);require(j!=w->structuralWorkshops.end());if(w->bridge_span(e.second).first>=0)require(j->second.recipe==13&&w->bridge_stage(e.second,e.first));if(w->bridge_span(e.first).first>=0)require(j->second.recipe==13&&w->bridge_stage(e.second,e.first)&&w->bridge_span(e.second).first>=0);}
   for(int a:w->structuralStockpiles)if(w->bridge_span(a).first>=0)require(w->constructionTargets.count(a)&&w->structuralWorkshops.at(a).recipe==13);
-  if(version>=127)require(w->generalReconstruction&&w->staircaseSupport);w->managedSalvageProjects=version>=128;w->resilientSalvageProjects=version>=129;w->transactionalSupportSalvage=version>=130;w->cascadingBridgeRecovery=version>=131;w->clearanceAwareRecovery=version>=132;w->accessReassignment=version>=133;w->cancelledAccessHauls=hints;for(auto h:hints)require(h.kit<0?(h.worker==0&&h.tick==0):(h.kit<int(w->items.size())&&w->items[h.kit].type==4&&h.worker>0&&h.worker<=int(w->dwarves.size())&&h.tick<=w->s.tick));w->salvageProject=project;w->salvageCursor=cursor;require(w->salvage_project_valid());for(auto i:intents)if(i.second==2)require(!w->bridge_pending(i.first,plans.at(i.first)));w->bridgeIntent=std::move(intents);w->clearanceLifecycle=version>=134;w->autonomousClearance=std::move(clearance);w->perProjectClearance=version>=135;w->exhaustionRecovery=version>=136;w->fairClearanceRecovery=version>=137;w->survivableBridgeRecovery=version>=138;w->componentBridgeRecovery=version>=139;w->crossClaimRecovery=version>=140;w->bottomUpRecovery=version>=141;w->gravityMaterialDelivery=version>=142;w->saturatedStairRecovery=version>=143;w->dependencyDeckRecovery=version>=144;w->hardenedDeckRecovery=version>=145;w->terrainAccessRecovery=version>=146;w->naturalStairRecovery=version>=147;w->corridorTerrainRecovery=version>=148;w->turningTerrainRecovery=version>=149;w->exclusiveTerrainRecovery=version>=150;w->stagedTerrainRecovery=version>=151;w->dynamicTerrainRecovery=version>=152;w->transitTerrainRecovery=version>=153;w->frontierTerrainRecovery=version>=154;w->generalizedFrontierRecovery=version>=155;w->geologicalDegradation=version>=156;w->downwardTerrainRecovery=version>=157;w->capacityAwareTerrainRecovery=version>=158;w->multistageDownwardRecovery=version>=159;w->saturatedHorizontalRecovery=version>=160;w->mixedDirectionRecovery=version>=161;w->pinnedGoalRecovery=version>=162;w->deepDescentRecovery=version>=163;w->fairGoalRecovery=version>=164;w->globalStairReservations=version>=165;w->concurrentTerrainRecovery=version>=166;w->concurrentTopologyRecovery=version>=167;w->concurrentDisasterRecovery=version>=168;w->crossLevelRecovery=version>=169;w->recoveryLiveness=version>=170;w->secondaryTerrainDig=secondary;w->secondaryPinnedKit=secondaryPin;w->secondaryDeferredKit=secondaryDeferred;w->secondaryMisses=secondaryMisses;w->secondarySearches=secondarySearches;w->stairClaims=claims;w->pinnedTerrainKit=pinnedKit;w->deferredTerrainKit=deferredKit;w->terrainGoalMisses=goalMisses;w->deferredTerrainSearches=deferredSearches;require(!w->geologicalDegradation||(w->coupledHeat&&w->phaseEnabled));w->geologicalDamage=std::move(geo);w->naturalStairs=std::move(natural);require(w->natural_stairs_valid());w->terrainAccessDig=terrainDig;require(w->terrain_access_record_valid());w->deliveryKit=deliveryKit;w->deliveryShaft=deliveryShaft;w->deliveryTemporaryStage=deliveryTemporaryStage;require(w->gravity_delivery_valid()&&(!w->gravityMaterialDelivery||w->surfaceGravity));require(!w->survivableBridgeRecovery||w->structuralNutritionReservations);w->clearanceOwners=std::move(owners);require(w->clearance_ownership_valid()&&w->gravity_delivery_valid());
+  if(version>=127)require(w->generalReconstruction&&w->staircaseSupport);w->managedSalvageProjects=version>=128;w->resilientSalvageProjects=version>=129;w->transactionalSupportSalvage=version>=130;w->cascadingBridgeRecovery=version>=131;w->clearanceAwareRecovery=version>=132;w->accessReassignment=version>=133;w->cancelledAccessHauls=hints;for(auto h:hints)require(h.kit<0?(h.worker==0&&h.tick==0):(h.kit<int(w->items.size())&&w->items[h.kit].type==4&&h.worker>0&&h.worker<=int(w->dwarves.size())&&h.tick<=w->s.tick));w->salvageProject=project;w->salvageCursor=cursor;require(w->salvage_project_valid());for(auto i:intents)if(i.second==2)require(!w->bridge_pending(i.first,plans.at(i.first)));w->bridgeIntent=std::move(intents);w->clearanceLifecycle=version>=134;w->autonomousClearance=std::move(clearance);w->perProjectClearance=version>=135;w->exhaustionRecovery=version>=136;w->fairClearanceRecovery=version>=137;w->survivableBridgeRecovery=version>=138;w->componentBridgeRecovery=version>=139;w->crossClaimRecovery=version>=140;w->bottomUpRecovery=version>=141;w->gravityMaterialDelivery=version>=142;w->saturatedStairRecovery=version>=143;w->dependencyDeckRecovery=version>=144;w->hardenedDeckRecovery=version>=145;w->terrainAccessRecovery=version>=146;w->naturalStairRecovery=version>=147;w->corridorTerrainRecovery=version>=148;w->turningTerrainRecovery=version>=149;w->exclusiveTerrainRecovery=version>=150;w->stagedTerrainRecovery=version>=151;w->dynamicTerrainRecovery=version>=152;w->transitTerrainRecovery=version>=153;w->frontierTerrainRecovery=version>=154;w->generalizedFrontierRecovery=version>=155;w->geologicalDegradation=version>=156;w->downwardTerrainRecovery=version>=157;w->capacityAwareTerrainRecovery=version>=158;w->multistageDownwardRecovery=version>=159;w->saturatedHorizontalRecovery=version>=160;w->mixedDirectionRecovery=version>=161;w->pinnedGoalRecovery=version>=162;w->deepDescentRecovery=version>=163;w->fairGoalRecovery=version>=164;w->globalStairReservations=version>=165;w->concurrentTerrainRecovery=version>=166;w->concurrentTopologyRecovery=version>=167;w->concurrentDisasterRecovery=version>=168;w->crossLevelRecovery=version>=169;w->recoveryLiveness=version>=170;w->secondaryTerrainDig=secondary;w->secondaryPinnedKit=secondaryPin;w->secondaryDeferredKit=secondaryDeferred;w->secondaryMisses=secondaryMisses;w->secondarySearches=secondarySearches;w->stairClaims=claims;w->pinnedTerrainKit=pinnedKit;w->deferredTerrainKit=deferredKit;w->terrainGoalMisses=goalMisses;w->deferredTerrainSearches=deferredSearches;require(!w->geologicalDegradation||(w->coupledHeat&&w->phaseEnabled));w->geologicalDamage=std::move(geo);w->naturalStairs=std::move(natural);require(w->natural_stairs_valid());w->terrainAccessDig=terrainDig;w->strictRepairClaims=strictTerrainLoad;require(w->terrain_access_record_valid());w->strictRepairClaims=false;w->deliveryKit=deliveryKit;w->deliveryShaft=deliveryShaft;w->deliveryTemporaryStage=deliveryTemporaryStage;require(w->gravity_delivery_valid()&&(!w->gravityMaterialDelivery||w->surfaceGravity));require(!w->survivableBridgeRecovery||w->structuralNutritionReservations);w->clearanceOwners=std::move(owners);require(w->clearance_ownership_valid()&&w->gravity_delivery_valid());
   return w.release();
  }
  if(version!=113&&version!=114&&version!=115&&version!=116&&version!=117&&version!=118&&version!=119&&version!=120&&version!=121&&version!=122&&version!=123)return hazard_load(data,len);bool basalt=version>=118,itemHeat=version>=117,strength=version>=116,melt=version>=115,phase=version>=114;auto inner=r.u(),count=r.u(),cursor=r.u();require(count<=4194304&&inner>=84&&uint64_t(inner)+152+4ull*count+(phase?16+4ull*count:0)+(melt?16:0)<=len&&(cursor==UINT32_MAX||cursor<count));Reader tail{data+len-4,4};require(tail.u()==checksum(data,len-4));auto read64=[&](){uint64_t v=r.u();return v|(uint64_t(r.u())<<32);};auto added=read64(),removed=read64();DFEnvironmentalStats env{};

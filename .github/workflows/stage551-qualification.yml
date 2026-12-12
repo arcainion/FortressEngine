@@ -1,0 +1,92 @@
+name: Stage551 generalized strict original access
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'src/**'
+      - 'include/**'
+      - 'Unity/Assets/FortressEngine/Scripts/FortressNative.cs'
+      - 'validation/stage551/**'
+      - 'validation/stage542/**'
+      - 'validation/stage544/**'
+      - 'validation/stage535/**'
+      - 'validation/stage533/**'
+      - '.github/workflows/stage551-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  clang:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify frozen historical v5 closure
+        run: python3 validation/stage541/verify_closed.py --ref 2dc29ef451d65b1935a479ab49610666c80bef7b
+      - name: Compile production shared library and construction lifecycle transaction executable
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          git rev-parse HEAD > evidence/commit.txt
+          git rev-parse HEAD:src/engine.cpp > evidence/source-blob.txt
+          cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize'
+          cmake --build build --target FortressEngine --parallel 1 2>&1 | tee evidence/build.log
+          clang++ -std=c++17 -DDF_BUILD -Iinclude -O1 -gline-tables-only -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize validation/stage551/qualification.cpp -o evidence/probe
+          python3 validation/platform/audit_bindings.py | tee evidence/bindings.log
+          git diff --exit-code -- validation/platform/abi_exports.generated.h validation/platform/abi_contract.json validation/platform/abi_layout.generated.h validation/platform/FortressPlatformLayouts.generated.cs
+          python3 validation/stage516/abi_consumer.py "$PWD/build/libFortressEngine.so" | tee evidence/abi.log
+          python3 validation/stage547/abi_consumer.py "$PWD/build/libFortressEngine.so" | tee evidence/group-abi.log
+          failed=0
+          for mode in standalone; do
+            echo "RUN $mode"
+            if ! evidence/probe "$mode" 2>&1 | tee "evidence/$mode.log"; then
+              failed=1
+              if command -v gdb >/dev/null; then gdb --batch -ex run -ex bt --args evidence/probe "$mode" 2>&1 | tee "evidence/$mode-backtrace.log" || true; fi
+            elif ! grep -F 'PASS Stage551' "evidence/$mode.log"; then failed=1; fi
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage551-clang
+          path: evidence/
+  msvc:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Compile production construction lifecycle transaction executable
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          New-Item -ItemType Directory evidence | Out-Null
+          git rev-parse HEAD | Set-Content evidence/commit.txt
+          git rev-parse HEAD:src/engine.cpp | Set-Content evidence/source-blob.txt
+          cl /std:c++17 /EHsc /O1 /DNDEBUG /MD /bigobj /DDF_BUILD /Iinclude validation/stage551/qualification.cpp /Feevidence/probe.exe 2>&1 | Tee-Object evidence/build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake -S . -B build -G 'Visual Studio 17 2022' -A x64 -DBUILD_TESTING=OFF '-DCMAKE_CXX_FLAGS_RELEASE=/O1 /DNDEBUG /MD /bigobj'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake --build build --config Release --target FortressEngine --parallel 1 2>&1 | Tee-Object evidence/dll-build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python validation/stage516/abi_consumer.py (Resolve-Path build/Release/FortressEngine.dll).Path 2>&1 | Tee-Object evidence/abi.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python validation/stage547/abi_consumer.py (Resolve-Path build/Release/FortressEngine.dll).Path 2>&1 | Tee-Object evidence/group-abi.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $failed=0
+          foreach ($mode in @('standalone')) {
+            Write-Host "RUN $mode"
+            & evidence/probe.exe $mode 2>&1 | Tee-Object "evidence/$mode.log"
+            $rc=$LASTEXITCODE; Write-Host "MODE $mode EXIT $rc"
+            if ($rc -ne 0) { $failed=1; continue }
+            if (-not (Select-String -LiteralPath "evidence/$mode.log" -SimpleMatch 'PASS Stage551' -Quiet)) { $failed=1 }
+          }
+          exit $failed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage551-msvc
+          path: evidence/
