@@ -4847,6 +4847,8 @@ Writer encode(const DFWorld& w){Writer a;a.u(0x46534644);int version=save_versio
 void require(bool ok){if(!ok)throw std::runtime_error("invalid save");}
 }
 extern "C" {
+// Internal salvage cancellation retains its own existing outer transaction.
+static int32_t abandon_construction_unchecked(DFWorld*,int32_t,int32_t,int32_t);
 int32_t DF_CALL df_enable_structural_hauling(DFWorld* w){if(!w)return -1;if(w->structuralHauling)return 0;if(!w->structuralEnabled)return -2;try{auto free=w->structuralStockpiles;if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,70,0,0,0});}w->freeStockpiles=std::move(free);w->structuralHauling=true;return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_designate_structural_kitchen(DFWorld* w,int32_t x,int32_t y,int32_t z){if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->terrain_footprint_reserved(a))return -2;if(w->kitchen==a)return 0;if(w->bridge_span(a).first>=0||w->construction_owned(a)||w->kitchen>=0||!w->structuralNutrition||w->structuralStockpiles.count(a)||!w->pass(a)||w->tiles[a].stairs)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->structuralStockpiles.insert(a);try{w->free_destination_insert(a);}catch(...){w->structuralStockpiles.erase(a);throw;}w->kitchen=a;w->structural_restart();if(w->recording)w->journal.push_back({w->s.tick,74,x,y,z});return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_designate_structural_workshop(DFWorld* w,int32_t recipe,int32_t x,int32_t y,int32_t z){if(!w||recipe>7||!DFWorld::structural_recipe(recipe).ticks)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->terrain_footprint_reserved(a))return -2;auto it=w->structuralWorkshops.find(a);if(it!=w->structuralWorkshops.end())return it->second.recipe==recipe?0:-2;if(w->bridge_span(a).first>=0||(recipe==7&&w->bridge_span(w->construction_target(a)).first>=0)||(recipe==7&&(!w->construction_clear(a)||w->construction_owned(w->construction_target(a))))||w->construction_owned(a)||!w->structuralNutrition||w->structuralWorkshops.size()>=w->workshop_limit()||w->structuralStockpiles.count(a)||!w->pass(a)||w->tiles[a].stairs)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->structuralWorkshops.emplace(a,DFWorld::StructuralWorkshop{recipe});try{w->structuralStockpiles.insert(a);w->free_destination_insert(a);}catch(...){w->structuralWorkshops.erase(a);w->structuralStockpiles.erase(a);w->free_destination_erase(a);throw;}if(recipe>=3)w->extendedCrafting=true;if(DFWorld::structural_recipe(recipe).second)w->multiCrafting=true;if(recipe==6)w->quantityCrafting=true;w->structural_restart();if(w->recording)w->journal.push_back({w->s.tick,76,recipe,a,0});return 0;}catch(...){return -3;}}
@@ -5346,7 +5348,7 @@ static void schedule_salvage_access(DFWorld* w){
   auto cancel_unchecked=[&](){
     if(w->accessReassignment){for(int slot=0;slot<2;++slot){int id=slot?p.kit2:p.kit1,stage=slot?p.second:p.first;if(id<0)continue;const auto& v=w->items[id];if((v.state==1||v.state==2)&&v.destination==stage&&v.worker>0)w->cancelledAccessHauls[slot]={id,v.worker,w->s.tick};}}
     for(auto a:{std::make_tuple(p.first,p.lower,8),std::make_tuple(p.second,upper,9)}){
-    if(!pending(std::get<0>(a),std::get<1>(a),std::get<2>(a)))continue;auto q=w->pos(std::get<1>(a));int rc=df_abandon_structural_construction(w,q[0],q[1],q[2]);if(rc==-3)throw std::bad_alloc();if(rc)return;}
+    if(!pending(std::get<0>(a),std::get<1>(a),std::get<2>(a)))continue;auto q=w->pos(std::get<1>(a));int rc=abandon_construction_unchecked(w,q[0],q[1],q[2]);if(rc==-3)throw std::bad_alloc();if(rc)return;}
     w->salvageProject={};};
   auto cancel=[&](){
    if(!w->transactionalSupportSalvage){cancel_unchecked();return;}
@@ -5626,7 +5628,7 @@ int32_t DF_CALL df_get_construction_provenance(const DFWorld* w,int32_t x,int32_
 }
 // Permanently abandon an unfinished or already-destroyed explicit construction.
 // Live structures require physical destruction first; no implicit terrain edits.
-int32_t DF_CALL df_abandon_structural_construction(DFWorld* w,int32_t x,int32_t y,int32_t z){
+static int32_t abandon_construction_unchecked(DFWorld* w,int32_t x,int32_t y,int32_t z){
  if(!w)return -1;int target=w->index(x,y,z);if(target<0)return -1;
  int recipe=0,uid=0,status=df_get_construction_provenance(w,x,y,z,&recipe,&uid);
  if(status<0)return status;if(status==0)return 0;if(status==2)return -2;
@@ -5648,7 +5650,7 @@ int32_t DF_CALL df_abandon_structural_construction(DFWorld* w,int32_t x,int32_t 
 }
 // Immediate explicit physical deconstruction. Selected site is permanently
 // released; dependent failures retain normal disaster reconstruction policy.
-int32_t DF_CALL df_deconstruct_structural_construction(DFWorld* w,int32_t x,int32_t y,int32_t z){
+static int32_t deconstruct_construction_unchecked(DFWorld* w,int32_t x,int32_t y,int32_t z){
  if(!w)return -1;int target=w->index(x,y,z);if(target<0)return -1;if(w->terrain_footprint_reserved(target))return -2;
  int recipe=0,uid=0;int status=df_get_construction_provenance(w,x,y,z,&recipe,&uid);
  if(status<0)return status;if(status!=2||recipe<7||recipe>14||uid<=0)return -2;
@@ -5673,11 +5675,50 @@ int32_t DF_CALL df_deconstruct_structural_construction(DFWorld* w,int32_t x,int3
     w->topology_removed(target);w->structural_restart();w->wake_access_on_edit(target);w->cancel_unsafe_access();
    }
    if(rc)return rc;
-   rc=df_abandon_structural_construction(w,x,y,z);if(rc)return rc;
+   rc=abandon_construction_unchecked(w,x,y,z);if(rc)return rc;
    w->cancel_unsafe_access();
   }
   if(w->recording)w->journal.push_back({w->s.tick,128,target,0,0});return 0;
  }catch(...){return -3;}
+}
+// Explicit lifecycle edits have one authoritative transaction boundary. A
+// successful edit retains the existing in-place execution (including callers
+// inside a simulation tick). The independent COW rollback image is prepared
+// before any mutation. Preserve capacity contracts required by noexcept
+// history publication and subsequent structural/rescue work after rollback.
+static int32_t construction_lifecycle_transaction(DFWorld* w,int32_t x,int32_t y,int32_t z,bool deconstruct){
+ if(!w)return -1;int target=w->index(x,y,z);if(target<0)return -1;
+ if(deconstruct&&w->terrain_footprint_reserved(target))return -2;
+ int recipe=0,uid=0,status=df_get_construction_provenance(w,x,y,z,&recipe,&uid);
+ if(status<0)return status;
+ if(deconstruct){
+  if(status!=2||recipe<7||recipe>14||uid<=0)return -2;
+  if(w->basaltRecovery&&(w->unsafe_heat(target)||w->demolition_kit_hot(uid)))return -2;
+  for(const auto& d:w->dwarves)if(d.health>0&&w->index(d.x,d.y,d.z)==target)return -2;
+ }else{if(status==0)return 0;if(status==2)return -2;}
+ if(w->recording&&w->journal.size()>=1000000)return -2;
+ try{
+  DFWorld backup(*w);
+  backup.tiles.changedChunks.reserve(w->tiles.changedChunks.capacity());
+  backup.tiles.accessChangedChunks.reserve(w->tiles.accessChangedChunks.capacity());
+  backup.tiles.wakeTiles.reserve(w->tiles.wakeTiles.capacity());
+  backup.structuralFrontier.reserve(w->structuralFrontier.capacity());
+  backup.structuralEvents.reserve(w->structuralEvents.capacity());
+  backup.corridorDigs.reserve(w->corridorDigs.capacity());
+  backup.generalDigs.reserve(w->generalDigs.capacity());
+  static_assert(std::is_nothrow_move_assignable<DFWorld>::value,"construction lifecycle rollback must not allocate");
+  try{
+   int rc=deconstruct?deconstruct_construction_unchecked(w,x,y,z):abandon_construction_unchecked(w,x,y,z);
+   if(rc)*w=std::move(backup);
+   return rc;
+  }catch(...){*w=std::move(backup);return -3;}
+ }catch(...){return -3;}
+}
+int32_t DF_CALL df_abandon_structural_construction(DFWorld* w,int32_t x,int32_t y,int32_t z){
+ return construction_lifecycle_transaction(w,x,y,z,false);
+}
+int32_t DF_CALL df_deconstruct_structural_construction(DFWorld* w,int32_t x,int32_t y,int32_t z){
+ return construction_lifecycle_transaction(w,x,y,z,true);
 }
 // Explicit salvage retains the physical construction record and its original kit.
 // Legacy command 128 continues to permanently abandon a deconstructed site.
@@ -5936,7 +5977,8 @@ static int32_t preview_deconstruction(const DFWorld* w,int32_t x,int32_t y,int32
    for(const auto& r:old)if(r.kind==9){size_t i=r.worker-1;int stage=probe->items[probe->hauling[i]].destination;if(probe->construction_terrain_clear(stage))supportedConstruction.push_back(i);}
   }}
   DemolitionAccessSnapshot priorAccess;if(losses&&w->egressDemolition)priorAccess=demolition_access(probe.get());
-  int rc=df_deconstruct_structural_construction(probe.get(),x,y,z);if(rc)return rc;
+  // Preview already owns a disposable world; no nested rollback image.
+  int rc=deconstruct_construction_unchecked(probe.get(),x,y,z);if(rc)return rc;
   std::vector<int> beforeTiles;beforeTiles.reserve(probe->items.size());
   for(const auto& item:probe->items)beforeTiles.push_back(item.tile);
   probe->resolve_surface_gravity();

@@ -1,3 +1,11 @@
+# Current v0.35.8d.4d.2h.1 — Transactional construction lifecycle foundation
+
+**SERIES OPEN / FRESH QUALIFICATION PENDING.** v5.32 Stage541 18/18 PASS on frozen closure. Existing lifecycle cancellation, deconstruction, preview, scheduled demolition and salvage mechanisms retained. Production public commands 127/128 now use COW backup transaction with rollback on failed edit; successful behavior unchanged, no ABI/save/journal changes. Stage542 requires actual cancellation in four ownership phases, wall and dependent-column deconstruction, fault injection, original UIDs, exact checkpoint/journal/replay. See `ENGINEERING_V35_8D4D2H_1.md`.
+
+**Next:** reconcile Stage542 and cumulative production workflows, address demonstrated faults, qualify queued demolition and registered-span cancellation, competing ownership and scale. Fresh licensed Unity qualification required for changed production.
+
+---
+
 # Current v0.35.8d.4d.2g.5.32 — Formal owner-approved structural-load closure
 
 **SERIES CLOSED / OWNER APPROVED / ALL SCOPED TECHNICAL GATES PASS.** Owner explicitly accepted licensed Unity provenance and scoped memory qualification and authorized closure. Frozen production blob `e36e0719507901d230910fd3d0e170deced4ac9e`; ABI 1, feature 223, envelope 171, journal ceiling 207. Stage539 actual dual installed-floor burial and Stage540 actual returned evidence audit PASS. 40 cumulative native workflows, 589 native CTest cases, 433 native and managed replays each, 1560 frozen inputs, zero scoped private memory growth. Closure manifest `validation/stage541/series-closure.json`; Stage541 closure binding and mutation verification pending. No production or existing qualification inputs changed; no raw private logs published.
