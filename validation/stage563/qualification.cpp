@@ -613,17 +613,59 @@ static int maximum_burial_profile(){
 // The actual displacement is scheduled by the structural scanner, not a
 // direct invocation of a private fall routine. This fixture requires a
 // structural move, not a worker casualty; report any burial observed.
-static int natural_collapse_tick_faults(){
+static int natural_collapse_tick_faults(bool populated=false){
  DFConfig cfg{24,24,12,5,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();
  auto fresh=snap(n);CHECK(!fresh.empty()&&!df_journal_begin(n)&&modes(n)&&!df_enable_structural_history(n)&&!df_enable_strict_repair_claims(n));
  int z=n->dwarves[0].z;
  CHECK(!df_designate_structural_wall(n,5,5,z,4)&&!df_supply_structural_item(n,4,0,0,z)&&wait_built(n,5,5,z,7,1));
  CHECK(!df_designate_structural_wall(n,1,1,z,4)&&!df_supply_structural_item(n,4,0,0,z)&&wait_built(n,1,1,z,7,2));
  CHECK(full_access(n)&&n->incrementalStructural&&n->populatedStructural&&n->burial&&!n->burial->size()&&!n->automaticOverload);
- int x=10,y=10,roof=n->index(x,y,z-1),landing=n->index(x,y,z-2);
- CHECK(n->solid(roof)&&n->solid(landing)&&n->solid(n->neighbors(landing)[4]));
- CHECK(!df_fluid_excavate(n,x,y,z-2));
- for(int k=0;k<4;++k){auto p=n->pos(n->neighbors(roof)[k]);CHECK(!df_fluid_excavate(n,p[0],p[1],p[2]));}
+ int x=10,y=10,shaft=-1,roof=-1,landing=-1;uint32_t victim=0;
+ if(populated){
+  // Observe a naturally occupied surface tile. Excavate an adjoining
+  // underground room and a shaft beneath the observed worker. The worker
+  // falls into the shaft and enters the room using ordinary idle movement.
+  for(int attempt=0;attempt<80&&shaft<0;++attempt){
+  for(const auto& d:n->dwarves){
+   if(!d.health||d.z!=z||d.x<1||d.y<1||d.x>=cfg.width-2||d.y>=cfg.height-2)continue;
+   int at=n->index(d.x,d.y,z);
+   if(!n->walkable(at)||n->tiles[at].stairs||n->tiles[at].water||n->construction_owned(at)||n->structuralStockpiles.count(at)||n->itemsByTile.count(at))continue;
+   int low=n->index(d.x,d.y,z-2),upper=n->neighbors(low)[5],foot=n->neighbors(low)[4];
+   if(!n->solid(low)||!n->solid(upper)||!n->solid(foot))continue;
+   auto ns=n->neighbors(low);
+   for(int k=0;k<4;++k){
+    int b=ns[k];if(b<0||!n->solid(b)||!n->solid(n->neighbors(b)[5])||!n->solid(n->neighbors(b)[4]))continue;
+    auto q=n->pos(b);if(q[0]<1||q[1]<1||q[0]>=cfg.width-2||q[1]>=cfg.height-2)continue;
+    int surface=n->index(q[0],q[1],z);if(!n->pass(surface)||n->construction_owned(surface)||n->structuralStockpiles.count(surface))continue;
+    bool clear=true;auto r=n->neighbors(n->neighbors(b)[5]);for(int j=0;j<4;++j)if(r[j]<0||!n->solid(r[j])||n->construction_owned(r[j]))clear=false;
+    if(!clear)continue;
+    x=q[0];y=q[1];shaft=low;victim=uint32_t(d.id);break;
+   }
+   if(shaft>=0)break;
+  }
+  if(shaft<0)CHECK(!df_step(n,1)&&!df_audit_logistics(n)&&!n->burial->size());
+  }
+  // At this fixture's early tick, workers can still be on map edges.
+  // Do not synthesize a position; the caller must see a failed setup
+  // if there is no safe observed starting position.
+  CHECK(shaft>=0&&victim>0);
+  auto q=n->pos(shaft);
+  CHECK(!df_fluid_excavate(n,x,y,z-2)&&!df_fluid_excavate(n,q[0],q[1],z-2)&&!df_fluid_excavate(n,q[0],q[1],z-1));
+  landing=n->index(x,y,z-2);roof=n->neighbors(landing)[5];
+  auto occupied=[&](){const auto& d=n->dwarves[victim-1];return d.health&&n->index(d.x,d.y,d.z)==landing;};
+  for(int t=0;t<200&&!occupied();++t)CHECK(!df_step(n,1)&&!df_audit_logistics(n)&&!n->burial->size()&&n->solid(roof));
+  CHECK(occupied()&&n->walkable(landing)&&n->walkable(shaft));
+  // Lower the adjoining shaft floor to remove the horizontal escape
+  // route. The isolated chamber still has its own grounded footing.
+  CHECK(!df_fluid_excavate(n,q[0],q[1],z-3)&&!n->walkable(shaft)&&n->walkable(landing));
+  std::cout<<"POPULATED_COLLAPSE_SETUP victim="<<victim<<" landing="<<landing<<" shaft="<<shaft<<" tick="<<n->s.tick<<" observed=1\n";
+ }else{
+  roof=n->index(x,y,z-1);landing=n->index(x,y,z-2);
+  CHECK(n->solid(roof)&&n->solid(landing)&&n->solid(n->neighbors(landing)[4]));
+  CHECK(!df_fluid_excavate(n,x,y,z-2));
+ }
+ for(int k=0;k<4;++k){int b=n->neighbors(roof)[k];if(n->solid(b)){auto p=n->pos(b);CHECK(!df_fluid_excavate(n,p[0],p[1],p[2]));}}
+ if(populated){for(int k=0;k<4;++k)CHECK(!n->edge(landing,n->neighbors(landing)[k],k));}
  CHECK(n->solid(roof)&&!n->solid(landing)&&!n->graph_grounded(roof)&&!n->strict_falling_impact_pending());
  auto commands=journal_of(n);std::vector<uint8_t> before;uint32_t boundary=0;uint64_t moves=0;
  unsigned stage=0,buriedAfter=0;bool moved=false;
@@ -634,7 +676,9 @@ static int natural_collapse_tick_faults(){
   CHECK(!df_step(n,1)&&!df_audit_logistics(n)&&command_equal(commands,journal_of(n)));
   if(!n->solid(roof)&&n->solid(landing)){
    CHECK(guard&&!before.empty()&&n->structuralMoves>moves);
-   buriedAfter=unsigned(n->burial->size());moved=true;break;
+   buriedAfter=unsigned(n->burial->size());
+   if(populated)CHECK(buriedAfter>0&&n->burial->buried(victim)&&n->index(n->dwarves[victim-1].x,n->dwarves[victim-1].y,n->dwarves[victim-1].z)==landing);
+   moved=true;break;
   }
  }
  CHECK(moved&&n->s.tick==boundary+1);auto after=snap(n);CHECK(!after.empty());
@@ -643,17 +687,26 @@ static int natural_collapse_tick_faults(){
  auto load=[&](){return World(df_load(before.data(),uint32_t(before.size())),df_destroy);};
  World control=load();CHECK(control&&snap(control.get())==before&&!df_journal_begin(control.get()));
  CHECK(control->strict_structural_impact_pending()&&!control->strict_falling_impact_pending()&&!control->burial->size());
- size_t begin=scalar_allocations;int rc=df_step(control.get(),1);size_t count=scalar_allocations-begin;
+ auto start=std::chrono::steady_clock::now();size_t begin=scalar_allocations;int rc=df_step(control.get(),1);size_t count=scalar_allocations-begin;
+ double guardedMs=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
  CHECK(!rc&&count>8&&snap(control.get())==after&&!df_audit_logistics(control.get())&&df_journal_count(control.get())==0);
  CHECK(!df_step(control.get(),1)&&snap(control.get())==next);control.reset();
+ // Compare equivalent freshly restored cache conditions, one trial each.
+ World direct=load();CHECK(direct&&snap(direct.get())==before&&!df_journal_begin(direct.get()));
+ start=std::chrono::steady_clock::now();begin=scalar_allocations;direct->tick();size_t directCount=scalar_allocations-begin;
+ double directMs=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
+ CHECK(snap(direct.get())==after&&!df_audit_logistics(direct.get()));direct.reset();
  std::set<size_t> points;
+ if(populated){for(size_t k=0;k<count;++k)points.insert(k);}
+ else{
  for(size_t k=0;k<std::min<size_t>(16,count);++k)points.insert(k);
  for(size_t k=1;k<=std::min<size_t>(16,count);++k)points.insert(count-k);
  for(size_t k=1;k<32;++k)points.insert(count*k/32);
+ }
  unsigned rejected=0,completed=0;
  for(size_t k:points){
   World clone=load();CHECK(clone&&!df_journal_begin(clone.get()));
-  arm_lifecycle_fault("natural_collapse_public_tick",long(k));
+  arm_lifecycle_fault(populated?"populated_collapse_public_tick":"natural_collapse_public_tick",long(k));
   int rc=df_step(clone.get(),1);disarm_lifecycle_fault();
   if(rc){
    CHECK(rc==-3&&clone->s.tick==boundary&&snap(clone.get())==before&&clone->structuralMoves==moves&&
@@ -666,14 +719,15 @@ static int natural_collapse_tick_faults(){
  CHECK(rejected>=8&&rejected+completed==points.size());
  World replay(df_replay(fresh.data(),uint32_t(fresh.size()),commands.data(),int(commands.size()),boundary+2),df_destroy);
  CHECK(replay&&snap(replay.get())==next&&!df_audit_logistics(replay.get()));
- std::cout<<"NATURAL_COLLAPSE_PUBLIC_TICK cells="<<replay->tiles.size()<<" tick="<<boundary+1<<" structural_stage="<<stage
-  <<" first_burial_count="<<buriedAfter<<" allocations="<<count<<" sampled="<<points.size()<<" rejected="<<rejected<<" completed="<<completed
+ std::cout<<(populated?"POPULATED_COLLAPSE_PUBLIC_TICK":"NATURAL_COLLAPSE_PUBLIC_TICK")<<" cells="<<replay->tiles.size()<<" tick="<<boundary+1<<" structural_stage="<<stage
+  <<" victim="<<victim<<" first_burial_count="<<buriedAfter<<" exhaustive="<<populated<<" allocations="<<count<<" sampled="<<points.size()<<" rejected="<<rejected<<" completed="<<completed
+  <<" guarded_ms="<<guardedMs<<" direct_ms="<<directMs<<" direct_allocations="<<directCount<<" peak_bytes="<<peak_rss()
   <<" rollback=PASS retry=PASS next_tick=PASS replay=PASS\n";return 0;
 }
 
 int main(int argc,char** argv){lifecycle_diagnostics();std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
  std::string mode=argc>1?argv[1]:"scale16k";
- int rc=mode=="deepfaults"?stage563_scaled(2,true,true):mode=="naturalCollapse"?natural_collapse_tick_faults():mode=="tickexhaustive"?stage563_physical_capacity(true,false,true,true):mode=="burialMaximum"?maximum_burial_profile():mode=="tickfaults"?stage563_physical_capacity(true,false,false,true):
+ int rc=mode=="deepfaults"?stage563_scaled(2,true,true):mode=="naturalBurial"?natural_collapse_tick_faults(true):mode=="naturalCollapse"?natural_collapse_tick_faults():mode=="tickexhaustive"?stage563_physical_capacity(true,false,true,true):mode=="burialMaximum"?maximum_burial_profile():mode=="tickfaults"?stage563_physical_capacity(true,false,false,true):
   mode=="population256k"?stage563_scaled(2,true):mode=="populationMaximum"?stage563_scaled(3,true):
   (mode=="physical"||mode=="compound"||mode=="faults"||mode=="exhaustive")?stage563_physical_capacity(mode!="physical",mode=="faults"||mode=="exhaustive",mode=="exhaustive"):
   mode=="scale16k"?stage563_scaled(0):mode=="scale64k"?stage563_scaled(1):mode=="scale256k"?stage563_scaled(2):mode=="maximum"?stage563_scaled(3):1;

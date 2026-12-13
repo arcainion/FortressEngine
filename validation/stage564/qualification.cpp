@@ -3,6 +3,33 @@
 
 // Independent physical footing degradation: no direct damage counter,
 // worker location, health, material placement or project record writes.
+// Actual geological failure boundary, with no manually prepared dose.
+// The authoritative run still uses the original public heat commands.
+static int geological_public_faults(const std::vector<uint8_t>& before,const std::vector<uint8_t>& after,int foot,int pair){
+ auto load=[&](){return World(df_load(before.data(),uint32_t(before.size())),df_destroy);};
+ World control=load();CHECK(control&&snap(control.get())==before&&!df_journal_begin(control.get())&&control->strict_late_structural_impact_pending());
+ CHECK(control->solid(foot)&&control->naturalStairs.count(pair));
+ auto tick=control->s.tick;bool otherGuard=control->burial->size()||control->strict_falling_impact_pending()||control->strict_structural_impact_pending();
+ size_t start=scalar_allocations;int rc=df_step(control.get(),1);size_t count=scalar_allocations-start;
+ CHECK(!rc&&count>8&&snap(control.get())==after&&!control->solid(foot)&&!control->naturalStairs.count(pair)&&!df_audit_logistics(control.get()));
+ CHECK(!df_step(control.get(),1)&&!df_audit_logistics(control.get()));auto next=snap(control.get());control.reset();
+ CHECK(!next.empty());
+ std::set<size_t> points;for(size_t k=0;k<std::min<size_t>(16,count);++k)points.insert(k);
+ for(size_t k=1;k<=std::min<size_t>(16,count);++k)points.insert(count-k);
+ for(size_t k=1;k<32;++k)points.insert(count*k/32);
+ unsigned rejected=0,completed=0;
+ for(size_t k:points){
+  World clone=load();CHECK(clone&&!df_journal_begin(clone.get()));
+  arm_lifecycle_fault("geological_public_tick",long(k));int rc=df_step(clone.get(),1);disarm_lifecycle_fault();
+  if(rc){CHECK(rc==-3&&clone->s.tick==tick&&snap(clone.get())==before&&clone->solid(foot)&&clone->naturalStairs.count(pair)&&!df_audit_logistics(clone.get())&&df_journal_count(clone.get())==0);++rejected;CHECK(!df_step(clone.get(),1));}else ++completed;
+  CHECK(snap(clone.get())==after&&!df_audit_logistics(clone.get())&&df_journal_count(clone.get())==0);
+  CHECK(!df_step(clone.get(),1)&&snap(clone.get())==next&&!df_audit_logistics(clone.get()));
+ }
+ CHECK(rejected>=8&&rejected+completed==points.size());
+ std::cout<<"GEOLOGICAL_PUBLIC_TICK tick="<<tick+1<<" allocations="<<count<<" sampled="<<points.size()<<" rejected="<<rejected<<" completed="<<completed
+  <<" other_entry_guard="<<otherGuard<<" rollback=PASS retry=PASS next_tick=PASS\n";return 0;
+}
+
 static int stage564_geological_exposure(){
  DFConfig cfg{12,12,8,3,42};World w(nullptr,df_destroy);
  // A shallow descent may select any of the four adjacent walls.
@@ -42,9 +69,10 @@ static int stage564_geological_exposure(){
   // A sustained public heat source drives ordinary diffusion and dose
   // integration. Avoid direct setting of damage, temperature or terrain.
   while(n->temperature(foot)<1400&&added<32){CHECK(!df_add_heat(n,p[0],p[1],p[2]));++added;++commands;}
-  auto j=journal_of(n);
+  auto j=journal_of(n);auto before=snap(n);CHECK(!before.empty());
   CHECK(!df_step(n,1)&&!df_audit_logistics(n)&&command_equal(j,journal_of(n))&&n->global_stair_capacity_valid()&&n->natural_stairs_valid());
   if(!n->solid(foot)){
+   auto after=snap(n);CHECK(!after.empty()&&!geological_public_faults(before,after,foot,pair)&&snap(n)==after&&command_equal(j,journal_of(n)));
    failure=n->s.tick;
    CHECK(!n->naturalStairs.count(pair)&&!n->geologicalDamage.count(pair)&&!n->tiles[pair].stairs&&!n->tiles[top].stairs);
    break;

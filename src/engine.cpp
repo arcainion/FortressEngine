@@ -2376,6 +2376,20 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   if(!structuralStage)return !deferredCollapse.empty();
   return !structural_scan_only();
  }
+ // Later structural failure can release supported masonry after the first
+ // scanner has finished. Conservatively protect scheduled demolition,
+ // strength-enabled installed construction, and heated natural stair
+ // foundations. Do not predict the exact failure dose from pre-diffusion
+ // temperature: heat can move during this same tick.
+ bool strict_late_structural_impact_pending()const{
+  if(scheduledDemolition&&!demolitionJobs.empty())return true;
+  if(coupledStrength&&(!builtKits.empty()||!columnKits.empty()||!surfaceKits.empty()))return true;
+  if(geologicalDegradation&&!naturalStairs.empty()){
+   if(!thermalActive.empty())return true;
+   for(int lower:naturalStairs){int foot=neighbors(lower)[4];if(geological_footing_eligible(foot)&&temperature(foot)>650)return true;}
+  }
+  return false;
+ }
  bool strict_falling_impact_pending()const{
   if(!surfaceGravity||!debrisImpact)return false;
   for(int id:materialAvailable[4]){
@@ -7813,12 +7827,13 @@ int32_t DF_CALL df_step(DFWorld* w,uint32_t n){
   // Protect existing burial recovery, already unsupported loose masonry,
   // and entry structural phases that cannot prove absence of collapse.
   // Stable ordinary ticks and legacy modes retain their fast path.
-  // Other first-burial sources (e.g. later thermal or demolition failure
-  // on an initially idle structural scanner) need separate qualification.
+  // Also protect admitted scheduled demolition, thermal strength and
+  // geological exposure risks at entry. This conservative admission is
+  // not a proof of all later-phase or arbitrary first-burial mechanisms.
   // Multi-tick calls retain their successfully committed prefix.
   if(w->strictRepairClaims&&w->concurrentDisasterRecovery&&w->debrisImpact&&
      w->generalizedFrontierRecovery&&w->burial&&
-     (w->burial->size()||w->strict_falling_impact_pending()||w->strict_structural_impact_pending())){
+     (w->burial->size()||w->strict_falling_impact_pending()||w->strict_structural_impact_pending()||w->strict_late_structural_impact_pending())){
    DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
    try{int rc=advance();if(rc){*w=std::move(backup);return rc;}}
    catch(...){*w=std::move(backup);throw;}

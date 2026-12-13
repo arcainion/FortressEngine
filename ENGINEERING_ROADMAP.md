@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.42 — Populated structural burial and later-phase transaction admission
+
+**PRODUCTION CANDIDATE / CI PENDING / SERIES OPEN.** Parent74/74 PASS; deep clearance62/62 and natural displacement120/120 sampled rejections. Adds public populated collapse fixture, conservative later-phase guard and actual geological failure fault sweep. [Engineering report](ENGINEERING_V35_8D4D2H_42.md).
+
+---
+
 # Current v0.35.8d.4d.2h.41 — Deep impact and endogenous structural tick transaction qualification
 
 **PRODUCTION CANDIDATE / CI PENDING / SERIES OPEN.** Parents72/72 and73/73 PASS, original seed54 1000-worker recovery resolved, first falling-masonry fault and prefix gates PASS. Scoped entry structural risk guard, actual deep-impact public fault probe and endogenous collapse rollback fixture. [Engineering report](ENGINEERING_V35_8D4D2H_41.md).
