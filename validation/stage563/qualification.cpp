@@ -104,49 +104,91 @@ static int stage563_physical_capacity(){
  DFConfig cfg{24,24,12,8,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto fresh=snap(n);
  CHECK(!fresh.empty()&&!df_journal_begin(n)&&modes(n)&&!df_enable_structural_history(n)&&!df_enable_strict_repair_claims(n));
  int z=n->dwarves[0].z;
+ // Long physical saturation requires a sustained colony workload. Use
+ // real consumables via public commands, not prepared worker needs.
+ CHECK(!df_enable_structural_nutrition_reservations(n));
+ unsigned drinks=0,meals=0;
+ auto provision=[&](){
+  for(size_t i=0;i<n->dwarves.size();++i){
+   const auto& d=n->dwarves[i];if(!d.health||n->nutrition[i]>=0)continue;
+   int at=n->index(d.x,d.y,d.z);
+   for(int type:{11,10}){
+    if((type==11?d.drink:d.food)>=3000)continue;
+    bool existing=false;
+    int source=-1;
+    auto legal=[&](int b){return b>=0&&n->walkable(b)&&!n->construction_owned(b)&&!n->structuralStockpiles.count(b)&&
+      !n->terrain_footprint_reserved(b)&&!n->tiles[b].stairs&&!n->unsafe_heat(b)&&n->connected(at,b);};
+    if(legal(at))source=at;else for(int b:n->neighbors(at))if(legal(b)){source=b;break;}
+    if(source<0)continue;
+    for(int id:n->materialAvailable[type])if(n->items[id].tile==source){existing=true;break;}
+    if(existing)continue;
+    auto xy=n->pos(source);if(df_supply_structural_item(n,type,xy[0],xy[1],xy[2]))return false;
+    if(type==11)++drinks;else ++meals;
+   }
+  }
+  return true;
+ };
+ auto health_log=[&](const char* phase,int uid){
+  int alive=0,minDrink=10000,minFood=10000,minHealth=10000;
+  for(const auto& d:n->dwarves)if(d.health){++alive;minDrink=std::min(minDrink,d.drink);minFood=std::min(minFood,d.food);minHealth=std::min(minHealth,d.health);}
+  std::cout<<"PHYSICAL_NEEDS phase="<<phase<<" tick="<<n->s.tick<<" uid="<<uid<<" alive="<<alive
+   <<" min_drink="<<minDrink<<" min_food="<<minFood<<" min_health="<<minHealth<<" drinks="<<drinks<<" meals="<<meals<<"\n";
+ };
+ auto step_provisioned=[&](){
+  if(!provision())return false;
+  auto commands=journal_of(n);
+  return !df_step(n,1)&&!df_audit_logistics(n)&&command_equal(commands,journal_of(n));
+ };
+ std::array<int,17> uids{},slots{};
  std::vector<std::pair<int,int>> targets;
  for(int y:{3,7,11,15})for(int x:{3,7,11,15,19})if(targets.size()<17)targets.emplace_back(x,y);
  CHECK(targets.size()==17);
  for(size_t j=0;j<targets.size();++j){
-  auto xy=targets[j];int x=xy.first,y=xy.second,uid=int(j+1);
+  auto xy=targets[j];int x=xy.first,y=xy.second;
   CHECK(!df_fluid_excavate(n,x,y,z-1)&&!df_designate_structural_infrastructure(n,x,y,z,4,3));
-  // Nearby supported supply avoids seventeen repeated long hauls from
-  // the same corner. The only kit supplied at each step is the next UID.
-  CHECK(!df_supply_structural_item(n,4,x-1,y,z)&&wait_built(n,x,y,z,13,uid));
-  std::cout<<"PHYSICAL_BUILD uid="<<uid<<" tick="<<n->s.tick<<" target="<<n->index(x,y,z)<<"\n";
+  // Consumable UIDs interleave with kit UIDs. Record actual immutable
+  // identity and slot at supply, never assume sequential kit numbering.
+  int uid=int(n->nextUid),slot=-1;
+  CHECK(!df_supply_structural_item(n,4,x-1,y,z));
+  for(size_t k=0;k<n->items.size();++k)if(n->public_id(int(k))==uid){slot=int(k);break;}
+  CHECK(slot>=0&&n->items[slot].type==4);
+  uids[j]=uid;slots[j]=slot;
+  for(int t=0;t<600&&!state(n,x,y,z,2,13,uid);++t)CHECK(step_provisioned());
+  health_log("build",uid);
+  CHECK(state(n,x,y,z,2,13,uid));
+  std::cout<<"PHYSICAL_BUILD uid="<<uid<<" ordinal="<<j+1<<" tick="<<n->s.tick<<" target="<<n->index(x,y,z)<<"\n";
  }
  CHECK(reserve_recovery_storage(n,z,136));
  for(size_t j=0;j<targets.size();++j){
-  auto xy=targets[j];CHECK(overload_one(n,xy.first,xy.second,z,int(j+1)));
-  CHECK(n->items[j].tile==n->index(xy.first,xy.second,z-1));
+  auto xy=targets[j];CHECK(overload_one(n,xy.first,xy.second,z,uids[j]));
+  CHECK(n->items[slots[j]].tile==n->index(xy.first,xy.second,z-1));
  }
  auto last=targets.back();
  CHECK(!df_set_reconstruction_enabled(n,last.first,last.second,z,0)&&full_access(n)&&checkpoint(n)&&replay_equal(n,fresh));
  CHECK(n->naturalStairs.empty()&&n->natural_stair_claimed()==0&&df_get_natural_stair_available(n)==16);
- auto journal=journal_of(n);std::array<int,17> installed;installed.fill(-1);
+ std::array<int,17> installed;installed.fill(-1);
  int saturation=-1;
  for(int t=0;t<3000;++t){
-  CHECK(!df_step(n,1)&&!df_audit_logistics(n)&&command_equal(journal,journal_of(n))&&n->natural_stairs_valid()&&
-   n->global_stair_capacity_valid()&&n->natural_stair_claimed()==0);
-  CHECK(claim_at(n,last.first,last.second,z,17)&&!n->terrain_goal_pending(16));
+  CHECK(step_provisioned()&&n->natural_stairs_valid()&&n->global_stair_capacity_valid()&&n->natural_stair_claimed()==0);
+  CHECK(claim_at(n,last.first,last.second,z,uids[16])&&!n->terrain_goal_pending(slots[16]));
   for(size_t j=0;j<16;++j){
-   auto xy=targets[j];int uid=int(j+1);
+   auto xy=targets[j];int uid=uids[j];
    if(installed[j]<0&&state(n,xy.first,xy.second,z,2,13,uid)){
     installed[j]=n->s.tick;std::cout<<"PHYSICAL_INSTALL uid="<<uid<<" tick="<<n->s.tick<<" pairs="<<n->naturalStairs.size()<<"\n";
    }
    CHECK(installed[j]>=0?state(n,xy.first,xy.second,z,2,13,uid):claim_at(n,xy.first,xy.second,z,uid));
   }
-  if(t%100==0){CHECK(checkpoint(n));std::cout<<"PHYSICAL_PROGRESS tick="<<n->s.tick<<" pairs="<<n->naturalStairs.size()
+  if(t%100==0){CHECK(checkpoint(n));health_log("recovery",0);std::cout<<"PHYSICAL_PROGRESS tick="<<n->s.tick<<" pairs="<<n->naturalStairs.size()
    <<" slots="<<n->terrainAccessDig.kit1<<","<<n->secondaryTerrainDig.kit1<<" installed="
    <<std::count_if(installed.begin(),installed.end(),[](int v){return v>=0;})<<"\n";}
   if(std::all_of(installed.begin(),installed.begin()+16,[](int v){return v>=0;})){saturation=n->s.tick;break;}
  }
  CHECK(saturation>=0&&n->naturalStairs.size()==16&&df_get_natural_stair_available(n)==0&&checkpoint(n)&&replay_equal(n,fresh));
- CHECK(!df_set_reconstruction_enabled(n,last.first,last.second,z,1)&&n->terrain_goal_pending(16));
- journal=journal_of(n);auto physical=n->naturalStairs;
+ CHECK(!df_set_reconstruction_enabled(n,last.first,last.second,z,1)&&n->terrain_goal_pending(slots[16]));
+ auto physical=n->naturalStairs;
  for(int t=0;t<20;++t){
-  CHECK(!df_step(n,1)&&!df_audit_logistics(n)&&command_equal(journal,journal_of(n))&&n->naturalStairs==physical&&
-   df_get_natural_stair_available(n)==0&&claim_at(n,last.first,last.second,z,17)&&n->items[16].state==0);
+  CHECK(step_provisioned()&&n->naturalStairs==physical&&
+   df_get_natural_stair_available(n)==0&&claim_at(n,last.first,last.second,z,uids[16])&&n->items[slots[16]].state==0);
   CHECK(n->terrainAccessDig.wall<0&&n->secondaryTerrainDig.wall<0);
  }
  int removed=-1;
@@ -159,23 +201,23 @@ static int stage563_physical_capacity(){
  auto p=n->pos(removed);
  CHECK(!df_remove_stairs(n,p[0],p[1],p[2])&&checkpoint(n)&&replay_equal(n,fresh));
  int release=n->s.tick;physical.erase(removed);
- journal=journal_of(n);int admission=-1;
+ int admission=-1;
  for(int t=0;t<1000;++t){
-  CHECK(!df_step(n,1)&&!df_audit_logistics(n)&&command_equal(journal,journal_of(n))&&n->natural_stairs_valid()&&
-   n->global_stair_capacity_valid()&&n->natural_stair_claimed()==0);
+  CHECK(step_provisioned()&&n->natural_stairs_valid()&&n->global_stair_capacity_valid()&&n->natural_stair_claimed()==0);
   CHECK(std::includes(n->naturalStairs.begin(),n->naturalStairs.end(),physical.begin(),physical.end()));
   for(auto q:{n->terrainAccessDig,n->secondaryTerrainDig})if(q.wall>=0){
-   CHECK(q.kit1==16&&q.kit2==-1&&n->strict_terrain_claim_valid(q));
+   CHECK(q.kit1==slots[16]&&q.kit2==-1&&n->strict_terrain_claim_valid(q));
    if(admission<0){admission=n->s.tick;CHECK(checkpoint(n));}
   }
-  if(state(n,last.first,last.second,z,2,13,17)){installed[16]=n->s.tick;break;}
-  CHECK(claim_at(n,last.first,last.second,z,17));
+  if(state(n,last.first,last.second,z,2,13,uids[16])){installed[16]=n->s.tick;break;}
+  CHECK(claim_at(n,last.first,last.second,z,uids[16]));
  }
+ health_log("final",uids[16]);
  std::cout<<"PHYSICAL_RESULT saturated="<<saturation<<" release="<<release<<" admission="<<admission
   <<" final_install="<<installed[16]<<" pairs="<<n->naturalStairs.size()<<" external="<<n->natural_stair_claimed()
   <<" available="<<df_get_natural_stair_available(n)<<"\n";
  CHECK(admission>release&&installed[16]>=admission&&n->naturalStairs.size()==16&&df_get_natural_stair_available(n)==0);
- for(size_t j=0;j<targets.size();++j){auto xy=targets[j];CHECK(state(n,xy.first,xy.second,z,2,13,int(j+1))&&claim_at(n,xy.first,xy.second,z,0));}
+ for(size_t j=0;j<targets.size();++j){auto xy=targets[j];CHECK(state(n,xy.first,xy.second,z,2,13,uids[j])&&claim_at(n,xy.first,xy.second,z,0));}
  CHECK(checkpoint(n)&&replay_equal(n,fresh)&&!n->strict_nonbridge_recovery_pending());
  std::cout<<"STRICT_PHYSICAL_CAPACITY physical_pairs=16 external=0 original_uids=17 release=PASS replay=PASS\n";return 0;
 }
