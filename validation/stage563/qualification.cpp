@@ -100,7 +100,7 @@ static int stage563_scaled(bool large){
 // Seventeen isolated physical shallow claims, no synthetic natural stairs.
 // The last claim is suppressed through public policy until sixteen actual
 // pairs are installed; external reservation count must remain zero.
-static int stage563_physical_capacity(){
+static int stage563_physical_capacity(bool compound=false){
  DFConfig cfg{24,24,12,8,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto fresh=snap(n);
  CHECK(!fresh.empty()&&!df_journal_begin(n)&&modes(n)&&!df_enable_structural_history(n)&&!df_enable_strict_repair_claims(n));
  int z=n->dwarves[0].z;
@@ -231,15 +231,26 @@ static int stage563_physical_capacity(){
   }return true;
  };
  int waited=0;
- for(;waited<300&&!clear_occupancy();++waited)CHECK(step_provisioned());
- CHECK(clear_occupancy());
- std::cout<<"PHYSICAL_OVERLOAD_CLEAR tick="<<n->s.tick<<" waited="<<waited<<"\n";
+ if(!compound){
+  for(;waited<300&&!clear_occupancy();++waited)CHECK(step_provisioned());
+  CHECK(clear_occupancy());
+ }
+ std::cout<<"PHYSICAL_OVERLOAD_CLEAR tick="<<n->s.tick<<" waited="<<waited<<" compound="<<compound<<"\n";
+ int buriedSlot=-1,buriedCell=-1,buriedWorker=-1,death=-1,clearance=-1;
  for(size_t j=0;j<targets.size();++j){
   auto xy=targets[j];CHECK(overload_one(n,xy.first,xy.second,z,uids[j]));
   int landing=n->index(xy.first,xy.second,z-1);
-  CHECK(n->items[slots[j]].tile==landing&&n->walkable(landing)&&n->materialAvailable[4].count(slots[j]));
+  CHECK(n->items[slots[j]].tile==landing);
+  if(compound&&n->solid(landing)){
+   CHECK(buriedSlot<0&&n->tiles[landing].hardness==1&&!n->materialAvailable[4].count(slots[j]));
+   buriedSlot=slots[j];buriedCell=landing;
+   for(const auto& d:n->dwarves)if(n->index(d.x,d.y,d.z)==landing&&n->burial->buried(d.id)){CHECK(buriedWorker<0);buriedWorker=int(d.id);}
+   CHECK(buriedWorker>0);
+  }else CHECK(n->walkable(landing)&&n->materialAvailable[4].count(slots[j]));
  }
- CHECK(std::all_of(n->dwarves.begin(),n->dwarves.end(),[](const DFDwarf& d){return d.health>0;})&&(!n->burial||!n->burial->size()));
+ if(compound){CHECK(buriedSlot>=0&&buriedWorker>0&&n->dwarves[buriedWorker-1].health);
+  std::cout<<"COMPOUND_IMPACT uid="<<n->public_id(buriedSlot)<<" tile="<<buriedCell<<" worker="<<buriedWorker<<" tick="<<n->s.tick<<"\n";
+ }else CHECK(std::all_of(n->dwarves.begin(),n->dwarves.end(),[](const DFDwarf& d){return d.health>0;})&&(!n->burial||!n->burial->size()));
  auto last=targets.back();
  CHECK(!df_set_reconstruction_enabled(n,last.first,last.second,z,0)&&full_access(n)&&checkpoint(n)&&replay_equal(n,fresh));
  CHECK(n->naturalStairs.empty()&&n->natural_stair_claimed()==0&&df_get_natural_stair_available(n)==16);
@@ -247,6 +258,15 @@ static int stage563_physical_capacity(){
  int saturation=-1;
  for(int t=0;t<3000;++t){
   CHECK(step_provisioned()&&n->natural_stairs_valid()&&n->global_stair_capacity_valid()&&n->natural_stair_claimed()==0);
+  if(compound){
+   if(death<0&&!n->dwarves[buriedWorker-1].health){death=n->s.tick;CHECK(checkpoint(n));std::cout<<"COMPOUND_DEATH tick="<<death<<"\n";}
+   if(clearance<0&&!n->solid(buriedCell)){
+    clearance=n->s.tick;CHECK(death>=0&&!n->burial->buried(uint32_t(buriedWorker))&&
+     n->items[buriedSlot].tile==buriedCell&&n->materialAvailable[4].count(buriedSlot)&&checkpoint(n)&&replay_equal(n,fresh));
+    std::cout<<"COMPOUND_CLEARANCE tick="<<clearance<<" uid="<<n->public_id(buriedSlot)<<"\n";
+   }
+   if(death>=0)CHECK(!n->dwarves[buriedWorker-1].health);
+  }
   CHECK(claim_at(n,last.first,last.second,z,uids[16])&&!n->terrain_goal_pending(slots[16]));
   for(size_t j=0;j<16;++j){
    auto xy=targets[j];int uid=uids[j];
@@ -319,9 +339,10 @@ static int stage563_physical_capacity(){
  CHECK(admission>release&&installed[16]>=admission&&n->naturalStairs.size()==16&&df_get_natural_stair_available(n)==0);
  for(size_t j=0;j<targets.size();++j){auto xy=targets[j];CHECK(state(n,xy.first,xy.second,z,2,13,uids[j])&&claim_at(n,xy.first,xy.second,z,0));}
  CHECK(checkpoint(n)&&replay_equal(n,fresh)&&!n->strict_nonbridge_recovery_pending());
+ if(compound){CHECK(death>=0&&clearance>=death);std::cout<<"STRICT_COMPOUND death="<<death<<" clearance="<<clearance<<" original_uid="<<n->public_id(buriedSlot)<<" all_originals=PASS replay=PASS\n";}
  std::cout<<"STRICT_PHYSICAL_CAPACITY physical_pairs=16 external=0 original_uids=17 release=PASS replay=PASS\n";return 0;
 }
 int main(int argc,char** argv){lifecycle_diagnostics();std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
  std::string mode=argc>1?argv[1]:"scale16k";
- int rc=mode=="physical"?stage563_physical_capacity():(mode=="scale16k"||mode=="scale64k")?stage563_scaled(mode=="scale64k"):1;
+ int rc=(mode=="physical"||mode=="compound")?stage563_physical_capacity(mode=="compound"):(mode=="scale16k"||mode=="scale64k")?stage563_scaled(mode=="scale64k"):1;
  if(!rc)std::cout<<"PASS Stage563 "<<mode<<"\n";return rc;}

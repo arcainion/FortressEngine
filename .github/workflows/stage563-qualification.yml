@@ -42,7 +42,7 @@ jobs:
           python3 validation/stage516/abi_consumer.py "$PWD/build/libFortressEngine.so" | tee evidence/abi.log
           python3 validation/stage547/abi_consumer.py "$PWD/build/libFortressEngine.so" | tee evidence/group-abi.log
           failed=0
-          for mode in scale16k scale64k physical; do
+          for mode in scale16k scale64k physical compound; do
             echo "RUN $mode"
             if ! evidence/probe "$mode" 2>&1 | tee "evidence/$mode.log"; then
               failed=1
@@ -79,7 +79,7 @@ jobs:
           python validation/stage547/abi_consumer.py (Resolve-Path build/Release/FortressEngine.dll).Path 2>&1 | Tee-Object evidence/group-abi.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $failed=0
-          foreach ($mode in @('scale16k','scale64k','physical')) {
+          foreach ($mode in @('scale16k','scale64k','physical','compound')) {
             Write-Host "RUN $mode"
             & evidence/probe.exe $mode 2>&1 | Tee-Object "evidence/$mode.log"
             $rc=$LASTEXITCODE; Write-Host "MODE $mode EXIT $rc"

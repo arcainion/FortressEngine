@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.34 — Compound burial recovery and geological eligibility
+
+**PRODUCTION CANDIDATE / CI PENDING / SERIES OPEN.** Stage563 6/6 PASS, physical16 and all17 original UIDs; clone confirms buried UID18 and worker4. Narrow strict deceased-impact debris clearance, compound mode, Stage564 ore-free footing selection. [Engineering report](ENGINEERING_V35_8D4D2H_34.md).
+
+---
+
 # Current v0.35.8d.4d.2h.33 — Physical capacity isolation and endogenous geological exposure
 
 **QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** Stage563 fair construction17 PASS; recovery15/16 and one fatality. Clone prior overload diagnostics, unoccupied physical capacity boundary, stalled claim probes. Stage564 public heat accumulated geological dose and actual footing failure without prepared damage. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2H_33.md).

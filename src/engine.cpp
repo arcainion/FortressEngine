@@ -3785,6 +3785,80 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  // would invalidate access_barrier_dynamic_safe on the next preflight.
  // Protect only live strict non-span staged descents, not whole footprints
  // or already published stair pairs. No additional authoritative state.
+ // Strict non-span deck impact debris may retain an original beneath its
+ // destroyed deck after the buried victim dies. Rescue admission correctly
+ // excludes dead victims; material recovery must not depend on reviving one.
+ // Clear only this exact shallow impact geometry from a grounded adjacent
+ // upper bank. No new persistent job, no stair allocation, no live rescue
+ // preemption. One hardness-1 debris clearing action, not a natural carve.
+ bool strict_dead_impact_clearance(size_t i,int origin){
+  if(!strictRepairClaims||!concurrentDisasterRecovery||!debrisImpact||!burial||
+     !generalizedFrontierRecovery||terrainAccessDig.wall>=0||secondaryTerrainDig.wall>=0||
+     salvageProject.lower>=0||deliveryKit>=0||demolition_rescue_reserved(uint32_t(i+1))||
+     (s.tick+i)%10!=0||budget<=0)return false;
+  int left=std::min(4096,budget);
+  auto charge=[&](){if(left<=0)return false;--left;--budget;++work.expansions;return true;};
+  for(auto ct:constructionTargets){
+   if(!charge())break;
+   int top=ct.second,id=strict_repair_original(top);
+   auto ws=structuralWorkshops.find(ct.first);
+   if(id<0||!strict_nonbridge_target(top)||!terrain_goal_pending(id)||ws==structuralWorkshops.end()||
+      ws->second.recipe!=13||!freeStockpiles.count(ct.first)||!construction_terrain_clear(ct.first)||
+      !connected(origin,ct.first))continue;
+   int a=neighbors(top)[4];const auto& v=items[id];
+   if(a<0||v.tile!=a||v.type!=4||v.state!=0||v.worker||materialAvailable[4].count(id)||
+      tiles[a].material!=1||tiles[a].hardness!=1||tiles[a].ore||tiles[a].stairs||tiles[a].designation||
+      tiles[a].water||unsafe_heat(a)||!salvage_open(top)||tiles[top].stairs||
+      itemsByTile.count(top)||installed_natural_footing(a)||naturalStairs.count(a)||
+      construction_owned(a)||builtKits.count(a)||columnKits.count(a)||surfaceKits.count(a)||
+      structuralStockpiles.count(a)||structuralWorkshops.count(a)||bridge_footprint(a)||bridge_column_site(a)||
+      salvage_reserved(a)||salvage_reserved(top)||!natural_stair_footing(a))continue;
+   int upper=neighbors(top)[5];if(upper>=0&&solid(upper))continue;
+   bool deadBuried=false,safe=true;
+   for(const auto& d:dwarves){
+    int at=index(d.x,d.y,d.z);
+    if(at==a){if(d.health||!burial->buried(d.id)){safe=false;break;}deadBuried=true;}
+    if(at==top){safe=false;break;}
+   }
+   if(!safe||!deadBuried)continue;
+   // All neighboring solids keep independent natural foundations. Do not
+   // weaken installed structures or allow top to be a walking cut vertex.
+   for(int b:neighbors(a))if(b>=0&&solid(b)&&!natural_stair_footing(b)){safe=false;break;}
+   if(!safe)continue;
+   std::vector<int> banks;auto ns=neighbors(top);
+   for(int k=0;k<4;++k){
+    int b=ns[k];if(b<0||!edge(top,b,k))continue;
+    if(!demolition_face(b)||!natural_stair_footing(b)){safe=false;break;}banks.push_back(b);
+   }
+   if(!safe||banks.empty())continue;
+   for(size_t j=1;j<banks.size()&&safe;++j){
+    Route route;begin_route(route,banks[0],banks[j]);
+    while(route.path.empty()&&!route.open.empty()&&charge())route_pop(route,true,true,top);
+    if(route.path.empty())safe=false;
+   }
+   if(!safe||left<=0)continue;
+   std::vector<int> path;
+   for(int bank:banks){
+    if(!terrain_access_route(origin,bank,left,path))continue;
+    if(origin!=bank){
+     if(path.size()<2||path[1]==top)continue;
+     auto p=pos(path[1]);auto& d=dwarves[i];d.x=p[0];d.y=p[1];d.z=p[2];d.activity=1;return true;
+    }
+    // No fallible publication without a complete rollback image.
+    DFWorld backup(*this);
+    backup.tiles.changedChunks.reserve(tiles.changedChunks.capacity());backup.tiles.accessChangedChunks.reserve(tiles.accessChangedChunks.capacity());backup.tiles.wakeTiles.reserve(tiles.wakeTiles.capacity());backup.structuralFrontier.reserve(structuralFrontier.capacity());backup.structuralEvents.reserve(structuralEvents.capacity());backup.corridorDigs.reserve(corridorDigs.capacity());backup.generalDigs.reserve(generalDigs.capacity());
+    try{
+     excavate_phase_rock(a);auto& t=tiles[a];t.material=t.hardness=t.ore=0;
+     for(auto uid:burial->recover(uint32_t(a),false))structuralOccupancy[a].insert(uid-1);
+     tiles.changed(a);topology_added(a);structural_restart();wake_access_on_edit(a);cancel_unsafe_access();
+     auto& d=dwarves[i];d.activity=1;d.mining=std::min(20,d.mining+1);
+     if(!materialAvailable[4].count(id)||items[id].tile!=a)throw std::logic_error("impact original clearance");
+     return true;
+    }catch(...){*this=std::move(backup);throw;}
+   }
+  }
+  return false;
+ }
  bool strict_descent_idle_blocked(size_t i,int next)const{
   if(!strictRepairClaims||!concurrentTerrainRecovery||next<0)return false;
   auto blocked=[&](const TerrainAccessDig& q){
@@ -3832,7 +3906,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
     }if(task.target>=0||remaining<=0||budget<=0)break;
    }
   }
-  if(task.target<0){if(terrain_access_step(i,a))return;if(basalt_clearance_work(i,a))return;if(demolition_work(i,a))return;if(construct(i,a))return;if(haul(i,a))return;if(s.tick%5==0){auto ns=neighbors(a);int k=int(random()%4);if(edge(a,ns[k],k)&&!unsafe_heat(ns[k])&&(!hazardEvacuation||!evacuation_hazard(ns[k]))&&!strict_descent_idle_blocked(i,ns[k])){auto p=pos(ns[k]);d.x=p[0];d.y=p[1];d.z=p[2];}}return;}
+  if(task.target<0){if(strict_dead_impact_clearance(i,a))return;if(terrain_access_step(i,a))return;if(basalt_clearance_work(i,a))return;if(demolition_work(i,a))return;if(construct(i,a))return;if(haul(i,a))return;if(s.tick%5==0){auto ns=neighbors(a);int k=int(random()%4);if(edge(a,ns[k],k)&&!unsafe_heat(ns[k])&&(!hazardEvacuation||!evacuation_hazard(ns[k]))&&!strict_descent_idle_blocked(i,ns[k])){auto p=pos(ns[k]);d.x=p[0];d.y=p[1];d.z=p[2];}}return;}
   auto ns=neighbors(task.target);int step=-1;
   for(int k=0;k<4;++k)if(ns[k]==a){d.activity=1;d.work=clamp(d.work+20);if(!stockpiles.empty()&&!item_room())return;if(++task.progress>=tiles[task.target].hardness*10){auto& t=tiles[task.target];if(!stockpiles.empty()){create_loose(t.ore==2?5:t.ore?2:1,task.target);}else if(t.ore==2)++s.coal;else if(t.ore)++s.iron_ore;else ++s.stone;t.material=t.hardness=t.ore=t.designation=0;tiles.changed(task.target);designated.erase(task.target);topology_added(task.target);d.mining=std::min(20,d.mining+1);release(i);}return;}
   // Keep a selected work face stable across ticks; choose nearest reachable face initially.
