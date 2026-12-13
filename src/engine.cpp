@@ -3194,10 +3194,20 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    q.route[depth]=b;q.faces[depth]=f;if(descent_search(q,origin,depth+1,limit,goals,remaining))return true;q.route[depth]=q.faces[depth]=-1;
   }return false;
  }
- TerrainAccessDig find_multistage_descent(size_t i,int origin,int& remaining,unsigned minimumDepth=2){
+ TerrainAccessDig find_multistage_descent(size_t i,int origin,int& remaining,unsigned minimumDepth=2,const std::vector<int>* strictGoals=nullptr){
   TerrainAccessDig result;if(!multistageDownwardRecovery||natural_stair_occupied()+minimumDepth>naturalStairLimit||pos(origin)[2]<=int(minimumDepth))return result;
   int search=remaining-std::min(1024,remaining/4),initial=search;auto p=pos(origin);std::vector<int> goals;
-  for(auto e:surfaceKits){if(search<=0||goals.size()>=64)break;--search;--budget;++work.expansions;if(!registered_terrain_goal_allowed(e.second))continue;int stage=frontier_repair_stage(e.second);if(stage>=0&&connected(origin,stage)&&!connected(origin,items[e.second].tile))if(minimumDepth==2||p[2]-pos(items[e.second].tile)[2]>=int(minimumDepth))goals.push_back(e.second);}
+  if(strictGoals){
+   // Only exact pending strict non-span originals, not arbitrary spare kits.
+   // Reuse the established bounded multistage search and live validators.
+   if(!strictRepairClaims)return result;
+   for(int id:*strictGoals){
+    if(search<=0||goals.size()>=64)break;--search;--budget;++work.expansions;
+    if(strict_nonbridge_goal_target(id,true)<0||!terrain_goal_allowed(id)||p[2]-pos(items[id].tile)[2]<int(minimumDepth))continue;
+    int stage=frontier_repair_stage(id);
+    if(stage>=0&&connected(origin,stage)&&!connected(origin,items[id].tile))goals.push_back(id);
+   }
+  }else for(auto e:surfaceKits){if(search<=0||goals.size()>=64)break;--search;--budget;++work.expansions;if(!registered_terrain_goal_allowed(e.second))continue;int stage=frontier_repair_stage(e.second);if(stage>=0&&connected(origin,stage)&&!connected(origin,items[e.second].tile))if(minimumDepth==2||p[2]-pos(items[e.second].tile)[2]>=int(minimumDepth))goals.push_back(e.second);}
   if(!goals.empty())for(unsigned limit=minimumDepth;limit<=4&&limit+natural_stair_occupied()<=naturalStairLimit&&limit<unsigned(p[2])&&search>0;++limit){
    for(int radius=0;radius<=16&&search>0;++radius)for(int dy=-radius;dy<=radius&&search>0;++dy)for(int dx=-radius;dx<=radius&&search>0;++dx){
     if(std::abs(dx)+std::abs(dy)!=radius)continue;--search;--budget;++work.expansions;int f=index(p[0]+dx,p[1]+dy,p[2]);if(f<0||!connected(origin,f))continue;int a=neighbors(f)[4];if(!natural_stair_candidate(a,int(i)))continue;
@@ -3410,6 +3420,17 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    goals.push_back(id);
   }
   if(goals.empty()){remaining-=initial-search;return none;}
+  // A deep non-span original was absent from the registered-only descent
+  // selector. Reserve at most half of this search for a true multi-level
+  // descent before sweeping single-level or horizontal candidates.
+  if(multistageDownwardRecovery&&search>0&&std::any_of(goals.begin(),goals.end(),[&](int id){
+   int stage=frontier_repair_stage(id);return stage>=0&&connected(origin,stage)&&p[2]-pos(items[id].tile)[2]>=2;
+  })){
+   int deep=search/2,before=deep;
+   auto candidate=find_multistage_descent(i,origin,deep,2,&goals);
+   search-=before-deep;
+   if(candidate.wall>=0){remaining-=initial-search;return candidate;}
+  }
   if(downwardTerrainRecovery&&natural_stair_occupied()<naturalStairLimit&&p[2]>=2){
    int descent=std::min(2048,search/2),before=descent;
    for(int radius=0;radius<=16&&descent>0;++radius)for(int dy=-radius;dy<=radius&&descent>0;++dy)for(int dx=-radius;dx<=radius&&descent>0;++dx){

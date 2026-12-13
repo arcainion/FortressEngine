@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.22 — Strict non-span multi-level original access
+
+**IMPLEMENTED CANDIDATE / CI PENDING / SERIES OPEN.** v2h.21 Stage557 dual compiler PASS, endogenous fall270 replacement271 all4 originals by446. Extend existing bounded multistage descent selector to exact deep non-span originals; Stage558 deck actual deep fall and wall/column/stair prepared-source independent qualification. [Engineering report](ENGINEERING_V35_8D4D2H_22.md).
+
+---
+
 # Current v0.35.8d.4d.2h.21 — Staged endogenous geological qualification fixture
 
 **QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** v2h.20 Stage557 compiles both toolchains but fails fixture selection: simultaneous slots209..220, stairs0. Stage public reconstruction suppression/restoration to obtain an organically carved warmup stair before re-enabling other three original claims. Require same four originals, actual thermal/geological failure, primary preservation, distinct replacement and replay; stronger final installed-state gate. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2H_21.md).
