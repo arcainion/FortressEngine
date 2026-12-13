@@ -63,7 +63,9 @@ static bool population_descent_probe(DFWorld* n,int start,int row,int z,int pit)
  return snap(n)==cp;
 }
 
-static int stage563_scaled(int scale,bool population=false){
+static int impact_tick_faults(const std::vector<uint8_t>& before,const std::vector<uint8_t>& after,int slot,int cell,int victim,bool exhaustive,bool deep=false);
+
+static int stage563_scaled(int scale,bool population=false,bool deepFaults=false){
  constexpr unsigned depth=4;
  DFConfig cfg{32,32,16,3,42};
  if(scale==1){cfg.width=64;cfg.height=64;}
@@ -114,9 +116,12 @@ static int stage563_scaled(int scale,bool population=false){
  std::cout<<"SCALED_READY cells="<<n->tiles.size()<<" workers="<<n->dwarves.size()<<" seed="<<cfg.seed<<" ready="<<ready
   <<" deep="<<pit<<" shallow="<<shallow<<" save_bytes="<<snap(n).size()<<" peak_before="<<beforePeak<<"\n";
  const bool buriedOriginal=n->solid(pit)&&!n->materialAvailable[4].count(0);
- int impactCleared=-1;unsigned buriedVictims=0;
- if(buriedOriginal){for(const auto& d:n->dwarves)if(n->burial->buried(d.id)&&n->index(d.x,d.y,d.z)==pit){++buriedVictims;std::cout<<"POPULATION_IMPACT uid=1 victim="<<d.id<<" health="<<d.health<<" tile="<<pit<<" tick="<<n->s.tick<<"\n";}CHECK(buriedVictims>0);}
+ int impactCleared=-1;unsigned buriedVictims=0;int impactVictim=-1;bool deepFaultQualified=false;
+ if(buriedOriginal){for(const auto& d:n->dwarves)if(n->burial->buried(d.id)&&n->index(d.x,d.y,d.z)==pit){++buriedVictims;impactVictim=int(d.id);std::cout<<"POPULATION_IMPACT uid=1 victim="<<d.id<<" health="<<d.health<<" tile="<<pit<<" tick="<<n->s.tick<<"\n";}CHECK(buriedVictims>0);}
+ if(deepFaults)CHECK(population&&scale==2&&cfg.seed==54&&buriedOriginal&&buriedVictims==1&&impactVictim>0);
  for(int t=0;t<2000;++t){
+  std::vector<uint8_t> preImpact;
+  if(deepFaults&&impactCleared<0&&!n->dwarves[impactVictim-1].health){preImpact=snap(n);CHECK(!preImpact.empty());}
   if(population&&scale==2&&admission[0]<0&&(t==0||t==20||t==80||t==200||t==600||t==1999))
    CHECK(population_descent_probe(n,start,row,z,pit));
   auto a=n->terrainAccessDig,b=n->secondaryTerrainDig;
@@ -131,6 +136,11 @@ static int stage563_scaled(int scale,bool population=false){
    impactCleared=n->s.tick;
    for(const auto& d:n->dwarves)if(n->index(d.x,d.y,d.z)==pit)CHECK(!n->burial->buried(d.id));
    CHECK(n->public_id(0)==1);
+   if(deepFaults){
+    auto postImpact=snap(n);CHECK(!preImpact.empty()&&!postImpact.empty());
+    CHECK(!impact_tick_faults(preImpact,postImpact,0,pit,impactVictim,false,true)&&snap(n)==postImpact);
+    deepFaultQualified=true;
+   }
    std::cout<<"POPULATION_IMPACT_CLEARED tick="<<impactCleared<<" uid=1 available="<<n->materialAvailable[4].count(0)<<"\n";
   }
   for(auto p:{a,b})if(p.wall>=0&&!n->solid(p.wall)&&n->naturalStairs.count(p.wall)){
@@ -167,7 +177,7 @@ static int stage563_scaled(int scale,bool population=false){
  std::cout<<"SCALED_RESULT cells="<<n->tiles.size()<<" ready="<<ready<<" admission="<<admission[0]<<","<<admission[1]
   <<" first_dual="<<firstDual<<" dual_ticks="<<dualTicks<<" max_reserved="<<maxReserved
   <<" carves="<<carved[0].size()<<","<<carved[1].size()<<" installed="<<installed[0]<<","<<installed[1]<<"\n";
- CHECK(!buriedOriginal||impactCleared>=int(ready));
+ CHECK(!buriedOriginal||impactCleared>=int(ready));CHECK(!deepFaults||deepFaultQualified);
  CHECK(admission[0]>=int(ready)&&admission[1]>=int(ready)&&installed[0]>=admission[0]&&installed[1]>=admission[1]);
  CHECK(carved[0].size()>=depth&&carved[1].size()>=1&&claim_at(n,x,y,z,0)&&claim_at(n,sx,sy,z,0));
  CHECK(!n->strict_nonbridge_recovery_pending()&&n->suppressedReconstruction.empty());
@@ -261,7 +271,7 @@ static int impact_clearance_faults(const std::vector<uint8_t>& before,int slot,i
 // Exercise the complete public one-tick transaction, starting from the
 // real authoritative pre-step checkpoint AFTER any public provisioning.
 // No clock, worker, material or damage adjustment is allowed here.
-static int impact_tick_faults(const std::vector<uint8_t>& before,const std::vector<uint8_t>& after,int slot,int cell,int victim,bool exhaustive){
+static int impact_tick_faults(const std::vector<uint8_t>& before,const std::vector<uint8_t>& after,int slot,int cell,int victim,bool exhaustive,bool deep){
  auto load=[&](){return World(df_load(before.data(),uint32_t(before.size())),df_destroy);};
  World control=load();CHECK(control&&snap(control.get())==before&&!df_journal_begin(control.get()));
  CHECK(control->solid(cell)&&control->burial->buried(uint32_t(victim))&&!control->dwarves[victim-1].health);
@@ -275,7 +285,11 @@ static int impact_tick_faults(const std::vector<uint8_t>& before,const std::vect
  auto next=snap(control.get());CHECK(!next.empty());
  std::set<size_t> points;
  if(exhaustive){for(size_t i=0;i<allocations;++i)points.insert(i);}
- else{
+ else if(deep){
+  for(size_t i=0;i<std::min<size_t>(8,allocations);++i)points.insert(i);
+  for(size_t i=1;i<=std::min<size_t>(8,allocations);++i)points.insert(allocations-i);
+  for(size_t i=1;i<16;++i)points.insert(allocations*i/16);
+ }else{
   for(size_t i=0;i<std::min<size_t>(32,allocations);++i)points.insert(i);
   for(size_t i=1;i<=std::min<size_t>(64,allocations);++i)points.insert(allocations-i);
   for(size_t i=1;i<128;++i)points.insert(allocations*i/128);
@@ -283,7 +297,7 @@ static int impact_tick_faults(const std::vector<uint8_t>& before,const std::vect
  unsigned rejected=0,completed=0;
  for(size_t k:points){
   World clone=load();CHECK(clone&&!df_journal_begin(clone.get()));
-  arm_lifecycle_fault("strict_impact_public_tick",long(k));
+  arm_lifecycle_fault(deep?"strict_deep_impact_public_tick":"strict_impact_public_tick",long(k));
   int rc=df_step(clone.get(),1);disarm_lifecycle_fault();
   if(rc){
    CHECK(rc==-3&&clone->s.tick==tick&&snap(clone.get())==before&&df_journal_count(clone.get())==0&&
@@ -295,7 +309,7 @@ static int impact_tick_faults(const std::vector<uint8_t>& before,const std::vect
   CHECK(!df_step(clone.get(),1)&&!df_audit_logistics(clone.get())&&snap(clone.get())==next);
  }
  CHECK(rejected>=8&&rejected+completed==points.size()&&(!exhaustive||points.size()==allocations));
- std::cout<<"IMPACT_PUBLIC_TICK exhaustive="<<exhaustive<<" tick="<<tick+1<<" allocations="<<allocations<<" sampled="<<points.size()
+ std::cout<<(deep?"DEEP_IMPACT_PUBLIC_TICK":"IMPACT_PUBLIC_TICK")<<" exhaustive="<<exhaustive<<" tick="<<tick+1<<" allocations="<<allocations<<" sampled="<<points.size()
   <<" rejected="<<rejected<<" completed="<<completed<<" rollback=PASS retry=PASS next_tick=PASS replay=PASS clock_prepared=NO\n";return 0;
 }
 
@@ -595,9 +609,71 @@ static int maximum_burial_profile(){
   <<" canonical_equal=PASS fresh_replay=PASS\n";return 0;
 }
 
+// Public excavation isolates one native soil voxel above an empty cell.
+// The actual displacement is scheduled by the structural scanner, not a
+// direct invocation of a private fall routine. This fixture requires a
+// structural move, not a worker casualty; report any burial observed.
+static int natural_collapse_tick_faults(){
+ DFConfig cfg{24,24,12,5,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();
+ auto fresh=snap(n);CHECK(!fresh.empty()&&!df_journal_begin(n)&&modes(n)&&!df_enable_structural_history(n)&&!df_enable_strict_repair_claims(n));
+ int z=n->dwarves[0].z;
+ CHECK(!df_designate_structural_wall(n,5,5,z,4)&&!df_supply_structural_item(n,4,0,0,z)&&wait_built(n,5,5,z,7,1));
+ CHECK(!df_designate_structural_wall(n,1,1,z,4)&&!df_supply_structural_item(n,4,0,0,z)&&wait_built(n,1,1,z,7,2));
+ CHECK(full_access(n)&&n->incrementalStructural&&n->populatedStructural&&n->burial&&!n->burial->size()&&!n->automaticOverload);
+ int x=10,y=10,roof=n->index(x,y,z-1),landing=n->index(x,y,z-2);
+ CHECK(n->solid(roof)&&n->solid(landing)&&n->solid(n->neighbors(landing)[4]));
+ CHECK(!df_fluid_excavate(n,x,y,z-2));
+ for(int k=0;k<4;++k){auto p=n->pos(n->neighbors(roof)[k]);CHECK(!df_fluid_excavate(n,p[0],p[1],p[2]));}
+ CHECK(n->solid(roof)&&!n->solid(landing)&&!n->graph_grounded(roof)&&!n->strict_falling_impact_pending());
+ auto commands=journal_of(n);std::vector<uint8_t> before;uint32_t boundary=0;uint64_t moves=0;
+ unsigned stage=0,buriedAfter=0;bool moved=false;
+ for(int t=0;t<200;++t){
+  CHECK(!n->burial->size()&&!n->strict_falling_impact_pending());
+  bool guard=n->strict_structural_impact_pending();boundary=n->s.tick;stage=n->structuralStage;moves=n->structuralMoves;
+  if(guard){before=snap(n);CHECK(!before.empty());}else before.clear();
+  CHECK(!df_step(n,1)&&!df_audit_logistics(n)&&command_equal(commands,journal_of(n)));
+  if(!n->solid(roof)&&n->solid(landing)){
+   CHECK(guard&&!before.empty()&&n->structuralMoves>moves);
+   buriedAfter=unsigned(n->burial->size());moved=true;break;
+  }
+ }
+ CHECK(moved&&n->s.tick==boundary+1);auto after=snap(n);CHECK(!after.empty());
+ CHECK(!df_step(n,1)&&!df_audit_logistics(n)&&command_equal(commands,journal_of(n)));
+ auto next=snap(n);CHECK(!next.empty());w.reset();
+ auto load=[&](){return World(df_load(before.data(),uint32_t(before.size())),df_destroy);};
+ World control=load();CHECK(control&&snap(control.get())==before&&!df_journal_begin(control.get()));
+ CHECK(control->strict_structural_impact_pending()&&!control->strict_falling_impact_pending()&&!control->burial->size());
+ size_t begin=scalar_allocations;int rc=df_step(control.get(),1);size_t count=scalar_allocations-begin;
+ CHECK(!rc&&count>8&&snap(control.get())==after&&!df_audit_logistics(control.get())&&df_journal_count(control.get())==0);
+ CHECK(!df_step(control.get(),1)&&snap(control.get())==next);control.reset();
+ std::set<size_t> points;
+ for(size_t k=0;k<std::min<size_t>(16,count);++k)points.insert(k);
+ for(size_t k=1;k<=std::min<size_t>(16,count);++k)points.insert(count-k);
+ for(size_t k=1;k<32;++k)points.insert(count*k/32);
+ unsigned rejected=0,completed=0;
+ for(size_t k:points){
+  World clone=load();CHECK(clone&&!df_journal_begin(clone.get()));
+  arm_lifecycle_fault("natural_collapse_public_tick",long(k));
+  int rc=df_step(clone.get(),1);disarm_lifecycle_fault();
+  if(rc){
+   CHECK(rc==-3&&clone->s.tick==boundary&&snap(clone.get())==before&&clone->structuralMoves==moves&&
+    clone->solid(roof)&&!clone->solid(landing)&&!clone->burial->size()&&df_journal_count(clone.get())==0&&!df_audit_logistics(clone.get()));
+   ++rejected;CHECK(!df_step(clone.get(),1));
+  }else ++completed;
+  CHECK(snap(clone.get())==after&&!df_audit_logistics(clone.get())&&df_journal_count(clone.get())==0);
+  CHECK(!df_step(clone.get(),1)&&snap(clone.get())==next&&!df_audit_logistics(clone.get()));
+ }
+ CHECK(rejected>=8&&rejected+completed==points.size());
+ World replay(df_replay(fresh.data(),uint32_t(fresh.size()),commands.data(),int(commands.size()),boundary+2),df_destroy);
+ CHECK(replay&&snap(replay.get())==next&&!df_audit_logistics(replay.get()));
+ std::cout<<"NATURAL_COLLAPSE_PUBLIC_TICK cells="<<replay->tiles.size()<<" tick="<<boundary+1<<" structural_stage="<<stage
+  <<" first_burial_count="<<buriedAfter<<" allocations="<<count<<" sampled="<<points.size()<<" rejected="<<rejected<<" completed="<<completed
+  <<" rollback=PASS retry=PASS next_tick=PASS replay=PASS\n";return 0;
+}
+
 int main(int argc,char** argv){lifecycle_diagnostics();std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
  std::string mode=argc>1?argv[1]:"scale16k";
- int rc=mode=="tickexhaustive"?stage563_physical_capacity(true,false,true,true):mode=="burialMaximum"?maximum_burial_profile():mode=="tickfaults"?stage563_physical_capacity(true,false,false,true):
+ int rc=mode=="deepfaults"?stage563_scaled(2,true,true):mode=="naturalCollapse"?natural_collapse_tick_faults():mode=="tickexhaustive"?stage563_physical_capacity(true,false,true,true):mode=="burialMaximum"?maximum_burial_profile():mode=="tickfaults"?stage563_physical_capacity(true,false,false,true):
   mode=="population256k"?stage563_scaled(2,true):mode=="populationMaximum"?stage563_scaled(3,true):
   (mode=="physical"||mode=="compound"||mode=="faults"||mode=="exhaustive")?stage563_physical_capacity(mode!="physical",mode=="faults"||mode=="exhaustive",mode=="exhaustive"):
   mode=="scale16k"?stage563_scaled(0):mode=="scale64k"?stage563_scaled(1):mode=="scale256k"?stage563_scaled(2):mode=="maximum"?stage563_scaled(3):1;

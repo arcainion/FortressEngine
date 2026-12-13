@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.41 — Deep impact and endogenous structural tick transaction qualification
+
+**PRODUCTION CANDIDATE / CI PENDING / SERIES OPEN.** Parents72/72 and73/73 PASS, original seed54 1000-worker recovery resolved, first falling-masonry fault and prefix gates PASS. Scoped entry structural risk guard, actual deep-impact public fault probe and endogenous collapse rollback fixture. [Engineering report](ENGINEERING_V35_8D4D2H_41.md).
+
+---
+
 # Current v0.35.8d.4d.2h.40 — First public falling-masonry impact tick atomicity
 
 **PRODUCTION CANDIDATE / CI PENDING / SERIES OPEN.** Prior deep-impact recovery still under CI; adds scoped first-impact preflight rollback and Stage568 exact empty-ledger fault boundary, committed-prefix and maximum-world replay checks. [Engineering report](ENGINEERING_V35_8D4D2H_40.md).

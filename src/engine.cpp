@@ -2365,6 +2365,17 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  // moved, and no availability entry is changed. Include stored loose kits
  // that have lost support, regardless of present landing occupancy because
  // worker gravity runs before item impact. A stable kit is not a trigger.
+ // The first structural phase of tick can itself displace terrain onto
+ // a worker or remove support for a later gravity phase. Use the existing
+ // scan-only proof: a dirty scanner is not automatically a collapse risk,
+ // and idle incremental worlds with no deferred collapse stay on the
+ // fast path. Nonincremental structural phases have no such proof.
+ bool strict_structural_impact_pending()const{
+  if(!structuralEnabled||!populatedStructural||dwarves.empty())return false;
+  if(!incrementalStructural)return true;
+  if(!structuralStage)return !deferredCollapse.empty();
+  return !structural_scan_only();
+ }
  bool strict_falling_impact_pending()const{
   if(!surfaceGravity||!debrisImpact)return false;
   for(int id:materialAvailable[4]){
@@ -7799,15 +7810,15 @@ int32_t DF_CALL df_step(DFWorld* w,uint32_t n){
   // A strict burial-recovery tick may clear impact debris late in worker
   // scheduling, after earlier phases already changed authoritative state.
   // The local clearance rollback alone cannot restore the public tick.
-  // Protect existing burial recovery and first-impact ticks with already
-  // unsupported loose masonry. Keep stable ordinary ticks and legacy modes
-  // on their existing fast path. This is not a general prediction of every
-  // possible first structural failure: support lost within the tick and
-  // other initial burial sources need independent qualification.
+  // Protect existing burial recovery, already unsupported loose masonry,
+  // and entry structural phases that cannot prove absence of collapse.
+  // Stable ordinary ticks and legacy modes retain their fast path.
+  // Other first-burial sources (e.g. later thermal or demolition failure
+  // on an initially idle structural scanner) need separate qualification.
   // Multi-tick calls retain their successfully committed prefix.
   if(w->strictRepairClaims&&w->concurrentDisasterRecovery&&w->debrisImpact&&
      w->generalizedFrontierRecovery&&w->burial&&
-     (w->burial->size()||w->strict_falling_impact_pending())){
+     (w->burial->size()||w->strict_falling_impact_pending()||w->strict_structural_impact_pending())){
    DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
    try{int rc=advance();if(rc){*w=std::move(backup);return rc;}}
    catch(...){*w=std::move(backup);throw;}
