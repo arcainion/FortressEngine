@@ -1,0 +1,185 @@
+#define FE_STAGE552_NO_MAIN
+#include "../stage552/qualification.cpp"
+
+// Public-only 4+1 recovery with both original claims eligible from the
+// first scheduler tick. Keep the active area fixed while scaling world
+// volume: this measures volume scaling, not a longer-distance workload.
+static int stage563_scaled(bool large){
+ constexpr unsigned depth=4;
+ DFConfig cfg{32,32,16,3,42};if(large){cfg.width=64;cfg.height=64;}
+ World w(nullptr,df_destroy);int start=-1,row=-1,z=8;
+ for(uint32_t seed=42;seed<170&&!w;++seed){
+  cfg.seed=seed;World candidate(df_create(&cfg),df_destroy);CHECK(candidate);
+  for(int y=3;y<=6&&start<0;++y)for(int x=3;x+int(depth)<=12&&start<0;++x){
+   bool legal=true;
+   for(unsigned j=0;j<depth;++j){
+    int a=candidate->index(x+int(j),y,z-1-int(j));const auto& t=candidate->tiles[a];
+    if(t.ore||!candidate->natural_stair_footing(a)||
+      (j==0?(t.material!=2||t.hardness!=2):(t.material!=1||t.hardness!=5)))legal=false;
+   }
+   if(legal){start=x;row=y;}
+  }
+  if(start>=0)w=std::move(candidate);
+ }
+ CHECK(w&&start>=0);
+ auto n=w.get();auto fresh=snap(n);
+ CHECK(!fresh.empty()&&n->dwarves[0].z==z&&!df_journal_begin(n)&&modes(n)&&!df_enable_structural_history(n)&&!df_enable_strict_repair_claims(n));
+ int x=start+int(depth),y=row,sx=3,sy=11;
+ int pit=n->index(x,y,z-int(depth)),shallow=n->index(sx,sy,z-1);
+ auto open=[&](int xx,int yy,int low){
+  for(int level=low;level<z;++level)if(n->solid(n->index(xx,yy,level))&&df_fluid_excavate(n,xx,yy,level))return false;
+  return true;
+ };
+ for(unsigned j=1;j<depth;++j){
+  int xx=start+int(j),faceZ=z-int(j);CHECK(open(xx,y,faceZ)&&open(xx,y+1,faceZ));
+ }
+ CHECK(open(x,y,z-int(depth))&&open(sx,sy,z-1));
+ CHECK(n->walkable(pit)&&n->walkable(shallow)&&!n->connected(pit,shallow));
+ CHECK(!df_designate_structural_infrastructure(n,x,y,z,4,3)&&!df_supply_structural_item(n,4,0,0,z)&&wait_built(n,x,y,z,13,1));
+ CHECK(!df_designate_structural_infrastructure(n,sx,sy,z,4,3)&&!df_supply_structural_item(n,4,0,0,z)&&wait_built(n,sx,sy,z,13,2));
+ CHECK(reserve_recovery_storage(n,z,24)&&overload_one(n,x,y,z,1)&&overload_one(n,sx,sy,z,2));
+ CHECK(n->items[0].tile==pit&&n->items[1].tile==shallow&&claim_at(n,x,y,z,1)&&claim_at(n,sx,sy,z,2));
+ CHECK(full_access(n)&&checkpoint(n)&&replay_equal(n,fresh));
+ CHECK(n->terrain_goal_pending(0)&&n->terrain_goal_pending(1)&&n->suppressedReconstruction.empty());
+ const auto ready=n->s.tick;auto journal=journal_of(n);auto beforePeak=peak_rss();
+ std::array<int,2> admission{{-1,-1}},installed{{-1,-1}};
+ std::array<std::set<int>,2> carved;
+ std::vector<double> latencies;uint64_t totalOps=0,maxOps=0,totalAlloc=0,maxAlloc=0;
+ int dualTicks=0,firstDual=-1,maxReserved=0;
+ std::cout<<"SCALED_READY cells="<<n->tiles.size()<<" seed="<<cfg.seed<<" ready="<<ready
+  <<" deep="<<pit<<" shallow="<<shallow<<" save_bytes="<<snap(n).size()<<" peak_before="<<beforePeak<<"\n";
+ for(int t=0;t<2000;++t){
+  auto a=n->terrainAccessDig,b=n->secondaryTerrainDig;
+  auto begin=scalar_allocations;auto startTime=std::chrono::steady_clock::now();
+  int rc=df_step(n,1);
+  auto elapsed=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-startTime).count();
+  uint64_t allocations=uint64_t(scalar_allocations-begin),ops=uint64_t(n->work.expansions);
+  latencies.push_back(elapsed);totalOps+=ops;maxOps=std::max(maxOps,ops);
+  totalAlloc+=allocations;maxAlloc=std::max(maxAlloc,allocations);
+  CHECK(!rc&&!df_audit_logistics(n)&&command_equal(journal,journal_of(n))&&n->global_stair_capacity_valid()&&n->natural_stairs_valid());
+  for(auto p:{a,b})if(p.wall>=0&&!n->solid(p.wall)&&n->naturalStairs.count(p.wall)){
+   CHECK(p.kit1==0||p.kit1==1);carved[p.kit1].insert(p.wall);
+   CHECK(checkpoint(n));
+   std::cout<<"SCALED_CARVE cells="<<n->tiles.size()<<" tick="<<n->s.tick<<" uid="<<p.kit1+1
+    <<" wall="<<p.wall<<" ops="<<ops<<" tick_ms="<<elapsed<<" scalar_allocations="<<allocations<<"\n";
+  }
+  a=n->terrainAccessDig;b=n->secondaryTerrainDig;
+  maxReserved=std::max(maxReserved,int(n->terrain_stair_required(a)+n->terrain_stair_required(b)));
+  for(auto p:{a,b})if(p.wall>=0){
+   CHECK((p.kit1==0||p.kit1==1)&&p.kit2==-1&&n->strict_terrain_claim_valid(p));
+   if(admission[p.kit1]<0){admission[p.kit1]=n->s.tick;CHECK(checkpoint(n));}
+  }
+  if(a.wall>=0&&b.wall>=0){
+   CHECK(a.kit1!=b.kit1&&a.worker!=b.worker&&n->terrain_footprints_disjoint(a,b));
+   ++dualTicks;if(firstDual<0){firstDual=n->s.tick;CHECK(checkpoint(n));}
+  }
+  if(installed[0]<0&&state(n,x,y,z,2,13,1))installed[0]=n->s.tick;
+  if(installed[1]<0&&state(n,sx,sy,z,2,13,2))installed[1]=n->s.tick;
+  CHECK(installed[0]>=0?state(n,x,y,z,2,13,1):claim_at(n,x,y,z,1));
+  CHECK(installed[1]>=0?state(n,sx,sy,z,2,13,2):claim_at(n,sx,sy,z,2));
+  if(t%100==0){CHECK(checkpoint(n));std::cout<<"SCALED_PROGRESS cells="<<n->tiles.size()<<" tick="<<n->s.tick
+   <<" slots="<<a.kit1<<","<<b.kit1<<" pins="<<n->pinnedTerrainKit<<","<<n->secondaryPinnedKit
+   <<" stairs="<<n->naturalStairs.size()<<" installed="<<installed[0]<<","<<installed[1]<<"\n";}
+  if(installed[0]>=0&&installed[1]>=0)break;
+ }
+ std::sort(latencies.begin(),latencies.end());CHECK(!latencies.empty());
+ auto percentile=[&](unsigned p){return latencies[(latencies.size()-1)*p/100];};
+ std::cout<<"SCALED_RESOURCE cells="<<n->tiles.size()<<" ticks="<<latencies.size()
+  <<" median_ms="<<percentile(50)<<" p95_ms="<<percentile(95)<<" max_ms="<<latencies.back()
+  <<" total_expansions="<<totalOps<<" max_tick_expansions="<<maxOps<<" scalar_allocations="<<totalAlloc
+  <<" max_tick_allocations="<<maxAlloc<<" process_peak_before="<<beforePeak<<" process_peak_after="<<peak_rss()<<"\n";
+ std::cout<<"SCALED_RESULT cells="<<n->tiles.size()<<" ready="<<ready<<" admission="<<admission[0]<<","<<admission[1]
+  <<" first_dual="<<firstDual<<" dual_ticks="<<dualTicks<<" max_reserved="<<maxReserved
+  <<" carves="<<carved[0].size()<<","<<carved[1].size()<<" installed="<<installed[0]<<","<<installed[1]<<"\n";
+ CHECK(admission[0]>=int(ready)&&admission[1]>=int(ready)&&installed[0]>=admission[0]&&installed[1]>=admission[1]);
+ CHECK(carved[0].size()>=depth&&carved[1].size()>=1&&claim_at(n,x,y,z,0)&&claim_at(n,sx,sy,z,0));
+ CHECK(checkpoint(n)&&replay_equal(n,fresh)&&!n->strict_nonbridge_recovery_pending()&&n->suppressedReconstruction.empty());
+ std::cout<<"STRICT_SCALED cells="<<n->tiles.size()<<" unrestricted=PASS original_uids=PASS capacity=PASS replay=PASS\n";return 0;
+}
+
+// Seventeen isolated physical shallow claims, no synthetic natural stairs.
+// The last claim is suppressed through public policy until sixteen actual
+// pairs are installed; external reservation count must remain zero.
+static int stage563_physical_capacity(){
+ DFConfig cfg{24,24,12,8,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto fresh=snap(n);
+ CHECK(!fresh.empty()&&!df_journal_begin(n)&&modes(n)&&!df_enable_structural_history(n)&&!df_enable_strict_repair_claims(n));
+ int z=n->dwarves[0].z;
+ std::vector<std::pair<int,int>> targets;
+ for(int y:{3,7,11,15})for(int x:{3,7,11,15,19})if(targets.size()<17)targets.emplace_back(x,y);
+ CHECK(targets.size()==17);
+ for(size_t j=0;j<targets.size();++j){
+  auto xy=targets[j];int x=xy.first,y=xy.second,uid=int(j+1);
+  CHECK(!df_fluid_excavate(n,x,y,z-1)&&!df_designate_structural_infrastructure(n,x,y,z,4,3));
+  // Nearby supported supply avoids seventeen repeated long hauls from
+  // the same corner. The only kit supplied at each step is the next UID.
+  CHECK(!df_supply_structural_item(n,4,x-1,y,z)&&wait_built(n,x,y,z,13,uid));
+  std::cout<<"PHYSICAL_BUILD uid="<<uid<<" tick="<<n->s.tick<<" target="<<n->index(x,y,z)<<"\n";
+ }
+ CHECK(reserve_recovery_storage(n,z,136));
+ for(size_t j=0;j<targets.size();++j){
+  auto xy=targets[j];CHECK(overload_one(n,xy.first,xy.second,z,int(j+1)));
+  CHECK(n->items[j].tile==n->index(xy.first,xy.second,z-1));
+ }
+ auto last=targets.back();
+ CHECK(!df_set_reconstruction_enabled(n,last.first,last.second,z,0)&&full_access(n)&&checkpoint(n)&&replay_equal(n,fresh));
+ CHECK(n->naturalStairs.empty()&&n->natural_stair_claimed()==0&&df_get_natural_stair_available(n)==16);
+ auto journal=journal_of(n);std::array<int,17> installed;installed.fill(-1);
+ int saturation=-1;
+ for(int t=0;t<3000;++t){
+  CHECK(!df_step(n,1)&&!df_audit_logistics(n)&&command_equal(journal,journal_of(n))&&n->natural_stairs_valid()&&
+   n->global_stair_capacity_valid()&&n->natural_stair_claimed()==0);
+  CHECK(claim_at(n,last.first,last.second,z,17)&&!n->terrain_goal_pending(16));
+  for(size_t j=0;j<16;++j){
+   auto xy=targets[j];int uid=int(j+1);
+   if(installed[j]<0&&state(n,xy.first,xy.second,z,2,13,uid)){
+    installed[j]=n->s.tick;std::cout<<"PHYSICAL_INSTALL uid="<<uid<<" tick="<<n->s.tick<<" pairs="<<n->naturalStairs.size()<<"\n";
+   }
+   CHECK(installed[j]>=0?state(n,xy.first,xy.second,z,2,13,uid):claim_at(n,xy.first,xy.second,z,uid));
+  }
+  if(t%100==0){CHECK(checkpoint(n));std::cout<<"PHYSICAL_PROGRESS tick="<<n->s.tick<<" pairs="<<n->naturalStairs.size()
+   <<" slots="<<n->terrainAccessDig.kit1<<","<<n->secondaryTerrainDig.kit1<<" installed="
+   <<std::count_if(installed.begin(),installed.end(),[](int v){return v>=0;})<<"\n";}
+  if(std::all_of(installed.begin(),installed.begin()+16,[](int v){return v>=0;})){saturation=n->s.tick;break;}
+ }
+ CHECK(saturation>=0&&n->naturalStairs.size()==16&&df_get_natural_stair_available(n)==0&&checkpoint(n)&&replay_equal(n,fresh));
+ CHECK(!df_set_reconstruction_enabled(n,last.first,last.second,z,1)&&n->terrain_goal_pending(16));
+ journal=journal_of(n);auto physical=n->naturalStairs;
+ for(int t=0;t<20;++t){
+  CHECK(!df_step(n,1)&&!df_audit_logistics(n)&&command_equal(journal,journal_of(n))&&n->naturalStairs==physical&&
+   df_get_natural_stair_available(n)==0&&claim_at(n,last.first,last.second,z,17)&&n->items[16].state==0);
+  CHECK(n->terrainAccessDig.wall<0&&n->secondaryTerrainDig.wall<0);
+ }
+ int removed=-1;
+ for(int a:physical){
+  int top=n->neighbors(a)[5];bool occupied=n->itemsByTile.count(a)||n->itemsByTile.count(top);
+  for(auto d:n->dwarves){int at=n->index(d.x,d.y,d.z);if(at==a||at==top)occupied=true;}
+  if(!occupied){removed=a;break;}
+ }
+ CHECK(removed>=0);
+ auto p=n->pos(removed);
+ CHECK(!df_remove_stairs(n,p[0],p[1],p[2])&&checkpoint(n)&&replay_equal(n,fresh));
+ int release=n->s.tick;physical.erase(removed);
+ journal=journal_of(n);int admission=-1;
+ for(int t=0;t<1000;++t){
+  CHECK(!df_step(n,1)&&!df_audit_logistics(n)&&command_equal(journal,journal_of(n))&&n->natural_stairs_valid()&&
+   n->global_stair_capacity_valid()&&n->natural_stair_claimed()==0);
+  CHECK(std::includes(n->naturalStairs.begin(),n->naturalStairs.end(),physical.begin(),physical.end()));
+  for(auto q:{n->terrainAccessDig,n->secondaryTerrainDig})if(q.wall>=0){
+   CHECK(q.kit1==16&&q.kit2==-1&&n->strict_terrain_claim_valid(q));
+   if(admission<0){admission=n->s.tick;CHECK(checkpoint(n));}
+  }
+  if(state(n,last.first,last.second,z,2,13,17)){installed[16]=n->s.tick;break;}
+  CHECK(claim_at(n,last.first,last.second,z,17));
+ }
+ std::cout<<"PHYSICAL_RESULT saturated="<<saturation<<" release="<<release<<" admission="<<admission
+  <<" final_install="<<installed[16]<<" pairs="<<n->naturalStairs.size()<<" external="<<n->natural_stair_claimed()
+  <<" available="<<df_get_natural_stair_available(n)<<"\n";
+ CHECK(admission>release&&installed[16]>=admission&&n->naturalStairs.size()==16&&df_get_natural_stair_available(n)==0);
+ for(size_t j=0;j<targets.size();++j){auto xy=targets[j];CHECK(state(n,xy.first,xy.second,z,2,13,int(j+1))&&claim_at(n,xy.first,xy.second,z,0));}
+ CHECK(checkpoint(n)&&replay_equal(n,fresh)&&!n->strict_nonbridge_recovery_pending());
+ std::cout<<"STRICT_PHYSICAL_CAPACITY physical_pairs=16 external=0 original_uids=17 release=PASS replay=PASS\n";return 0;
+}
+int main(int argc,char** argv){lifecycle_diagnostics();std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
+ std::string mode=argc>1?argv[1]:"scale16k";
+ int rc=mode=="physical"?stage563_physical_capacity():(mode=="scale16k"||mode=="scale64k")?stage563_scaled(mode=="scale64k"):1;
+ if(!rc)std::cout<<"PASS Stage563 "<<mode<<"\n";return rc;}

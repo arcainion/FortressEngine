@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.30 — Physical staircase saturation and unrestricted scaled recovery
+
+**QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** Stage562 4/4 PASS; saturation/release and actual intermediate fatal interruption with replacement. Stage563 unrestricted 4+1 physical recovery at16384/65536 cells, measured tick resources, 17 shallow claims for physical16-pair saturation/release. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2H_30.md).
+
+---
+
 # Current v0.35.8d.4d.2h.29 — Saturated capacity and intermediate worker interruption
 
 **QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** Stage561 4/4 PASS; 2213/2213 scalar allocation failures rolled back and retried. Stage562 tests external reservation saturation, release and dual recovery; actual intermediate worker thermal death with prepared health only, replacement and installed stair preservation. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2H_29.md).
