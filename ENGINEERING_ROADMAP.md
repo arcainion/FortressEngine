@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.23 — Deep original candidate locality and grounded ledge correction
+
+**IMPLEMENTED CANDIDATE / CI PENDING / SERIES OPEN.** v2h.22 62/63 workflows PASS, Stage558 Clang four search misses, MSVC stale mode. Add grounded outward ledge via public excavation, explicit geometry probes, strict source-local bounded descent prefix and correct dual-platform mode checks. [Engineering report](ENGINEERING_V35_8D4D2H_23.md).
+
+---
+
 # Current v0.35.8d.4d.2h.22 — Strict non-span multi-level original access
 
 **IMPLEMENTED CANDIDATE / CI PENDING / SERIES OPEN.** v2h.21 Stage557 dual compiler PASS, endogenous fall270 replacement271 all4 originals by446. Extend existing bounded multistage descent selector to exact deep non-span originals; Stage558 deck actual deep fall and wall/column/stair prepared-source independent qualification. [Engineering report](ENGINEERING_V35_8D4D2H_22.md).

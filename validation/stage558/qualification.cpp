@@ -16,8 +16,14 @@ static int stage558_deep_original(const std::string& mode){
   if(b>=0&&n->tiles[b].material==1&&n->tiles[b].hardness==5&&!n->tiles[b].ore&&n->natural_stair_footing(b)){tx=p[0];ty=p[1];}
  }
  CHECK(tx>=0);
- CHECK(!df_fluid_excavate(n,px,py,z-2)&&!df_fluid_excavate(n,px,py,z-1)&&!df_fluid_excavate(n,tx,ty,z-1));
- int pit=n->index(px,py,z-2),ledge=n->index(tx,ty,z-1);
+ // The next stair's upper face must have an EXISTING grounded side
+ // neighbour, not just the hypothetical first carve. Preserve a third
+ // adjacent solid cell for the first stair, and open an outward ledge.
+ int ex=2*tx-px,ey=2*ty-py,extra=n->index(ex,ey,z-1);
+ CHECK(extra>=0&&n->natural_stair_footing(extra));
+ CHECK(!df_fluid_excavate(n,px,py,z-2)&&!df_fluid_excavate(n,px,py,z-1)&&!df_fluid_excavate(n,tx,ty,z-1)&&!df_fluid_excavate(n,ex,ey,z-1));
+ int pit=n->index(px,py,z-2),ledge=n->index(tx,ty,z-1),lower=n->index(tx,ty,z-2);
+ CHECK(n->walkable(extra)&&n->natural_stair_footing(extra));
  int x=mode=="deck"?px:8,y=mode=="deck"?py:7,recipe=0;
  if(mode=="deck"){recipe=13;CHECK(!df_designate_structural_infrastructure(n,x,y,z,4,3));}
  else if(mode=="wall"){recipe=7;CHECK(!df_designate_structural_wall(n,x,y,z,4));}
@@ -50,6 +56,25 @@ static int stage558_deep_original(const std::string& mode){
   World probe(df_load(origin.data(),uint32_t(origin.size())),df_destroy);CHECK(probe);
   const auto& d=probe->dwarves[i];int at=probe->index(d.x,d.y,d.z),remaining=4096;
   probe->budget=4096;std::vector<int> goals{0};
+  std::cout<<"DEEP_LEDGE mode="<<mode<<" worker="<<i+1<<" ledge="<<ledge<<" extra="<<extra
+   <<" second_wall="<<lower<<" second_barrier="<<probe->terrain_access_barrier(lower)
+   <<" second_candidate="<<probe->natural_stair_candidate(lower)<<" source_safe="<<probe->demolition_face(pit)
+   <<" source_available="<<probe->materialAvailable[4].count(0)<<" allowed="<<probe->terrain_goal_allowed(0)<<"\n";
+  // Enumerate both existing intermediate faces' neighbouring first
+  // barriers. This diagnostic is independent of search order and budget.
+  std::set<int> roots;
+  for(int f:{ledge,extra})for(int k=0;k<4;++k){int a=probe->neighbors(f)[k];if(a>=0&&probe->solid(a))roots.insert(a);}
+  for(int a:roots){
+   int face=probe->neighbors(a)[5];DFWorld::TerrainAccessDig candidate{a,face,pit,0,-1,int(i+1),0};
+   candidate.upward=16;candidate.route[0]=a;candidate.route[1]=lower;candidate.faces[0]=face;candidate.faces[1]=ledge;
+   probe->budget=4096;int left=4096;std::vector<int> route;
+   bool shape=probe->staged_descent_shape(candidate),safe=probe->terrain_turning_safe(candidate);
+   bool footprint=probe->terrain_footprint_clear(candidate),reverse=probe->reverse_frontier_live(candidate,at,left);
+   left=4096;probe->budget=4096;bool live=probe->terrain_access_live(candidate,at,left,route);
+   std::cout<<"DEEP_GEOMETRY mode="<<mode<<" worker="<<i+1<<" first_wall="<<a<<" first_face="<<face
+    <<" shape="<<shape<<" safe="<<safe<<" footprint="<<footprint<<" reverse="<<reverse<<" live="<<live<<"\n";
+  }
+  probe->budget=4096;
   auto p=probe->find_multistage_descent(i,at,remaining,2,&goals);
   std::cout<<"DEEP_PROBE mode="<<mode<<" worker="<<i+1<<" source="<<pit<<" ledge="<<ledge
    <<" stage="<<stage<<" wall="<<p.wall<<" second="<<p.route[1]<<" remaining="<<remaining<<"\n";

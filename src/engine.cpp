@@ -3208,6 +3208,33 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
     if(stage>=0&&connected(origin,stage)&&!connected(origin,items[id].tile))goals.push_back(id);
    }
   }else for(auto e:surfaceKits){if(search<=0||goals.size()>=64)break;--search;--budget;++work.expansions;if(!registered_terrain_goal_allowed(e.second))continue;int stage=frontier_repair_stage(e.second);if(stage>=0&&connected(origin,stage)&&!connected(origin,items[e.second].tile))if(minimumDepth==2||p[2]-pos(items[e.second].tile)[2]>=int(minimumDepth))goals.push_back(e.second);}
+  // Strict deep claims have a known remote component. Spend a bounded
+  // fraction near its actual landing before the historical worker sweep;
+  // unrelated surface faces otherwise consume the whole local search.
+  // Each goal gets a share of the remaining local allowance, and every
+  // candidate uses the existing descent shape, capacity and live checks.
+  if(strictGoals&&!goals.empty()&&search>0){
+   int local=search/2,localStart=local;
+   for(size_t j=0;j<goals.size()&&local>0;++j){
+    int id=goals[j];auto source=pos(items[id].tile);
+    unsigned depth=unsigned(p[2]-source[2]);
+    if(depth<minimumDepth||depth>4||depth>=unsigned(p[2])||depth+natural_stair_occupied()>naturalStairLimit)continue;
+    int allowance=local/int(goals.size()-j),before=allowance;
+    const std::vector<int> exact{id};
+    for(int radius=0;radius<=4&&allowance>0;++radius)for(int dy=-radius;dy<=radius&&allowance>0;++dy)for(int dx=-radius;dx<=radius&&allowance>0;++dx){
+     if(std::abs(dx)+std::abs(dy)!=radius)continue;--allowance;--budget;++work.expansions;
+     int face=index(source[0]+dx,source[1]+dy,p[2]);if(face<0||!connected(origin,face))continue;
+     int wall=neighbors(face)[4];if(!natural_stair_candidate(wall,int(i)))continue;
+     std::vector<int> path;if(!terrain_access_route(origin,face,allowance,path))continue;
+     TerrainAccessDig q{wall,face,-1,id,-1,int(i+1),0};q.upward=16;q.route[0]=wall;q.faces[0]=face;
+     if(descent_search(q,origin,1,depth,exact,allowance)){
+      local-=before-allowance;search-=localStart-local;remaining-=initial-search;return q;
+     }
+    }
+    local-=before-allowance;
+   }
+   search-=localStart-local;
+  }
   if(!goals.empty())for(unsigned limit=minimumDepth;limit<=4&&limit+natural_stair_occupied()<=naturalStairLimit&&limit<unsigned(p[2])&&search>0;++limit){
    for(int radius=0;radius<=16&&search>0;++radius)for(int dy=-radius;dy<=radius&&search>0;++dy)for(int dx=-radius;dx<=radius&&search>0;++dx){
     if(std::abs(dx)+std::abs(dy)!=radius)continue;--search;--budget;++work.expansions;int f=index(p[0]+dx,p[1]+dy,p[2]);if(f<0||!connected(origin,f))continue;int a=neighbors(f)[4];if(!natural_stair_candidate(a,int(i)))continue;
