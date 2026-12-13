@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.39 — Deep strict original impact access
+
+**PRODUCTION CANDIDATE / CI PENDING / SERIES OPEN.** Parent exhaustive public4527/4527, maximum-volume burial profile PASS; seed54 deep original unavailable with burial. Adds constrained overhead access endpoint, deep dead-only bank clearance and idle face yielding. Original seed and strict acceptance retained. [Engineering report](ENGINEERING_V35_8D4D2H_39.md).
+
+---
+
 # Current v0.35.8d.4d.2h.38 — Population deep-admission diagnosis and public tick fault convergence
 
 **QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** Parent70/71 workflows PASS; actual public tick rollback436/436 and maximum-world1000-worker recovery PASS. Seed54 262144-cell population deep admission fails both compilers. Adds exact unchanged-seed gate diagnostics, exhaustive public tick and maximum-volume burial guard profile. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2H_38.md).

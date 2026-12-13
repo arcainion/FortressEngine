@@ -26,6 +26,7 @@ static bool population_descent_probe(DFWorld* n,int start,int row,int z,int pit)
  std::sort(nearby.begin(),nearby.end());
  std::cout<<"POPULATION_GATE tick="<<n->s.tick<<" stage="<<stage<<" source="<<item.tile<<" item_state="<<item.state
   <<" source_available="<<n->materialAvailable[4].count(0)<<" source_unsafe="<<n->unsafe_item_source(0)
+  <<" source_material="<<n->tiles[item.tile].material<<" source_hardness="<<n->tiles[item.tile].hardness<<" impact_endpoint="<<n->strict_deep_impact_endpoint(0)
   <<" stage_free="<<n->freeStockpiles.count(stage)<<" stage_clear="<<n->construction_terrain_clear(stage)
   <<" pending="<<n->terrain_goal_pending(0)<<" allowed_primary="<<n->terrain_goal_allowed(0)
   <<" alive="<<alive<<" idle="<<idle<<" stage_connected="<<connectedStage<<" scheduled="<<scheduled
@@ -112,6 +113,9 @@ static int stage563_scaled(int scale,bool population=false){
  int dualTicks=0,firstDual=-1,maxReserved=0;std::vector<uint8_t> dualCheckpoint;uint32_t dualTick=0;
  std::cout<<"SCALED_READY cells="<<n->tiles.size()<<" workers="<<n->dwarves.size()<<" seed="<<cfg.seed<<" ready="<<ready
   <<" deep="<<pit<<" shallow="<<shallow<<" save_bytes="<<snap(n).size()<<" peak_before="<<beforePeak<<"\n";
+ const bool buriedOriginal=n->solid(pit)&&!n->materialAvailable[4].count(0);
+ int impactCleared=-1;unsigned buriedVictims=0;
+ if(buriedOriginal){for(const auto& d:n->dwarves)if(n->burial->buried(d.id)&&n->index(d.x,d.y,d.z)==pit){++buriedVictims;std::cout<<"POPULATION_IMPACT uid=1 victim="<<d.id<<" health="<<d.health<<" tile="<<pit<<" tick="<<n->s.tick<<"\n";}CHECK(buriedVictims>0);}
  for(int t=0;t<2000;++t){
   if(population&&scale==2&&admission[0]<0&&(t==0||t==20||t==80||t==200||t==600||t==1999))
    CHECK(population_descent_probe(n,start,row,z,pit));
@@ -123,6 +127,12 @@ static int stage563_scaled(int scale,bool population=false){
   latencies.push_back(elapsed);totalOps+=ops;maxOps=std::max(maxOps,ops);
   totalAlloc+=allocations;maxAlloc=std::max(maxAlloc,allocations);
   CHECK(!rc&&!df_audit_logistics(n)&&command_equal(journal,journal_of(n))&&n->global_stair_capacity_valid()&&n->natural_stairs_valid());
+  if(buriedOriginal&&impactCleared<0&&!n->solid(pit)){
+   impactCleared=n->s.tick;
+   for(const auto& d:n->dwarves)if(n->index(d.x,d.y,d.z)==pit)CHECK(!n->burial->buried(d.id));
+   CHECK(n->public_id(0)==1);
+   std::cout<<"POPULATION_IMPACT_CLEARED tick="<<impactCleared<<" uid=1 available="<<n->materialAvailable[4].count(0)<<"\n";
+  }
   for(auto p:{a,b})if(p.wall>=0&&!n->solid(p.wall)&&n->naturalStairs.count(p.wall)){
    CHECK(p.kit1==0||p.kit1==1);carved[p.kit1].insert(p.wall);
    if(!extended)CHECK(checkpoint(n));
@@ -157,6 +167,7 @@ static int stage563_scaled(int scale,bool population=false){
  std::cout<<"SCALED_RESULT cells="<<n->tiles.size()<<" ready="<<ready<<" admission="<<admission[0]<<","<<admission[1]
   <<" first_dual="<<firstDual<<" dual_ticks="<<dualTicks<<" max_reserved="<<maxReserved
   <<" carves="<<carved[0].size()<<","<<carved[1].size()<<" installed="<<installed[0]<<","<<installed[1]<<"\n";
+ CHECK(!buriedOriginal||impactCleared>=int(ready));
  CHECK(admission[0]>=int(ready)&&admission[1]>=int(ready)&&installed[0]>=admission[0]&&installed[1]>=admission[1]);
  CHECK(carved[0].size()>=depth&&carved[1].size()>=1&&claim_at(n,x,y,z,0)&&claim_at(n,sx,sy,z,0));
  CHECK(!n->strict_nonbridge_recovery_pending()&&n->suppressedReconstruction.empty());

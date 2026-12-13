@@ -3130,15 +3130,43 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   for(unsigned j=1;j<q.route.size()&&q.route[j]>=0;++j){int end=stage_end(q,j-1);if(q.faces[j]==end)continue;auto faces=terrain_transit_faces(end,remaining);if(std::find(faces.begin(),faces.end(),q.faces[j])==faces.end())return false;}
   return true;
  }
+// A deeply buried strict original is not an available haul resource.
+// Its dry overhead landing can nevertheless be an access objective.
+// Only the exact pending deck's vertical impact column qualifies; the
+// planner still has to construct ordinary safe connectors to that bank.
+// This does not alter the item, revive a victim or authorize excavation
+// of the debris itself. Live rescue retains its existing priority.
+ int strict_deep_impact_endpoint(int id)const{
+  if(!strictRepairClaims||!generalizedFrontierRecovery||!concurrentDisasterRecovery||!debrisImpact||
+     !burial||!burial->size()||id<0||id>=int(items.size())||!terrain_goal_pending(id))return -1;
+  const auto& v=items[id];int target=strict_nonbridge_goal_target(id,true),a=v.tile;
+  if(target<0||a<0||v.type!=4||v.state!=0||v.worker||materialAvailable[4].count(id)||unsafe_item_source(id))return -1;
+  auto t=pos(target),b=pos(a);
+  if(t[0]!=b[0]||t[1]!=b[1]||t[2]-b[2]<2||tiles[a].material!=1||tiles[a].hardness!=1||
+     tiles[a].ore||tiles[a].stairs||tiles[a].designation||tiles[a].water||unsafe_heat(a)||!natural_stair_footing(a)||
+     installed_natural_footing(a)||construction_owned(a)||builtKits.count(a)||columnKits.count(a)||surfaceKits.count(a)||
+     structuralStockpiles.count(a)||structuralWorkshops.count(a)||bridge_footprint(a)||bridge_column_site(a))return -1;
+  int top=neighbors(a)[5];
+  if(top<0||!demolition_face(top)||!salvage_open(top)||tiles[top].stairs||itemsByTile.count(top)||
+     construction_owned(top)||structuralStockpiles.count(top)||structuralWorkshops.count(top)||bridge_footprint(top)||
+     bridge_column_site(top)||builtKits.count(top)||columnKits.count(top)||surfaceKits.count(top))return -1;
+  bool victim=false;for(const auto& d:dwarves)if(burial->buried(d.id)&&index(d.x,d.y,d.z)==a){victim=true;break;}
+  return victim?top:-1;
+ }
+ int strict_recovery_source(int id)const{
+  int impact=strict_deep_impact_endpoint(id);return impact>=0?impact:items[id].tile;
+ }
  bool reverse_frontier_live(const TerrainAccessDig& q,int origin,int& remaining){
   if(q.kit1<0||q.kit1>=int(items.size())||q.kit2!=-1)return false;
   int stage=frontier_repair_stage(q.kit1);if(stage<0||!connected(origin,stage)||!freeStockpiles.count(stage)||!salvage_open(stage)||!walkable(stage)||!construction_terrain_clear(stage))return false;
-  const auto& v=items[q.kit1];if(v.type!=4||(v.state!=0&&v.state!=3)||v.worker||!materialAvailable[4].count(q.kit1)||unsafe_item_source(q.kit1)||connected(origin,v.tile))return false;
+  const auto& v=items[q.kit1];int impact=strict_deep_impact_endpoint(q.kit1);
+  int source=impact>=0?impact:v.tile;
+  if(v.type!=4||(v.state!=0&&v.state!=3)||v.worker||(impact<0&&!materialAvailable[4].count(q.kit1))||unsafe_item_source(q.kit1)||connected(origin,source))return false;
   // A dry search permits its start cell under a solid ceiling, but cannot
   // enter that cell on the return trip. Require both remote endpoints to be
   // valid dry destinations in the new recovery policy.
-  if(deepDescentRecovery&&(!demolition_face(q.far)||!demolition_face(v.tile)))return false;
-  std::vector<int> path;return terrain_access_route(origin,stage,remaining,path)&&terrain_access_route(q.far,v.tile,remaining,path);
+  if(deepDescentRecovery&&(!demolition_face(q.far)||!demolition_face(source)))return false;
+  std::vector<int> path;return terrain_access_route(origin,stage,remaining,path)&&terrain_access_route(q.far,source,remaining,path);
  }
  // After a disaster both endpoints may be outside the surviving worker's
  // component. Permit a single safe connector to either endpoint, retaining
@@ -3203,9 +3231,9 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    if(!strictRepairClaims)return result;
    for(int id:*strictGoals){
     if(search<=0||goals.size()>=64)break;--search;--budget;++work.expansions;
-    if(strict_nonbridge_goal_target(id,true)<0||!terrain_goal_allowed(id)||p[2]-pos(items[id].tile)[2]<int(minimumDepth))continue;
+    if(strict_nonbridge_goal_target(id,true)<0||!terrain_goal_allowed(id)||p[2]-pos(strict_recovery_source(id))[2]<int(minimumDepth))continue;
     int stage=frontier_repair_stage(id);
-    if(stage>=0&&connected(origin,stage)&&!connected(origin,items[id].tile))goals.push_back(id);
+    if(stage>=0&&connected(origin,stage)&&!connected(origin,strict_recovery_source(id)))goals.push_back(id);
    }
   }else for(auto e:surfaceKits){if(search<=0||goals.size()>=64)break;--search;--budget;++work.expansions;if(!registered_terrain_goal_allowed(e.second))continue;int stage=frontier_repair_stage(e.second);if(stage>=0&&connected(origin,stage)&&!connected(origin,items[e.second].tile))if(minimumDepth==2||p[2]-pos(items[e.second].tile)[2]>=int(minimumDepth))goals.push_back(e.second);}
   // Strict deep claims have a known remote component. Spend a bounded
@@ -3216,7 +3244,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   if(strictGoals&&!goals.empty()&&search>0){
    int local=search/2,localStart=local;
    for(size_t j=0;j<goals.size()&&local>0;++j){
-    int id=goals[j];auto source=pos(items[id].tile);
+    int id=goals[j];auto source=pos(strict_recovery_source(id));
     unsigned depth=unsigned(p[2]-source[2]);
     if(depth<minimumDepth||depth>4||depth>=unsigned(p[2])||depth+natural_stair_occupied()>naturalStairLimit)continue;
     int allowance=local/int(goals.size()-j),before=allowance;
@@ -3442,8 +3470,9 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   for(auto e:constructionTargets){
    if(search<=0||goals.size()>=64)break;--search;--budget;++work.expansions;
    int id=strict_repair_original(e.second);if(id<0||!strict_nonbridge_target(e.second)||!terrain_goal_allowed(id))continue;
-   const auto& v=items[id];if(v.type!=4||(v.state!=0&&v.state!=3)||v.worker||!materialAvailable[4].count(id)||unsafe_item_source(id))continue;
-   if(!freeStockpiles.count(e.first)||!construction_terrain_clear(e.first)||connected(origin,e.first)==connected(origin,v.tile))continue;
+   const auto& v=items[id];int impact=strict_deep_impact_endpoint(id),source=impact>=0?impact:v.tile;
+   if(v.type!=4||(v.state!=0&&v.state!=3)||v.worker||(impact<0&&!materialAvailable[4].count(id))||unsafe_item_source(id))continue;
+   if(!freeStockpiles.count(e.first)||!construction_terrain_clear(e.first)||connected(origin,e.first)==connected(origin,source))continue;
    goals.push_back(id);
   }
   if(goals.empty()){remaining-=initial-search;return none;}
@@ -3451,7 +3480,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   // selector. Reserve at most half of this search for a true multi-level
   // descent before sweeping single-level or horizontal candidates.
   if(multistageDownwardRecovery&&search>0&&std::any_of(goals.begin(),goals.end(),[&](int id){
-   int stage=frontier_repair_stage(id);return stage>=0&&connected(origin,stage)&&p[2]-pos(items[id].tile)[2]>=2;
+   int stage=frontier_repair_stage(id);return stage>=0&&connected(origin,stage)&&p[2]-pos(strict_recovery_source(id))[2]>=2;
   })){
    int deep=search/2,before=deep;
    auto candidate=find_multistage_descent(i,origin,deep,2,&goals);
@@ -3788,9 +3817,10 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  // Strict non-span deck impact debris may retain an original beneath its
  // destroyed deck after the buried victim dies. Rescue admission correctly
  // excludes dead victims; material recovery must not depend on reviving one.
- // Clear only this exact shallow impact geometry from a grounded adjacent
- // upper bank. No new persistent job, no stair allocation, no live rescue
- // preemption. One hardness-1 debris clearing action, not a natural carve.
+ // Clear exact shallow or deep vertical impact geometry from a grounded
+ // adjacent upper bank. A deep trapped worker may clear from its local
+ // component before the return connection exists. No new persistent job,
+ // no stair allocation, no live rescue preemption or material substitution.
  bool strict_dead_impact_clearance(size_t i,int origin){
   if(!strictRepairClaims||!concurrentDisasterRecovery||!debrisImpact||!burial||
      !generalizedFrontierRecovery||terrainAccessDig.wall>=0||secondaryTerrainDig.wall>=0||
@@ -3800,11 +3830,12 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   auto charge=[&](){if(left<=0)return false;--left;--budget;++work.expansions;return true;};
   for(auto ct:constructionTargets){
    if(!charge())break;
-   int top=ct.second,id=strict_repair_original(top);
+   int target=ct.second,id=strict_repair_original(target);
    auto ws=structuralWorkshops.find(ct.first);
-   if(id<0||!strict_nonbridge_target(top)||!terrain_goal_pending(id)||ws==structuralWorkshops.end()||
-      ws->second.recipe!=13||!freeStockpiles.count(ct.first)||!construction_terrain_clear(ct.first)||
-      !connected(origin,ct.first))continue;
+   if(id<0||!strict_nonbridge_target(target)||!terrain_goal_pending(id)||ws==structuralWorkshops.end()||
+      ws->second.recipe!=13||!freeStockpiles.count(ct.first)||!construction_terrain_clear(ct.first))continue;
+   int deep=strict_deep_impact_endpoint(id),top=deep>=0?deep:target;
+   if(deep<0&&!connected(origin,ct.first))continue;
    int a=neighbors(top)[4];const auto& v=items[id];
    if(a<0||v.tile!=a||v.type!=4||v.state!=0||v.worker||materialAvailable[4].count(id)||
       tiles[a].material!=1||tiles[a].hardness!=1||tiles[a].ore||tiles[a].stairs||tiles[a].designation||
@@ -3859,6 +3890,34 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   }
   return false;
  }
+ // During deep-impact access planning, idle non-owners on isolated
+ // intermediate ledges yield toward a safe side bank farther from the
+ // impact column when one exists. No worker is teleported, no live work
+ // is interrupted, and the ordinary carve occupancy test stays strict.
+ int strict_deep_idle_face_distance(int at,int source,int target)const{
+  if(at<0||source<0||target<0)return -1;
+  auto p=pos(at),v=pos(source),t=pos(target);int d=std::abs(p[0]-v[0])+std::abs(p[1]-v[1]);
+  if(p[2]<=v[2]||p[2]>=t[2]||d>4||!demolition_face(at)||tiles[at].stairs)return -1;
+  int wall=neighbors(at)[4];
+  if(!access_barrier_terrain(wall,nullptr,true)||!natural_stair_footing(wall))return -1;
+  auto ns=neighbors(wall);for(int k=0;k<4;++k)if(demolition_face(ns[k])&&salvage_open(ns[k]))return d;
+  return -1;
+ }
+ bool strict_deep_idle_yield(size_t i,int at){
+  if(!strictRepairClaims||!burial||!burial->size()||
+     terrainAccessDig.worker==int(i+1)||secondaryTerrainDig.worker==int(i+1)||demolition_rescue_reserved(uint32_t(i+1)))return false;
+  for(auto ct:constructionTargets){
+   int id=strict_repair_original(ct.second);if(strict_deep_impact_endpoint(id)<0)continue;
+   int source=items[id].tile,rank=strict_deep_idle_face_distance(at,source,ct.second);if(rank<0)continue;
+   auto ns=neighbors(at),v=pos(source);int chosen=-1,best=rank;
+   for(int k=0;k<4;++k){int b=ns[k];if(b<0||!edge(at,b,k)||!salvage_open(b)||!demolition_face(b)||terrain_footprint_reserved(b)||
+      construction_owned(b)||structuralStockpiles.count(b)||structuralWorkshops.count(b)||evacuation_hazard(b))continue;
+    auto q=pos(b);int d=std::abs(q[0]-v[0])+std::abs(q[1]-v[1]);
+    if(d>best){chosen=b;best=d;}
+   }
+   if(chosen>=0){auto q=pos(chosen);auto& d=dwarves[i];d.x=q[0];d.y=q[1];d.z=q[2];return true;}
+  }return false;
+ }
  bool strict_descent_idle_blocked(size_t i,int next)const{
   if(!strictRepairClaims||!concurrentTerrainRecovery||next<0)return false;
   auto blocked=[&](const TerrainAccessDig& q){
@@ -3866,7 +3925,14 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    for(unsigned j=0;j<q.route.size()&&q.route[j]>=0;++j)if(next==q.faces[j])return true;
    return false;
   };
-  return blocked(terrainAccessDig)||blocked(secondaryTerrainDig);
+  if(blocked(terrainAccessDig)||blocked(secondaryTerrainDig))return true;
+  if(burial&&burial->size()&&terrainAccessDig.worker!=int(i+1)&&secondaryTerrainDig.worker!=int(i+1)){
+   const auto& d=dwarves[i];int at=index(d.x,d.y,d.z);
+   for(auto ct:constructionTargets){int id=strict_repair_original(ct.second);if(strict_deep_impact_endpoint(id)<0)continue;
+    int source=items[id].tile,rank=strict_deep_idle_face_distance(next,source,ct.second);if(rank<0)continue;
+    auto p=pos(at),v=pos(source);if(std::abs(p[0]-v[0])+std::abs(p[1]-v[1])>rank)return true;
+   }
+  }return false;
  }
  void update_dwarf(size_t i){if(burial&&burial->buried(uint32_t(i+1))){if(resilientLogistics)drop_haul(i,3);auto& d=dwarves[i];if(burialSurvival&&d.health){auto loss=fortress::BurialLedger::damage(uint32_t(d.health));d.health-=int(loss);burialStats.health_lost+=loss;
  if(coupledStrength&&d.health){int a=index(d.x,d.y,d.z);if(thermal_damage(a)){int before=d.health;environmental_damage(d,a,true);uint64_t extra=uint64_t(before-d.health);buriedThermalLost+=extra;}}
@@ -3906,7 +3972,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
     }if(task.target>=0||remaining<=0||budget<=0)break;
    }
   }
-  if(task.target<0){if(strict_dead_impact_clearance(i,a))return;if(terrain_access_step(i,a))return;if(basalt_clearance_work(i,a))return;if(demolition_work(i,a))return;if(construct(i,a))return;if(haul(i,a))return;if(s.tick%5==0){auto ns=neighbors(a);int k=int(random()%4);if(edge(a,ns[k],k)&&!unsafe_heat(ns[k])&&(!hazardEvacuation||!evacuation_hazard(ns[k]))&&!strict_descent_idle_blocked(i,ns[k])){auto p=pos(ns[k]);d.x=p[0];d.y=p[1];d.z=p[2];}}return;}
+  if(task.target<0){if(strict_dead_impact_clearance(i,a))return;if(terrain_access_step(i,a))return;if(basalt_clearance_work(i,a))return;if(demolition_work(i,a))return;if(construct(i,a))return;if(haul(i,a))return;if(strict_deep_idle_yield(i,a))return;if(s.tick%5==0){auto ns=neighbors(a);int k=int(random()%4);if(edge(a,ns[k],k)&&!unsafe_heat(ns[k])&&(!hazardEvacuation||!evacuation_hazard(ns[k]))&&!strict_descent_idle_blocked(i,ns[k])){auto p=pos(ns[k]);d.x=p[0];d.y=p[1];d.z=p[2];}}return;}
   auto ns=neighbors(task.target);int step=-1;
   for(int k=0;k<4;++k)if(ns[k]==a){d.activity=1;d.work=clamp(d.work+20);if(!stockpiles.empty()&&!item_room())return;if(++task.progress>=tiles[task.target].hardness*10){auto& t=tiles[task.target];if(!stockpiles.empty()){create_loose(t.ore==2?5:t.ore?2:1,task.target);}else if(t.ore==2)++s.coal;else if(t.ore)++s.iron_ore;else ++s.stone;t.material=t.hardness=t.ore=t.designation=0;tiles.changed(task.target);designated.erase(task.target);topology_added(task.target);d.mining=std::min(20,d.mining+1);release(i);}return;}
   // Keep a selected work face stable across ticks; choose nearest reachable face initially.
