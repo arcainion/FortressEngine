@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.27 — Concurrent mixed-depth and scaled carve qualification candidate
+
+**QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** Stage560 4/4 PASS, exact 3/4-level physical falls and fresh replay, installs155/159. Stage561 public-policy staged 4+1 actual concurrent deck recovery, two world sizes, dual-slot clone transaction sampling, peer invariance and replay. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2H_27.md).
+
+---
+
 # Current v0.35.8d.4d.2h.26 — Extended strict original descent qualification candidate
 
 **QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** v2h.25 all64 workflows PASS; Stage559 six combinations PASS, wall/stair115 column153, zero cancellations. Stage560 fresh seeded public-only 3/4-level deck fall, full-depth scheduled access, physical traversal, each-tail checkpoint and replay from fresh. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2H_26.md).
