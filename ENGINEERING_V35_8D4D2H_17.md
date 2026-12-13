@@ -1,0 +1,12 @@
+# v0.35.8d.4d.2h.17 — Concurrent mixed recovery and secondary interruption
+
+Parent 1b0a47f70b25d057b5670c115abc8f6eac626a5f: 58/59 workflows PASS. Stage552 Clang actual mixed PASS: first nonspan100/span108; installs151/159; dual_live=1 span_endpoint=1 stairs2, original UIDs and replay PASS. wall_column PASS. MSVC Stage552 compilation fails on test identifier far (Windows SDK macro collision); production builds and Stage553/554 pass. No MSVC mixed behavioural evidence yet.
+
+Production unchanged. Stage552 renames local far to landing (member q.far unchanged), requires observed simultaneous distinct workers/claims and exact registered endpoint as additional hard gates. Stage555 uses same actual public-command mixed trajectory and requires simultaneous live projects, checks public reserved wall excavation rejection on clones with exact checkpoint/journal invariance, then tests two secondary interruption variants:
+- needs: actual assigned secondary worker position unchanged, controlled low-health/needs canonical checkpoint, real fatal simulation tick.
+- support: selects actual unmodified live secondary worker position with unreserved solid footing and no peer occupant; public excavation then actual fall and health loss. No position, health or project edits. This is externally triggered support failure, not spontaneous endogenous collapse. If the trajectory offers no eligible location, fail rather than silently substitute a prepared position.
+Both require stale owner retirement, primary assignment/progress or completed carve, both original claims, autonomous distinct replacement connector worker, dual footprint invariants, full reconstruction and checkpoint/replay. Candidate only; no new behaviour asserted until execution. Stage555 modes run independently in new Clang/MSVC workflow. No production or existing ABI/save/journal modifications. Existing unaffected parent native evidence remains scoped to exact unchanged source; do not count it as newly run.
+
+Status: IMPLEMENTED QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN. Local git ls-remote could not resolve github.com; no local compile. Fresh licensed Unity remains outstanding. Full spontaneous secondary support loss and exhaustive interruption rollback still open.
+
+Next: reconcile Stage552 and Stage555 both toolchains; resolve demonstrated failures, including eligibility of naturally positioned support fixture; then endogenous support collapse, deeper inaccessible wall/column/stair original claims, high-claim fairness and rollback. No formal closure.

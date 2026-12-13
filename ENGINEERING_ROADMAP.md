@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.17 — Concurrent mixed recovery and secondary interruption
+
+**QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** v2h.16 58/59 workflows PASS. Stage552 Clang actual original installs151/159, dual live slots and exact span endpoint PASS; MSVC test far identifier fails compile. Correct test portability, require dual-live and endpoint; Stage555 actual dual-slot needs death and public support excavation interruption candidates, independent peer preservation, replacement and replay. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2H_17.md).
+
+---
+
 # Current v0.35.8d.4d.2h.16 — Strict registered-span read-only descent endpoint
 
 **IMPLEMENTED CANDIDATE / CI PENDING / SERIES OPEN.** v2h.15 58/59 workflows PASS. Stage552 all six span probes use only47 operations, eligible staging and UID2 but no connector. Correct strict single-descent far endpoint exclusion for exact under-deck original claim, retaining mutation/footing/peer protections. Stage552 physical side-gate diagnostics and dual-live observation. [Engineering report](ENGINEERING_V35_8D4D2H_16.md).
