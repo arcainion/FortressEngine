@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.43 — Late-phase strength and demolition public transaction convergence
+
+**PRODUCTION CANDIDATE / CI PENDING / SERIES OPEN.** Parent75/75 PASS, genuine populated burial679/679 exhaustive and isolated geological failure126/126 sampled, cumulative9182. Propagate strict scheduler demolition internal errors; Stage571 actual strength and demolition public-tick faults. [Engineering report](ENGINEERING_V35_8D4D2H_43.md).
+
+---
+
 # Current v0.35.8d.4d.2h.42 — Populated structural burial and later-phase transaction admission
 
 **PRODUCTION CANDIDATE / CI PENDING / SERIES OPEN.** Parent74/74 PASS; deep clearance62/62 and natural displacement120/120 sampled rejections. Adds public populated collapse fixture, conservative later-phase guard and actual geological failure fault sweep. [Engineering report](ENGINEERING_V35_8D4D2H_42.md).

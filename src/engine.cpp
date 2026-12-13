@@ -229,6 +229,7 @@ struct DFWorld {
    if(job.progress==0||job.progress+1==demolitionTicks){
     if(demolitionPreviews>=8){if(resilientDemolition&&job.worker==id&&job.progress){demolitionWorked.insert(id);d.activity=1;return true;}if(job.worker==id)reset_demolition(job);return false;}++demolitionPreviews;
     DFDeconstructionImpact impact{};int rc=operationalDemolition?df_preview_structural_reservation_losses(this,p[0],p[1],p[2],&impact,nullptr,0):df_preview_structural_deconstruction(this,p[0],p[1],p[2],&impact);
+    if(rc==-3&&strict_demolition_tick_atomicity())throw std::bad_alloc();
     if(rc||impact.dependent_losses||impact.workers_affected||impact.rescue_assignments_lost){if(job.worker==id)reset_demolition(job);if(schedulingClosure)return false;continue;}
    }
    job.worker=id;job.face=face;demolitionWorked.insert(id);d.activity=1;d.work=clamp(d.work+20);
@@ -236,6 +237,7 @@ struct DFWorld {
    // Autonomous commits are reproduced by ticks, not external journal commands.
    struct RestoreRecording{DFWorld* w;bool old;~RestoreRecording(){w->recording=old;}} restore{this,recording};recording=false;
    int rc=df_deconstruct_structural_construction(this,p[0],p[1],p[2]);
+   if(rc==-3&&strict_demolition_tick_atomicity())throw std::bad_alloc();
    if(rc){auto q=demolitionJobs.find(target);if(q!=demolitionJobs.end())reset_demolition(q->second);}
    return true;
   }return false;
@@ -2381,6 +2383,13 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  // strength-enabled installed construction, and heated natural stair
  // foundations. Do not predict the exact failure dose from pre-diffusion
  // temperature: heat can move during this same tick.
+ // Scheduled demolition's public preview and lifecycle helpers report
+ // resource/internal failure as -3. In this strict protected scheduler
+ // scope, propagate that failure instead of treating it as ordinary
+ // admission rejection or resetting a job after a partially executed tick.
+ bool strict_demolition_tick_atomicity()const{
+  return strictRepairClaims&&concurrentDisasterRecovery&&debrisImpact&&generalizedFrontierRecovery&&bool(burial);
+ }
  bool strict_late_structural_impact_pending()const{
   if(scheduledDemolition&&!demolitionJobs.empty())return true;
   if(coupledStrength&&(!builtKits.empty()||!columnKits.empty()||!surfaceKits.empty()))return true;
@@ -6648,11 +6657,13 @@ static void collect_demolition_hazards(DFWorld* w){
   else std::advance(it,(uint64_t(w->s.tick)*8)%w->demolitionJobs.size());
   for(size_t n=0;n<w->demolitionJobs.size()&&w->hazardPreviewAttempts<8;++n){
    if(it==w->demolitionJobs.end())it=w->demolitionJobs.begin();int a=(it++)->first;last=a;auto p=w->pos(a);DFDeconstructionImpact impact{};std::vector<DFDeconstructionDetail> details;++w->hazardPreviewAttempts;
-   if(preview_deconstruction(w,p[0],p[1],p[2],&impact,&details,nullptr,w->schedulingClosure?&shared:nullptr,&w->hazardPreviewSnapshots))continue;
+   int rc=preview_deconstruction(w,p[0],p[1],p[2],&impact,&details,nullptr,w->schedulingClosure?&shared:nullptr,&w->hazardPreviewSnapshots);
+   if(rc==-3&&w->strict_demolition_tick_atomicity())throw std::bad_alloc();
+   if(rc)continue;
    for(const auto& d:details)if(d.kind==1||d.kind==2)w->evacuationHazards.insert(w->index(d.x,d.y,d.z));
   }
   if(w->schedulingClosure)w->hazardScanCursor=last;
- }catch(...){w->evacuationHazards.clear();}
+ }catch(...){w->evacuationHazards.clear();if(w->strict_demolition_tick_atomicity())throw;}
 }
 } // extern "C++"
 int32_t DF_CALL df_preview_structural_deconstruction(const DFWorld* w,int32_t x,int32_t y,int32_t z,DFDeconstructionImpact* out){return preview_deconstruction(w,x,y,z,out,nullptr);}
