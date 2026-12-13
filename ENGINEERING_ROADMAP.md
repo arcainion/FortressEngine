@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.38 — Population deep-admission diagnosis and public tick fault convergence
+
+**QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** Parent70/71 workflows PASS; actual public tick rollback436/436 and maximum-world1000-worker recovery PASS. Seed54 262144-cell population deep admission fails both compilers. Adds exact unchanged-seed gate diagnostics, exhaustive public tick and maximum-volume burial guard profile. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2H_38.md).
+
+---
+
 # Current v0.35.8d.4d.2h.37 — Public burial tick atomicity and maximum-population recovery
 
 **PRODUCTION CANDIDATE / CI PENDING / SERIES OPEN.** Parent exhaustive3198/3198 and 4194304-cell concurrent recovery PASS. Scoped strict burial tick rollback, actual public-step fault qualification and 1000-worker extended recovery candidates. [Engineering report](ENGINEERING_V35_8D4D2H_37.md).

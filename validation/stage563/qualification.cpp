@@ -4,6 +4,64 @@
 // Public-only 4+1 recovery with both original claims eligible from the
 // first scheduler tick. Keep the active area fixed while scaling world
 // volume: this measures volume scaling, not a longer-distance workload.
+// Observe the exact failing seed and intended four-stage geometry.
+// All planner probes run on independently restored worlds, never on the
+// authoritative trajectory. A large budget is diagnostic only.
+static bool population_descent_probe(DFWorld* n,int start,int row,int z,int pit){
+ auto cp=snap(n);if(cp.empty())return false;
+ int stage=n->frontier_repair_stage(0),root=n->index(start,row,z);
+ if(stage<0)return false;
+ const auto& item=n->items[0];
+ std::vector<std::pair<int,size_t>> nearby;
+ unsigned alive=0,idle=0,connectedStage=0,scheduled=0;
+ for(size_t i=0;i<n->dwarves.size();++i){
+  const auto& d=n->dwarves[i];if(!d.health||(n->burial&&n->burial->buried(d.id)))continue;
+  ++alive;
+  if(n->hauling[i]>=0||n->building[i]>=0||n->tasks[i].target>=0||n->nutrition[i]>=0)continue;
+  ++idle;int at=n->index(d.x,d.y,d.z);
+  if(!n->connected(at,stage))continue;
+  ++connectedStage;if((n->s.tick+i)%10==0)++scheduled;
+  auto q=n->pos(at);nearby.emplace_back(std::abs(q[0]-start)+std::abs(q[1]-row)+std::abs(q[2]-z),i);
+ }
+ std::sort(nearby.begin(),nearby.end());
+ std::cout<<"POPULATION_GATE tick="<<n->s.tick<<" stage="<<stage<<" source="<<item.tile<<" item_state="<<item.state
+  <<" source_available="<<n->materialAvailable[4].count(0)<<" source_unsafe="<<n->unsafe_item_source(0)
+  <<" stage_free="<<n->freeStockpiles.count(stage)<<" stage_clear="<<n->construction_terrain_clear(stage)
+  <<" pending="<<n->terrain_goal_pending(0)<<" allowed_primary="<<n->terrain_goal_allowed(0)
+  <<" alive="<<alive<<" idle="<<idle<<" stage_connected="<<connectedStage<<" scheduled="<<scheduled
+  <<" pins="<<n->pinnedTerrainKit<<","<<n->secondaryPinnedKit<<" deferred="<<n->deferredTerrainKit<<","<<n->secondaryDeferredKit
+  <<" burial="<<(n->burial?n->burial->size():0)<<" root="<<root<<" root_items="<<n->itemsByTile.count(root)<<"\n";
+ for(unsigned j=0;j<4;++j){
+  int wall=n->index(start+int(j),row,z-1-int(j)),face=n->neighbors(wall)[5];unsigned live=0,dead=0;
+  for(const auto& d:n->dwarves)if(n->index(d.x,d.y,d.z)==face){if(d.health)++live;else ++dead;}
+  std::cout<<"POPULATION_GEOMETRY tick="<<n->s.tick<<" stage="<<j<<" wall="<<wall<<" face="<<face
+   <<" terrain="<<n->access_barrier_terrain(wall,nullptr,true)<<" footing="<<n->natural_stair_footing(wall)
+   <<" candidate_no_owner="<<n->natural_stair_candidate(wall)<<" face_live="<<live<<" face_dead="<<dead
+   <<" face_items="<<n->itemsByTile.count(face)<<" face_stockpile="<<n->structuralStockpiles.count(face)
+   <<" face_workshop="<<n->structuralWorkshops.count(face)<<" face_owned="<<n->construction_owned(face)<<"\n";
+ }
+ for(size_t k=0;k<std::min<size_t>(12,nearby.size());++k){
+  auto i=nearby[k].second;World clone(df_load(cp.data(),uint32_t(cp.size())),df_destroy);if(!clone)return false;
+  auto q=clone.get();auto d=q->dwarves[i];int at=q->index(d.x,d.y,d.z);
+  DFWorld::TerrainAccessDig intended{q->index(start,row,z-1),root,pit,0,-1,int(i+1),0};
+  intended.upward=16;
+  for(unsigned j=0;j<4;++j){int wall=q->index(start+int(j),row,z-1-int(j));intended.route[j]=wall;intended.faces[j]=q->neighbors(wall)[5];}
+  int left=4096;q->budget=4096;std::vector<int> path;
+  bool exact=q->terrain_access_live(intended,at,left,path);int exactOps=4096-left;
+  bool turning=q->terrain_turning_safe(intended),footprint=q->terrain_footprint_clear(intended);
+  left=4096;q->budget=4096;auto normal=q->find_strict_nonbridge_access(i,at,left);int normalOps=4096-left;
+  left=20000;q->budget=20000;const std::vector<int> goals{0};
+  auto deep=q->find_multistage_descent(i,at,left,2,&goals);
+  std::cout<<"POPULATION_PROBE tick="<<n->s.tick<<" worker="<<i+1<<" distance="<<nearby[k].first
+   <<" origin="<<at<<" food="<<d.food<<" drink="<<d.drink<<" health="<<d.health
+   <<" exact="<<exact<<" exact_ops="<<exactOps<<" turning="<<turning<<" footprint="<<footprint
+   <<" normal_wall="<<normal.wall<<" normal_uid="<<normal.kit1<<" normal_ops="<<normalOps
+   <<" deep_wall="<<deep.wall<<" deep_ops="<<20000-left<<"\n";
+  if(snap(q)!=cp)return false;
+ }
+ return snap(n)==cp;
+}
+
 static int stage563_scaled(int scale,bool population=false){
  constexpr unsigned depth=4;
  DFConfig cfg{32,32,16,3,42};
@@ -55,6 +113,8 @@ static int stage563_scaled(int scale,bool population=false){
  std::cout<<"SCALED_READY cells="<<n->tiles.size()<<" workers="<<n->dwarves.size()<<" seed="<<cfg.seed<<" ready="<<ready
   <<" deep="<<pit<<" shallow="<<shallow<<" save_bytes="<<snap(n).size()<<" peak_before="<<beforePeak<<"\n";
  for(int t=0;t<2000;++t){
+  if(population&&scale==2&&admission[0]<0&&(t==0||t==20||t==80||t==200||t==600||t==1999))
+   CHECK(population_descent_probe(n,start,row,z,pit));
   auto a=n->terrainAccessDig,b=n->secondaryTerrainDig;
   auto begin=scalar_allocations;auto startTime=std::chrono::steady_clock::now();
   int rc=df_step(n,1);
@@ -190,7 +250,7 @@ static int impact_clearance_faults(const std::vector<uint8_t>& before,int slot,i
 // Exercise the complete public one-tick transaction, starting from the
 // real authoritative pre-step checkpoint AFTER any public provisioning.
 // No clock, worker, material or damage adjustment is allowed here.
-static int impact_tick_faults(const std::vector<uint8_t>& before,const std::vector<uint8_t>& after,int slot,int cell,int victim){
+static int impact_tick_faults(const std::vector<uint8_t>& before,const std::vector<uint8_t>& after,int slot,int cell,int victim,bool exhaustive){
  auto load=[&](){return World(df_load(before.data(),uint32_t(before.size())),df_destroy);};
  World control=load();CHECK(control&&snap(control.get())==before&&!df_journal_begin(control.get()));
  CHECK(control->solid(cell)&&control->burial->buried(uint32_t(victim))&&!control->dwarves[victim-1].health);
@@ -203,9 +263,12 @@ static int impact_tick_faults(const std::vector<uint8_t>& before,const std::vect
  CHECK(!df_step(control.get(),1)&&!df_audit_logistics(control.get()));
  auto next=snap(control.get());CHECK(!next.empty());
  std::set<size_t> points;
- for(size_t i=0;i<std::min<size_t>(32,allocations);++i)points.insert(i);
- for(size_t i=1;i<=std::min<size_t>(64,allocations);++i)points.insert(allocations-i);
- for(size_t i=1;i<128;++i)points.insert(allocations*i/128);
+ if(exhaustive){for(size_t i=0;i<allocations;++i)points.insert(i);}
+ else{
+  for(size_t i=0;i<std::min<size_t>(32,allocations);++i)points.insert(i);
+  for(size_t i=1;i<=std::min<size_t>(64,allocations);++i)points.insert(allocations-i);
+  for(size_t i=1;i<128;++i)points.insert(allocations*i/128);
+ }
  unsigned rejected=0,completed=0;
  for(size_t k:points){
   World clone=load();CHECK(clone&&!df_journal_begin(clone.get()));
@@ -220,8 +283,8 @@ static int impact_tick_faults(const std::vector<uint8_t>& before,const std::vect
   CHECK(snap(clone.get())==after&&df_journal_count(clone.get())==0&&!df_audit_logistics(clone.get()));
   CHECK(!df_step(clone.get(),1)&&!df_audit_logistics(clone.get())&&snap(clone.get())==next);
  }
- CHECK(rejected>=8&&rejected+completed==points.size());
- std::cout<<"IMPACT_PUBLIC_TICK tick="<<tick+1<<" allocations="<<allocations<<" sampled="<<points.size()
+ CHECK(rejected>=8&&rejected+completed==points.size()&&(!exhaustive||points.size()==allocations));
+ std::cout<<"IMPACT_PUBLIC_TICK exhaustive="<<exhaustive<<" tick="<<tick+1<<" allocations="<<allocations<<" sampled="<<points.size()
   <<" rejected="<<rejected<<" completed="<<completed<<" rollback=PASS retry=PASS next_tick=PASS replay=PASS clock_prepared=NO\n";return 0;
 }
 
@@ -395,7 +458,7 @@ static int stage563_physical_capacity(bool compound=false,bool faults=false,bool
      n->items[buriedSlot].tile==buriedCell&&n->materialAvailable[4].count(buriedSlot)&&checkpoint(n)&&replay_equal(n,fresh));
     std::cout<<"COMPOUND_CLEARANCE tick="<<clearance<<" uid="<<n->public_id(buriedSlot)<<"\n";
     if(faults){auto unchanged=snap(n);CHECK(!preClear.empty()&&!impact_clearance_faults(preClear,buriedSlot,buriedCell,buriedWorker,exhaustive)&&snap(n)==unchanged);}
-    if(tickFaults){auto unchanged=snap(n);CHECK(!preClear.empty()&&!impact_tick_faults(preClear,unchanged,buriedSlot,buriedCell,buriedWorker)&&snap(n)==unchanged);}
+    if(tickFaults){auto unchanged=snap(n);CHECK(!preClear.empty()&&!impact_tick_faults(preClear,unchanged,buriedSlot,buriedCell,buriedWorker,exhaustive)&&snap(n)==unchanged);}
    }
    if(death>=0)CHECK(!n->dwarves[buriedWorker-1].health);
   }
@@ -474,9 +537,56 @@ static int stage563_physical_capacity(bool compound=false,bool faults=false,bool
  if(compound){CHECK(death>=0&&clearance>=death);std::cout<<"STRICT_COMPOUND death="<<death<<" clearance="<<clearance<<" original_uid="<<n->public_id(buriedSlot)<<" all_originals=PASS replay=PASS\n";}
  std::cout<<"STRICT_PHYSICAL_CAPACITY physical_pairs=16 external=0 original_uids=17 release=PASS replay=PASS\n";return 0;
 }
+// Maximum-volume burial guard resource measurement using real public
+// falling masonry impact, not a prepared ledger. Direct tick comparison
+// is isolated to a restored checkpoint with automatic overload disabled.
+static int maximum_burial_profile(){
+ DFConfig cfg{256,256,64,5,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();
+ auto fresh=snap(n);CHECK(!fresh.empty()&&!df_journal_begin(n)&&modes(n)&&!df_enable_structural_history(n)&&!df_enable_strict_repair_claims(n));
+ int z=n->dwarves[0].z;
+ CHECK(!df_designate_structural_wall(n,5,5,z,4)&&!df_supply_structural_item(n,4,0,0,z)&&wait_built(n,5,5,z,7,1));
+ CHECK(!df_designate_structural_wall(n,1,1,z,4)&&!df_supply_structural_item(n,4,0,0,z)&&wait_built(n,1,1,z,7,2));
+ CHECK(full_access(n)&&!n->automaticOverload);
+ int cell=-1;uint32_t victim=0;
+ for(int t=0;t<100&&cell<0;++t){
+  std::map<int,std::vector<uint32_t>> occupied;
+  for(const auto& d:n->dwarves)if(d.health)occupied[n->index(d.x,d.y,d.z)].push_back(uint32_t(d.id));
+  for(auto& e:occupied){
+   int p=e.first,above=n->neighbors(p)[5],below=n->neighbors(p)[4];
+   if(e.second.size()!=1||!n->pass(p)||n->tiles[p].stairs||n->tiles[p].water||n->tiles[p].designation||
+     n->construction_owned(p)||n->structuralStockpiles.count(p)||above<0||!n->pass(above)||
+     n->tiles[above].stairs||n->gravity_landing(above)!=p||below<0||!n->solid(below)||!n->graph_grounded(below))continue;
+   cell=p;victim=e.second.front();break;
+  }
+  if(cell<0)CHECK(!df_step(n,1)&&!df_audit_logistics(n));
+ }
+ CHECK(cell>=0&&victim>0);auto at=n->pos(cell);
+ CHECK(!df_supply_structural_item(n,4,at[0],at[1],at[2]+1));
+ for(int t=0;t<30&&!n->burial->buried(victim);++t)CHECK(!df_step(n,1)&&!df_audit_logistics(n));
+ CHECK(n->burial->buried(victim)&&n->solid(cell)&&!n->automaticOverload);
+ auto before=snap(n);auto commands=journal_of(n);CHECK(!before.empty());
+ auto tick=n->s.tick;auto peakBefore=peak_rss();size_t alloc=scalar_allocations;
+ auto start=std::chrono::steady_clock::now();int rc=df_step(n,1);
+ double guarded=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
+ size_t guardedAlloc=scalar_allocations-alloc;auto peakGuarded=peak_rss();
+ CHECK(!rc&&n->s.tick==tick+1&&!df_audit_logistics(n)&&command_equal(commands,journal_of(n)));
+ auto after=snap(n);CHECK(!after.empty());w.reset();
+ World direct(df_load(before.data(),uint32_t(before.size())),df_destroy);CHECK(direct&&snap(direct.get())==before);
+ alloc=scalar_allocations;start=std::chrono::steady_clock::now();direct->tick();
+ double unguarded=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
+ size_t directAlloc=scalar_allocations-alloc;
+ CHECK(snap(direct.get())==after&&!df_audit_logistics(direct.get()));direct.reset();
+ World replay(df_replay(fresh.data(),uint32_t(fresh.size()),commands.data(),int(commands.size()),tick+1),df_destroy);
+ CHECK(replay&&snap(replay.get())==after&&!df_audit_logistics(replay.get()));
+ std::cout<<"MAX_BURIAL_PROFILE cells="<<replay->tiles.size()<<" workers="<<cfg.dwarves<<" tick="<<tick+1
+  <<" guarded_ms="<<guarded<<" guarded_alloc="<<guardedAlloc<<" direct_ms="<<unguarded<<" direct_alloc="<<directAlloc
+  <<" peak_before="<<peakBefore<<" peak_after_guard="<<peakGuarded<<" process_peak_final="<<peak_rss()
+  <<" canonical_equal=PASS fresh_replay=PASS\n";return 0;
+}
+
 int main(int argc,char** argv){lifecycle_diagnostics();std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
  std::string mode=argc>1?argv[1]:"scale16k";
- int rc=mode=="tickfaults"?stage563_physical_capacity(true,false,false,true):
+ int rc=mode=="tickexhaustive"?stage563_physical_capacity(true,false,true,true):mode=="burialMaximum"?maximum_burial_profile():mode=="tickfaults"?stage563_physical_capacity(true,false,false,true):
   mode=="population256k"?stage563_scaled(2,true):mode=="populationMaximum"?stage563_scaled(3,true):
   (mode=="physical"||mode=="compound"||mode=="faults"||mode=="exhaustive")?stage563_physical_capacity(mode!="physical",mode=="faults"||mode=="exhaustive",mode=="exhaustive"):
   mode=="scale16k"?stage563_scaled(0):mode=="scale64k"?stage563_scaled(1):mode=="scale256k"?stage563_scaled(2):mode=="maximum"?stage563_scaled(3):1;
