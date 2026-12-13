@@ -3909,7 +3909,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   for(auto ct:constructionTargets){
    int id=strict_repair_original(ct.second);if(strict_deep_impact_endpoint(id)<0)continue;
    int source=items[id].tile,rank=strict_deep_idle_face_distance(at,source,ct.second);if(rank<0)continue;
-   auto ns=neighbors(at),v=pos(source);int chosen=-1,best=rank;
+   auto ns=neighbors(at);auto v=pos(source);int chosen=-1,best=rank;
    for(int k=0;k<4;++k){int b=ns[k];if(b<0||!edge(at,b,k)||!salvage_open(b)||!demolition_face(b)||terrain_footprint_reserved(b)||
       construction_owned(b)||structuralStockpiles.count(b)||structuralWorkshops.count(b)||evacuation_hazard(b))continue;
     auto q=pos(b);int d=std::abs(q[0]-v[0])+std::abs(q[1]-v[1]);
