@@ -7746,6 +7746,32 @@ static bool remote_support_edit_requires_rollback(const DFWorld& w,int cell){
  return false;
 }
 int32_t DF_CALL df_fluid_excavate(DFWorld* w,int32_t x,int32_t y,int32_t z){
+ // A public support edit may interrupt a strict active terrain worker on
+ // the subsequent gravity boundary. Do not leave partially published terrain,
+ // reservations or journal on allocation failure in this full-mode scope.
+ // Rejected protected footprints remain rejected without a backup allocation.
+ if(w&&w->strictRepairClaims&&w->concurrentTerrainRecovery&&
+    (w->terrainAccessDig.wall>=0||w->secondaryTerrainDig.wall>=0)){
+  int cell=w->index(x,y,z);
+  if(cell<0)return -1;
+  if(w->terrain_footprint_reserved(cell)||(!w->fluidEnabled&&!w->structuralEnabled)||
+     !w->solid(cell)||std::as_const(w->tiles)[cell].designation||
+     (w->phaseEnabled&&w->rock[cell]&&!w->coupledMagma))return -2;
+  try{
+   DFWorld backup(*w);
+   backup.tiles.changedChunks.reserve(w->tiles.changedChunks.capacity());
+   backup.tiles.accessChangedChunks.reserve(w->tiles.accessChangedChunks.capacity());
+   backup.tiles.wakeTiles.reserve(w->tiles.wakeTiles.capacity());
+   backup.structuralFrontier.reserve(w->structuralFrontier.capacity());
+   backup.structuralEvents.reserve(w->structuralEvents.capacity());
+   backup.corridorDigs.reserve(w->corridorDigs.capacity());
+   backup.generalDigs.reserve(w->generalDigs.capacity());
+   static_assert(std::is_nothrow_move_assignable<DFWorld>::value,"strict active support edit rollback must not allocate");
+   int rc=fluid_excavate_unchecked(w,x,y,z);
+   if(rc)*w=std::move(backup);
+   return rc;
+  }catch(...){return -3;}
+ }
  // A completed support column or an embedded built kit and its direct
  // footing can induce remote surface or stacked staircase destruction.
  // Keep all dependency worklists, ownership and journal state transactional.

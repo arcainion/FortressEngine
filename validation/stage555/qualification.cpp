@@ -1,6 +1,35 @@
 #define FE_STAGE552_NO_MAIN
 #include "../stage552/qualification.cpp"
 
+// Exhaustively inject scalar allocation failures in the actual public edit
+// with both naturally admitted projects live. The subsequent tick is not
+// fault-injected; it must match the clean control after every retry.
+static int stage555_support_faults(DFWorld* source,int lower){
+ auto cp=snap(source);CHECK(!cp.empty());
+ auto pos=source->pos(lower);
+ auto apply=[&](DFWorld* n){return df_fluid_excavate(n,pos[0],pos[1],pos[2]);};
+ World control(df_load(cp.data(),uint32_t(cp.size())),df_destroy);CHECK(control&&!df_journal_begin(control.get()));
+ size_t begin=scalar_allocations;CHECK(!apply(control.get()));size_t allocations=scalar_allocations-begin;
+ auto expected=snap(control.get());auto commands=journal_of(control.get());
+ CHECK(!expected.empty()&&allocations>8&&commands.size()==1&&commands[0].kind==32&&commands[0].a==pos[0]&&commands[0].b==pos[1]&&commands[0].c==pos[2]);
+ CHECK(!df_step(control.get(),1)&&!df_audit_logistics(control.get()));
+ auto next=snap(control.get());CHECK(!next.empty()&&replay_equal(control.get(),cp));
+ size_t rejected=0,completed=0;
+ for(size_t k=0;k<allocations;++k){
+  World w(df_load(cp.data(),uint32_t(cp.size())),df_destroy);CHECK(w&&!df_journal_begin(w.get()));
+  arm_lifecycle_fault("secondary_support_edit",long(k));int rc=apply(w.get());disarm_lifecycle_fault();
+  if(rc){
+   CHECK(rc==-3&&snap(w.get())==cp&&df_journal_count(w.get())==0&&!df_audit_logistics(w.get()));
+   ++rejected;CHECK(!apply(w.get()));
+  }else ++completed;
+  CHECK(snap(w.get())==expected&&command_equal(journal_of(w.get()),commands)&&!df_audit_logistics(w.get()));
+  CHECK(!df_step(w.get(),1)&&!df_audit_logistics(w.get())&&snap(w.get())==next&&command_equal(journal_of(w.get()),commands));
+ }
+ CHECK(rejected>=8&&rejected+completed==allocations&&snap(source)==cp);
+ std::cout<<"SECONDARY_SUPPORT_FAULTS allocations="<<allocations<<" exhaustive="<<allocations<<" rejected="<<rejected<<" completed="<<completed<<" rollback=PASS retry=PASS next_tick=PASS replay=PASS\n";
+ return 0;
+}
+
 // Reuse the public-command mixed disaster trajectory; do not manufacture
 // active project records, worker positions, original materials or routes.
 static int stage555_secondary_interrupt(bool support){
@@ -46,7 +75,7 @@ static int stage555_secondary_interrupt(bool support){
  CHECK(prepared&&snap(prepared.get())==origin&&!df_audit_logistics(prepared.get()));
  w=std::move(prepared);n=w.get();CHECK(!df_journal_begin(n));
  int priorZ=n->dwarves[worker-1].z,priorHealth=n->dwarves[worker-1].health;
- if(support){auto p=n->pos(lower);CHECK(!df_fluid_excavate(n,p[0],p[1],p[2]));}
+ if(support){CHECK(!stage555_support_faults(n,lower));auto p=n->pos(lower);CHECK(!df_fluid_excavate(n,p[0],p[1],p[2]));}
  CHECK(!df_step(n,1)&&!df_audit_logistics(n));
  const auto& d=n->dwarves[worker-1];
  if(support){CHECK(d.z<priorZ&&d.health<priorHealth);}

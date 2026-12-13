@@ -1,5 +1,11 @@
 #define FE_STAGE551_NO_MAIN
 #include "../stage551/qualification.cpp"
+// The engine's own macro scope ends before this direct-inclusion test.
+// Windows headers may restore the legacy 'far' macro; member names are
+// subject to the same preprocessing as local identifiers.
+#ifdef far
+#undef far
+#endif
 
 static bool overload_one(DFWorld* n,int x,int y,int z,int expected){
  int tile=-1,uid=0;uint64_t excess=0;

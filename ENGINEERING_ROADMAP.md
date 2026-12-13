@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.18 — Strict active support edit rollback and interruption convergence
+
+**IMPLEMENTED CANDIDATE / CI PENDING / SERIES OPEN.** v2h.17 Clang Stage552/555 PASS, both MSVC compile fail on q.far macro. Stage555 death109 replacement160 installs151/259; support fall109 replacement110 installs150/167. Correct macro scope, protect full-mode strict active public excavation via rollback image, exhaustive scalar allocation/retry/next-tick qualification. [Engineering report](ENGINEERING_V35_8D4D2H_18.md).
+
+---
+
 # Current v0.35.8d.4d.2h.17 — Concurrent mixed recovery and secondary interruption
 
 **QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** v2h.16 58/59 workflows PASS. Stage552 Clang actual original installs151/159, dual live slots and exact span endpoint PASS; MSVC test far identifier fails compile. Correct test portability, require dual-live and endpoint; Stage555 actual dual-slot needs death and public support excavation interruption candidates, independent peer preservation, replacement and replay. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2H_17.md).
