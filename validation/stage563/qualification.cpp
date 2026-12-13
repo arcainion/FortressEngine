@@ -9,9 +9,9 @@ static int stage563_scaled(int scale){
  DFConfig cfg{32,32,16,3,42};
  if(scale==1){cfg.width=64;cfg.height=64;}
  if(scale==2){cfg.width=128;cfg.height=128;}
- if(scale==3){cfg.width=256;cfg.height=256;cfg.depth=64;}
+ if(scale==3){cfg.width=256;cfg.height=256;cfg.levels=64;}
  const bool extended=scale>=2;
- World w(nullptr,df_destroy);int start=-1,row=-1,z=int(cfg.depth)/2;
+ World w(nullptr,df_destroy);int start=-1,row=-1,z=int(cfg.levels)/2;
  for(uint32_t seed=42;seed<170&&!w;++seed){
   cfg.seed=seed;World candidate(df_create(&cfg),df_destroy);CHECK(candidate);
   for(int y=3;y<=6&&start<0;++y)for(int x=3;x+int(depth)<=12&&start<0;++x){
