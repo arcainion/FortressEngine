@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.28 — Mixed-depth portability and transactional resilience
+
+**QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** Stage561 Clang both sizes PASS, MSVC near identifier collision; rename and extend to exhaustive clone allocation failure sweeps at actual dual-slot and intermediate carve boundaries, exact rollback/retry/next-tick. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2H_28.md).
+
+---
+
 # Current v0.35.8d.4d.2h.27 — Concurrent mixed-depth and scaled carve qualification candidate
 
 **QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** Stage560 4/4 PASS, exact 3/4-level physical falls and fresh replay, installs155/159. Stage561 public-policy staged 4+1 actual concurrent deck recovery, two world sizes, dual-slot clone transaction sampling, peer invariance and replay. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2H_27.md).

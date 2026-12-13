@@ -8,11 +8,11 @@ static bool same_mixed_depth_project(const DFWorld::TerrainAccessDig& a,const DF
 // Measure only the actual backup+mutation primitive on canonical independent
 // clones. No timing assertions, no claim of isolated RSS or whole-tick cost.
 // Both real projects must first pass live validation in their own slot order.
-static int mixed_depth_transaction(DFWorld* source,bool second){
+static int mixed_depth_transaction(DFWorld* source,bool second,const char* boundary){
  auto bytes=snap(source);CHECK(!bytes.empty());
  const auto target=second?source->secondaryTerrainDig:source->terrainAccessDig;
  const auto peer=second?source->terrainAccessDig:source->secondaryTerrainDig;
- CHECK(target.wall>=0&&peer.wall>=0&&source->terrain_footprints_disjoint(target,peer));
+ CHECK(target.wall>=0&&(peer.wall<0||source->terrain_footprints_disjoint(target,peer)));
  World probe(df_load(bytes.data(),uint32_t(bytes.size())),df_destroy);CHECK(probe);
  if(second)probe->swap_terrain_slots();
  int at=probe->index(probe->dwarves[target.worker-1].x,probe->dwarves[target.worker-1].y,probe->dwarves[target.worker-1].z);
@@ -21,16 +21,21 @@ static int mixed_depth_transaction(DFWorld* source,bool second){
  CHECK((probe->staged_descent(target)||probe->downward_project(target))&&probe->global_stair_capacity_valid()&&probe->terrain_peer_carve_safe(target,true,left));
  if(second)probe->swap_terrain_slots();
  CHECK(snap(probe.get())==bytes);
- std::vector<double> samples;std::vector<uint8_t> expected;
+ // Match the scheduler's slot swap lifetime even when the internal
+ // transaction throws. All snapshots are in the authoritative slot order.
+ auto carve=[&](DFWorld* n){
+  struct Scope{DFWorld& w;bool second;Scope(DFWorld& v,bool b):w(v),second(b){if(second)w.swap_terrain_slots();}
+   ~Scope(){if(second)w.swap_terrain_slots();}} scope(*n,second);
+  return n->commit_terrain_carve(size_t(target.worker-1),target);
+ };
+ std::vector<double> samples;std::vector<uint8_t> expected,nextExpected;
  size_t minAlloc=SIZE_MAX,maxAlloc=0;auto peakBefore=peak_rss();
  for(int repeat=0;repeat<5;++repeat){
   World control(df_load(bytes.data(),uint32_t(bytes.size())),df_destroy);CHECK(control&&!df_journal_begin(control.get()));
-  if(second)control->swap_terrain_slots();
   auto before=scalar_allocations;auto start=std::chrono::steady_clock::now();
-  CHECK(control->commit_terrain_carve(size_t(target.worker-1),target));
+  CHECK(carve(control.get()));
   auto elapsed=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
   size_t alloc=scalar_allocations-before;
-  if(second)control->swap_terrain_slots();
   const auto tail=second?control->secondaryTerrainDig:control->terrainAccessDig;
   CHECK(!control->solid(target.wall)&&control->naturalStairs.count(target.wall)&&
    same_mixed_depth_project(second?control->terrainAccessDig:control->secondaryTerrainDig,peer)&&
@@ -39,15 +44,43 @@ static int mixed_depth_transaction(DFWorld* source,bool second){
   auto after=snap(control.get());CHECK(!after.empty()&&checkpoint(control.get()));
   if(repeat==0)expected=after;else CHECK(after==expected);
   CHECK(!df_step(control.get(),1)&&!df_audit_logistics(control.get())&&replay_equal(control.get(),after));
+  auto next=snap(control.get());CHECK(!next.empty());
+  if(repeat==0)nextExpected=next;else CHECK(next==nextExpected);
   samples.push_back(elapsed);minAlloc=std::min(minAlloc,alloc);maxAlloc=std::max(maxAlloc,alloc);
  }
  std::sort(samples.begin(),samples.end());
  CHECK(snap(source)==bytes);
- std::cout<<"MIXED_DEPTH_TRANSACTION cells="<<source->tiles.size()<<" slot="<<second<<" uid="<<target.kit1+1
+ std::cout<<"MIXED_DEPTH_TRANSACTION cells="<<source->tiles.size()<<" boundary="<<boundary<<" slot="<<second<<" uid="<<target.kit1+1
   <<" tail="<<source->terrain_stair_required(target)<<" preflight_ops="<<4096-left
   <<" samples="<<samples.size()<<" min_ms="<<samples.front()<<" median_ms="<<samples[2]<<" max_ms="<<samples.back()
   <<" alloc_min="<<minAlloc<<" alloc_max="<<maxAlloc<<" process_peak_before="<<peakBefore
   <<" process_peak_after="<<peak_rss()<<" canonical=PASS peer=PASS replay_from_commit=PASS\n";
+ // Exhaustively inject at every scalar allocation observed by the
+ // deterministic five-control transaction. A failed allocation must leave
+ // the complete pre-carve record and all installed stairs unchanged.
+ CHECK(minAlloc==maxAlloc&&maxAlloc>=8&&maxAlloc<8192);
+ size_t rejected=0,completed=0;
+ for(size_t k=0;k<maxAlloc;++k){
+  World trial(df_load(bytes.data(),uint32_t(bytes.size())),df_destroy);CHECK(trial&&!df_journal_begin(trial.get()));
+  bool failed=false,committed=false;
+  arm_lifecycle_fault(boundary,long(k));
+  try{committed=carve(trial.get());}catch(const std::bad_alloc&){failed=true;}catch(...){disarm_lifecycle_fault();throw;}
+  disarm_lifecycle_fault();
+  if(failed){
+   CHECK(snap(trial.get())==bytes&&!df_audit_logistics(trial.get())&&df_journal_count(trial.get())==0&&
+    trial->naturalStairs==source->naturalStairs&&same_mixed_depth_project(trial->terrainAccessDig,source->terrainAccessDig)&&
+    same_mixed_depth_project(trial->secondaryTerrainDig,source->secondaryTerrainDig));
+   ++rejected;CHECK(carve(trial.get()));
+  }else{CHECK(committed);++completed;}
+  CHECK(snap(trial.get())==expected&&!df_audit_logistics(trial.get())&&df_journal_count(trial.get())==0);
+  CHECK(!df_step(trial.get(),1)&&!df_audit_logistics(trial.get())&&snap(trial.get())==nextExpected);
+ }
+ CHECK(rejected>=8&&rejected+completed==maxAlloc&&snap(source)==bytes);
+ std::cout<<"MIXED_DEPTH_FAULTS cells="<<source->tiles.size()<<" boundary="<<boundary<<" slot="<<second
+  <<" uid="<<target.kit1+1<<" remaining="<<source->terrain_stair_required(target)
+  <<" installed_before="<<source->naturalStairs.size()<<" peer_active="<<(peer.wall>=0)
+  <<" exhaustive="<<maxAlloc<<" rejected="<<rejected<<" completed="<<completed
+  <<" rollback=PASS peer=PASS retry=PASS next_tick=PASS\n";
  return 0;
 }
 
@@ -106,7 +139,7 @@ static int stage561_mixed_depth(bool expanded){
  auto journal=journal_of(n);
  int overlap=-1,overlapTicks=0,deepInstalled=-1,shallowInstalled=-1,maxReserved=0;
  std::array<std::set<int>,2> carved;
- bool measured=false,fullDepthOverlap=false;
+ bool measured=false,intermediateMeasured=false,fullDepthOverlap=false;
  for(int t=0;t<2000;++t){
   auto first=n->terrainAccessDig,second=n->secondaryTerrainDig;
   CHECK(!df_step(n,1)&&!df_audit_logistics(n)&&command_equal(journal,journal_of(n))&&n->natural_stairs_valid()&&n->global_stair_capacity_valid());
@@ -123,14 +156,26 @@ static int stage561_mixed_depth(bool expanded){
   if(first.wall>=0&&second.wall>=0){
    CHECK(first.kit1!=second.kit1&&first.worker!=second.worker&&n->terrain_footprints_disjoint(first,second));
    CHECK((first.kit1==0&&second.kit1==1)||(first.kit1==1&&second.kit1==0));
-   auto deep=first.kit1==0?first:second;auto near=first.kit1==1?first:second;
-   CHECK(n->staged_descent(deep)&&n->terrain_stair_required(near)==1);
+   auto deep=first.kit1==0?first:second;auto shallowProject=first.kit1==1?first:second;
+   CHECK(n->staged_descent(deep)&&n->terrain_stair_required(shallowProject)==1);
    ++overlapTicks;fullDepthOverlap|=n->terrain_stair_required(deep)==depth;
    if(overlap<0){overlap=n->s.tick;CHECK(checkpoint(n)&&replay_equal(n,fresh));}
    if(!measured){
     std::cout<<"MIXED_DEPTH_DUAL cells="<<n->tiles.size()<<" tick="<<n->s.tick<<" deep_tail="<<n->terrain_stair_required(deep)
-     <<" shallow_tail="<<n->terrain_stair_required(near)<<" workers="<<deep.worker<<","<<near.worker<<" reserved="<<reserved<<"\n";
-    CHECK(!mixed_depth_transaction(n,false)&&!mixed_depth_transaction(n,true));measured=true;
+     <<" shallow_tail="<<n->terrain_stair_required(shallowProject)<<" workers="<<deep.worker<<","<<shallowProject.worker<<" reserved="<<reserved<<"\n";
+    CHECK(!mixed_depth_transaction(n,false,"dual_primary")&&!mixed_depth_transaction(n,true,"dual_secondary"));measured=true;
+   }
+  }
+  // Sample an organically reached, ready-to-carve intermediate tail.
+  // The completed first pair is protected by the rollback comparison.
+  if(!intermediateMeasured&&measured&&carved[0].size()==1){
+   bool slot=second.kit1==0&&second.wall>=0;
+   auto p=slot?second:first;
+   if(p.wall>=0&&p.kit1==0&&p.progress==9&&n->staged_descent(p)&&n->terrain_stair_required(p)==depth-1){
+    const auto& d=n->dwarves[p.worker-1];
+    if(n->index(d.x,d.y,d.z)==p.face){
+     CHECK(!mixed_depth_transaction(n,slot,"deep_intermediate"));intermediateMeasured=true;
+    }
    }
   }
   if(deepInstalled<0&&state(n,x,y,z,2,13,1))deepInstalled=n->s.tick;
@@ -143,9 +188,9 @@ static int stage561_mixed_depth(bool expanded){
   if(deepInstalled>=0&&shallowInstalled>=0)break;
  }
  std::cout<<"MIXED_DEPTH_RESULT cells="<<n->tiles.size()<<" deep_admission="<<deepTick<<" overlap="<<overlap
-  <<" overlap_ticks="<<overlapTicks<<" full_depth_overlap="<<fullDepthOverlap<<" max_reserved="<<maxReserved
+  <<" overlap_ticks="<<overlapTicks<<" full_depth_overlap="<<fullDepthOverlap<<" intermediate_faults="<<intermediateMeasured<<" max_reserved="<<maxReserved
   <<" carves="<<carved[0].size()<<","<<carved[1].size()<<" installed="<<deepInstalled<<","<<shallowInstalled<<"\n";
- CHECK(overlap>=0&&overlapTicks>0&&measured&&deepInstalled>=0&&shallowInstalled>=0);
+ CHECK(overlap>=0&&overlapTicks>0&&measured&&intermediateMeasured&&deepInstalled>=0&&shallowInstalled>=0);
  CHECK(carved[0].size()==depth&&carved[1].size()==1&&n->naturalStairs.size()==depth+1);
  CHECK(claim_at(n,x,y,z,0)&&claim_at(n,sx,sy,z,0)&&checkpoint(n)&&replay_equal(n,fresh)&&!n->strict_nonbridge_recovery_pending());
  std::cout<<"STRICT_MIXED_DEPTH cells="<<n->tiles.size()<<" physical_falls=PASS dual_slots=PASS original_uids=PASS capacity=PASS replay=PASS\n";return 0;
