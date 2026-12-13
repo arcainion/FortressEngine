@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.29 — Saturated capacity and intermediate worker interruption
+
+**QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** Stage561 4/4 PASS; 2213/2213 scalar allocation failures rolled back and retried. Stage562 tests external reservation saturation, release and dual recovery; actual intermediate worker thermal death with prepared health only, replacement and installed stair preservation. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2H_29.md).
+
+---
+
 # Current v0.35.8d.4d.2h.28 — Mixed-depth portability and transactional resilience
 
 **QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** Stage561 Clang both sizes PASS, MSVC near identifier collision; rename and extend to exhaustive clone allocation failure sweeps at actual dual-slot and intermediate carve boundaries, exact rollback/retry/next-tick. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2H_28.md).
