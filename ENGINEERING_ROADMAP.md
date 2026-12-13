@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.35 — Impact clearance rollback and concurrent endogenous geology
+
+**QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** Parent 69/69 returned workflows PASS; Stage563 compound and Stage564 actual geological exposure validated on Clang/MSVC. Adds sampled strict dead impact clearance fault/retry and concurrent naturally accumulated geological exposure probes; production unchanged. [Engineering report](ENGINEERING_V35_8D4D2H_35.md).
+
+---
+
 # Current v0.35.8d.4d.2h.34 — Compound burial recovery and geological eligibility
 
 **PRODUCTION CANDIDATE / CI PENDING / SERIES OPEN.** Stage563 6/6 PASS, physical16 and all17 original UIDs; clone confirms buried UID18 and worker4. Narrow strict deceased-impact debris clearance, compound mode, Stage564 ore-free footing selection. [Engineering report](ENGINEERING_V35_8D4D2H_34.md).

@@ -100,7 +100,67 @@ static int stage563_scaled(bool large){
 // Seventeen isolated physical shallow claims, no synthetic natural stairs.
 // The last claim is suppressed through public policy until sixteen actual
 // pairs are installed; external reservation count must remain zero.
-static int stage563_physical_capacity(bool compound=false){
+// Probe the real clearance routine on an isolated checkpoint, never
+// inject allocation failures into the authoritative full-tick trajectory.
+// A one-tick clock adjustment is permitted ONLY on the independent clone
+// to reproduce the scheduler's phase gate. No worker or material is moved.
+static int impact_clearance_faults(const std::vector<uint8_t>& before,int slot,int cell,int victim){
+ std::vector<uint8_t> boundary;int worker=-1,phase=-1;
+ for(int delta=0;delta<=1&&worker<0;++delta){
+  World source(df_load(before.data(),uint32_t(before.size())),df_destroy);CHECK(source);
+  source->s.tick+=delta;
+  CHECK(source->solid(cell)&&source->burial->buried(uint32_t(victim))&&!source->dwarves[victim-1].health);
+  if(source->terrainAccessDig.wall>=0||source->secondaryTerrainDig.wall>=0)continue;
+  auto cp=snap(source.get());CHECK(!cp.empty());
+  for(size_t i=0;i<source->dwarves.size();++i){
+   if(!source->dwarves[i].health||(source->s.tick+i)%10||source->hauling[i]>=0||source->building[i]>=0)continue;
+   World probe(df_load(cp.data(),uint32_t(cp.size())),df_destroy);CHECK(probe);
+   auto d=probe->dwarves[i];probe->budget=4096;
+   if(probe->strict_dead_impact_clearance(i,probe->index(d.x,d.y,d.z))&&!probe->solid(cell)){
+    worker=int(i);phase=delta;boundary=cp;break;
+   }
+  }
+ }
+ std::cout<<"IMPACT_FAULT_BOUNDARY worker="<<worker+1<<" clock_delta="<<phase<<" bytes="<<boundary.size()<<"\n";
+ CHECK(worker>=0&&!boundary.empty());
+ auto invoke=[&](DFWorld* n){
+  const auto d=n->dwarves[worker];n->budget=4096;
+  return n->strict_dead_impact_clearance(size_t(worker),n->index(d.x,d.y,d.z));
+ };
+ auto load=[&](){return World(df_load(boundary.data(),uint32_t(boundary.size())),df_destroy);};
+ World control=load();CHECK(control&&!df_journal_begin(control.get())&&snap(control.get())==boundary);
+ size_t begin=scalar_allocations;CHECK(invoke(control.get()));size_t allocations=scalar_allocations-begin;
+ CHECK(allocations>8&&!control->solid(cell)&&!control->burial->buried(uint32_t(victim))&&
+  !control->dwarves[victim-1].health&&control->items[slot].tile==cell&&control->materialAvailable[4].count(slot)&&
+  !df_audit_logistics(control.get())&&df_journal_count(control.get())==0);
+ auto expected=snap(control.get());CHECK(!expected.empty()&&checkpoint(control.get()));
+ CHECK(!df_step(control.get(),1)&&!df_audit_logistics(control.get())&&replay_equal(control.get(),expected));
+ auto next=snap(control.get());CHECK(!next.empty());
+ std::set<size_t> points;
+ for(size_t i=0;i<std::min<size_t>(16,allocations);++i)points.insert(i);
+ for(size_t i=1;i<=std::min<size_t>(32,allocations);++i)points.insert(allocations-i);
+ for(size_t i=1;i<32;++i)points.insert(allocations*i/32);
+ unsigned rejected=0,completed=0;
+ for(size_t k:points){
+  World clone=load();CHECK(clone&&!df_journal_begin(clone.get()));
+  bool failed=false,committed=false;
+  arm_lifecycle_fault("strict_dead_impact_clearance",long(k));
+  try{committed=invoke(clone.get());}catch(const std::bad_alloc&){failed=true;}catch(...){disarm_lifecycle_fault();throw;}
+  disarm_lifecycle_fault();
+  if(failed){
+   CHECK(snap(clone.get())==boundary&&df_journal_count(clone.get())==0&&!df_audit_logistics(clone.get())&&
+    clone->solid(cell)&&clone->burial->buried(uint32_t(victim))&&!clone->materialAvailable[4].count(slot));
+   ++rejected;CHECK(invoke(clone.get()));
+  }else{CHECK(committed);++completed;}
+  CHECK(snap(clone.get())==expected&&!df_audit_logistics(clone.get())&&df_journal_count(clone.get())==0);
+  CHECK(!df_step(clone.get(),1)&&!df_audit_logistics(clone.get())&&snap(clone.get())==next);
+ }
+ CHECK(rejected>=8&&rejected+completed==points.size());
+ std::cout<<"IMPACT_FAULTS allocations="<<allocations<<" sampled="<<points.size()<<" rejected="<<rejected
+  <<" completed="<<completed<<" rollback=PASS original=PASS retry=PASS next_tick=PASS replay_from_commit=PASS\n";return 0;
+}
+
+static int stage563_physical_capacity(bool compound=false,bool faults=false){
  DFConfig cfg{24,24,12,8,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto fresh=snap(n);
  CHECK(!fresh.empty()&&!df_journal_begin(n)&&modes(n)&&!df_enable_structural_history(n)&&!df_enable_strict_repair_claims(n));
  int z=n->dwarves[0].z;
@@ -255,8 +315,9 @@ static int stage563_physical_capacity(bool compound=false){
  CHECK(!df_set_reconstruction_enabled(n,last.first,last.second,z,0)&&full_access(n)&&checkpoint(n)&&replay_equal(n,fresh));
  CHECK(n->naturalStairs.empty()&&n->natural_stair_claimed()==0&&df_get_natural_stair_available(n)==16);
  std::array<int,17> installed;installed.fill(-1);
- int saturation=-1;
+ int saturation=-1;std::vector<uint8_t> preClear;
  for(int t=0;t<3000;++t){
+  if(faults&&death>=0&&clearance<0){preClear=snap(n);CHECK(!preClear.empty());}
   CHECK(step_provisioned()&&n->natural_stairs_valid()&&n->global_stair_capacity_valid()&&n->natural_stair_claimed()==0);
   if(compound){
    if(death<0&&!n->dwarves[buriedWorker-1].health){death=n->s.tick;CHECK(checkpoint(n));std::cout<<"COMPOUND_DEATH tick="<<death<<"\n";}
@@ -264,6 +325,7 @@ static int stage563_physical_capacity(bool compound=false){
     clearance=n->s.tick;CHECK(death>=0&&!n->burial->buried(uint32_t(buriedWorker))&&
      n->items[buriedSlot].tile==buriedCell&&n->materialAvailable[4].count(buriedSlot)&&checkpoint(n)&&replay_equal(n,fresh));
     std::cout<<"COMPOUND_CLEARANCE tick="<<clearance<<" uid="<<n->public_id(buriedSlot)<<"\n";
+    if(faults){auto unchanged=snap(n);CHECK(!preClear.empty()&&!impact_clearance_faults(preClear,buriedSlot,buriedCell,buriedWorker)&&snap(n)==unchanged);}
    }
    if(death>=0)CHECK(!n->dwarves[buriedWorker-1].health);
   }
@@ -344,5 +406,5 @@ static int stage563_physical_capacity(bool compound=false){
 }
 int main(int argc,char** argv){lifecycle_diagnostics();std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
  std::string mode=argc>1?argv[1]:"scale16k";
- int rc=(mode=="physical"||mode=="compound")?stage563_physical_capacity(mode=="compound"):(mode=="scale16k"||mode=="scale64k")?stage563_scaled(mode=="scale64k"):1;
+ int rc=(mode=="physical"||mode=="compound"||mode=="faults")?stage563_physical_capacity(mode!="physical",mode=="faults"):(mode=="scale16k"||mode=="scale64k")?stage563_scaled(mode=="scale64k"):1;
  if(!rc)std::cout<<"PASS Stage563 "<<mode<<"\n";return rc;}
