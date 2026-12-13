@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.20 — Endogenous geological support failure candidate
+
+**QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** v2h.19 Stage555/556 both compilers PASS; 1016 combined exhaustive support/carve faults, all exact rollback. Stage557 four-original actual dual admission with installed natural stair, prepared position/dose checkpoint, journaled public heat and endogenous geological failure; peer preservation, replacement, original reconstruction and replay required. No production edits. [Engineering report](ENGINEERING_V35_8D4D2H_20.md).
+
+---
+
 # Current v0.35.8d.4d.2h.19 — Concurrent carve publication fault qualification
 
 **QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** v2h.18 60/60 workflows PASS; Stage555 all338 scoped support-edit fault injections pass across both compilers. Stage556 exhaustive both-slot actual carve mutation rollback, secondary swap ordering, peer preservation, retry/next-tick equality, separate authoritative replay. Stage555/556 control allocation/time/process RSS observations. Production unchanged; endogenous support loss and scaled resources remain open. [Engineering report](ENGINEERING_V35_8D4D2H_19.md).
