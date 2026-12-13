@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.26 — Extended strict original descent qualification candidate
+
+**QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** v2h.25 all64 workflows PASS; Stage559 six combinations PASS, wall/stair115 column153, zero cancellations. Stage560 fresh seeded public-only 3/4-level deck fall, full-depth scheduled access, physical traversal, each-tail checkpoint and replay from fresh. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2H_26.md).
+
+---
+
 # Current v0.35.8d.4d.2h.25 — Deep carrier descent liveness candidate
 
 **IMPLEMENTED CANDIDATE / CI PENDING / SERIES OPEN.** v2h.24 Stage559 wall/stair both compilers PASS; column actual fall passes but project79 never carves. Narrow strict non-span staged descent idle face protection and clone-based route/cancellation diagnostics; preserve all acceptance gates. [Engineering report](ENGINEERING_V35_8D4D2H_25.md).
