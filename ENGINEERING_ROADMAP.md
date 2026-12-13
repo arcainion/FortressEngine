@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.32 — Fair construction scheduling at physical saturation
+
+**QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** Stage563 scaled4/4 PASS, physical build17 stalls despite full health. Source identifies legacy16-workshop scan. Enable existing fair ordinal scheduler at tick0 only in physical fixture; add old-window exclusion and live construction diagnostics. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2H_32.md).
+
+---
+
 # Current v0.35.8d.4d.2h.31 — Sustained physical-capacity fixture provisioning
 
 **QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** Stage563 unrestricted scale16k/64k 4/4 PASS; physical fixture fails construction17 after tick746. Public consumables and remote nutrition, immutable UID tracking, needs diagnostics, same physical saturation and replay gates. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2H_31.md).

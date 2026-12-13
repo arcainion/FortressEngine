@@ -107,6 +107,13 @@ static int stage563_physical_capacity(){
  // Long physical saturation requires a sustained colony workload. Use
  // real consumables via public commands, not prepared worker needs.
  CHECK(!df_enable_structural_nutrition_reservations(n));
+ // modes() intentionally preserves the legacy workshop scan. With 17
+ // completed/pending records and tick+worker smaller than every stage
+ // key, that scan repeatedly sees the first16 and never visits the last.
+ // Opt in at tick zero to the existing rotating full ordinal scan.
+ CHECK(!df_enable_fair_construction_scheduling(n)&&n->fairConstructionScheduling&&!n->scalableWorkshopScheduling);
+ std::cout<<"PHYSICAL_SCHEDULING fair="<<n->fairConstructionScheduling<<" scalable="<<n->scalableWorkshopScheduling
+  <<" tick="<<n->s.tick<<" legacy_probe_limit=16\n";
  unsigned drinks=0,meals=0;
  auto provision=[&](){
   for(size_t i=0;i<n->dwarves.size();++i){
@@ -153,7 +160,39 @@ static int stage563_physical_capacity(){
   for(size_t k=0;k<n->items.size();++k)if(n->public_id(int(k))==uid){slot=int(k);break;}
   CHECK(slot>=0&&n->items[slot].type==4);
   uids[j]=uid;slots[j]=slot;
-  for(int t=0;t<600&&!state(n,x,y,z,2,13,uid);++t)CHECK(step_provisioned());
+  int target=n->index(x,y,z),stage=-1;
+  for(auto e:n->constructionTargets)if(e.second==target)stage=e.first;
+  CHECK(stage>=0&&n->structuralWorkshops.count(stage));
+  // Quantify the original legacy scan exclusion without invoking it or
+  // modifying the authoritative trajectory. At ordinal17 the pending
+  // stage must be outside the first16 in at least one worker's old scan.
+  if(j==16){
+   int excluded=0;
+   for(const auto& d:n->dwarves){
+    auto it=n->structuralWorkshops.lower_bound(int((uint64_t(n->s.tick)+d.id)%n->tiles.size()));
+    if(it==n->structuralWorkshops.end())it=n->structuralWorkshops.begin();
+    bool seen=false;
+    for(size_t k=0;k<std::min<size_t>(16,n->structuralWorkshops.size());++k){
+     if(it->first==stage)seen=true;
+     if(++it==n->structuralWorkshops.end())it=n->structuralWorkshops.begin();
+    }
+    if(!seen)++excluded;
+   }
+   std::cout<<"PHYSICAL_LEGACY_WINDOW tick="<<n->s.tick<<" stage="<<stage
+    <<" workshop_count="<<n->structuralWorkshops.size()<<" workers_excluded="<<excluded<<"\n";
+   CHECK(excluded>0&&n->structuralWorkshops.size()==17);
+  }
+  for(int t=0;t<600&&!state(n,x,y,z,2,13,uid);++t){
+   CHECK(step_provisioned());
+   if(t%50==0&&j==16){
+    auto& v=n->items[slot];auto& job=n->structuralWorkshops.at(stage);
+    std::cout<<"PHYSICAL_CONSTRUCTION_PROBE tick="<<n->s.tick<<" uid="<<uid<<" stage="<<stage
+     <<" orders="<<job.orders<<" progress="<<job.progress<<" item_state="<<v.state<<" item_tile="<<v.tile
+     <<" worker="<<v.worker<<" destination="<<v.destination<<" stage_free="<<n->freeStockpiles.count(stage)
+     <<" terrain_clear="<<n->construction_terrain_clear(stage)<<" items_clear="<<n->construction_items_clear(stage)
+     <<" available="<<n->materialAvailable[4].count(slot)<<"\n";
+   }
+  }
   health_log("build",uid);
   CHECK(state(n,x,y,z,2,13,uid));
   std::cout<<"PHYSICAL_BUILD uid="<<uid<<" ordinal="<<j+1<<" tick="<<n->s.tick<<" target="<<n->index(x,y,z)<<"\n";
