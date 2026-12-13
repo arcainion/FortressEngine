@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.21 — Staged endogenous geological qualification fixture
+
+**QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** v2h.20 Stage557 compiles both toolchains but fails fixture selection: simultaneous slots209..220, stairs0. Stage public reconstruction suppression/restoration to obtain an organically carved warmup stair before re-enabling other three original claims. Require same four originals, actual thermal/geological failure, primary preservation, distinct replacement and replay; stronger final installed-state gate. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2H_21.md).
+
+---
+
 # Current v0.35.8d.4d.2h.20 — Endogenous geological support failure candidate
 
 **QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** v2h.19 Stage555/556 both compilers PASS; 1016 combined exhaustive support/carve faults, all exact rollback. Stage557 four-original actual dual admission with installed natural stair, prepared position/dose checkpoint, journaled public heat and endogenous geological failure; peer preservation, replacement, original reconstruction and replay required. No production edits. [Engineering report](ENGINEERING_V35_8D4D2H_20.md).

@@ -20,11 +20,41 @@ static int stage557_geological_secondary(){
  }
  CHECK(reserve_recovery_storage(n,z,24));
  for(size_t j=0;j<targets.size();++j)CHECK(overload_one(n,targets[j][0],targets[j][1],z,int(j+1)));
+ // v2h.20 observed dual admission at ticks209..220 before either
+ // staircase existed; waiting for incidental later overlap failed.
+ // Establish one real installed pair first, without consuming or replacing
+ // the other three original claims. This is public reconstruction policy,
+ // not injection of an already-completed stair or active project.
+ constexpr size_t warmup=2;
+ for(size_t j=0;j<targets.size();++j)if(j!=warmup){
+  auto xy=targets[j];CHECK(!df_set_reconstruction_enabled(n,xy[0],xy[1],z,0)&&claim_at(n,xy[0],xy[1],z,int(j+1)));
+ }
  CHECK(full_access(n)&&checkpoint(n)&&replay_equal(n,fresh));
+ const auto first=targets[warmup];int warmupTick=-1;auto warmupJournal=journal_of(n);
+ for(int t=0;t<1000;++t){
+  CHECK(!df_step(n,1)&&!df_audit_logistics(n)&&command_equal(warmupJournal,journal_of(n)));
+  for(size_t j=0;j<targets.size();++j)if(j!=warmup){
+   auto xy=targets[j];CHECK(claim_at(n,xy[0],xy[1],z,int(j+1))&&!n->terrain_goal_pending(int(j)));
+  }
+  for(auto p:{n->terrainAccessDig,n->secondaryTerrainDig})if(p.wall>=0)CHECK(p.kit1==int(warmup)&&p.kit2==-1);
+  if(state(n,first[0],first[1],z,2,13,int(warmup+1))){warmupTick=n->s.tick;break;}
+  if(t%50==0)std::cout<<"GEO_WARMUP tick="<<n->s.tick<<" stairs="<<n->naturalStairs.size()<<" projects="<<n->terrainAccessDig.kit1<<","<<n->secondaryTerrainDig.kit1<<" item_tile="<<n->items[warmup].tile<<"\n";
+ }
+ CHECK(warmupTick>=0&&!n->naturalStairs.empty()&&checkpoint(n)&&replay_equal(n,fresh));
+ std::set<int> warmupPairs=n->naturalStairs;
+ std::cout<<"GEO_WARMUP_COMPLETE tick="<<warmupTick<<" uid="<<warmup+1<<" stairs="<<warmupPairs.size()<<"\n";
+ for(size_t j=0;j<targets.size();++j)if(j!=warmup){
+  auto xy=targets[j];CHECK(!df_set_reconstruction_enabled(n,xy[0],xy[1],z,1)&&claim_at(n,xy[0],xy[1],z,int(j+1)));
+ }
+ CHECK(checkpoint(n)&&replay_equal(n,fresh));
+ auto activeJournal=journal_of(n);
  int stair=-1,foot=-1,top=-1,worker=-1,kit=-1;
  DFWorld::TerrainAccessDig primary,secondary;
  for(int t=0;t<1500&&stair<0;++t){
-  CHECK(!df_step(n,1)&&!df_audit_logistics(n));
+  CHECK(!df_step(n,1)&&!df_audit_logistics(n)&&command_equal(activeJournal,journal_of(n)));
+  if(t%50==0)std::cout<<"GEO_WAIT tick="<<n->s.tick<<" stairs="<<n->naturalStairs.size()
+   <<" slots="<<n->terrainAccessDig.kit1<<","<<n->secondaryTerrainDig.kit1
+   <<" pins="<<n->pinnedTerrainKit<<","<<n->secondaryPinnedKit<<"\n";
   if(n->terrainAccessDig.wall<0||n->secondaryTerrainDig.wall<0)continue;
   primary=n->terrainAccessDig;secondary=n->secondaryTerrainDig;
   CHECK(primary.worker!=secondary.worker&&primary.kit1!=secondary.kit1&&n->terrain_footprints_disjoint(primary,secondary));
@@ -32,14 +62,20 @@ static int stage557_geological_secondary(){
   std::cout<<"GEO_DUAL tick="<<n->s.tick<<" stairs="<<n->naturalStairs.size()<<" primary="<<primary.kit1<<","<<primary.worker
    <<" secondary="<<kit<<","<<worker<<"\n";
   for(int a:n->naturalStairs){
+   if(!warmupPairs.count(a))continue;
    int b=n->neighbors(a)[4],c=n->neighbors(a)[5];
-   if(!n->geological_footing_eligible(b)||c<0||n->hauling[worker-1]>=0||
-      !n->connected(c,secondary.face)||n->itemsByTile.count(c)||n->itemsByTile.count(a))continue;
+   bool eligible=n->geological_footing_eligible(b),reachable=c>=0&&n->connected(c,secondary.face);
+   std::cout<<"GEO_PAIR_CANDIDATE lower="<<a<<" footing="<<b<<" top="<<c
+    <<" eligible="<<eligible<<" reachable="<<reachable<<" hauling="<<n->hauling[worker-1]
+    <<" items="<<n->itemsByTile.count(c)<<","<<n->itemsByTile.count(a)<<"\n";
+   if(!eligible||!reachable||n->hauling[worker-1]>=0||
+      n->itemsByTile.count(c)||n->itemsByTile.count(a))continue;
    bool conflict=false;
    for(auto p:{primary,secondary})n->visit_terrain_footprint(p,[&](int v){if(v==a||v==b||v==c)conflict=true;});
    for(auto d:n->dwarves)if(d.id!=worker){
     int at=n->index(d.x,d.y,d.z);if(at==a||at==b||at==c)conflict=true;
    }
+   std::cout<<"GEO_PAIR_CONFLICT lower="<<a<<" conflict="<<conflict<<"\n";
    if(conflict)continue;
    stair=a;foot=b;top=c;break;
   }
@@ -77,6 +113,7 @@ static int stage557_geological_secondary(){
  CHECK(checkpoint(n)&&replay_equal(n,origin));
  int interrupted=n->s.tick,replacement=-1,repTick=-1;
  std::array<int,4> installs{{-1,-1,-1,-1}};
+ installs[warmup]=warmupTick;
  for(int t=0;t<1500;++t){
   CHECK(!df_step(n,1)&&!df_audit_logistics(n)&&command_equal(journal,journal_of(n)));
   for(auto p:{n->terrainAccessDig,n->secondaryTerrainDig})if(p.wall>=0){
@@ -87,6 +124,7 @@ static int stage557_geological_secondary(){
    auto xy=targets[j];int uid=int(j+1);
    if(installs[j]<0&&state(n,xy[0],xy[1],z,2,13,uid))installs[j]=n->s.tick;
    CHECK(installs[j]>=0||claim_at(n,xy[0],xy[1],z,uid));
+   if(installs[j]>=0)CHECK(state(n,xy[0],xy[1],z,2,13,uid));
   }
   if(t%25==0)CHECK(checkpoint(n));
   if(std::all_of(installs.begin(),installs.end(),[](int v){return v>=0;}))break;
@@ -95,6 +133,7 @@ static int stage557_geological_secondary(){
   <<" installed="<<installs[0]<<","<<installs[1]<<","<<installs[2]<<","<<installs[3]<<"\n";
  CHECK(replacement>0&&replacement!=worker&&repTick>interrupted);
  CHECK(std::all_of(installs.begin(),installs.end(),[](int v){return v>=0;}));
+ for(size_t j=0;j<targets.size();++j)CHECK(state(n,targets[j][0],targets[j][1],z,2,13,int(j+1)));
  CHECK(checkpoint(n)&&replay_equal(n,origin)&&!n->strict_nonbridge_recovery_pending()&&!n->bridge_disaster_pending());
  std::cout<<"STRICT_GEOLOGICAL_SECONDARY prepared_position=YES prepared_dose=YES public_heat=PASS endogenous_failure=PASS primary_preserved=PASS replacement=PASS original_uids=PASS replay=PASS\n";return 0;
 }
