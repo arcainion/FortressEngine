@@ -9,7 +9,11 @@ static int stage555_support_faults(DFWorld* source,int lower){
  auto pos=source->pos(lower);
  auto apply=[&](DFWorld* n){return df_fluid_excavate(n,pos[0],pos[1],pos[2]);};
  World control(df_load(cp.data(),uint32_t(cp.size())),df_destroy);CHECK(control&&!df_journal_begin(control.get()));
+ auto peak0=peak_rss();auto started=std::chrono::steady_clock::now();
  size_t begin=scalar_allocations;CHECK(!apply(control.get()));size_t allocations=scalar_allocations-begin;
+ double elapsed=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-started).count();auto peak1=peak_rss();
+ std::cout<<"SECONDARY_SUPPORT_RESOURCE cells="<<control->tiles.size()<<" scalar_allocations="<<allocations
+  <<" elapsed_ms="<<elapsed<<" process_peak_before="<<peak0<<" process_peak_after="<<peak1<<"\n";
  auto expected=snap(control.get());auto commands=journal_of(control.get());
  CHECK(!expected.empty()&&allocations>8&&commands.size()==1&&commands[0].kind==32&&commands[0].a==pos[0]&&commands[0].b==pos[1]&&commands[0].c==pos[2]);
  CHECK(!df_step(control.get(),1)&&!df_audit_logistics(control.get()));

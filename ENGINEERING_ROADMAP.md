@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.19 — Concurrent carve publication fault qualification
+
+**QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** v2h.18 60/60 workflows PASS; Stage555 all338 scoped support-edit fault injections pass across both compilers. Stage556 exhaustive both-slot actual carve mutation rollback, secondary swap ordering, peer preservation, retry/next-tick equality, separate authoritative replay. Stage555/556 control allocation/time/process RSS observations. Production unchanged; endogenous support loss and scaled resources remain open. [Engineering report](ENGINEERING_V35_8D4D2H_19.md).
+
+---
+
 # Current v0.35.8d.4d.2h.18 — Strict active support edit rollback and interruption convergence
 
 **IMPLEMENTED CANDIDATE / CI PENDING / SERIES OPEN.** v2h.17 Clang Stage552/555 PASS, both MSVC compile fail on q.far macro. Stage555 death109 replacement160 installs151/259; support fall109 replacement110 installs150/167. Correct macro scope, protect full-mode strict active public excavation via rollback image, exhaustive scalar allocation/retry/next-tick qualification. [Engineering report](ENGINEERING_V35_8D4D2H_18.md).
