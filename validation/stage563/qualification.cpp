@@ -198,10 +198,48 @@ static int stage563_physical_capacity(){
   std::cout<<"PHYSICAL_BUILD uid="<<uid<<" ordinal="<<j+1<<" tick="<<n->s.tick<<" target="<<n->index(x,y,z)<<"\n";
  }
  CHECK(reserve_recovery_storage(n,z,136));
+ // Observe the exact previous overload sequence independently before
+ // changing the fixture. Masonry impact can seal a landing containing a
+ // worker; a dead buried worker is not a live rescue objective.
+ auto beforeOverload=snap(n);CHECK(!beforeOverload.empty());
+ {
+  World probe(df_load(beforeOverload.data(),uint32_t(beforeOverload.size())),df_destroy);CHECK(probe);
+  for(size_t j=0;j<targets.size();++j){
+   auto xy=targets[j];CHECK(overload_one(probe.get(),xy.first,xy.second,z,uids[j]));
+   int landing=probe->index(xy.first,xy.second,z-1),id=slots[j];
+   std::cout<<"PHYSICAL_ORIGINAL_IMPACT uid="<<uids[j]<<" landing="<<landing<<" item_tile="<<probe->items[id].tile
+    <<" solid="<<probe->solid(landing)<<" hardness="<<probe->tiles[landing].hardness
+    <<" material_available="<<probe->materialAvailable[4].count(id)<<"\n";
+  }
+  for(const auto& d:probe->dwarves){
+   int at=probe->index(d.x,d.y,d.z);
+   std::cout<<"PHYSICAL_ORIGINAL_WORKER worker="<<d.id<<" pos="<<at<<" health="<<d.health
+    <<" buried="<<(probe->burial&&probe->burial->buried(d.id))<<"\n";
+  }
+  CHECK(!df_audit_logistics(probe.get())&&snap(n)==beforeOverload);
+ }
+ // Capacity-only qualification must not conflate a physical connector
+ // limit with a separate worker-burial disaster. Wait by ordinary ticks
+ // until all target and landing cells are unoccupied, then apply the same
+ // public overloads without intervening scheduler ticks.
+ auto clear_occupancy=[&](){
+  for(auto xy:targets){
+   int top=n->index(xy.first,xy.second,z),bottom=n->neighbors(top)[4];
+   for(const auto& d:n->dwarves)if(d.health){
+    int at=n->index(d.x,d.y,d.z);if(at==top||at==bottom)return false;
+   }
+  }return true;
+ };
+ int waited=0;
+ for(;waited<300&&!clear_occupancy();++waited)CHECK(step_provisioned());
+ CHECK(clear_occupancy());
+ std::cout<<"PHYSICAL_OVERLOAD_CLEAR tick="<<n->s.tick<<" waited="<<waited<<"\n";
  for(size_t j=0;j<targets.size();++j){
   auto xy=targets[j];CHECK(overload_one(n,xy.first,xy.second,z,uids[j]));
-  CHECK(n->items[slots[j]].tile==n->index(xy.first,xy.second,z-1));
+  int landing=n->index(xy.first,xy.second,z-1);
+  CHECK(n->items[slots[j]].tile==landing&&n->walkable(landing)&&n->materialAvailable[4].count(slots[j]));
  }
+ CHECK(std::all_of(n->dwarves.begin(),n->dwarves.end(),[](const DFDwarf& d){return d.health>0;})&&(!n->burial||!n->burial->size()));
  auto last=targets.back();
  CHECK(!df_set_reconstruction_enabled(n,last.first,last.second,z,0)&&full_access(n)&&checkpoint(n)&&replay_equal(n,fresh));
  CHECK(n->naturalStairs.empty()&&n->natural_stair_claimed()==0&&df_get_natural_stair_available(n)==16);
@@ -221,6 +259,29 @@ static int stage563_physical_capacity(){
    <<" slots="<<n->terrainAccessDig.kit1<<","<<n->secondaryTerrainDig.kit1<<" installed="
    <<std::count_if(installed.begin(),installed.end(),[](int v){return v>=0;})<<"\n";}
   if(std::all_of(installed.begin(),installed.begin()+16,[](int v){return v>=0;})){saturation=n->s.tick;break;}
+ }
+ if(saturation<0){
+  for(size_t j=0;j<16;++j)if(installed[j]<0){
+   int id=slots[j],stage=n->frontier_repair_stage(id);const auto& v=n->items[id];
+   std::cout<<"PHYSICAL_STALLED uid="<<uids[j]<<" tile="<<v.tile<<" state="<<v.state<<" solid="<<n->solid(v.tile)
+    <<" available="<<n->materialAvailable[4].count(id)<<" stage="<<stage
+    <<" stage_free="<<n->freeStockpiles.count(stage)<<" stage_clear="<<(stage>=0&&n->construction_terrain_clear(stage))
+    <<" pins="<<n->pinnedTerrainKit<<","<<n->secondaryPinnedKit<<" deferred="<<n->deferredTerrainKit<<","<<n->secondaryDeferredKit<<"\n";
+   auto cp=snap(n);
+   for(size_t i=0;i<n->dwarves.size();++i){
+    World probe(df_load(cp.data(),uint32_t(cp.size())),df_destroy);CHECK(probe);
+    const auto& d=probe->dwarves[i];int at=probe->index(d.x,d.y,d.z);
+    if(!d.health)continue;
+    int remaining=4096;probe->budget=4096;
+    auto local=probe->find_claim_local_descent(i,at,remaining,true);
+    int used=4096-remaining;remaining=4096;probe->budget=4096;
+    auto standard=probe->find_terrain_access(i,at,remaining);
+    std::cout<<"PHYSICAL_STALLED_PROBE uid="<<uids[j]<<" worker="<<i+1<<" pos="<<at
+     <<" stage_connected="<<(stage>=0&&probe->connected(at,stage))<<" source_connected="<<probe->connected(at,v.tile)
+     <<" local_wall="<<local.wall<<" local_ops="<<used<<" standard_wall="<<standard.wall<<" standard_ops="<<4096-remaining<<"\n";
+   }
+   CHECK(snap(n)==cp);
+  }
  }
  CHECK(saturation>=0&&n->naturalStairs.size()==16&&df_get_natural_stair_available(n)==0&&checkpoint(n)&&replay_equal(n,fresh));
  CHECK(!df_set_reconstruction_enabled(n,last.first,last.second,z,1)&&n->terrain_goal_pending(slots[16]));
