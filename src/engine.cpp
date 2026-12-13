@@ -2360,6 +2360,19 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   if(structural_impact(b))throw std::logic_error("debris impact requires burial");
   auto& t=tiles[b];t.material=1;t.hardness=1;t.ore=0;tiles.changed(b);topology_removed(b);structural_restart();
  }
+ // Pre-tick risk predicate for a first impact from already loose masonry.
+ // This is an observation, not a gravity operation: no item or worker is
+ // moved, and no availability entry is changed. Include stored loose kits
+ // that have lost support, regardless of present landing occupancy because
+ // worker gravity runs before item impact. A stable kit is not a trigger.
+ bool strict_falling_impact_pending()const{
+  if(!surfaceGravity||!debrisImpact)return false;
+  for(int id:materialAvailable[4]){
+   const auto& v=items[id];
+   if((v.state==0||v.state==3)&&v.tile>=0&&gravity_landing(v.tile)!=v.tile)return true;
+  }
+  return false;
+ }
  void resolve_surface_gravity(){if(!surfaceGravity)return;
   for(size_t i=0;i<dwarves.size();++i){auto& d=dwarves[i];if(!d.health||(burial&&burial->buried(uint32_t(i+1))))continue;int a=index(d.x,d.y,d.z),b=gravity_landing(a);if(a==b)continue;
    // Impact invalidates service ownership immediately, even at the final gravity boundary.
@@ -7786,11 +7799,15 @@ int32_t DF_CALL df_step(DFWorld* w,uint32_t n){
   // A strict burial-recovery tick may clear impact debris late in worker
   // scheduling, after earlier phases already changed authoritative state.
   // The local clearance rollback alone cannot restore the public tick.
-  // Protect ticks entering with an existing burial ledger; keep ordinary
-  // ticks and legacy modes on their existing fast path. Multi-tick calls
-  // retain their successfully committed prefix, not an all-call rollback.
+  // Protect existing burial recovery and first-impact ticks with already
+  // unsupported loose masonry. Keep stable ordinary ticks and legacy modes
+  // on their existing fast path. This is not a general prediction of every
+  // possible first structural failure: support lost within the tick and
+  // other initial burial sources need independent qualification.
+  // Multi-tick calls retain their successfully committed prefix.
   if(w->strictRepairClaims&&w->concurrentDisasterRecovery&&w->debrisImpact&&
-     w->generalizedFrontierRecovery&&w->burial&&w->burial->size()){
+     w->generalizedFrontierRecovery&&w->burial&&
+     (w->burial->size()||w->strict_falling_impact_pending())){
    DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
    try{int rc=advance();if(rc){*w=std::move(backup);return rc;}}
    catch(...){*w=std::move(backup);throw;}

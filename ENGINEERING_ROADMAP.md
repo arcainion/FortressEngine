@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.40 — First public falling-masonry impact tick atomicity
+
+**PRODUCTION CANDIDATE / CI PENDING / SERIES OPEN.** Prior deep-impact recovery still under CI; adds scoped first-impact preflight rollback and Stage568 exact empty-ledger fault boundary, committed-prefix and maximum-world replay checks. [Engineering report](ENGINEERING_V35_8D4D2H_40.md).
+
+---
+
 # Current v0.35.8d.4d.2h.39 — Deep strict original impact access
 
 **PRODUCTION CANDIDATE / CI PENDING / SERIES OPEN.** Parent exhaustive public4527/4527, maximum-volume burial profile PASS; seed54 deep original unavailable with burial. Adds constrained overhead access endpoint, deep dead-only bank clearance and idle face yielding. Original seed and strict acceptance retained. [Engineering report](ENGINEERING_V35_8D4D2H_39.md).
