@@ -66,9 +66,58 @@ static int stage559_deep_carrier(const std::string& mode){
  auto commands=journal_of(n);CHECK(commands.size()==2&&commands[0].kind==32&&commands[1].kind==32&&checkpoint(n)&&replay_equal(n,origin));
  int fatal=n->s.tick,project=-1,pickup=-1,replacement=-1,installed=-1;
  bool multi=false;std::set<int> carves;
+ unsigned admissions=0,cancellations=0,faceConflicts=0;
+ // Observe true preflight from an isolated canonical clone. No planner
+ // calls or worker movement are injected into the authoritative trajectory.
+ auto trace=[&](const DFWorld::TerrainAccessDig& p,bool second,const char* event)->bool{
+  if(p.wall<0)return true;
+  auto bytes=snap(n);World probe(df_load(bytes.data(),uint32_t(bytes.size())),df_destroy);if(!probe)return false;
+  if(second)probe->swap_terrain_slots();
+  const auto& d=probe->dwarves[p.worker-1];int at=probe->index(d.x,d.y,d.z),remaining=4096;
+  probe->budget=4096;std::vector<int> path;
+  bool allowed=probe->terrain_goal_allowed(p.kit1),turn=probe->terrain_turning_safe(p),footprint=probe->terrain_footprint_clear(p);
+  bool live=probe->terrain_access_live(p,at,remaining,path);
+  std::cout<<"DEEP_CARRIER_ROUTE mode="<<mode<<" event="<<event<<" tick="<<n->s.tick<<" slot="<<second
+   <<" worker="<<p.worker<<" origin="<<at<<" wall="<<p.wall<<" face="<<p.face<<" second_wall="<<p.route[1]
+   <<" progress="<<p.progress<<" allowed="<<allowed<<" turning="<<turn<<" footprint="<<footprint
+   <<" live="<<live<<" budget_used="<<4096-remaining<<" health="<<d.health<<" food="<<d.food<<" drink="<<d.drink
+   <<" sleep="<<d.sleep<<" stamina="<<d.stamina<<" activity="<<d.activity<<"\n";
+  for(size_t j=0;j<probe->dwarves.size();++j){
+   const auto& other=probe->dwarves[j];int pos=probe->index(other.x,other.y,other.z);
+   std::cout<<"DEEP_CARRIER_WORKER mode="<<mode<<" tick="<<n->s.tick<<" worker="<<j+1
+    <<" pos="<<pos<<" health="<<other.health<<" hauling="<<probe->hauling[j]
+    <<" task="<<probe->tasks[j].target<<" building="<<probe->building[j]<<" nutrition="<<probe->nutrition[j]<<"\n";
+   if(int(j+1)!=p.worker&&probe->staged_descent(p)){
+    for(int face:p.faces)if(face>=0){
+     if(pos==face)++faceConflicts;
+     // Check both the exclusion of an unrelated worker and the owner's
+     // exemption on the actual published face, not a fabricated project.
+     if(!probe->strict_descent_idle_blocked(j,face)||probe->strict_descent_idle_blocked(size_t(p.worker-1),face))return false;
+    }
+   }
+  }
+  return snap(n)==bytes;
+ };
  for(int t=0;t<1500;++t){
   auto first=n->terrainAccessDig,second=n->secondaryTerrainDig;
+  if(t<200){
+   CHECK(trace(first,false,"before")&&trace(second,true,"before"));
+  }
   CHECK(!df_step(n,1)&&!df_audit_logistics(n)&&command_equal(commands,journal_of(n))&&!n->dwarves[worker-1].health);
+  auto transition=[&](const DFWorld::TerrainAccessDig& old,const DFWorld::TerrainAccessDig& current,bool slot){
+   if(old.wall>=0&&n->solid(old.wall)&&(current.wall!=old.wall||current.worker!=old.worker)){
+    ++cancellations;
+    std::cout<<"DEEP_CARRIER_CANCEL mode="<<mode<<" tick="<<n->s.tick<<" slot="<<slot
+     <<" old_worker="<<old.worker<<" wall="<<old.wall<<" progress="<<old.progress
+     <<" new_wall="<<current.wall<<" pins="<<n->pinnedTerrainKit<<","<<n->secondaryPinnedKit
+     <<" deferred="<<n->deferredTerrainKit<<","<<n->secondaryDeferredKit<<"\n";
+   }
+   if(current.wall>=0&&(old.wall!=current.wall||old.worker!=current.worker)){
+    ++admissions;return trace(current,slot,"admitted");
+   }
+   return true;
+  };
+  CHECK(transition(first,n->terrainAccessDig,false)&&transition(second,n->secondaryTerrainDig,true));
   for(auto q:{first,second})if(q.wall>=0&&!n->solid(q.wall))carves.insert(q.wall);
   for(auto q:{n->terrainAccessDig,n->secondaryTerrainDig})if(q.wall>=0){
    CHECK(q.kit1==0&&q.kit2==-1&&q.worker!=worker&&n->strict_terrain_claim_valid(q));
@@ -83,7 +132,8 @@ static int stage559_deep_carrier(const std::string& mode){
    <<" state="<<v.state<<" stairs="<<n->naturalStairs.size()<<" slots="<<n->terrainAccessDig.kit1<<","<<n->secondaryTerrainDig.kit1<<"\n";}
  }
  std::cout<<"DEEP_CARRIER_RESULT mode="<<mode<<" fatal="<<fatal<<" project="<<project<<" multi="<<multi
-  <<" carves="<<carves.size()<<" replacement="<<replacement<<" pickup="<<pickup<<" installed="<<installed<<"\n";
+  <<" carves="<<carves.size()<<" replacement="<<replacement<<" pickup="<<pickup<<" installed="<<installed
+  <<" admissions="<<admissions<<" cancellations="<<cancellations<<" face_conflicts="<<faceConflicts<<"\n";
  CHECK(project>fatal&&multi&&carves.size()>=2&&replacement>0&&replacement!=worker&&pickup>project&&installed>=pickup);
  CHECK(n->naturalStairs.size()>=2&&n->items.size()==1&&claim_at(n,x,y,z,0)&&state(n,x,y,z,2,recipe,1)&&checkpoint(n)&&replay_equal(n,origin));
  std::cout<<"STRICT_DEEP_CARRIER mode="<<mode<<" prepared_surface_carrier=YES actual_two_level_fall=PASS original_uid=1 replacement=PASS replay=PASS\n";return 0;

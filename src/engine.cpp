@@ -3780,6 +3780,20 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   try{int a=q.wall;bool vertical=stage_down(q,0)||downward_project(q)||(stagedTerrainRecovery&&q.route[0]>=0?bool(q.upward&1u):q.far==neighbors(a)[5]);int landing=vertical?neighbors(a)[5]:a;int next=-1;if(q.route[0]>=0){next=q.route[1];}else if(corridorTerrainRecovery&&!vertical){int dir=terrain_corridor_direction(q);if(dir>=0)next=neighbors(a)[dir];}if(vertical)naturalStairs.insert(a);excavate_phase_rock(a);auto& t=tiles[a];t.material=t.hardness=t.ore=0;
    if(vertical){t.stairs=2;tiles[landing].stairs=3;tiles.changed(landing);}tiles.changed(a);topology_added(a);if(vertical)topology_added(landing);structural_restart();terrainAccessDig={};if(next>=0&&next!=q.far){q.face=transitTerrainRecovery?q.faces[1]:landing;q.wall=next;q.progress=0;if(q.route[0]>=0){if(mixed_project(q))q.upward=mixedDirectionMarker|((q.upward&15u)>>1)|((((q.upward>>5)&15u)>>1)<<5);else if(!staged_descent(q))q.upward>>=1;for(size_t j=1;j<q.route.size();++j)q.route[j-1]=q.route[j];q.route.back()=-1;if(transitTerrainRecovery){for(size_t j=1;j<q.faces.size();++j)q.faces[j-1]=q.faces[j];q.faces.back()=-1;}}terrainAccessDig=q;}auto& d=dwarves[i];d.activity=1;d.mining=std::min(20,d.mining+1);return true;}catch(...){*this=std::move(backup);throw;}
  }
+ // Idle wandering is discretionary, unlike rescue, egress, nutrition and
+ // real logistics. A non-owner entering a pending descent's overhead face
+ // would invalidate access_barrier_dynamic_safe on the next preflight.
+ // Protect only live strict non-span staged descents, not whole footprints
+ // or already published stair pairs. No additional authoritative state.
+ bool strict_descent_idle_blocked(size_t i,int next)const{
+  if(!strictRepairClaims||!concurrentTerrainRecovery||next<0)return false;
+  auto blocked=[&](const TerrainAccessDig& q){
+   if(q.wall<0||q.worker==int(i+1)||!staged_descent(q)||q.kit2!=-1||strict_nonbridge_goal_target(q.kit1,true)<0)return false;
+   for(unsigned j=0;j<q.route.size()&&q.route[j]>=0;++j)if(next==q.faces[j])return true;
+   return false;
+  };
+  return blocked(terrainAccessDig)||blocked(secondaryTerrainDig);
+ }
  void update_dwarf(size_t i){if(burial&&burial->buried(uint32_t(i+1))){if(resilientLogistics)drop_haul(i,3);auto& d=dwarves[i];if(burialSurvival&&d.health){auto loss=fortress::BurialLedger::damage(uint32_t(d.health));d.health-=int(loss);burialStats.health_lost+=loss;
  if(coupledStrength&&d.health){int a=index(d.x,d.y,d.z);if(thermal_damage(a)){int before=d.health;environmental_damage(d,a,true);uint64_t extra=uint64_t(before-d.health);buriedThermalLost+=extra;}}
  if(!d.health)++burialStats.deaths;}return;}auto& d=dwarves[i];auto& task=tasks[i];if(!d.health){release_nutrition(i);drop_haul(i,4);release_build(i);release(i);d.activity=0;return;}
@@ -3818,7 +3832,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
     }if(task.target>=0||remaining<=0||budget<=0)break;
    }
   }
-  if(task.target<0){if(terrain_access_step(i,a))return;if(basalt_clearance_work(i,a))return;if(demolition_work(i,a))return;if(construct(i,a))return;if(haul(i,a))return;if(s.tick%5==0){auto ns=neighbors(a);int k=int(random()%4);if(edge(a,ns[k],k)&&!unsafe_heat(ns[k])&&(!hazardEvacuation||!evacuation_hazard(ns[k]))){auto p=pos(ns[k]);d.x=p[0];d.y=p[1];d.z=p[2];}}return;}
+  if(task.target<0){if(terrain_access_step(i,a))return;if(basalt_clearance_work(i,a))return;if(demolition_work(i,a))return;if(construct(i,a))return;if(haul(i,a))return;if(s.tick%5==0){auto ns=neighbors(a);int k=int(random()%4);if(edge(a,ns[k],k)&&!unsafe_heat(ns[k])&&(!hazardEvacuation||!evacuation_hazard(ns[k]))&&!strict_descent_idle_blocked(i,ns[k])){auto p=pos(ns[k]);d.x=p[0];d.y=p[1];d.z=p[2];}}return;}
   auto ns=neighbors(task.target);int step=-1;
   for(int k=0;k<4;++k)if(ns[k]==a){d.activity=1;d.work=clamp(d.work+20);if(!stockpiles.empty()&&!item_room())return;if(++task.progress>=tiles[task.target].hardness*10){auto& t=tiles[task.target];if(!stockpiles.empty()){create_loose(t.ore==2?5:t.ore?2:1,task.target);}else if(t.ore==2)++s.coal;else if(t.ore)++s.iron_ore;else ++s.stone;t.material=t.hardness=t.ore=t.designation=0;tiles.changed(task.target);designated.erase(task.target);topology_added(task.target);d.mining=std::min(20,d.mining+1);release(i);}return;}
   // Keep a selected work face stable across ticks; choose nearest reachable face initially.

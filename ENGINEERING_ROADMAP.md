@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.25 — Deep carrier descent liveness candidate
+
+**IMPLEMENTED CANDIDATE / CI PENDING / SERIES OPEN.** v2h.24 Stage559 wall/stair both compilers PASS; column actual fall passes but project79 never carves. Narrow strict non-span staged descent idle face protection and clone-based route/cancellation diagnostics; preserve all acceptance gates. [Engineering report](ENGINEERING_V35_8D4D2H_25.md).
+
+---
+
 # Current v0.35.8d.4d.2h.24 — Deep original carrier gravity recovery candidate
 
 **QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** v2h.23 63/63 PASS; Stage558 eight combinations PASS, deck119 wall123 column144 stair123. Stage559 actual strict wall/column/stair carrier with controlled surface position/health, journaled two-level excavation, physical fall and replacement recovery; no direct remote placement. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2H_24.md).
