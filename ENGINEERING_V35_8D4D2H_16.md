@@ -1,0 +1,13 @@
+# v0.35.8d.4d.2h.16 — Strict registered-span read-only descent endpoint
+
+Baseline b7ad8411854ecbc8ee6f5e66f56215b6d9a5afdc: 58/59 push workflows pass. Stage552 mixed fails on both Clang/MSVC identically: nonspan UID1 installed tick153, UID2 loose at tile476, no span project. All six cloned span probes at ticks99/153: destroyed=1, pending=0, stage619 connected/free/clear, source available/disconnected, goal allowed, wall=-1, budget used47. Stage552 wall_column and Stage553/554 pass both compilers.
+
+Source-level defect: tile476 is directly under interior span tile620. bridge_column_site classifies all underside coordinates, even open non-column landings. visit_terrain_footprint includes q.far, although downward commit excavates q.wall and installs the stair pair at wall/face only. The previous blanket footprint exclusion rejects direct approach to an isolated under-span original kit.
+
+Candidate production correction: strict_span_descent_endpoint permits only the adjacent far endpoint of a single downward original-only connector at the underside of the exact active registered deck repair claim. It excludes column/built/surface provenance and pending repair at the endpoint, retains the entire reservation footprint and peer exclusion, and does not exempt the actual excavation, upper landing, foundations, structural work, hydraulic or hazard checks. Existing route, capacity, dry-source, transaction and strict claim admission remain authoritative. Non-strict behaviour unchanged. No new fields or ABI.
+
+Stage552 adds per-side physical candidate diagnostics, negative scope checks for wrong UID, spare-pair, legacy and mutation cells, actual dual-slot disjointness assertions when concurrently live and reporting of observed dual-live and exact span endpoint. Existing real mixed acceptance is unchanged. Simultaneous live slots are measured, not yet a required acceptance gate. No spontaneous secondary-worker disaster candidate yet; defer until mixed convergence.
+
+Status: IMPLEMENTED CANDIDATE / CI PENDING / SERIES OPEN. Local git ls-remote failed DNS resolution; native dual-toolchain compilation and execution via GitHub Actions required. Causal sufficiency still unverified; other barriers may remain. Feature225 / ABI1 / 292 exports / envelope172 / journal210 unchanged. Fresh licensed Unity not run.
+
+Next: reconcile Stage552 and cumulative runs. Require a demonstrated positive exact endpoint, concurrent slot admission, spontaneous secondary support loss and replacement, then deeper wall/column access and high-claim fairness/rollback. Do not close without fresh platform evidence.

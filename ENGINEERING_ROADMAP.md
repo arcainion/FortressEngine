@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.16 — Strict registered-span read-only descent endpoint
+
+**IMPLEMENTED CANDIDATE / CI PENDING / SERIES OPEN.** v2h.15 58/59 workflows PASS. Stage552 all six span probes use only47 operations, eligible staging and UID2 but no connector. Correct strict single-descent far endpoint exclusion for exact under-deck original claim, retaining mutation/footing/peer protections. Stage552 physical side-gate diagnostics and dual-live observation. [Engineering report](ENGINEERING_V35_8D4D2H_16.md).
+
+---
+
 # Current v0.35.8d.4d.2h.15 — Registered-span original recovery liveness
 
 **IMPLEMENTED CANDIDATE / CI PENDING / SERIES OPEN.** v2h.14 58/59 workflows PASS. Stage554 fatal fall PASS both toolchains; Stage552 mixed UID1 installed tick153, UID2 never admitted. Strict registered span-only/pinned claim-local descent and pending-deck provenance lookup; full live candidate preflight. Stage552 cloned per-worker diagnostics and unchanged real recovery gates. [Engineering report](ENGINEERING_V35_8D4D2H_15.md).

@@ -2934,9 +2934,23 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  bool terrain_footprints_disjoint(const TerrainAccessDig& a,const TerrainAccessDig& b)const{
   bool clear=true;visit_terrain_footprint(a,[&](int x){visit_terrain_footprint(b,[&](int y){if(x==y)clear=false;});});return clear;
  }
+ // A single downward connector excavates wall and installs stairs at
+ // wall/face; far is an adjacent, already-open destination, not a carve.
+ // Only the exact underside of the owned destroyed deck may be visited as
+ // a read-only endpoint. It stays reserved against other projects and edits.
+ bool strict_span_descent_endpoint(const TerrainAccessDig& q,int a)const{
+  if(!strictRepairClaims||q.kit2!=-1||q.kit1<0||q.kit1>=int(items.size())||
+     a<0||a!=q.far||!downward_shape(q)||!bridge_column_site(a))return false;
+  int target=neighbors(a)[5];auto span=bridge_span(target);
+  if(span.first<0||bridge_intent(span.first)!=0||suppressedReconstruction.count(target)||
+     strict_repair_original(target)!=q.kit1||!terrain_goal_pending(q.kit1)||
+     columnKits.count(a)||destroyedColumns.count(a)||pendingInfrastructureRepair.count(a)||builtKits.count(a)||surfaceKits.count(a))return false;
+  // No relaxation of actual carve, upper landing or vertical footing.
+  return a!=q.wall&&a!=q.face;
+ }
  bool terrain_footprint_clear(const TerrainAccessDig& q,bool dynamic=true)const{
   if(concurrentTerrainRecovery&&dynamic&&!terrain_footprints_disjoint(q,secondaryTerrainDig))return false;
-  bool clear=true;visit_terrain_footprint(q,[&](int a){if((dynamicTerrainRecovery&&tiles[a].designation)||structuralStockpiles.count(a)||structuralWorkshops.count(a)||construction_owned(a)||bridge_footprint(a)||bridge_column_site(a)||hydraulic.count(a)||(dynamic&&salvage_reserved(a,false)))clear=false;});return clear;
+  bool clear=true;visit_terrain_footprint(q,[&](int a){if((dynamicTerrainRecovery&&tiles[a].designation)||structuralStockpiles.count(a)||structuralWorkshops.count(a)||construction_owned(a)||bridge_footprint(a)||(bridge_column_site(a)&&!strict_span_descent_endpoint(q,a))||hydraulic.count(a)||(dynamic&&salvage_reserved(a,false)))clear=false;});return clear;
  }
  bool terrain_project_kit(int id)const{return exclusiveTerrainRecovery&&((terrainAccessDig.wall>=0&&(terrainAccessDig.kit1==id||terrainAccessDig.kit2==id))||(concurrentTerrainRecovery&&secondaryTerrainDig.wall>=0&&(secondaryTerrainDig.kit1==id||secondaryTerrainDig.kit2==id)));}
  bool downward_project(const TerrainAccessDig& q)const{

@@ -26,6 +26,28 @@ static bool stage552_span_probe(DFWorld* n,int target,const char* phase){
    <<" source_connected="<<q->connected(origin,q->items[1].tile)
    <<" source_available="<<q->materialAvailable[4].count(1)
    <<" allowed="<<q->terrain_goal_allowed(1)<<" wall="<<result.wall<<" budget_used="<<4096-remaining<<"\n";
+  // Enumerate the four physical side entrances to the actual landing.
+  // The production probe may reject all of them; log each distinct gate.
+  int far=q->items[1].tile;
+  for(int k=0;k<4;++k){
+   int wall=q->neighbors(far)[k];if(wall<0)continue;
+   int face=q->neighbors(wall)[5];
+   DFWorld::TerrainAccessDig probe{wall,face,far,1,-1,int(i+1),0};
+   bool endpoint=q->strict_span_descent_endpoint(probe,far);
+   std::cout<<"SPAN_GEOMETRY worker="<<i+1<<" wall="<<wall<<" face="<<face
+    <<" far="<<far<<" far_column_site="<<q->bridge_column_site(far)
+    <<" endpoint="<<endpoint<<" barrier="<<q->terrain_access_barrier(wall,int(i))
+    <<" stair_candidate="<<q->natural_stair_candidate(wall,int(i))
+    <<" footprint="<<q->terrain_footprint_clear(probe)
+    <<" face_connected="<<(face>=0&&q->connected(origin,face))<<"\n";
+   if(endpoint){
+    if(q->strict_span_descent_endpoint(probe,wall)||q->strict_span_descent_endpoint(probe,face))return false;
+    auto wrong=probe;wrong.kit1=0;if(q->strict_span_descent_endpoint(wrong,far))return false;
+    wrong=probe;wrong.kit2=0;if(q->strict_span_descent_endpoint(wrong,far))return false;
+    q->strictRepairClaims=false;bool legacy=q->strict_span_descent_endpoint(probe,far);q->strictRepairClaims=true;
+    if(legacy)return false;
+   }
+  }
   if(result.wall>=0){
    std::vector<int> path;
    if(result.kit1!=1||result.kit2!=-1||!q->terrain_access_live(result,origin,remaining,path))return false;
@@ -57,14 +79,24 @@ static int stage552_mixed_categories(){
  }
  // Actual simulation: both original kits must be restored while the other
  // claim cannot be consumed as a spare. No explicit terrain commands here.
- bool sawNonspan=false,sawSpan=false,overlap=false;int firstA=-1,firstB=-1,installedA=-1,installedB=-1;auto j=journal_of(n);
+ bool sawNonspan=false,sawSpan=false,overlap=false,dualLive=false,spanEndpoint=false;int firstA=-1,firstB=-1,installedA=-1,installedB=-1;auto j=journal_of(n);
  for(int t=0;t<1000;++t){
   CHECK(!df_step(n,1)&&!df_audit_logistics(n)&&command_equal(j,journal_of(n)));
   bool ca=claim_at(n,3,3,z,1),cb=claim_at(n,8,3,z,2);
+  if(n->terrainAccessDig.wall>=0&&n->secondaryTerrainDig.wall>=0){
+   auto p=n->terrainAccessDig,s=n->secondaryTerrainDig;
+   CHECK(p.worker!=s.worker&&p.kit1!=s.kit1&&n->terrain_footprints_disjoint(p,s));
+   if((p.kit1==0&&s.kit1==1)||(p.kit1==1&&s.kit1==0))dualLive=true;
+  }
   for(auto q:{n->terrainAccessDig,n->secondaryTerrainDig})if(q.wall>=0){
    CHECK(q.kit2==-1&&n->strict_terrain_claim_valid(q));
    if(q.kit1==0){sawNonspan=true;if(firstA<0)firstA=n->s.tick;overlap|=cb;}
-   if(q.kit1==1){sawSpan=true;if(firstB<0)firstB=n->s.tick;}
+   if(q.kit1==1){sawSpan=true;if(firstB<0)firstB=n->s.tick;
+    if(n->strict_span_descent_endpoint(q,q.far)){
+     CHECK(q.far==pb&&q.wall!=pb&&q.face!=pb&&!n->solid(pb));
+     spanEndpoint=true;
+    }
+   }
   }
   if(installedA<0&&state(n,3,3,z,2,13,1)){installedA=n->s.tick;if(installedB<0)CHECK(stage552_span_probe(n,b,"nonspan_restored"));}
   if(installedB<0&&state(n,8,3,z,2,13,2))installedB=n->s.tick;
@@ -75,7 +107,7 @@ static int stage552_mixed_categories(){
   }
   if(installedA>=0&&installedB>=0)break;
  }
- std::cout<<"MIXED_RESULT nonspan="<<sawNonspan<<" span="<<sawSpan<<" overlap="<<overlap<<" installed="<<installedA<<","<<installedB<<" stairs="<<n->naturalStairs.size()<<"\n";
+ std::cout<<"MIXED_RESULT nonspan="<<sawNonspan<<" span="<<sawSpan<<" overlap="<<overlap<<" installed="<<installedA<<","<<installedB<<" stairs="<<n->naturalStairs.size()<<" dual_live="<<dualLive<<" span_endpoint="<<spanEndpoint<<"\n";
  CHECK(sawNonspan);CHECK(sawSpan);CHECK(overlap);CHECK(installedA>=0);CHECK(installedB>=0);CHECK(n->naturalStairs.size()>=2);
  CHECK(checkpoint(n)&&replay_equal(n,origin)&&!n->strict_nonbridge_recovery_pending()&&!n->bridge_disaster_pending());
  std::cout<<"STRICT_MIXED_CATEGORY first_nonspan="<<firstA<<" first_span="<<firstB<<" installed_ticks="<<installedA<<","<<installedB<<" alternate_epochs=PASS nonspan_during_span_claim=PASS original_uids=PASS replay=PASS\n";return 0;
