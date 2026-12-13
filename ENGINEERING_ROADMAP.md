@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.24 — Deep original carrier gravity recovery candidate
+
+**QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** v2h.23 63/63 PASS; Stage558 eight combinations PASS, deck119 wall123 column144 stair123. Stage559 actual strict wall/column/stair carrier with controlled surface position/health, journaled two-level excavation, physical fall and replacement recovery; no direct remote placement. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2H_24.md).
+
+---
+
 # Current v0.35.8d.4d.2h.23 — Deep original candidate locality and grounded ledge correction
 
 **IMPLEMENTED CANDIDATE / CI PENDING / SERIES OPEN.** v2h.22 62/63 workflows PASS, Stage558 Clang four search misses, MSVC stale mode. Add grounded outward ledge via public excavation, explicit geometry probes, strict source-local bounded descent prefix and correct dual-platform mode checks. [Engineering report](ENGINEERING_V35_8D4D2H_23.md).
