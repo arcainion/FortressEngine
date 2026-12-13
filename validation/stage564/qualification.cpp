@@ -176,7 +176,7 @@ static int stage564_concurrent_exposure(){
  }
  std::cout<<"CONCURRENT_GEO_FAILURE start="<<initial<<" failure="<<failure<<" samples="<<samples
   <<" dual_dose_samples="<<dualDose<<" active_before_failure="<<activeAtFailure<<" heat_commands="<<heatCommands<<"\n";
- CHECK(failure>initial&&samples>=2&&dualDose>0&&checkpoint(n)&&replay_equal(n,fresh));
+ CHECK(failure>initial&&samples>=2&&dualDose==samples&&activeAtFailure==2&&checkpoint(n)&&replay_equal(n,fresh));
  int cool=0;
  while(n->temperature(foot)>330&&cool<32&&n->heat[foot]>=800u+n->latent(foot)){
   CHECK(!df_remove_heat(n,f[0],f[1],f[2]));++cool;

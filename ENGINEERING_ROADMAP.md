@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.36 — Exhaustive impact clearance and extended strict recovery
+
+**QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** Parent 14/14 platform modes PASS; both recovery projects active throughout 14 geological dose samples and immediately before actual failure. Adds exhaustive primitive allocation fault sweep, mandatory dual exposure, and 262144/4194304-cell concurrent strict recovery with serial checkpoint suffix/fresh replay. [Engineering report](ENGINEERING_V35_8D4D2H_36.md).
+
+---
+
 # Current v0.35.8d.4d.2h.35 — Impact clearance rollback and concurrent endogenous geology
 
 **QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** Parent 69/69 returned workflows PASS; Stage563 compound and Stage564 actual geological exposure validated on Clang/MSVC. Adds sampled strict dead impact clearance fault/retry and concurrent naturally accumulated geological exposure probes; production unchanged. [Engineering report](ENGINEERING_V35_8D4D2H_35.md).
