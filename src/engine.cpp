@@ -7713,7 +7713,24 @@ DFWorld* DF_CALL df_create_profile(const DFConfig* c,uint32_t profile){
 }
 int32_t DF_CALL df_get_generation_profile(const DFWorld* w,uint32_t* out){if(!w||!out)return -1;*out=w->generationProfile;return 0;}
 void DF_CALL df_destroy(DFWorld* w){delete w;}
-int32_t DF_CALL df_step(DFWorld* w,uint32_t n){if(!w||n>10000||n>UINT32_MAX-w->s.tick)return -1;try{while(n--){if(w->automaticOverload){int rc=automatic_overload_boundary(w);if(rc)return rc;}w->tick();}return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_step(DFWorld* w,uint32_t n){
+ if(!w||n>10000||n>UINT32_MAX-w->s.tick)return -1;
+ try{while(n--){
+  auto advance=[&](){if(w->automaticOverload){int rc=automatic_overload_boundary(w);if(rc)return rc;}w->tick();return 0;};
+  // A strict burial-recovery tick may clear impact debris late in worker
+  // scheduling, after earlier phases already changed authoritative state.
+  // The local clearance rollback alone cannot restore the public tick.
+  // Protect ticks entering with an existing burial ledger; keep ordinary
+  // ticks and legacy modes on their existing fast path. Multi-tick calls
+  // retain their successfully committed prefix, not an all-call rollback.
+  if(w->strictRepairClaims&&w->concurrentDisasterRecovery&&w->debrisImpact&&
+     w->generalizedFrontierRecovery&&w->burial&&w->burial->size()){
+   DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
+   try{int rc=advance();if(rc){*w=std::move(backup);return rc;}}
+   catch(...){*w=std::move(backup);throw;}
+  }else{int rc=advance();if(rc)return rc;}
+ }return 0;}catch(...){return -3;}
+}
 int32_t DF_CALL df_get_tile(const DFWorld* w,int32_t x,int32_t y,int32_t z,DFTile* out){if(!w||!out)return -1;int i=w->index(x,y,z);if(i<0)return -1;*out=w->tiles[i];return 0;}
 int32_t DF_CALL df_copy_layer(const DFWorld* w,int32_t z,DFTile* out,int32_t cap){if(!w||!out||z<0||z>=w->c.levels||cap<w->c.width*w->c.height)return -1;int n=w->c.width*w->c.height;for(int i=0;i<n;++i)out[i]=w->tiles[z*n+i];return n;}
 int32_t DF_CALL df_copy_dwarves(const DFWorld* w,DFDwarf* out,int32_t cap){if(!w||cap<int(w->dwarves.size())||(!out&&!w->dwarves.empty()))return -1;if(!w->dwarves.empty())std::copy(w->dwarves.begin(),w->dwarves.end(),out);return int(w->dwarves.size());}

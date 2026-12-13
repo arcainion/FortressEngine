@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.37 — Public burial tick atomicity and maximum-population recovery
+
+**PRODUCTION CANDIDATE / CI PENDING / SERIES OPEN.** Parent exhaustive3198/3198 and 4194304-cell concurrent recovery PASS. Scoped strict burial tick rollback, actual public-step fault qualification and 1000-worker extended recovery candidates. [Engineering report](ENGINEERING_V35_8D4D2H_37.md).
+
+---
+
 # Current v0.35.8d.4d.2h.36 — Exhaustive impact clearance and extended strict recovery
 
 **QUALIFICATION CANDIDATE / CI PENDING / SERIES OPEN.** Parent 14/14 platform modes PASS; both recovery projects active throughout 14 geological dose samples and immediately before actual failure. Adds exhaustive primitive allocation fault sweep, mandatory dual exposure, and 262144/4194304-cell concurrent strict recovery with serial checkpoint suffix/fresh replay. [Engineering report](ENGINEERING_V35_8D4D2H_36.md).
