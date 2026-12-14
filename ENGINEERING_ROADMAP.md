@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.47 — Frozen platform evidence audit
+
+**NATIVE CI PASS / PLATFORM HARNESS AND AUDITOR CI PENDING / SERIES OPEN.** Stage571 requalified4313/4313. Stage572 PowerShell parse defect corrected. Independent trusted CI reference and offline evidence auditor with actual preflight and synthetic positive/negative tests. [Engineering report](ENGINEERING_V35_8D4D2H_47.md).
+
+---
+
 # Current v0.35.8d.4d.2h.46 — Native CI acceptance and licensed Unity preparation
 
 **NATIVE CI PASS AT v2h.45 / HARNESS CI PENDING / SERIES OPEN.** 76/76 PASS; Stage571 exhaustive both compilers4313/4313, prior Windows exception eliminated in qualified scenario; cumulative13495 distinct fault positions. Current-source licensed Unity harness and evidence export prepared. [Engineering report](ENGINEERING_V35_8D4D2H_46.md).

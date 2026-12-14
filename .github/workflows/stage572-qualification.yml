@@ -8,6 +8,7 @@ on:
       - 'Qualify-WindowsUnity-2h.ps1'
       - 'validation/stage571/**'
       - 'validation/stage572/**'
+      - 'validation/stage573/**'
       - '.github/workflows/stage572-qualification.yml'
   workflow_dispatch:
 permissions:
@@ -25,6 +26,9 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
+          $tokens=$null; $errors=$null
+          [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path .\Qualify-WindowsUnity-2h.ps1).Path,[ref]$tokens,[ref]$errors)
+          if ($errors.Count) { $errors | Format-List; throw 'Qualification script parse failure' }
           .\Qualify-WindowsUnity-2h.ps1 -VerifyInputsOnly -EvidenceRoot (Join-Path $PWD 'preflight')
       - name: Compile and export independently reproducible native boundary fixtures
         shell: pwsh
@@ -44,6 +48,20 @@ jobs:
           git rev-parse HEAD | Set-Content evidence/commit.txt
           git rev-parse HEAD:src/engine.cpp | Set-Content evidence/source-blob.txt
           Remove-Item evidence/probe.exe
+      - name: Generate frozen reference and exercise independent audit (Stage573)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          python validation/stage573/export_reference.py evidence
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $bundles=@(Get-ChildItem preflight -Recurse -Filter platform-evidence.zip)
+          if ($bundles.Count -ne 1) { throw 'Expected one actual preflight archive' }
+          python validation/stage573/audit_evidence.py $bundles[0].FullName evidence/frozen-reference.json --allow-preflight
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python validation/stage573/test_audit.py $bundles[0].FullName evidence/frozen-reference.json evidence
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item validation/stage573/contract.py,validation/stage573/audit_evidence.py evidence/
+          Get-FileHash evidence/frozen-reference.json,evidence/contract.py,evidence/audit_evidence.py -Algorithm SHA256 | Format-List | Out-File evidence/reference-sha256.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
