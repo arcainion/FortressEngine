@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.4 — Atomic physical wall blueprint admission
+
+**PARENT 79/79 CI PASS / ATOMIC BLUEPRINT CANDIDATE / CI PENDING.** Stage577 cross-platform dependent tick102/cancellation tick39. Canonical multi-site physical admission with whole-operation rollback, existing journal frames and strict corruption qualification. Public ABI deferred until new transaction qualifies. [Engineering report](ENGINEERING_V35_8D4D2I_4.md).
+
+---
+
 # Current v0.35.8d.4d.2i.3 — Experimental authoritative world project integration
 
 **PARENT 43/43 CI PASS / WORLD INTEGRATION CANDIDATE / CI PENDING.** Internal strict-mode project registry, draft scheduling gate, dependency activation, physical completion, scoped cancellation, experimental envelope173 and journal211–217. Public ABI deferred; existing wall sites only. [Engineering report](ENGINEERING_V35_8D4D2I_3.md).

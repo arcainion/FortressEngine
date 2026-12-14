@@ -6471,6 +6471,51 @@ static int32_t change_construction_project(DFWorld* w,uint32_t id,int kind){
   return 0;
  }catch(...){return -3;}
 }
+// One atomic blueprint admission transaction. Explicit wall targets and
+// staging faces are canonicalized together, so caller order cannot alter
+// project identity, site allocation, history or journal bytes. All physical
+// publication uses the existing designation command and registry attach path.
+// No public ABI yet; the journal is a same-tick sequence of existing commands.
+static int32_t designate_construction_blueprint(DFWorld* w,uint32_t priority,
+ const std::pair<int,int>* sites,size_t count,const uint32_t* dependencies,size_t depCount,uint32_t* id){
+ if(!w||!sites||!id||!count||count>32||depCount>64||(depCount&&!dependencies)||priority>255)return -1;
+ if(!w->constructionProjects)return -2;
+ try{
+  std::vector<std::pair<int,int>> pairs(sites,sites+count);std::sort(pairs.begin(),pairs.end());
+  std::vector<uint32_t> targets,deps;targets.reserve(count);deps.reserve(depCount);
+  if(depCount)deps.assign(dependencies,dependencies+depCount);
+  std::sort(deps.begin(),deps.end());
+  if(std::adjacent_find(deps.begin(),deps.end())!=deps.end())return -1;
+  for(auto d:deps){auto q=w->constructionProjects->find(d);if(!q||q->state==fortress::ConstructionProjects::State::cancelled)return -2;}
+  // Reject overlapping footprints, including a target reused as another
+  // worksite. Adjacent independent walls remain possible with distinct faces.
+  for(size_t i=0;i<count;++i){
+   auto [target,stage]=pairs[i];
+   if(target<0||stage<0||size_t(target)>=w->tiles.size()||size_t(stage)>=w->tiles.size()||target==stage)return -1;
+   for(size_t j=0;j<i;++j)if(target==pairs[j].first||target==pairs[j].second||stage==pairs[j].first||stage==pairs[j].second)return -1;
+   if(w->project_owns_target(target)||w->bridge_footprint(target))return -2;
+   if(int rc=construction_pair_preflight(w,target,stage,7,false,false))return rc;
+   targets.push_back(uint32_t(target));
+  }
+  if(count>w->workshop_limit()-w->structuralWorkshops.size())return -2;
+  if(w->recording){
+   const size_t entries=2*count+depCount+1;
+   if(w->journal.size()>1000000||entries>1000000-w->journal.size())return -2;
+   w->journal.reserve(w->journal.size()+entries);
+  }
+  // Every operation below is covered by one outer rollback image; a
+  // rejection or exception after any earlier member restores all members,
+  // physical state, journal and the monotonically allocated project ID.
+  DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
+  try{
+   for(auto [target,stage]:pairs){int rc=designate_construction_pair(w,target,stage,7);if(rc){*w=std::move(backup);return rc;}}
+   uint32_t created=0;int rc=create_construction_project(w,priority,std::move(targets),std::move(deps),&created);
+   if(rc){*w=std::move(backup);return rc;}
+   if(!w->project_members_valid()||w->audit_logistics()==false){*w=std::move(backup);return -3;}
+   *id=created;return 0;
+  }catch(...){*w=std::move(backup);return -3;}
+ }catch(...){return -3;}
+}
 // Explicit salvage retains the physical construction record and its original kit.
 // Legacy command 128 continues to permanently abandon a deconstructed site.
 int32_t DF_CALL df_salvage_bridge_segment(DFWorld* w,int32_t x,int32_t y,int32_t z){
