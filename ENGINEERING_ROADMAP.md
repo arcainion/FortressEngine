@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.8 — Recipe-aware construction projects
+
+**PARENT 12/12 PASS / FULL INHERITED QUALIFICATION RECOVERED / MIXED RECIPE CANDIDATE / CI PENDING.** Internal atomic recipe7–14 admission, typed registry v2, wall-only v1 retained, recipe-validated replay and progress. [Engineering report](ENGINEERING_V35_8D4D2I_8.md).
+
+---
+
 # Current v0.35.8d.4d.2i.7 — Feature226 inherited qualification recovery
 
 **PARENT 78/80 PASS / STAGE579 PUBLIC API PASS / INHERITED GATE FIX / CI PENDING.** Repair stale feature225 and export292 checks; retain fixture bytes and full native inventory, report actual feature. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_7.md).

@@ -1,0 +1,90 @@
+{
+  "release": "0.35.8d.4d.2i.8",
+  "parent": "a88d87d22d4eca32adaab7c2ca2abed81dfb8516",
+  "workflows": [
+    {
+      "id": 49401463723,
+      "name": "Stage491 remote foundation dependency transactions",
+      "conclusion": "success"
+    },
+    {
+      "id": 49401463642,
+      "name": "Stage489 populated support-column transaction",
+      "conclusion": "success"
+    },
+    {
+      "id": 49401463708,
+      "name": "Stage493 structural frontier storage reuse",
+      "conclusion": "success"
+    },
+    {
+      "id": 49401463714,
+      "name": "Stage579 feature226 construction project ABI",
+      "conclusion": "success"
+    },
+    {
+      "id": 49401463677,
+      "name": "Stage487 scoped legacy rollback and excavation benchmark",
+      "conclusion": "success"
+    },
+    {
+      "id": 49401463685,
+      "name": "Stage492 multi-column structural rollback and populated profiling",
+      "conclusion": "success"
+    },
+    {
+      "id": 49401463688,
+      "name": "Stage486 portal cache and topology transaction qualification",
+      "conclusion": "success"
+    },
+    {
+      "id": 49401463745,
+      "name": "Stage494 structural mark retention and phase qualification",
+      "conclusion": "success"
+    },
+    {
+      "id": 49401463613,
+      "name": "Stage488 populated structural seam and rollback validity",
+      "conclusion": "success"
+    },
+    {
+      "id": 49401463712,
+      "name": "Stage490 advanced support-column and staircase footing transactions",
+      "conclusion": "success"
+    },
+    {
+      "id": 49401463651,
+      "name": "Stage481 sparse connectivity and own-route certificate qualification",
+      "conclusion": "success"
+    },
+    {
+      "id": 49401463682,
+      "name": "Stage496 full MSVC portability and native ABI qualification",
+      "conclusion": "success"
+    }
+  ],
+  "stage481": {
+    "run": 49401463651,
+    "jobs": 30,
+    "all_pass": true
+  },
+  "stage496": {
+    "run": 49401463682,
+    "jobs": 18,
+    "all_pass": true,
+    "aggregate": 152070144133,
+    "native_tests": 589,
+    "replays": 433,
+    "exports": 301,
+    "foundation": {
+      "wall": 133,
+      "bridge": 178,
+      "rescued": 193
+    }
+  },
+  "stage579": {
+    "run": 49401463714,
+    "conclusion": "success"
+  },
+  "stage581": "PENDING"
+}

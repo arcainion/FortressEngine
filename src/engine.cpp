@@ -1536,13 +1536,12 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   if(!strictRepairClaims||!generalReconstruction||!logisticsAudit)return false;
   for(const auto& e:constructionProjects->records()){
    const auto& p=e.second;if(!fortress::ConstructionProjects::owns(p.state))continue;
-   for(auto target:p.targets){
-    int stage=explicit_construction_stage(int(target));if(stage<0)return false;
+   for(size_t i=0;i<p.targets.size();++i){
+    auto target=p.targets[i];int stage=explicit_construction_stage(int(target));if(stage<0)return false;
     auto j=structuralWorkshops.find(stage);
-    // Initial integration deliberately supports existing explicit wall sites only.
-    if(j==structuralWorkshops.end()||j->second.recipe!=7)return false;
+    if(j==structuralWorkshops.end()||uint32_t(j->second.recipe)!=p.recipe_at(i))return false;
     if(p.state==fortress::ConstructionProjects::State::draft){
-     if(j->second.orders!=1||j->second.progress||builtKits.count(int(target)))return false;
+     if(j->second.orders!=1||j->second.progress||builtKits.count(int(target))||surfaceKits.count(int(target))||columnKits.count(int(target))||pendingInfrastructureRepair.count(int(target)))return false;
      for(int id:hauling)if(id>=0&&items[id].destination==stage)return false;
     }
    }
@@ -6422,17 +6421,19 @@ static int32_t create_construction_project(DFWorld* w,uint32_t priority,std::vec
  if(!w->constructionProjects)return -2;
  try{
   std::sort(targets.begin(),targets.end());std::sort(deps.begin(),deps.end());
+  std::vector<uint32_t> recipes;recipes.reserve(targets.size());
   for(auto t:targets){
    if(t>=w->tiles.size())return -1;int stage=w->explicit_construction_stage(int(t));
    if(stage<0||w->bridge_footprint(int(t))||w->terrain_footprint_reserved(int(t)))return -2;
    const auto& j=w->structuralWorkshops.at(stage);
-   if(j.recipe!=7||j.orders!=1||j.progress||w->builtKits.count(int(t))||!w->freeStockpiles.count(stage))return -2;
+   if(!DFWorld::is_construction(j.recipe)||j.orders!=1||j.progress||w->builtKits.count(int(t))||w->surfaceKits.count(int(t))||w->columnKits.count(int(t))||w->pendingInfrastructureRepair.count(int(t))||!w->freeStockpiles.count(stage))return -2;
+   recipes.push_back(uint32_t(j.recipe));
    for(int item:w->hauling)if(item>=0&&w->items[item].destination==stage)return -2;
   }
   if(w->recording){size_t n=1+targets.size()+deps.size();if(w->journal.size()>1000000||n>1000000-w->journal.size())return -2;w->journal.reserve(w->journal.size()+n);}
-  auto created=w->constructionProjects->create(priority,targets,deps);if(!created)return -2;
+  auto created=w->constructionProjects->create(priority,targets,deps,std::move(recipes));if(!created)return -2;
   if(w->recording){w->journal.push_back({w->s.tick,212,int32_t(priority),int32_t(targets.size()),int32_t(deps.size())});
-   for(auto t:targets)w->journal.push_back({w->s.tick,213,int32_t(t),0,0});
+   for(size_t i=0;i<targets.size();++i){auto r=w->constructionProjects->find(created)->recipe_at(i);w->journal.push_back({w->s.tick,213,int32_t(targets[i]),r==7?0:int32_t(r),0});}
    for(auto d:deps)w->journal.push_back({w->s.tick,214,int32_t(d),0,0});}
   *id=created;return 0;
  }catch(...){return -3;}
@@ -6446,7 +6447,7 @@ static int32_t change_construction_project(DFWorld* w,uint32_t id,int kind){
   if(kind==215){if(w->constructionProjects->next_ready()!=id)return -2;}
   else if(kind==216){
    if(p->state!=State::active)return -2;
-   for(auto t:p->targets){auto pos=w->pos(int(t));int r=0,u=0;if(df_get_construction_provenance(w,pos[0],pos[1],pos[2],&r,&u)!=2||r!=7||u<=0)return -2;}
+   for(size_t i=0;i<p->targets.size();++i){auto pos=w->pos(int(p->targets[i]));int r=0,u=0;if(df_get_construction_provenance(w,pos[0],pos[1],pos[2],&r,&u)!=2||uint32_t(r)!=p->recipe_at(i)||u<=0)return -2;}
   }else{
    if(!fortress::ConstructionProjects::owns(p->state))return -2;
    // Partial physical completion is not silently demolished. Cancel only
@@ -6470,17 +6471,19 @@ static int32_t change_construction_project(DFWorld* w,uint32_t id,int kind){
   return 0;
  }catch(...){return -3;}
 }
-// One atomic blueprint admission transaction. Explicit wall targets and
+// One atomic blueprint admission transaction. Explicit typed targets and
 // staging faces are canonicalized together, so caller order cannot alter
 // project identity, site allocation, history or journal bytes. All physical
 // publication uses the existing designation command and registry attach path.
 // The journal is a same-tick sequence of existing commands.
 static int32_t designate_construction_blueprint(DFWorld* w,uint32_t priority,
- const std::pair<int,int>* sites,size_t count,const uint32_t* dependencies,size_t depCount,uint32_t* id){
+ const std::pair<int,int>* sites,size_t count,const uint32_t* dependencies,size_t depCount,uint32_t* id,const int* recipes=nullptr){
  if(!w||!sites||!id||!count||count>32||depCount>64||(depCount&&!dependencies)||priority>255)return -1;
  if(!w->constructionProjects)return -2;
  try{
-  std::vector<std::pair<int,int>> pairs(sites,sites+count);std::sort(pairs.begin(),pairs.end());
+  struct Site{int target,stage,recipe;};std::vector<Site> pairs;pairs.reserve(count);
+  for(size_t i=0;i<count;++i)pairs.push_back({sites[i].first,sites[i].second,recipes?recipes[i]:7});
+  std::sort(pairs.begin(),pairs.end(),[](const Site& a,const Site& b){return std::tie(a.target,a.stage,a.recipe)<std::tie(b.target,b.stage,b.recipe);});
   std::vector<uint32_t> targets,deps;targets.reserve(count);deps.reserve(depCount);
   if(depCount)deps.assign(dependencies,dependencies+depCount);
   std::sort(deps.begin(),deps.end());
@@ -6489,11 +6492,12 @@ static int32_t designate_construction_blueprint(DFWorld* w,uint32_t priority,
   // Reject overlapping footprints, including a target reused as another
   // worksite. Adjacent independent walls remain possible with distinct faces.
   for(size_t i=0;i<count;++i){
-   auto [target,stage]=pairs[i];
+   auto [target,stage,recipe]=pairs[i];
+   if(!DFWorld::is_construction(recipe))return -1;
    if(target<0||stage<0||size_t(target)>=w->tiles.size()||size_t(stage)>=w->tiles.size()||target==stage)return -1;
-   for(size_t j=0;j<i;++j)if(target==pairs[j].first||target==pairs[j].second||stage==pairs[j].first||stage==pairs[j].second)return -1;
+   for(size_t j=0;j<i;++j)if(target==pairs[j].target||target==pairs[j].stage||stage==pairs[j].target||stage==pairs[j].stage)return -1;
    if(w->project_owns_target(target)||w->bridge_footprint(target))return -2;
-   if(int rc=construction_pair_preflight(w,target,stage,7,false,false))return rc;
+   if(int rc=construction_pair_preflight(w,target,stage,recipe,false,false))return rc;
    targets.push_back(uint32_t(target));
   }
   if(count>w->workshop_limit()-w->structuralWorkshops.size())return -2;
@@ -6507,7 +6511,7 @@ static int32_t designate_construction_blueprint(DFWorld* w,uint32_t priority,
   // physical state, journal and the monotonically allocated project ID.
   DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
   try{
-   for(auto [target,stage]:pairs){int rc=designate_construction_pair(w,target,stage,7);if(rc){*w=std::move(backup);return rc;}}
+   for(auto [target,stage,recipe]:pairs){int rc=designate_construction_pair(w,target,stage,recipe);if(rc){*w=std::move(backup);return rc;}}
    uint32_t created=0;int rc=create_construction_project(w,priority,std::move(targets),std::move(deps),&created);
    if(rc){*w=std::move(backup);return rc;}
    if(!w->project_members_valid()||w->audit_logistics()==false){*w=std::move(backup);return -3;}
@@ -6537,8 +6541,8 @@ int32_t DF_CALL df_copy_construction_project_info(const DFWorld* w,uint32_t id,u
  auto p=w->constructionProjects->find(id);if(!p)return -2;if(!out)return 7;if(cap<7)return -1;
  using State=fortress::ConstructionProjects::State;uint32_t live=0;
  if(p->state==State::completed)live=uint32_t(p->targets.size());
- else if(p->state==State::active||p->state==State::draft)for(auto t:p->targets){
-  auto q=w->pos(int(t));int r=0,u=0;if(df_get_construction_provenance(w,q[0],q[1],q[2],&r,&u)==2&&r==7&&u>0)++live;
+ else if(p->state==State::active||p->state==State::draft)for(size_t i=0;i<p->targets.size();++i){
+  auto q=w->pos(int(p->targets[i]));int r=0,u=0;if(df_get_construction_provenance(w,q[0],q[1],q[2],&r,&u)==2&&uint32_t(r)==p->recipe_at(i)&&u>0)++live;
  }
  std::array<uint32_t,7> words{id,p->priority,uint32_t(p->state),uint32_t(p->targets.size()),live,uint32_t(p->dependencies.size()),uint32_t(w->constructionProjects->ready(id))};
  std::copy(words.begin(),words.end(),out);return 7;
@@ -8018,7 +8022,7 @@ DFWorld* DF_CALL df_load(const uint8_t* data,uint32_t len){
  if(!data||len<8)return nullptr;try{Reader r{data,len};require(r.u()==0x46534644);auto version=r.u();
  if(version==173){
   require(!bridgeLoadPlans&&!strictTerrainLoad);auto inner=r.u(),count=r.u();
-  require(inner>=84&&count>=4&&count<=4+256*5+4096+256*64&&uint64_t(inner)+20+4ull*count==len);
+  require(inner>=84&&count>=4&&count<=4+256*5+2*4096+256*64&&uint64_t(inner)+20+4ull*count==len);
   Reader tail{data+len-4,4};require(tail.u()==checksum(data,len-4));
   std::vector<uint32_t> words;words.reserve(count);for(uint32_t i=0;i<count;++i)words.push_back(r.u());
   Reader nested{data+r.at,inner};require(nested.u()==0x46534644&&nested.u()==172);
@@ -8498,7 +8502,8 @@ DFWorld* DF_CALL df_replay(const uint8_t* checkpoint,uint32_t size,const DFComma
   try{
    std::vector<uint32_t> targets,deps;
    for(int k=0;k<c.b+c.c;++k){const auto& m=commands[i+1+k];bool target=k<c.b;
-    if(m.kind!=(target?213:214)||m.tick!=c.tick||m.a<0||m.b||m.c)return nullptr;
+    if(m.kind!=(target?213:214)||m.tick!=c.tick||m.a<0||m.c||(!target&&m.b))return nullptr;
+    if(target){int stage=w->explicit_construction_stage(m.a);auto job=w->structuralWorkshops.find(stage);if(job==w->structuralWorkshops.end()||(m.b!=0&&(m.b<8||m.b>14))||job->second.recipe!=(m.b?m.b:7))return nullptr;}
     auto& v=target?targets:deps;if(!v.empty()&&uint32_t(m.a)<=v.back())return nullptr;v.push_back(uint32_t(m.a));}
    uint32_t id=0;result=create_construction_project(w.get(),uint32_t(c.a),std::move(targets),std::move(deps),&id);i+=c.b+c.c;
   }catch(...){return nullptr;}break;
