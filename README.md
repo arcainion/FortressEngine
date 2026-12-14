@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.7 — Feature226 inherited qualification recovery
+
+**PARENT 78/80 PASS / STAGE579 PUBLIC API PASS / INHERITED GATE FIX / CI PENDING.** Repair stale feature225 and export292 checks; retain fixture bytes and full native inventory, report actual feature. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_7.md).
+
+---
+
 # Current v0.35.8d.4d.2i.6 — Public construction project ABI feature226
 
 **STAGE578 6/6 PASS / PUBLIC API CANDIDATE / CI PENDING.** 68 allocation fault positions qualified on parent. Nine additive exports and managed declarations; feature226 ABI1, 301 exports, no layout or persistence changes. Independent Stage579 native consumer and prior ABI probes. [Engineering report](ENGINEERING_V35_8D4D2I_6.md).

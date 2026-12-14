@@ -7,6 +7,7 @@ on:
       - 'include/**'
       - 'tests/**'
       - 'validation/stage496/**'
+      - 'validation/platform/**'
       - '.github/workflows/stage496-portability.yml'
       - 'Qualify-WindowsUnity-Current.ps1'
   workflow_dispatch:
@@ -76,7 +77,14 @@ jobs:
           $hash | Set-Content "$e/dll-sha256.txt"
           & ./build/Release/fortress_platform_probe.exe --fixtures (Resolve-Path validation).Path 2>&1 | Tee-Object "$e/native-consumer.log"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          foreach ($marker in @('ALL_NATIVE_EXPORTS_PASS 292','NATIVE_ABI_SMOKE_PASS','ADDITIVE_OVERLOAD_ABI_PASS','CONTINUOUS_SIMULATION_PASS 10000 ticks','RETAINED_REPLAY_PASS 433/433')) {
+          # Derive the exact current export count from the tracked generated ABI
+          # contract, rather than a stale feature225 count or a loose substring.
+          $contract = Get-Content validation/platform/abi_contract.json -Raw | ConvertFrom-Json
+          if ($contract.signature_count -ne @($contract.functions).Count -or $contract.signature_count -lt 292) { throw 'Invalid native ABI contract' }
+          $exportMarker = "ALL_NATIVE_EXPORTS_PASS $($contract.signature_count)"
+          $exportLines = @(Get-Content "$e/native-consumer.log" | Where-Object { $_ -match '^ALL_NATIVE_EXPORTS_PASS ' })
+          if ($exportLines.Count -ne 1 -or $exportLines[0] -cne $exportMarker) { throw "Missing exact $exportMarker" }
+          foreach ($marker in @('NATIVE_ABI_SMOKE_PASS','ADDITIVE_OVERLOAD_ABI_PASS','CONTINUOUS_SIMULATION_PASS 10000 ticks','RETAINED_REPLAY_PASS 433/433')) {
             if (-not (Select-String -LiteralPath "$e/native-consumer.log" -SimpleMatch $marker -Quiet)) { throw "Missing $marker" }
           }
           & ./build/Release/fortress_foundation_acceptance.exe 2>&1 | Tee-Object "$e/foundation-acceptance.log"
