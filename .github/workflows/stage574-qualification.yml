@@ -1,0 +1,36 @@
+name: Stage574 formal owner-approved 2h closure
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'validation/stage574/**'
+      - '.github/workflows/stage574-qualification.yml'
+  workflow_dispatch:
+    inputs:
+      closure_ref:
+        description: Exact v2h.51 closure commit (leave empty for current checkout)
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  closure:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify historical closure and rejection cases
+        env:
+          CLOSURE_REF: ${{ inputs.closure_ref }}
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          python3 validation/stage574/verify_closed.py --ref "${CLOSURE_REF:-HEAD}" | tee evidence/closure.log
+          git rev-parse "${CLOSURE_REF:-HEAD}^{commit}" > evidence/closure-commit.txt
+          git show "${CLOSURE_REF:-HEAD}:validation/stage574/series-closure.json" > evidence/series-closure.json
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: stage574-closure
+          path: evidence/

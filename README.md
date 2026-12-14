@@ -1,3 +1,11 @@
+# Current v0.35.8d.4d.2h.51 — Formal owner-approved series closure
+
+**CLOSED_OWNER_APPROVED / TECHNICAL GATES PASS / STAGE574 RECORD CI PENDING.** Explicit owner provenance and scoped memory acceptance received 2026-12-14. Frozen feature225 ABI1 envelope172 journal210; 76/76 native workflows, 13495 fault positions, Windows 589/589, 433 native and managed replays, Unity standalone and scoped memory PASS_RECORDED. Total rollback memory OPEN_SCOPED. Production and historical receipts unchanged. [Closure report](ENGINEERING_V35_8D4D2H_51.md) · [Closure record](validation/stage574/series-closure.json).
+
+**Next:** v0.35.8d.4d.2i — Concurrent construction projects (roadmap 1.8). Begin authoritative project scheduling and reservation/dependency audit with deterministic competing-project qualification.
+
+---
+
 # Current v0.35.8d.4d.2g.4.66 — Structural landing qualification and scaled autonomous reconstruction
 
 **TARGETED VALIDATED / SERIES OPEN.** Both previously outstanding maximum-world structural landing and repeated profile tests passed; structural closure qualification 16/16 cumulative. 353/589 registered native passes, 433/433 frozen ELF clean replays retained. Prepared 12,288-cell concurrent reconstruction passed complete autonomous ticks after admission, both kits installed and deterministic replay verified. Maximum-world protected landing equivalence is not exhaustive injected rollback. Medium/max autonomous recovery, remaining native regressions, conflict scope and Windows/Unity acceptance remain open. See `ENGINEERING_V35_8D4D2G4_66.md` and `validation/stage471/`.
