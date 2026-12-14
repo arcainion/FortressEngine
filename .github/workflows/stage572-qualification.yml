@@ -1,0 +1,53 @@
+name: Stage572 frozen 2h platform preparation
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'src/**'
+      - 'include/**'
+      - 'Qualify-WindowsUnity-2h.ps1'
+      - 'validation/stage571/**'
+      - 'validation/stage572/**'
+      - '.github/workflows/stage572-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Verify exact current qualification inputs (no Unity execution)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          .\Qualify-WindowsUnity-2h.ps1 -VerifyInputsOnly -EvidenceRoot (Join-Path $PWD 'preflight')
+      - name: Compile and export independently reproducible native boundary fixtures
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          New-Item -ItemType Directory evidence | Out-Null
+          cl /std:c++17 /EHsc /O1 /DNDEBUG /MD /bigobj /DDF_BUILD /Iinclude validation/stage571/qualification.cpp /Feevidence/probe.exe 2>&1 | Tee-Object evidence/build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & evidence/probe.exe exportManaged (Resolve-Path evidence).Path 2>&1 | Tee-Object evidence/export.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Select-String -LiteralPath evidence/export.log -SimpleMatch 'PASS Stage571 exportManaged' -Quiet)) { exit 1 }
+          $hashes=[ordered]@{}
+          foreach ($mode in @('strength','demolition')) { foreach ($ext in @('initial','before','after','expected','journal')) {
+            $name="$mode.$ext"; $hashes[$name]=(Get-FileHash -LiteralPath "evidence/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
+          }}
+          $hashes | ConvertTo-Json | Set-Content evidence/boundary-fixtures-sha256.json -Encoding UTF8
+          git rev-parse HEAD | Set-Content evidence/commit.txt
+          git rev-parse HEAD:src/engine.cpp | Set-Content evidence/source-blob.txt
+          Remove-Item evidence/probe.exe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage572-platform-preparation
+          path: |
+            evidence/
+            preflight/**/platform-evidence.zip

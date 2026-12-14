@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.46 — Native CI acceptance and licensed Unity preparation
+
+**NATIVE CI PASS AT v2h.45 / HARNESS CI PENDING / SERIES OPEN.** 76/76 PASS; Stage571 exhaustive both compilers4313/4313, prior Windows exception eliminated in qualified scenario; cumulative13495 distinct fault positions. Current-source licensed Unity harness and evidence export prepared. [Engineering report](ENGINEERING_V35_8D4D2H_46.md).
+
+---
+
 # Current v0.35.8d.4d.2h.45 — Base checkpoint loader exception containment
 
 **PRODUCTION CANDIDATE / CI PENDING / SERIES OPEN.** Parent75/76; Linux demolition1242/1242 exhaustive PASS, Windows point969 preview_load native unwind defect localised by cdb. Isolate loader validation failures from ownership; add exhaustive direct checkpoint load test. [Engineering report](ENGINEERING_V35_8D4D2H_45.md).

@@ -1,6 +1,7 @@
 #define FE_DEMOLITION_FAULT_TRACE
 #define FE_STAGE552_NO_MAIN
 #include "../stage552/qualification.cpp"
+#include <fstream>
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -47,7 +48,16 @@ static int checkpoint_load_faults(const std::vector<uint8_t>& before,const std::
   <<" immutable_input=PASS decoder_scope=PASS canonical=PASS retry=PASS next_tick=PASS\n";return 0;
 }
 
-static int public_late_faults(bool strength,long single=-1,bool loadOnly=false){
+static bool write_managed_fixture(const std::string& root,const char* mode,const std::vector<uint8_t>& fresh,
+ const std::vector<uint8_t>& before,const std::vector<uint8_t>& after,const std::vector<uint8_t>& next,const std::vector<DFCommand>& commands,uint32_t end){
+ auto write=[&](const char* suffix,const std::vector<uint8_t>& bytes){
+  std::ofstream f(root+"/"+mode+suffix,std::ios::binary|std::ios::trunc);if(!f)return false;
+  f.write(reinterpret_cast<const char*>(bytes.data()),std::streamsize(bytes.size()));f.close();return bool(f);
+ };
+ Writer journal;journal.u(end);journal.u(uint32_t(commands.size()));for(const auto& c:commands){journal.u(c.tick);journal.u(uint32_t(c.kind));journal.u(uint32_t(c.a));journal.u(uint32_t(c.b));journal.u(uint32_t(c.c));}
+ return write(".initial",fresh)&&write(".before",before)&&write(".after",after)&&write(".expected",next)&&write(".journal",journal.b);
+}
+static int public_late_faults(bool strength,long single=-1,bool loadOnly=false,const std::string& exportRoot={}){
  DFConfig cfg{16,16,8,2,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();
  auto fresh=snap(n);CHECK(!fresh.empty()&&!df_journal_begin(n)&&modes(n)&&!df_enable_structural_history(n)&&!df_enable_strict_repair_claims(n));
  int x=7,y=7,z=n->dwarves[0].z,a=n->index(x,y,z),stage=n->index(x+1,y,z);
@@ -87,6 +97,11 @@ static int public_late_faults(bool strength,long single=-1,bool loadOnly=false){
  // Authoritative journal is unchanged by autonomous publication.
  CHECK(!df_step(n,1)&&!df_audit_logistics(n)&&command_equal(commands,journal_of(n)));
  auto next=snap(n);CHECK(!next.empty());w.reset();
+ if(!exportRoot.empty()){
+  World replay(df_replay(fresh.data(),uint32_t(fresh.size()),commands.data(),int(commands.size()),tick+2),df_destroy);
+  CHECK(replay&&snap(replay.get())==next&&!df_audit_logistics(replay.get())&&write_managed_fixture(exportRoot,strength?"strength":"demolition",fresh,before,after,next,commands,tick+2));
+  std::cout<<"MANAGED_BOUNDARY_EXPORT mode="<<(strength?"strength":"demolition")<<" tick="<<tick+1<<" replay=PASS\n";return 0;
+ }
  if(loadOnly)return checkpoint_load_faults(before,after,next);
  auto load=[&](){return World(df_load(before.data(),uint32_t(before.size())),df_destroy);};
  World control=load();CHECK(control&&snap(control.get())==before&&!df_journal_begin(control.get()));
@@ -129,6 +144,10 @@ int main(int argc,char** argv){
  SetUnhandledExceptionFilter(demolition_crash_context);
 #endif
  std::string mode=argc>1?argv[1]:"strength";
+ if(mode=="exportManaged"){
+  if(argc!=3)return 1;int rc=public_late_faults(true,-1,false,argv[2]);if(!rc)rc=public_late_faults(false,-1,false,argv[2]);
+  if(!rc)std::cout<<"PASS Stage571 exportManaged\n";return rc;
+ }
  long point=-1;
  if(mode=="demolitionPoint"){
   if(argc!=3)return 1;char* tail=nullptr;point=std::strtol(argv[2],&tail,10);if(!tail||tail==argv[2]||*tail||point<0)return 1;
