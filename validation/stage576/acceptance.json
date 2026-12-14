@@ -1,0 +1,422 @@
+{
+  "version": "0.35.8d.4d.2i.2",
+  "accepted_native_candidate": "46f35a8bd6903bab8f05bc8aeda217bdfc92576b",
+  "native_workflows": [
+    {
+      "id": 49245601042,
+      "name": "Stage528 maximum-world incremental structural qualification",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245601722,
+      "name": "Stage564 strict endogenous geological exposure",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245601541,
+      "name": "Stage513 generalized world structural load graph",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245601465,
+      "name": "Stage494 structural mark retention and phase qualification",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245601211,
+      "name": "Stage542 construction lifecycle transactional rollback",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245601316,
+      "name": "Stage554 fatal gravity carrier and autonomous access",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245601404,
+      "name": "Stage488 populated structural seam and rollback validity",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245601481,
+      "name": "Stage511 vertical structural load inspection",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245601122,
+      "name": "Stage529 maximum-world structural stress and cache publication budget",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245601463,
+      "name": "Stage533 independent autonomous reconstruction and concurrent rescue",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245601614,
+      "name": "Stage543 concurrent cancellation and scheduled demolition",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245601737,
+      "name": "Stage559 strict deep original carrier gravity recovery",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245601380,
+      "name": "Stage536 repeated disaster cycles and dual physical masonry impact",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245597964,
+      "name": "Stage498 focused cross-platform stair and migration rollback acceptance",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245597955,
+      "name": "Stage539 installed dual burial and v5 evidence audit",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598531,
+      "name": "Stage516 explicit transactional overload failure",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245597971,
+      "name": "Stage501 occupied stair publication and physical ore transfer",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598370,
+      "name": "Stage562 strict saturated capacity and intermediate thermal interruption",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598558,
+      "name": "Stage489 populated support-column transaction",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598300,
+      "name": "Stage515 explicit transactional overload failure",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598377,
+      "name": "Stage491 remote foundation dependency transactions",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598528,
+      "name": "Stage558 strict deep original multi-stage access",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245597994,
+      "name": "Stage500 scaled stair publication resource qualification",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598217,
+      "name": "Stage557 strict endogenous geological secondary failure",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598153,
+      "name": "Stage556 strict concurrent carve transaction",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598362,
+      "name": "Stage521 reusable exact solid routing topology",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598536,
+      "name": "Stage518 sparse overload admission and maximum-world cadence",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598270,
+      "name": "Stage565 exhaustive clearance and maximum-world strict recovery",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598302,
+      "name": "Stage530 adaptive structural fallback and modeled scratch budget",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598360,
+      "name": "Stage517 explicit transactional overload failure",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598287,
+      "name": "Stage520 exact negative load dependency certificate",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598329,
+      "name": "Stage502 bounded occupied stair transaction",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598603,
+      "name": "Stage553 strict original carrier death",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598479,
+      "name": "Stage560 strict three and four stage physical original recovery",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598508,
+      "name": "Stage550 strict autonomous terrain recovery",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598224,
+      "name": "Stage566 public burial tick and maximum-population strict recovery",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598551,
+      "name": "Stage527 persistent bridge dependencies and two-million-cell incremental qualification",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598559,
+      "name": "Stage493 structural frontier storage reuse",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598348,
+      "name": "Stage506 corrected public bridge intent and intermediate replay",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598487,
+      "name": "Stage567 population diagnosis and exhaustive public tick qualification",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598254,
+      "name": "Stage496 full MSVC portability and native ABI qualification",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598205,
+      "name": "Stage545 exhaustive lifecycle fault recovery and mixed group rejection",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598420,
+      "name": "Stage524 paged structural loads and incremental overload index",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598527,
+      "name": "Stage499 isolated stair publication and migration qualification",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598296,
+      "name": "Stage570 populated natural collapse and matched rollback profiling",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598398,
+      "name": "Stage492 multi-column structural rollback and populated profiling",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598064,
+      "name": "Stage555 concurrent strict secondary interruption",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598592,
+      "name": "Stage526 exact chunk terrain and million-cell incremental qualification",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598491,
+      "name": "Stage548 concurrent strict repair ownership",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598268,
+      "name": "Stage519 fused structural root selection and dense differential",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598319,
+      "name": "Stage487 scoped legacy rollback and excavation benchmark",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598516,
+      "name": "Stage569 deep impact and natural structural public tick faults",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598244,
+      "name": "Stage561 strict concurrent mixed depth and scaled carve qualification",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598006,
+      "name": "Stage575 competing construction site ownership",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598345,
+      "name": "Stage535 scaled autonomous reconstruction and full-mode dual rescue",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598197,
+      "name": "Stage549 inaccessible original repair material",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598375,
+      "name": "Stage523 phased incremental floor and bridge load propagation",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598389,
+      "name": "Stage547 strict original repair claims",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598550,
+      "name": "Stage531 adaptive crossover and independent maximum-world failures",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598520,
+      "name": "Stage551 generalized strict original access",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598584,
+      "name": "Stage525 persistent candidate hierarchy and sparse dirty pages",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598469,
+      "name": "Stage537 maximum-scale repeated and dual rescue recovery with installed floors",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245598580,
+      "name": "Stage481 sparse connectivity and own-route certificate qualification",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245597808,
+      "name": "Stage490 advanced support-column and staircase footing transactions",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245597832,
+      "name": "Stage486 portal cache and topology transaction qualification",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245597828,
+      "name": "Stage512 horizontal bridge load conservation",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245597882,
+      "name": "Stage532 source aggregation and preflight admission",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245597916,
+      "name": "Stage544 grouped cancellation repair suppression and scaled lifecycle",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245597914,
+      "name": "Stage522 bounded exact dirty solid load propagation",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245597894,
+      "name": "Stage563 strict physical capacity and unrestricted scaled recovery",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245597867,
+      "name": "Stage546 public framed atomic construction cancellation",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245597957,
+      "name": "Stage571 thermal strength and scheduled demolition public tick faults",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245597931,
+      "name": "Stage514 public stacked structural loads and paired reference",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245597873,
+      "name": "Stage568 first public masonry impact tick atomicity",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245597880,
+      "name": "Stage552 mixed category strict recovery fairness",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245597950,
+      "name": "Stage534 full-mode rescue-gated independent overload recovery",
+      "conclusion": "success"
+    },
+    {
+      "id": 49245597929,
+      "name": "Stage503 bounded empty construction and clearance-cap recycling",
+      "conclusion": "success"
+    }
+  ],
+  "stage575": {
+    "run": 49245598006,
+    "clang_job": 151502584744,
+    "msvc_job": 151502584913,
+    "shortage_tick": 94,
+    "overlap_tick": 41,
+    "scenarios_passed": 4
+  },
+  "stage576_local": {
+    "registry_blob": "04e499df9bdafa6a7f845c8f23c3492a165cfcfa",
+    "probe_blob": "585f73426ff910bab92e6b9519d631f491b2886f",
+    "compilers": [
+      "clang++",
+      "g++"
+    ],
+    "groups_per_compiler": 4,
+    "malformed_truncations": 18,
+    "malformed_mutations": 20,
+    "extra_malformed_checks": 2,
+    "allocation_positions": 16,
+    "rejected": 1,
+    "successful": 15,
+    "record_limit": 256,
+    "member_limit": 256,
+    "total_historical_members": 4096,
+    "dependency_limit": 64,
+    "compiled_engine": false,
+    "integrated_into_world": false
+  },
+  "fresh_ci": "PENDING",
+  "licensed_unity": "NOT_RUN"
+}

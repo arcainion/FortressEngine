@@ -1,0 +1,58 @@
+name: Stage576 persistent construction project registry
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'include/construction_projects.h'
+      - 'validation/stage576/**'
+      - '.github/workflows/stage576-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        compiler: [clang++, g++]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and qualify registry
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          git rev-parse HEAD > evidence/commit.txt
+          git rev-parse HEAD:include/construction_projects.h > evidence/registry-blob.txt
+          git rev-parse HEAD:validation/stage576/qualification.cpp > evidence/probe-blob.txt
+          extra=()
+          if [ "${{ matrix.compiler }}" = "g++" ]; then extra+=(-Wno-mismatched-new-delete); fi
+          "${{ matrix.compiler }}" -std=c++17 -Wall -Wextra -Werror "${extra[@]}" -O1 -DNDEBUG -Iinclude validation/stage576/qualification.cpp -o evidence/probe
+          evidence/probe | tee evidence/qualification.log
+          test "$(grep -c '^PASS Stage576 ' evidence/qualification.log)" -eq 4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage576-${{ matrix.compiler }}
+          path: evidence/
+  msvc:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Compile and qualify registry
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          New-Item -ItemType Directory evidence | Out-Null
+          git rev-parse HEAD | Set-Content evidence/commit.txt
+          git rev-parse HEAD:include/construction_projects.h | Set-Content evidence/registry-blob.txt
+          git rev-parse HEAD:validation/stage576/qualification.cpp | Set-Content evidence/probe-blob.txt
+          cl /std:c++17 /EHsc /O1 /DNDEBUG /MD /W4 /Iinclude validation/stage576/qualification.cpp /Feevidence/probe.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & evidence/probe.exe | Tee-Object evidence/qualification.log
+          if ($LASTEXITCODE -ne 0 -or @(Select-String -LiteralPath evidence/qualification.log -Pattern '^PASS Stage576 ').Count -ne 4) { throw 'Registry qualification failed' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage576-msvc
+          path: evidence/

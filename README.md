@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.2 — Durable multi-site project registry foundation
+
+**v2i.1 77/77 CI PASS / REGISTRY LOCAL CLANG+GCC PASS / WORLD INTEGRATION OPEN / CI PENDING.** Stable IDs, exclusive multi-site intent, lifecycle, dependency DAG, priority readiness and strict canonical version1 payload; no engine ABI/persistence change yet. [Engineering report](ENGINEERING_V35_8D4D2I_2.md).
+
+---
+
 # Current v0.35.8d.4d.2i.1 — Explicit site ownership and competing construction qualification
 
 **PRODUCTION CANDIDATE / CI PENDING / SERIES OPEN.** v2h.51 Stage574 19/19 PASS. Central explicit target-to-worksite ownership, admission and audit; new Stage575 shortage/cancellation and concurrent reservations fixtures with checkpoint/replay. Existing ABI/persistence unchanged; historical platform scope retained. [Engineering report](ENGINEERING_V35_8D4D2I_1.md).
