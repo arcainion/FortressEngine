@@ -24,7 +24,30 @@ static bool boundary_complete(DFWorld* n,int site,bool strength,uint64_t failure
  if(strength)return n->thermalFailures==failures+1&&state(n,p[0],p[1],p[2],4,7,1)&&!n->solid(site)&&n->items[0].state!=4&&n->public_id(0)==1;
  return !n->demolitionJobs.count(site)&&!n->solid(site)&&state(n,p[0],p[1],p[2],0,0,0)&&n->items[0].state!=4&&n->public_id(0)==1;
 }
-static int public_late_faults(bool strength,long single=-1){
+// Independent checkpoint loader fault sweep using the exact public
+// pre-demolition checkpoint. The authoritative bytes are immutable. A
+// rejected load may never publish an invalid object, corrupt TLS decoder
+// scopes, or prevent a fresh load and subsequent deterministic tick.
+static int checkpoint_load_faults(const std::vector<uint8_t>& before,const std::vector<uint8_t>& after,const std::vector<uint8_t>& next){
+ const auto immutable=before;
+ size_t begin=scalar_allocations;World control(df_load(before.data(),uint32_t(before.size())),df_destroy);size_t count=scalar_allocations-begin;
+ CHECK(control&&count>8&&snap(control.get())==before&&!df_audit_logistics(control.get()));control.reset();
+ unsigned rejected=0,completed=0;
+ for(size_t k=0;k<count;++k){
+  demolition_fault_site="direct_checkpoint_load";
+  arm_lifecycle_fault("demolition_checkpoint_load",long(k));World clone(df_load(before.data(),uint32_t(before.size())),df_destroy);disarm_lifecycle_fault();
+  CHECK(before==immutable&&!strictTerrainLoad&&!bridgeLoadPlans&&!naturalStairLoadPairs&&!bridgeLoadAutomatic&&!bridgeLoadAccess&&!bridgeLoadDrain&&!bridgeLoadBottom);
+  if(!clone){++rejected;clone.reset(df_load(before.data(),uint32_t(before.size())));}else ++completed;
+  CHECK(clone&&snap(clone.get())==before&&!df_audit_logistics(clone.get())&&!df_journal_begin(clone.get()));
+  CHECK(!df_step(clone.get(),1)&&snap(clone.get())==after&&!df_audit_logistics(clone.get())&&df_journal_count(clone.get())==0);
+  CHECK(!df_step(clone.get(),1)&&snap(clone.get())==next&&!df_audit_logistics(clone.get()));
+ }
+ CHECK(rejected>0&&rejected+completed==count);
+ std::cout<<"DEMOLITION_CHECKPOINT_LOAD exhaustive=1 allocations="<<count<<" tested="<<count<<" rejected="<<rejected<<" completed="<<completed
+  <<" immutable_input=PASS decoder_scope=PASS canonical=PASS retry=PASS next_tick=PASS\n";return 0;
+}
+
+static int public_late_faults(bool strength,long single=-1,bool loadOnly=false){
  DFConfig cfg{16,16,8,2,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();
  auto fresh=snap(n);CHECK(!fresh.empty()&&!df_journal_begin(n)&&modes(n)&&!df_enable_structural_history(n)&&!df_enable_strict_repair_claims(n));
  int x=7,y=7,z=n->dwarves[0].z,a=n->index(x,y,z),stage=n->index(x+1,y,z);
@@ -64,6 +87,7 @@ static int public_late_faults(bool strength,long single=-1){
  // Authoritative journal is unchanged by autonomous publication.
  CHECK(!df_step(n,1)&&!df_audit_logistics(n)&&command_equal(commands,journal_of(n)));
  auto next=snap(n);CHECK(!next.empty());w.reset();
+ if(loadOnly)return checkpoint_load_faults(before,after,next);
  auto load=[&](){return World(df_load(before.data(),uint32_t(before.size())),df_destroy);};
  World control=load();CHECK(control&&snap(control.get())==before&&!df_journal_begin(control.get()));
  CHECK(control->strict_late_structural_impact_pending()&&!control->strict_structural_impact_pending()&&!control->strict_falling_impact_pending()&&!control->burial->size());
@@ -109,6 +133,6 @@ int main(int argc,char** argv){
  if(mode=="demolitionPoint"){
   if(argc!=3)return 1;char* tail=nullptr;point=std::strtol(argv[2],&tail,10);if(!tail||tail==argv[2]||*tail||point<0)return 1;
  }
- int rc=mode=="strength"?public_late_faults(true):mode=="demolition"?public_late_faults(false):mode=="demolitionPoint"?public_late_faults(false,point):1;
+ int rc=mode=="strength"?public_late_faults(true):mode=="demolition"?public_late_faults(false):mode=="demolitionPoint"?public_late_faults(false,point):mode=="checkpointLoad"?public_late_faults(false,-1,true):1;
  if(!rc)std::cout<<"PASS Stage571 "<<mode<<"\n";return rc;
 }

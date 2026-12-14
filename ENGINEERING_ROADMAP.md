@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.45 — Base checkpoint loader exception containment
+
+**PRODUCTION CANDIDATE / CI PENDING / SERIES OPEN.** Parent75/76; Linux demolition1242/1242 exhaustive PASS, Windows point969 preview_load native unwind defect localised by cdb. Isolate loader validation failures from ownership; add exhaustive direct checkpoint load test. [Engineering report](ENGINEERING_V35_8D4D2H_45.md).
+
+---
+
 # Current v0.35.8d.4d.2h.44 — Windows demolition fault convergence
 
 **PRODUCTION CANDIDATE / CI PENDING / SERIES OPEN.** Parent75/76; strength462/462 exhaustive PASS, Clang demolition125/125 PASS, MSVC native access violation at point966. Remove fallible access snapshot return pattern; exhaustive demolition fault sweep and native phase/stack evidence. [Engineering report](ENGINEERING_V35_8D4D2H_44.md).

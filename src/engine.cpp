@@ -7600,9 +7600,45 @@ static DFWorld* load_world(const uint8_t* data,uint32_t len,const std::vector<ui
   require(w&&w->c.width>=16&&w->c.height>=16&&w->c.levels>=8);w->generationProfile=profile;return w.release();
  }catch(...){return nullptr;}
 }
-static DFWorld* load_base(const uint8_t* data,uint32_t len){std::unique_ptr<DFWorld> w(load_world(data,len,nullptr));if(!w)return nullptr;
- // Exact replay validation after all outer navigation flags, physical kits and
- // destruction ledgers are installed. Reject malformed records, never repair.
+// Base-envelope validation must not unwind across the owning loader frame.
+// In particular MSVC allocates sentinel nodes even for empty std::sets.
+// Separate the fallible validation from unique_ptr ownership and use compact
+// sorted vectors for the bounded construction/stair registration sets.
+#if defined(_MSC_VER)
+__declspec(noinline)
+#endif
+static bool validate_base_navigation(const DFWorld* w,const uint8_t* data,uint32_t len) noexcept {
+ try{
+  if(w->structuralEnabled&&w->fluidEnabled){Reader r{data,len};if(r.u()!=0x46534644||r.u()!=(w->generalReconstruction?99:w->reconstructionPolicy?98:w->stairReconstruction?97:w->indexedPrefixAccess?96:w->completePrefixAccess?95:w->extendedApproach?94u:w->mixedLevelAccess?93u:w->stackedAccess?92u:w->verticalAccess?91u:w->preciseAccess?90u:w->reactiveAccess?89u:w->adaptiveAccess?88u:w->cooledAccess?87u:w->managedAccess?86u:w->immediateAccess?85u:w->durableAccess?84u:w->fairAccess?83u:w->dynamicAccess?82u:w->persistentAccess?81u:w->costAwareAccess?80u:w->generalAccess?79u:w->corridorAccess?78u:w->emergencyAccess?77u:w->extendedHydraulicDisplacement?76u:w->hydraulicDebrisBurial?75u:w->componentReadinessScheduling?74u:w->scalableWorkshopScheduling?73u:w->indexedMaterialScheduling?72u:w->componentMaterialScheduling?71u:w->fairConstructionScheduling?70u:w->staircaseSupport?69u:w->builtKitProvenance?68u:w->floodedDebrisImpact?67u:w->debrisImpact?66u:w->surfaceDebris?65u:w->debrisEnabled?64u:w->graphSupport?63u:w->foundationSupport?62u:61u))return false;}
+  std::vector<int> targets,directedStairs;
+  for(const auto& e:w->structuralWorkshops)if(DFWorld::is_construction(e.second.recipe)){
+   int a=w->construction_target(e.first);if(a<0)return false;targets.push_back(a);
+   if(e.second.recipe>7&&!w->constructionTargets.count(e.first))return false;
+   if(e.second.recipe>7&&e.second.recipe<=10){
+    auto p=w->pos(a);
+    if(((e.second.recipe==8||e.second.recipe==10)&&p[2]+1>=w->c.levels)||((e.second.recipe==9||e.second.recipe==10)&&p[2]==0))return false;
+    if(w->tiles[a].stairs&&(e.second.orders||w->tiles[a].stairs!=e.second.recipe-6))return false;
+    if(w->tiles[a].stairs)directedStairs.push_back(a);
+   }
+  }
+  std::sort(targets.begin(),targets.end());
+  if(std::adjacent_find(targets.begin(),targets.end())!=targets.end())return false;
+  if(naturalStairLoadPairs)for(int a:*naturalStairLoadPairs){
+   if(!w->natural_pair_valid(a))return false;int b=w->neighbors(a)[5];
+   if(std::binary_search(targets.begin(),targets.end(),a)||std::binary_search(targets.begin(),targets.end(),b))return false;
+   directedStairs.push_back(a);directedStairs.push_back(b);
+  }
+  std::sort(directedStairs.begin(),directedStairs.end());
+  if(std::adjacent_find(directedStairs.begin(),directedStairs.end())!=directedStairs.end())return false;
+  for(size_t a=0;a<w->tiles.size();++a)if(w->tiles[a].stairs>1&&
+   ((!w->pass(int(a))&&w->tiles[a].material!=0)||!std::binary_search(directedStairs.begin(),directedStairs.end(),int(a))))return false;
+  return true;
+ }catch(...){return false;}
+}
+#if defined(_MSC_VER)
+__declspec(noinline)
+#endif
+static bool restore_base_rescue_frontiers(DFWorld* w) noexcept {
  try{const int plane=w->c.width*w->c.height;
   auto safe=[&](int a){return w->walkable(a)&&(a+plane>=int(w->tiles.size())||!w->solid(a+plane));};
   auto nb=[&](int a){auto n=w->neighbors(a);for(int k=4;k<6;++k)if(!w->edge(a,n[k],k))n[k]=-1;return n;};
@@ -7610,8 +7646,17 @@ static DFWorld* load_base(const uint8_t* data,uint32_t len){std::unique_ptr<DFWo
    auto face=[&](int a){return safe(a)&&std::find(ns.begin(),ns.begin()+4,a)!=ns.begin()+4;};
    auto f=fortress::RescueFrontier::decode(e.second,int(w->tiles.size()),nb,safe,face);auto& d=w->dwarves[j->second.worker-1];int start=w->index(d.x,d.y,d.z);auto path=f.route();require(start==f.start()||std::find(path.begin(),path.end(),start)!=path.end());w->rescueFrontiers.emplace(e.first,std::move(f));
   }w->rescueFrontierLoad.clear();
- }catch(...){return nullptr;}
-if(w->structuralEnabled&&w->fluidEnabled){Reader r{data,len};if(r.u()!=0x46534644||r.u()!=(w->generalReconstruction?99:w->reconstructionPolicy?98:w->stairReconstruction?97:w->indexedPrefixAccess?96:w->completePrefixAccess?95:w->extendedApproach?94u:w->mixedLevelAccess?93u:w->stackedAccess?92u:w->verticalAccess?91u:w->preciseAccess?90u:w->reactiveAccess?89u:w->adaptiveAccess?88u:w->cooledAccess?87u:w->managedAccess?86u:w->immediateAccess?85u:w->durableAccess?84u:w->fairAccess?83u:w->dynamicAccess?82u:w->persistentAccess?81u:w->costAwareAccess?80u:w->generalAccess?79u:w->corridorAccess?78u:w->emergencyAccess?77u:w->extendedHydraulicDisplacement?76u:w->hydraulicDebrisBurial?75u:w->componentReadinessScheduling?74u:w->scalableWorkshopScheduling?73u:w->indexedMaterialScheduling?72u:w->componentMaterialScheduling?71u:w->fairConstructionScheduling?70u:w->staircaseSupport?69u:w->builtKitProvenance?68u:w->floodedDebrisImpact?67u:w->debrisImpact?66u:w->surfaceDebris?65u:w->debrisEnabled?64u:w->graphSupport?63u:w->foundationSupport?62u:61u))return nullptr;}std::set<int> targets;std::set<int> directedStairs;for(auto& e:w->structuralWorkshops)if(DFWorld::is_construction(e.second.recipe)){int a=w->construction_target(e.first);if(a<0||!targets.insert(a).second)return nullptr;if(e.second.recipe>7&&!w->constructionTargets.count(e.first))return nullptr;if(e.second.recipe>7&&e.second.recipe<=10){auto p=w->pos(a);if(((e.second.recipe==8||e.second.recipe==10)&&p[2]+1>=w->c.levels)||((e.second.recipe==9||e.second.recipe==10)&&p[2]==0))return nullptr;if(w->tiles[a].stairs&& (e.second.orders||w->tiles[a].stairs!=e.second.recipe-6))return nullptr;if(w->tiles[a].stairs)directedStairs.insert(a);}}if(naturalStairLoadPairs)for(int a:*naturalStairLoadPairs){if(!w->natural_pair_valid(a)||targets.count(a)||targets.count(w->neighbors(a)[5])||!directedStairs.insert(a).second||!directedStairs.insert(w->neighbors(a)[5]).second)return nullptr;}for(size_t a=0;a<w->tiles.size();++a)if(w->tiles[a].stairs>1&&(!w->pass(int(a))&&w->tiles[a].material!=0||!directedStairs.count(int(a))))return nullptr;return w.release();}
+
+  return true;
+ }catch(...){return false;}
+}
+static DFWorld* load_base(const uint8_t* data,uint32_t len){
+ std::unique_ptr<DFWorld> w(load_world(data,len,nullptr));if(!w)return nullptr;
+ // Keep the same restore and validation order; both helpers contain their
+ // own failures before this frame destroys or releases its sole owner.
+ if(!restore_base_rescue_frontiers(w.get())||!validate_base_navigation(w.get(),data,len))return nullptr;
+ return w.release();
+}
 // Envelope 100: header, fixed-width ordered event records, exact envelope 99,
 // checksum. Legacy modes continue to use their original byte representation.
 static_assert(sizeof(DFStructuralHistoryEvent)==28);
