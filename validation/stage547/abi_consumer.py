@@ -5,7 +5,7 @@ P=C.c_void_p;I=C.c_int32;U=C.c_uint32
 class Config(C.Structure):_fields_=[('width',I),('height',I),('levels',I),('dwarves',I),('seed',U)]
 def bind(name,ret,*args):
  f=getattr(L,name);f.restype=ret;f.argtypes=args;return f
-assert bind('df_feature_version',U)()==225 and bind('df_abi_version',U)()==1
+assert bind('df_feature_version',U)()>=225 and bind('df_abi_version',U)()==1
 create=bind('df_create',P,C.POINTER(Config));destroy=bind('df_destroy',None,P)
 enable=bind('df_enable_strict_repair_claims',I,P);mode=bind('df_get_strict_repair_claims',I,P)
 claim=bind('df_get_strict_repair_claim',I,P,I,I,I,C.POINTER(I))

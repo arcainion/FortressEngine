@@ -44,7 +44,7 @@ static void fixtures(const fs::path& root){
  std::cout<<"RETAINED_REPLAY_PASS "<<passed<<"/"<<paths.size()<<std::endl;
 }
 int main(int argc,char**argv){try{
- check(df_abi_version()==1&&df_feature_version()==225,"ABI/feature mismatch");
+ check(df_abi_version()==1&&df_feature_version()>=225,"ABI/feature mismatch");
  check(sizeof(void*)==8,"x64 process");exports();DFConfig c{32,32,12,10,42};World w(df_create(&c),df_destroy);check(bool(w),"create");DFConfig got{};check(df_get_config(w.get(),&got)==0&&got.width==c.width&&got.height==c.height&&got.levels==c.levels&&got.dwarves==c.dwarves&&got.seed==c.seed,"config");
  std::vector<DFTile> layer(c.width*c.height),chunk(4096);std::vector<DFDwarf> dwarves(c.dwarves);std::vector<uint64_t> revisions(4);
  check(df_copy_layer(w.get(),c.levels/2,layer.data(),static_cast<int32_t>(layer.size()))==int(layer.size()),"layer copy");check(df_copy_dwarves(w.get(),dwarves.data(),c.dwarves)==c.dwarves,"dwarf copy");check(df_copy_chunk(w.get(),0,0,0,chunk.data(),4096)==4096,"chunk copy");check(df_chunk_revisions(w.get(),revisions.data(),4)==4,"revisions copy");check(df_copy_dwarves(w.get(),dwarves.data(),c.dwarves-1)==-1,"short buffer");check(std::strcmp(df_material_name(4),"Masonry kit")==0,"borrowed material name");

@@ -286,6 +286,16 @@ namespace FortressEngine {
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_journal_count(IntPtr world);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_journal_copy(IntPtr world,[Out] Command[] commands,int capacity);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern IntPtr df_replay(byte[] checkpoint,uint size,Command[] commands,int count,uint end);
+ // Feature226: see fortress.h for the word layout, index convention and limits.
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_enable_construction_projects(IntPtr world);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_get_construction_projects_enabled(IntPtr world);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_designate_construction_blueprint(IntPtr world,uint priority,uint[] targets,uint[] staging,int count,uint[] dependencies,int depCount,out uint id);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_activate_construction_project(IntPtr world,uint id);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_complete_construction_project(IntPtr world,uint id);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_cancel_construction_project(IntPtr world,uint id);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_copy_construction_projects(IntPtr world,[Out] uint[] ids,int capacity);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_copy_construction_project_info(IntPtr world,uint id,[Out] uint[] words,int capacity);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_copy_construction_project_members(IntPtr world,uint id,int kind,[Out] uint[] members,int capacity);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern uint df_feature_version();
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_get_config(IntPtr world,out Config config);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_save_size(IntPtr world,out uint size);

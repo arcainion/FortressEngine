@@ -1,0 +1,25 @@
+{
+  "version": "0.35.8d.4d.2i.6",
+  "parent": "a5a544f91749141f8277382ee684f79124715d2f",
+  "stage578": {
+    "run": 49385522777,
+    "clang_job": 151995420981,
+    "msvc_job": 151995421426,
+    "groups": 6,
+    "dependent_tick": 102,
+    "clang_allocations": 39,
+    "msvc_allocations": 162,
+    "clang_faults": 31,
+    "msvc_faults": 37,
+    "all_sampled_rejected_and_retried": true,
+    "checksummed_mutations_per_compiler": 14,
+    "truncations_per_compiler": 4
+  },
+  "current_static": {
+    "native_signatures": 301,
+    "managed_signatures": 301,
+    "new_signatures_matched": 9,
+    "layouts_unchanged": true
+  },
+  "current_ci": "PENDING"
+}

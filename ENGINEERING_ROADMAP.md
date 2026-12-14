@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.6 — Public construction project ABI feature226
+
+**STAGE578 6/6 PASS / PUBLIC API CANDIDATE / CI PENDING.** 68 allocation fault positions qualified on parent. Nine additive exports and managed declarations; feature226 ABI1, 301 exports, no layout or persistence changes. Independent Stage579 native consumer and prior ABI probes. [Engineering report](ENGINEERING_V35_8D4D2I_6.md).
+
+---
+
 # Current v0.35.8d.4d.2i.5 — Stage578 qualification compile recovery
 
 **PARENT 78/79 CI PASS / TEST FIX / CI PENDING / PUBLIC ABI GATED.** Correct undeclared patch32 in Stage578, retain all mutations, qualify helper locally on Clang/GCC; collect all three modes even on failure. Production source unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_5.md).

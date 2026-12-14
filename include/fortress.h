@@ -484,6 +484,27 @@ DF_API int32_t DF_CALL df_drain_magma(DFWorld*,int32_t,int32_t,int32_t);
 DF_API int32_t DF_CALL df_get_thermal_tile(const DFWorld*,int32_t,int32_t,int32_t,DFThermalTile*);
 DF_API int32_t DF_CALL df_copy_thermal_layer(const DFWorld*,int32_t,DFThermalTile*,int32_t);
 DF_API int32_t DF_CALL df_get_thermal_stats(const DFWorld*,DFThermalStats*);
+// Feature226: opt-in atomic wall blueprints, strict repair mode at tick zero.
+// Target/staging arrays contain linear tile indices (x + width*(y + height*z)).
+// 1..32 pairs, 0..64 dependency IDs. Output ID is unchanged on failure.
+// Lifecycle states: 0 draft, 1 active, 2 completed, 3 cancelled.
+// Activate only the highest-priority ready draft (ties: lowest ID).
+// Complete requires all member walls live; cancel rejects any live member.
+// Info: exactly 7 uint32 words [id,priority,state,members,live,deps,ready].
+// Live is current physically live members for draft/active, historical total
+// for completed, zero for cancelled. Ready is dependency readiness, not rank.
+// Copy calls return required count for null output and capacity zero; an
+// insufficient buffer rejects without writing. Membership kind 0 targets,
+// 1 dependency IDs, sorted ascending. Terminal project records are retained.
+DF_API int32_t DF_CALL df_enable_construction_projects(DFWorld*);
+DF_API int32_t DF_CALL df_get_construction_projects_enabled(const DFWorld*);
+DF_API int32_t DF_CALL df_designate_construction_blueprint(DFWorld*,uint32_t,const uint32_t*,const uint32_t*,int32_t,const uint32_t*,int32_t,uint32_t*);
+DF_API int32_t DF_CALL df_activate_construction_project(DFWorld*,uint32_t);
+DF_API int32_t DF_CALL df_complete_construction_project(DFWorld*,uint32_t);
+DF_API int32_t DF_CALL df_cancel_construction_project(DFWorld*,uint32_t);
+DF_API int32_t DF_CALL df_copy_construction_projects(const DFWorld*,uint32_t*,int32_t);
+DF_API int32_t DF_CALL df_copy_construction_project_info(const DFWorld*,uint32_t,uint32_t*,int32_t);
+DF_API int32_t DF_CALL df_copy_construction_project_members(const DFWorld*,uint32_t,int32_t,uint32_t*,int32_t);
 #ifdef __cplusplus
 }
 #endif

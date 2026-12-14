@@ -181,7 +181,7 @@ public sealed class FortressPlatformSmoke : MonoBehaviour {
         string evidence=null; FortressSimulation sim=null;
         try {
             evidence=Arg("-feEvidence"); Check(Application.platform==RuntimePlatform.WindowsPlayer && !Application.isEditor,"Windows standalone player required");
-            Check(IntPtr.Size==8 && Native.df_abi_version()==1 && Native.df_feature_version()==225,"platform/ABI feature");
+            Check(IntPtr.Size==8 && Native.df_abi_version()==1 && Native.df_feature_version()>=225,"platform/ABI feature");
             FortressPlatformLayouts.Verify(); Debug.Log("MANAGED_LAYOUT_PASS 39 structures 274 fields");
             sim=new GameObject("Qualification simulation").AddComponent<FortressSimulation>();
         } catch(Exception e) { Fail(e); yield break; }
