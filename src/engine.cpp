@@ -1,6 +1,7 @@
 #include "fortress.h"
 #include "burial.h"
 #include "rescue_reservations.h"
+#include "construction_projects.h"
 #include "rescue_frontier.h"
 #include "structural_load.h"
 #include <algorithm>
@@ -863,7 +864,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   for(auto e:constructionTargets){int r=completed_built_recipe(e.second);if(r&&!builtKits.count(e.second))return false;}
   return true;
  }
- bool audit_logistics()const{if(!explicit_construction_ownership_valid()||!strict_repair_claims_valid()||!natural_stairs_valid()||!terrain_access_record_valid()||!gravity_delivery_valid()||!clearance_ownership_valid()||!salvage_project_valid()||!audit_pending_infrastructure()||!audit_built_kits()||!audit_column_kits()||!logisticsAudit||logistics.size()!=dwarves.size()||hauling.size()!=dwarves.size())return false;std::set<int> owned,dests;for(size_t i=0;i<hauling.size();++i){int id=hauling[i];const auto& l=logistics[i];if(l.phase>4||l.start>l.updated||l.updated>s.tick||l.reason>4)return false;if(l.phase){if(!l.uid||l.uid>=nextUid||l.worker!=uint32_t(dwarves[i].id)||l.source<0||l.destination<0||l.source>=int(tiles.size())||l.destination>=int(tiles.size())||l.target< -1||l.target>=int(tiles.size())||(l.phase==4)!=(l.reason!=0))return false;}else if(l.uid||l.worker||l.start||l.updated||l.source!=-1||l.destination!=-1||l.target!=-1||l.reason)return false;if(id<0){if(l.phase==1||l.phase==2)return false;continue;}if(id>=int(items.size())||!owned.insert(id).second)return false;const auto& v=items[id];if(v.type<1||v.type>11||v.worker!=dwarves[i].id||v.state!=int(l.phase)||(v.state!=1&&v.state!=2)||v.uid!=int(l.uid)||v.destination!=l.destination||!dests.insert(v.destination).second||!structuralStockpiles.count(v.destination)||freeStockpiles.count(v.destination)||looseItems.count(id)||materialAvailable[v.type].count(id))return false;if(v.state==2&&v.tile!=index(dwarves[i].x,dwarves[i].y,dwarves[i].z))return false;if(structuralWorkshops.count(v.destination)&&strict_repair_kit_blocked(id,v.destination))return false;}for(auto h:smeltHeld){if(h.second<0||h.second>=int(items.size())||!owned.insert(h.second).second||!dests.count(h.first))return false;const auto& v=items[h.second];if(v.type<1||v.type>11||v.state!=13||v.worker||v.destination!=-1||looseItems.count(h.second)||materialAvailable[v.type].count(h.second))return false;}for(size_t i=0;i<items.size();++i)if((items[i].state==1||items[i].state==2||items[i].state==13)&&!owned.count(int(i)))return false;return true;}
+ bool audit_logistics()const{if(!project_members_valid()||!explicit_construction_ownership_valid()||!strict_repair_claims_valid()||!natural_stairs_valid()||!terrain_access_record_valid()||!gravity_delivery_valid()||!clearance_ownership_valid()||!salvage_project_valid()||!audit_pending_infrastructure()||!audit_built_kits()||!audit_column_kits()||!logisticsAudit||logistics.size()!=dwarves.size()||hauling.size()!=dwarves.size())return false;std::set<int> owned,dests;for(size_t i=0;i<hauling.size();++i){int id=hauling[i];const auto& l=logistics[i];if(l.phase>4||l.start>l.updated||l.updated>s.tick||l.reason>4)return false;if(l.phase){if(!l.uid||l.uid>=nextUid||l.worker!=uint32_t(dwarves[i].id)||l.source<0||l.destination<0||l.source>=int(tiles.size())||l.destination>=int(tiles.size())||l.target< -1||l.target>=int(tiles.size())||(l.phase==4)!=(l.reason!=0))return false;}else if(l.uid||l.worker||l.start||l.updated||l.source!=-1||l.destination!=-1||l.target!=-1||l.reason)return false;if(id<0){if(l.phase==1||l.phase==2)return false;continue;}if(id>=int(items.size())||!owned.insert(id).second)return false;const auto& v=items[id];if(v.type<1||v.type>11||v.worker!=dwarves[i].id||v.state!=int(l.phase)||(v.state!=1&&v.state!=2)||v.uid!=int(l.uid)||v.destination!=l.destination||!dests.insert(v.destination).second||!structuralStockpiles.count(v.destination)||freeStockpiles.count(v.destination)||looseItems.count(id)||materialAvailable[v.type].count(id))return false;if(v.state==2&&v.tile!=index(dwarves[i].x,dwarves[i].y,dwarves[i].z))return false;if(structuralWorkshops.count(v.destination)&&strict_repair_kit_blocked(id,v.destination))return false;}for(auto h:smeltHeld){if(h.second<0||h.second>=int(items.size())||!owned.insert(h.second).second||!dests.count(h.first))return false;const auto& v=items[h.second];if(v.type<1||v.type>11||v.state!=13||v.worker||v.destination!=-1||looseItems.count(h.second)||materialAvailable[v.type].count(h.second))return false;}for(size_t i=0;i<items.size();++i)if((items[i].state==1||items[i].state==2||items[i].state==13)&&!owned.count(int(i)))return false;return true;}
 
  std::map<int,int> constructionTargets; // staging -> explicit target
  // Inclusive canonical bank endpoints. Existing workshops/kits own each segment.
@@ -876,6 +877,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  bool concurrentTerrainRecovery=false, concurrentTopologyRecovery=false, concurrentDisasterRecovery=false, crossLevelRecovery=false, recoveryLiveness=false;
  bool automaticOverload=false; // persisted only in envelope 171
  bool strictRepairClaims=false; // opt-in outer envelope 172; no duplicate ownership ledger
+ RollbackOwned<fortress::ConstructionProjects> constructionProjects; // experimental opt-in envelope 173
  // Derived negative certificate: exact input equality, not a hash or a
  // mutation counter. Never persisted; immutable when shared by rollback copies.
  struct LoadNegativeCertificate {
@@ -1523,6 +1525,30 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   for(const auto& e:constructionTargets)if(e.second==target)return e.first;
   return -1;
  }
+ bool project_draft_target(int target)const noexcept{
+  if(!constructionProjects||target<0)return false;
+  const auto* p=constructionProjects->find(constructionProjects->owner(uint32_t(target)));
+  return p&&p->state==fortress::ConstructionProjects::State::draft;
+ }
+ bool project_owns_target(int target)const noexcept{return constructionProjects&&target>=0&&constructionProjects->owner(uint32_t(target));}
+ bool project_members_valid()const{
+  if(!constructionProjects)return true;
+  if(!strictRepairClaims||!generalReconstruction||!logisticsAudit)return false;
+  for(const auto& e:constructionProjects->records()){
+   const auto& p=e.second;if(!fortress::ConstructionProjects::owns(p.state))continue;
+   for(auto target:p.targets){
+    int stage=explicit_construction_stage(int(target));if(stage<0)return false;
+    auto j=structuralWorkshops.find(stage);
+    // Initial integration deliberately supports existing explicit wall sites only.
+    if(j==structuralWorkshops.end()||j->second.recipe!=7)return false;
+    if(p.state==fortress::ConstructionProjects::State::draft){
+     if(j->second.orders!=1||j->second.progress||builtKits.count(int(target)))return false;
+     for(int id:hauling)if(id>=0&&items[id].destination==stage)return false;
+    }
+   }
+  }
+  return true;
+ }
  bool explicit_construction_ownership_valid()const{
   for(const auto& e:constructionTargets){
    if(e.first<0||e.first>=int(tiles.size())||e.second<0||e.second>=int(tiles.size())||e.first==e.second)return false;
@@ -1942,7 +1968,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    if(id<0&&crossClaimRecovery)id=reserve_cross_claim_repair(i,a);
    // Clear explicit construction targets using ordinary, exclusively reserved stockpile hauling.
    if(id<0&&structuralHauling&&!constructionTargets.empty()){
-    auto clear_stage=[&](int staging,int target){++clearanceCandidateVisits;auto job=structuralWorkshops.find(staging);if(job==structuralWorkshops.end()||!job->second.orders||!construction_terrain_clear(staging))return;
+    auto clear_stage=[&](int staging,int target){if(project_draft_target(target))return;++clearanceCandidateVisits;auto job=structuralWorkshops.find(staging);if(job==structuralWorkshops.end()||!job->second.orders||!construction_terrain_clear(staging))return;
      auto at=itemsByTile.find(target);if(at==itemsByTile.end())return;size_t probes=0;
      for(int candidate:at->second){if(++probes>16&&!indexedMaterialScheduling)break;auto& v=items[candidate];if(v.state!=0||terrain_project_kit(candidate)||unsafe_item(candidate)||(coupledItemHeat&&unsafe_heat(v.tile))||!connected(a,v.tile))continue;
       const auto& destinations=scalableWorkshopScheduling?indexed_destinations(v.tile):freeStockpiles;
@@ -1979,7 +2005,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
     const auto& candidates=useFreeIndex&&componentReadinessScheduling?feasible_workshops(a):pendingFreeOrdinals;
     size_t candidateCount=useFreeIndex?candidates.size():count;
     auto ordinal=candidates.lower_bound(rotation);if(ordinal==candidates.end())ordinal=candidates.begin();
-    for(size_t k=0;k<candidateCount&&id<0;++k){int b;StructuralWorkshop job;if(scalableWorkshopScheduling){size_t slot=(rotation+k)%count;if(useFreeIndex){slot=*ordinal;if(++ordinal==candidates.end())ordinal=candidates.begin();}b=pendingWorkshopSnapshot[slot];job=structuralWorkshops.at(b);++workshopCandidateVisits;}else{b=ws->first;job=ws->second;if(++ws==structuralWorkshops.end())ws=structuralWorkshops.begin();}if(!job.orders||!freeStockpiles.count(b)||(coupledItemHeat&&unsafe_heat(b))||(is_construction(job.recipe)&&(!construction_terrain_clear(b)||(constructionTargets.count(b)&&!construction_items_clear(b)))))continue;if(componentMaterialScheduling&&!connected(a,b))continue;auto recipe=structural_recipe(job.recipe);if(recipe.second){std::vector<int> selected;selected.reserve(recipe.primaryQty+recipe.secondaryQty);bool complete=true;
+    for(size_t k=0;k<candidateCount&&id<0;++k){int b;StructuralWorkshop job;if(scalableWorkshopScheduling){size_t slot=(rotation+k)%count;if(useFreeIndex){slot=*ordinal;if(++ordinal==candidates.end())ordinal=candidates.begin();}b=pendingWorkshopSnapshot[slot];job=structuralWorkshops.at(b);++workshopCandidateVisits;}else{b=ws->first;job=ws->second;if(++ws==structuralWorkshops.end())ws=structuralWorkshops.begin();}if(!job.orders||!freeStockpiles.count(b)||(coupledItemHeat&&unsafe_heat(b))||(is_construction(job.recipe)&&(project_draft_target(construction_target(b))||!construction_terrain_clear(b)||(constructionTargets.count(b)&&!construction_items_clear(b)))))continue;if(componentMaterialScheduling&&!connected(a,b))continue;auto recipe=structural_recipe(job.recipe);if(recipe.second){std::vector<int> selected;selected.reserve(recipe.primaryQty+recipe.secondaryQty);bool complete=true;
      for(auto req:{std::make_pair(recipe.input,recipe.primaryQty),std::make_pair(recipe.second,recipe.secondaryQty)}){auto& pool=materialAvailable[req.first];uint32_t count=0;if(componentMaterialScheduling){for(int candidate:reachable_pool(req.first)){if(count==req.second)break;if(!bridge_kit_for_other_job(candidate,b)&&!scoped_access_kit(candidate)&&!access_worker_deferred(candidate,b,i)&&std::find(selected.begin(),selected.end(),candidate)==selected.end()){selected.push_back(candidate);++count;}}}else if(!pool.empty()){auto it=pool.lower_bound(int((uint64_t(s.tick)+d.id)%items.size()));if(it==pool.end())it=pool.begin();for(size_t probe=0;probe<std::min<size_t>(16,pool.size())&&count<req.second;++probe){int candidate=*it;if(++it==pool.end())it=pool.begin();auto& v=items[candidate];if(!bridge_kit_for_other_job(candidate,b)&&!scoped_access_kit(candidate)&&!access_worker_deferred(candidate,b,i)&&std::find(selected.begin(),selected.end(),candidate)==selected.end()&&(v.state==0||v.state==3)&&!unsafe_item_source(candidate)&&connected(a,v.tile)&&connected(v.tile,b)){selected.push_back(candidate);++count;}}}if(count!=req.second){complete=false;break;}}
      if(!complete)continue;
      // Allocate transaction records before mutating any authoritative item.
@@ -2048,7 +2074,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
      item.state=1;item.worker=d.id;item.destination=b;free_destination_erase(b);looseItems.erase(candidate);material_erase(item.type,candidate);hauling[i]=id=candidate;break;}if(id>=0)break;}
    if(id<0)return false;}}
   }
-  if(logisticsAudit&&(logistics[i].phase!=1&&logistics[i].phase!=2))log_begin(i,id);auto& item=items[id];if(coupledHeat){bool hot=unsafe_item(id)||unsafe_heat(item.tile)||unsafe_heat(item.destination);auto held=smeltHeld.equal_range(item.destination);for(auto h=held.first;h!=held.second;++h)hot|=unsafe_item(h->second)||unsafe_heat(items[h->second].tile);if(hot){drop_haul(i);return true;}}if(structuralHauling&&(!pass(item.tile)||!structuralStockpiles.count(item.destination)||!pass(item.destination))){drop_haul(i);return true;}auto construction=structuralWorkshops.find(item.destination);if(construction!=structuralWorkshops.end()&&strict_repair_kit_blocked(id,item.destination)){drop_haul(i);return true;}if(construction!=structuralWorkshops.end()&&is_construction(construction->second.recipe)&&!construction_terrain_clear(item.destination)){drop_haul(i);return true;}int goal=item.state==1?item.tile:item.destination;d.activity=6;
+  if(logisticsAudit&&(logistics[i].phase!=1&&logistics[i].phase!=2))log_begin(i,id);auto& item=items[id];if(coupledHeat){bool hot=unsafe_item(id)||unsafe_heat(item.tile)||unsafe_heat(item.destination);auto held=smeltHeld.equal_range(item.destination);for(auto h=held.first;h!=held.second;++h)hot|=unsafe_item(h->second)||unsafe_heat(items[h->second].tile);if(hot){drop_haul(i);return true;}}if(structuralHauling&&(!pass(item.tile)||!structuralStockpiles.count(item.destination)||!pass(item.destination))){drop_haul(i);return true;}auto construction=structuralWorkshops.find(item.destination);if(construction!=structuralWorkshops.end()&&strict_repair_kit_blocked(id,item.destination)){drop_haul(i);return true;}if(construction!=structuralWorkshops.end()&&is_construction(construction->second.recipe)&&(project_draft_target(construction_target(item.destination))||!construction_terrain_clear(item.destination))){drop_haul(i);return true;}int goal=item.state==1?item.tile:item.destination;d.activity=6;
   if(a==goal){routes[i]=Route{};if(item.state==1){if(item.storedInput){item.storedInput=false;if(structuralStockpiles.count(a)&&pass(a))free_destination_insert(a);}item.state=2;log_phase(i,2);return true;}
    auto ws=structuralWorkshops.find(a);if(ws!=structuralWorkshops.end()){auto& job=ws->second;auto recipe=structural_recipe(job.recipe);if(recipe.second){auto range=smeltHeld.equal_range(a);if(smeltHeld.count(a)!=recipe.primaryQty+recipe.secondaryQty-1||!job.orders){drop_haul(i);return true;}auto nextInput=range.second;for(auto h=range.first;h!=range.second;++h){auto& v=items[h->second];if(!pass(v.tile)){drop_haul(i);return true;}if(nextInput==range.second&&(v.tile!=a||v.storedInput||(recipe.primaryQty==1&&recipe.secondaryQty==1&&item.type==recipe.input)))nextInput=h;}
     if(nextInput!=range.second){int other=nextInput->second;auto& v=items[other];item.state=13;item.worker=0;item.destination=-1;v.state=1;v.worker=d.id;v.destination=a;nextInput->second=id;hauling[i]=other;log_begin(i,other);return true;}
@@ -6235,7 +6261,7 @@ int32_t DF_CALL df_get_construction_provenance(const DFWorld* w,int32_t x,int32_
 // Permanently abandon an unfinished or already-destroyed explicit construction.
 // Live structures require physical destruction first; no implicit terrain edits.
 static int32_t abandon_construction_unchecked(DFWorld* w,int32_t x,int32_t y,int32_t z){
- if(!w)return -1;int target=w->index(x,y,z);if(target<0)return -1;
+ if(!w)return -1;int target=w->index(x,y,z);if(target<0)return -1;if(w->project_owns_target(target))return -2;
  int recipe=0,uid=0,status=df_get_construction_provenance(w,x,y,z,&recipe,&uid);
  if(status<0)return status;if(status==0)return 0;if(status==2)return -2;
  int stage=w->explicit_construction_stage(target);
@@ -6294,7 +6320,7 @@ static int32_t deconstruct_construction_unchecked(DFWorld* w,int32_t x,int32_t y
 // history publication and subsequent structural/rescue work after rollback.
 static int32_t construction_lifecycle_transaction(DFWorld* w,int32_t x,int32_t y,int32_t z,bool deconstruct){
  if(!w)return -1;int target=w->index(x,y,z);if(target<0)return -1;
- if(deconstruct&&w->terrain_footprint_reserved(target))return -2;
+ if(w->project_owns_target(target)||(deconstruct&&w->terrain_footprint_reserved(target)))return -2;
  int recipe=0,uid=0,status=df_get_construction_provenance(w,x,y,z,&recipe,&uid);
  if(status<0)return status;
  if(deconstruct){
@@ -6376,6 +6402,74 @@ int32_t DF_CALL df_abandon_structural_construction(DFWorld* w,int32_t x,int32_t 
 }
 int32_t DF_CALL df_deconstruct_structural_construction(DFWorld* w,int32_t x,int32_t y,int32_t z){
  return construction_lifecycle_transaction(w,x,y,z,true);
+}
+// Experimental internal command surface. External ABI/version publication is
+// deferred until the physical blueprint admission contract is qualified.
+// Journal 211 enable, 212 create frame, 213 target, 214 dependency,
+// 215 activate, 216 complete, 217 cancel. All successful commands are atomic.
+static int32_t enable_construction_projects(DFWorld* w){
+ if(!w)return -1;if(w->constructionProjects)return 0;
+ if(!w->strictRepairClaims||!w->generalReconstruction||!w->logisticsAudit||w->s.tick)return -2;
+ try{
+  if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
+  w->constructionProjects=std::make_unique<fortress::ConstructionProjects>(uint32_t(w->tiles.size()));
+  if(w->recording)w->journal.push_back({w->s.tick,211,0,0,0});return 0;
+ }catch(...){return -3;}
+}
+// Attach existing pristine explicit wall sites. The 32-site admission cap
+// matches the qualified atomic abandonment group. No new site is designated.
+static int32_t create_construction_project(DFWorld* w,uint32_t priority,std::vector<uint32_t> targets,std::vector<uint32_t> deps,uint32_t* id){
+ if(!w||!id||targets.empty()||targets.size()>32||deps.size()>64||priority>255)return -1;
+ if(!w->constructionProjects)return -2;
+ try{
+  std::sort(targets.begin(),targets.end());std::sort(deps.begin(),deps.end());
+  for(auto t:targets){
+   if(t>=w->tiles.size())return -1;int stage=w->explicit_construction_stage(int(t));
+   if(stage<0||w->bridge_footprint(int(t))||w->terrain_footprint_reserved(int(t)))return -2;
+   const auto& j=w->structuralWorkshops.at(stage);
+   if(j.recipe!=7||j.orders!=1||j.progress||w->builtKits.count(int(t))||!w->freeStockpiles.count(stage))return -2;
+   for(int item:w->hauling)if(item>=0&&w->items[item].destination==stage)return -2;
+  }
+  if(w->recording){size_t n=1+targets.size()+deps.size();if(w->journal.size()>1000000||n>1000000-w->journal.size())return -2;w->journal.reserve(w->journal.size()+n);}
+  auto created=w->constructionProjects->create(priority,targets,deps);if(!created)return -2;
+  if(w->recording){w->journal.push_back({w->s.tick,212,int32_t(priority),int32_t(targets.size()),int32_t(deps.size())});
+   for(auto t:targets)w->journal.push_back({w->s.tick,213,int32_t(t),0,0});
+   for(auto d:deps)w->journal.push_back({w->s.tick,214,int32_t(d),0,0});}
+  *id=created;return 0;
+ }catch(...){return -3;}
+}
+static int32_t change_construction_project(DFWorld* w,uint32_t id,int kind){
+ if(!w||!id||kind<215||kind>217)return -1;
+ if(!w->constructionProjects)return -2;
+ const auto* p=w->constructionProjects->find(id);if(!p)return -2;
+ using State=fortress::ConstructionProjects::State;
+ try{
+  if(kind==215){if(w->constructionProjects->next_ready()!=id)return -2;}
+  else if(kind==216){
+   if(p->state!=State::active)return -2;
+   for(auto t:p->targets){auto pos=w->pos(int(t));int r=0,u=0;if(df_get_construction_provenance(w,pos[0],pos[1],pos[2],&r,&u)!=2||r!=7||u<=0)return -2;}
+  }else{
+   if(!fortress::ConstructionProjects::owns(p->state))return -2;
+   // Partial physical completion is not silently demolished. Cancel only
+   // when every member is pending or destroyed; preserve existing kits.
+   for(auto t:p->targets){auto pos=w->pos(int(t));int r=0,u=0;int status=df_get_construction_provenance(w,pos[0],pos[1],pos[2],&r,&u);if(status<=0||status==2)return -2;}
+  }
+  if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
+  if(kind==217){
+   DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
+   std::array<int,32> targets{};size_t count=p->targets.size();if(count>targets.size())return -2;
+   for(size_t i=0;i<count;++i)targets[i]=int(p->targets[i]);
+   const bool record=w->recording;
+   try{
+    w->constructionProjects->cancel(id);w->recording=false;
+    int rc=abandon_group_unchecked(w,targets.data(),count);w->recording=record;
+    if(rc){*w=std::move(backup);return rc;}
+   }catch(...){*w=std::move(backup);return -3;}
+  }else if(kind==215){if(!w->constructionProjects->activate(id))return -2;}
+  else if(!w->constructionProjects->complete(id))return -2;
+  if(w->recording)w->journal.push_back({w->s.tick,kind,int32_t(id),0,0});
+  return 0;
+ }catch(...){return -3;}
 }
 // Explicit salvage retains the physical construction record and its original kit.
 // Legacy command 128 continues to permanently abandon a deconstructed site.
@@ -7814,20 +7908,48 @@ static int32_t automatic_overload_save(const DFWorld* w,uint8_t* out,uint32_t ca
   e.u(checksum(e.b.data(),e.b.size()));std::copy(e.b.begin(),e.b.end(),out);return 0;
  }catch(...){return -3;}
 }
-int32_t DF_CALL df_save_size(const DFWorld* w,uint32_t* out){
+static int32_t strict_repair_save_size(const DFWorld* w,uint32_t* out){
  int rc=automatic_overload_save_size(w,out);if(rc||!w->strictRepairClaims)return rc;
  if(*out>UINT32_MAX-16u)return -3;*out+=16;return 0;
 }
-int32_t DF_CALL df_save(const DFWorld* w,uint8_t* out,uint32_t cap){
+int32_t DF_CALL df_save_size(const DFWorld* w,uint32_t* out){
+ int rc=strict_repair_save_size(w,out);if(rc||!w->constructionProjects)return rc;
+ uint64_t n=uint64_t(*out)+20+4ull*w->constructionProjects->encoded_words();
+ if(n>UINT32_MAX)return -3;*out=uint32_t(n);return 0;
+}
+static int32_t strict_repair_save(const DFWorld* w,uint8_t* out,uint32_t cap){
  if(!w||!out)return -1;if(!w->strictRepairClaims)return automatic_overload_save(w,out,cap);
- uint32_t size=0;if(df_save_size(w,&size))return -3;if(cap<size)return -1;
+ uint32_t size=0;if(strict_repair_save_size(w,&size))return -3;if(cap<size)return -1;
  try{Writer e;e.b.reserve(size);e.u(0x46534644);e.u(172);e.u(size-16);
   e.b.resize(size-4);int rc=automatic_overload_save(w,e.b.data()+12,size-16);if(rc)return rc;
   e.u(checksum(e.b.data(),e.b.size()));std::copy(e.b.begin(),e.b.end(),out);return 0;
  }catch(...){return -3;}
 }
+int32_t DF_CALL df_save(const DFWorld* w,uint8_t* out,uint32_t cap){
+ if(!w||!out)return -1;if(!w->constructionProjects)return strict_repair_save(w,out,cap);
+ uint32_t size=0,inner=0;if(df_save_size(w,&size)||strict_repair_save_size(w,&inner))return -3;if(cap<size)return -1;
+ try{
+  auto words=w->constructionProjects->encode();Writer e;e.b.reserve(size);
+  e.u(0x46534644);e.u(173);e.u(inner);e.u(uint32_t(words.size()));
+  for(auto v:words)e.u(v);
+  size_t at=e.b.size();e.b.resize(size-4);int rc=strict_repair_save(w,e.b.data()+at,inner);if(rc)return rc;
+  e.u(checksum(e.b.data(),e.b.size()));std::copy(e.b.begin(),e.b.end(),out);return 0;
+ }catch(...){return -3;}
+}
 DFWorld* DF_CALL df_load(const uint8_t* data,uint32_t len){
  if(!data||len<8)return nullptr;try{Reader r{data,len};require(r.u()==0x46534644);auto version=r.u();
+ if(version==173){
+  require(!bridgeLoadPlans&&!strictTerrainLoad);auto inner=r.u(),count=r.u();
+  require(inner>=84&&count>=4&&count<=4+256*5+4096+256*64&&uint64_t(inner)+20+4ull*count==len);
+  Reader tail{data+len-4,4};require(tail.u()==checksum(data,len-4));
+  std::vector<uint32_t> words;words.reserve(count);for(uint32_t i=0;i<count;++i)words.push_back(r.u());
+  Reader nested{data+r.at,inner};require(nested.u()==0x46534644&&nested.u()==172);
+  std::unique_ptr<DFWorld> w(df_load(data+r.at,inner));require(w&&w->strictRepairClaims&&!w->constructionProjects);
+  auto registry=fortress::ConstructionProjects::decode(words,uint32_t(w->tiles.size()));
+  for(const auto& e:registry.records())require(e.second.targets.size()<=32);
+  w->constructionProjects=std::make_unique<fortress::ConstructionProjects>(std::move(registry));
+  require(w->project_members_valid()&&w->audit_logistics());return w.release();
+ }
  if(version==172){
   require(!bridgeLoadPlans);auto inner=r.u();require(inner>=84&&uint64_t(inner)+16==len);
   Reader tail{data+len-4,4};require(tail.u()==checksum(data,len-4));
@@ -8291,7 +8413,21 @@ int32_t DF_CALL df_set_rescue_capacity(DFWorld* w,uint32_t capacity){if(!w)retur
 int32_t DF_CALL df_get_concurrent_rescue_count(const DFWorld* w,uint32_t* out){if(!w||!out)return -1;if(!w->concurrentRescue)return -2;*out=uint32_t(w->rescueJobs.size());return 0;}
 int32_t DF_CALL df_get_rescue_search_ops(const DFWorld* w,uint32_t* out){if(!w||!out)return -1;if(!w->rescuePathfinding)return -2;*out=w->rescueSearchOps;return 0;}
 int32_t DF_CALL df_get_rescue_stats(const DFWorld* w,DFRescueStats* out){if(!w||!out)return -1;if(!w->rescueEnabled)return -2;*out={w->rescueRecovered,w->rescueVictim,w->rescueWorker,w->rescueProgress,0};return 0;}
-DFWorld* DF_CALL df_replay(const uint8_t* checkpoint,uint32_t size,const DFCommand* commands,int32_t count,uint32_t end){if(count<0||count>1000000||(!commands&&count))return nullptr;std::unique_ptr<DFWorld> w(df_load(checkpoint,size));if(!w||end<w->s.tick||end-w->s.tick>1000000)return nullptr;auto advance=[&](uint32_t tick){if(tick<w->s.tick||tick>end)return false;while(w->s.tick<tick){if(df_step(w.get(),std::min(10000u,tick-w->s.tick)))return false;}return true;};for(int i=0;i<count;++i){auto c=commands[i];if(!advance(c.tick))return nullptr;int result=-1;switch(c.kind){case 208:{
+DFWorld* DF_CALL df_replay(const uint8_t* checkpoint,uint32_t size,const DFCommand* commands,int32_t count,uint32_t end){if(count<0||count>1000000||(!commands&&count))return nullptr;std::unique_ptr<DFWorld> w(df_load(checkpoint,size));if(!w||end<w->s.tick||end-w->s.tick>1000000)return nullptr;auto advance=[&](uint32_t tick){if(tick<w->s.tick||tick>end)return false;while(w->s.tick<tick){if(df_step(w.get(),std::min(10000u,tick-w->s.tick)))return false;}return true;};for(int i=0;i<count;++i){auto c=commands[i];if(!advance(c.tick))return nullptr;int result=-1;switch(c.kind){
+ case 211:if(!c.a&&!c.b&&!c.c)result=enable_construction_projects(w.get());break;
+ case 212:{
+  if(c.a<0||c.a>255||c.b<1||c.b>32||c.c<0||c.c>64||c.b+c.c>count-i-1)return nullptr;
+  try{
+   std::vector<uint32_t> targets,deps;
+   for(int k=0;k<c.b+c.c;++k){const auto& m=commands[i+1+k];bool target=k<c.b;
+    if(m.kind!=(target?213:214)||m.tick!=c.tick||m.a<0||m.b||m.c)return nullptr;
+    auto& v=target?targets:deps;if(!v.empty()&&uint32_t(m.a)<=v.back())return nullptr;v.push_back(uint32_t(m.a));}
+   uint32_t id=0;result=create_construction_project(w.get(),uint32_t(c.a),std::move(targets),std::move(deps),&id);i+=c.b+c.c;
+  }catch(...){return nullptr;}break;
+ }
+ case 213:case 214:return nullptr;
+ case 215:case 216:case 217:if(c.a>0&&!c.b&&!c.c)result=change_construction_project(w.get(),uint32_t(c.a),c.kind);break;
+ case 208:{
  if(c.b||c.c||c.a<1||c.a>32||c.a>count-i-1)return nullptr;
  int targets[32];for(int k=0;k<c.a;++k){const auto& member=commands[i+1+k];
   if(member.kind!=209||member.tick!=c.tick||member.b||member.c)return nullptr;

@@ -54,7 +54,8 @@ public:
  // Caller must first establish actual physical completion/cancellation.
  bool complete(uint32_t id)noexcept{auto i=records_.find(id);if(i==records_.end()||i->second.state!=State::active)return false;i->second.state=State::completed;return true;}
  bool cancel(uint32_t id)noexcept{auto i=records_.find(id);if(i==records_.end()||!owns(i->second.state))return false;i->second.state=State::cancelled;return true;}
- // Canonical versioned word payload, not yet a public DF checkpoint envelope.
+ size_t encoded_words()const noexcept{size_t n=4;for(const auto& e:records_)n+=5+e.second.targets.size()+e.second.dependencies.size();return n;}
+ // Canonical versioned word payload.
  std::vector<uint32_t> encode()const{
   std::vector<uint32_t> out{1,tiles_,next_,uint32_t(records_.size())};
   for(const auto& e:records_){const auto& p=e.second;

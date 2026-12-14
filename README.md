@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.3 — Experimental authoritative world project integration
+
+**PARENT 43/43 CI PASS / WORLD INTEGRATION CANDIDATE / CI PENDING.** Internal strict-mode project registry, draft scheduling gate, dependency activation, physical completion, scoped cancellation, experimental envelope173 and journal211–217. Public ABI deferred; existing wall sites only. [Engineering report](ENGINEERING_V35_8D4D2I_3.md).
+
+---
+
 # Current v0.35.8d.4d.2i.2 — Durable multi-site project registry foundation
 
 **v2i.1 77/77 CI PASS / REGISTRY LOCAL CLANG+GCC PASS / WORLD INTEGRATION OPEN / CI PENDING.** Stable IDs, exclusive multi-site intent, lifecycle, dependency DAG, priority readiness and strict canonical version1 payload; no engine ABI/persistence change yet. [Engineering report](ENGINEERING_V35_8D4D2I_2.md).
