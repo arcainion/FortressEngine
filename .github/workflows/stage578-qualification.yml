@@ -26,15 +26,22 @@ jobs:
           mkdir evidence
           git rev-parse HEAD > evidence/commit.txt
           git rev-parse HEAD:src/engine.cpp > evidence/source-blob.txt
+          git rev-parse HEAD:validation/stage578/qualification.cpp > evidence/probe-blob.txt
           cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize'
           cmake --build build --target FortressEngine --parallel 1 2>&1 | tee evidence/build.log
           clang++ -std=c++17 -DDF_BUILD -Iinclude -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize validation/stage578/qualification.cpp -o evidence/probe
           python3 validation/platform/audit_bindings.py | tee evidence/bindings.log
           git diff --exit-code -- validation/platform/abi_exports.generated.h validation/platform/abi_contract.json validation/platform/abi_layout.generated.h validation/platform/FortressPlatformLayouts.generated.cs
+          failed=0
           for mode in blueprint faults corrupt; do
-            evidence/probe "$mode" 2>&1 | tee "evidence/$mode.log"
-            grep -F "PASS Stage578 $mode " "evidence/$mode.log"
+            if evidence/probe "$mode" 2>&1 | tee "evidence/$mode.log"; then
+              if ! grep -F "PASS Stage578 $mode " "evidence/$mode.log"; then failed=1; fi
+            else
+              failed=1
+              echo "FAILED $mode"
+            fi
           done
+          exit "$failed"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -53,16 +60,23 @@ jobs:
           New-Item -ItemType Directory evidence | Out-Null
           git rev-parse HEAD | Set-Content evidence/commit.txt
           git rev-parse HEAD:src/engine.cpp | Set-Content evidence/source-blob.txt
+          git rev-parse HEAD:validation/stage578/qualification.cpp | Set-Content evidence/probe-blob.txt
           cl /std:c++17 /EHsc /O1 /DNDEBUG /MD /bigobj /DDF_BUILD /Iinclude validation/stage578/qualification.cpp /Feevidence/probe.exe 2>&1 | Tee-Object evidence/build.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake -S . -B build -G 'Visual Studio 17 2022' -A x64 -DBUILD_TESTING=OFF '-DCMAKE_CXX_FLAGS_RELEASE=/O1 /DNDEBUG /MD /bigobj'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --build build --config Release --target FortressEngine --parallel 1 2>&1 | Tee-Object evidence/dll-build.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $failed=0
           foreach ($mode in @('blueprint','faults','corrupt')) {
             & evidence/probe.exe $mode 2>&1 | Tee-Object "evidence/$mode.log"
-            if ($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath "evidence/$mode.log" -SimpleMatch "PASS Stage578 $mode " -Quiet)) { throw "Failed $mode" }
+            $rc=$LASTEXITCODE
+            if ($rc -ne 0 -or -not (Select-String -LiteralPath "evidence/$mode.log" -SimpleMatch "PASS Stage578 $mode " -Quiet)) {
+              Write-Host "FAILED $mode (exit $rc)"
+              $failed=1
+            }
           }
+          if ($failed) { exit $failed }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

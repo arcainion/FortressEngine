@@ -64,18 +64,27 @@ static int blueprint_faults(){
  }
  CHECK(rejected>=8);std::cout<<"PASS Stage578 faults allocations="<<allocs<<" sampled="<<points.size()<<" rejected="<<rejected<<" completed="<<completed<<" rollback_retry=PASS\n";return 0;
 }
+// Write one little-endian word, independent of host endianness. The bounds
+// check prevents the corruption fixture from writing beyond its checkpoint.
+static void stage578_patch32(std::vector<uint8_t>& bytes,size_t off,uint32_t value){
+ if(off>bytes.size()||bytes.size()-off<4)throw std::out_of_range("Stage578 word offset");
+ for(size_t i=0;i<4;++i)bytes[off+i]=uint8_t(value>>(8*i));
+}
 static int corrupt(){
+ std::vector<uint8_t> helper(6,0xaa);stage578_patch32(helper,1,0x12345678u);
+ CHECK((helper==std::vector<uint8_t>{0xaa,0x78,0x56,0x34,0x12,0xaa}));
+ for(size_t off:{size_t(3),size_t(-1)}){bool caught=false;try{stage578_patch32(helper,off,0);}catch(const std::out_of_range&){caught=true;}CHECK(caught);}
  DFConfig cfg{16,16,8,2,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();CHECK(project_modes(n));
  int z=n->dwarves[0].z,a=n->index(7,7,z),b=n->index(11,7,z);std::pair<int,int> sites[2]={{a,n->index(8,7,z)},{b,n->index(12,7,z)}};
  uint32_t id=0;CHECK(!designate_construction_blueprint(n,1,sites,2,nullptr,0,&id));
  auto cp=snap(n);CHECK(!cp.empty()&&cp[4]==173&&checkpoint(n));
  // Header: magic, envelope, inner length, word count. Registry begins at 16.
  // Registry: version, tiles, next ID, records, id, priority, state, targets, deps, target0,target1.
- auto reject_word=[&](size_t word,uint32_t v){auto bad=cp;patch32(bad,word*4,v);patch32(bad,bad.size()-4,checksum(bad.data(),bad.size()-4));World q(df_load(bad.data(),uint32_t(bad.size())),df_destroy);return !q;};
+ auto reject_word=[&](size_t word,uint32_t v){auto bad=cp;stage578_patch32(bad,word*4,v);stage578_patch32(bad,bad.size()-4,checksum(bad.data(),bad.size()-4));World q(df_load(bad.data(),uint32_t(bad.size())),df_destroy);return !q;};
  CHECK(reject_word(1,174)&&reject_word(2,1)&&reject_word(3,0)&&reject_word(4,2)&&reject_word(5,1)&&reject_word(6,99)&&reject_word(7,257)&&reject_word(8,0)&&reject_word(9,256)&&reject_word(10,4)&&reject_word(11,33)&&reject_word(12,65)&&reject_word(13,uint32_t(b))&&reject_word(14,uint32_t(b+1)));
  auto bad=cp;bad.back()^=1;World crc(df_load(bad.data(),uint32_t(bad.size())),df_destroy);CHECK(!crc);
  for(size_t cut:{size_t(0),size_t(8),size_t(16),cp.size()-1}){World truncated(df_load(cp.data(),uint32_t(cut)),df_destroy);CHECK(!truncated);}
  CHECK(snap(n)==cp&&checkpoint(n));
- std::cout<<"PASS Stage578 corrupt checksummed_mutations=14 checksum=PASS truncations=4 physical_membership=PASS\n";return 0;
+ std::cout<<"PASS Stage578 corrupt checksummed_mutations=14 checksum=PASS truncations=4 physical_membership=PASS word_helper=PASS\n";return 0;
 }
 int main(int argc,char** argv){lifecycle_diagnostics();std::cout<<std::unitbuf;std::cerr<<std::unitbuf;std::string mode=argc>1?argv[1]:"blueprint";return mode=="blueprint"?blueprint():mode=="faults"?blueprint_faults():mode=="corrupt"?corrupt():1;}

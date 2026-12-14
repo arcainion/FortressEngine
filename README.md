@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.5 — Stage578 qualification compile recovery
+
+**PARENT 78/79 CI PASS / TEST FIX / CI PENDING / PUBLIC ABI GATED.** Correct undeclared patch32 in Stage578, retain all mutations, qualify helper locally on Clang/GCC; collect all three modes even on failure. Production source unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_5.md).
+
+---
+
 # Current v0.35.8d.4d.2i.4 — Atomic physical wall blueprint admission
 
 **PARENT 79/79 CI PASS / ATOMIC BLUEPRINT CANDIDATE / CI PENDING.** Stage577 cross-platform dependent tick102/cancellation tick39. Canonical multi-site physical admission with whole-operation rollback, existing journal frames and strict corruption qualification. Public ABI deferred until new transaction qualifies. [Engineering report](ENGINEERING_V35_8D4D2I_4.md).
