@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.49 — Partial Windows evidence audit and compiler environment correction
+
+**NATIVE RESULTS CONSISTENT / BOUNDARY HARNESS CORRECTED / CI PENDING / UNITY NOT RUN / SERIES OPEN.** Independently digest-verified original CI artifact; owner 2067/2067 inputs, 589/589 CTest, 433/433 native replays, 292 exports, foundation rescue PASS. Boundary export blocked by missing cl.exe on PATH. CMake/MSBuild exporter and original 10-hash oracle; new CI required. No production changes. [Engineering report](ENGINEERING_V35_8D4D2H_49.md).
+
+---
+
 # Current v0.35.8d.4d.2h.48 — Frozen platform readiness and licensed execution handoff
 
 **NATIVE CI ACCEPTED / PLATFORM PREPARATION PASS / LICENSED UNITY NOT RUN / SERIES OPEN.** Stage572 run49203352436 PASS, MSVC boundary exporter and independent Stage573 audit PASS (2067 inputs, 589 registered cases, 433 retained triples, 10 boundary hashes, 14 rejection cases). Exact owner checkout 74a36fd4d1ae4067550876929775135c1b143840; no production or harness changes. Return platform-evidence.zip, independently audit, and obtain explicit owner scope/provenance acceptance before formal closure. [Engineering report](ENGINEERING_V35_8D4D2H_48.md).

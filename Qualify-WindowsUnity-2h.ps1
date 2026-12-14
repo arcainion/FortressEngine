@@ -25,7 +25,7 @@ $run = Join-Path $EvidenceRoot ((Get-Date).ToString('yyyyMMdd-HHmmss-fff') + '-'
 New-Item -ItemType Directory -Path $run | Out-Null
 $build = Join-Path $run 'native-build'
 $statePath = Join-Path $run 'qualification-status.json'
-$state = [ordered]@{ version='0.35.8d.4d.2h.47'; portabilityTestBlob='8ce50e7bf4fd522239dd1a474387adddd96baa66'; candidateEngineBlob='d9aecc69610db6174e11e591c25c4ef788236d3e'; baselineCommit='0a9421751171cb607ee1e5a223604b0c4c5510c4'; checkoutCommit=$null; feature=225; abi=1; status='IN_PROGRESS'; nativeBuild='NOT_RUN'; ctest='NOT_RUN'; nativeAbiAndReplay='NOT_RUN'; foundationRecovery='NOT_RUN'; unityPlayerBuild='NOT_RUN'; unityPlayerRuntime='NOT_RUN'; memorySmoke='NOT_RUN'; managed2h='NOT_RUN'; boundaryExport='NOT_RUN'; sourceSha256=$null; dllSha256=$null; playerDllSha256=$null; failure=$null; evidence=$run; frozenInputsBefore='NOT_RUN'; frozenInputsAfter='NOT_RUN'; manifestSha256=$null; registrySha256=$null; nativeOnly=[bool]$NativeOnly; verifyInputsOnly=[bool]$VerifyInputsOnly; jobs=$Jobs; testJobs=$TestJobs }
+$state = [ordered]@{ version='0.35.8d.4d.2h.49'; portabilityTestBlob='8ce50e7bf4fd522239dd1a474387adddd96baa66'; candidateEngineBlob='d9aecc69610db6174e11e591c25c4ef788236d3e'; baselineCommit='0a9421751171cb607ee1e5a223604b0c4c5510c4'; checkoutCommit=$null; feature=225; abi=1; status='IN_PROGRESS'; nativeBuild='NOT_RUN'; ctest='NOT_RUN'; nativeAbiAndReplay='NOT_RUN'; foundationRecovery='NOT_RUN'; unityPlayerBuild='NOT_RUN'; unityPlayerRuntime='NOT_RUN'; memorySmoke='NOT_RUN'; managed2h='NOT_RUN'; boundaryExport='NOT_RUN'; sourceSha256=$null; dllSha256=$null; playerDllSha256=$null; failure=$null; evidence=$run; frozenInputsBefore='NOT_RUN'; frozenInputsAfter='NOT_RUN'; manifestSha256=$null; registrySha256=$null; nativeOnly=[bool]$NativeOnly; verifyInputsOnly=[bool]$VerifyInputsOnly; jobs=$Jobs; testJobs=$TestJobs }
 $registryPath = Join-Path $root 'validation/stage471/registry.json'
 $receipts = New-Object System.Collections.ArrayList
 $script:inputHashes = $null
@@ -35,7 +35,7 @@ function Verify-FrozenInputs {
     # to the native, managed or retained fixture inputs.
     $base = $state.baselineCommit
     $paths = @('src','include','tests','CMakeLists.txt','Unity','validation/platform','validation/stage373/foundation-rescue-experiment.cpp','validation/stage471/registry.json')
-    $extra = @('Qualify-WindowsUnity-2h.ps1','validation/stage571/qualification.cpp','validation/stage572/Fortress2hSmoke.cs')
+    $extra = @('Qualify-WindowsUnity-2h.ps1','validation/stage571/qualification.cpp','validation/stage572/Fortress2hSmoke.cs','validation/stage572/boundary/CMakeLists.txt','validation/stage572/boundary/expected-hashes.json')
     $baseProbeInputs = @(& git -C $root ls-tree -r --name-only $base -- validation | Where-Object { $_ -match '\.(cpp|h|hpp|py)$' -and $_ -cne 'validation/stage571/qualification.cpp' })
     if ($LASTEXITCODE -ne 0) { throw 'Cannot enumerate probe dependencies.' }
     $head = (& git -C $root rev-parse HEAD)
@@ -88,7 +88,7 @@ function Add-Receipt { param([string]$Log,[int]$Code)
 }
 function Write-EvidenceBundle {
     # Only small qualification artifacts; never package the build tree, Unity cache or player.
-    $names = @('qualification-status.json','current-input-sha256.json','process-exits.json','cmake-version.log','configure.log','native-preflight-build.log','portability-preflight-build.log','build.log','native-ctest.xml','native-ctest.log','native-consumer.log','foundation-acceptance.log','unity-create.log','unity-build.log','unity-build-pass.txt','unity-runtime.log','unity-runtime-pass.txt','boundary-build.log','boundary-export.log','boundary-fixtures-sha256.json','strength.initial','strength.before','strength.after','strength.expected','strength.journal','demolition.initial','demolition.before','demolition.after','demolition.expected','demolition.journal')
+    $names = @('qualification-status.json','current-input-sha256.json','process-exits.json','cmake-version.log','configure.log','native-preflight-build.log','portability-preflight-build.log','build.log','native-ctest.xml','native-ctest.log','native-consumer.log','foundation-acceptance.log','unity-create.log','unity-build.log','unity-build-pass.txt','unity-runtime.log','unity-runtime-pass.txt','boundary-configure.log','boundary-build.log','boundary-export.log','boundary-fixtures-sha256.json','strength.initial','strength.before','strength.after','strength.expected','strength.journal','demolition.initial','demolition.before','demolition.after','demolition.expected','demolition.journal')
     $files = @(); $hashes = [ordered]@{}
     foreach ($name in $names) {
         $file = Join-Path $run $name
@@ -192,9 +192,12 @@ try {
     Require-LogText $foundationLog 'FOUNDATION_DEPENDENT_RESCUE_PASS'
     $state.foundationRecovery='PASS'; Write-State
     $state.boundaryExport='RUNNING'; Write-State
-    $cl = (Get-Command cl.exe -CommandType Application | Select-Object -First 1).Source
-    $boundary = Join-Path $run 'boundary-probe.exe'
-    Invoke-Logged $cl @('/std:c++17','/EHsc','/O1','/DNDEBUG','/MD','/bigobj','/DDF_BUILD',('/I'+(Join-Path $root 'include')),(Join-Path $root 'validation/stage571/qualification.cpp'),('/Fo'+(Join-Path $run 'boundary.obj')),('/Fe'+$boundary)) (Join-Path $run 'boundary-build.log')
+    # CMake establishes the Visual Studio environment without cl.exe on PATH.
+    $boundaryBuild = Join-Path $run 'boundary-build'
+    Invoke-Logged $cmake @('-S',(Join-Path $root 'validation/stage572/boundary'),'-B',$boundaryBuild,'-G','Visual Studio 17 2022','-A','x64','-DCMAKE_CXX_FLAGS_RELEASE=/O1 /DNDEBUG /MD /bigobj') (Join-Path $run 'boundary-configure.log')
+    Invoke-Logged $cmake @('--build',$boundaryBuild,'--config','Release','--target','boundary-probe','--parallel',[string]$Jobs) (Join-Path $run 'boundary-build.log')
+    $boundary = Join-Path $boundaryBuild 'Release/boundary-probe.exe'
+    if (-not (Test-Path -LiteralPath $boundary -PathType Leaf)) { throw 'Native boundary exporter missing.' }
     Invoke-Logged $boundary @('exportManaged',$run) (Join-Path $run 'boundary-export.log')
     Require-LogText (Join-Path $run 'boundary-export.log') 'PASS Stage571 exportManaged'
     $fixtureHashes=[ordered]@{}
@@ -202,6 +205,12 @@ try {
         $name="$mode.$suffix"; $fixtureHashes[$name]=(Get-FileHash -LiteralPath (Join-Path $run $name) -Algorithm SHA256).Hash.ToLowerInvariant()
     }}
     $fixtureHashes | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath (Join-Path $run 'boundary-fixtures-sha256.json') -Encoding UTF8
+    $expectedBoundary = Get-Content -LiteralPath (Join-Path $root 'validation/stage572/boundary/expected-hashes.json') -Raw | ConvertFrom-Json
+    if (@($expectedBoundary.PSObject.Properties).Count -ne $fixtureHashes.Count) { throw 'Frozen boundary hash inventory differs.' }
+    foreach ($name in $fixtureHashes.Keys) {
+        $property = $expectedBoundary.PSObject.Properties[$name]
+        if ($null -eq $property -or $property.Value -cne $fixtureHashes[$name]) { throw "Boundary hash differs from accepted CI: $name" }
+    }
     $state.boundaryExport='PASS'; Write-State
     if ($NativeOnly) {
         foreach ($name in $fixtureHashes.Keys) {

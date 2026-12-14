@@ -1,0 +1,12 @@
+{
+  "demolition.after": "3e9926a4417cc147d520e6d71fafc9e55f5d225f38dff5f7c336f1bc37531693",
+  "demolition.before": "6e631becb3a48167a5eee608d8dc48de8177936edd0af0616bb0009805fceabe",
+  "demolition.expected": "df9c09bc9192111a806c625a8459a288bc6e3fd6a1d75ab996275e5ceb01cb59",
+  "demolition.initial": "01e49f3c9c9209eaa8207c0e116b68010d7f24a5bbd9a57675022da4d4f01794",
+  "demolition.journal": "1330fc314b011e9aa036103ab0cbb53d38287e5af55f7696ee643c60d150d87a",
+  "strength.after": "2ed807df59e5c66cab8ef329ad52c76312156923d5f87ca9f17bf19440e83adf",
+  "strength.before": "835322e5deb465146ee90e1a9683d68be7b334029477c3d1212b5fb1fe7366e2",
+  "strength.expected": "a3333db917dd7c923b6a34ea9ac95d3ffaf21107d214adaeba2aee0456ab9465",
+  "strength.initial": "01e49f3c9c9209eaa8207c0e116b68010d7f24a5bbd9a57675022da4d4f01794",
+  "strength.journal": "17e6ea78ad6ad563f2489ef714d9a158a521a646a1296c4d842a0a479d7926ee"
+}

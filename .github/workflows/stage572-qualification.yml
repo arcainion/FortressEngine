@@ -21,7 +21,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: ilammy/msvc-dev-cmd@v1
       - name: Verify exact current qualification inputs (no Unity execution)
         shell: pwsh
         run: |
@@ -35,9 +34,15 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           New-Item -ItemType Directory evidence | Out-Null
-          cl /std:c++17 /EHsc /O1 /DNDEBUG /MD /bigobj /DDF_BUILD /Iinclude validation/stage571/qualification.cpp /Feevidence/probe.exe 2>&1 | Tee-Object evidence/build.log
+          # Reproduce the owner's ordinary shell without cl.exe on PATH.
+          $env:PATH = (($env:PATH -split ';') | Where-Object { $_ -and -not (Test-Path -LiteralPath (Join-Path $_ 'cl.exe') -PathType Leaf) }) -join ';'
+          if (Get-Command cl.exe -CommandType Application -ErrorAction SilentlyContinue) { throw 'Regression requires cl.exe absent from PATH' }
+          Write-Host 'PASS cl.exe absent from PATH'
+          cmake -S validation/stage572/boundary -B boundary-build -G 'Visual Studio 17 2022' -A x64 '-DCMAKE_CXX_FLAGS_RELEASE=/O1 /DNDEBUG /MD /bigobj' 2>&1 | Tee-Object evidence/boundary-configure.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & evidence/probe.exe exportManaged (Resolve-Path evidence).Path 2>&1 | Tee-Object evidence/export.log
+          cmake --build boundary-build --config Release --target boundary-probe --parallel 2 2>&1 | Tee-Object evidence/boundary-build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & boundary-build/Release/boundary-probe.exe exportManaged (Resolve-Path evidence).Path 2>&1 | Tee-Object evidence/export.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Select-String -LiteralPath evidence/export.log -SimpleMatch 'PASS Stage571 exportManaged' -Quiet)) { exit 1 }
           $hashes=[ordered]@{}
@@ -47,7 +52,13 @@ jobs:
           $hashes | ConvertTo-Json | Set-Content evidence/boundary-fixtures-sha256.json -Encoding UTF8
           git rev-parse HEAD | Set-Content evidence/commit.txt
           git rev-parse HEAD:src/engine.cpp | Set-Content evidence/source-blob.txt
-          Remove-Item evidence/probe.exe
+          $expected = Get-Content validation/stage572/boundary/expected-hashes.json -Raw | ConvertFrom-Json
+          if (@($expected.PSObject.Properties).Count -ne $hashes.Count) { throw 'Frozen boundary inventory changed' }
+          foreach ($name in $hashes.Keys) {
+            $property = $expected.PSObject.Properties[$name]
+            if ($null -eq $property -or $property.Value -cne $hashes[$name]) { throw "Frozen boundary bytes changed: $name" }
+          }
+          Write-Host 'PASS 10/10 boundary hashes equal original Stage572 reference'
       - name: Generate frozen reference and exercise independent audit (Stage573)
         shell: pwsh
         run: |

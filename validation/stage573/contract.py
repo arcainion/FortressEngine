@@ -1,16 +1,17 @@
 """Current-series evidence contract. The reference is a trusted CI artifact,
 never a file supplied by the owner with a submitted platform archive."""
 import hashlib, json, re
-VERSION = '0.35.8d.4d.2h.47'
+VERSION = '0.35.8d.4d.2h.49'
 BASE = '0a9421751171cb607ee1e5a223604b0c4c5510c4'
 ENGINE = 'd9aecc69610db6174e11e591c25c4ef788236d3e'
 PORTABILITY = '8ce50e7bf4fd522239dd1a474387adddd96baa66'
 PATHS = ('src','include','tests','CMakeLists.txt','Unity','validation/platform',
          'validation/stage373/foundation-rescue-experiment.cpp','validation/stage471/registry.json')
-EXTRA = ('Qualify-WindowsUnity-2h.ps1','validation/stage571/qualification.cpp','validation/stage572/Fortress2hSmoke.cs')
+EXTRA = ('Qualify-WindowsUnity-2h.ps1','validation/stage571/qualification.cpp','validation/stage572/Fortress2hSmoke.cs',
+         'validation/stage572/boundary/CMakeLists.txt','validation/stage572/boundary/expected-hashes.json')
 BOUNDARIES = tuple(f'{m}.{s}' for m in ('strength','demolition') for s in ('initial','before','after','expected','journal'))
 NATIVE_LOGS = ('cmake-version.log','configure.log','native-preflight-build.log','portability-preflight-build.log',
-               'build.log','native-ctest.log','native-consumer.log','foundation-acceptance.log','boundary-build.log','boundary-export.log')
+               'build.log','native-ctest.log','native-consumer.log','foundation-acceptance.log','boundary-configure.log','boundary-build.log','boundary-export.log')
 UNITY_LOGS = ('unity-create.log','unity-build.log','unity-runtime.log')
 PREFLIGHT = {'qualification-status.json','current-input-sha256.json','evidence-sha256.json'}
 NATIVE_FILES = PREFLIGHT | set(NATIVE_LOGS+BOUNDARIES+('native-ctest.xml','process-exits.json','boundary-fixtures-sha256.json'))

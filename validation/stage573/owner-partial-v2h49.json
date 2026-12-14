@@ -1,0 +1,42 @@
+{
+  "record_version": "0.35.8d.4d.2h.49",
+  "evidence_version": "0.35.8d.4d.2h.47",
+  "owner_archive_sha256": "da4545bd1984d800defaeb2c3c2ef4d2ec4283de7271858d20ce267b51d32641",
+  "trusted_reference": {
+    "run_id": 49203352436,
+    "artifact_id": 16713288176,
+    "sha256": "9fea6d2c19a53ad854222b00ca4db18245426158e46fc09e47334283f2b278e2",
+    "downloaded_bytes_verified": true,
+    "checkout": "74a36fd4d1ae4067550876929775135c1b143840"
+  },
+  "engine_blob": "d9aecc69610db6174e11e591c25c4ef788236d3e",
+  "evidence_file_hashes_matched": 12,
+  "frozen_manifest": {
+    "matched": 2067,
+    "total": 2067,
+    "manifest_link": true,
+    "source_link": true,
+    "registry_link": true,
+    "before": "PASS",
+    "after": "NOT_RUN"
+  },
+  "native": {
+    "recorded_build": "PASS",
+    "ctest_passed": 589,
+    "ctest_inventory_exact": true,
+    "ctest_failures": 0,
+    "ctest_elapsed_seconds": 1461.52,
+    "replays_passed": 433,
+    "replay_inventory_exact": true,
+    "exports": 292,
+    "foundation_recovered_tick": 193,
+    "zero_exit_receipts": 8,
+    "dll_sha256": "7102c803211757646036c134d13f8945c848765a9b781a74754589630af6333d"
+  },
+  "failure": "cl.exe unavailable on PowerShell PATH at boundary export",
+  "boundary_export": "BLOCKED",
+  "licensed_unity": "NOT_RUN",
+  "memory": "NOT_RUN",
+  "owner_provenance": "PENDING",
+  "series_closed": false
+}
