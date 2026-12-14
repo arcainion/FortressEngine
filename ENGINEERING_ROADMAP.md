@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.50 — Independent full Windows/Unity platform evidence audit
+
+**NATIVE CI ACCEPTED / STRICT FULL PLATFORM AUDIT PASS / OWNER ACCEPTANCE PENDING / SERIES OPEN.** Stage572 run49214049349 PASS; downloaded trusted artifact digest verified, unmodified Stage573 auditor exit0. Owner 2069/2069 frozen inputs before/after, 589/589 CTest, 433/433 native and managed replays, 292 exports, 2/2 managed boundaries, 10/10 independent boundary bytes, 14/14 zero process exits, Unity 6000.6.10f1 Mono runtime and scoped 8192-byte memory growth PASS_RECORDED. No production changes. Explicit owner provenance/scope and closure approval pending; total rollback memory remains OPEN_SCOPED. [Engineering report](ENGINEERING_V35_8D4D2H_50.md).
+
+---
+
 # Current v0.35.8d.4d.2h.49 — Partial Windows evidence audit and compiler environment correction
 
 **NATIVE RESULTS CONSISTENT / BOUNDARY HARNESS CORRECTED / CI PENDING / UNITY NOT RUN / SERIES OPEN.** Independently digest-verified original CI artifact; owner 2067/2067 inputs, 589/589 CTest, 433/433 native replays, 292 exports, foundation rescue PASS. Boundary export blocked by missing cl.exe on PATH. CMake/MSBuild exporter and original 10-hash oracle; new CI required. No production changes. [Engineering report](ENGINEERING_V35_8D4D2H_49.md).

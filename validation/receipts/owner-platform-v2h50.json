@@ -1,0 +1,81 @@
+{
+  "record_version": "0.35.8d.4d.2h.50",
+  "owner_archive": {
+    "sha256": "6f84ee53e816b08b519bb10b22a1727b1cacef268573bbaeabbe13c2dad40900",
+    "size_bytes": 253612,
+    "crc": "PASS",
+    "hashed_files": 31
+  },
+  "independent_reference": {
+    "run": 49214049349,
+    "job": 151400216078,
+    "artifact": 16717453634,
+    "checkout": "9ea75857fa63c2373ef192e4c2a34b8a590297e9",
+    "archive_sha256": "1ad4a29b6358bc6121a0797657117479256063fb71969f06cf3b7deca3b0605f",
+    "archive_digest_verified": true,
+    "crc": "PASS",
+    "reference_sha256": "5c4af4d5bccf7a00bcdc9c614777d67266709dfa9333df687f56eb245de812d4",
+    "auditor_sha256": "e5b88f36169f211f8623a9493761ccd2050fd1ba8ac9f4fe6c4dce90ef05c6c0",
+    "contract_sha256": "666696dff43b9b8d0c20c8502a3d677b736ccc7d92b2149854fcbd80b0f1386f",
+    "ci_no_cl_path": "PASS",
+    "original_boundary_hashes": "10/10",
+    "negative_cases": 14
+  },
+  "audit": {
+    "boundary_hashes": 10,
+    "checkout": "9ea75857fa63c2373ef192e4c2a34b8a590297e9",
+    "evidence_integrity": "PASS",
+    "input_count": 2069,
+    "managed_boundaries": 2,
+    "managed_replays": 433,
+    "memory_smoke": "PASS_RECORDED",
+    "native_ctest": 589,
+    "native_replays": 433,
+    "note": "Recorded consistency only; no independent execution or attestation.",
+    "owner_provenance_accepted": false,
+    "private_memory_growth_bytes": 8192,
+    "series_closed": false,
+    "source_blob": "d9aecc69610db6174e11e591c25c4ef788236d3e",
+    "total_rollback_memory": "OPEN_SCOPED",
+    "unity": "PASS_RECORDED",
+    "version": "0.35.8d.4d.2h.49",
+    "windows_native": "PASS_RECORDED"
+  },
+  "additional_checks": {
+    "boundary_bytes_equal_ci": 10,
+    "native_ctest_seconds": 1479,
+    "native_failures": 0,
+    "native_exports": 292,
+    "process_exits_zero": 14,
+    "foundation_recovery_tick": 193,
+    "feature": 225,
+    "abi": 1,
+    "envelope": 172,
+    "unity_version": "6000.6.10f1",
+    "backend": "Mono",
+    "managed_layouts": 39,
+    "managed_fields": 274,
+    "paired_ticks": 20000,
+    "continuous_ticks": 10000,
+    "frozen_before": "PASS",
+    "frozen_after": "PASS",
+    "native_and_player_dll_reported_sha256": "9a2dde4cbc8a19fee7909bb7dd550739327d5ae10230866aff46a6ec4e2b20be",
+    "dll_bytes_available": false
+  },
+  "memory": {
+    "baseline_private_bytes": 213700608,
+    "peak_private_bytes": 213708800,
+    "final_private_bytes": 210755584,
+    "growth_bytes": 8192,
+    "limit_bytes": 67108864,
+    "samples": 11
+  },
+  "owner_member_hashes": {
+    "qualification-status.json": "0e0ff733e0451adcdce08d9c3de299e255b45e9c9cbcf4fde6c33cb4b8bf34fa",
+    "current-input-sha256.json": "a9ac54807483848f6f2de6eafa6e394beb6f89fbbdb88f5a6b982ecb55eafc29",
+    "evidence-sha256.json": "413d632cd435c1ed34ef49a2f232c345ccd2aa65deec529c04111328d4650443",
+    "native-ctest.xml": "ce9969ac345e19922b2b0a976aa6e91a711c9ab5968d0e9b5687044008949c18",
+    "native-consumer.log": "5efba5f7b6447880e948bd678e885bd475d0e6802a7e262dc11bdc795e50b0f3",
+    "unity-runtime.log": "503da24c6f1c3e33ae33e2b3d97b0777b15c7b24246b346b1c587940520b8e79"
+  }
+}
