@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.48 — Frozen platform readiness and licensed execution handoff
+
+**NATIVE CI ACCEPTED / PLATFORM PREPARATION PASS / LICENSED UNITY NOT RUN / SERIES OPEN.** Stage572 run49203352436 PASS, MSVC boundary exporter and independent Stage573 audit PASS (2067 inputs, 589 registered cases, 433 retained triples, 10 boundary hashes, 14 rejection cases). Exact owner checkout 74a36fd4d1ae4067550876929775135c1b143840; no production or harness changes. Return platform-evidence.zip, independently audit, and obtain explicit owner scope/provenance acceptance before formal closure. [Engineering report](ENGINEERING_V35_8D4D2H_48.md).
+
+---
+
 # Current v0.35.8d.4d.2h.47 — Frozen platform evidence audit
 
 **NATIVE CI PASS / PLATFORM HARNESS AND AUDITOR CI PENDING / SERIES OPEN.** Stage571 requalified4313/4313. Stage572 PowerShell parse defect corrected. Independent trusted CI reference and offline evidence auditor with actual preflight and synthetic positive/negative tests. [Engineering report](ENGINEERING_V35_8D4D2H_47.md).
