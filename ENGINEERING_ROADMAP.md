@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2h.44 — Windows demolition fault convergence
+
+**PRODUCTION CANDIDATE / CI PENDING / SERIES OPEN.** Parent75/76; strength462/462 exhaustive PASS, Clang demolition125/125 PASS, MSVC native access violation at point966. Remove fallible access snapshot return pattern; exhaustive demolition fault sweep and native phase/stack evidence. [Engineering report](ENGINEERING_V35_8D4D2H_44.md).
+
+---
+
 # Current v0.35.8d.4d.2h.43 — Late-phase strength and demolition public transaction convergence
 
 **PRODUCTION CANDIDATE / CI PENDING / SERIES OPEN.** Parent75/75 PASS, genuine populated burial679/679 exhaustive and isolated geological failure126/126 sampled, cumulative9182. Propagate strict scheduler demolition internal errors; Stage571 actual strength and demolition public-tick faults. [Engineering report](ENGINEERING_V35_8D4D2H_43.md).

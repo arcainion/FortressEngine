@@ -30,6 +30,13 @@ struct Recipe { int first, second, output, ticks; };
 constexpr Recipe recipes[]={{1,0,0,30},{1,0,3,30},{3,3,4,30},{2,5,6,100},{6,6,7,150},{8,0,9,20},{9,0,10,50},{9,0,11,50}};
 constexpr bool accepts(int kind,int slot,int type){return (kind==0&&slot==0&&type==3)||type==(slot?recipes[kind].second:recipes[kind].first);}
 }
+// Opt-in test diagnostic only: no allocation, persistent state, or ABI.
+#ifdef FE_DEMOLITION_FAULT_TRACE
+static thread_local const char* demolition_fault_site="outside demolition";
+#define FE_DEMOLITION_SITE(label) (demolition_fault_site=(label))
+#else
+#define FE_DEMOLITION_SITE(label) ((void)0)
+#endif
 static void collect_demolition_hazards(DFWorld* w);
 static void schedule_bridge_spans(DFWorld* w);
 // Supply outer envelope geometry to nested legacy validation on this thread only.
@@ -236,10 +243,11 @@ struct DFWorld {
    if(job.progress+1<demolitionTicks){++job.progress;return true;}
    // Autonomous commits are reproduced by ticks, not external journal commands.
    struct RestoreRecording{DFWorld* w;bool old;~RestoreRecording(){w->recording=old;}} restore{this,recording};recording=false;
+   FE_DEMOLITION_SITE("authoritative_commit");
    int rc=df_deconstruct_structural_construction(this,p[0],p[1],p[2]);
    if(rc==-3&&strict_demolition_tick_atomicity())throw std::bad_alloc();
    if(rc){auto q=demolitionJobs.find(target);if(q!=demolitionJobs.end())reset_demolition(q->second);}
-   return true;
+   FE_DEMOLITION_SITE("authoritative_commit_return");return true;
   }return false;
  }
  void reconcile_demolition(){if(!scheduledDemolition)return;for(auto it=demolitionJobs.begin();it!=demolitionJobs.end();){auto& job=it->second;if(!demolition_identity(it->first,job)){it=demolitionJobs.erase(it);continue;}if(job.worker&&(!demolitionWorked.count(job.worker)||demolition_rescue_reserved(job.worker)||!dwarves[job.worker-1].health||(burial&&burial->buried(job.worker))))reset_demolition(job);++it;}}
@@ -6559,8 +6567,11 @@ struct DemolitionAccessSnapshot {
  std::vector<int> workerRoots;
  std::map<int,int> stockpiles, workshops;
 };
-static DemolitionAccessSnapshot demolition_access(DFWorld* q){
- DemolitionAccessSnapshot a;q->ensure_connectivity();a.workerRoots.assign(q->dwarves.size(),-1);
+// Construct the map-bearing snapshot in the caller. Optional named-return
+// elision is not a resource guarantee: MSVC node-container moves may allocate
+// sentinel nodes. Do not move a partially constructed snapshot during unwind.
+static void demolition_access(DFWorld* q,DemolitionAccessSnapshot& a){
+ q->ensure_connectivity();a.workerRoots.assign(q->dwarves.size(),-1);
  // In coupled mode, ordinary connectivity is insufficient: a geometrically
  // redundant route may cross a hot cell. Label only heat-safe components.
  std::vector<int> safeRoots;if(q->coupledHeat)safeRoots.assign(q->tiles.size(),-1);
@@ -6570,7 +6581,6 @@ static DemolitionAccessSnapshot demolition_access(DFWorld* q){
  auto add=[&](auto& map,int tile){int r=root(tile);if(r>=0){auto it=map.find(r);if(it==map.end()||tile<it->second)map[r]=tile;}};
  for(int t:q->structuralStockpiles)if(!q->structuralWorkshops.count(t)&&t!=q->kitchen)add(a.stockpiles,t);
  for(const auto& e:q->structuralWorkshops)if(!DFWorld::is_construction(e.second.recipe))add(a.workshops,e.first);
- return a;
 }
 static void demolition_access_losses(const DFWorld* w,const DemolitionAccessSnapshot& before,const DemolitionAccessSnapshot& after,std::vector<DFDeconstructionReservationLoss>& losses){
  // Group by old component, then new component. Lowest worker ID in each
@@ -6598,17 +6608,23 @@ static int32_t preview_deconstruction(const DFWorld* w,int32_t x,int32_t y,int32
   auto detail=[&](uint32_t kind,int id,int from,int to){if(!details)return;auto a=w->pos(from),b=w->pos(to);details->push_back({kind,id,a[0],a[1],a[2],b[0],b[1],b[2]});};
   // Hazard discovery evaluates an unchanged source world for each target. Only
   // that batch may reuse serialized bytes; every candidate still gets a fresh clone.
+  FE_DEMOLITION_SITE("preview_save");
   std::vector<uint8_t> local;auto& bytes=sharedCheckpoint?*sharedCheckpoint:local;
   if(bytes.empty()){uint32_t size=0;if(df_save_size(w,&size))return -3;std::vector<uint8_t> fresh(size);if(df_save(w,fresh.data(),size))return -3;bytes.swap(fresh);if(snapshots)++*snapshots;}
+  FE_DEMOLITION_SITE("preview_load");
   std::unique_ptr<DFWorld> probe(df_load(bytes.data(),uint32_t(bytes.size())));if(!probe)return -3;
+  FE_DEMOLITION_SITE("preview_reservations_before");
   std::vector<DFDeconstructionReservationLoss> old;
   std::vector<size_t> supportedConstruction;
   if(losses){old=demolition_reservations(w);if(w->productionDemolition){
    for(const auto& r:old)if(r.kind==9){size_t i=r.worker-1;int stage=probe->items[probe->hauling[i]].destination;if(probe->construction_terrain_clear(stage))supportedConstruction.push_back(i);}
   }}
-  DemolitionAccessSnapshot priorAccess;if(losses&&w->egressDemolition)priorAccess=demolition_access(probe.get());
+  FE_DEMOLITION_SITE("preview_access_before");
+  DemolitionAccessSnapshot priorAccess;if(losses&&w->egressDemolition)demolition_access(probe.get(),priorAccess);
   // Preview already owns a disposable world; no nested rollback image.
+  FE_DEMOLITION_SITE("preview_deconstruct");
   int rc=deconstruct_construction_unchecked(probe.get(),x,y,z);if(rc)return rc;
+  FE_DEMOLITION_SITE("preview_gravity");
   std::vector<int> beforeTiles;beforeTiles.reserve(probe->items.size());
   for(const auto& item:probe->items)beforeTiles.push_back(item.tile);
   probe->resolve_surface_gravity();
@@ -6626,7 +6642,7 @@ static int32_t preview_deconstruction(const DFWorld* w,int32_t x,int32_t y,int32
   if(losses){
    // This additional reconciliation is isolated and does not change the legacy
    // aggregate preview or the authoritative world's time, RNG or reservations.
-   probe->reconcile_hauling();
+   FE_DEMOLITION_SITE("preview_reconcile");probe->reconcile_hauling();
    // A pending construction may lose its support without any live dependent
    // structure collapsing or its staging tile becoming disconnected. Mirror
    // haul()'s terrain check for newly unsupported reservations on the clone.
@@ -6637,13 +6653,13 @@ static int32_t preview_deconstruction(const DFWorld* w,int32_t x,int32_t y,int32
     const auto& d=probe->dwarves[i];int a=probe->index(d.x,d.y,d.z),b=probe->items[probe->nutrition[i]].tile;
     if(!d.health||(probe->burial&&probe->burial->buried(uint32_t(i+1)))||!probe->pass(a)||!probe->pass(b)||!probe->connected(a,b))probe->release_nutrition(i);
    }
-   auto now=demolition_reservations(probe.get());
+   FE_DEMOLITION_SITE("preview_reservations_after");auto now=demolition_reservations(probe.get());
    auto less=[](const auto& a,const auto& b){return std::tie(a.kind,a.worker,a.subject)<std::tie(b.kind,b.worker,b.subject);};
    std::set_difference(old.begin(),old.end(),now.begin(),now.end(),std::back_inserter(*losses),less);
    if(std::count_if(losses->begin(),losses->end(),[](const auto& r){return r.kind<=5;})!=result.rescue_assignments_lost)return -3;
-   if(w->egressDemolition){demolition_access_losses(w,priorAccess,demolition_access(probe.get()),*losses);std::sort(losses->begin(),losses->end(),less);}
+   if(w->egressDemolition){FE_DEMOLITION_SITE("preview_access_after");DemolitionAccessSnapshot afterAccess;demolition_access(probe.get(),afterAccess);FE_DEMOLITION_SITE("preview_access_losses");demolition_access_losses(w,priorAccess,afterAccess,*losses);std::sort(losses->begin(),losses->end(),less);}
   }
-  *out=result;return 0;
+  FE_DEMOLITION_SITE("preview_destroy");*out=result;return 0;
  }catch(...){return -3;}
 }
 // Bounded, rotating dependent-region discovery. Direct targets always remain
@@ -7842,11 +7858,12 @@ int32_t DF_CALL df_step(DFWorld* w,uint32_t n){
   // geological exposure risks at entry. This conservative admission is
   // not a proof of all later-phase or arbitrary first-burial mechanisms.
   // Multi-tick calls retain their successfully committed prefix.
+  FE_DEMOLITION_SITE("tick_admission");
   if(w->strictRepairClaims&&w->concurrentDisasterRecovery&&w->debrisImpact&&
      w->generalizedFrontierRecovery&&w->burial&&
      (w->burial->size()||w->strict_falling_impact_pending()||w->strict_structural_impact_pending()||w->strict_late_structural_impact_pending())){
-   DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
-   try{int rc=advance();if(rc){*w=std::move(backup);return rc;}}
+   FE_DEMOLITION_SITE("tick_backup");DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
+   FE_DEMOLITION_SITE("tick_advance");try{int rc=advance();if(rc){*w=std::move(backup);return rc;}}
    catch(...){*w=std::move(backup);throw;}
   }else{int rc=advance();if(rc)return rc;}
  }return 0;}catch(...){return -3;}
