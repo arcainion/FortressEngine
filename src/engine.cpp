@@ -863,7 +863,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   for(auto e:constructionTargets){int r=completed_built_recipe(e.second);if(r&&!builtKits.count(e.second))return false;}
   return true;
  }
- bool audit_logistics()const{if(!strict_repair_claims_valid()||!natural_stairs_valid()||!terrain_access_record_valid()||!gravity_delivery_valid()||!clearance_ownership_valid()||!salvage_project_valid()||!audit_pending_infrastructure()||!audit_built_kits()||!audit_column_kits()||!logisticsAudit||logistics.size()!=dwarves.size()||hauling.size()!=dwarves.size())return false;std::set<int> owned,dests;for(size_t i=0;i<hauling.size();++i){int id=hauling[i];const auto& l=logistics[i];if(l.phase>4||l.start>l.updated||l.updated>s.tick||l.reason>4)return false;if(l.phase){if(!l.uid||l.uid>=nextUid||l.worker!=uint32_t(dwarves[i].id)||l.source<0||l.destination<0||l.source>=int(tiles.size())||l.destination>=int(tiles.size())||l.target< -1||l.target>=int(tiles.size())||(l.phase==4)!=(l.reason!=0))return false;}else if(l.uid||l.worker||l.start||l.updated||l.source!=-1||l.destination!=-1||l.target!=-1||l.reason)return false;if(id<0){if(l.phase==1||l.phase==2)return false;continue;}if(id>=int(items.size())||!owned.insert(id).second)return false;const auto& v=items[id];if(v.type<1||v.type>11||v.worker!=dwarves[i].id||v.state!=int(l.phase)||(v.state!=1&&v.state!=2)||v.uid!=int(l.uid)||v.destination!=l.destination||!dests.insert(v.destination).second||!structuralStockpiles.count(v.destination)||freeStockpiles.count(v.destination)||looseItems.count(id)||materialAvailable[v.type].count(id))return false;if(v.state==2&&v.tile!=index(dwarves[i].x,dwarves[i].y,dwarves[i].z))return false;if(structuralWorkshops.count(v.destination)&&strict_repair_kit_blocked(id,v.destination))return false;}for(auto h:smeltHeld){if(h.second<0||h.second>=int(items.size())||!owned.insert(h.second).second||!dests.count(h.first))return false;const auto& v=items[h.second];if(v.type<1||v.type>11||v.state!=13||v.worker||v.destination!=-1||looseItems.count(h.second)||materialAvailable[v.type].count(h.second))return false;}for(size_t i=0;i<items.size();++i)if((items[i].state==1||items[i].state==2||items[i].state==13)&&!owned.count(int(i)))return false;return true;}
+ bool audit_logistics()const{if(!explicit_construction_ownership_valid()||!strict_repair_claims_valid()||!natural_stairs_valid()||!terrain_access_record_valid()||!gravity_delivery_valid()||!clearance_ownership_valid()||!salvage_project_valid()||!audit_pending_infrastructure()||!audit_built_kits()||!audit_column_kits()||!logisticsAudit||logistics.size()!=dwarves.size()||hauling.size()!=dwarves.size())return false;std::set<int> owned,dests;for(size_t i=0;i<hauling.size();++i){int id=hauling[i];const auto& l=logistics[i];if(l.phase>4||l.start>l.updated||l.updated>s.tick||l.reason>4)return false;if(l.phase){if(!l.uid||l.uid>=nextUid||l.worker!=uint32_t(dwarves[i].id)||l.source<0||l.destination<0||l.source>=int(tiles.size())||l.destination>=int(tiles.size())||l.target< -1||l.target>=int(tiles.size())||(l.phase==4)!=(l.reason!=0))return false;}else if(l.uid||l.worker||l.start||l.updated||l.source!=-1||l.destination!=-1||l.target!=-1||l.reason)return false;if(id<0){if(l.phase==1||l.phase==2)return false;continue;}if(id>=int(items.size())||!owned.insert(id).second)return false;const auto& v=items[id];if(v.type<1||v.type>11||v.worker!=dwarves[i].id||v.state!=int(l.phase)||(v.state!=1&&v.state!=2)||v.uid!=int(l.uid)||v.destination!=l.destination||!dests.insert(v.destination).second||!structuralStockpiles.count(v.destination)||freeStockpiles.count(v.destination)||looseItems.count(id)||materialAvailable[v.type].count(id))return false;if(v.state==2&&v.tile!=index(dwarves[i].x,dwarves[i].y,dwarves[i].z))return false;if(structuralWorkshops.count(v.destination)&&strict_repair_kit_blocked(id,v.destination))return false;}for(auto h:smeltHeld){if(h.second<0||h.second>=int(items.size())||!owned.insert(h.second).second||!dests.count(h.first))return false;const auto& v=items[h.second];if(v.type<1||v.type>11||v.state!=13||v.worker||v.destination!=-1||looseItems.count(h.second)||materialAvailable[v.type].count(h.second))return false;}for(size_t i=0;i<items.size();++i)if((items[i].state==1||items[i].state==2||items[i].state==13)&&!owned.count(int(i)))return false;return true;}
 
  std::map<int,int> constructionTargets; // staging -> explicit target
  // Inclusive canonical bank endpoints. Existing workshops/kits own each segment.
@@ -1516,6 +1516,21 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  void release_smelt(int b){auto range=smeltHeld.equal_range(b);for(auto h=range.first;h!=range.second;++h){int id=h->second;auto& v=items[id];v.state=v.storedInput&&structuralStockpiles.count(v.tile)?3:0;v.storedInput=false;v.worker=0;v.destination=-1;if(pass(v.tile)){material_insert(v.type,id);if(v.state==0)looseItems.insert(id);}}smeltHeld.erase(b);}
  bool held_at(int b,int a,bool storedOnly=false)const{auto range=smeltHeld.equal_range(b);for(auto h=range.first;h!=range.second;++h){const auto& v=items[h->second];if(v.tile==a&&(!storedOnly||v.storedInput))return true;}return false;}
  int construction_target(int staging)const{if(staging<0||staging>=int(tiles.size()))return -1;auto it=constructionTargets.find(staging);if(it!=constructionTargets.end())return it->second;auto p=pos(staging);return index(p[0]+1,p[1],p[2]);}
+ // Explicit project identity is the target; the staging tile is its current
+ // worksite, not an independent project. Keep legacy implicit workshops distinct.
+ int explicit_construction_stage(int target)const{
+  if(target<0||target>=int(tiles.size()))return -1;
+  for(const auto& e:constructionTargets)if(e.second==target)return e.first;
+  return -1;
+ }
+ bool explicit_construction_ownership_valid()const{
+  for(const auto& e:constructionTargets){
+   if(e.first<0||e.first>=int(tiles.size())||e.second<0||e.second>=int(tiles.size())||e.first==e.second)return false;
+   auto job=structuralWorkshops.find(e.first);
+   if(job==structuralWorkshops.end()||!is_construction(job->second.recipe)||!structuralStockpiles.count(e.first)||explicit_construction_stage(e.second)!=e.first)return false;
+  }
+  return true;
+ }
  bool construction_owned(int target,int except=-1)const{for(const auto& e:structuralWorkshops)if(e.first!=except&&is_construction(e.second.recipe)&&construction_target(e.first)==target)return true;return false;}
  // Local support screening, not a structural stress solver. A bridge tile spans one cell between two banks.
  // Implicit directed support graph: each solid node depends on the solid immediately below.
@@ -5412,6 +5427,9 @@ int32_t DF_CALL df_designate_structural_kitchen(DFWorld* w,int32_t x,int32_t y,i
 int32_t DF_CALL df_designate_structural_workshop(DFWorld* w,int32_t recipe,int32_t x,int32_t y,int32_t z){if(!w||recipe>7||!DFWorld::structural_recipe(recipe).ticks)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->strictRepairClaims&&DFWorld::is_construction(recipe))return -2;if(w->terrain_footprint_reserved(a))return -2;auto it=w->structuralWorkshops.find(a);if(it!=w->structuralWorkshops.end())return it->second.recipe==recipe?0:-2;if(w->bridge_span(a).first>=0||(recipe==7&&w->bridge_span(w->construction_target(a)).first>=0)||(recipe==7&&(!w->construction_clear(a)||w->construction_owned(w->construction_target(a))))||w->construction_owned(a)||!w->structuralNutrition||w->structuralWorkshops.size()>=w->workshop_limit()||w->structuralStockpiles.count(a)||!w->pass(a)||w->tiles[a].stairs)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->structuralWorkshops.emplace(a,DFWorld::StructuralWorkshop{recipe});try{w->structuralStockpiles.insert(a);w->free_destination_insert(a);}catch(...){w->structuralWorkshops.erase(a);w->structuralStockpiles.erase(a);w->free_destination_erase(a);throw;}if(recipe>=3)w->extendedCrafting=true;if(DFWorld::structural_recipe(recipe).second)w->multiCrafting=true;if(recipe==6)w->quantityCrafting=true;w->structural_restart();if(w->recording)w->journal.push_back({w->s.tick,76,recipe,a,0});return 0;}catch(...){return -3;}}
 static int construction_pair_preflight(const DFWorld* w,int target,int staging,int recipe,bool ledge,bool reclaim){
  if(!w||!DFWorld::is_construction(recipe)||target<0||staging<0||target>=int(w->tiles.size())||staging>=int(w->tiles.size()))return -1;
+ // Never overwrite a competing explicit worksite even if its derived
+ // free-destination index is stale. Reclaim applies only to clearance stock.
+ if(w->constructionTargets.count(staging)||w->structuralWorkshops.count(staging)||w->explicit_construction_stage(target)>=0)return -2;
  if(w->terrain_footprint_reserved(target)||w->terrain_footprint_reserved(staging))return -2;
  auto t=w->pos(target),a=w->pos(staging);if((recipe==8||recipe==10)&&t[2]+1>=w->c.levels)return -2;if((recipe==9||recipe==10)&&t[2]==0)return -2;if((t[2]!=a[2]||std::abs(t[0]-a[0])+std::abs(t[1]-a[1])!=1)&&!(ledge&&w->salvage_ledge_geometry(target,staging,recipe)&&w->salvage_ledge_safe(target,staging)))return -2;
  auto span=w->bridge_span(target);bool planned=span.first>=0;
@@ -6205,7 +6223,8 @@ int32_t DF_CALL df_remove_structural_stockpile(DFWorld* w,int32_t x,int32_t y,in
 int32_t DF_CALL df_get_construction_provenance(const DFWorld* w,int32_t x,int32_t y,int32_t z,int32_t* recipe,int32_t* uid){
  if(!w||!recipe||!uid||recipe==uid)return -1;int target=w->index(x,y,z);if(target<0)return -1;
  if(!w->generalReconstruction)return -2;*recipe=0;*uid=0;
- for(auto e:w->constructionTargets){if(e.second!=target)continue;auto& job=w->structuralWorkshops.at(e.first);*recipe=job.recipe;
+ int stage=w->explicit_construction_stage(target);
+ if(stage>=0){auto it=w->structuralWorkshops.find(stage);if(it==w->structuralWorkshops.end()||!DFWorld::is_construction(it->second.recipe))return -2;const auto& job=it->second;*recipe=job.recipe;
   auto b=w->builtKits.find(target);if(b!=w->builtKits.end()){*uid=w->public_id(b->second.item);return b->second.destroyed?(job.orders?4:3):2;}
   auto p=w->pendingInfrastructureRepair.find(target);if(p!=w->pendingInfrastructureRepair.end()){*uid=w->public_id(p->second);return 4;}
   const auto& kits=job.recipe==14?w->columnKits:w->surfaceKits;auto k=kits.find(target);
@@ -6219,7 +6238,7 @@ static int32_t abandon_construction_unchecked(DFWorld* w,int32_t x,int32_t y,int
  if(!w)return -1;int target=w->index(x,y,z);if(target<0)return -1;
  int recipe=0,uid=0,status=df_get_construction_provenance(w,x,y,z,&recipe,&uid);
  if(status<0)return status;if(status==0)return 0;if(status==2)return -2;
- int stage=-1;for(auto e:w->constructionTargets)if(e.second==target){stage=e.first;break;}
+ int stage=w->explicit_construction_stage(target);
  if(stage<0)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
   // Release active input ownership before removing the workshop and stockpile.

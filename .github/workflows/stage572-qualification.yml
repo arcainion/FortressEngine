@@ -1,15 +1,7 @@
 name: Stage572 frozen 2h platform preparation
+# Historical v2h.49 reference. New source candidates need a new contract.
+# Manual runs on master rebuild the exact accepted historical checkout.
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'Qualify-WindowsUnity-2h.ps1'
-      - 'validation/stage571/**'
-      - 'validation/stage572/**'
-      - 'validation/stage573/**'
-      - '.github/workflows/stage572-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,6 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: 9ea75857fa63c2373ef192e4c2a34b8a590297e9
       - name: Verify exact current qualification inputs (no Unity execution)
         shell: pwsh
         run: |

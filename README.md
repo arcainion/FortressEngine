@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.1 — Explicit site ownership and competing construction qualification
+
+**PRODUCTION CANDIDATE / CI PENDING / SERIES OPEN.** v2h.51 Stage574 19/19 PASS. Central explicit target-to-worksite ownership, admission and audit; new Stage575 shortage/cancellation and concurrent reservations fixtures with checkpoint/replay. Existing ABI/persistence unchanged; historical platform scope retained. [Engineering report](ENGINEERING_V35_8D4D2I_1.md).
+
+---
+
 # Current v0.35.8d.4d.2h.51 — Formal owner-approved series closure
 
 **CLOSED_OWNER_APPROVED / TECHNICAL GATES PASS / STAGE574 RECORD CI PENDING.** Explicit owner provenance and scoped memory acceptance received 2026-12-14. Frozen feature225 ABI1 envelope172 journal210; 76/76 native workflows, 13495 fault positions, Windows 589/589, 433 native and managed replays, Unity standalone and scoped memory PASS_RECORDED. Total rollback memory OPEN_SCOPED. Production and historical receipts unchanged. [Closure report](ENGINEERING_V35_8D4D2H_51.md) · [Closure record](validation/stage574/series-closure.json).
