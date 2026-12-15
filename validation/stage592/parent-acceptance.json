@@ -1,0 +1,28 @@
+{
+  "release": "0.35.8d.4d.2i.22",
+  "parent": "5fef8cb5f7d5ab94842d030f037db29e7416e2cc",
+  "stage591": {
+    "run": 49507767358,
+    "clang_job": 152414275943,
+    "msvc_job": 152414276518,
+    "runtime_pass": 6,
+    "runtime_total": 6,
+    "clang_rollback": 847,
+    "msvc_rollback": 1764,
+    "original_setup_root_cause": "UNCONFIRMED",
+    "reconstruction_tick": 363,
+    "recipe_uids": [
+      7,
+      3,
+      4,
+      8,
+      5,
+      1,
+      2
+    ]
+  },
+  "ageing": "admission_ordinal_saturate_255",
+  "new_journal": 229,
+  "abi_changed": false,
+  "current_ci": "PENDING"
+}

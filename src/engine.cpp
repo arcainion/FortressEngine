@@ -6748,11 +6748,43 @@ static int32_t enqueue_shared_group(DFWorld* w,uint32_t priority,const SharedGro
   }catch(...){*w=std::move(backup);return -3;}
  }catch(...){return -3;}
 }
-static int32_t acquire_shared_group(DFWorld* w,uint32_t id){
+// Global arbitration considers complete physical groups, not individual
+// per-stage winners. Age is measured in later successful project admissions,
+// so the existing canonical project sequence is sufficient for replay.
+static uint32_t next_global_shared_group(const DFWorld* w){
+ if(!w||!w->sharedStaging||!w->constructionProjects)return 0;
+ using SS=fortress::SharedStagingRequests::State;
+ constexpr size_t slots=fortress::ConstructionProjects::record_limit+1;
+ std::array<uint32_t,slots> counts{};
+ std::array<bool,slots> possible{};
+ const size_t used=w->structuralWorkshops.size(),limit=w->workshop_limit();
+ if(used>=limit)return 0;
+ for(const auto& e:w->constructionProjects->records())
+  possible[e.first]=w->constructionProjects->ready(e.first)&&e.second.targets.size()<=limit-used;
+ for(const auto& e:w->sharedStaging->records()){
+  const auto& q=e.second;if(!possible[q.project])continue;
+  if(q.state!=SS::queued||w->sharedStaging->lease(q.stage)||
+     construction_pair_preflight(w,int(q.target),int(q.stage),int(q.recipe),false,false)){
+   possible[q.project]=false;continue;
+  }
+  ++counts[q.project];
+ }
+ uint32_t best=0,score=0;
+ for(const auto& e:w->constructionProjects->records()){
+  const auto& p=e.second;
+  if(!possible[p.id]||!counts[p.id]||counts[p.id]!=p.targets.size())continue;
+  const uint32_t age=w->constructionProjects->next_id()-1-p.id;
+  const uint32_t effective=std::min(255u,p.priority+age);
+  if(!best||effective>score){best=p.id;score=effective;}
+ }
+ return best;
+}
+static int32_t acquire_shared_group(DFWorld* w,uint32_t id,bool global=false){
  if(!w||!id)return -1;if(!w->sharedStaging||!w->constructionProjects->ready(id))return -2;
  using SS=fortress::SharedStagingRequests::State;
  try{
-  auto eligible=[&](const fortress::SharedStagingRequests::Request& q)noexcept{return w->constructionProjects->ready(q.project);};
+  if(global&&next_global_shared_group(w)!=id)return -2;
+  auto eligible=[&](const fortress::SharedStagingRequests::Request& q)noexcept{return global?q.project==id:w->constructionProjects->ready(q.project);};
   std::array<uint32_t,32> requests{};size_t count=0;
   for(const auto& e:w->sharedStaging->records())if(e.second.project==id){
    auto q=e.second;if(count>=requests.size()||q.state!=SS::queued||w->sharedStaging->next_eligible(q.stage,eligible)!=q.id)return -2;
@@ -6771,7 +6803,7 @@ static int32_t acquire_shared_group(DFWorld* w,uint32_t id){
    }
    w->recording=record;
    if(!w->audit_logistics()){*w=std::move(backup);return -3;}
-   if(record)w->journal.push_back({w->s.tick,227,int32_t(id),0,0});return 0;
+   if(record)w->journal.push_back({w->s.tick,global?229:227,int32_t(id),0,0});return 0;
   }catch(...){*w=std::move(backup);return -3;}
  }catch(...){return -3;}
 }
@@ -8840,6 +8872,7 @@ DFWorld* DF_CALL df_replay(const uint8_t* checkpoint,uint32_t size,const DFComma
  case 225:case 226:return nullptr;
  case 227:if(c.a>0&&!c.b&&!c.c)result=acquire_shared_group(w.get(),uint32_t(c.a));break;
  case 228:if(c.a>0&&!c.b&&!c.c)result=cancel_shared_group(w.get(),uint32_t(c.a));break;
+ case 229:if(c.a>0&&!c.b&&!c.c)result=acquire_shared_group(w.get(),uint32_t(c.a),true);break;
  case 211:if(!c.a&&!c.b&&!c.c)result=enable_construction_projects(w.get());break;
  case 212:{
   if(c.a<0||c.a>255||c.b<1||c.b>32||c.c<0||c.c>64||c.b+c.c>count-i-1)return nullptr;

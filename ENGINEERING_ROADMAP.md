@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.22 — Global shared-staging arbitration candidate
+
+**PARENT STAGE591 6/6 PASS / 2611/2611 MIGRATION ALLOCATION ROLLBACKS / PRIOR SETUP ROOT CAUSE UNCONFIRMED / CI PENDING.** Stage592 original cold versus diagnostic-preflight fixture repeatability, global feasible group selection, admission-ordinal ageing and 256-project history. Journal229 opt-in operation; legacy arbitration unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_22.md).
+
+---
+
 # Current v0.35.8d.4d.2i.21 — Stage591 fixture recovery instrumentation
 
 **PARENT 89/90 WORKFLOWS PASS / STAGE591 0/4 RUNTIME PASS / ROOT CAUSE NOT YET ISOLATED / CI PENDING.** Both native builds passed; common setup failed before migration. Retain full handover and fault gates; add precise setup diagnostics and independent root-only/historical-peer/full-peer controls. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_21.md).
