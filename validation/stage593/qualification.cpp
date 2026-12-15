@@ -1,6 +1,12 @@
 #define FE_STAGE584_NO_MAIN
 #include "../stage584/qualification.cpp"
 
+// Explicitly route array allocations through the inherited fault injector.
+// Do not depend on the platform CRT's default new[] forwarding behaviour.
+void* operator new[](std::size_t n){return ::operator new(n);}
+void operator delete[](void* p) noexcept{::operator delete(p);}
+void operator delete[](void* p,std::size_t n) noexcept{::operator delete(p,n);}
+
 static int stage593_history(){
  DFConfig cfg{48,48,8,4,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);
  CHECK(!origin.empty()&&!df_journal_begin(n)&&stage584_modes(n)&&!enable_shared_staging(n));
@@ -49,6 +55,21 @@ static int stage593_indirect(){
  const SharedGroupSite sites[]={{2379,2380,7},{target,stage,11}};
  uint32_t id=0;CHECK(!enqueue_shared_group(n,1,sites,2,nullptr,0,&id)&&id==1);
  auto cp=snap(n);auto restore=[&](){return World(df_load(cp.data(),uint32_t(cp.size())),df_destroy);};
+ // Independent cold boundary probes: require the first allocation to
+ // propagate as bad_alloc, with no publication or journal mutation.
+ auto boundary=[&](const char* phase,auto query){
+  World probe=restore();if(!probe||snap(probe.get())!=cp||df_journal_begin(probe.get()))return false;
+  bool caught=false;
+  arm_lifecycle_fault(phase,0);
+  try{query(probe.get());}catch(const std::bad_alloc&){caught=true;}catch(...){disarm_lifecycle_fault();return false;}
+  disarm_lifecycle_fault();
+  bool ok=caught&&snap(probe.get())==cp&&df_journal_count(probe.get())==0&&stage584_clean(probe.get())&&next_global_shared_group(probe.get())==id;
+  if(ok)std::cout<<"Stage593 boundary "<<phase<<" allocation0=PASS\n";
+  return ok;
+ };
+ CHECK(boundary("indirect_ground_query",[&](DFWorld* q){(void)q->global_graph_grounded(q->neighbors(target)[4]);}));
+ CHECK(boundary("indirect_infrastructure_query",[&](DFWorld* q){(void)q->global_infrastructure_supported(target,11);}));
+ CHECK(boundary("indirect_group_selection",[](DFWorld* q){(void)next_global_shared_group(q);}));
  World control=restore();CHECK(control&&snap(control.get())==cp&&!df_journal_begin(control.get()));
  size_t start=scalar_allocations;int rc=acquire_shared_group(control.get(),id,true);size_t count=scalar_allocations-start;
  CHECK(!rc&&count>0&&stage584_clean(control.get()));

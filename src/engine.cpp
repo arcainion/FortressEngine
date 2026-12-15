@@ -1722,17 +1722,28 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   auto bank=[&](int b){return b>=0&&!solid(b)&&direct_foundation_proof(b);};
   return (bank(ns[0])&&bank(ns[1]))||(bank(ns[2])&&bank(ns[3]));
  }
+ // Uncached FIFO traversal: -2 is unseen, -1 is the end of the
+ // queue, and every other value is the next visited tile. A tile is
+ // enqueued once. One throwing array allocation, no STL growth or
+ // container-proxy allocation; scratch is never published to the world.
+ struct GlobalSupportFrontier {
+  std::unique_ptr<int[]> links;
+  int first=-1,last=-1;
+  explicit GlobalSupportFrontier(size_t n):links(new int[n]){std::fill_n(links.get(),n,-2);}
+  bool unseen(int a)const noexcept{return links[a]==-2;}
+  void push(int a)noexcept{links[a]=-1;if(last<0)first=a;else links[last]=a;last=a;}
+  int next(int a)const noexcept{return links[a];}
+ };
  bool global_graph_grounded(int a)const{
   if(a<0||a>=int(tiles.size())||!solid(a)||destroyedColumns.count(a))return false;
   for(int b=a;b>=0;b=neighbors(b)[4]){
    if(!solid(b)||destroyedColumns.count(b))break;
    if(pos(b)[2]==0)return true;
   }
-  std::vector<uint8_t> seen(tiles.size(),0);std::vector<int> pending;
-  seen[a]=1;pending.push_back(a);
-  for(size_t i=0;i<pending.size();++i){
-   int b=pending[i];if(pos(b)[2]==0)return true;auto ns=neighbors(b);
-   for(int k=0;k<5;++k){int n=ns[k];if(n>=0&&!seen[n]&&solid(n)&&!destroyedColumns.count(n)){seen[n]=1;pending.push_back(n);}}
+  GlobalSupportFrontier pending(tiles.size());pending.push(a);
+  for(int b=pending.first;b>=0;b=pending.next(b)){
+   if(pos(b)[2]==0)return true;auto ns=neighbors(b);
+   for(int k=0;k<5;++k){int n=ns[k];if(n>=0&&pending.unseen(n)&&solid(n)&&!destroyedColumns.count(n))pending.push(n);}
   }
   return false;
  }
@@ -1761,12 +1772,12 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    // As in the reference graph, the candidate itself may not yet exist.
    // Try its anchor before allocating the lateral surface search.
    if(anchor(a,recipe))return true;
-   std::vector<uint8_t> seen(tiles.size(),0);std::vector<int> pending;seen[a]=1;pending.push_back(a);
-   for(size_t i=0;i<pending.size();++i){
-    int b=pending[i],r=b==a?recipe:constructed_surface(b);
+   GlobalSupportFrontier pending(tiles.size());pending.push(a);
+   for(int b=pending.first;b>=0;b=pending.next(b)){
+    int r=b==a?recipe:constructed_surface(b);
     if(r==13&&bridge_span(b).first>=0){if(global_bridge_segment_supported(b))return true;continue;}
-    if(i&&anchor(b,r))return true;
-    auto ns=neighbors(b);for(int k=0;k<4;++k){int v=ns[k];if(v>=0&&!seen[v]&&!solid(v)&&!destroyedSurfaces.count(v)&&constructed_surface(v)){seen[v]=1;pending.push_back(v);}}
+    if(b!=a&&anchor(b,r))return true;
+    auto ns=neighbors(b);for(int k=0;k<4;++k){int v=ns[k];if(v>=0&&pending.unseen(v)&&!solid(v)&&!destroyedSurfaces.count(v)&&constructed_surface(v))pending.push(v);}
    }
    return false;
   }
@@ -2490,6 +2501,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  int inspect_world_loads_incremental(fortress::load::WorldSnapshot& out,size_t* propagated=nullptr) const noexcept;
  int inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot* out,fortress::load::OverloadCandidate* selected,size_t* propagated,size_t publicationBudget=dynamicLoadPublicationBudget,size_t scratchBudget=dynamicLoadScratchBudget,size_t pageLimitOverride=0,bool sourcePreflight=true) const noexcept;
  int constructed_surface(int a)const{for(auto e:constructionTargets){if(e.second!=a)continue;auto w=structuralWorkshops.find(e.first);if(w!=structuralWorkshops.end()&&!w->second.orders&&w->second.recipe>=11&&w->second.recipe<=13)return w->second.recipe;}return 0;}
+ bool global_walkable(int a)const{if(!pass(a))return false;if(!surfaceNavigation)return true;if(tiles[a].stairs||pos(a)[2]==0||solid(neighbors(a)[4]))return true;int recipe=constructed_surface(a);return recipe&&!destroyedSurfaces.count(a)&&global_infrastructure_supported(a,recipe);}
  bool walkable(int a)const{if(!pass(a))return false;if(!surfaceNavigation)return true;if(tiles[a].stairs||pos(a)[2]==0||solid(neighbors(a)[4]))return true;int recipe=constructed_surface(a);return recipe&&!destroyedSurfaces.count(a)&&infrastructure_supported(a,recipe);}
  // Gravity is independent of water depth: flooded supported ground is not a void.
  int gravity_landing(int a)const{if(a<0||solid(a))return a;while(pos(a)[2]>0&&!tiles[a].stairs&&!solid(neighbors(a)[4])){int recipe=constructed_surface(a);if(recipe&&!destroyedSurfaces.count(a)&&infrastructure_supported(a,recipe))break;int b=neighbors(a)[4];if(b<0||solid(b))break;a=b;}return a;}
@@ -5619,7 +5631,7 @@ static int construction_pair_preflight(const DFWorld* w,int target,int staging,i
  auto span=w->bridge_span(target);bool planned=span.first>=0;
  if(planned&&(w->bridge_intent(span.first)!=0||recipe!=13||!w->bridge_stage(target,staging)))return -2;
  if(w->bridge_span(staging).first>=0&&(!planned||!w->bridge_deck_stage(target,staging)))return -2;
- if(!w->structuralNutrition||w->structuralWorkshops.size()>=w->workshop_limit()||(w->structuralStockpiles.count(staging)&&!(reclaim&&w->autonomousClearance.count(staging)))||(w->construction_owned(staging)&&!w->bridge_deck_stage(target,staging))||w->construction_owned(target)||!w->walkable(staging)||w->tiles[staging].stairs||!w->pass(target)||w->tiles[target].stairs||w->tiles[target].water||(w->structuralStockpiles.count(target)&&!(reclaim&&w->autonomousClearance.count(target))&&!(planned&&w->bridge_stage_site(target))))return -2;
+ if(!w->structuralNutrition||w->structuralWorkshops.size()>=w->workshop_limit()||(w->structuralStockpiles.count(staging)&&!(reclaim&&w->autonomousClearance.count(staging)))||(w->construction_owned(staging)&&!w->bridge_deck_stage(target,staging))||w->construction_owned(target)||!(directProof?w->global_walkable(staging):w->walkable(staging))||w->tiles[staging].stairs||!w->pass(target)||w->tiles[target].stairs||w->tiles[target].water||(w->structuralStockpiles.count(target)&&!(reclaim&&w->autonomousClearance.count(target))&&!(planned&&w->bridge_stage_site(target))))return -2;
  if((recipe>=11&&!w->infrastructure_supported(target,recipe,nullptr,directProof))||(w->staircaseSupport&&recipe>=8&&recipe<=10&&!w->staircase_supported(target,nullptr,directProof)))return -2;
 
  return 0;

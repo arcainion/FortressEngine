@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.26 — Indirect shared-support allocation recovery
+
+**PARENT STAGE593 5/6 PASS / MSVC INDIRECT ALLOCATION-0 TERMINATION / RECOVERY CANDIDATE / CI PENDING.** Fixed-capacity uncached FIFO support traversal, explicit array fault injection, isolated cold support/selection boundaries and preserved full acquisition sweep, history and contention gates. ABI unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_26.md).
+
+---
+
 # Current v0.35.8d.4d.2i.25 — Maximum shared staging history and contention
 
 **PARENT 91/91 PASS / STAGE592 8/8 PASS / STAGE593 CANDIDATE / CI PENDING.** Bounded single-pass cross-registry audit, two-pass global selection, uncached vector-backed indirect support, 4096-request world history, eight-project physical contention and exhaustive indirect acquisition faults. ABI unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_25.md).
