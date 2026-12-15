@@ -1562,24 +1562,38 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   if(!sharedStaging)return true;
   using SS=fortress::SharedStagingRequests::State;using PS=fortress::ConstructionProjects::State;
   if(!constructionProjects)return false;
-  // Exact one-to-one project member coverage, not request/project ID equality.
+  // Bounded per-project member masks and stages. One history pass avoids
+  // repeatedly scanning all historical requests for each project/member.
+  constexpr size_t slots=fortress::ConstructionProjects::record_limit+1;
+  struct Members {uint32_t mask=0;size_t count=0,queued=0,leased=0,terminal=0;std::array<uint32_t,32> stages{};};
+  std::array<Members,slots> coverage{};
   for(const auto& e:constructionProjects->records()){
-   const auto& p=e.second;if(p.targets.empty()||p.targets.size()>32)return false;
-   size_t members=0,queued=0,leased=0,terminal=0;
-   for(const auto& f:sharedStaging->records())if(f.second.project==p.id){
-    const auto& q=f.second;++members;
-    auto it=std::lower_bound(p.targets.begin(),p.targets.end(),q.target);
-    if(it==p.targets.end()||*it!=q.target||p.recipe_at(size_t(it-p.targets.begin()))!=q.recipe||p.priority!=q.priority)return false;
-    for(const auto& other:sharedStaging->records())if(other.first<f.first&&other.second.project==p.id&&(other.second.target==q.target||other.second.stage==q.stage))return false;
+   const auto& p=e.second;if(!p.id||p.id>=slots||p.targets.empty()||p.targets.size()>32)return false;
+  }
+  for(const auto& f:sharedStaging->records()){
+   const auto& q=f.second;
+   if(!q.project||q.project>=slots)return false;
+   const auto* project=constructionProjects->find(q.project);if(!project)return false;
+   const auto& p=*project;auto& m=coverage[q.project];
+   if(m.count>=p.targets.size()||q.target>=tiles.size()||q.stage>=tiles.size()||q.target==q.stage)return false;
+   auto it=std::lower_bound(p.targets.begin(),p.targets.end(),q.target);
+   if(it==p.targets.end()||*it!=q.target||p.recipe_at(size_t(it-p.targets.begin()))!=q.recipe||p.priority!=q.priority)return false;
+   const uint32_t bit=uint32_t(1)<<size_t(it-p.targets.begin());
+   if(m.mask&bit)return false;
+   // A group's original staging tiles must be distinct, even in history;
+   // terminal records cannot conceal an intra-group cross-role overlap.
+   if(std::binary_search(p.targets.begin(),p.targets.end(),q.stage))return false;
+   for(size_t i=0;i<m.count;++i)if(m.stages[i]==q.stage)return false;
+   m.mask|=bit;m.stages[m.count++]=q.stage;
     auto t=pos(int(q.target)),a=pos(int(q.stage));
     if(t[2]!=a[2]||std::abs(t[0]-a[0])+std::abs(t[1]-a[1])!=1)return false;
     if(q.state==SS::queued){
-     ++queued;if(p.state!=PS::draft||explicit_construction_stage(int(q.target))>=0)return false;
+     ++m.queued;if(p.state!=PS::draft||explicit_construction_stage(int(q.target))>=0)return false;
     }else if(q.state==SS::leased){
-     ++leased;if(p.state==PS::cancelled||explicit_construction_stage(int(q.target))!=int(q.stage))return false;
+     ++m.leased;if(p.state==PS::cancelled||explicit_construction_stage(int(q.target))!=int(q.stage))return false;
      auto j=structuralWorkshops.find(int(q.stage));if(j==structuralWorkshops.end()||uint32_t(j->second.recipe)!=q.recipe||!structuralStockpiles.count(int(q.stage)))return false;
     }else if(q.state==SS::completed){
-     ++terminal;const int stage=explicit_construction_stage(int(q.target));
+     ++m.terminal;const int stage=explicit_construction_stage(int(q.target));
      if(p.state!=PS::completed||stage<0||stage==int(q.stage))return false;
      auto j=structuralWorkshops.find(stage);if(j==structuralWorkshops.end()||uint32_t(j->second.recipe)!=q.recipe||!structuralStockpiles.count(stage))return false;
      // Released leases retain a durable target-keyed physical claim even
@@ -1589,13 +1603,14 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
      int provenance=df_get_construction_provenance(this,t[0],t[1],t[2],&recipe,&uid);
      if(provenance<2||provenance>4||uint32_t(recipe)!=q.recipe||uid<=0)return false;
      auto alt=pos(stage);if(t[2]!=alt[2]||std::abs(t[0]-alt[0])+std::abs(t[1]-alt[1])!=1)return false;
-    }else{++terminal;if(p.state!=PS::cancelled)return false;}
-   }
-   if(members!=p.targets.size()||(queued&&queued!=members)||(p.state==PS::cancelled&&terminal!=members))return false;
-   if(p.state==PS::draft&&leased&&!constructionProjects->ready(p.id))return false;
-   if(p.state==PS::active&&leased!=members)return false;
+    }else{++m.terminal;if(p.state!=PS::cancelled)return false;}
   }
-  for(const auto& e:sharedStaging->records())if(!constructionProjects->find(e.second.project))return false;
+  for(const auto& e:constructionProjects->records()){
+   const auto& p=e.second;const auto& m=coverage[p.id];
+   if(m.count!=p.targets.size()||(m.queued&&m.queued!=m.count)||(p.state==PS::cancelled&&m.terminal!=m.count))return false;
+   if(p.state==PS::draft&&m.leased&&!constructionProjects->ready(p.id))return false;
+   if(p.state==PS::active&&m.leased!=m.count)return false;
+  }
   return true;
  }
  bool project_members_valid()const{
@@ -1707,16 +1722,67 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   auto bank=[&](int b){return b>=0&&!solid(b)&&direct_foundation_proof(b);};
   return (bank(ns[0])&&bank(ns[1]))||(bank(ns[2])&&bank(ns[3]));
  }
- bool infrastructure_supported(int a,int recipe,std::set<int>* deps=nullptr,bool directProof=false)const{if(a<0||a>=int(tiles.size()))return false;if(recipe==13&&bridge_span(a).first>=0)return bridge_segment_supported(a,deps);
-  // Only global acquisition opts into this positive proof; all legacy
-  // callers and dependency/certificate collection retain the full path.
-  if(directProof&&!deps&&direct_infrastructure_proof(a,recipe))return true;auto touch=[&](int b){if(deps&&b>=0)deps->insert(chunk(b));};touch(a);auto ns=neighbors(a);auto grounded=[&](int b){touch(b);if(b>=0)touch(neighbors(b)[4]);return b>=0&&(pos(b)[2]==0||(foundationSupport?foundation_connected(neighbors(b)[4],deps):solid(neighbors(b)[4])));};if(graphSupport&&recipe>=11&&recipe<=13){auto anchor=[&](int b,int r){auto n=neighbors(b);if(r!=13)return grounded(b);return (grounded(n[0])&&grounded(n[1])&&!solid(n[0])&&!solid(n[1]))||(grounded(n[2])&&grounded(n[3])&&!solid(n[2])&&!solid(n[3]));};std::set<int> seen{a};std::vector<int> q{a};for(size_t i=0;i<q.size();++i){int b=q[i];touch(b);int r=b==a?recipe:constructed_surface(b);if(r==13&&bridge_span(b).first>=0){if(bridge_segment_supported(b,deps))return true;continue;}if(anchor(b,r))return true;auto n=neighbors(b);for(int k=0;k<4;++k){int v=n[k];touch(v);if(v>=0&&!solid(v)&&!destroyedSurfaces.count(v)&&constructed_surface(v)&&seen.insert(v).second)q.push_back(v);}}return false;}if(recipe==13)return (grounded(ns[0])&&grounded(ns[1])&&(fluidEnabled?!solid(ns[0]):pass(ns[0]))&&(fluidEnabled?!solid(ns[1]):pass(ns[1])))||(grounded(ns[2])&&grounded(ns[3])&&(fluidEnabled?!solid(ns[2]):pass(ns[2]))&&(fluidEnabled?!solid(ns[3]):pass(ns[3])));return grounded(a);}
+ bool global_graph_grounded(int a)const{
+  if(a<0||a>=int(tiles.size())||!solid(a)||destroyedColumns.count(a))return false;
+  for(int b=a;b>=0;b=neighbors(b)[4]){
+   if(!solid(b)||destroyedColumns.count(b))break;
+   if(pos(b)[2]==0)return true;
+  }
+  std::vector<uint8_t> seen(tiles.size(),0);std::vector<int> pending;
+  seen[a]=1;pending.push_back(a);
+  for(size_t i=0;i<pending.size();++i){
+   int b=pending[i];if(pos(b)[2]==0)return true;auto ns=neighbors(b);
+   for(int k=0;k<5;++k){int n=ns[k];if(n>=0&&!seen[n]&&solid(n)&&!destroyedColumns.count(n)){seen[n]=1;pending.push_back(n);}}
+  }
+  return false;
+ }
+ bool global_foundation_connected(int a)const{
+  return graphSupport?global_graph_grounded(a):foundation_connected(a);
+ }
+ bool global_bridge_segment_supported(int target)const{
+  auto e=bridge_span(target);int stride=0,length=0;if(!bridge_geometry(e.first,e.second,stride,length))return false;
+  auto bank=[&](int a){int below=neighbors(a)[4];return below>=0&&!solid(a)&&!tiles[a].stairs&&solid(below)&&global_foundation_connected(below);};
+  auto pier=[&](int a){int below=neighbors(a)[4];return automaticBridgeSpans&&below>=0&&completed_column(below)&&!destroyedColumns.count(below)&&bank(a);};
+  if(pier(target))return true;
+  for(int direction:{-stride,stride})for(int a=target+direction;;a+=direction){
+   if(a==(direction<0?e.first:e.second)){if(bank(a))return true;break;}
+   if(solid(a)||destroyedSurfaces.count(a)||constructed_surface(a)!=13)break;
+   if(pier(a))return true;
+  }
+  return false;
+ }
+ bool global_infrastructure_supported(int a,int recipe)const{
+  if(a<0||a>=int(tiles.size()))return false;
+  if(recipe==13&&bridge_span(a).first>=0)return global_bridge_segment_supported(a);
+  if(direct_infrastructure_proof(a,recipe))return true;
+  auto grounded=[&](int b){return b>=0&&(pos(b)[2]==0||(foundationSupport?global_foundation_connected(neighbors(b)[4]):solid(neighbors(b)[4])));};
+  auto anchor=[&](int b,int r){auto ns=neighbors(b);if(r!=13)return grounded(b);return (grounded(ns[0])&&grounded(ns[1])&&!solid(ns[0])&&!solid(ns[1]))||(grounded(ns[2])&&grounded(ns[3])&&!solid(ns[2])&&!solid(ns[3]));};
+  if(graphSupport&&recipe>=11&&recipe<=13){
+   // As in the reference graph, the candidate itself may not yet exist.
+   // Try its anchor before allocating the lateral surface search.
+   if(anchor(a,recipe))return true;
+   std::vector<uint8_t> seen(tiles.size(),0);std::vector<int> pending;seen[a]=1;pending.push_back(a);
+   for(size_t i=0;i<pending.size();++i){
+    int b=pending[i],r=b==a?recipe:constructed_surface(b);
+    if(r==13&&bridge_span(b).first>=0){if(global_bridge_segment_supported(b))return true;continue;}
+    if(i&&anchor(b,r))return true;
+    auto ns=neighbors(b);for(int k=0;k<4;++k){int v=ns[k];if(v>=0&&!seen[v]&&!solid(v)&&!destroyedSurfaces.count(v)&&constructed_surface(v)){seen[v]=1;pending.push_back(v);}}
+   }
+   return false;
+  }
+  if(recipe==13){auto ns=neighbors(a);return (grounded(ns[0])&&grounded(ns[1])&&(fluidEnabled?!solid(ns[0]):pass(ns[0]))&&(fluidEnabled?!solid(ns[1]):pass(ns[1])))||(grounded(ns[2])&&grounded(ns[3])&&(fluidEnabled?!solid(ns[2]):pass(ns[2]))&&(fluidEnabled?!solid(ns[3]):pass(ns[3])));}
+  return grounded(a);
+ }
+ bool infrastructure_supported(int a,int recipe,std::set<int>* deps=nullptr,bool directProof=false)const{if(a<0||a>=int(tiles.size()))return false;
+  // Global acquisition uses an uncached, exception-propagating support query.
+  if(directProof&&!deps)return global_infrastructure_supported(a,recipe);
+  if(recipe==13&&bridge_span(a).first>=0)return bridge_segment_supported(a,deps);auto touch=[&](int b){if(deps&&b>=0)deps->insert(chunk(b));};touch(a);auto ns=neighbors(a);auto grounded=[&](int b){touch(b);if(b>=0)touch(neighbors(b)[4]);return b>=0&&(pos(b)[2]==0||(foundationSupport?foundation_connected(neighbors(b)[4],deps):solid(neighbors(b)[4])));};if(graphSupport&&recipe>=11&&recipe<=13){auto anchor=[&](int b,int r){auto n=neighbors(b);if(r!=13)return grounded(b);return (grounded(n[0])&&grounded(n[1])&&!solid(n[0])&&!solid(n[1]))||(grounded(n[2])&&grounded(n[3])&&!solid(n[2])&&!solid(n[3]));};std::set<int> seen{a};std::vector<int> q{a};for(size_t i=0;i<q.size();++i){int b=q[i];touch(b);int r=b==a?recipe:constructed_surface(b);if(r==13&&bridge_span(b).first>=0){if(bridge_segment_supported(b,deps))return true;continue;}if(anchor(b,r))return true;auto n=neighbors(b);for(int k=0;k<4;++k){int v=n[k];touch(v);if(v>=0&&!solid(v)&&!destroyedSurfaces.count(v)&&constructed_surface(v)&&seen.insert(v).second)q.push_back(v);}}return false;}if(recipe==13)return (grounded(ns[0])&&grounded(ns[1])&&(fluidEnabled?!solid(ns[0]):pass(ns[0]))&&(fluidEnabled?!solid(ns[1]):pass(ns[1])))||(grounded(ns[2])&&grounded(ns[3])&&(fluidEnabled?!solid(ns[2]):pass(ns[2]))&&(fluidEnabled?!solid(ns[3]):pass(ns[3])));return grounded(a);}
  // Load is carried by a continuous stack of physical stairs or grounded solid.
  // Primitive stairs are access aids rather than structural anchors.
- bool staircase_supported(int a,std::set<int>* deps=nullptr)const{
+ bool staircase_supported(int a,std::set<int>* deps=nullptr,bool globalProof=false)const{
   if(a<0||a>=int(tiles.size()))return false;
   if(deps)deps->insert(chunk(a));
-  while(pos(a)[2]>0){int b=neighbors(a)[4];if(deps)deps->insert(chunk(b));if(solid(b))return graph_grounded(b,deps);
+  while(pos(a)[2]>0){int b=neighbors(a)[4];if(deps)deps->insert(chunk(b));if(solid(b))return globalProof&&!deps?global_graph_grounded(b):graph_grounded(b,deps);
    auto k=builtKits.find(b);if(k==builtKits.end()||k->second.destroyed||tiles[b].stairs<2)return false;a=b;}
   return true;
  }
@@ -5554,7 +5620,7 @@ static int construction_pair_preflight(const DFWorld* w,int target,int staging,i
  if(planned&&(w->bridge_intent(span.first)!=0||recipe!=13||!w->bridge_stage(target,staging)))return -2;
  if(w->bridge_span(staging).first>=0&&(!planned||!w->bridge_deck_stage(target,staging)))return -2;
  if(!w->structuralNutrition||w->structuralWorkshops.size()>=w->workshop_limit()||(w->structuralStockpiles.count(staging)&&!(reclaim&&w->autonomousClearance.count(staging)))||(w->construction_owned(staging)&&!w->bridge_deck_stage(target,staging))||w->construction_owned(target)||!w->walkable(staging)||w->tiles[staging].stairs||!w->pass(target)||w->tiles[target].stairs||w->tiles[target].water||(w->structuralStockpiles.count(target)&&!(reclaim&&w->autonomousClearance.count(target))&&!(planned&&w->bridge_stage_site(target))))return -2;
- if((recipe>=11&&!w->infrastructure_supported(target,recipe,nullptr,directProof))||(w->staircaseSupport&&recipe>=8&&recipe<=10&&!w->staircase_supported(target)))return -2;
+ if((recipe>=11&&!w->infrastructure_supported(target,recipe,nullptr,directProof))||(w->staircaseSupport&&recipe>=8&&recipe<=10&&!w->staircase_supported(target,nullptr,directProof)))return -2;
 
  return 0;
 }
@@ -6776,7 +6842,9 @@ static int32_t enqueue_shared_group(DFWorld* w,uint32_t priority,const SharedGro
 // Global arbitration considers complete physical groups, not individual
 // per-stage winners. Age is measured in later successful project admissions,
 // so the existing canonical project sequence is sufficient for replay.
-static uint32_t next_global_shared_group(const DFWorld* w){
+struct SharedSelectionStats {size_t historyVisits=0,projectVisits=0,physicalChecks=0,leasedStages=0;};
+static uint32_t next_global_shared_group(const DFWorld* w,SharedSelectionStats* stats=nullptr){
+ if(stats)*stats={};
  if(!w||!w->sharedStaging||!w->constructionProjects)return 0;
  using SS=fortress::SharedStagingRequests::State;
  constexpr size_t slots=fortress::ConstructionProjects::record_limit+1;
@@ -6784,18 +6852,33 @@ static uint32_t next_global_shared_group(const DFWorld* w){
  std::array<bool,slots> possible{};
  const size_t used=w->structuralWorkshops.size(),limit=w->workshop_limit();
  if(used>=limit)return 0;
- for(const auto& e:w->constructionProjects->records())
+ for(const auto& e:w->constructionProjects->records()){
+  if(stats)++stats->projectVisits;
+  if(!e.first||e.first>=slots)return 0;
   possible[e.first]=w->constructionProjects->ready(e.first)&&e.second.targets.size()<=limit-used;
+ }
+ // Collect once instead of an O(history) lease scan per candidate.
+ std::array<uint32_t,fortress::SharedStagingRequests::record_limit> leases;size_t leaseCount=0;
  for(const auto& e:w->sharedStaging->records()){
-  const auto& q=e.second;if(!possible[q.project])continue;
-  if(q.state!=SS::queued||w->sharedStaging->lease(q.stage)||
-     construction_pair_preflight(w,int(q.target),int(q.stage),int(q.recipe),false,false,true)){
+  if(stats)++stats->historyVisits;
+  if(e.second.state==SS::leased){if(leaseCount==leases.size())return 0;leases[leaseCount++]=e.second.stage;}
+ }
+ std::sort(leases.begin(),leases.begin()+leaseCount);if(stats)stats->leasedStages=leaseCount;
+ for(const auto& e:w->sharedStaging->records()){
+  if(stats)++stats->historyVisits;
+  const auto& q=e.second;if(!q.project||q.project>=slots)return 0;if(!possible[q.project])continue;
+  if(q.state!=SS::queued||std::binary_search(leases.begin(),leases.begin()+leaseCount,q.stage)){
+   possible[q.project]=false;continue;
+  }
+  if(stats)++stats->physicalChecks;
+  if(construction_pair_preflight(w,int(q.target),int(q.stage),int(q.recipe),false,false,true)){
    possible[q.project]=false;continue;
   }
   ++counts[q.project];
  }
  uint32_t best=0,score=0;
  for(const auto& e:w->constructionProjects->records()){
+  if(stats)++stats->projectVisits;
   const auto& p=e.second;
   if(!possible[p.id]||!counts[p.id]||counts[p.id]!=p.targets.size())continue;
   const uint32_t age=w->constructionProjects->next_id()-1-p.id;

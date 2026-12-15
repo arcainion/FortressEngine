@@ -1,0 +1,105 @@
+#define FE_STAGE584_NO_MAIN
+#include "../stage584/qualification.cpp"
+
+static int stage593_history(){
+ DFConfig cfg{48,48,8,4,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);
+ CHECK(!origin.empty()&&!df_journal_begin(n)&&stage584_modes(n)&&!enable_shared_staging(n));
+ int z=n->dwarves[0].z;std::vector<SharedGroupSite> sites;
+ for(int y=3;y<45&&sites.size()<65;y+=3)for(int x=3;x<44&&sites.size()<65;x+=4){
+  int t=n->index(x,y,z),a=n->index(x+1,y,z);
+  if(!construction_pair_preflight(n,t,a,7,false,false))sites.push_back({t,a,7});
+ }
+ CHECK(sites.size()==65);
+ uint32_t id=0;auto start=std::chrono::steady_clock::now();
+ for(uint32_t k=1;k<=126;++k){
+  CHECK(!enqueue_shared_group(n,k%256,sites.data(),32,nullptr,0,&id)&&id==k&&!cancel_shared_group(n,id)&&stage584_clean(n));
+  if(k%32==0)std::cout<<"Stage593 history projects="<<k<<" requests="<<n->sharedStaging->records().size()<<"\n";
+ }
+ CHECK(!enqueue_shared_group(n,20,sites.data(),32,nullptr,0,&id)&&id==127);
+ CHECK(!enqueue_shared_group(n,200,sites.data()+32,32,nullptr,0,&id)&&id==128);
+ CHECK(n->sharedStaging->records().size()==4096&&n->sharedStaging->next_id()==4097&&n->constructionProjects->next_id()==129);
+ auto cp=snap(n);auto j=journal_of(n);uint32_t bad=999;
+ CHECK(enqueue_shared_group(n,255,sites.data()+64,1,nullptr,0,&bad)==-2&&bad==999&&snap(n)==cp&&command_equal(journal_of(n),j));
+ World clone(df_load(cp.data(),uint32_t(cp.size())),df_destroy);CHECK(clone&&snap(clone.get())==cp);
+ SharedSelectionStats stats;size_t begin=scalar_allocations;auto winner=next_global_shared_group(n,&stats);size_t allocations=scalar_allocations-begin;
+ CHECK(winner==128&&next_global_shared_group(clone.get())==winner&&allocations==0&&stats.historyVisits==8192&&stats.projectVisits==256&&stats.physicalChecks==64&&stats.leasedStages==0&&snap(n)==cp);
+ std::cout<<"Stage593 full_history selection winner="<<winner<<" history_visits="<<stats.historyVisits<<" project_visits="<<stats.projectVisits<<" physical_checks="<<stats.physicalChecks<<" scalar_allocations="<<allocations<<" save_bytes="<<cp.size()<<"\n";
+ CHECK(!acquire_shared_group(n,128,true)&&!acquire_shared_group(clone.get(),128,true)&&next_global_shared_group(n)==127);
+ CHECK(!acquire_shared_group(n,127,true)&&!acquire_shared_group(clone.get(),127,true)&&n->structuralWorkshops.size()==64&&next_global_shared_group(n)==0&&snap(n)==snap(clone.get()));
+ CHECK(!cancel_shared_group(n,128)&&!cancel_shared_group(clone.get(),128)&&!cancel_shared_group(n,127)&&!cancel_shared_group(clone.get(),127));
+ CHECK(n->structuralWorkshops.empty()&&n->s.tick==0&&n->sharedStaging->records().size()==4096&&next_global_shared_group(n)==0&&stage584_clean(n)&&snap(n)==snap(clone.get())&&checkpoint(n)&&replay_equal(n,origin));
+ // The standalone request decoder permits a terminal repeated target;
+ // the cross-registry audit must reject it even with a correct checksum.
+ auto b=snap(n);auto get32=[&](size_t at){return uint32_t(b[at])|(uint32_t(b[at+1])<<8)|(uint32_t(b[at+2])<<16)|(uint32_t(b[at+3])<<24);};
+ auto put32=[&](size_t at,uint32_t v){for(int i=0;i<4;++i)b[at+i]=uint8_t(v>>(8*i));};
+ CHECK(get32(4)==174);size_t shared=20+size_t(get32(12))*4;
+ put32(shared+(4+7+2)*4,get32(shared+(4+2)*4));put32(b.size()-4,checksum(b.data(),b.size()-4));
+ World invalid(df_load(b.data(),uint32_t(b.size())),df_destroy);CHECK(!invalid);
+ double ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
+ std::cout<<"PASS Stage593 history requests=4096 projects=128 peak_worksites=64 overflow=PASS historical_duplicate=PASS replay=PASS elapsed_ms="<<ms<<" peak_bytes="<<peak_rss()<<"\n";return 0;
+}
+static int stage593_indirect(){
+ DFConfig cfg{24,24,8,4,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);
+ CHECK(!origin.empty()&&!df_journal_begin(n)&&stage584_modes(n)&&!enable_shared_staging(n));
+ const int target=2395,stage=2396;auto p=n->pos(target);
+ // Excavate one level below the soil immediately supporting the target.
+ // The soil remains connected laterally to the adjacent intact rock.
+ CHECK(!df_fluid_excavate(n,p[0],p[1],p[2]-2));
+ CHECK(!n->direct_infrastructure_proof(target,11)&&n->infrastructure_supported(target,11)&&n->global_infrastructure_supported(target,11));
+ const SharedGroupSite sites[]={{2379,2380,7},{target,stage,11}};
+ uint32_t id=0;CHECK(!enqueue_shared_group(n,1,sites,2,nullptr,0,&id)&&id==1);
+ auto cp=snap(n);auto restore=[&](){return World(df_load(cp.data(),uint32_t(cp.size())),df_destroy);};
+ World control=restore();CHECK(control&&snap(control.get())==cp&&!df_journal_begin(control.get()));
+ size_t start=scalar_allocations;int rc=acquire_shared_group(control.get(),id,true);size_t count=scalar_allocations-start;
+ CHECK(!rc&&count>0&&stage584_clean(control.get()));
+ auto expected=snap(control.get());auto expectedJournal=journal_of(control.get());size_t rejected=0,committed=0;
+ for(size_t k=0;k<count;++k){
+  World test=restore();CHECK(test&&snap(test.get())==cp&&!df_journal_begin(test.get()));
+  arm_lifecycle_fault("indirect_global_acquire",long(k));rc=acquire_shared_group(test.get(),id,true);disarm_lifecycle_fault();
+  if(rc){CHECK(rc==-3&&snap(test.get())==cp&&df_journal_count(test.get())==0&&stage584_clean(test.get())&&next_global_shared_group(test.get())==id);++rejected;CHECK(!acquire_shared_group(test.get(),id,true));}
+  else ++committed;
+  CHECK(snap(test.get())==expected&&command_equal(journal_of(test.get()),expectedJournal)&&stage584_clean(test.get()));
+ }
+ CHECK(rejected>0&&rejected+committed==count&&checkpoint(control.get())&&replay_equal(control.get(),cp));
+ CHECK(!acquire_shared_group(n,id,true)&&!df_activate_construction_project(n,id));
+ int z=n->dwarves[0].z;
+ CHECK(!df_supply_structural_item(n,4,1,1,z)&&!df_supply_structural_item(n,4,2,1,z));
+ for(int t=0;t<500&&!(stage584_built(n,2379,7)&&stage584_built(n,target,11));++t)CHECK(!df_step(n,1)&&stage584_clean(n));
+ int u=0,v=0;CHECK(stage584_built(n,2379,7,&u)&&stage584_built(n,target,11,&v)&&u!=v&&(u==1||v==1)&&(u==2||v==2)&&!df_complete_construction_project(n,id)&&checkpoint(n)&&replay_equal(n,origin));
+ std::cout<<"PASS Stage593 indirect allocations="<<count<<" rejected="<<rejected<<" committed="<<committed<<" reference_support=PASS physical_build=PASS original_kits=2 replay=PASS tick="<<n->s.tick<<"\n";return 0;
+}
+static int stage593_contention(){
+ DFConfig cfg{24,24,8,8,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);
+ CHECK(!origin.empty()&&!df_journal_begin(n)&&stage584_modes(n)&&!enable_shared_staging(n));
+ const std::array<int,8> targets{{2379,2383,2387,2391,2395,2429,2433,2437}};
+ for(int batch=0;batch<4;++batch){
+  SharedGroupSite root[2],peer[2];
+  for(int i=0;i<2;++i){int k=batch*2+i;root[i]={targets[k],targets[k]+1,7+k};peer[i]={targets[k]+2,targets[k]+1,7};}
+  uint32_t a=0,b=0;
+  CHECK(!enqueue_shared_group(n,240-60*batch,root,2,nullptr,0,&a)&&a==uint32_t(2*batch+1));
+  CHECK(!enqueue_shared_group(n,230-60*batch,peer,2,nullptr,0,&b)&&b==a+1);
+ }
+ auto cp=snap(n);World clone(df_load(cp.data(),uint32_t(cp.size())),df_destroy);CHECK(clone&&snap(clone.get())==cp);
+ std::set<int> uids;int z=n->dwarves[0].z;auto start=std::chrono::steady_clock::now();
+ for(int batch=0;batch<4;++batch)for(int side=0;side<2;++side){
+  uint32_t id=uint32_t(2*batch+side+1);SharedSelectionStats stats;
+  CHECK(next_global_shared_group(n,&stats)==id&&next_global_shared_group(clone.get())==id);
+  CHECK(!acquire_shared_group(n,id,true)&&!acquire_shared_group(clone.get(),id,true)&&!df_activate_construction_project(n,id)&&!df_activate_construction_project(clone.get(),id));
+  for(int i=0;i<2;++i)CHECK(!df_supply_structural_item(n,4,1+i,1,z)&&!df_supply_structural_item(clone.get(),4,1+i,1,z));
+  auto complete=[&](DFWorld* q){for(int i=0;i<2;++i){int k=2*batch+i;if(!stage584_built(q,targets[k]+2*side,side?7:7+k))return false;}return true;};
+  for(int t=0;t<500&&!complete(n);++t)CHECK(!df_step(n,1)&&!df_step(clone.get(),1)&&stage584_clean(n)&&snap(n)==snap(clone.get()));
+  CHECK(complete(n)&&complete(clone.get())&&!df_complete_construction_project(n,id)&&!df_complete_construction_project(clone.get(),id));
+  for(int i=0;i<2;++i){int k=batch*2+i,uid=0;CHECK(stage584_built(n,targets[k]+2*side,side?7:7+k,&uid)&&uids.insert(uid).second);
+   if(!side){uint32_t request=uint32_t(batch*4+i+1);CHECK(!migrate_completed_shared_staging(n,request,targets[k]-1)&&!migrate_completed_shared_staging(clone.get(),request,targets[k]-1));}
+  }
+  CHECK(stage584_clean(n)&&snap(n)==snap(clone.get())&&checkpoint(n));
+  std::cout<<"Stage593 service project="<<id<<" tick="<<n->s.tick<<" distinct_uids="<<uids.size()<<" history_visits="<<stats.historyVisits<<" physical_checks="<<stats.physicalChecks<<"\n";
+ }
+ CHECK(uids.size()==16&&n->items.size()==16&&next_global_shared_group(n)==0&&stage584_clean(n)&&snap(n)==snap(clone.get())&&replay_equal(n,origin));
+ double ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
+ std::cout<<"PASS Stage593 contention projects=8 recipes=8 distinct_kits=16 migrations=8 checkpoint_replay=PASS tick="<<n->s.tick<<" elapsed_ms="<<ms<<" peak_bytes="<<peak_rss()<<"\n";return 0;
+}
+int main(int argc,char** argv){
+ lifecycle_diagnostics();std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
+ std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():1;
+}

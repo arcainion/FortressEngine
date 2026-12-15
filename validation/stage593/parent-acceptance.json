@@ -1,0 +1,24 @@
+{
+  "release": "0.35.8d.4d.2i.25",
+  "parent": "bd8467eccc5b41b06727e2fa8b328e2b6bb0f16e",
+  "parent_workflows": {
+    "success": 91,
+    "total": 91
+  },
+  "stage592": {
+    "run": 49633461276,
+    "clang_job": 152860596827,
+    "msvc_job": 152860597320,
+    "runtime_pass": 8,
+    "runtime_total": 8,
+    "clang_rollback": 61,
+    "msvc_rollback": 187,
+    "direct_query_allocations": 0
+  },
+  "stage591_regression": {
+    "run": 49633461056,
+    "conclusion": "success"
+  },
+  "abi_changed": false,
+  "current_ci": "PENDING"
+}

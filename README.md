@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.25 — Maximum shared staging history and contention
+
+**PARENT 91/91 PASS / STAGE592 8/8 PASS / STAGE593 CANDIDATE / CI PENDING.** Bounded single-pass cross-registry audit, two-pass global selection, uncached vector-backed indirect support, 4096-request world history, eight-project physical contention and exhaustive indirect acquisition faults. ABI unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_25.md).
+
+---
+
 # Current v0.35.8d.4d.2i.24 — MSVC global-acquisition fault recovery
 
 **PARENT STAGE592 7/8 PASS / COLD-WARM 12/12 PASS / MSVC ALLOCATION-0 TERMINATION / CI PENDING.** Scope allocation-free positive direct foundation proof to global acquisition; preserve full support fallback, legacy arbitration, original mixed fault fixture and all prior modes. [Engineering report](ENGINEERING_V35_8D4D2I_24.md).
