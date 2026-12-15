@@ -6,7 +6,7 @@ class Config(C.Structure):_fields_=[('width',I),('height',I),('levels',I),('dwar
 class Command(C.Structure):_fields_=[('tick',U),('kind',I),('a',I),('b',I),('c',I)]
 def bind(n,r,*a):
  f=getattr(L,n);f.restype=r;f.argtypes=a;return f
-assert bind('df_feature_version',U)()==226 and bind('df_abi_version',U)()==1
+assert bind('df_feature_version',U)()>=226 and bind('df_abi_version',U)()==1
 create=bind('df_create',P,C.POINTER(Config));destroy=bind('df_destroy',None,P)
 enable=bind('df_enable_construction_projects',I,P);mode=bind('df_get_construction_projects_enabled',I,P)
 blueprint=bind('df_designate_construction_blueprint',I,P,U,UP,UP,I,UP,I,UP)
@@ -50,5 +50,5 @@ try:
  q=replay(C.create_string_buffer(origin),len(origin),commands,n,ticks);assert q
  try:assert snap(q)==final
  finally:destroy(q)
- print('PASS Stage579 public ABI feature226 exports=9 lifecycle=PASS buffers=PASS checkpoint_replay=PASS tick='+str(ticks))
+ print('PASS Stage579 public ABI feature'+str(bind('df_feature_version',U)())+' exports=9 lifecycle=PASS buffers=PASS checkpoint_replay=PASS tick='+str(ticks))
 finally:destroy(w)

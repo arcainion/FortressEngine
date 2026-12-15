@@ -296,6 +296,10 @@ namespace FortressEngine {
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_copy_construction_projects(IntPtr world,[Out] uint[] ids,int capacity);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_copy_construction_project_info(IntPtr world,uint id,[Out] uint[] words,int capacity);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_copy_construction_project_members(IntPtr world,uint id,int kind,[Out] uint[] members,int capacity);
+ // Feature227 typed low-level calls. Prefer ConstructionProjects for checked array lengths.
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_designate_typed_construction_blueprint(IntPtr world,uint priority,uint[] targets,uint[] staging,uint[] recipes,int count,uint[] dependencies,int depCount,out uint id);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_copy_construction_project_recipes(IntPtr world,uint id,[Out] uint[] recipes,int capacity);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_copy_construction_project_estimate(IntPtr world,uint id,[Out] uint[] words,int capacity);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern uint df_feature_version();
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_get_config(IntPtr world,out Config config);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_save_size(IntPtr world,out uint size);

@@ -1,0 +1,38 @@
+{
+  "release": "0.35.8d.4d.2i.10",
+  "parent": "267a7c18dc7e14825b559199b22d299915ffa910",
+  "stage581": {
+    "run": 49430870401,
+    "clang_job": 152155356909,
+    "msvc_job": 152155357311,
+    "groups": "4/4",
+    "recipes": 8,
+    "unique_kits": 8,
+    "tick": 68,
+    "truncations_per_compiler": 23,
+    "targets": [
+      2379,
+      2383,
+      2387,
+      2391,
+      2395,
+      2429,
+      2433,
+      2437
+    ]
+  },
+  "previous_production_workflows": {
+    "commit": "d0739dc47b727a04712e0bdaa3954d566621b61d",
+    "success": 81,
+    "total": 82,
+    "failed_stage581_fixed_on_parent": true
+  },
+  "current_static": {
+    "native_signatures": 304,
+    "managed_signatures": 304,
+    "added_signature_types_match": 3,
+    "layouts": 39,
+    "fields": 274
+  },
+  "current_ci": "PENDING"
+}

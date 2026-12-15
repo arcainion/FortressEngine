@@ -489,7 +489,7 @@ DF_API int32_t DF_CALL df_get_thermal_stats(const DFWorld*,DFThermalStats*);
 // 1..32 pairs, 0..64 dependency IDs. Output ID is unchanged on failure.
 // Lifecycle states: 0 draft, 1 active, 2 completed, 3 cancelled.
 // Activate only the highest-priority ready draft (ties: lowest ID).
-// Complete requires all member walls live; cancel rejects any live member.
+// Complete requires all member recipes physically live; cancel rejects any live member.
 // Info: exactly 7 uint32 words [id,priority,state,members,live,deps,ready].
 // Live is current physically live members for draft/active, historical total
 // for completed, zero for cancelled. Ready is dependency readiness, not rank.
@@ -505,6 +505,18 @@ DF_API int32_t DF_CALL df_cancel_construction_project(DFWorld*,uint32_t);
 DF_API int32_t DF_CALL df_copy_construction_projects(const DFWorld*,uint32_t*,int32_t);
 DF_API int32_t DF_CALL df_copy_construction_project_info(const DFWorld*,uint32_t,uint32_t*,int32_t);
 DF_API int32_t DF_CALL df_copy_construction_project_members(const DFWorld*,uint32_t,int32_t,uint32_t*,int32_t);
+// Feature227: typed atomic blueprints. Each recipe is 7 wall, 8 up stair,
+// 9 down stair, 10 both stairs, 11 floor, 12 platform, 13 one-cell bridge,
+// or 14 support column. Each target must have an independently valid staging
+// face and physical support at admission. Planned bridge spans are excluded.
+// Same counts, limits and rejection contract as the wall-only function.
+// Recipes are returned in the same order as membership kind 0 (target IDs).
+// Estimate returns 2 words: total original masonry kits and nominal work
+// ticks (sum, not elapsed time); unchanged by completion, cancellation or
+// disaster. Not remaining work, material availability or an ETA.
+DF_API int32_t DF_CALL df_designate_typed_construction_blueprint(DFWorld*,uint32_t,const uint32_t*,const uint32_t*,const uint32_t*,int32_t,const uint32_t*,int32_t,uint32_t*);
+DF_API int32_t DF_CALL df_copy_construction_project_recipes(const DFWorld*,uint32_t,uint32_t*,int32_t);
+DF_API int32_t DF_CALL df_copy_construction_project_estimate(const DFWorld*,uint32_t,uint32_t*,int32_t);
 #ifdef __cplusplus
 }
 #endif

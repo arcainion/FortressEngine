@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.10 — Public typed blueprint ABI feature227
+
+**STAGE581 4/4 PASS / PUBLIC TYPED API CANDIDATE / CI PENDING.** Three additive exports, 304 native/managed declarations, managed checked wrapper, original kit/work estimates, unchanged persistence and layout. [Engineering report](ENGINEERING_V35_8D4D2I_10.md).
+
+---
+
 # Current v0.35.8d.4d.2i.9 — Stage581 mixed-recipe qualification recovery
 
 **PARENT 81/82 PASS / TEST COMPILE FIX / LOCAL CODEC PASS / CI PENDING.** Resolve inherited mixed() symbol collision; separate standalone codec, preserve physical criteria and record diagnostics. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_9.md).
