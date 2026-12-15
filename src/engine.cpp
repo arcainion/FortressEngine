@@ -1580,8 +1580,14 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
      auto j=structuralWorkshops.find(int(q.stage));if(j==structuralWorkshops.end()||uint32_t(j->second.recipe)!=q.recipe||!structuralStockpiles.count(int(q.stage)))return false;
     }else if(q.state==SS::completed){
      ++terminal;const int stage=explicit_construction_stage(int(q.target));
-     if(q.recipe!=7||p.state!=PS::completed||stage<0||stage==int(q.stage)||!builtKits.count(int(q.target)))return false;
-     auto j=structuralWorkshops.find(stage);if(j==structuralWorkshops.end()||j->second.recipe!=7||!structuralStockpiles.count(stage))return false;
+     if(p.state!=PS::completed||stage<0||stage==int(q.stage))return false;
+     auto j=structuralWorkshops.find(stage);if(j==structuralWorkshops.end()||uint32_t(j->second.recipe)!=q.recipe||!structuralStockpiles.count(stage))return false;
+     // Released leases retain a durable target-keyed physical claim even
+     // during destruction or pending reconstruction. Never accept an
+     // absent/initial-pending site as a previously completed member.
+     int recipe=0,uid=0;
+     int provenance=df_get_construction_provenance(this,t[0],t[1],t[2],&recipe,&uid);
+     if(provenance<2||provenance>4||uint32_t(recipe)!=q.recipe||uid<=0)return false;
      auto alt=pos(stage);if(t[2]!=alt[2]||std::abs(t[0]-alt[0])+std::abs(t[1]-alt[1])!=1)return false;
     }else{++terminal;if(p.state!=PS::cancelled)return false;}
    }
@@ -6651,8 +6657,8 @@ static int32_t cancel_shared_staging(DFWorld* w,uint32_t id){
   }catch(...){*w=std::move(backup);return -3;}
  }catch(...){return -3;}
 }
-// Retain target-keyed built kit and completed workshop. Move only the
-// physical repair workface; a later reconstruction uses the original UID.
+// Retain target-keyed built, surface or column kit and completed workshop.
+// Move only the physical repair workface; later reconstruction uses the original UID.
 // The caller selects an alternate adjacent tile; no hidden search or preemption.
 static int32_t migrate_completed_shared_staging(DFWorld* w,uint32_t id,int replacement){
  if(!w||!id||replacement<0||size_t(replacement)>=w->tiles.size())return -1;
@@ -6668,9 +6674,12 @@ static int32_t migrate_completed_shared_staging(DFWorld* w,uint32_t id,int repla
   auto t=w->pos(target),a=w->pos(replacement);
   if(t[2]!=a[2]||std::abs(t[0]-a[0])+std::abs(t[1]-a[1])!=1)return -2;
   int recipe=0,uid=0;
-  if(df_get_construction_provenance(w,t[0],t[1],t[2],&recipe,&uid)!=2||recipe!=7||uid<=0)return -2;
+  if(df_get_construction_provenance(w,t[0],t[1],t[2],&recipe,&uid)!=2||uint32_t(recipe)!=q->recipe||recipe<7||recipe>14||uid<=0)return -2;
+  // Registered bridge spans have additional geometric staging contracts.
+  // This path admits only standalone construction, never a span segment.
+  if(w->bridge_footprint(target)||w->bridge_footprint(old))return -2;
   auto j=w->structuralWorkshops.find(old);
-  if(j==w->structuralWorkshops.end()||j->second.orders||j->second.progress||j->second.automatic||j->second.activeAuto||!w->structuralStockpiles.count(old)||!w->freeStockpiles.count(old))return -2;
+  if(j==w->structuralWorkshops.end()||j->second.recipe!=recipe||j->second.orders||j->second.progress||j->second.automatic||j->second.activeAuto||!w->structuralStockpiles.count(old)||!w->freeStockpiles.count(old))return -2;
   if(w->shared_footprint(replacement)||w->terrain_footprint_reserved(replacement)||w->bridge_footprint(replacement)||w->construction_owned(replacement)||w->constructionTargets.count(replacement)||w->structuralWorkshops.count(replacement)||w->structuralStockpiles.count(replacement)||w->freeStockpiles.count(replacement)||!w->walkable(replacement)||std::as_const(w->tiles)[replacement].stairs||w->unsafe_heat(replacement))return -2;
   auto occupied=[&](int cell){auto at=w->itemsByTile.find(cell);return at!=w->itemsByTile.end()&&!at->second.empty();};
   if(occupied(old)||occupied(replacement)||w->smeltHeld.count(old)||w->smeltHeld.count(replacement))return -2;
@@ -6684,7 +6693,15 @@ static int32_t migrate_completed_shared_staging(DFWorld* w,uint32_t id,int repla
    auto job=w->structuralWorkshops.extract(old);job.key()=replacement;w->structuralWorkshops.insert(std::move(job));
    auto mapping=w->constructionTargets.extract(old);mapping.key()=replacement;w->constructionTargets.insert(std::move(mapping));
    w->pending_membership_changed(old);w->pending_membership_changed(replacement);
-   w->pendingSupport.erase(old);w->destinationIndexValid=false;w->clearanceIndexValid=false;w->pendingFreeValid=false;w->workshopComponentValid=false;
+   w->pendingSupport.erase(old);w->pendingSupport.erase(replacement);w->destinationIndexValid=false;w->clearanceIndexValid=false;w->pendingFreeValid=false;w->workshopComponentValid=false;
+   // Phases 1/2 use staging-keyed worklist entries, unlike wall/stair
+   // phase 0. Remove the old pending key before publishing the new one.
+   // A cold restored world will rebuild the same keys at synchronization.
+   if(recipe>=11){
+    w->retire_structure_work(target);
+    w->erase_structure_certificate(target);
+    w->register_structure_work(target,recipe,replacement);
+   }
    int afterRecipe=0,afterUid=0;
    if(!w->sharedStaging->release(id,SS::completed)||df_get_construction_provenance(w,t[0],t[1],t[2],&afterRecipe,&afterUid)!=2||afterRecipe!=recipe||afterUid!=uid||!w->audit_logistics()){*w=std::move(backup);return -3;}
    if(w->recording)w->journal.push_back({w->s.tick,223,int32_t(id),replacement,0});return 0;

@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.20 — Non-wall completed-worksite migration
+
+**PARENT STAGE590 6/6 PASS / TYPED MIGRATION CANDIDATE / CI PENDING.** Stage591 recipes8–14 completed-stage migration, stage-keyed structural worklist relocation, original-kit reconstruction, mixed-recipe handover and exhaustive observed allocation boundaries. Envelope174 and journal223 retained; ABI unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_20.md).
+
+---
+
 # Current v0.35.8d.4d.2i.19 — Exhaustive shared-staging transaction qualification
 
 **PARENT 89/89 PASS / TRANSACTION QUALIFICATION CANDIDATE / CI PENDING.** Stage590 four exhaustive scalar-allocation sweeps, independently valid but inconsistent registry payloads, malformed frames and 32-member/64-worksite capacity. Production unchanged; non-wall migration deferred pending results. [Engineering report](ENGINEERING_V35_8D4D2I_19.md).

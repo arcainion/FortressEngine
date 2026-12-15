@@ -1,0 +1,32 @@
+{
+  "release": "0.35.8d.4d.2i.20",
+  "parent": "ccaac6fe0a6bf5bd784063e5de6d206c1d80a9aa",
+  "stage590": {
+    "run": 49497113449,
+    "clang_job": 152377842196,
+    "msvc_job": 152377841700,
+    "success": 6,
+    "total": 6,
+    "clang_faults": [
+      50,
+      52,
+      44,
+      62
+    ],
+    "msvc_faults": [
+      176,
+      178,
+      170,
+      190
+    ],
+    "all_rolled_back": 922,
+    "malformed_envelopes": 11,
+    "malformed_frames": 14,
+    "max_group_members": 32,
+    "max_physical_worksites": 64
+  },
+  "experimental_envelope": 174,
+  "journal_migration": 223,
+  "abi_changed": false,
+  "current_ci": "PENDING"
+}
