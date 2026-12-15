@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.17 — Completed shared-staging migration
+
+**PARENT 86/86 PASS / COMPLETED WORKFACE MIGRATION CANDIDATE / CI PENDING.** Stage588 explicit adjacent repair-workface migration preserves original kit and releases old lease; sequential wall completion, original UID reconstruction, exhaustive observed migration allocation faults and corrupt envelope/replay. Envelope174 retained; journal223; ABI unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_17.md).
+
+---
+
 # Current v0.35.8d.4d.2i.16 — Experimental shared-staging world handover
 
 **PARENT 51/51 PASS / SINGLE-WALL WORLD INTEGRATION CANDIDATE / CI PENDING.** Stage587 queued project membership, physical acquisition and unfinished cancellation handover, experimental envelope174 and journal218–222. Completed leases retained pending provenance-safe migration. Public ABI unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_16.md).

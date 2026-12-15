@@ -1,0 +1,18 @@
+{
+  "release": "0.35.8d.4d.2i.17",
+  "parent": "00ef05908156050c98a40c7324f32fd3deb7ecdb",
+  "parent_workflows": {
+    "success": 86,
+    "total": 86
+  },
+  "stage587": {
+    "run": 49474017588,
+    "clang_job": 152301096769,
+    "msvc_job": 152301097200,
+    "conclusion": "success"
+  },
+  "experimental_envelope": 174,
+  "new_journal": 223,
+  "abi_changed": false,
+  "current_ci": "PENDING"
+}

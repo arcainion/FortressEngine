@@ -1,0 +1,14 @@
+# v0.35.8d.4d.2i.17 — Completed shared-staging migration
+
+**PARENT 86/86 PASS / MIGRATION CANDIDATE / CI PENDING.** Parent 00ef05908156050c98a40c7324f32fd3deb7ecdb, Stage587 run49474017588 (Clang152301096769/MSVC152301097200) passed.
+
+## Implementation
+Internal explicit migrate_completed_shared_staging validates completed single-wall project, active lease, live original provenance, idle empty workface, adjacent unused repair tile, terrain/bridge/ownership constraints. Existing stockpile/workshop/target mapping nodes move to the replacement, preserving completed workshop metadata and target-keyed builtKits; invalidate derived scheduler indices. Release lease as completed within one rollback transaction, assert unchanged physical UID and audit. Journal223 records ID and replacement. Envelope174 remains unchanged: the original staging tile is historical in the request registry, current repair stage comes from the authoritative constructionTargets mapping. Decode verifies completed request/project correspondence, distinct adjacent repair mapping and built-kit presence. Original stage can serve successor. Permanent abandonment/deconstruction of released completed claims is intentionally blocked; normal excavation and strict original-kit reconstruction remain available. Dynamic relocation of these repair worksites is disabled in this experimental scope. No automatic search for alternate workface, no migration of multi-member or mixed-recipe projects, no new public exports. Does not free every physical worksite: requires a separate available repair tile.
+
+## Stage588
+Handover: build first wall UID1, reject pre-release successor and invalid migrations, checkpoint and migrate first, acquire same original workface for dependent successor and build UID2, then excavate first and reconstruct UID1 through relocated repair stage without touching peer UID2. Compare checkpoint suffix, fresh replay, four checksum-correct malformed envelope variants and malformed command223. Faults: measure scalar allocation count in successful recorded migration on restored checkpoint, inject every observed position, require exact rollback and successful retry or exact committed state; check full journal and physical invariants. Native library and probe Clang/MSVC pending. No local full engine build or licensed Unity execution claimed.
+
+Feature227/ABI1/304 exports retained. Legacy envelope173 unchanged. Experimental envelope174 codec extended semantically for completed lease state (no field change). Journal218–223. Frozen v2h closure unchanged.
+
+## Next
+Recover failed qualification if needed. Then expand shared staging to typed multi-member projects, eligibility-aware arbitration, and atomic request groups, including transactional fault and persistence tests. Public ABI publication remains gated.

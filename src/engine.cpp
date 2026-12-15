@@ -1532,7 +1532,12 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   const auto* p=constructionProjects->find(constructionProjects->owner(uint32_t(target)));
   return p&&p->state==fortress::ConstructionProjects::State::draft;
  }
- bool project_owns_target(int target)const noexcept{return target>=0&&((constructionProjects&&constructionProjects->owner(uint32_t(target)))||(sharedStaging&&sharedStaging->target_owner(uint32_t(target))));}
+ bool shared_completed_target(int target)const noexcept{
+  if(!sharedStaging||target<0)return false;
+  for(const auto& e:sharedStaging->records())if(e.second.target==uint32_t(target)&&e.second.state==fortress::SharedStagingRequests::State::completed)return true;
+  return false;
+ }
+ bool project_owns_target(int target)const noexcept{return target>=0&&((constructionProjects&&constructionProjects->owner(uint32_t(target)))||(sharedStaging&&sharedStaging->target_owner(uint32_t(target)))||shared_completed_target(target));}
  const fortress::SharedStagingRequests::Request* shared_project(uint32_t id)const noexcept{
   if(sharedStaging)for(const auto& e:sharedStaging->records())if(e.second.project==id)return &e.second;
   return nullptr;
@@ -1565,6 +1570,11 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    else if(q.state==SS::leased){
     if(p->state==PS::cancelled||explicit_construction_stage(int(q.target))!=int(q.stage))return false;
     auto j=structuralWorkshops.find(int(q.stage));if(j==structuralWorkshops.end()||j->second.recipe!=7||!structuralStockpiles.count(int(q.stage)))return false;
+   }else if(q.state==SS::completed){
+    const int stage=explicit_construction_stage(int(q.target));
+    if(p->state!=PS::completed||stage<0||stage==int(q.stage)||!builtKits.count(int(q.target)))return false;
+    auto j=structuralWorkshops.find(stage);if(j==structuralWorkshops.end()||j->second.recipe!=7||!structuralStockpiles.count(stage))return false;
+    auto alt=pos(stage);if(t[2]!=alt[2]||std::abs(t[0]-alt[0])+std::abs(t[1]-alt[1])!=1)return false;
    }else if(q.state!=SS::cancelled||p->state!=PS::cancelled)return false;
   }
   return true;
@@ -5401,7 +5411,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   auto distance_to_worker=[&](int tile){int best=INT_MAX;for(const auto& d:dwarves){if(d.health<=0)continue;int a=index(d.x,d.y,d.z);if(connected(a,tile))best=std::min(best,distance(a,tile));}return best;};
   for(int old:stages){auto ws=structuralWorkshops.find(old);if(ws==structuralWorkshops.end()||!ws->second.orders||!construction_terrain_clear(old))continue;
    if(walkable(old)&&!tiles[old].stairs&&distance_to_worker(old)!=INT_MAX)continue;
-   int target=constructionTargets.at(old),best=-1,score=INT_MAX;if(sharedStaging&&sharedStaging->lease(uint32_t(old)))continue;if(salvage_ledge_geometry(target,old,ws->second.recipe)||(managedSalvageProjects&&salvageProject.lower>=0&&old==salvageProject.second&&target==neighbors(salvageProject.lower)[5]))continue;auto ns=neighbors(target);
+   int target=constructionTargets.at(old),best=-1,score=INT_MAX;if((sharedStaging&&sharedStaging->lease(uint32_t(old)))||shared_completed_target(target))continue;if(salvage_ledge_geometry(target,old,ws->second.recipe)||(managedSalvageProjects&&salvageProject.lower>=0&&old==salvageProject.second&&target==neighbors(salvageProject.lower)[5]))continue;auto ns=neighbors(target);
    for(int k=0;k<4;++k){int a=ns[k];if(a<0||a==old||shared_footprint(a)||terrain_footprint_reserved(a)||!walkable(a)||tiles[a].stairs||structuralStockpiles.count(a)||(construction_owned(a)&&!bridge_deck_stage(target,a))||(bridge_span(target).first>=0&&!bridge_stage(target,a))||(bridge_span(a).first>=0&&!bridge_deck_stage(target,a)))continue;int d=distance_to_worker(a);if(d<score||(d==score&&d!=INT_MAX&&(best<0||a<best))){best=a;score=d;}}
    // Release any active kit first, even when no alternative exists.
    for(size_t i=0;i<hauling.size();++i)if(hauling[i]>=0&&items[hauling[i]].destination==old)drop_haul(i);
@@ -6625,6 +6635,46 @@ static int32_t cancel_shared_staging(DFWorld* w,uint32_t id){
    int rc=leased?abandon_construction_unchecked(w,p[0],p[1],p[2]):0;w->recording=record;
    if(rc||!w->audit_logistics()){*w=std::move(backup);return rc?rc:-3;}
    if(record)w->journal.push_back({w->s.tick,222,int32_t(id),0,0});return 0;
+  }catch(...){*w=std::move(backup);return -3;}
+ }catch(...){return -3;}
+}
+// Retain target-keyed built kit and completed workshop. Move only the
+// physical repair workface; a later reconstruction uses the original UID.
+// The caller selects an alternate adjacent tile; no hidden search or preemption.
+static int32_t migrate_completed_shared_staging(DFWorld* w,uint32_t id,int replacement){
+ if(!w||!id||replacement<0||size_t(replacement)>=w->tiles.size())return -1;
+ if(!w->sharedStaging)return -2;
+ using SS=fortress::SharedStagingRequests::State;using PS=fortress::ConstructionProjects::State;
+ try{
+  const auto* q=w->sharedStaging->find(id);
+  if(!q||q->state!=SS::leased)return -2;
+  const auto* project=w->constructionProjects->find(q->project);
+  if(!project||project->state!=PS::completed)return -2;
+  const int target=int(q->target),old=int(q->stage);
+  if(old==replacement||w->explicit_construction_stage(target)!=old)return -2;
+  auto t=w->pos(target),a=w->pos(replacement);
+  if(t[2]!=a[2]||std::abs(t[0]-a[0])+std::abs(t[1]-a[1])!=1)return -2;
+  int recipe=0,uid=0;
+  if(df_get_construction_provenance(w,t[0],t[1],t[2],&recipe,&uid)!=2||recipe!=7||uid<=0)return -2;
+  auto j=w->structuralWorkshops.find(old);
+  if(j==w->structuralWorkshops.end()||j->second.orders||j->second.progress||j->second.automatic||j->second.activeAuto||!w->structuralStockpiles.count(old)||!w->freeStockpiles.count(old))return -2;
+  if(w->shared_footprint(replacement)||w->terrain_footprint_reserved(replacement)||w->bridge_footprint(replacement)||w->construction_owned(replacement)||w->constructionTargets.count(replacement)||w->structuralWorkshops.count(replacement)||w->structuralStockpiles.count(replacement)||w->freeStockpiles.count(replacement)||!w->walkable(replacement)||std::as_const(w->tiles)[replacement].stairs||w->unsafe_heat(replacement))return -2;
+  auto occupied=[&](int cell){auto at=w->itemsByTile.find(cell);return at!=w->itemsByTile.end()&&!at->second.empty();};
+  if(occupied(old)||occupied(replacement)||w->smeltHeld.count(old)||w->smeltHeld.count(replacement))return -2;
+  for(const auto& v:w->items)if(v.destination==old||v.destination==replacement)return -2;
+  if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
+  DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
+  try{
+   // Allocate destination index first; extracted nodes retain their payload.
+   w->free_destination_insert(replacement);w->free_destination_erase(old);
+   auto stock=w->structuralStockpiles.extract(old);stock.value()=replacement;w->structuralStockpiles.insert(std::move(stock));
+   auto job=w->structuralWorkshops.extract(old);job.key()=replacement;w->structuralWorkshops.insert(std::move(job));
+   auto mapping=w->constructionTargets.extract(old);mapping.key()=replacement;w->constructionTargets.insert(std::move(mapping));
+   w->pending_membership_changed(old);w->pending_membership_changed(replacement);
+   w->pendingSupport.erase(old);w->destinationIndexValid=false;w->clearanceIndexValid=false;w->pendingFreeValid=false;w->workshopComponentValid=false;
+   int afterRecipe=0,afterUid=0;
+   if(!w->sharedStaging->release(id,SS::completed)||df_get_construction_provenance(w,t[0],t[1],t[2],&afterRecipe,&afterUid)!=2||afterRecipe!=recipe||afterUid!=uid||!w->audit_logistics()){*w=std::move(backup);return -3;}
+   if(w->recording)w->journal.push_back({w->s.tick,223,int32_t(id),replacement,0});return 0;
   }catch(...){*w=std::move(backup);return -3;}
  }catch(...){return -3;}
 }
@@ -8653,6 +8703,7 @@ DFWorld* DF_CALL df_replay(const uint8_t* checkpoint,uint32_t size,const DFComma
  case 220:return nullptr;
  case 221:if(c.a>0&&!c.b&&!c.c)result=acquire_shared_staging(w.get(),uint32_t(c.a));break;
  case 222:if(c.a>0&&!c.b&&!c.c)result=cancel_shared_staging(w.get(),uint32_t(c.a));break;
+ case 223:if(c.a>0&&c.b>=0&&!c.c)result=migrate_completed_shared_staging(w.get(),uint32_t(c.a),c.b);break;
  case 211:if(!c.a&&!c.b&&!c.c)result=enable_construction_projects(w.get());break;
  case 212:{
   if(c.a<0||c.a>255||c.b<1||c.b>32||c.c<0||c.c>64||c.b+c.c>count-i-1)return nullptr;
