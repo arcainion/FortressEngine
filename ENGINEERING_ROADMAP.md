@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.23 — Global arbitration qualification recovery
+
+**PARENT 90/91 PASS / STAGE592 ARBITRATION PASS 2/2 / REPEAT AND AGEING FAILED / CI PENDING.** Fix invalid zero-worker ageing fixture, preserve cold setup with stack-only boundary trace and all six trials, add exhaustive two-member global acquisition rollback sweep. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_23.md).
+
+---
+
 # Current v0.35.8d.4d.2i.22 — Global shared-staging arbitration candidate
 
 **PARENT STAGE591 6/6 PASS / 2611/2611 MIGRATION ALLOCATION ROLLBACKS / PRIOR SETUP ROOT CAUSE UNCONFIRMED / CI PENDING.** Stage592 original cold versus diagnostic-preflight fixture repeatability, global feasible group selection, admission-ordinal ageing and 256-project history. Journal229 opt-in operation; legacy arbitration unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_22.md).

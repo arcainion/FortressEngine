@@ -35,7 +35,7 @@ jobs:
           python3 validation/platform/audit_bindings.py | tee evidence/bindings.log
           git diff --exit-code -- validation/platform/abi_exports.generated.h validation/platform/abi_contract.json validation/platform/abi_layout.generated.h validation/platform/FortressPlatformLayouts.generated.cs
           failed=0
-          for mode in repeat arbitration ageing; do
+          for mode in repeat arbitration ageing faults; do
             if evidence/probe "$mode" 2>&1 | tee "evidence/$mode.log"; then
               if ! grep -F "PASS Stage592 $mode " "evidence/$mode.log"; then failed=1; fi
             else
@@ -72,7 +72,7 @@ jobs:
           cmake --build build --config Release --target FortressEngine --parallel 1 2>&1 | Tee-Object evidence/dll-build.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $failed=0
-          foreach ($mode in @('repeat','arbitration','ageing')) {
+          foreach ($mode in @('repeat','arbitration','ageing','faults')) {
             & evidence/probe.exe $mode 2>&1 | Tee-Object "evidence/$mode.log"
             $rc=$LASTEXITCODE
             if ($rc -ne 0 -or -not (Select-String -LiteralPath "evidence/$mode.log" -SimpleMatch "PASS Stage592 $mode " -Quiet)) {

@@ -1,0 +1,25 @@
+{
+  "release": "0.35.8d.4d.2i.23",
+  "parent": "d68fa61d8937e7a5e2314e5bb63b2bf0d4ce5b2f",
+  "parent_workflows": {
+    "success": 90,
+    "total": 91
+  },
+  "stage592": {
+    "run": 49508679282,
+    "clang_job": 152417402961,
+    "msvc_job": 152417403494,
+    "runtime_pass": 2,
+    "runtime_total": 6,
+    "arbitration_tick": 33,
+    "repeat_failure": "cold ordinal 0 tick 0",
+    "ageing_failure": "zero-worker fixture incompatible with populated structural mode"
+  },
+  "stage591_regression": {
+    "run": 49508678485,
+    "conclusion": "success"
+  },
+  "cold_root_cause": "UNCONFIRMED",
+  "production_changed": false,
+  "current_ci": "PENDING"
+}
