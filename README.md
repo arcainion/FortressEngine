@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.21 — Stage591 fixture recovery instrumentation
+
+**PARENT 89/90 WORKFLOWS PASS / STAGE591 0/4 RUNTIME PASS / ROOT CAUSE NOT YET ISOLATED / CI PENDING.** Both native builds passed; common setup failed before migration. Retain full handover and fault gates; add precise setup diagnostics and independent root-only/historical-peer/full-peer controls. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_21.md).
+
+---
+
 # Current v0.35.8d.4d.2i.20 — Non-wall completed-worksite migration
 
 **PARENT STAGE590 6/6 PASS / TYPED MIGRATION CANDIDATE / CI PENDING.** Stage591 recipes8–14 completed-stage migration, stage-keyed structural worklist relocation, original-kit reconstruction, mixed-recipe handover and exhaustive observed allocation boundaries. Envelope174 and journal223 retained; ABI unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_20.md).

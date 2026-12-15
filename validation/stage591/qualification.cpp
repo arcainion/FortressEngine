@@ -2,21 +2,88 @@
 #include "../stage584/qualification.cpp"
 using Stage591State=fortress::SharedStagingRequests::State;
 static constexpr std::array<int,8> stage591_targets{{2379,2383,2387,2391,2395,2429,2433,2437}};
-static bool stage591_setup(DFWorld* n){
- if(df_journal_begin(n)||!stage584_modes(n)||!enable_shared_staging(n))return false;
+// Keep the original full seven-peer fixture. Independent controls isolate
+// root construction from successor admission without substituting a
+// weaker fixture for the handover or exhaustive fault requirements.
+static void stage591_setup_state(DFWorld* n,const char* label){
+ std::cerr<<"Stage591 setup state="<<label<<" tick="<<n->s.tick<<" workshops="<<n->structuralWorkshops.size()
+  <<" items="<<n->items.size()<<" projects="<<(n->constructionProjects?n->constructionProjects->records().size():0)
+  <<" requests="<<(n->sharedStaging?n->sharedStaging->records().size():0)<<"\n";
+ if(n->constructionProjects)for(const auto& e:n->constructionProjects->records())
+  std::cerr<<"Stage591 project id="<<e.first<<" priority="<<e.second.priority<<" state="<<uint32_t(e.second.state)
+   <<" members="<<e.second.targets.size()<<" dependency_ready="<<n->constructionProjects->ready(e.first)<<"\n";
+ if(n->sharedStaging)for(const auto& e:n->sharedStaging->records()){
+  const auto& q=e.second;auto p=n->pos(int(q.target));int recipe=0,uid=0;
+  int status=df_get_construction_provenance(n,p[0],p[1],p[2],&recipe,&uid);
+  std::cerr<<"Stage591 request id="<<q.id<<" project="<<q.project<<" target="<<q.target<<" stage="<<q.stage
+   <<" recipe="<<q.recipe<<" state="<<uint32_t(q.state)<<" physical_stage="<<n->explicit_construction_stage(int(q.target))
+   <<" provenance="<<status<<" physical_recipe="<<recipe<<" uid="<<uid<<" lease="<<n->sharedStaging->lease(q.stage)<<"\n";
+ }
+ for(size_t i=0;i<n->items.size();++i){const auto& v=n->items[i];std::cerr<<"Stage591 item index="<<i<<" uid="<<v.uid<<" state="<<v.state<<" tile="<<v.tile<<" worker="<<v.worker<<" destination="<<v.destination<<"\n";}
+ for(const auto& d:n->dwarves)std::cerr<<"Stage591 worker id="<<d.id<<" x="<<d.x<<" y="<<d.y<<" z="<<d.z<<" health="<<d.health<<"\n";
+}
+static bool stage591_setup(DFWorld* n,int peerCount=7){
+ auto require_rc=[&](const char* operation,int rc){
+  std::cout<<"Stage591 setup operation="<<operation<<" rc="<<rc<<" tick="<<n->s.tick<<"\n";
+  if(rc){stage591_setup_state(n,operation);return false;}return true;
+ };
+ if(!require_rc("journal_begin",df_journal_begin(n)))return false;
+ if(!stage584_modes(n)){stage591_setup_state(n,"parent_modes");return false;}
+ if(!require_rc("enable_shared_staging",enable_shared_staging(n)))return false;
  std::array<SharedGroupSite,8> root{};std::array<SharedGroupSite,7> peer{};
  for(int i=0;i<8;++i)root[i]={stage591_targets[i],stage591_targets[i]+1,7+i};
  for(int i=1;i<8;++i)peer[i-1]={stage591_targets[i]+2,stage591_targets[i]+1,7};
+ // Exact Stage589 peer geometry for the independent historical control.
+ const SharedGroupSite historical[]={{2427,2428,7},{2381,2380,7}};
+ auto inspect=[&](const char* group,const SharedGroupSite* sites,size_t count){
+  for(size_t i=0;i<count;++i){
+   const auto& q=sites[i];auto t=n->pos(q.target),a=n->pos(q.stage);
+   int rc=construction_pair_preflight(n,q.target,q.stage,q.recipe,false,false);
+   std::cout<<"Stage591 preflight group="<<group<<" ordinal="<<i<<" target="<<q.target<<" stage="<<q.stage<<" recipe="<<q.recipe
+    <<" target_xyz="<<t[0]<<","<<t[1]<<","<<t[2]<<" stage_xyz="<<a[0]<<","<<a[1]<<","<<a[2]
+    <<" rc="<<rc<<"\n";
+  }
+ };
+ inspect("root",root.data(),root.size());
+ const SharedGroupSite* peers=peerCount==2?historical:peer.data();
+ if(peerCount)inspect("peer",peers,size_t(peerCount));
  uint32_t a=0,b=0;
- if(enqueue_shared_group(n,1,root.data(),root.size(),nullptr,0,&a)||a!=1||enqueue_shared_group(n,255,peer.data(),peer.size(),&a,1,&b)||b!=2||acquire_shared_group(n,a)||df_activate_construction_project(n,a))return false;
+ if(!require_rc("enqueue_root",enqueue_shared_group(n,1,root.data(),root.size(),nullptr,0,&a))||a!=1)return false;
+ if(peerCount&&(!require_rc("enqueue_peer",enqueue_shared_group(n,255,peers,size_t(peerCount),&a,1,&b))||b!=2))return false;
+ if(!require_rc("acquire_root",acquire_shared_group(n,a)))return false;
+ if(!require_rc("activate_root",df_activate_construction_project(n,a)))return false;
  int z=n->dwarves[0].z;
- for(int i=0;i<8;++i)if(df_supply_structural_item(n,4,1+i%4,1+i/4,z))return false;
- for(int t=0;t<500;++t){
-  bool all=true;for(int i=0;i<8;++i)all&=stage584_built(n,stage591_targets[i],7+i);
-  if(all)return !df_complete_construction_project(n,a)&&stage584_clean(n);
-  if(df_step(n,1)||!stage584_clean(n))return false;
+ for(int i=0;i<8;++i){
+  int rc=df_supply_structural_item(n,4,1+i%4,1+i/4,z);
+  if(rc){std::cerr<<"Stage591 supply ordinal="<<i<<"\n";if(!require_rc("supply_root_kit",rc))return false;}
  }
- return false;
+ std::cout<<"Stage591 setup supplied="<<n->items.size()<<" peer_count="<<peerCount<<"\n";
+ int previous=-1;
+ for(int t=0;t<500;++t){
+  int done=0;for(int i=0;i<8;++i)done+=stage584_built(n,stage591_targets[i],7+i);
+  if(done!=previous){std::cout<<"Stage591 setup progress tick="<<n->s.tick<<" completed="<<done<<"/8\n";previous=done;}
+  if(done==8){
+   if(!require_rc("complete_root",df_complete_construction_project(n,a)))return false;
+   if(!stage584_clean(n)){stage591_setup_state(n,"completed_audit");return false;}
+   return true;
+  }
+  int rc=df_step(n,1);
+  if(rc){if(!require_rc("step_root",rc))return false;}
+  if(!stage584_clean(n)){stage591_setup_state(n,"tick_audit");return false;}
+ }
+ stage591_setup_state(n,"root_timeout");return false;
+}
+static int stage591_setup_controls(){
+ const DFConfig cfg{24,24,8,8,42};
+ int failed=0;
+ for(int count:{0,2,7}){
+  World world(df_create(&cfg),df_destroy);CHECK(world);auto n=world.get();auto origin=snap(n);
+  bool ok=!origin.empty()&&stage591_setup(n,count)&&n->items.size()==8&&checkpoint(n)&&replay_equal(n,origin);
+  std::cout<<"Stage591 setup control peers="<<count<<" result="<<(ok?"PASS":"FAIL")<<" tick="<<n->s.tick<<"\n";
+  if(!ok)++failed;
+ }
+ CHECK(!failed);
+ std::cout<<"PASS Stage591 setup root_only=PASS historical_peer=PASS full_peer=PASS checkpoint_replay=PASS\n";return 0;
 }
 static bool stage591_migrated(DFWorld* n,int i,int uid){
  int target=stage591_targets[i],old=target+1,replacement=target-1,actual=0;
@@ -113,4 +180,4 @@ static int stage591_faults(){
  CHECK(total==failures+committed);
  std::cout<<"PASS Stage591 faults recipes=7 allocations="<<total<<" rejected="<<failures<<" committed="<<committed<<" exhaustive=PASS rollback_retry=PASS\n";return 0;
 }
-int main(int argc,char** argv){lifecycle_diagnostics();std::cout<<std::unitbuf;std::cerr<<std::unitbuf;std::string mode=argc==2?argv[1]:"";return mode=="handover"?stage591_handover():mode=="faults"?stage591_faults():1;}
+int main(int argc,char** argv){lifecycle_diagnostics();std::cout<<std::unitbuf;std::cerr<<std::unitbuf;std::string mode=argc==2?argv[1]:"";return mode=="setup"?stage591_setup_controls():mode=="handover"?stage591_handover():mode=="faults"?stage591_faults():1;}

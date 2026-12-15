@@ -1,0 +1,36 @@
+{
+  "release": "0.35.8d.4d.2i.21",
+  "parent": "59641d6652d0054c039700c2c36f4f51fb9d3805",
+  "parent_workflows": {
+    "success": 89,
+    "total": 90
+  },
+  "stage591": {
+    "run": 49500101137,
+    "clang_job": 152388087559,
+    "msvc_job": 152388087247,
+    "native_compile": "PASS",
+    "runtime_pass": 0,
+    "runtime_total": 4,
+    "failures": [
+      {
+        "line": 32,
+        "expression": "!origin.empty()&&stage591_setup(n)&&n->items.size()==8"
+      },
+      {
+        "line": 92,
+        "expression": "stage591_setup(world.get())"
+      }
+    ],
+    "root_cause": "NOT_ISOLATED",
+    "migration_exercised": false
+  },
+  "production_changed": false,
+  "original_full_fixture_preserved": true,
+  "controls": [
+    0,
+    2,
+    7
+  ],
+  "current_ci": "PENDING"
+}
