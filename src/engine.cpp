@@ -1549,7 +1549,8 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  }
  bool project_ready_for_activation(uint32_t id)const noexcept{
   if(!constructionProjects||!constructionProjects->ready(id))return false;
-  auto q=shared_project(id);return !q||q->state==fortress::SharedStagingRequests::State::leased;
+  if(sharedStaging)for(const auto& e:sharedStaging->records())if(e.second.project==id&&e.second.state!=fortress::SharedStagingRequests::State::leased)return false;
+  return true;
  }
  uint32_t next_project_ready()const noexcept{
   if(!constructionProjects)return 0;if(!sharedStaging)return constructionProjects->next_ready();
@@ -1560,23 +1561,35 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  bool shared_staging_valid()const{
   if(!sharedStaging)return true;
   using SS=fortress::SharedStagingRequests::State;using PS=fortress::ConstructionProjects::State;
-  if(!constructionProjects||sharedStaging->records().size()!=constructionProjects->records().size())return false;
-  for(const auto& e:sharedStaging->records()){
-   const auto& q=e.second;const auto* p=constructionProjects->find(q.project);
-   if(q.id!=q.project||!p||p->targets.size()!=1||p->targets[0]!=q.target||p->recipe_at(0)!=7||q.recipe!=7||p->priority!=q.priority||p->dependencies.size()>1)return false;
-   auto t=pos(int(q.target)),a=pos(int(q.stage));
-   if(t[2]!=a[2]||std::abs(t[0]-a[0])+std::abs(t[1]-a[1])!=1)return false;
-   if(q.state==SS::queued){if(p->state!=PS::draft||explicit_construction_stage(int(q.target))>=0)return false;}
-   else if(q.state==SS::leased){
-    if(p->state==PS::cancelled||explicit_construction_stage(int(q.target))!=int(q.stage))return false;
-    auto j=structuralWorkshops.find(int(q.stage));if(j==structuralWorkshops.end()||j->second.recipe!=7||!structuralStockpiles.count(int(q.stage)))return false;
-   }else if(q.state==SS::completed){
-    const int stage=explicit_construction_stage(int(q.target));
-    if(p->state!=PS::completed||stage<0||stage==int(q.stage)||!builtKits.count(int(q.target)))return false;
-    auto j=structuralWorkshops.find(stage);if(j==structuralWorkshops.end()||j->second.recipe!=7||!structuralStockpiles.count(stage))return false;
-    auto alt=pos(stage);if(t[2]!=alt[2]||std::abs(t[0]-alt[0])+std::abs(t[1]-alt[1])!=1)return false;
-   }else if(q.state!=SS::cancelled||p->state!=PS::cancelled)return false;
+  if(!constructionProjects)return false;
+  // Exact one-to-one project member coverage, not request/project ID equality.
+  for(const auto& e:constructionProjects->records()){
+   const auto& p=e.second;if(p.targets.empty()||p.targets.size()>32)return false;
+   size_t members=0,queued=0,leased=0,terminal=0;
+   for(const auto& f:sharedStaging->records())if(f.second.project==p.id){
+    const auto& q=f.second;++members;
+    auto it=std::lower_bound(p.targets.begin(),p.targets.end(),q.target);
+    if(it==p.targets.end()||*it!=q.target||p.recipe_at(size_t(it-p.targets.begin()))!=q.recipe||p.priority!=q.priority)return false;
+    for(const auto& other:sharedStaging->records())if(other.first<f.first&&other.second.project==p.id&&(other.second.target==q.target||other.second.stage==q.stage))return false;
+    auto t=pos(int(q.target)),a=pos(int(q.stage));
+    if(t[2]!=a[2]||std::abs(t[0]-a[0])+std::abs(t[1]-a[1])!=1)return false;
+    if(q.state==SS::queued){
+     ++queued;if(p.state!=PS::draft||explicit_construction_stage(int(q.target))>=0)return false;
+    }else if(q.state==SS::leased){
+     ++leased;if(p.state==PS::cancelled||explicit_construction_stage(int(q.target))!=int(q.stage))return false;
+     auto j=structuralWorkshops.find(int(q.stage));if(j==structuralWorkshops.end()||uint32_t(j->second.recipe)!=q.recipe||!structuralStockpiles.count(int(q.stage)))return false;
+    }else if(q.state==SS::completed){
+     ++terminal;const int stage=explicit_construction_stage(int(q.target));
+     if(q.recipe!=7||p.state!=PS::completed||stage<0||stage==int(q.stage)||!builtKits.count(int(q.target)))return false;
+     auto j=structuralWorkshops.find(stage);if(j==structuralWorkshops.end()||j->second.recipe!=7||!structuralStockpiles.count(stage))return false;
+     auto alt=pos(stage);if(t[2]!=alt[2]||std::abs(t[0]-alt[0])+std::abs(t[1]-alt[1])!=1)return false;
+    }else{++terminal;if(p.state!=PS::cancelled)return false;}
+   }
+   if(members!=p.targets.size()||(queued&&queued!=members)||(p.state==PS::cancelled&&terminal!=members))return false;
+   if(p.state==PS::draft&&leased&&!constructionProjects->ready(p.id))return false;
+   if(p.state==PS::active&&leased!=members)return false;
   }
+  for(const auto& e:sharedStaging->records())if(!constructionProjects->find(e.second.project))return false;
   return true;
  }
  bool project_members_valid()const{
@@ -1584,7 +1597,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   if(!strictRepairClaims||!generalReconstruction||!logisticsAudit||!shared_staging_valid())return false;
   for(const auto& e:constructionProjects->records()){
    const auto& p=e.second;if(!fortress::ConstructionProjects::owns(p.state))continue;
-   auto request=shared_project(p.id);if(request&&request->state==fortress::SharedStagingRequests::State::queued)continue;
+   auto request=shared_project(p.id);if(request&&request->state==fortress::SharedStagingRequests::State::queued)continue; // audit above forbids partially acquired groups
    for(size_t i=0;i<p.targets.size();++i){
     auto target=p.targets[i];int stage=explicit_construction_stage(int(target));if(stage<0)return false;
     auto j=structuralWorkshops.find(stage);
@@ -6582,7 +6595,7 @@ static int32_t enable_shared_staging(DFWorld* w){
 }
 static int32_t enqueue_shared_staging(DFWorld* w,uint32_t priority,int target,int stage,uint32_t dependency,uint32_t* id){
  if(!w||!id||priority>255||target<0||stage<0||size_t(target)>=w->tiles.size()||size_t(stage)>=w->tiles.size()||target==stage)return -1;
- if(!w->sharedStaging)return -2;
+ if(!w->sharedStaging||w->sharedStaging->next_id()!=w->constructionProjects->next_id())return -2;
  auto t=w->pos(target),a=w->pos(stage);
  if(t[2]!=a[2]||std::abs(t[0]-a[0])+std::abs(t[1]-a[1])!=1)return -2;
  if(w->bridge_footprint(target)||w->bridge_footprint(stage)||w->terrain_footprint_reserved(target)||w->terrain_footprint_reserved(stage)||w->explicit_construction_stage(target)>=0||!w->pass(target)||w->tiles[target].stairs||w->tiles[target].water||w->structuralStockpiles.count(target))return -2;
@@ -6605,7 +6618,7 @@ static int32_t enqueue_shared_staging(DFWorld* w,uint32_t priority,int target,in
 static int32_t acquire_shared_staging(DFWorld* w,uint32_t id){
  if(!w||!id)return -1;if(!w->sharedStaging)return -2;
  const auto* q=w->sharedStaging->find(id);
- if(!q||w->sharedStaging->next_ready(q->stage)!=id||!w->constructionProjects->ready(q->project))return -2;
+ if(!q||!w->constructionProjects->find(q->project)||w->constructionProjects->find(q->project)->targets.size()!=1||w->sharedStaging->next_ready(q->stage)!=id||!w->constructionProjects->ready(q->project))return -2;
  const int target=int(q->target),stage=int(q->stage);
  if(int rc=construction_pair_preflight(w,target,stage,7,false,false))return rc;
  try{
@@ -6622,7 +6635,7 @@ static int32_t acquire_shared_staging(DFWorld* w,uint32_t id){
 static int32_t cancel_shared_staging(DFWorld* w,uint32_t id){
  if(!w||!id)return -1;if(!w->sharedStaging)return -2;
  using SS=fortress::SharedStagingRequests::State;
- const auto* q=w->sharedStaging->find(id);if(!q||!fortress::SharedStagingRequests::live(q->state))return -2;
+ const auto* q=w->sharedStaging->find(id);if(!q||!w->constructionProjects->find(q->project)||w->constructionProjects->find(q->project)->targets.size()!=1||!fortress::SharedStagingRequests::live(q->state))return -2;
  const bool leased=q->state==SS::leased;const int target=int(q->target);
  auto p=w->pos(target);
  if(leased){int recipe=0,uid=0;int status=df_get_construction_provenance(w,p[0],p[1],p[2],&recipe,&uid);if(status!=1)return -2;} // unfinished pristine claims only
@@ -6675,6 +6688,102 @@ static int32_t migrate_completed_shared_staging(DFWorld* w,uint32_t id,int repla
    int afterRecipe=0,afterUid=0;
    if(!w->sharedStaging->release(id,SS::completed)||df_get_construction_provenance(w,t[0],t[1],t[2],&afterRecipe,&afterUid)!=2||afterRecipe!=recipe||afterUid!=uid||!w->audit_logistics()){*w=std::move(backup);return -3;}
    if(w->recording)w->journal.push_back({w->s.tick,223,int32_t(id),replacement,0});return 0;
+  }catch(...){*w=std::move(backup);return -3;}
+ }catch(...){return -3;}
+}
+// Typed group intent. Every member uses a distinct staging tile inside its
+// group; stages may be shared between groups. No partial lease acquisition.
+struct SharedGroupSite {int target,stage,recipe;};
+static int32_t enqueue_shared_group(DFWorld* w,uint32_t priority,const SharedGroupSite* input,size_t count,const uint32_t* dependencies,size_t depCount,uint32_t* id){
+ if(!w||!id||!input||!count||count>32||priority>255||depCount>64||(depCount&&!dependencies))return -1;
+ if(!w->sharedStaging)return -2;
+ try{
+  std::vector<SharedGroupSite> sites(input,input+count);
+  std::sort(sites.begin(),sites.end(),[](const SharedGroupSite& x,const SharedGroupSite& y){return x.target<y.target;});
+  std::vector<uint32_t> targets,recipes,deps;if(depCount)deps.assign(dependencies,dependencies+depCount);
+  std::sort(deps.begin(),deps.end());if(std::adjacent_find(deps.begin(),deps.end())!=deps.end())return -1;
+  for(size_t i=0;i<count;++i){
+   auto [target,stage,recipe]=sites[i];
+   if(target<0||stage<0||size_t(target)>=w->tiles.size()||size_t(stage)>=w->tiles.size()||target==stage||recipe<7||recipe>14)return -1;
+   for(size_t j=0;j<i;++j)if(target==sites[j].target||target==sites[j].stage||stage==sites[j].target||stage==sites[j].stage)return -1;
+   auto t=w->pos(target),a=w->pos(stage);
+   if(t[2]!=a[2]||std::abs(t[0]-a[0])+std::abs(t[1]-a[1])!=1)return -2;
+   if(w->project_owns_target(target)||w->bridge_footprint(target)||w->bridge_footprint(stage)||w->terrain_footprint_reserved(target)||w->terrain_footprint_reserved(stage)||w->explicit_construction_stage(target)>=0||!w->pass(target)||w->tiles[target].stairs||w->tiles[target].water||w->structuralStockpiles.count(target))return -2;
+   if((recipe==8||recipe==10)&&t[2]+1>=w->c.levels)return -2;
+   if((recipe==9||recipe==10)&&t[2]==0)return -2;
+   if((recipe>=11&&!w->infrastructure_supported(target,recipe))||(recipe>=8&&recipe<=10&&!w->staircase_supported(target)))return -2;
+   if(!w->sharedStaging->lease(uint32_t(stage))&&construction_pair_preflight(w,target,stage,recipe,false,false))return -2;
+   targets.push_back(uint32_t(target));recipes.push_back(uint32_t(recipe));
+  }
+  if(w->recording){size_t entries=1+count+depCount;if(entries>1000000-w->journal.size())return -2;w->journal.reserve(w->journal.size()+entries);}
+  DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
+  try{
+   const auto project=w->constructionProjects->create(priority,std::move(targets),deps,std::move(recipes));
+   if(!project){*w=std::move(backup);return -2;}
+   for(auto q:sites)if(!w->sharedStaging->enqueue(project,uint32_t(q.target),uint32_t(q.stage),uint32_t(q.recipe),priority)){*w=std::move(backup);return -2;}
+   if(!w->audit_logistics()){*w=std::move(backup);return -3;}
+   if(w->recording){
+    w->journal.push_back({w->s.tick,224,int32_t(priority),int32_t(count),int32_t(depCount)});
+    for(auto q:sites)w->journal.push_back({w->s.tick,225,q.target,q.stage,q.recipe});
+    for(auto d:deps)w->journal.push_back({w->s.tick,226,int32_t(d),0,0});
+   }
+   *id=project;return 0;
+  }catch(...){*w=std::move(backup);return -3;}
+ }catch(...){return -3;}
+}
+static int32_t acquire_shared_group(DFWorld* w,uint32_t id){
+ if(!w||!id)return -1;if(!w->sharedStaging||!w->constructionProjects->ready(id))return -2;
+ using SS=fortress::SharedStagingRequests::State;
+ try{
+  auto eligible=[&](const fortress::SharedStagingRequests::Request& q)noexcept{return w->constructionProjects->ready(q.project);};
+  std::array<uint32_t,32> requests{};size_t count=0;
+  for(const auto& e:w->sharedStaging->records())if(e.second.project==id){
+   auto q=e.second;if(count>=requests.size()||q.state!=SS::queued||w->sharedStaging->next_eligible(q.stage,eligible)!=q.id)return -2;
+   if(int rc=construction_pair_preflight(w,int(q.target),int(q.stage),int(q.recipe),false,false))return rc;
+   requests[count++]=q.id;
+  }
+  if(!count||count!=w->constructionProjects->find(id)->targets.size()||count>w->workshop_limit()-w->structuralWorkshops.size())return -2;
+  if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
+  DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
+  try{
+   const bool record=w->recording;w->recording=false;
+   for(size_t i=0;i<count;++i){
+    auto q=*w->sharedStaging->find(requests[i]);
+    int rc=designate_construction_pair(w,int(q.target),int(q.stage),int(q.recipe),false,true);
+    if(rc||!w->sharedStaging->acquire_eligible(q.id,eligible)){*w=std::move(backup);return rc?rc:-3;}
+   }
+   w->recording=record;
+   if(!w->audit_logistics()){*w=std::move(backup);return -3;}
+   if(record)w->journal.push_back({w->s.tick,227,int32_t(id),0,0});return 0;
+  }catch(...){*w=std::move(backup);return -3;}
+ }catch(...){return -3;}
+}
+static int32_t cancel_shared_group(DFWorld* w,uint32_t id){
+ if(!w||!id)return -1;if(!w->sharedStaging)return -2;
+ using SS=fortress::SharedStagingRequests::State;
+ try{
+  auto p=w->constructionProjects->find(id);
+  if(!p||!fortress::ConstructionProjects::owns(p->state))return -2;
+  std::array<uint32_t,32> requests{};size_t count=0;
+  for(const auto& e:w->sharedStaging->records())if(e.second.project==id){
+   auto q=e.second;if(count>=requests.size()||!fortress::SharedStagingRequests::live(q.state))return -2;
+   if(q.state==SS::leased){auto t=w->pos(int(q.target));int recipe=0,uid=0;if(df_get_construction_provenance(w,t[0],t[1],t[2],&recipe,&uid)!=1)return -2;}
+   requests[count++]=q.id;
+  }
+  if(!count||count!=p->targets.size())return -2;
+  if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
+  DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
+  try{
+   const bool record=w->recording;w->recording=false;
+   if(!w->constructionProjects->cancel(id)){*w=std::move(backup);return -2;}
+   for(size_t i=0;i<count;++i){
+    auto q=*w->sharedStaging->find(requests[i]);bool leased=q.state==SS::leased;
+    if(!(leased?w->sharedStaging->release(q.id,SS::cancelled):w->sharedStaging->cancel(q.id))){*w=std::move(backup);return -3;}
+    if(leased){auto t=w->pos(int(q.target));int rc=abandon_construction_unchecked(w,t[0],t[1],t[2]);if(rc){*w=std::move(backup);return rc;}}
+   }
+   w->recording=record;
+   if(!w->audit_logistics()){*w=std::move(backup);return -3;}
+   if(record)w->journal.push_back({w->s.tick,228,int32_t(id),0,0});return 0;
   }catch(...){*w=std::move(backup);return -3;}
  }catch(...){return -3;}
 }
@@ -8704,6 +8813,16 @@ DFWorld* DF_CALL df_replay(const uint8_t* checkpoint,uint32_t size,const DFComma
  case 221:if(c.a>0&&!c.b&&!c.c)result=acquire_shared_staging(w.get(),uint32_t(c.a));break;
  case 222:if(c.a>0&&!c.b&&!c.c)result=cancel_shared_staging(w.get(),uint32_t(c.a));break;
  case 223:if(c.a>0&&c.b>=0&&!c.c)result=migrate_completed_shared_staging(w.get(),uint32_t(c.a),c.b);break;
+ case 224:{
+  if(c.a<0||c.a>255||c.b<1||c.b>32||c.c<0||c.c>64||c.b+c.c>count-i-1)return nullptr;
+  std::array<SharedGroupSite,32> sites{};std::array<uint32_t,64> deps{};
+  for(int k=0;k<c.b;++k){auto m=commands[i+1+k];if(m.kind!=225||m.tick!=c.tick||m.a<0||m.b<0||m.c<7||m.c>14||(k&&m.a<=sites[k-1].target))return nullptr;sites[k]={m.a,m.b,m.c};}
+  for(int k=0;k<c.c;++k){auto m=commands[i+1+c.b+k];if(m.kind!=226||m.tick!=c.tick||m.a<=0||m.b||m.c||(k&&uint32_t(m.a)<=deps[k-1]))return nullptr;deps[k]=uint32_t(m.a);}
+  uint32_t id=0;result=enqueue_shared_group(w.get(),uint32_t(c.a),sites.data(),size_t(c.b),deps.data(),size_t(c.c),&id);i+=c.b+c.c;break;
+ }
+ case 225:case 226:return nullptr;
+ case 227:if(c.a>0&&!c.b&&!c.c)result=acquire_shared_group(w.get(),uint32_t(c.a));break;
+ case 228:if(c.a>0&&!c.b&&!c.c)result=cancel_shared_group(w.get(),uint32_t(c.a));break;
  case 211:if(!c.a&&!c.b&&!c.c)result=enable_construction_projects(w.get());break;
  case 212:{
   if(c.a<0||c.a>255||c.b<1||c.b>32||c.c<0||c.c>64||c.b+c.c>count-i-1)return nullptr;

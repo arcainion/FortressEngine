@@ -58,6 +58,21 @@ public:
   if(i==records_.end()||i->second.state!=State::queued||next_ready(i->second.stage)!=id)return false;
   i->second.state=State::leased;return true;
  }
+ // World callers may exclude dependency-blocked requests from arbitration.
+ // The predicate is an observation only; default standalone policy remains.
+ template<class Eligible> uint32_t next_eligible(uint32_t stage,Eligible eligible)const noexcept{
+  if(stage>=tiles_||lease(stage))return 0;
+  const Request* best=nullptr;
+  for(const auto& e:records_){const auto& q=e.second;
+   if(q.state==State::queued&&q.stage==stage&&eligible(q)&&(!best||q.priority>best->priority))best=&q;
+  }
+  return best?best->id:0;
+ }
+ template<class Eligible> bool acquire_eligible(uint32_t id,Eligible eligible)noexcept{
+  auto i=records_.find(id);
+  if(i==records_.end()||i->second.state!=State::queued||next_eligible(i->second.stage,eligible)!=id)return false;
+  i->second.state=State::leased;return true;
+ }
  // Queued cancellation cannot release an active physical lease.
  bool cancel(uint32_t id)noexcept{
   auto i=records_.find(id);if(i==records_.end()||i->second.state!=State::queued)return false;

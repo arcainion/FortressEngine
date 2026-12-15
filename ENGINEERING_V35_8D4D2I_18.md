@@ -1,0 +1,17 @@
+# v0.35.8d.4d.2i.18 — Typed multi-member shared staging
+
+**PARENT 87/87 PASS / GROUP INTEGRATION CANDIDATE / CI PENDING.** Parent e5748f9c5300a2cfc6d06b3ce682b2d10daf6780. Stage588 run49480493888 Clang152322503998 and MSVC152322504538 successful. Clang handover tick105 and 44/44 allocation failures rolled back.
+
+## Implementation
+Add internal grouped admission of 1–32 typed members (recipes7–14) and up to 64 prerequisites. Canonical target/member order; request IDs independent of project IDs. Preserve version1 request and version1/2 project word layouts in experimental envelope174. Audit exact membership, recipes, priorities, geometry, per-project distinct stages, lifecycle correspondence and all-or-none acquisition. Legacy single-request journal218–223 retained; old single enqueue remains available only while request/project next IDs match; legacy single acquire/cancel reject multi-member projects. Use grouped path for all new projects after ID divergence.
+
+Acquisition is all-or-none under a rollback image, not partial leasing: distinct stages within a group, shared stages between groups. Eligibility predicate excludes dependency-blocked requests; priority then FIFO per stage. No preemption or hold-and-wait from partial group acquisition. A dependency-ready high priority group that cannot acquire every stage may still block another group; strict priority starvation and full liveness under hazards not proven. Explicit activation occurs only after all leases. Physical partial progress allowed; completion only after every member is physically built. Cancellation atomically releases all pristine pending leases or all queued requests; partial physical completion rejects cancellation. Wall workface migration from Stage588 remains available after whole project completion; non-wall migration and same-stage members within a single group deferred. No automatic arbitration loop.
+
+## Persistence and replay
+Journal224 group frame (priority/member count/dependency count), 225 member target/stage/recipe, 226 dependency, 227 group acquire, 228 group cancel. Strict canonical frame validation. Legacy envelope173 unchanged; experimental174 representation unchanged with generalized member audit. Feature227 / ABI1 / 304 exports unchanged. Frozen v2h closure unchanged.
+
+## Stage589 qualification
+Typed mode admits reverse-ordered eight-recipe root and two-member high-priority dependent sharing its wall stage; verifies no draft activation, no legacy partial acquisition, dependency-aware arbitration, actual partial completion rejection, all eight original sites built, wall migration, atomic successor acquisition and ten distinct kit UIDs, checkpoint suffix, replay and malformed frame. Cancel mode uses crossed input stage order, competing two-member groups, same-stage intra-group rejection, first allocation failure for acquisition/cancellation, original kit handover and deterministic suffix. Full exhaustive grouped allocation sweep, malformed cross-registry envelopes and non-wall workface migration are outstanding. Native Clang/MSVC and inherited workflows pending; no local full-engine compilation or licensed Unity execution claimed.
+
+## Next
+Recover any failed Stage589 gates. Then exhaustively qualify grouped admission/acquisition/cancellation allocation positions and cross-registry malformed envelopes, and extend provenance-safe migration to non-wall recipes before public ABI publication.

@@ -1,0 +1,27 @@
+{
+  "release": "0.35.8d.4d.2i.18",
+  "parent": "e5748f9c5300a2cfc6d06b3ce682b2d10daf6780",
+  "parent_workflows": {
+    "success": 87,
+    "total": 87
+  },
+  "stage588": {
+    "run": 49480493888,
+    "clang_job": 152322503998,
+    "msvc_job": 152322504538,
+    "conclusion": "success",
+    "clang_migration_allocations": 44,
+    "clang_handover_tick": 105
+  },
+  "group_acquisition": "all_or_none",
+  "experimental_envelope": 174,
+  "new_journal": [
+    224,
+    225,
+    226,
+    227,
+    228
+  ],
+  "abi_changed": false,
+  "current_ci": "PENDING"
+}

@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.18 — Typed multi-member shared staging
+
+**PARENT 87/87 PASS / ATOMIC TYPED GROUP CANDIDATE / CI PENDING.** Stage589 canonical grouped admission, all-or-none leases, dependency-aware priority/FIFO, mixed recipes7–14, pristine group cancellation and deterministic replay. Envelope174 retained; journal224–228; ABI unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_18.md).
+
+---
+
 # Current v0.35.8d.4d.2i.17 — Completed shared-staging migration
 
 **PARENT 86/86 PASS / COMPLETED WORKFACE MIGRATION CANDIDATE / CI PENDING.** Stage588 explicit adjacent repair-workface migration preserves original kit and releases old lease; sequential wall completion, original UID reconstruction, exhaustive observed migration allocation faults and corrupt envelope/replay. Envelope174 retained; journal223; ABI unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_17.md).
