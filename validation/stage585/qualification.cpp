@@ -1,7 +1,7 @@
 // Reuse the accepted Stage584 public admission and observation helpers.
-#define main stage584_inherited_entry
+#define FE_STAGE584_NO_MAIN
 #include "../stage584/qualification.cpp"
-#undef main
+#undef FE_STAGE584_NO_MAIN
 
 static int stage585_saturation(int workerCount){
  DFConfig cfg{24,24,8,workerCount,42};World world(df_create(&cfg),df_destroy);CHECK(world);auto n=world.get();

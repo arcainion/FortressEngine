@@ -100,7 +100,9 @@ static int stage584_overlap(){
  CHECK(n->items.size()==6&&uids.size()==6&&stage584_clean(n)&&checkpoint(n)&&replay_equal(n,origin));
  std::cout<<"PASS Stage584 overlap mixed_recipes=6 distinct_kits=6 cross_project_workers=PASS bounded_progress=PASS root1_tick="<<firstTick<<" root2_tick="<<secondTick<<" join=PASS suffix_replay=PASS tick="<<n->s.tick<<"\n";return 0;
 }
+#ifndef FE_STAGE584_NO_MAIN
 int main(int argc,char** argv){
  lifecycle_diagnostics();std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
  std::string mode=argc==2?argv[1]:"";return mode=="shortage"?stage584_shortage():mode=="overlap"?stage584_overlap():1;
 }
+#endif // FE_STAGE584_NO_MAIN

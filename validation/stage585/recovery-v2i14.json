@@ -1,0 +1,29 @@
+{
+  "release": "0.35.8d.4d.2i.14",
+  "parent": "3cbcaa1005be17a5e4f94b88cadc9d62e96d5464",
+  "failed_stage585": {
+    "run": 49452002714,
+    "clang": {
+      "job": 152227498820,
+      "native_library": "PASS",
+      "probe_compile": "FAIL",
+      "diagnostic": "redefinition of 'main'"
+    },
+    "msvc": {
+      "job": 152227499297,
+      "probe_compile": "FAIL",
+      "diagnostic": "C2084",
+      "native_library": "NOT_RUN"
+    },
+    "runtime_modes_executed": 0,
+    "runtime_modes_expected": 4
+  },
+  "correction": {
+    "guard": "FE_STAGE584_NO_MAIN",
+    "stage584_standalone_entry_preserved": true,
+    "stage585_saturation_body_unchanged": true,
+    "production_changed": false,
+    "mechanical_equivalence": "PASS"
+  },
+  "current_ci": "PENDING"
+}

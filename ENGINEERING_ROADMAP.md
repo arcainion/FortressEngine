@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.14 — Stage585 entry-point compile recovery
+
+**PARENT STAGE585 0/4 RUNTIME MODES EXECUTED / TEST ENTRY-POINT FIX / CI PENDING.** Clang and MSVC identified duplicate main in inherited Stage584. Explicit FE_STAGE584_NO_MAIN guard; saturation criteria and production unchanged. Shared-stage design remains gated. [Engineering report](ENGINEERING_V35_8D4D2I_14.md).
+
+---
+
 # Current v0.35.8d.4d.2i.13 — Saturated multi-project scheduling
 
 **PARENT STAGE584 4/4 PASS / SATURATION QUALIFICATION CANDIDATE / CI PENDING.** Stage585 twenty simultaneous worksites, four projects, varied priorities, five constrained material batches, worker4/8, bounded progress and deterministic provisioned suffix. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_13.md).
