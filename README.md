@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.9 — Stage581 mixed-recipe qualification recovery
+
+**PARENT 81/82 PASS / TEST COMPILE FIX / LOCAL CODEC PASS / CI PENDING.** Resolve inherited mixed() symbol collision; separate standalone codec, preserve physical criteria and record diagnostics. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_9.md).
+
+---
+
 # Current v0.35.8d.4d.2i.8 — Recipe-aware construction projects
 
 **PARENT 12/12 PASS / FULL INHERITED QUALIFICATION RECOVERED / MIXED RECIPE CANDIDATE / CI PENDING.** Internal atomic recipe7–14 admission, typed registry v2, wall-only v1 retained, recipe-validated replay and progress. [Engineering report](ENGINEERING_V35_8D4D2I_8.md).
