@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.19 — Exhaustive shared-staging transaction qualification
+
+**PARENT 89/89 PASS / TRANSACTION QUALIFICATION CANDIDATE / CI PENDING.** Stage590 four exhaustive scalar-allocation sweeps, independently valid but inconsistent registry payloads, malformed frames and 32-member/64-worksite capacity. Production unchanged; non-wall migration deferred pending results. [Engineering report](ENGINEERING_V35_8D4D2I_19.md).
+
+---
+
 # Current v0.35.8d.4d.2i.18 — Typed multi-member shared staging
 
 **PARENT 87/87 PASS / ATOMIC TYPED GROUP CANDIDATE / CI PENDING.** Stage589 canonical grouped admission, all-or-none leases, dependency-aware priority/FIFO, mixed recipes7–14, pristine group cancellation and deterministic replay. Envelope174 retained; journal224–228; ABI unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_18.md).

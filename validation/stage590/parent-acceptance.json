@@ -1,0 +1,19 @@
+{
+  "release": "0.35.8d.4d.2i.19",
+  "parent": "3174a280632731a1abb616974c27401d784eda14",
+  "parent_workflows": {
+    "success": 89,
+    "total": 89
+  },
+  "stage589": {
+    "run": 49489564756,
+    "clang_job": 152352599484,
+    "msvc_job": 152352600191,
+    "conclusion": "success",
+    "clang_typed_tick": 100,
+    "clang_cancel_tick": 33
+  },
+  "production_changed": false,
+  "abi_changed": false,
+  "current_ci": "PENDING"
+}
