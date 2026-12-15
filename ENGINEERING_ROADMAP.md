@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.16 — Experimental shared-staging world handover
+
+**PARENT 51/51 PASS / SINGLE-WALL WORLD INTEGRATION CANDIDATE / CI PENDING.** Stage587 queued project membership, physical acquisition and unfinished cancellation handover, experimental envelope174 and journal218–222. Completed leases retained pending provenance-safe migration. Public ABI unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_16.md).
+
+---
+
 # Current v0.35.8d.4d.2i.15 — Queued shared-staging lease registry
 
 **PARENT STAGE584/585 8/8 PASS / ISOLATED LEASE REGISTRY CANDIDATE / CI PENDING.** Stage586 stable request IDs, exclusive non-preemptive leases, priority/FIFO arbitration, strict codec, exhaustive allocation boundaries and capacity. Physical integration deferred; ABI and persistence unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_15.md).

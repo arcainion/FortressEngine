@@ -1,0 +1,33 @@
+{
+  "release": "0.35.8d.4d.2i.16",
+  "parent": "0dfcf5724beb44d80ee11f9146fb375b72475a3d",
+  "parent_workflows": {
+    "success": 51,
+    "total": 51
+  },
+  "stage586": {
+    "run": 49468310636,
+    "linux_job": 152282093259,
+    "msvc_job": 152282093736,
+    "conclusion": "success"
+  },
+  "stage584": {
+    "run": 49468310610,
+    "conclusion": "success"
+  },
+  "stage585": {
+    "run": 49468311015,
+    "conclusion": "success"
+  },
+  "scope": "single wall; unfinished cancellation handover; completed lease retained",
+  "experimental_envelope": 174,
+  "journal": [
+    218,
+    219,
+    220,
+    221,
+    222
+  ],
+  "abi_changed": false,
+  "current_ci": "PENDING"
+}

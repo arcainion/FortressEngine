@@ -2,6 +2,7 @@
 #include "burial.h"
 #include "rescue_reservations.h"
 #include "construction_projects.h"
+#include "shared_staging_requests.h"
 #include "rescue_frontier.h"
 #include "structural_load.h"
 #include <algorithm>
@@ -878,6 +879,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  bool automaticOverload=false; // persisted only in envelope 171
  bool strictRepairClaims=false; // opt-in outer envelope 172; no duplicate ownership ledger
  RollbackOwned<fortress::ConstructionProjects> constructionProjects; // experimental opt-in envelope 173
+ RollbackOwned<fortress::SharedStagingRequests> sharedStaging; // experimental opt-in envelope 174
  // Derived negative certificate: exact input equality, not a hash or a
  // mutation counter. Never persisted; immutable when shared by rollback copies.
  struct LoadNegativeCertificate {
@@ -1530,12 +1532,49 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   const auto* p=constructionProjects->find(constructionProjects->owner(uint32_t(target)));
   return p&&p->state==fortress::ConstructionProjects::State::draft;
  }
- bool project_owns_target(int target)const noexcept{return constructionProjects&&target>=0&&constructionProjects->owner(uint32_t(target));}
+ bool project_owns_target(int target)const noexcept{return target>=0&&((constructionProjects&&constructionProjects->owner(uint32_t(target)))||(sharedStaging&&sharedStaging->target_owner(uint32_t(target))));}
+ const fortress::SharedStagingRequests::Request* shared_project(uint32_t id)const noexcept{
+  if(sharedStaging)for(const auto& e:sharedStaging->records())if(e.second.project==id)return &e.second;
+  return nullptr;
+ }
+ bool shared_footprint(int tile)const noexcept{
+  if(!sharedStaging||tile<0)return false;
+  for(const auto& e:sharedStaging->records()){const auto& q=e.second;if(fortress::SharedStagingRequests::live(q.state)&&(q.target==uint32_t(tile)||q.stage==uint32_t(tile)))return true;}
+  return false;
+ }
+ bool project_ready_for_activation(uint32_t id)const noexcept{
+  if(!constructionProjects||!constructionProjects->ready(id))return false;
+  auto q=shared_project(id);return !q||q->state==fortress::SharedStagingRequests::State::leased;
+ }
+ uint32_t next_project_ready()const noexcept{
+  if(!constructionProjects)return 0;if(!sharedStaging)return constructionProjects->next_ready();
+  const fortress::ConstructionProjects::Project* best=nullptr;
+  for(const auto& e:constructionProjects->records())if(project_ready_for_activation(e.first)&&(!best||e.second.priority>best->priority))best=&e.second;
+  return best?best->id:0;
+ }
+ bool shared_staging_valid()const{
+  if(!sharedStaging)return true;
+  using SS=fortress::SharedStagingRequests::State;using PS=fortress::ConstructionProjects::State;
+  if(!constructionProjects||sharedStaging->records().size()!=constructionProjects->records().size())return false;
+  for(const auto& e:sharedStaging->records()){
+   const auto& q=e.second;const auto* p=constructionProjects->find(q.project);
+   if(q.id!=q.project||!p||p->targets.size()!=1||p->targets[0]!=q.target||p->recipe_at(0)!=7||q.recipe!=7||p->priority!=q.priority||p->dependencies.size()>1)return false;
+   auto t=pos(int(q.target)),a=pos(int(q.stage));
+   if(t[2]!=a[2]||std::abs(t[0]-a[0])+std::abs(t[1]-a[1])!=1)return false;
+   if(q.state==SS::queued){if(p->state!=PS::draft||explicit_construction_stage(int(q.target))>=0)return false;}
+   else if(q.state==SS::leased){
+    if(p->state==PS::cancelled||explicit_construction_stage(int(q.target))!=int(q.stage))return false;
+    auto j=structuralWorkshops.find(int(q.stage));if(j==structuralWorkshops.end()||j->second.recipe!=7||!structuralStockpiles.count(int(q.stage)))return false;
+   }else if(q.state!=SS::cancelled||p->state!=PS::cancelled)return false;
+  }
+  return true;
+ }
  bool project_members_valid()const{
   if(!constructionProjects)return true;
-  if(!strictRepairClaims||!generalReconstruction||!logisticsAudit)return false;
+  if(!strictRepairClaims||!generalReconstruction||!logisticsAudit||!shared_staging_valid())return false;
   for(const auto& e:constructionProjects->records()){
    const auto& p=e.second;if(!fortress::ConstructionProjects::owns(p.state))continue;
+   auto request=shared_project(p.id);if(request&&request->state==fortress::SharedStagingRequests::State::queued)continue;
    for(size_t i=0;i<p.targets.size();++i){
     auto target=p.targets[i];int stage=explicit_construction_stage(int(target));if(stage<0)return false;
     auto j=structuralWorkshops.find(stage);
@@ -5362,8 +5401,8 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   auto distance_to_worker=[&](int tile){int best=INT_MAX;for(const auto& d:dwarves){if(d.health<=0)continue;int a=index(d.x,d.y,d.z);if(connected(a,tile))best=std::min(best,distance(a,tile));}return best;};
   for(int old:stages){auto ws=structuralWorkshops.find(old);if(ws==structuralWorkshops.end()||!ws->second.orders||!construction_terrain_clear(old))continue;
    if(walkable(old)&&!tiles[old].stairs&&distance_to_worker(old)!=INT_MAX)continue;
-   int target=constructionTargets.at(old),best=-1,score=INT_MAX;if(salvage_ledge_geometry(target,old,ws->second.recipe)||(managedSalvageProjects&&salvageProject.lower>=0&&old==salvageProject.second&&target==neighbors(salvageProject.lower)[5]))continue;auto ns=neighbors(target);
-   for(int k=0;k<4;++k){int a=ns[k];if(a<0||a==old||terrain_footprint_reserved(a)||!walkable(a)||tiles[a].stairs||structuralStockpiles.count(a)||(construction_owned(a)&&!bridge_deck_stage(target,a))||(bridge_span(target).first>=0&&!bridge_stage(target,a))||(bridge_span(a).first>=0&&!bridge_deck_stage(target,a)))continue;int d=distance_to_worker(a);if(d<score||(d==score&&d!=INT_MAX&&(best<0||a<best))){best=a;score=d;}}
+   int target=constructionTargets.at(old),best=-1,score=INT_MAX;if(sharedStaging&&sharedStaging->lease(uint32_t(old)))continue;if(salvage_ledge_geometry(target,old,ws->second.recipe)||(managedSalvageProjects&&salvageProject.lower>=0&&old==salvageProject.second&&target==neighbors(salvageProject.lower)[5]))continue;auto ns=neighbors(target);
+   for(int k=0;k<4;++k){int a=ns[k];if(a<0||a==old||shared_footprint(a)||terrain_footprint_reserved(a)||!walkable(a)||tiles[a].stairs||structuralStockpiles.count(a)||(construction_owned(a)&&!bridge_deck_stage(target,a))||(bridge_span(target).first>=0&&!bridge_stage(target,a))||(bridge_span(a).first>=0&&!bridge_deck_stage(target,a)))continue;int d=distance_to_worker(a);if(d<score||(d==score&&d!=INT_MAX&&(best<0||a<best))){best=a;score=d;}}
    // Release any active kit first, even when no alternative exists.
    for(size_t i=0;i<hauling.size();++i)if(hauling[i]>=0&&items[hauling[i]].destination==old)drop_haul(i);
    if(best<0)continue;
@@ -5465,7 +5504,8 @@ static int construction_pair_preflight(const DFWorld* w,int target,int staging,i
 
  return 0;
 }
-static int designate_construction_pair(DFWorld* w,int target,int staging,int recipe=7,bool ledge=false){
+static int designate_construction_pair(DFWorld* w,int target,int staging,int recipe=7,bool ledge=false,bool sharedAdmission=false){
+ if(w&&!sharedAdmission&&(w->shared_footprint(target)||w->shared_footprint(staging)))return -2;
  if(int rc=construction_pair_preflight(w,target,staging,recipe,ledge,false))return rc;
  // Explicit wall designations may await physical clearance.
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
@@ -6418,7 +6458,7 @@ static int32_t enable_construction_projects(DFWorld* w){
 // matches the qualified atomic abandonment group. No new site is designated.
 static int32_t create_construction_project(DFWorld* w,uint32_t priority,std::vector<uint32_t> targets,std::vector<uint32_t> deps,uint32_t* id){
  if(!w||!id||targets.empty()||targets.size()>32||deps.size()>64||priority>255)return -1;
- if(!w->constructionProjects)return -2;
+ if(!w->constructionProjects||w->sharedStaging)return -2;
  try{
   std::sort(targets.begin(),targets.end());std::sort(deps.begin(),deps.end());
   std::vector<uint32_t> recipes;recipes.reserve(targets.size());
@@ -6444,12 +6484,12 @@ static int32_t change_construction_project(DFWorld* w,uint32_t id,int kind){
  const auto* p=w->constructionProjects->find(id);if(!p)return -2;
  using State=fortress::ConstructionProjects::State;
  try{
-  if(kind==215){if(w->constructionProjects->next_ready()!=id)return -2;}
+  if(kind==215){if(w->next_project_ready()!=id)return -2;}
   else if(kind==216){
    if(p->state!=State::active)return -2;
    for(size_t i=0;i<p->targets.size();++i){auto pos=w->pos(int(p->targets[i]));int r=0,u=0;if(df_get_construction_provenance(w,pos[0],pos[1],pos[2],&r,&u)!=2||uint32_t(r)!=p->recipe_at(i)||u<=0)return -2;}
   }else{
-   if(!fortress::ConstructionProjects::owns(p->state))return -2;
+   if(w->shared_project(id)||!fortress::ConstructionProjects::owns(p->state))return -2;
    // Partial physical completion is not silently demolished. Cancel only
    // when every member is pending or destroyed; preserve existing kits.
    for(auto t:p->targets){auto pos=w->pos(int(t));int r=0,u=0;int status=df_get_construction_provenance(w,pos[0],pos[1],pos[2],&r,&u);if(status<=0||status==2)return -2;}
@@ -6479,7 +6519,7 @@ static int32_t change_construction_project(DFWorld* w,uint32_t id,int kind){
 static int32_t designate_construction_blueprint(DFWorld* w,uint32_t priority,
  const std::pair<int,int>* sites,size_t count,const uint32_t* dependencies,size_t depCount,uint32_t* id,const int* recipes=nullptr){
  if(!w||!sites||!id||!count||count>32||depCount>64||(depCount&&!dependencies)||priority>255)return -1;
- if(!w->constructionProjects)return -2;
+ if(!w->constructionProjects||w->sharedStaging)return -2;
  try{
   struct Site{int target,stage,recipe;};std::vector<Site> pairs;pairs.reserve(count);
   for(size_t i=0;i<count;++i)pairs.push_back({sites[i].first,sites[i].second,recipes?recipes[i]:7});
@@ -6519,6 +6559,75 @@ static int32_t designate_construction_blueprint(DFWorld* w,uint32_t priority,
   }catch(...){*w=std::move(backup);return -3;}
  }catch(...){return -3;}
 }
+// Experimental shared-stage world path: one wall member per project,
+// no mixing with the legacy blueprint admission path. No public exports.
+static int32_t enable_shared_staging(DFWorld* w){
+ if(!w)return -1;if(w->sharedStaging)return 0;
+ if(!w->constructionProjects||!w->constructionProjects->records().empty()||w->s.tick)return -2;
+ try{
+  if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
+  w->sharedStaging=std::make_unique<fortress::SharedStagingRequests>(uint32_t(w->tiles.size()));
+  if(w->recording)w->journal.push_back({w->s.tick,218,0,0,0});return 0;
+ }catch(...){return -3;}
+}
+static int32_t enqueue_shared_staging(DFWorld* w,uint32_t priority,int target,int stage,uint32_t dependency,uint32_t* id){
+ if(!w||!id||priority>255||target<0||stage<0||size_t(target)>=w->tiles.size()||size_t(stage)>=w->tiles.size()||target==stage)return -1;
+ if(!w->sharedStaging)return -2;
+ auto t=w->pos(target),a=w->pos(stage);
+ if(t[2]!=a[2]||std::abs(t[0]-a[0])+std::abs(t[1]-a[1])!=1)return -2;
+ if(w->bridge_footprint(target)||w->bridge_footprint(stage)||w->terrain_footprint_reserved(target)||w->terrain_footprint_reserved(stage)||w->explicit_construction_stage(target)>=0||!w->pass(target)||w->tiles[target].stairs||w->tiles[target].water||w->structuralStockpiles.count(target))return -2;
+ if(!w->sharedStaging->lease(uint32_t(stage))&&construction_pair_preflight(w,target,stage,7,false,false))return -2;
+ try{
+  if(w->recording){if(w->journal.size()>999998)return -2;w->journal.reserve(w->journal.size()+2);}
+  DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
+  try{
+   std::vector<uint32_t> deps;if(dependency)deps.push_back(dependency);
+   auto created=w->constructionProjects->create(priority,{uint32_t(target)},std::move(deps));
+   if(!created){*w=std::move(backup);return -2;}
+   auto request=w->sharedStaging->enqueue(created,uint32_t(target),uint32_t(stage),7,priority);
+   if(!request||request!=created){*w=std::move(backup);return -2;}
+   if(!w->audit_logistics()){*w=std::move(backup);return -3;}
+   if(w->recording){w->journal.push_back({w->s.tick,219,int32_t(priority),target,stage});w->journal.push_back({w->s.tick,220,int32_t(dependency),0,0});}
+   *id=created;return 0;
+  }catch(...){*w=std::move(backup);return -3;}
+ }catch(...){return -3;}
+}
+static int32_t acquire_shared_staging(DFWorld* w,uint32_t id){
+ if(!w||!id)return -1;if(!w->sharedStaging)return -2;
+ const auto* q=w->sharedStaging->find(id);
+ if(!q||w->sharedStaging->next_ready(q->stage)!=id||!w->constructionProjects->ready(q->project))return -2;
+ const int target=int(q->target),stage=int(q->stage);
+ if(int rc=construction_pair_preflight(w,target,stage,7,false,false))return rc;
+ try{
+  if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
+  DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
+  try{
+   const bool record=w->recording;w->recording=false;
+   int rc=designate_construction_pair(w,target,stage,7,false,true);w->recording=record;
+   if(rc||!w->sharedStaging->acquire(id)||!w->audit_logistics()){*w=std::move(backup);return rc?rc:-3;}
+   if(record)w->journal.push_back({w->s.tick,221,int32_t(id),0,0});return 0;
+  }catch(...){*w=std::move(backup);return -3;}
+ }catch(...){return -3;}
+}
+static int32_t cancel_shared_staging(DFWorld* w,uint32_t id){
+ if(!w||!id)return -1;if(!w->sharedStaging)return -2;
+ using SS=fortress::SharedStagingRequests::State;
+ const auto* q=w->sharedStaging->find(id);if(!q||!fortress::SharedStagingRequests::live(q->state))return -2;
+ const bool leased=q->state==SS::leased;const int target=int(q->target);
+ auto p=w->pos(target);
+ if(leased){int recipe=0,uid=0;int status=df_get_construction_provenance(w,p[0],p[1],p[2],&recipe,&uid);if(status!=1)return -2;} // unfinished pristine claims only
+ try{
+  if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
+  DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
+  try{
+   const bool record=w->recording;w->recording=false;
+   if(!w->constructionProjects->cancel(q->project)||!(leased?w->sharedStaging->release(id,SS::cancelled):w->sharedStaging->cancel(id))){*w=std::move(backup);return -2;}
+   int rc=leased?abandon_construction_unchecked(w,p[0],p[1],p[2]):0;w->recording=record;
+   if(rc||!w->audit_logistics()){*w=std::move(backup);return rc?rc:-3;}
+   if(record)w->journal.push_back({w->s.tick,222,int32_t(id),0,0});return 0;
+  }catch(...){*w=std::move(backup);return -3;}
+ }catch(...){return -3;}
+}
 // Public feature226 wrappers retain the internal transaction and framed replay.
 int32_t DF_CALL df_enable_construction_projects(DFWorld* w){return enable_construction_projects(w);}
 int32_t DF_CALL df_get_construction_projects_enabled(const DFWorld* w){return w?int32_t(bool(w->constructionProjects)):-1;}
@@ -6544,7 +6653,7 @@ int32_t DF_CALL df_copy_construction_project_info(const DFWorld* w,uint32_t id,u
  else if(p->state==State::active||p->state==State::draft)for(size_t i=0;i<p->targets.size();++i){
   auto q=w->pos(int(p->targets[i]));int r=0,u=0;if(df_get_construction_provenance(w,q[0],q[1],q[2],&r,&u)==2&&uint32_t(r)==p->recipe_at(i)&&u>0)++live;
  }
- std::array<uint32_t,7> words{id,p->priority,uint32_t(p->state),uint32_t(p->targets.size()),live,uint32_t(p->dependencies.size()),uint32_t(w->constructionProjects->ready(id))};
+ std::array<uint32_t,7> words{id,p->priority,uint32_t(p->state),uint32_t(p->targets.size()),live,uint32_t(p->dependencies.size()),uint32_t(w->project_ready_for_activation(id))};
  std::copy(words.begin(),words.end(),out);return 7;
 }
 int32_t DF_CALL df_copy_construction_project_members(const DFWorld* w,uint32_t id,int32_t kind,uint32_t* out,int32_t cap){
@@ -8020,6 +8129,7 @@ static int32_t strict_repair_save_size(const DFWorld* w,uint32_t* out){
 int32_t DF_CALL df_save_size(const DFWorld* w,uint32_t* out){
  int rc=strict_repair_save_size(w,out);if(rc||!w->constructionProjects)return rc;
  uint64_t n=uint64_t(*out)+20+4ull*w->constructionProjects->encoded_words();
+ if(w->sharedStaging)n+=4+4ull*w->sharedStaging->encoded_words();
  if(n>UINT32_MAX)return -3;*out=uint32_t(n);return 0;
 }
 static int32_t strict_repair_save(const DFWorld* w,uint8_t* out,uint32_t cap){
@@ -8035,14 +8145,29 @@ int32_t DF_CALL df_save(const DFWorld* w,uint8_t* out,uint32_t cap){
  uint32_t size=0,inner=0;if(df_save_size(w,&size)||strict_repair_save_size(w,&inner))return -3;if(cap<size)return -1;
  try{
   auto words=w->constructionProjects->encode();Writer e;e.b.reserve(size);
-  e.u(0x46534644);e.u(173);e.u(inner);e.u(uint32_t(words.size()));
-  for(auto v:words)e.u(v);
+  e.u(0x46534644);e.u(w->sharedStaging?174:173);e.u(inner);e.u(uint32_t(words.size()));
+  std::vector<uint32_t> shared;if(w->sharedStaging){shared=w->sharedStaging->encode();e.u(uint32_t(shared.size()));}
+  for(auto v:words)e.u(v);for(auto v:shared)e.u(v);
   size_t at=e.b.size();e.b.resize(size-4);int rc=strict_repair_save(w,e.b.data()+at,inner);if(rc)return rc;
   e.u(checksum(e.b.data(),e.b.size()));std::copy(e.b.begin(),e.b.end(),out);return 0;
  }catch(...){return -3;}
 }
 DFWorld* DF_CALL df_load(const uint8_t* data,uint32_t len){
  if(!data||len<8)return nullptr;try{Reader r{data,len};require(r.u()==0x46534644);auto version=r.u();
+ if(version==174){
+  require(!bridgeLoadPlans&&!strictTerrainLoad);auto inner=r.u(),count=r.u(),sharedCount=r.u();
+  require(inner>=84&&count>=4&&count<=4+256*5+2*4096+256*64&&sharedCount>=4&&sharedCount<=4+7*4096&&uint64_t(inner)+24+4ull*(count+sharedCount)==len);
+  Reader tail{data+len-4,4};require(tail.u()==checksum(data,len-4));
+  std::vector<uint32_t> words,shared;words.reserve(count);shared.reserve(sharedCount);
+  for(uint32_t i=0;i<count;++i)words.push_back(r.u());for(uint32_t i=0;i<sharedCount;++i)shared.push_back(r.u());
+  Reader nested{data+r.at,inner};require(nested.u()==0x46534644&&nested.u()==172);
+  std::unique_ptr<DFWorld> w(df_load(data+r.at,inner));require(w&&w->strictRepairClaims&&!w->constructionProjects&&!w->sharedStaging);
+  auto projects=fortress::ConstructionProjects::decode(words,uint32_t(w->tiles.size()));
+  auto requests=fortress::SharedStagingRequests::decode(shared,uint32_t(w->tiles.size()));
+  w->constructionProjects=std::make_unique<fortress::ConstructionProjects>(std::move(projects));
+  w->sharedStaging=std::make_unique<fortress::SharedStagingRequests>(std::move(requests));
+  require(w->project_members_valid()&&w->audit_logistics());return w.release();
+ }
  if(version==173){
   require(!bridgeLoadPlans&&!strictTerrainLoad);auto inner=r.u(),count=r.u();
   require(inner>=84&&count>=4&&count<=4+256*5+2*4096+256*64&&uint64_t(inner)+20+4ull*count==len);
@@ -8519,6 +8644,15 @@ int32_t DF_CALL df_get_concurrent_rescue_count(const DFWorld* w,uint32_t* out){i
 int32_t DF_CALL df_get_rescue_search_ops(const DFWorld* w,uint32_t* out){if(!w||!out)return -1;if(!w->rescuePathfinding)return -2;*out=w->rescueSearchOps;return 0;}
 int32_t DF_CALL df_get_rescue_stats(const DFWorld* w,DFRescueStats* out){if(!w||!out)return -1;if(!w->rescueEnabled)return -2;*out={w->rescueRecovered,w->rescueVictim,w->rescueWorker,w->rescueProgress,0};return 0;}
 DFWorld* DF_CALL df_replay(const uint8_t* checkpoint,uint32_t size,const DFCommand* commands,int32_t count,uint32_t end){if(count<0||count>1000000||(!commands&&count))return nullptr;std::unique_ptr<DFWorld> w(df_load(checkpoint,size));if(!w||end<w->s.tick||end-w->s.tick>1000000)return nullptr;auto advance=[&](uint32_t tick){if(tick<w->s.tick||tick>end)return false;while(w->s.tick<tick){if(df_step(w.get(),std::min(10000u,tick-w->s.tick)))return false;}return true;};for(int i=0;i<count;++i){auto c=commands[i];if(!advance(c.tick))return nullptr;int result=-1;switch(c.kind){
+ case 218:if(!c.a&&!c.b&&!c.c)result=enable_shared_staging(w.get());break;
+ case 219:{
+  if(c.a<0||c.a>255||c.b<0||c.c<0||i+1>=count)return nullptr;
+  const auto& dep=commands[i+1];if(dep.kind!=220||dep.tick!=c.tick||dep.a<0||dep.b||dep.c)return nullptr;
+  uint32_t id=0;result=enqueue_shared_staging(w.get(),uint32_t(c.a),c.b,c.c,uint32_t(dep.a),&id);++i;break;
+ }
+ case 220:return nullptr;
+ case 221:if(c.a>0&&!c.b&&!c.c)result=acquire_shared_staging(w.get(),uint32_t(c.a));break;
+ case 222:if(c.a>0&&!c.b&&!c.c)result=cancel_shared_staging(w.get(),uint32_t(c.a));break;
  case 211:if(!c.a&&!c.b&&!c.c)result=enable_construction_projects(w.get());break;
  case 212:{
   if(c.a<0||c.a>255||c.b<1||c.b>32||c.c<0||c.c>64||c.b+c.c>count-i-1)return nullptr;
