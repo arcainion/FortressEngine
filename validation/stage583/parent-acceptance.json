@@ -24,5 +24,14 @@
     "conclusion": "success"
   },
   "current_ci": "PENDING",
-  "production_changed": false
+  "production_changed": false,
+  "workflow_recovery": {
+    "commit": "7a81f83a4f32cd80e60d3e0405931d249bbce4c1",
+    "run": 49445492504,
+    "conclusion": "failure",
+    "jobs": 0,
+    "cause": "orphaned with keys from removed setup-dotnet steps",
+    "fix": "remove empty with keys; retain original phase probe and all acceptance gates",
+    "recovery_ci": "PENDING"
+  }
 }

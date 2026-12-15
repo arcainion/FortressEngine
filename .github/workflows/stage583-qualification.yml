@@ -21,7 +21,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-        with:
       - name: Build and qualify phased project policy
         run: |
           set -euo pipefail
@@ -48,7 +47,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ilammy/msvc-dev-cmd@v1
-        with:
       - name: Build and qualify phased project policy
         shell: pwsh
         run: |
@@ -70,8 +68,6 @@ jobs:
           git rev-parse HEAD:validation/stage583/phase_consumer.py | Set-Content evidence/probe-blob.txt
           python validation/stage583/phase_consumer.py $dll | Tee-Object evidence/phases.log
           if ($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath evidence/phases.log -SimpleMatch 'PASS Stage583 phased ' -Quiet)) { throw 'Phased project probe failed' }
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

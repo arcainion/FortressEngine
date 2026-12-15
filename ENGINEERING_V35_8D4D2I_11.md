@@ -15,3 +15,6 @@ CI compiles native Release -O1 Clang and MSVC and checks the current binding inv
 
 ## Next
 If Stage583 passes both compilers, qualify shared staging and scheduling fairness with competing phased projects, bounded resource ownership and starvation diagnostics. If it fails, recover the original fixture without weakening gates. 
+
+## Workflow recovery
+Initial Stage583 run 49445492504 failed before any job started due to two orphaned `with:` keys left by the workflow adaptation. Removed those keys and redundant exit checks; native build commands, probe, physical acceptance, and parent qualification are unchanged. Recovery CI pending.
