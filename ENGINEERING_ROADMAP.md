@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.13 — Saturated multi-project scheduling
+
+**PARENT STAGE584 4/4 PASS / SATURATION QUALIFICATION CANDIDATE / CI PENDING.** Stage585 twenty simultaneous worksites, four projects, varied priorities, five constrained material batches, worker4/8, bounded progress and deterministic provisioned suffix. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_13.md).
+
+---
+
 # Current v0.35.8d.4d.2i.12 — Concurrent construction resource contention
 
 **PARENT STAGE583 2/2 PASS / RESOURCE CONTENTION QUALIFICATION CANDIDATE / CI PENDING.** Stage584 scarce original kit handover, exclusive staging conflict and reuse, concurrent typed projects, worker separation, bounded progress, dependency gate and deterministic replay. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_12.md).

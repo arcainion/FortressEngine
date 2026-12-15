@@ -1,0 +1,18 @@
+{
+  "release": "0.35.8d.4d.2i.13",
+  "parent": "62bc46a8310d69af27955793e148e00c17864c0a",
+  "stage584": {
+    "run": 49447329900,
+    "clang_job": 152211774821,
+    "msvc_job": 152211775056,
+    "mode_platform_success": 4,
+    "total": 4
+  },
+  "inherited_production": {
+    "commit": "0945af1ad79f6326f957f9290c6f2f08a4a0f650",
+    "success": 82,
+    "total": 82
+  },
+  "production_changed": false,
+  "current_ci": "PENDING"
+}
