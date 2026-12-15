@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.12 — Concurrent construction resource contention
+
+**PARENT STAGE583 2/2 PASS / RESOURCE CONTENTION QUALIFICATION CANDIDATE / CI PENDING.** Stage584 scarce original kit handover, exclusive staging conflict and reuse, concurrent typed projects, worker separation, bounded progress, dependency gate and deterministic replay. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_12.md).
+
+---
+
 # Current v0.35.8d.4d.2i.11 — Explicit phased project dependency policy
 
 **PARENT 82/82 PASS / PHASE POLICY QUALIFICATION CANDIDATE / CI PENDING.** Stage583 public ABI mixed-recipe DAG, partial completion and explicit publication, priority ties, cancellation, checkpoint suffix and malformed replay. Production and ABI unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_11.md).
