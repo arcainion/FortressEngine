@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.15 — Queued shared-staging lease registry
+
+**PARENT STAGE584/585 8/8 PASS / ISOLATED LEASE REGISTRY CANDIDATE / CI PENDING.** Stage586 stable request IDs, exclusive non-preemptive leases, priority/FIFO arbitration, strict codec, exhaustive allocation boundaries and capacity. Physical integration deferred; ABI and persistence unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_15.md).
+
+---
+
 # Current v0.35.8d.4d.2i.14 — Stage585 entry-point compile recovery
 
 **PARENT STAGE585 0/4 RUNTIME MODES EXECUTED / TEST ENTRY-POINT FIX / CI PENDING.** Clang and MSVC identified duplicate main in inherited Stage584. Explicit FE_STAGE584_NO_MAIN guard; saturation criteria and production unchanged. Shared-stage design remains gated. [Engineering report](ENGINEERING_V35_8D4D2I_14.md).

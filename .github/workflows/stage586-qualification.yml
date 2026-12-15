@@ -1,0 +1,58 @@
+name: Stage586 shared staging registry
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'include/shared_staging_requests.h'
+      - 'validation/stage586/**'
+      - '.github/workflows/stage586-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  clang-gcc:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and qualify standalone registry
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          git rev-parse HEAD > evidence/commit.txt
+          git rev-parse HEAD:include/shared_staging_requests.h > evidence/registry-blob.txt
+          git rev-parse HEAD:validation/stage586/qualification.cpp > evidence/probe-blob.txt
+          for c in clang++ g++; do
+            "$c" -std=c++17 -O1 -DNDEBUG -Iinclude -Wall -Wextra validation/stage586/qualification.cpp -o "evidence/probe-$c"
+            "evidence/probe-$c" | tee "evidence/$c.log"
+            test "$(grep -c '^PASS Stage586 ' "evidence/$c.log")" -eq 4
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage586-linux
+          path: evidence/
+  msvc:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Compile and qualify standalone registry
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          New-Item -ItemType Directory evidence | Out-Null
+          git rev-parse HEAD | Set-Content evidence/commit.txt
+          git rev-parse HEAD:include/shared_staging_requests.h | Set-Content evidence/registry-blob.txt
+          git rev-parse HEAD:validation/stage586/qualification.cpp | Set-Content evidence/probe-blob.txt
+          cl /std:c++17 /EHsc /O1 /DNDEBUG /MD /W4 /Iinclude validation/stage586/qualification.cpp /Feevidence/probe.exe 2>&1 | Tee-Object evidence/build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & evidence/probe.exe 2>&1 | Tee-Object evidence/msvc.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Select-String -Path evidence/msvc.log -Pattern '^PASS Stage586 ').Count -ne 4) { throw 'Incomplete Stage586 evidence' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage586-msvc
+          path: evidence/
