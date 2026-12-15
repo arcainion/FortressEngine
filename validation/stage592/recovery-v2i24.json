@@ -1,0 +1,25 @@
+{
+  "release": "0.35.8d.4d.2i.24",
+  "parent": "4a3397630640866f08215bdf57dcb2d88da76d04",
+  "stage592": {
+    "run": 49519048247,
+    "clang_job": 152453367670,
+    "msvc_job": 152453366969,
+    "runtime_pass": 7,
+    "runtime_total": 8,
+    "cold_warm_trials": 12,
+    "root_tick": 54,
+    "arbitration_tick": 33,
+    "ageing_projects": 256,
+    "clang_faults_pass": 76,
+    "msvc_termination": {
+      "point": 0,
+      "exit": -1073740791,
+      "phase": "global_group_acquisition"
+    },
+    "exact_terminating_function": "UNCONFIRMED"
+  },
+  "production_changed": true,
+  "abi_changed": false,
+  "current_ci": "PENDING"
+}

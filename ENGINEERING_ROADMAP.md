@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.24 — MSVC global-acquisition fault recovery
+
+**PARENT STAGE592 7/8 PASS / COLD-WARM 12/12 PASS / MSVC ALLOCATION-0 TERMINATION / CI PENDING.** Scope allocation-free positive direct foundation proof to global acquisition; preserve full support fallback, legacy arbitration, original mixed fault fixture and all prior modes. [Engineering report](ENGINEERING_V35_8D4D2I_24.md).
+
+---
+
 # Current v0.35.8d.4d.2i.23 — Global arbitration qualification recovery
 
 **PARENT 90/91 PASS / STAGE592 ARBITRATION PASS 2/2 / REPEAT AND AGEING FAILED / CI PENDING.** Fix invalid zero-worker ageing fixture, preserve cold setup with stack-only boundary trace and all six trials, add exhaustive two-member global acquisition rollback sweep. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_23.md).

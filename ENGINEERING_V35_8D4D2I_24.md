@@ -1,0 +1,14 @@
+# v0.35.8d.4d.2i.24 — MSVC global-acquisition fault recovery
+
+**PARENT STAGE592 7/8 PASS / RECOVERY CANDIDATE / CI PENDING.** Parent 4a3397630640866f08215bdf57dcb2d88da76d04; Stage592 recovery run49519048247, Clang152453367670 success, MSVC152453366969 failure. Both passed cold/warm repeat (3+3 per compiler, tick54 identical snapshot/journal), arbitration (tick33), and 256-project ageing. Clang exhaustive mixed acquisition sweep 76/76 rollback and retry. MSVC log: LIFECYCLE_INJECT phase=global_group_acquisition point=0; LIFECYCLE_TERMINATE phase=global_group_acquisition point=0 remaining=0 forbid=0; exit -1073740791 (0xC0000409). Termination occurred at first injected scalar allocation, not a returned semantic rejection. Exact terminating STL function not yet proven; previous cold setup failures now nonreproduced but root cause remains unconfirmed.
+
+## Targeted production recovery
+Global feasibility checks mixed wall/floor groups; floor support graph can allocate temporary ordered containers even for a directly grounded target. Introduce a positive allocation-free vertical foundation proof and direct infrastructure proof (floor/ramp/column or standalone bridge with two directly grounded open banks). Match existing graph semantics: no destroyed columns in a grounded chain, honor foundationSupport flag, reject registered span from shortcut, no false negative conclusion. Scope optional direct proof to global selection, acquisition revalidation and shared designation on global path. If the direct proof is inconclusive, retain full existing graph fallback. Legacy command227 and ordinary support callers use unchanged path; dependency/certificate queries use full path. No exception suppression or reduction in rollback acceptance requirements. This is a targeted candidate, not a confirmed identification of the exact terminating call or full indirect-support exception-safety proof.
+
+## Qualification
+Preserve all four Stage592 modes and complete two-member wall/floor fixture. Verify reference support agrees with direct proof; independently restore cold selection state and require zero scalar allocations, correct winner, unchanged snapshot. Restore control again before measuring all allocation positions. Inject every observed position, require exact rollback, same global winner, successful retry or exact committed state and journal229, checkpoint/replay. Native Clang/MSVC and inherited regressions pending. Global stress, automatic arbitration and 4096-request history remain gated. No local engine compile or licensed Unity execution claimed.
+
+Feature227 / ABI1 / exports304 / envelope174 / journal218–229 unchanged. Frozen v2h unchanged.
+
+## Next
+Inspect MSVC fault sweep; if still terminating, isolate exact failing allocation using targeted support and rollback diagnostics, including indirect-support fallback. Then qualify 4096-request history and sustained contention.

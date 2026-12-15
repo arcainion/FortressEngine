@@ -137,7 +137,18 @@ static int stage592_faults(){
  auto cp=snap(n);CHECK(!cp.empty()&&next_global_shared_group(n)==c);
  auto restore=[&](){return World(df_load(cp.data(),uint32_t(cp.size())),df_destroy);};
  World control=restore();CHECK(control&&snap(control.get())==cp&&!df_journal_begin(control.get()));
+ CHECK(control->direct_infrastructure_proof(2395,11)&&control->infrastructure_supported(2395,11));
+ // Measure on another cold restore, not a diagnostic-warmed support cache.
+ World selection=restore();CHECK(selection&&snap(selection.get())==cp);
+ size_t queryStart=scalar_allocations;uint32_t selected=next_global_shared_group(selection.get());size_t queryAllocations=scalar_allocations-queryStart;
+ CHECK(selected==c&&queryAllocations==0&&snap(selection.get())==cp);
+ std::cout<<"Stage592 cold_global_selection winner="<<selected<<" scalar_allocations="<<queryAllocations<<"\n";
+ selection.reset();
+ // Control must also be cold, so the sweep measures the same state as
+ // each injected trial, not the preceding reference proof comparison.
+ control=restore();CHECK(control&&snap(control.get())==cp&&!df_journal_begin(control.get()));
  size_t start=scalar_allocations;int rc=acquire_shared_group(control.get(),c,true);size_t count=scalar_allocations-start;
+ std::cout<<"Stage592 measured_global_acquisition allocations="<<count<<"\n";
  CHECK(!rc&&count>0&&stage584_clean(control.get())&&control->structuralWorkshops.size()==3&&control->sharedStaging->lease(2384)==4&&control->sharedStaging->lease(2396)==5);
  auto expected=snap(control.get());auto expectedJournal=journal_of(control.get());
  CHECK(expectedJournal.size()==1&&expectedJournal[0].kind==229&&expectedJournal[0].a==int32_t(c));
