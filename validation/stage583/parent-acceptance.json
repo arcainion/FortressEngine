@@ -1,0 +1,28 @@
+{
+  "release": "0.35.8d.4d.2i.11",
+  "parent": "0945af1ad79f6326f957f9290c6f2f08a4a0f650",
+  "parent_workflows": {
+    "success": 82,
+    "total": 82
+  },
+  "stage582": {
+    "run": 49436479094,
+    "clang_job": 152174663620,
+    "msvc_job": 152174663964,
+    "conclusion": "success"
+  },
+  "stage581": {
+    "run": 49436478839,
+    "conclusion": "success"
+  },
+  "stage579": {
+    "run": 49436481131,
+    "conclusion": "success"
+  },
+  "stage496": {
+    "run": 49436479172,
+    "conclusion": "success"
+  },
+  "current_ci": "PENDING",
+  "production_changed": false
+}

@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.11 — Explicit phased project dependency policy
+
+**PARENT 82/82 PASS / PHASE POLICY QUALIFICATION CANDIDATE / CI PENDING.** Stage583 public ABI mixed-recipe DAG, partial completion and explicit publication, priority ties, cancellation, checkpoint suffix and malformed replay. Production and ABI unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_11.md).
+
+---
+
 # Current v0.35.8d.4d.2i.10 — Public typed blueprint ABI feature227
 
 **STAGE581 4/4 PASS / PUBLIC TYPED API CANDIDATE / CI PENDING.** Three additive exports, 304 native/managed declarations, managed checked wrapper, original kit/work estimates, unchanged persistence and layout. [Engineering report](ENGINEERING_V35_8D4D2I_10.md).
