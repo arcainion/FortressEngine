@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.32 — Explicit global arbitration failure sentinel
+
+**PARENT 91/92 WORKFLOWS PASS / MSVC /O1 11/12 BOUNDARIES PASS / SOURCE-LOCAL PREFLIGHT RECOVERED / REDUNDANT SELECTOR THROW TERMINATION / RECOVERY CANDIDATE / CI PENDING.** Eliminate reconstructed arbitration exception, distinct sentinel and actual competing acquisition fault tests. Preserve full exhaustive rollback and existing standalone throwing support tests. [Engineering report](ENGINEERING_V35_8D4D2I_32.md).
+
+---
+
 # Current v0.35.8d.4d.2i.31 — Source-local global support allocation status
 
 **PARENT STAGE593 CLANG PASS / MSVC /O1 FAIL / STANDALONE CONTROL 9/9 PASS / SYMBOLIZED ALLOCATION AND UNHANDLED EXCEPTION STACK RECOVERED / RECOVERY CANDIDATE / CI PENDING.** Catch scratch allocation exhaustion at source; propagate operational failure status through global support and preflight, preserve throwing standalone queries and exhaustive transaction gates. [Engineering report](ENGINEERING_V35_8D4D2I_31.md).

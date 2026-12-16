@@ -164,8 +164,15 @@ static int stage593_indirect(){
  CHECK(status_boundary("indirect_staircase_preflight",[&](DFWorld* q){return construction_pair_preflight(q,target,stage,8,false,false,true)==-3;}));
  CHECK(status_boundary("indirect_preflight_status",[&](DFWorld* q){return global_pair_preflight(q,target,stage,11)==-3;}));
  CHECK(status_boundary("indirect_staircase_status",[&](DFWorld* q){return global_pair_preflight(q,target,stage,8)==-3;}));
- CHECK(status_boundary("indirect_selection_status",[](DFWorld* q){bool failed=false;return next_global_shared_group(q,nullptr,&failed)==0&&failed;}));
- CHECK(boundary("indirect_group_selection",[](DFWorld* q){(void)next_global_shared_group(q);}));
+ CHECK(status_boundary("indirect_selection_status",[](DFWorld* q){bool failed=false;return next_global_shared_group(q,nullptr,&failed)==global_shared_selection_failed&&failed;}));
+ CHECK(status_boundary("indirect_group_selection",[](DFWorld* q){return next_global_shared_group(q)==global_shared_selection_failed;}));
+ // The ordinary success and idle outcomes must clear a stale failure flag.
+ {
+  World probe=restore();CHECK(probe);bool failed=true;
+  CHECK(next_global_shared_group(probe.get(),nullptr,&failed)==id&&!failed);
+  CHECK(!cancel_shared_group(probe.get(),id));failed=true;
+  CHECK(next_global_shared_group(probe.get(),nullptr,&failed)==0&&!failed&&stage584_clean(probe.get()));
+ }
  // Lower-priority directly supported project must not become winner
  // when the earlier indirect candidate cannot allocate its frontier.
  {
@@ -176,8 +183,20 @@ static int stage593_indirect(){
   auto before=snap(competing.get());CHECK(!df_journal_begin(competing.get()));
   bool failed=false;stage593_reset_stack();arm_lifecycle_fault("indirect_competing_selection",0);
   auto winner=next_global_shared_group(competing.get(),nullptr,&failed);disarm_lifecycle_fault();
-  CHECK(winner==0&&failed&&snap(competing.get())==before&&!df_journal_count(competing.get())&&stage584_clean(competing.get())&&next_global_shared_group(competing.get())==id);
-  std::cout<<"Stage593 allocation failure lower_priority_fallback=BLOCKED\n";
+  CHECK(winner==global_shared_selection_failed&&failed&&snap(competing.get())==before&&!df_journal_count(competing.get())&&stage584_clean(competing.get())&&next_global_shared_group(competing.get())==id);
+  stage593_reset_stack();arm_lifecycle_fault("indirect_competing_default_selection",0);
+  winner=next_global_shared_group(competing.get());disarm_lifecycle_fault();
+  CHECK(winner==global_shared_selection_failed&&snap(competing.get())==before&&!df_journal_count(competing.get())&&stage584_clean(competing.get()));
+  // Exercise the actual mutating entry point for BOTH candidates, not just
+  // the selector. Neither may receive a worksite under operational failure.
+  for(uint32_t candidate:{id,second}){
+   stage593_reset_stack();arm_lifecycle_fault("indirect_competing_acquire",0);
+   int rc=acquire_shared_group(competing.get(),candidate,true);disarm_lifecycle_fault();
+   CHECK(rc==-3&&snap(competing.get())==before&&!df_journal_count(competing.get())&&competing->structuralWorkshops.empty()&&stage584_clean(competing.get())&&next_global_shared_group(competing.get())==id);
+  }
+  CHECK(acquire_shared_group(competing.get(),second,true)==-2&&snap(competing.get())==before&&!df_journal_count(competing.get()));
+  CHECK(!acquire_shared_group(competing.get(),id,true)&&stage584_clean(competing.get())&&checkpoint(competing.get())&&replay_equal(competing.get(),before));
+  std::cout<<"Stage593 allocation failure lower_priority_fallback=BLOCKED selection_sentinel=PASS both_acquisitions=REJECTED retry_replay=PASS\n";
  }
  World control=restore();CHECK(control&&snap(control.get())==cp&&!df_journal_begin(control.get()));
  size_t start=scalar_allocations;int rc=acquire_shared_group(control.get(),id,true);size_t count=scalar_allocations-start;

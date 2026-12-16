@@ -6933,6 +6933,12 @@ static int32_t enqueue_shared_group(DFWorld* w,uint32_t priority,const SharedGro
 // per-stage winners. Age is measured in later successful project admissions,
 // so the existing canonical project sequence is sufficient for replay.
 struct SharedSelectionStats {size_t historyVisits=0,projectVisits=0,physicalChecks=0,leasedStages=0;};
+// Internal selection result: 0 means no eligible project, 1..record_limit
+// is a project ID, and the reserved sentinel means operational failure.
+// The optional flag mirrors the sentinel; no caller needs to reconstruct
+// an exception or mistake allocation exhaustion for an idle scheduler.
+static constexpr uint32_t global_shared_selection_failed=std::numeric_limits<uint32_t>::max();
+static_assert(global_shared_selection_failed>fortress::ConstructionProjects::record_limit,"selection failure must not alias a project ID");
 static FE_GLOBAL_SHARED_NOINLINE uint32_t next_global_shared_group(const DFWorld* w,SharedSelectionStats* stats=nullptr,bool* failed=nullptr){
  FE_GLOBAL_SHARED_SITE("selection_entry");
  if(failed)*failed=false;
@@ -6970,8 +6976,8 @@ static FE_GLOBAL_SHARED_NOINLINE uint32_t next_global_shared_group(const DFWorld
   const int rc=global_pair_preflight(w,int(q.target),int(q.stage),int(q.recipe));
   if(rc==-3){
    FE_GLOBAL_SHARED_SITE("selection_operational_failure");
-   if(failed){*failed=true;return 0;}
-   throw std::bad_alloc();
+   if(failed)*failed=true;
+   return global_shared_selection_failed;
   }
   FE_GLOBAL_SHARED_SITE("request_screening");
   if(rc){possible[q.project]=false;continue;}
@@ -6994,7 +7000,7 @@ static int32_t acquire_shared_group(DFWorld* w,uint32_t id,bool global=false){
  if(!w||!id)return -1;if(!w->sharedStaging||!w->constructionProjects->ready(id))return -2;
  using SS=fortress::SharedStagingRequests::State;
  try{
-  if(global){bool failed=false;const auto winner=next_global_shared_group(w,nullptr,&failed);if(failed)return -3;if(winner!=id)return -2;}
+  if(global){const auto winner=next_global_shared_group(w);if(winner==global_shared_selection_failed)return -3;if(winner!=id)return -2;}
   auto eligible=[&](const fortress::SharedStagingRequests::Request& q)noexcept{return global?q.project==id:w->constructionProjects->ready(q.project);};
   std::array<uint32_t,32> requests{};size_t count=0;
   for(const auto& e:w->sharedStaging->records())if(e.second.project==id){
