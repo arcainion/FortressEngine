@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.36 — Deterministic structural-support work admission
+
+**PARENT STAGE593 14/14 MODES PASS / PHYSICAL LATERAL AND BRIDGE LIFECYCLE PASS / MAXIMUM EIGHT-CANDIDATE DENSE SELECTOR 2304.48/934.53 ms / BUDGETED SELECTOR CANDIDATE / CI PENDING.** Optional deterministic work accounting, explicit deferred outcome, scratch admission and no partial winner; no automatic tick integration. [Engineering report](ENGINEERING_V35_8D4D2I_36.md).
+
+---
+
 # Current v0.35.8d.4d.2i.35 — Physical support integration and maximum-world arbitration cost
 
 **PARENT STAGE593 10/10 MODES PASS / 4,194,304 CELLS / MEASURED 32 MiB MAXIMUM LIVE SUPPORT SCRATCH / PHYSICAL AND MULTI-CANDIDATE QUALIFICATION CANDIDATE / CI PENDING.** Add real lateral shared construction, registered bridge construction and demolition, maximum-world eight-candidate selector receipts. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_35.md).

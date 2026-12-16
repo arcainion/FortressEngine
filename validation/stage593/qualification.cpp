@@ -520,9 +520,48 @@ static int stage593_arbitration(){
  std::cout<<"PASS Stage593 arbitration cells="<<cells<<" candidates=8 scenarios=2 sampled_faults=4 history_visits=16 project_visits=16 physical_checks=8 peak_live_scratch_bytes="<<arrayBytes<<"\n";
  return 0;
 }
+// Operation-local deterministic budget: retry from scratch, never publish
+// an incomplete winner. No tick integration or persistent continuation yet.
+static int stage593_budget(){
+ DFConfig cfg{24,24,8,4,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);
+ CHECK(!origin.empty()&&!df_journal_begin(n)&&stage584_modes(n)&&!enable_shared_staging(n));
+ const int target=2395,stage=2396;auto xyz=n->pos(target);
+ CHECK(!df_fluid_excavate(n,xyz[0],xyz[1],xyz[2]-2));
+ SharedGroupSite a{target,stage,11},b{2429,2430,7};uint32_t first=0,second=0;
+ CHECK(!enqueue_shared_group(n,10,&a,1,nullptr,0,&first)&&!enqueue_shared_group(n,0,&b,1,nullptr,0,&second));
+ auto cp=snap(n);auto journal=journal_of(n);auto revision=n->tiles.mutationRevision;
+ auto unchanged=[&](){return snap(n)==cp&&command_equal(journal_of(n),journal)&&n->tiles.mutationRevision==revision&&stage584_clean(n);};
+ DFWorld::GlobalSupportBudget full(1000000);bool failed=true;SharedSelectionStats stats;
+ CHECK(next_global_shared_group(n,&stats,&failed,&full)==first&&!failed&&!full.deferred&&full.used>n->tiles.size()&&unchanged());
+ const size_t work=full.used;CHECK(full.remaining+work==1000000);
+ size_t tested=0;
+ for(size_t cap:{size_t(0),size_t(1),size_t(8),n->tiles.size()-1,n->tiles.size(),work/2,work-1,work,work+1}){
+  DFWorld::GlobalSupportBudget budget(cap);failed=true;Stage593ScratchMeter meter;
+  stage593_meter=&meter;const auto winner=next_global_shared_group(n,nullptr,&failed,&budget);stage593_meter=nullptr;
+  CHECK(!failed&&!meter.live&&!meter.overflow&&budget.used<=cap&&budget.remaining+budget.used==cap&&unchanged());
+  if(cap<work){CHECK(winner==global_shared_selection_deferred&&budget.deferred);if(cap<n->tiles.size())CHECK(meter.attempts==0);}
+  else CHECK(winner==first&&!budget.deferred&&budget.used==work);
+  ++tested;
+ }
+ // Allocation failure after admission of scratch must remain operational,
+ // not deferral. No allocation can be attempted with an insufficient cap.
+ DFWorld::GlobalSupportBudget small(0);Stage593ScratchMeter sm;failed=true;
+ arm_lifecycle_fault("budget_before_allocation",0);stage593_meter=&sm;
+ auto winner=next_global_shared_group(n,nullptr,&failed,&small);stage593_meter=nullptr;disarm_lifecycle_fault();
+ CHECK(winner==global_shared_selection_deferred&&small.deferred&&!failed&&!sm.attempts&&unchanged());
+ DFWorld::GlobalSupportBudget enough(work);failed=false;
+ arm_lifecycle_fault("budget_operational_failure",0);
+ winner=next_global_shared_group(n,nullptr,&failed,&enough);disarm_lifecycle_fault();
+ CHECK(winner==global_shared_selection_failed&&failed&&!enough.deferred&&unchanged());
+ DFWorld::GlobalSupportBudget preflight(0);
+ CHECK(global_pair_preflight(n,target,stage,11,false,&preflight)==-4&&preflight.deferred&&unchanged());
+ CHECK(next_global_shared_group(n)==first&&checkpoint(n)&&replay_equal(n,origin));
+ std::cout<<"PASS Stage593 budget exact_work="<<work<<" tested_caps="<<tested<<" no_partial_winner=PASS scratch_admission=PASS distinct_failure=PASS checkpoint_replay=PASS\n";
+ return 0;
+}
 int main(int argc,char** argv){
  lifecycle_diagnostics();
  std::set_terminate([](){std::fprintf(stderr,"STAGE593_TERMINATE phase=%s point=%ld remaining=%ld selection_site=%s\n",lifecycle_fault_phase,lifecycle_fault_point,fail_after,global_shared_fault_site);std::fflush(stderr);stage593_termination_stack();std::abort();});
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
- std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():1;
+ std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():1;
 }

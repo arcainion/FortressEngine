@@ -1,6 +1,6 @@
 {
-  "release": "0.35.8d.4d.2i.35",
-  "parent": "8b8158b17063fa3b4fe21ec396cc9208eb42d649",
+  "release": "0.35.8d.4d.2i.36",
+  "parent": "341774e867cc9785d0bfc7f640f4d46090242547",
   "stage592": {
     "run": 49633461276,
     "clang_job": 152860596827,
@@ -18,47 +18,32 @@
   "abi_changed": false,
   "current_ci": "PENDING",
   "stage593": {
-    "run": 49740883163,
-    "clang_job": 153229018944,
-    "msvc_job": 153229019261,
-    "runtime_pass": 10,
-    "runtime_total": 10,
-    "clang_support_cases": 27,
-    "msvc_support_cases": 27,
-    "clang_support_rollback": 25,
-    "msvc_support_rollback": 25,
+    "run": 49741799513,
+    "clang_job": 153231994100,
+    "msvc_job": 153231994489,
+    "runtime_pass": 14,
+    "runtime_total": 14,
     "clang_indirect_rollback": 51,
     "msvc_indirect_rollback": 177,
-    "maximum": {
-      "cells": 4194304,
-      "clang_faults": 5,
-      "msvc_faults": 5,
-      "peak_live_scratch_bytes": 33554432,
-      "clang": {
-        "create_ms": 458.556,
-        "peak_bytes": 179372032,
-        "median_ms": [
-          0.001703,
-          3.68705,
-          11.3306,
-          0.775117,
-          289.534
-        ]
-      },
-      "msvc": {
-        "create_ms": 229.901,
-        "peak_bytes": 177266688,
-        "median_ms": [
-          0.0007,
-          4.2061,
-          8.8802,
-          4.1663,
-          79.1858
-        ]
-      }
+    "physical": {
+      "lateral_tick": 75,
+      "bridge_tick": 116,
+      "bridge_segments": 3
     },
-    "history_requests": 4096,
-    "contention_tick": 398
+    "arbitration": {
+      "candidates": 8,
+      "indirect_median_ms": [
+        26.9576,
+        53.6149
+      ],
+      "dense_median_ms": [
+        2304.48,
+        934.53
+      ],
+      "peak_live_scratch_bytes": 16777216,
+      "sampled_faults_per_platform": 4
+    },
+    "maximum_peak_live_scratch_bytes": 33554432
   },
   "parent_workflows": {
     "success": 1,
