@@ -7583,7 +7583,12 @@ static uint32_t resume_owned_global_selection(const DFWorld* w,GlobalSelectionCo
  if(!w||!w->schedulerGeneration.value)return st.finish(global_shared_selection_invalidated);
  return resume_global_shared_group(w,st,w->schedulerGeneration.value,budget,allowTickAdvance,allowLocalizedTerrain);
 }
-static int32_t acquire_shared_group(DFWorld* w,uint32_t id,bool global=false){if(w)w->schedulerGeneration.invalidate();
+// Guarded receipt acquisition may omit the redundant observation pass:
+// the full synchronous global selector has just accepted every member,
+// and designate_construction_pair still performs the authoritative live
+// preflight immediately before each publication inside the rollback image.
+// Manual callers and framed journal replay retain the original path.
+static int32_t acquire_shared_group(DFWorld* w,uint32_t id,bool global=false,bool omitDuplicatePreflight=false){if(w)w->schedulerGeneration.invalidate();
  if(!w||!id)return -1;if(!w->sharedStaging||!w->constructionProjects->ready(id))return -2;
  using SS=fortress::SharedStagingRequests::State;
  try{
@@ -7592,7 +7597,9 @@ static int32_t acquire_shared_group(DFWorld* w,uint32_t id,bool global=false){if
   std::array<uint32_t,32> requests{};size_t count=0;
   for(const auto& e:w->sharedStaging->records())if(e.second.project==id){
    auto q=e.second;if(count>=requests.size()||q.state!=SS::queued||w->sharedStaging->next_eligible(q.stage,eligible)!=q.id)return -2;
-   if(int rc=global?global_pair_preflight(w,int(q.target),int(q.stage),int(q.recipe)):construction_pair_preflight(w,int(q.target),int(q.stage),int(q.recipe),false,false))return rc;
+   if(!(global&&omitDuplicatePreflight)){
+    if(int rc=global?global_pair_preflight(w,int(q.target),int(q.stage),int(q.recipe)):construction_pair_preflight(w,int(q.target),int(q.stage),int(q.recipe),false,false))return rc;
+   }
    requests[count++]=q.id;
   }
   if(!count||count!=w->constructionProjects->find(id)->targets.size()||count>w->workshop_limit()-w->structuralWorkshops.size())return -2;
@@ -7620,7 +7627,7 @@ static int32_t acquire_owned_global_selection(DFWorld* w,GlobalSelectionContinua
  DFWorld::GlobalSupportBudget zero(0);
  if(resume_owned_global_selection(w,st,zero,st.allowTickAdvance,st.allowLocalizedTerrain)!=id)return -5;
  st.finish(global_shared_selection_invalidated);
- return acquire_shared_group(w,id,true);
+ return acquire_shared_group(w,id,true,true);
 }
 static int32_t cancel_shared_group(DFWorld* w,uint32_t id){if(w)w->schedulerGeneration.invalidate();
  if(!w||!id)return -1;if(!w->sharedStaging)return -2;

@@ -1,6 +1,6 @@
 {
-  "release": "0.35.8d.4d.2i.43",
-  "parent": "af68615e34cc04d96a8fa5cc74a5a545e4af9b5c",
+  "release": "0.35.8d.4d.2i.44",
+  "parent": "a78dc6844b64bb9f6381f935714ac3f97c849e81",
   "stage592": {
     "run": 49633461276,
     "clang_job": 152860596827,
@@ -18,31 +18,46 @@
   "abi_changed": false,
   "current_ci": "PENDING",
   "stage593": {
-    "run": 49894906027,
-    "clang_job": 153765408841,
-    "msvc_job": 153765408161,
-    "runtime_pass": 28,
-    "runtime_total": 28,
-    "cross_tick": {
-      "ticks": 37,
-      "slices": 37,
-      "work": 4686,
-      "winner": 1
+    "run": 49909659555,
+    "clang_job": 153819090456,
+    "msvc_job": 153819090021,
+    "runtime_pass": 30,
+    "runtime_total": 30,
+    "localized": {
+      "ticks": 18,
+      "slices": 19,
+      "work": 18510,
+      "rebases": 1,
+      "read_chunks": 1,
+      "physical_completion_tick": 25
     },
     "history": {
       "requests": 4096,
       "projects": 128,
       "slices": 34,
       "work": 8577,
-      "metadata_bytes": 326568,
-      "clang_max_slice_ms": 0.487745,
-      "msvc_max_slice_ms": 0.2801,
-      "clang_total_ms": 44.5021,
-      "msvc_total_ms": 68.1953,
-      "clang_guard_mean_ms": 0.144875,
-      "msvc_guard_mean_ms": 0.0747,
-      "clang_acquire_ms": 5.65172,
-      "msvc_acquire_ms": 4.2122
+      "metadata_bytes": 326712,
+      "clang_max_slice_ms": 0.227632,
+      "msvc_max_slice_ms": 0.1839,
+      "clang_guard_mean_ms": 0.10324,
+      "msvc_guard_mean_ms": 0.060775,
+      "clang_acquire_ms": 5.08167,
+      "msvc_acquire_ms": 4.8158
+    },
+    "selection_maximum": {
+      "indirect": {
+        "slices": 515,
+        "work": 33737505,
+        "clang_max_slice_ms": 2.7201,
+        "msvc_max_slice_ms": 1.9235
+      },
+      "dense": {
+        "slices": 761,
+        "work": 49807393,
+        "clang_max_slice_ms": 9.94356,
+        "msvc_max_slice_ms": 4.4128
+      },
+      "peak_scratch_bytes": 16777216
     }
   },
   "parent_workflows": {
@@ -50,7 +65,7 @@
     "total": 92
   },
   "stage592_regression": {
-    "run": 49894907052,
+    "run": 49909657467,
     "conclusion": "success"
   },
   "local_exception_control": {

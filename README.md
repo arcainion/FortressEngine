@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.44 — Combined-capacity localized selection and guarded acquisition optimization
+
+**PARENT 92/92 WORKFLOWS PASS / STAGE593 30/30 MODES PASS / LOCALIZED REMOTE 19 SLICES, 18510 WORK / COMBINED CAPACITY AND GUARDED ACQUISITION CANDIDATE / CI PENDING.** Paired strict/localized/churn maximum-world full-history measurements and redundant intermediate preflight elimination, retaining full authoritative selection and transactional publication. [Engineering report](ENGINEERING_V35_8D4D2I_44.md).
+
+---
+
 # Current v0.35.8d.4d.2i.43 — Localized selection terrain dependencies
 
 **PARENT 92/92 WORKFLOWS PASS / STAGE593 28/28 MODES PASS / CROSS-TICK 37 SLICES, 4686 WORK / FULL HISTORY 4096 REQUESTS QUALIFIED / LOCALIZED RECEIPT CANDIDATE / CI PENDING.** Opt-in read-chunk receipt, rebase only after exact dependency validation, retain all registry/lifetime/acquisition guards. [Engineering report](ENGINEERING_V35_8D4D2I_43.md).

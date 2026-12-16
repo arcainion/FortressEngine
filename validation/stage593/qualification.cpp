@@ -1110,9 +1110,127 @@ static int stage593_localized(){
  }
  std::cout<<"PASS Stage593 localized remote_progress=PASS negative_boundary=PASS same_chunk=PASS physical_completion=PASS stale_winner=PASS replay=PASS\n";return 0;
 }
+// Combined maximum legal geometry and full history, in one executable.
+// Paired quiet strict/localized measurements isolate active observer cost
+// more closely than comparisons between separate CI runners. Remote
+// synthetic edits exercise repeated dependency rebasing, not tick replay.
+static int stage593_combined(){
+ using State=GlobalSelectionContinuation;using Budget=DFWorld::GlobalSupportBudget;
+ using SS=fortress::SharedStagingRequests::State;
+ const auto deferred=global_shared_selection_deferred,invalidated=global_shared_selection_invalidated;
+ DFConfig cfg{256,256,64,4,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();
+ const size_t cells=n->tiles.size();CHECK(cells==4194304&&n->tiles.lastMutation.size()==1024);
+ n->graphSupport=true;n->foundationSupport=true;n->surfaceNavigation=true;n->staircaseSupport=true;n->structuralNutrition=true;
+ n->constructionProjects=std::make_unique<fortress::ConstructionProjects>(uint32_t(cells));
+ n->sharedStaging=std::make_unique<fortress::SharedStagingRequests>(uint32_t(cells));
+ std::vector<uint32_t> history;
+ for(int j=0;j<32;++j)history.push_back(uint32_t(n->index(4+j*4,32,32)));
+ for(uint32_t i=1;i<=126;++i){
+  CHECK(n->constructionProjects->create(0,history)==i);
+  for(auto target:history){
+   uint32_t q=n->sharedStaging->enqueue(i,target,target+1,7,0);
+   CHECK(q&&n->sharedStaging->cancel(q));
+  }
+  CHECK(n->constructionProjects->cancel(i));
+ }
+ for(uint32_t i=0;i<8;++i){
+  std::vector<uint32_t> targets,recipes;
+  const int x=32+int(i)*4;
+  for(int j=0;j<8;++j){targets.push_back(uint32_t(n->index(x,64+2*j,32)));recipes.push_back(j?7:11);}
+  auto root=n->index(x,64,30);n->tiles[root].material=0;n->tiles.changed(root);
+  CHECK(n->constructionProjects->create(2*i,targets,{},recipes)==127+i);
+  for(size_t j=0;j<targets.size();++j)CHECK(n->sharedStaging->enqueue(127+i,targets[j],targets[j]+1,recipes[j],2*i));
+ }
+ CHECK(n->sharedStaging->records().size()==4096&&n->constructionProjects->records().size()==134);
+ const int remote=n->index(240,240,63);const size_t remoteChunk=n->tiles.chunk_index(remote);
+ size_t executions=0;
+ struct Metrics {size_t slices=0,work=0,peak=0;double total=0,maximum=0;};
+ auto run=[&](const char* label,uint32_t expected,size_t checks,bool local,bool churn,Metrics& m){
+  auto state=std::make_unique<State>();uint32_t winner=deferred;
+  const auto gen=n->schedulerGeneration.value,hits=n->groundCacheHits,misses=n->groundCacheMisses;
+  size_t edits=0;double sum=0;
+  while(winner==deferred&&m.slices<2000){
+   Budget slice(65536);auto start=std::chrono::steady_clock::now();
+   winner=resume_owned_global_selection(n,*state,slice,true,local);
+   double elapsed=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
+   sum+=elapsed;m.maximum=std::max(m.maximum,elapsed);++m.slices;m.work+=slice.used;m.peak=std::max(m.peak,state->scratch_bytes());
+   if(slice.used>65536||SelectionTerrainReadScope::active||state->terrainReads.contains(remoteChunk))return false;
+   if(winner==deferred){
+    if(!slice.deferred||slice.used!=65536)return false;
+    if(churn){
+     // Published synthetic remote changes between slices, with no public
+     // mutation entry or simulation tick. The uppermost chunk cannot be
+     // read by these same-level/downward support queries.
+     n->tiles[remote].water=1-n->tiles[remote].water;n->tiles.changed(remote);++edits;
+    }
+   }
+  }
+  m.total=sum;
+  if(winner!=expected||state->scratch_bytes()||m.peak!=cells*sizeof(int)||
+     state->stats.historyVisits!=8192||state->stats.projectVisits!=268||state->stats.physicalChecks!=checks||state->stats.leasedStages||
+     n->schedulerGeneration.value!=gen||n->groundCacheHits!=hits||n->groundCacheMisses!=misses||
+     n->sharedStaging->records().size()!=4096||n->constructionProjects->records().size()!=134||
+     !n->structuralWorkshops.empty()||!n->constructionTargets.empty()||
+     (local&&!state->terrainReads.count())||(!local&&state->terrainReads.count())||state->terrainRebases!=edits)return false;
+  Budget zero(0);if(resume_owned_global_selection(n,*state,zero,true,local)!=expected||zero.used)return false;
+  std::cout<<"Stage593 combined "<<label<<" localized="<<local<<" churn="<<churn<<" winner="<<winner<<" slices="<<m.slices<<" work="<<m.work<<" checks="<<checks<<" read_chunks="<<state->terrainReads.count()<<" rebases="<<state->terrainRebases<<" peak_scratch_bytes="<<m.peak<<" max_slice_ms="<<m.maximum<<" sum_slice_ms="<<m.total<<" metadata_bytes="<<sizeof(State)<<"\n";
+  ++executions;return true;
+ };
+ for(int scenario=0;scenario<2;++scenario){
+  const char* label=scenario?"dense":"indirect";uint32_t expected=scenario?0:134;size_t checks=scenario?8:64;
+  if(scenario)for(int y=0;y<256;++y)for(int x=0;x<256;++x){int a=n->index(x,y,0);n->tiles[a].material=0;n->tiles.changed(a);}
+  SharedSelectionStats stats;CHECK(next_global_shared_group(n,&stats)==expected&&stats.historyVisits==8192&&stats.projectVisits==268&&stats.physicalChecks==checks);
+  Metrics strict,local,churn;
+  CHECK(run(label,expected,checks,false,false,strict)&&run(label,expected,checks,true,false,local)&&run(label,expected,checks,true,true,churn));
+  CHECK(strict.slices==local.slices&&strict.slices==churn.slices&&strict.work==local.work&&strict.work==churn.work);
+  CHECK(next_global_shared_group(n)==expected);
+  std::cout<<"Stage593 combined comparison "<<label<<" active_observer_ratio="<<local.total/std::max(0.000001,strict.total)<<" repeated_rebase_ratio="<<churn.total/std::max(0.000001,local.total)<<"\n";
+ }
+ CHECK(executions==6);
+ std::cout<<"PASS Stage593 combined cells="<<cells<<" requests=4096 projects=134 executions="<<executions<<" exact_work=PASS repeated_rebases=PASS one_frontier=PASS reference=PASS\n";return 0;
+}
+// Differential guarded acquisition on public-command canonical state.
+// Preserve full synchronous winner authority and publication preflight;
+// remove only the redundant intermediate physical observation.
+static int stage593_receipt_acquire(){
+ using State=GlobalSelectionContinuation;using Budget=DFWorld::GlobalSupportBudget;
+ DFConfig cfg{24,24,8,4,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();
+ CHECK(stage584_modes(n)&&!enable_shared_staging(n));
+ const int target=2395,stage=2396;auto xyz=n->pos(target);
+ CHECK(!df_fluid_excavate(n,xyz[0],xyz[1],xyz[2]-2));
+ SharedGroupSite sites[]={{2379,2380,7},{target,stage,11}},other{2429,2430,7};
+ uint32_t first=0,second=0;
+ CHECK(!enqueue_shared_group(n,10,sites,2,nullptr,0,&first)&&!enqueue_shared_group(n,0,&other,1,nullptr,0,&second));
+ auto cp=snap(n);CHECK(!cp.empty());
+ auto restore=[&](){return World(df_load(cp.data(),uint32_t(cp.size())),df_destroy);};
+ auto ready=[&](DFWorld* q,State& state){Budget full(1000000);return resume_owned_global_selection(q,state,full,true,true)==first&&!state.scratch_bytes();};
+ World manual=restore(),guarded=restore();CHECK(manual&&guarded&&!df_journal_begin(manual.get())&&!df_journal_begin(guarded.get()));
+ auto state=std::make_unique<State>();CHECK(ready(guarded.get(),*state));
+ Stage593ScratchMeter ordinary,optimized;
+ size_t before=scalar_allocations;auto start=std::chrono::steady_clock::now();stage593_meter=&ordinary;
+ int rc=acquire_shared_group(manual.get(),first,true);stage593_meter=nullptr;
+ size_t ordinaryAllocations=scalar_allocations-before;double ordinaryMs=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();CHECK(!rc);
+ before=scalar_allocations;start=std::chrono::steady_clock::now();stage593_meter=&optimized;
+ rc=acquire_owned_global_selection(guarded.get(),*state,first);stage593_meter=nullptr;
+ size_t optimizedAllocations=scalar_allocations-before;double optimizedMs=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();CHECK(!rc);
+ CHECK(!ordinary.live&&!optimized.live&&!ordinary.overflow&&!optimized.overflow&&ordinary.attempts==optimized.attempts+1&&ordinaryAllocations==optimizedAllocations+1);
+ CHECK(snap(manual.get())==snap(guarded.get())&&command_equal(journal_of(manual.get()),journal_of(guarded.get()))&&stage584_clean(guarded.get())&&checkpoint(guarded.get())&&replay_equal(guarded.get(),cp));
+ size_t rejected=0;
+ for(size_t point=0;point<optimizedAllocations;++point){
+  World probe=restore();CHECK(probe&&!df_journal_begin(probe.get()));
+  auto receipt=std::make_unique<State>();CHECK(ready(probe.get(),*receipt));
+  stage593_reset_stack();arm_lifecycle_fault("receipt_acquisition",long(point));
+  rc=acquire_owned_global_selection(probe.get(),*receipt,first);disarm_lifecycle_fault();
+  if(rc!=-3){std::cerr<<"Stage593 receipt fault point="<<point<<" rc="<<rc<<"\n";return 1;}
+  CHECK(snap(probe.get())==cp&&df_journal_count(probe.get())==0&&stage584_clean(probe.get())&&!receipt->scratch_bytes()&&acquire_owned_global_selection(probe.get(),*receipt,first)==-2);
+  auto retry=std::make_unique<State>();CHECK(ready(probe.get(),*retry)&&!acquire_owned_global_selection(probe.get(),*retry,first)&&snap(probe.get())==snap(manual.get())&&command_equal(journal_of(probe.get()),journal_of(manual.get())));
+  ++rejected;
+ }
+ std::cout<<"PASS Stage593 receipt_acquire ordinary_arrays="<<ordinary.attempts<<" optimized_arrays="<<optimized.attempts<<" ordinary_allocations="<<ordinaryAllocations<<" optimized_allocations="<<optimizedAllocations<<" rejected="<<rejected<<" ordinary_ms="<<ordinaryMs<<" optimized_ms="<<optimizedMs<<" checkpoint=PASS replay=PASS retry=PASS\n";return 0;
+}
 int main(int argc,char** argv){
  lifecycle_diagnostics();
  std::set_terminate([](){std::fprintf(stderr,"STAGE593_TERMINATE phase=%s point=%ld remaining=%ld selection_site=%s\n",lifecycle_fault_phase,lifecycle_fault_point,fail_after,global_shared_fault_site);std::fflush(stderr);stage593_termination_stack();std::abort();});
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
- std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():mode=="nested"?stage593_nested():mode=="preflight"?stage593_preflight():mode=="selection"?stage593_selection():mode=="lifetime"?stage593_lifetime():mode=="cross_tick"?stage593_cross_tick():mode=="localized"?stage593_localized():1;
+ std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():mode=="nested"?stage593_nested():mode=="preflight"?stage593_preflight():mode=="selection"?stage593_selection():mode=="lifetime"?stage593_lifetime():mode=="cross_tick"?stage593_cross_tick():mode=="localized"?stage593_localized():mode=="combined"?stage593_combined():mode=="receipt_acquire"?stage593_receipt_acquire():1;
 }
