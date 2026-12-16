@@ -801,9 +801,91 @@ static int stage593_preflight(){
  CHECK(cases==20);
  std::cout<<"PASS Stage593 preflight cases="<<cases<<" max_world=PASS staging_deck=PASS staircase=PASS live_guard=PASS allocation_failure=PASS invalidation=PASS replay=PASS\n";return 0;
 }
+// Complete resumable selection: exact winner, no partial publication,
+// registry and mutation generation invalidation, maximum-world slicing.
+static int stage593_selection(){
+ using State=GlobalSelectionContinuation;using Budget=DFWorld::GlobalSupportBudget;
+ const auto deferred=global_shared_selection_deferred,invalidated=global_shared_selection_invalidated,failed=global_shared_selection_failed;
+ size_t cases=0;
+ auto run=[&](DFWorld* n,uint32_t expected,size_t cap,size_t projects,size_t requests,size_t checks){
+  SharedSelectionStats ref; if(next_global_shared_group(n,&ref)!=expected)return false;
+  auto st=std::make_unique<State>();uint32_t winner=deferred;size_t slices=0,work=0,peak=0;double maximum=0;
+  auto rev=n->tiles.mutationRevision,hits=n->groundCacheHits,misses=n->groundCacheMisses;auto start=std::chrono::steady_clock::now();
+  while(winner==deferred&&slices<200000){
+   Budget b(cap);auto t=std::chrono::steady_clock::now();winner=resume_global_shared_group(n,*st,1,b);
+   maximum=std::max(maximum,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-t).count());
+   ++slices;work+=b.used;peak=std::max(peak,st->scratch_bytes());
+   if(b.used>cap||(winner==deferred&&(!b.deferred||b.used!=cap)))return false;
+  }
+  if(winner!=expected||st->scratch_bytes()||peak>n->tiles.size()*sizeof(int)||st->stats.projectVisits!=2*projects||st->stats.historyVisits!=2*requests||st->stats.physicalChecks!=checks||st->stats.leasedStages!=ref.leasedStages||n->tiles.mutationRevision!=rev||n->groundCacheHits!=hits||n->groundCacheMisses!=misses)return false;
+  Budget zero(0);if(resume_global_shared_group(n,*st,1,zero)!=winner||zero.used)return false;
+  std::cout<<"Stage593 selection cells="<<n->tiles.size()<<" winner="<<winner<<" cap="<<cap<<" slices="<<slices<<" work="<<work<<" checks="<<checks<<" leases="<<st->stats.leasedStages<<" peak_scratch_bytes="<<peak<<" max_slice_ms="<<maximum<<" total_ms="<<std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count()<<"\n";
+  ++cases;return true;
+ };
+ {
+  DFConfig cfg{24,24,8,4,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);
+  CHECK(!origin.empty()&&!df_journal_begin(n)&&stage584_modes(n)&&!enable_shared_staging(n));
+  int target=2395,stage=2396;auto pos=n->pos(target);
+  CHECK(!df_fluid_excavate(n,pos[0],pos[1],pos[2]-2));
+  SharedGroupSite a{target,stage,11},b{2429,2430,7},c{2431,2430,7};
+  uint32_t first=0,second=0,third=0;
+  CHECK(!enqueue_shared_group(n,10,&a,1,nullptr,0,&first)&&!enqueue_shared_group(n,0,&b,1,nullptr,0,&second)&&!enqueue_shared_group(n,1,&c,1,nullptr,0,&third));
+  auto cp=snap(n);auto journal=journal_of(n);
+  for(size_t cap:{size_t(1),size_t(17),size_t(257)})CHECK(run(n,first,cap,3,3,3));
+  CHECK(snap(n)==cp&&command_equal(journal_of(n),journal));
+  {
+   auto st=std::make_unique<State>();Budget b(128);stage593_reset_stack();arm_lifecycle_fault("selection_resume_allocate",0);
+   auto rc=resume_global_shared_group(n,*st,1,b);disarm_lifecycle_fault();
+   CHECK(rc==failed&&!st->scratch_bytes()&&snap(n)==cp&&command_equal(journal_of(n),journal));
+  }
+  {
+   auto st=std::make_unique<State>();Budget b(128);
+   CHECK(resume_global_shared_group(n,*st,1,b)==deferred&&st->scratch_bytes());
+   Budget next(128);CHECK(resume_global_shared_group(n,*st,2,next)==invalidated&&!st->scratch_bytes());
+  }
+  {
+   auto st=std::make_unique<State>();Budget b(128);
+   CHECK(resume_global_shared_group(n,*st,1,b)==deferred&&st->scratch_bytes());
+   n->structuralStockpiles.insert(stage);Budget next(128);
+   CHECK(resume_global_shared_group(n,*st,1,next)==invalidated&&!st->scratch_bytes());
+   n->structuralStockpiles.erase(stage);
+  }
+  {
+   auto st=std::make_unique<State>();Budget b(128);
+   CHECK(resume_global_shared_group(n,*st,1,b)==deferred&&st->scratch_bytes());
+   // Same request count, no journal/tick/terrain change: exact registry
+   // receipt must detect a direct synthetic project state transition.
+   CHECK(n->constructionProjects->cancel(third));Budget next(128);
+   CHECK(resume_global_shared_group(n,*st,1,next)==invalidated&&!st->scratch_bytes());
+  }
+  // Restore canonical checkpoint after synthetic mutation, discard states.
+  w.reset(df_load(cp.data(),uint32_t(cp.size())));CHECK(w);n=w.get();
+  CHECK(!df_journal_begin(n)&&snap(n)==cp);
+  CHECK(!acquire_shared_group(n,first,true));
+  CHECK(run(n,second,1,3,3,2)); // first leased, remaining tied effective priorities: older wins
+  CHECK(!cancel_shared_group(n,first)&&stage584_clean(n)&&checkpoint(n)&&replay_equal(n,cp));
+  CHECK(run(n,second,257,3,3,2));
+ }
+ {
+  DFConfig cfg{256,256,64,4,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();
+  n->graphSupport=true;n->foundationSupport=true;n->surfaceNavigation=true;n->staircaseSupport=true;n->structuralNutrition=true;
+  n->constructionProjects=std::make_unique<fortress::ConstructionProjects>(uint32_t(n->tiles.size()));
+  n->sharedStaging=std::make_unique<fortress::SharedStagingRequests>(uint32_t(n->tiles.size()));
+  for(uint32_t i=0;i<8;++i){
+   int x=32+int(i)*4;uint32_t target=uint32_t(n->index(x,64,32)),stage=uint32_t(n->index(x+1,64,32));
+   n->tiles[n->index(x,64,30)].material=0;
+   CHECK(n->constructionProjects->create(2*i,{target},{},{11})==i+1&&n->sharedStaging->enqueue(i+1,target,stage,11,2*i)==i+1);
+  }
+  CHECK(run(n,8,65536,8,8,8));
+  for(int y=0;y<256;++y)for(int x=0;x<256;++x)n->tiles[n->index(x,y,0)].material=0;
+  CHECK(run(n,0,65536,8,8,8));
+ }
+ CHECK(cases==7);
+ std::cout<<"PASS Stage593 selection cases="<<cases<<" max_world=PASS exact_winner=PASS fifo=PASS live_lease=PASS registry_invalidation=PASS generation_invalidation=PASS live_guard=PASS allocation_failure=PASS replay=PASS\n";return 0;
+}
 int main(int argc,char** argv){
  lifecycle_diagnostics();
  std::set_terminate([](){std::fprintf(stderr,"STAGE593_TERMINATE phase=%s point=%ld remaining=%ld selection_site=%s\n",lifecycle_fault_phase,lifecycle_fault_point,fail_after,global_shared_fault_site);std::fflush(stderr);stage593_termination_stack();std::abort();});
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
- std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():mode=="nested"?stage593_nested():mode=="preflight"?stage593_preflight():1;
+ std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():mode=="nested"?stage593_nested():mode=="preflight"?stage593_preflight():mode=="selection"?stage593_selection():1;
 }

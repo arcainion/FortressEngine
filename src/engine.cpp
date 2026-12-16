@@ -7330,6 +7330,163 @@ static FE_GLOBAL_SHARED_NOINLINE uint32_t next_global_shared_group(const DFWorld
  FE_GLOBAL_SHARED_SITE("selection_complete");
  return best;
 }
+// Private read-only selection continuation. The caller supplies a mutation
+// generation, advances it on any world mutation, and discards state before
+// rollback, load or replacement. This is not yet a tick-owned generation.
+static constexpr uint32_t global_shared_selection_invalidated=global_shared_selection_deferred-1;
+static_assert(global_shared_selection_invalidated>fortress::ConstructionProjects::record_limit,"selection status collision");
+struct GlobalSelectionContinuation {
+ using Projects=fortress::ConstructionProjects;
+ using Requests=fortress::SharedStagingRequests;
+ enum class Phase {fresh,readiness,leases,sort,screen,score,terminal};
+ struct ProjectRecord {uint32_t id=0,priority=0,state=0;size_t members=0,deps=0;};
+ struct Check {bool seen=false;int cheap=0,stairRoot=-3;};
+ Phase phase=Phase::fresh;
+ const DFWorld* owner=nullptr;
+ uint64_t generation=0;
+ uint32_t tick=0,projectNext=0,requestNext=0,result=global_shared_selection_deferred,best=0,score=0;
+ size_t journalSize=0,usedSites=0,limit=0,projectCount=0,requestCount=0,memberCount=0,dependencyCount=0,cursor=0,leaseCount=0,sortRemaining=0;
+ bool surface=false,stairs=false,nutrition=false,checking=false;
+ std::array<ProjectRecord,Projects::record_limit> projects{};
+ std::array<uint32_t,Projects::total_member_limit> targets{},recipes{};
+ std::array<uint32_t,Projects::record_limit*Projects::dependency_limit> dependencies{};
+ std::array<Requests::Request,Requests::record_limit> requests{};
+ std::array<Check,Requests::record_limit> checks{};
+ std::array<uint32_t,Projects::record_limit+1> counts{};
+ std::array<bool,Projects::record_limit+1> possible{};
+ std::array<uint32_t,Requests::record_limit> leases{};
+ DFWorld::GlobalInfrastructureContinuation topology;
+ GlobalPairContinuation pair;
+ SharedSelectionStats stats;
+ size_t scratch_bytes()const noexcept{return pair.scratch_bytes();}
+ uint32_t finish(uint32_t value)noexcept{pair.finish(-5);phase=Phase::terminal;result=value;return value;}
+};
+// Fixed-capacity exact registry receipts. This scans bounded metadata on
+// every resume; these validation scans are not part of the slice meter.
+static bool global_selection_snapshot(const DFWorld* w,GlobalSelectionContinuation& st,bool capture,uint64_t generation){
+ using State=GlobalSelectionContinuation;
+ if(!w||!w->constructionProjects||!w->sharedStaging||
+    w->constructionProjects->records().size()>st.projects.size()||w->sharedStaging->records().size()>st.requests.size())return false;
+ if(!capture&&(st.owner!=w||st.generation!=generation||st.tick!=w->s.tick||st.journalSize!=w->journal.size()||
+    st.usedSites!=w->structuralWorkshops.size()||st.limit!=w->workshop_limit()||
+    st.surface!=w->surfaceNavigation||st.stairs!=w->staircaseSupport||st.nutrition!=w->structuralNutrition||
+    st.projectNext!=w->constructionProjects->next_id()||st.requestNext!=w->sharedStaging->next_id()||
+    st.projectCount!=w->constructionProjects->records().size()||st.requestCount!=w->sharedStaging->records().size()))return false;
+ if(!w->infrastructure_continuation_topology(st.topology,capture))return false;
+ size_t pi=0,mi=0,di=0,qi=0;
+ for(const auto& e:w->constructionProjects->records()){
+  const auto& p=e.second;
+  if(!p.id||p.id!=e.first||p.id>=st.counts.size()||p.targets.size()>st.targets.size()-mi||p.dependencies.size()>st.dependencies.size()-di)return false;
+  auto& snap=st.projects[pi++];
+  if(capture)snap={p.id,p.priority,uint32_t(p.state),p.targets.size(),p.dependencies.size()};
+  else if(snap.id!=p.id||snap.priority!=p.priority||snap.state!=uint32_t(p.state)||snap.members!=p.targets.size()||snap.deps!=p.dependencies.size())return false;
+  for(size_t i=0;i<p.targets.size();++i,++mi){
+   if(capture){st.targets[mi]=p.targets[i];st.recipes[mi]=p.recipe_at(i);}
+   else if(st.targets[mi]!=p.targets[i]||st.recipes[mi]!=p.recipe_at(i))return false;
+  }
+  for(auto d:p.dependencies){if(capture)st.dependencies[di]=d;else if(st.dependencies[di]!=d)return false;++di;}
+ }
+ for(const auto& e:w->sharedStaging->records()){
+  const auto& q=e.second;
+  if(q.id!=e.first||!q.project||q.project>=st.counts.size())return false;
+  auto& old=st.requests[qi];
+  if(capture)old=q;
+  else {
+   if(old.id!=q.id||old.project!=q.project||old.target!=q.target||old.stage!=q.stage||old.recipe!=q.recipe||old.priority!=q.priority||old.state!=q.state)return false;
+   // Revalidate every already screened cheap restriction, including a
+   // negative rejection that might become eligible without a terrain edit.
+   const auto& checked=st.checks[qi];
+   if(checked.seen){
+    const GlobalPairProofs assumed{1,1};
+    if(construction_pair_preflight(w,int(q.target),int(q.stage),int(q.recipe),false,false,true,nullptr,&assumed)!=checked.cheap)return false;
+    if(checked.stairRoot!=-3&&global_pair_stair_root(w,int(q.target))!=checked.stairRoot)return false;
+   }
+  }
+  ++qi;
+ }
+ if(capture){
+  st.owner=w;st.generation=generation;st.tick=w->s.tick;st.journalSize=w->journal.size();
+  st.usedSites=w->structuralWorkshops.size();st.limit=w->workshop_limit();
+  st.surface=w->surfaceNavigation;st.stairs=w->staircaseSupport;st.nutrition=w->structuralNutrition;
+  st.projectNext=w->constructionProjects->next_id();st.requestNext=w->sharedStaging->next_id();
+  st.projectCount=pi;st.requestCount=qi;st.memberCount=mi;st.dependencyCount=di;
+ }else if(mi!=st.memberCount||di!=st.dependencyCount)return false;
+ return true;
+}
+static FE_GLOBAL_SHARED_NOINLINE uint32_t resume_global_shared_group(const DFWorld* w,GlobalSelectionContinuation& st,uint64_t generation,DFWorld::GlobalSupportBudget& budget){
+ using Phase=GlobalSelectionContinuation::Phase;
+ using SS=fortress::SharedStagingRequests::State;
+ if(st.phase==Phase::fresh){
+  if(!budget.charge())return global_shared_selection_deferred;
+  if(!global_selection_snapshot(w,st,true,generation))return st.finish(global_shared_selection_invalidated);
+  if(st.usedSites>=st.limit)return st.finish(0);
+  st.phase=Phase::readiness;
+ }else{
+  if(st.phase==Phase::terminal&&(st.result==global_shared_selection_failed||st.result==global_shared_selection_invalidated))return st.result;
+  if(!global_selection_snapshot(w,st,false,generation))return st.finish(global_shared_selection_invalidated);
+  if(st.phase==Phase::terminal)return st.result;
+ }
+ if(st.phase==Phase::readiness){
+  while(st.cursor<st.projectCount){
+   if(!budget.charge())return global_shared_selection_deferred;
+   const auto& p=st.projects[st.cursor++];
+   ++st.stats.projectVisits;
+   st.possible[p.id]=w->constructionProjects->ready(p.id)&&p.members<=st.limit-st.usedSites;
+  }
+  st.cursor=0;st.phase=Phase::leases;
+ }
+ if(st.phase==Phase::leases){
+  while(st.cursor<st.requestCount){
+   if(!budget.charge())return global_shared_selection_deferred;
+   const auto& q=st.requests[st.cursor++];++st.stats.historyVisits;
+   if(q.state==SS::leased)st.leases[st.leaseCount++]=q.stage;
+  }
+  st.sortRemaining=st.leaseCount*16;st.phase=Phase::sort;
+ }
+ if(st.phase==Phase::sort){
+  // Accumulate the deterministic sort allowance across even one-unit
+  // slices. The final bounded sort itself is not interruptible.
+  const size_t amount=std::min(st.sortRemaining,budget.remaining);
+  if(!budget.charge(amount))return global_shared_selection_deferred;
+  st.sortRemaining-=amount;
+  if(st.sortRemaining){budget.charge();return global_shared_selection_deferred;}
+  std::sort(st.leases.begin(),st.leases.begin()+st.leaseCount);
+  st.stats.leasedStages=st.leaseCount;st.cursor=0;st.phase=Phase::screen;
+ }
+ if(st.phase==Phase::screen){
+  while(st.cursor<st.requestCount){
+   const auto& q=st.requests[st.cursor];
+   if(!st.checking){
+    if(!budget.charge())return global_shared_selection_deferred;
+    ++st.stats.historyVisits;
+    if(!st.possible[q.project]){++st.cursor;continue;}
+    if(q.state!=SS::queued||std::binary_search(st.leases.begin(),st.leases.begin()+st.leaseCount,q.stage)){
+     st.possible[q.project]=false;++st.cursor;continue;
+    }
+    ++st.stats.physicalChecks;
+    const GlobalPairProofs assumed{1,1};
+    const int cheap=construction_pair_preflight(w,int(q.target),int(q.stage),int(q.recipe),false,false,true,nullptr,&assumed);
+    st.checks[st.cursor]={true,cheap,cheap==0&&w->staircaseSupport&&q.recipe>=8&&q.recipe<=10?global_pair_stair_root(w,int(q.target)):-3};
+    st.checking=true;
+   }
+   const int rc=resume_global_pair_preflight(w,st.pair,int(q.target),int(q.stage),int(q.recipe),budget);
+   if(rc==-4)return global_shared_selection_deferred;
+   if(rc==-3)return st.finish(global_shared_selection_failed);
+   if(rc==-5)return st.finish(global_shared_selection_invalidated);
+   if(rc)st.possible[q.project]=false;else ++st.counts[q.project];
+   st.pair=GlobalPairContinuation{};st.checking=false;++st.cursor;
+  }
+  st.cursor=0;st.phase=Phase::score;
+ }
+ while(st.cursor<st.projectCount){
+  if(!budget.charge())return global_shared_selection_deferred;
+  const auto& p=st.projects[st.cursor++];++st.stats.projectVisits;
+  if(!st.possible[p.id]||!st.counts[p.id]||st.counts[p.id]!=p.members)continue;
+  const uint32_t effective=std::min(255u,p.priority+st.projectNext-1-p.id);
+  if(!st.best||effective>st.score){st.best=p.id;st.score=effective;}
+ }
+ return st.finish(st.best);
+}
 static int32_t acquire_shared_group(DFWorld* w,uint32_t id,bool global=false){
  if(!w||!id)return -1;if(!w->sharedStaging||!w->constructionProjects->ready(id))return -2;
  using SS=fortress::SharedStagingRequests::State;

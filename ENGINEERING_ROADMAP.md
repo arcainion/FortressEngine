@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.40 — Resumable global shared selection
+
+**PARENT 92/92 WORKFLOWS PASS / STAGE593 22/22 MODES PASS / MAXIMUM PREFLIGHT 65 SLICES, IDENTICAL 4217159 WORK, 16 MiB / RESUMABLE SELECTOR CANDIDATE / CI PENDING.** Private caller-owned selection continuation with exact registry receipts, generation guard, incremental readiness/leases/preflight/scoring. [Engineering report](ENGINEERING_V35_8D4D2I_40.md).
+
+---
+
 # Current v0.35.8d.4d.2i.39 — Resumable ordinary construction preflight
 
 **PARENT 91/92 WORKFLOWS PASS / 54 NESTED EXECUTIONS PER PLATFORM PASS BEFORE PAIRED-BANK NEGATIVE FIXTURE FAIL / FIXTURE REVISION CORRECTION AND PREFLIGHT CONTINUATION CANDIDATE / CI PENDING.** Publish synthetic footing change to reference cache, add ordinary preflight continuation with live ownership checks, resumable staging/target support and staircase roots. [Engineering report](ENGINEERING_V35_8D4D2I_39.md).
