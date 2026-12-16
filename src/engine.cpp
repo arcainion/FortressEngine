@@ -39,6 +39,21 @@ static thread_local const char* demolition_fault_site="outside demolition";
 #else
 #define FE_DEMOLITION_SITE(label) ((void)0)
 #endif
+// Test-only phase receipt for global shared construction arbitration.
+#ifdef FE_GLOBAL_SHARED_FAULT_TRACE
+static thread_local const char* global_shared_fault_site="outside selection";
+#define FE_GLOBAL_SHARED_SITE(label) (global_shared_fault_site=(label))
+#else
+#define FE_GLOBAL_SHARED_SITE(label) ((void)0)
+#endif
+// Keep the exception-to-status boundary out of MSVC's caller inlining.
+#if defined(_MSC_VER)
+#define FE_GLOBAL_SHARED_NOINLINE __declspec(noinline)
+#elif defined(__GNUC__) || defined(__clang__)
+#define FE_GLOBAL_SHARED_NOINLINE __attribute__((noinline))
+#else
+#define FE_GLOBAL_SHARED_NOINLINE
+#endif
 static void collect_demolition_hazards(DFWorld* w);
 static void schedule_bridge_spans(DFWorld* w);
 // Supply outer envelope geometry to nested legacy validation on this thread only.
@@ -5636,9 +5651,16 @@ static int construction_pair_preflight(const DFWorld* w,int target,int staging,i
 
  return 0;
 }
+// Separate throwing support traversal from arbitration and transaction
+// callers. -3 is operational failure, never a physical infeasibility.
+static FE_GLOBAL_SHARED_NOINLINE int global_pair_preflight(const DFWorld* w,int target,int staging,int recipe,bool ledge=false)noexcept{
+ FE_GLOBAL_SHARED_SITE("physical_preflight");
+ try{return construction_pair_preflight(w,target,staging,recipe,ledge,false,true);}
+ catch(...){FE_GLOBAL_SHARED_SITE("physical_preflight_caught");return -3;}
+}
 static int designate_construction_pair(DFWorld* w,int target,int staging,int recipe=7,bool ledge=false,bool sharedAdmission=false,bool directProof=false){
  if(w&&!sharedAdmission&&(w->shared_footprint(target)||w->shared_footprint(staging)))return -2;
- if(int rc=construction_pair_preflight(w,target,staging,recipe,ledge,false,directProof))return rc;
+ if(int rc=directProof?global_pair_preflight(w,target,staging,recipe,ledge):construction_pair_preflight(w,target,staging,recipe,ledge,false))return rc;
  // Explicit wall designations may await physical clearance.
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
  w->constructionTargets.emplace(staging,target);try{w->structuralWorkshops.emplace(staging,DFWorld::StructuralWorkshop{recipe,1});w->structuralStockpiles.insert(staging);w->free_destination_insert(staging);}catch(...){w->constructionTargets.erase(staging);w->structuralWorkshops.erase(staging);w->structuralStockpiles.erase(staging);w->free_destination_erase(staging);throw;}
@@ -6855,7 +6877,9 @@ static int32_t enqueue_shared_group(DFWorld* w,uint32_t priority,const SharedGro
 // per-stage winners. Age is measured in later successful project admissions,
 // so the existing canonical project sequence is sufficient for replay.
 struct SharedSelectionStats {size_t historyVisits=0,projectVisits=0,physicalChecks=0,leasedStages=0;};
-static uint32_t next_global_shared_group(const DFWorld* w,SharedSelectionStats* stats=nullptr){
+static FE_GLOBAL_SHARED_NOINLINE uint32_t next_global_shared_group(const DFWorld* w,SharedSelectionStats* stats=nullptr,bool* failed=nullptr){
+ FE_GLOBAL_SHARED_SITE("selection_entry");
+ if(failed)*failed=false;
  if(stats)*stats={};
  if(!w||!w->sharedStaging||!w->constructionProjects)return 0;
  using SS=fortress::SharedStagingRequests::State;
@@ -6864,18 +6888,22 @@ static uint32_t next_global_shared_group(const DFWorld* w,SharedSelectionStats* 
  std::array<bool,slots> possible{};
  const size_t used=w->structuralWorkshops.size(),limit=w->workshop_limit();
  if(used>=limit)return 0;
+ FE_GLOBAL_SHARED_SITE("project_readiness");
  for(const auto& e:w->constructionProjects->records()){
   if(stats)++stats->projectVisits;
   if(!e.first||e.first>=slots)return 0;
   possible[e.first]=w->constructionProjects->ready(e.first)&&e.second.targets.size()<=limit-used;
  }
  // Collect once instead of an O(history) lease scan per candidate.
+ FE_GLOBAL_SHARED_SITE("lease_collection");
  std::array<uint32_t,fortress::SharedStagingRequests::record_limit> leases;size_t leaseCount=0;
  for(const auto& e:w->sharedStaging->records()){
   if(stats)++stats->historyVisits;
   if(e.second.state==SS::leased){if(leaseCount==leases.size())return 0;leases[leaseCount++]=e.second.stage;}
  }
+ FE_GLOBAL_SHARED_SITE("lease_sort");
  std::sort(leases.begin(),leases.begin()+leaseCount);if(stats)stats->leasedStages=leaseCount;
+ FE_GLOBAL_SHARED_SITE("request_screening");
  for(const auto& e:w->sharedStaging->records()){
   if(stats)++stats->historyVisits;
   const auto& q=e.second;if(!q.project||q.project>=slots)return 0;if(!possible[q.project])continue;
@@ -6883,11 +6911,17 @@ static uint32_t next_global_shared_group(const DFWorld* w,SharedSelectionStats* 
    possible[q.project]=false;continue;
   }
   if(stats)++stats->physicalChecks;
-  if(construction_pair_preflight(w,int(q.target),int(q.stage),int(q.recipe),false,false,true)){
-   possible[q.project]=false;continue;
+  const int rc=global_pair_preflight(w,int(q.target),int(q.stage),int(q.recipe));
+  if(rc==-3){
+   FE_GLOBAL_SHARED_SITE("selection_operational_failure");
+   if(failed){*failed=true;return 0;}
+   throw std::bad_alloc();
   }
+  FE_GLOBAL_SHARED_SITE("request_screening");
+  if(rc){possible[q.project]=false;continue;}
   ++counts[q.project];
  }
+ FE_GLOBAL_SHARED_SITE("winner_scoring");
  uint32_t best=0,score=0;
  for(const auto& e:w->constructionProjects->records()){
   if(stats)++stats->projectVisits;
@@ -6897,18 +6931,19 @@ static uint32_t next_global_shared_group(const DFWorld* w,SharedSelectionStats* 
   const uint32_t effective=std::min(255u,p.priority+age);
   if(!best||effective>score){best=p.id;score=effective;}
  }
+ FE_GLOBAL_SHARED_SITE("selection_complete");
  return best;
 }
 static int32_t acquire_shared_group(DFWorld* w,uint32_t id,bool global=false){
  if(!w||!id)return -1;if(!w->sharedStaging||!w->constructionProjects->ready(id))return -2;
  using SS=fortress::SharedStagingRequests::State;
  try{
-  if(global&&next_global_shared_group(w)!=id)return -2;
+  if(global){bool failed=false;const auto winner=next_global_shared_group(w,nullptr,&failed);if(failed)return -3;if(winner!=id)return -2;}
   auto eligible=[&](const fortress::SharedStagingRequests::Request& q)noexcept{return global?q.project==id:w->constructionProjects->ready(q.project);};
   std::array<uint32_t,32> requests{};size_t count=0;
   for(const auto& e:w->sharedStaging->records())if(e.second.project==id){
    auto q=e.second;if(count>=requests.size()||q.state!=SS::queued||w->sharedStaging->next_eligible(q.stage,eligible)!=q.id)return -2;
-   if(int rc=construction_pair_preflight(w,int(q.target),int(q.stage),int(q.recipe),false,false,global))return rc;
+   if(int rc=global?global_pair_preflight(w,int(q.target),int(q.stage),int(q.recipe)):construction_pair_preflight(w,int(q.target),int(q.stage),int(q.recipe),false,false))return rc;
    requests[count++]=q.id;
   }
   if(!count||count!=w->constructionProjects->find(id)->targets.size()||count>w->workshop_limit()-w->structuralWorkshops.size())return -2;

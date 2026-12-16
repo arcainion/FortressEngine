@@ -80,7 +80,15 @@ jobs:
               $failed=1
             }
           }
-          if ($failed) { exit $failed }
+          if ($failed) {
+            # Diagnostic control only; never substitute for the failed O1 gate.
+            cl /std:c++17 /EHsc /Od /DNDEBUG /MD /bigobj /DDF_BUILD /Iinclude validation/stage593/qualification.cpp /Feevidence/probe-od.exe 2>&1 | Tee-Object evidence/diagnostic-od-build.log
+            if ($LASTEXITCODE -eq 0) {
+              & evidence/probe-od.exe indirect 2>&1 | Tee-Object evidence/diagnostic-od-indirect.log
+              Write-Host "Diagnostic /Od indirect exit $LASTEXITCODE"
+            }
+            exit $failed
+          }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

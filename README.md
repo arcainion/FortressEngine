@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.27 — Global shared-selection fault boundary
+
+**PARENT 91/92 WORKFLOWS PASS / STAGE593 5/6 MODES PASS / MSVC SELECTION ALLOCATION-0 TERMINATION / RECOVERY CANDIDATE / CI PENDING.** Preserve fixed FIFO support; isolate raw preflight and explicit exception-to-status boundary, retain exhaustive transaction and query fault gates, add MSVC unoptimized diagnostic control. ABI unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_27.md).
+
+---
+
 # Current v0.35.8d.4d.2i.26 — Indirect shared-support allocation recovery
 
 **PARENT STAGE593 5/6 PASS / MSVC INDIRECT ALLOCATION-0 TERMINATION / RECOVERY CANDIDATE / CI PENDING.** Fixed-capacity uncached FIFO support traversal, explicit array fault injection, isolated cold support/selection boundaries and preserved full acquisition sweep, history and contention gates. ABI unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_26.md).

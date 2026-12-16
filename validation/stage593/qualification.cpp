@@ -1,3 +1,4 @@
+#define FE_GLOBAL_SHARED_FAULT_TRACE
 #define FE_STAGE584_NO_MAIN
 #include "../stage584/qualification.cpp"
 
@@ -69,6 +70,18 @@ static int stage593_indirect(){
  };
  CHECK(boundary("indirect_ground_query",[&](DFWorld* q){(void)q->global_graph_grounded(q->neighbors(target)[4]);}));
  CHECK(boundary("indirect_infrastructure_query",[&](DFWorld* q){(void)q->global_infrastructure_supported(target,11);}));
+ CHECK(boundary("indirect_raw_preflight",[&](DFWorld* q){(void)construction_pair_preflight(q,target,stage,11,false,false,true);}));
+ // The status boundary must not turn allocation failure into a semantic
+ // rejection or silently skip a more eligible project.
+ auto status_boundary=[&](const char* phase,auto query){
+  World probe=restore();if(!probe||snap(probe.get())!=cp||df_journal_begin(probe.get()))return false;
+  arm_lifecycle_fault(phase,0);bool ok=query(probe.get());disarm_lifecycle_fault();
+  ok=ok&&snap(probe.get())==cp&&df_journal_count(probe.get())==0&&stage584_clean(probe.get())&&next_global_shared_group(probe.get())==id;
+  if(ok)std::cout<<"Stage593 boundary "<<phase<<" allocation0=PASS\n";
+  return ok;
+ };
+ CHECK(status_boundary("indirect_preflight_status",[&](DFWorld* q){return global_pair_preflight(q,target,stage,11)==-3;}));
+ CHECK(status_boundary("indirect_selection_status",[](DFWorld* q){bool failed=false;return next_global_shared_group(q,nullptr,&failed)==0&&failed;}));
  CHECK(boundary("indirect_group_selection",[](DFWorld* q){(void)next_global_shared_group(q);}));
  World control=restore();CHECK(control&&snap(control.get())==cp&&!df_journal_begin(control.get()));
  size_t start=scalar_allocations;int rc=acquire_shared_group(control.get(),id,true);size_t count=scalar_allocations-start;
@@ -121,6 +134,8 @@ static int stage593_contention(){
  std::cout<<"PASS Stage593 contention projects=8 recipes=8 distinct_kits=16 migrations=8 checkpoint_replay=PASS tick="<<n->s.tick<<" elapsed_ms="<<ms<<" peak_bytes="<<peak_rss()<<"\n";return 0;
 }
 int main(int argc,char** argv){
- lifecycle_diagnostics();std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
+ lifecycle_diagnostics();
+ std::set_terminate([](){std::fprintf(stderr,"STAGE593_TERMINATE phase=%s point=%ld remaining=%ld selection_site=%s\n",lifecycle_fault_phase,lifecycle_fault_point,fail_after,global_shared_fault_site);std::fflush(stderr);std::abort();});
+ std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
  std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():1;
 }

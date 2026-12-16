@@ -1,6 +1,6 @@
 {
-  "release": "0.35.8d.4d.2i.26",
-  "parent": "3048bcbe4fb30b3639e6261b98c5009ec747add2",
+  "release": "0.35.8d.4d.2i.27",
+  "parent": "19820a243e139840e293f263ce8fdf6eada7ac73",
   "stage592": {
     "run": 49633461276,
     "clang_job": 152860596827,
@@ -18,17 +18,25 @@
   "abi_changed": false,
   "current_ci": "PENDING",
   "stage593": {
-    "run": 49642941555,
-    "clang_job": 152894502520,
-    "msvc_job": 152894501745,
+    "run": 49673017342,
+    "clang_job": 153001898127,
+    "msvc_job": 153001898633,
     "runtime_pass": 5,
     "runtime_total": 6,
-    "clang_indirect_rollback": 75,
-    "msvc_indirect_failure_position": 0,
+    "clang_indirect_rollback": 51,
+    "msvc_ground_fault": "PASS",
+    "msvc_infrastructure_fault": "PASS",
+    "msvc_selection_fault": "TERMINATE",
     "msvc_exit": -1073740791,
     "history_requests": 4096,
-    "history_projects": 128,
-    "peak_worksites": 64,
     "contention_tick": 398
+  },
+  "parent_workflows": {
+    "success": 91,
+    "total": 92
+  },
+  "stage592_regression": {
+    "run": 49673017192,
+    "conclusion": "success"
   }
 }
