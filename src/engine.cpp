@@ -5636,21 +5636,39 @@ static void prepare_lifecycle_rollback(DFWorld& backup,const DFWorld* w){
 int32_t DF_CALL df_enable_structural_hauling(DFWorld* w){if(!w)return -1;if(w->structuralHauling)return 0;if(!w->structuralEnabled)return -2;try{auto free=w->structuralStockpiles;if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,70,0,0,0});}w->freeStockpiles=std::move(free);w->structuralHauling=true;return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_designate_structural_kitchen(DFWorld* w,int32_t x,int32_t y,int32_t z){if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->terrain_footprint_reserved(a))return -2;if(w->kitchen==a)return 0;if(w->bridge_span(a).first>=0||w->construction_owned(a)||w->kitchen>=0||!w->structuralNutrition||w->structuralStockpiles.count(a)||!w->pass(a)||w->tiles[a].stairs)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->structuralStockpiles.insert(a);try{w->free_destination_insert(a);}catch(...){w->structuralStockpiles.erase(a);throw;}w->kitchen=a;w->structural_restart();if(w->recording)w->journal.push_back({w->s.tick,74,x,y,z});return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_designate_structural_workshop(DFWorld* w,int32_t recipe,int32_t x,int32_t y,int32_t z){if(!w||recipe>7||!DFWorld::structural_recipe(recipe).ticks)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->strictRepairClaims&&DFWorld::is_construction(recipe))return -2;if(w->terrain_footprint_reserved(a))return -2;auto it=w->structuralWorkshops.find(a);if(it!=w->structuralWorkshops.end())return it->second.recipe==recipe?0:-2;if(w->bridge_span(a).first>=0||(recipe==7&&w->bridge_span(w->construction_target(a)).first>=0)||(recipe==7&&(!w->construction_clear(a)||w->construction_owned(w->construction_target(a))))||w->construction_owned(a)||!w->structuralNutrition||w->structuralWorkshops.size()>=w->workshop_limit()||w->structuralStockpiles.count(a)||!w->pass(a)||w->tiles[a].stairs)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->structuralWorkshops.emplace(a,DFWorld::StructuralWorkshop{recipe});try{w->structuralStockpiles.insert(a);w->free_destination_insert(a);}catch(...){w->structuralWorkshops.erase(a);w->structuralStockpiles.erase(a);w->free_destination_erase(a);throw;}if(recipe>=3)w->extendedCrafting=true;if(DFWorld::structural_recipe(recipe).second)w->multiCrafting=true;if(recipe==6)w->quantityCrafting=true;w->structural_restart();if(w->recording)w->journal.push_back({w->s.tick,76,recipe,a,0});return 0;}catch(...){return -3;}}
-static int construction_pair_preflight(const DFWorld* w,int target,int staging,int recipe,bool ledge,bool reclaim,bool directProof=false){
+// Stage593 MSVC /O1 terminates on injected allocation zero in this
+// function; the same fixture passes /Od at every observed allocation.
+// Keep the workaround local until the exact optimizer/exception mechanism
+// is established. Restore command-line optimization immediately afterward.
+#if defined(_MSC_VER) && !defined(__clang__) && !defined(FE_GLOBAL_PREFLIGHT_DIAGNOSTIC_OPTIMIZED)
+#pragma optimize("", off)
+#endif
+static FE_GLOBAL_SHARED_NOINLINE int construction_pair_preflight(const DFWorld* w,int target,int staging,int recipe,bool ledge,bool reclaim,bool directProof=false){
+ FE_GLOBAL_SHARED_SITE("preflight_bounds");
  if(!w||!DFWorld::is_construction(recipe)||target<0||staging<0||target>=int(w->tiles.size())||staging>=int(w->tiles.size()))return -1;
  // Never overwrite a competing explicit worksite even if its derived
  // free-destination index is stale. Reclaim applies only to clearance stock.
+ FE_GLOBAL_SHARED_SITE("preflight_ownership");
  if(w->constructionTargets.count(staging)||w->structuralWorkshops.count(staging)||w->explicit_construction_stage(target)>=0)return -2;
+ FE_GLOBAL_SHARED_SITE("preflight_reservations");
  if(w->terrain_footprint_reserved(target)||w->terrain_footprint_reserved(staging))return -2;
+ FE_GLOBAL_SHARED_SITE("preflight_geometry");
  auto t=w->pos(target),a=w->pos(staging);if((recipe==8||recipe==10)&&t[2]+1>=w->c.levels)return -2;if((recipe==9||recipe==10)&&t[2]==0)return -2;if((t[2]!=a[2]||std::abs(t[0]-a[0])+std::abs(t[1]-a[1])!=1)&&!(ledge&&w->salvage_ledge_geometry(target,staging,recipe)&&w->salvage_ledge_safe(target,staging)))return -2;
+ FE_GLOBAL_SHARED_SITE("preflight_bridge");
  auto span=w->bridge_span(target);bool planned=span.first>=0;
  if(planned&&(w->bridge_intent(span.first)!=0||recipe!=13||!w->bridge_stage(target,staging)))return -2;
  if(w->bridge_span(staging).first>=0&&(!planned||!w->bridge_deck_stage(target,staging)))return -2;
+ FE_GLOBAL_SHARED_SITE("preflight_clearance_and_staging");
  if(!w->structuralNutrition||w->structuralWorkshops.size()>=w->workshop_limit()||(w->structuralStockpiles.count(staging)&&!(reclaim&&w->autonomousClearance.count(staging)))||(w->construction_owned(staging)&&!w->bridge_deck_stage(target,staging))||w->construction_owned(target)||!(directProof?w->global_walkable(staging):w->walkable(staging))||w->tiles[staging].stairs||!w->pass(target)||w->tiles[target].stairs||w->tiles[target].water||(w->structuralStockpiles.count(target)&&!(reclaim&&w->autonomousClearance.count(target))&&!(planned&&w->bridge_stage_site(target))))return -2;
+ FE_GLOBAL_SHARED_SITE("preflight_target_support");
  if((recipe>=11&&!w->infrastructure_supported(target,recipe,nullptr,directProof))||(w->staircaseSupport&&recipe>=8&&recipe<=10&&!w->staircase_supported(target,nullptr,directProof)))return -2;
 
+ FE_GLOBAL_SHARED_SITE("preflight_complete");
  return 0;
 }
+#if defined(_MSC_VER) && !defined(__clang__) && !defined(FE_GLOBAL_PREFLIGHT_DIAGNOSTIC_OPTIMIZED)
+#pragma optimize("", on)
+#endif
 // Separate throwing support traversal from arbitration and transaction
 // callers. -3 is operational failure, never a physical infeasibility.
 static FE_GLOBAL_SHARED_NOINLINE int global_pair_preflight(const DFWorld* w,int target,int staging,int recipe,bool ledge=false)noexcept{

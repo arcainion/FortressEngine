@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.28 — Scoped MSVC preflight optimization recovery
+
+**PARENT 91/92 WORKFLOWS PASS / CLANG 51/51 ROLLBACK / MSVC /Od 177/177 ROLLBACK / MSVC /O1 RAW PREFLIGHT TERMINATION / RECOVERY CANDIDATE / CI PENDING.** MSVC-only optimization workaround restricted to pair preflight; finer diagnostic phase receipts, legacy/global admission comparison and optimized no-workaround control. ABI unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_28.md).
+
+---
+
 # Current v0.35.8d.4d.2i.27 — Global shared-selection fault boundary
 
 **PARENT 91/92 WORKFLOWS PASS / STAGE593 5/6 MODES PASS / MSVC SELECTION ALLOCATION-0 TERMINATION / RECOVERY CANDIDATE / CI PENDING.** Preserve fixed FIFO support; isolate raw preflight and explicit exception-to-status boundary, retain exhaustive transaction and query fault gates, add MSVC unoptimized diagnostic control. ABI unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_27.md).

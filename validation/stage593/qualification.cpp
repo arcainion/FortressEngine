@@ -61,6 +61,7 @@ static int stage593_indirect(){
  auto boundary=[&](const char* phase,auto query){
   World probe=restore();if(!probe||snap(probe.get())!=cp||df_journal_begin(probe.get()))return false;
   bool caught=false;
+  FE_GLOBAL_SHARED_SITE("boundary_entry");
   arm_lifecycle_fault(phase,0);
   try{query(probe.get());}catch(const std::bad_alloc&){caught=true;}catch(...){disarm_lifecycle_fault();return false;}
   disarm_lifecycle_fault();
@@ -68,6 +69,16 @@ static int stage593_indirect(){
   if(ok)std::cout<<"Stage593 boundary "<<phase<<" allocation0=PASS\n";
   return ok;
  };
+ // Compare the legacy and global admission predicates without a fault
+ // on independent cold restores; neither may modify canonical state.
+ {
+  World legacy=restore(),global=restore();CHECK(legacy&&global);
+  CHECK(!construction_pair_preflight(legacy.get(),target,stage,11,false,false,false));
+  CHECK(!construction_pair_preflight(global.get(),target,stage,11,false,false,true));
+  CHECK(snap(legacy.get())==cp&&snap(global.get())==cp&&stage584_clean(legacy.get())&&stage584_clean(global.get()));
+  CHECK(construction_pair_preflight(global.get(),target,target,11,false,false,true)==-2);
+  CHECK(construction_pair_preflight(global.get(),-1,stage,11,false,false,true)==-1&&snap(global.get())==cp);
+ }
  CHECK(boundary("indirect_ground_query",[&](DFWorld* q){(void)q->global_graph_grounded(q->neighbors(target)[4]);}));
  CHECK(boundary("indirect_infrastructure_query",[&](DFWorld* q){(void)q->global_infrastructure_supported(target,11);}));
  CHECK(boundary("indirect_raw_preflight",[&](DFWorld* q){(void)construction_pair_preflight(q,target,stage,11,false,false,true);}));
@@ -75,6 +86,7 @@ static int stage593_indirect(){
  // rejection or silently skip a more eligible project.
  auto status_boundary=[&](const char* phase,auto query){
   World probe=restore();if(!probe||snap(probe.get())!=cp||df_journal_begin(probe.get()))return false;
+  FE_GLOBAL_SHARED_SITE("boundary_entry");
   arm_lifecycle_fault(phase,0);bool ok=query(probe.get());disarm_lifecycle_fault();
   ok=ok&&snap(probe.get())==cp&&df_journal_count(probe.get())==0&&stage584_clean(probe.get())&&next_global_shared_group(probe.get())==id;
   if(ok)std::cout<<"Stage593 boundary "<<phase<<" allocation0=PASS\n";
@@ -100,6 +112,7 @@ static int stage593_indirect(){
  CHECK(!df_supply_structural_item(n,4,1,1,z)&&!df_supply_structural_item(n,4,2,1,z));
  for(int t=0;t<500&&!(stage584_built(n,2379,7)&&stage584_built(n,target,11));++t)CHECK(!df_step(n,1)&&stage584_clean(n));
  int u=0,v=0;CHECK(stage584_built(n,2379,7,&u)&&stage584_built(n,target,11,&v)&&u!=v&&(u==1||v==1)&&(u==2||v==2)&&!df_complete_construction_project(n,id)&&checkpoint(n)&&replay_equal(n,origin));
+ std::cout<<"Stage593 preflight differential legacy_global=PASS invalid_geometry=PASS invalid_bounds=PASS\n";
  std::cout<<"PASS Stage593 indirect allocations="<<count<<" rejected="<<rejected<<" committed="<<committed<<" reference_support=PASS physical_build=PASS original_kits=2 replay=PASS tick="<<n->s.tick<<"\n";return 0;
 }
 static int stage593_contention(){

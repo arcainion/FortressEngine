@@ -1,6 +1,6 @@
 {
-  "release": "0.35.8d.4d.2i.27",
-  "parent": "19820a243e139840e293f263ce8fdf6eada7ac73",
+  "release": "0.35.8d.4d.2i.28",
+  "parent": "33dbdf9a1ecdb315832cf48c5b73aaff354b2bdc",
   "stage592": {
     "run": 49633461276,
     "clang_job": 152860596827,
@@ -18,16 +18,16 @@
   "abi_changed": false,
   "current_ci": "PENDING",
   "stage593": {
-    "run": 49673017342,
-    "clang_job": 153001898127,
-    "msvc_job": 153001898633,
+    "run": 49680511831,
+    "clang_job": 153028223706,
+    "msvc_job": 153028223260,
     "runtime_pass": 5,
     "runtime_total": 6,
     "clang_indirect_rollback": 51,
-    "msvc_ground_fault": "PASS",
-    "msvc_infrastructure_fault": "PASS",
-    "msvc_selection_fault": "TERMINATE",
-    "msvc_exit": -1073740791,
+    "msvc_optimized_raw_preflight": "TERMINATE",
+    "msvc_optimized_exit": -1073740791,
+    "msvc_od_indirect_rollback": 177,
+    "msvc_od_exit": 0,
     "history_requests": 4096,
     "contention_tick": 398
   },
@@ -36,7 +36,7 @@
     "total": 92
   },
   "stage592_regression": {
-    "run": 49673017192,
+    "run": 49680508781,
     "conclusion": "success"
   }
 }
