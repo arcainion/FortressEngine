@@ -623,9 +623,99 @@ static int stage593_resume(){
  std::cout<<"PASS Stage593 resume small_cases="<<completed<<" dense_cells="<<denseCells<<" dense_visited="<<progress.visited<<" dense_slices="<<slices<<" dense_work="<<total<<" peak_scratch_bytes="<<maxScratch<<" max_slice_ms="<<maxSliceMs<<" total_ms="<<std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count()<<" allocation_failure=PASS revision_invalidation=PASS exact_marker_invalidation=PASS replay=PASS\n";
  return 0;
 }
+// Nested support must finish even with a one-unit slice, and match the
+// synchronous graph predicate for lateral, registered and paired anchors.
+static int stage593_nested(){
+ using Result=DFWorld::GlobalGroundingResult;using State=DFWorld::GlobalInfrastructureContinuation;using Budget=DFWorld::GlobalSupportBudget;
+ DFConfig cfg{24,24,8,4,42};size_t cases=0,rollbacks=0;
+ auto run=[&](DFWorld* n,int target,int recipe,bool expected,size_t cap){
+  if(n->infrastructure_supported(target,recipe)!=expected||n->global_infrastructure_supported(target,recipe)!=expected)return false;
+  const auto rev=n->tiles.mutationRevision,hits=n->groundCacheHits,misses=n->groundCacheMisses;
+  State st;Result r=Result::deferred;size_t slices=0,work=0,peak=0;
+  while(r==Result::deferred&&slices<100000){
+   Budget budget(cap);r=n->resume_global_infrastructure(st,target,recipe,budget);
+   ++slices;work+=budget.used;peak=std::max(peak,st.scratch_bytes());
+   if(budget.used>cap||(r==Result::deferred&&(!budget.deferred||budget.used!=cap)))return false;
+  }
+  if(r!=(expected?Result::supported:Result::unsupported)||st.scratch_bytes()||peak>n->tiles.size()*sizeof(int)||n->tiles.mutationRevision!=rev||n->groundCacheHits!=hits||n->groundCacheMisses!=misses)return false;
+  Budget zero(0);if(n->resume_global_infrastructure(st,target,recipe,zero)!=r||zero.used)return false;
+  std::cout<<"Stage593 nested recipe="<<recipe<<" supported="<<expected<<" cap="<<cap<<" slices="<<slices<<" work="<<work<<" peak_scratch_bytes="<<peak<<"\n";++cases;return true;
+ };
+ for(int axis=0;axis<2;++axis){
+  auto at=[&](DFWorld* n,int x,int z){return axis?n->index(8,x,z):n->index(x,8,z);};
+  auto open=[&](DFWorld* n,int x,int z){auto& t=n->tiles[at(n,x,z)];t.material=0;t.stairs=0;t.water=0;};
+  auto complete=[&](DFWorld* n,int x,int z,int recipe){int stage=n->index(1,x,z);n->constructionTargets.emplace(stage,at(n,x,z));n->structuralWorkshops.emplace(stage,DFWorld::StructuralWorkshop{recipe,0});};
+  for(int scenario=0;scenario<4;++scenario){
+   World w(df_create(&cfg),df_destroy);CHECK(w&&stage584_modes(w.get()));auto n=w.get();
+   open(n,8,3);open(n,9,3);open(n,10,2);
+   if(scenario!=1)complete(n,9,4,11);
+   complete(n,10,4,12);
+   if(scenario==2)n->destroyedSurfaces.insert(at(n,9,4));
+   if(scenario==3)open(n,10,3);
+   for(int recipe:{11,12})for(size_t cap:{size_t(1),size_t(257)})CHECK(run(n,at(n,8,4),recipe,scenario==0,cap));
+  }
+  for(int scenario=0;scenario<5;++scenario){
+   World w(df_create(&cfg),df_destroy);CHECK(w&&stage584_modes(w.get()));auto n=w.get();
+   for(int x:{7,8,10})open(n,x,3);open(n,6,2);
+   n->bridgePlans.emplace(at(n,6,4),at(n,10,4));complete(n,7,4,13);
+   if(scenario>=1)n->destroyedSurfaces.insert(at(n,7,4));
+   if(scenario>=2){
+    open(n,9,2);complete(n,9,3,14);complete(n,9,4,13);n->automaticBridgeSpans=scenario!=4;
+    if(scenario==3)n->destroyedColumns.insert(at(n,9,3));
+   }
+   for(size_t cap:{size_t(1),size_t(257)})CHECK(run(n,at(n,8,4),13,scenario==0||scenario==2,cap));
+  }
+ }
+ // Unregistered bridge requires BOTH banks on one axis, not either alone.
+ {
+  World w(df_create(&cfg),df_destroy);CHECK(w&&stage584_modes(w.get()));auto n=w.get();
+  const int target=n->index(8,8,4);
+  for(int x:{7,9})n->tiles[n->index(x,8,2)].material=0;
+  for(int y:{7,9})n->tiles[n->index(8,y,3)].material=0;
+  CHECK(run(n,target,13,true,1)&&run(n,target,13,true,257));
+  n->tiles[n->index(9,8,3)].material=0;
+  CHECK(run(n,target,13,false,1)&&run(n,target,13,false,257));
+ }
+ // Public-command registered span: canonical query invariance and replay.
+ {
+  World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);
+  CHECK(!origin.empty()&&!df_journal_begin(n)&&stage584_modes(n));
+  CHECK(!df_fluid_excavate(n,7,8,3)&&!df_fluid_excavate(n,6,8,2)&&!df_designate_bridge_span(n,6,8,8,8,4));
+  const int target=n->index(7,8,4);auto cp=snap(n);auto journal=journal_of(n);
+  CHECK(run(n,target,13,true,1)&&run(n,target,13,true,257));
+  State fault;Budget enough(128);stage593_reset_stack();arm_lifecycle_fault("nested_ground_allocate",0);
+  auto r=n->resume_global_infrastructure(fault,target,13,enough);disarm_lifecycle_fault();
+  CHECK(r==Result::failed&&!fault.scratch_bytes()&&snap(n)==cp&&command_equal(journal_of(n),journal));++rollbacks;
+  State stale;Budget first(128);CHECK(n->resume_global_infrastructure(stale,target,13,first)==Result::deferred&&stale.scratch_bytes());
+  CHECK(!df_fluid_excavate(n,5,8,2));Budget next(128);
+  CHECK(n->resume_global_infrastructure(stale,target,13,next)==Result::invalidated&&!stale.scratch_bytes()&&checkpoint(n)&&replay_equal(n,origin)&&stage584_clean(n));
+  // Same-count registered geometry replacement invalidates a proof.
+  State span;Budget start(128);CHECK(n->resume_global_infrastructure(span,target,13,start)==Result::deferred&&span.scratch_bytes());
+  n->bridgePlans.begin()->second=n->index(9,8,4);Budget again(128);
+  CHECK(n->resume_global_infrastructure(span,target,13,again)==Result::invalidated&&!span.scratch_bytes());
+ }
+ // Workshop completion and destroyed surface changes may occur without a
+ // terrain revision; exact topology snapshots must reject both.
+ {
+  World w(df_create(&cfg),df_destroy);CHECK(w&&stage584_modes(w.get()));auto n=w.get();
+  int target=n->index(8,8,4),anchor=n->index(9,8,4),stage=n->index(1,9,4);
+  n->tiles[n->index(8,8,3)].material=0;n->tiles[n->index(9,8,2)].material=0;
+  n->constructionTargets.emplace(stage,anchor);n->structuralWorkshops.emplace(stage,DFWorld::StructuralWorkshop{11,0});
+  State st;Budget first(128);CHECK(n->resume_global_infrastructure(st,target,11,first)==Result::deferred&&st.scratch_bytes());
+  auto rev=n->tiles.mutationRevision;n->structuralWorkshops.at(stage).orders=1;Budget next(128);
+  CHECK(n->tiles.mutationRevision==rev&&n->resume_global_infrastructure(st,target,11,next)==Result::invalidated&&!st.scratch_bytes());
+  n->structuralWorkshops.at(stage).orders=0;
+  n->destroyedSurfaces.insert(n->index(3,3,4));State marker;Budget begin(128);
+  CHECK(n->resume_global_infrastructure(marker,target,11,begin)==Result::deferred&&marker.scratch_bytes());
+  n->destroyedSurfaces.erase(n->index(3,3,4));n->destroyedSurfaces.insert(anchor);Budget change(128);
+  CHECK(n->tiles.mutationRevision==rev&&n->resume_global_infrastructure(marker,target,11,change)==Result::invalidated&&!marker.scratch_bytes());
+ }
+ CHECK(cases==58&&rollbacks==1);
+ std::cout<<"PASS Stage593 nested cases="<<cases<<" allocation_rollbacks="<<rollbacks<<" lateral=PASS registered_banks_piers=PASS paired_banks=PASS exact_topology_invalidation=PASS public_span_replay=PASS\n";return 0;
+}
 int main(int argc,char** argv){
  lifecycle_diagnostics();
  std::set_terminate([](){std::fprintf(stderr,"STAGE593_TERMINATE phase=%s point=%ld remaining=%ld selection_site=%s\n",lifecycle_fault_phase,lifecycle_fault_point,fail_after,global_shared_fault_site);std::fflush(stderr);stage593_termination_stack();std::abort();});
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
- std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():1;
+ std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():mode=="nested"?stage593_nested():1;
 }

@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.38 — Resumable nested infrastructure support
+
+**PARENT 92/92 WORKFLOWS PASS / STAGE593 18/18 MODES PASS / MAXIMUM FOUNDATION 96 SLICES, IDENTICAL 6225954 WORK / NESTED SUPPORT CANDIDATE / CI PENDING.** Add caller-owned surface and registered bridge continuation with bounded surface frontier, nested grounded-solid resume and exact topology invalidation. [Engineering report](ENGINEERING_V35_8D4D2I_38.md).
+
+---
+
 # Current v0.35.8d.4d.2i.37 — Resumable grounded-solid traversal
 
 **PARENT 91/92 WORKFLOWS PASS / CLANG 8/8 STAGE593 MODES / EXACT BUDGET 4689 / MSVC PROBE COMPILE ERROR AT small / RESUMABLE FOUNDATION CANDIDATE / CI PENDING.** Rename Windows macro collision, introduce caller-owned incremental initialization and FIFO continuation with exact marker and terrain revision invalidation. No automatic tick integration. [Engineering report](ENGINEERING_V35_8D4D2I_37.md).

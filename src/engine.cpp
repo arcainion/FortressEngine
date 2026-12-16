@@ -1865,6 +1865,127 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   }
   return state.finish(Result::unsupported);
  }
+ // Resumable graph-mode infrastructure proof. A surface search visits only
+ // completed workshop targets plus its candidate, so fixed storage replaces
+ // the second dense frontier. One nested geological continuation at a time.
+ // Same live-world / serialized access / discard-before-rollback contract
+ // as GlobalGroundingContinuation. No canonical or persisted state.
+ struct GlobalInfrastructureContinuation {
+  using Result=GlobalGroundingResult;
+  struct Anchor {int first=-2,second=-1;}; // -1 true, -2 false
+  const DFWorld* owner=nullptr;
+  uint64_t revision=0;size_t cells=0;
+  int target=-1,recipe=0;
+  bool started=false,terminal=false,automatic=false,nodeReady=false,registered=false;
+  Result result=Result::deferred;
+  std::array<std::pair<int,int>,256> completed{};
+  std::array<std::pair<int,int>,bridgePlanLimit> spans{};
+  std::array<int,256> deadColumns{},deadSurfaces{};
+  size_t completedCount=0,spanCount=0,columnCount=0,surfaceCount=0;
+  std::array<int,257> queue{};
+  size_t head=0,count=0;
+  std::array<Anchor,2*bridgeSpanLimit+3> anchors{};
+  size_t anchorCount=0,anchorIndex=0;
+  bool second=false;
+  GlobalGroundingContinuation ground;
+  size_t scratch_bytes()const noexcept{return ground.scratch_bytes();}
+  Result finish(Result r)noexcept{ground.links.reset();terminal=true;result=r;return r;}
+ };
+ bool infrastructure_continuation_topology(GlobalInfrastructureContinuation& st,bool capture)const{
+  if(!graphSupport||!foundationSupport||constructionTargets.size()>st.completed.size()||
+     structuralWorkshops.size()>st.completed.size()||bridgePlans.size()>st.spans.size()||
+     destroyedColumns.size()>st.deadColumns.size()||destroyedSurfaces.size()>st.deadSurfaces.size())return false;
+  if(!capture&&(st.owner!=this||st.revision!=tiles.mutationRevision||st.cells!=tiles.size()||st.automatic!=automaticBridgeSpans||
+     st.spanCount!=bridgePlans.size()||st.columnCount!=destroyedColumns.size()||st.surfaceCount!=destroyedSurfaces.size()))return false;
+  size_t k=0;
+  for(auto e:constructionTargets){
+   auto w=structuralWorkshops.find(e.first);
+   if(w==structuralWorkshops.end()||w->second.orders||w->second.recipe<11||w->second.recipe>14)continue;
+   const std::pair<int,int> item{e.second,w->second.recipe};
+   if(capture)st.completed[k]=item;
+   else if(k>=st.completedCount||st.completed[k]!=item)return false;
+   ++k;
+  }
+  if(!capture&&k!=st.completedCount)return false;
+  if(capture){
+   st.owner=this;st.revision=tiles.mutationRevision;st.cells=tiles.size();st.automatic=automaticBridgeSpans;
+   st.completedCount=k;st.spanCount=bridgePlans.size();st.columnCount=destroyedColumns.size();st.surfaceCount=destroyedSurfaces.size();
+   std::copy(bridgePlans.begin(),bridgePlans.end(),st.spans.begin());
+   std::copy(destroyedColumns.begin(),destroyedColumns.end(),st.deadColumns.begin());
+   std::copy(destroyedSurfaces.begin(),destroyedSurfaces.end(),st.deadSurfaces.begin());
+   return true;
+  }
+  return std::equal(bridgePlans.begin(),bridgePlans.end(),st.spans.begin(),[](const auto& a,const auto& b){return a.first==b.first&&a.second==b.second;})&&
+   std::equal(destroyedColumns.begin(),destroyedColumns.end(),st.deadColumns.begin())&&
+   std::equal(destroyedSurfaces.begin(),destroyedSurfaces.end(),st.deadSurfaces.begin());
+ }
+ FE_GLOBAL_SUPPORT_NOINLINE GlobalGroundingResult resume_global_infrastructure(GlobalInfrastructureContinuation& st,int target,int recipe,GlobalSupportBudget& budget)const{
+  using Result=GlobalGroundingResult;
+  if(st.started){
+   if(st.target!=target||st.recipe!=recipe||!infrastructure_continuation_topology(st,false))return st.finish(Result::invalidated);
+   if(st.terminal)return st.result;
+  }else{
+   if(!budget.charge())return Result::deferred;
+   st.started=true;st.target=target;st.recipe=recipe;
+   if(!infrastructure_continuation_topology(st,true)||recipe<11||recipe>14)return st.finish(Result::invalidated);
+   if(target<0||target>=int(tiles.size()))return st.finish(Result::unsupported);
+   st.queue[0]=target;st.count=1;
+  }
+  auto root=[&](int a){return a<0?-2:pos(a)[2]==0?-1:neighbors(a)[4];};
+  while(st.head<st.count){
+   const int b=st.queue[st.head],r=st.head==0?recipe:constructed_surface(b);
+   if(!st.nodeReady){
+    if(!budget.charge())return Result::deferred;
+    st.anchorCount=st.anchorIndex=0;st.second=false;st.registered=false;
+    auto append=[&](int first,int second=-1){st.anchors[st.anchorCount++]={first,second};};
+    auto span=r==13?bridge_span(b):std::pair<int,int>{-1,-1};
+    if(span.first>=0){
+     st.registered=true;int stride=0,length=0;
+     if(!bridge_geometry(span.first,span.second,stride,length))return st.finish(Result::invalidated);
+     auto bank=[&](int a){int below=neighbors(a)[4];if(below>=0&&!solid(a)&&!tiles[a].stairs&&solid(below))append(below);};
+     auto pier=[&](int a){int below=neighbors(a)[4];if(automaticBridgeSpans&&below>=0&&completed_column(below)&&!destroyedColumns.count(below))bank(a);};
+     pier(b);
+     for(int direction:{-stride,stride})for(int a=b+direction;;a+=direction){
+      if(a==(direction<0?span.first:span.second)){bank(a);break;}
+      if(solid(a)||destroyedSurfaces.count(a)||constructed_surface(a)!=13)break;
+      pier(a);
+     }
+    }else if(r==13){
+     auto ns=neighbors(b);
+     for(int k:{0,2})if(ns[k]>=0&&ns[k+1]>=0&&!solid(ns[k])&&!solid(ns[k+1]))append(root(ns[k]),root(ns[k+1]));
+    }else append(root(b));
+    st.nodeReady=true;
+   }
+   while(st.anchorIndex<st.anchorCount){
+    const auto a=st.anchors[st.anchorIndex];
+    const int q=st.second?a.second:a.first;
+    Result res;
+    if(q<0){if(!budget.charge())return Result::deferred;res=q==-1?Result::supported:Result::unsupported;}
+    else res=resume_global_grounding(st.ground,q,budget);
+    if(res==Result::deferred)return res;
+    if(res==Result::failed||res==Result::invalidated)return st.finish(res);
+    st.ground=GlobalGroundingContinuation{};
+    if(res==Result::supported){
+     if(st.second)return st.finish(Result::supported);
+     st.second=true;continue;
+    }
+    ++st.anchorIndex;st.second=false;
+   }
+   // Registered segments are terminal branches in the reference surface
+   // graph. Columns have no lateral surface traversal.
+   if(!st.registered&&recipe!=14){
+    auto ns=neighbors(b);
+    for(int k=0;k<4;++k){
+     int v=ns[k];if(v<0||solid(v)||destroyedSurfaces.count(v)||!constructed_surface(v))continue;
+     if(std::find(st.queue.begin(),st.queue.begin()+st.count,v)!=st.queue.begin()+st.count)continue;
+     if(st.count==st.queue.size())return st.finish(Result::invalidated);
+     st.queue[st.count++]=v;
+    }
+   }
+   ++st.head;st.nodeReady=false;
+  }
+  return st.finish(Result::unsupported);
+ }
  FE_GLOBAL_SUPPORT_NOINLINE bool global_graph_grounded(int a,bool* failed=nullptr,GlobalSupportBudget* budget=nullptr)const{if((failed&&*failed)||!global_charge(budget))return false;
   if(a<0||a>=int(tiles.size())||!solid(a)||destroyedColumns.count(a))return false;
   for(int b=a;b>=0;b=neighbors(b)[4]){
