@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.41 — Engine-owned scheduler lifetime and stale-winner guard
+
+**PARENT 92/92 WORKFLOWS PASS / STAGE593 24/24 MODES PASS / MAXIMUM SELECTOR 515/761 SLICES, 16 MiB / ENGINE-OWNED GENERATION AND SINGLE-USE ACQUISITION RECEIPT CANDIDATE / CI PENDING.** Noncanonical generation changes on mutable API entry, private shared mutations and rollback assignment; retain authoritative synchronous acquisition. [Engineering report](ENGINEERING_V35_8D4D2I_41.md).
+
+---
+
 # Current v0.35.8d.4d.2i.40 — Resumable global shared selection
 
 **PARENT 92/92 WORKFLOWS PASS / STAGE593 22/22 MODES PASS / MAXIMUM PREFLIGHT 65 SLICES, IDENTICAL 4217159 WORK, 16 MiB / RESUMABLE SELECTOR CANDIDATE / CI PENDING.** Private caller-owned selection continuation with exact registry receipts, generation guard, incremental readiness/leases/preflight/scoring. [Engineering report](ENGINEERING_V35_8D4D2I_40.md).

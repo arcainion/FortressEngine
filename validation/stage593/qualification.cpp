@@ -113,7 +113,27 @@ static int stage593_history(){
  SharedSelectionStats stats;size_t begin=scalar_allocations;auto winner=next_global_shared_group(n,&stats);size_t allocations=scalar_allocations-begin;
  CHECK(winner==128&&next_global_shared_group(clone.get())==winner&&allocations==0&&stats.historyVisits==8192&&stats.projectVisits==256&&stats.physicalChecks==64&&stats.leasedStages==0&&snap(n)==cp);
  std::cout<<"Stage593 full_history selection winner="<<winner<<" history_visits="<<stats.historyVisits<<" project_visits="<<stats.projectVisits<<" physical_checks="<<stats.physicalChecks<<" scalar_allocations="<<allocations<<" save_bytes="<<cp.size()<<"\n";
- CHECK(!acquire_shared_group(n,128,true)&&!acquire_shared_group(clone.get(),128,true)&&next_global_shared_group(n)==127);
+ // Measure full-history guard and selection overhead with a real admitted
+ // registry. Keep the receipt through acquisition to exercise the guard.
+ auto receipt=std::make_unique<GlobalSelectionContinuation>();
+ uint32_t selected=global_shared_selection_deferred;size_t slices=0,work=0;double maxSlice=0;
+ const auto selectStart=std::chrono::steady_clock::now();
+ while(selected==global_shared_selection_deferred&&slices<1000){
+  DFWorld::GlobalSupportBudget b(257);auto t=std::chrono::steady_clock::now();
+  selected=resume_owned_global_selection(n,*receipt,b);
+  maxSlice=std::max(maxSlice,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-t).count());
+  CHECK(b.used<=257);if(selected==global_shared_selection_deferred)CHECK(b.deferred&&b.used==257);
+  work+=b.used;++slices;
+ }
+ CHECK(selected==128&&receipt->stats.historyVisits==8192&&receipt->stats.projectVisits==256&&receipt->stats.physicalChecks==64&&!receipt->scratch_bytes()&&snap(n)==cp);
+ double totalMs=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-selectStart).count();
+ double guardMax=0,guardTotal=0;
+ for(int i=0;i<20;++i){DFWorld::GlobalSupportBudget zero(0);auto t=std::chrono::steady_clock::now();CHECK(resume_owned_global_selection(n,*receipt,zero)==128&&!zero.used);double ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-t).count();guardMax=std::max(guardMax,ms);guardTotal+=ms;}
+ auto acquireStart=std::chrono::steady_clock::now();
+ CHECK(!acquire_owned_global_selection(n,*receipt,128));
+ double acquireMs=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-acquireStart).count();
+ std::cout<<"Stage593 history owned_selection requests=4096 projects=128 slices="<<slices<<" work="<<work<<" metadata_bytes="<<sizeof(GlobalSelectionContinuation)<<" max_slice_ms="<<maxSlice<<" total_ms="<<totalMs<<" terminal_guard_mean_ms="<<guardTotal/20<<" terminal_guard_max_ms="<<guardMax<<" acquisition_ms="<<acquireMs<<"\n";
+ CHECK(!acquire_shared_group(clone.get(),128,true)&&next_global_shared_group(n)==127);
  CHECK(!acquire_shared_group(n,127,true)&&!acquire_shared_group(clone.get(),127,true)&&n->structuralWorkshops.size()==64&&next_global_shared_group(n)==0&&snap(n)==snap(clone.get()));
  CHECK(!cancel_shared_group(n,128)&&!cancel_shared_group(clone.get(),128)&&!cancel_shared_group(n,127)&&!cancel_shared_group(clone.get(),127));
  CHECK(n->structuralWorkshops.empty()&&n->s.tick==0&&n->sharedStaging->records().size()==4096&&next_global_shared_group(n)==0&&stage584_clean(n)&&snap(n)==snap(clone.get())&&checkpoint(n)&&replay_equal(n,origin));
@@ -883,9 +903,63 @@ static int stage593_selection(){
  CHECK(cases==7);
  std::cout<<"PASS Stage593 selection cases="<<cases<<" max_world=PASS exact_winner=PASS fifo=PASS live_lease=PASS registry_invalidation=PASS generation_invalidation=PASS live_guard=PASS allocation_failure=PASS replay=PASS\n";return 0;
 }
+// Engine-owned lifetime receipts cannot survive mutation, load or rollback.
+static int stage593_lifetime(){
+ using State=GlobalSelectionContinuation;using Budget=DFWorld::GlobalSupportBudget;
+ const auto deferred=global_shared_selection_deferred,invalidated=global_shared_selection_invalidated;
+ DFConfig cfg{24,24,8,4,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);
+ CHECK(!origin.empty()&&!df_journal_begin(n)&&stage584_modes(n)&&!enable_shared_staging(n));
+ SharedGroupSite a{2395,2396,11},b{2429,2430,7};auto xyz=n->pos(a.target);
+ CHECK(!df_fluid_excavate(n,xyz[0],xyz[1],xyz[2]-2));
+ uint32_t first=0,second=0;CHECK(!enqueue_shared_group(n,10,&a,1,nullptr,0,&first)&&!enqueue_shared_group(n,0,&b,1,nullptr,0,&second));
+ auto cp=snap(n);auto journal=journal_of(n);
+ auto ready=[&](State& st){Budget budget(1000000);return resume_owned_global_selection(n,st,budget)==first&&!st.scratch_bytes();};
+ auto unchanged=[&](){return snap(n)==cp&&command_equal(journal_of(n),journal)&&stage584_clean(n);};
+ {
+  auto st=std::make_unique<State>();Budget slice(128);
+  CHECK(resume_owned_global_selection(n,*st,slice)==deferred&&st->scratch_bytes());
+  auto generation=n->schedulerGeneration.value;
+  DFStats stats{};CHECK(!df_get_stats(n,&stats)&&n->schedulerGeneration.value==generation);
+  // Even a rejected mutable public command conservatively invalidates.
+  CHECK(df_designate_mine(n,-1,-1,-1)<0&&n->schedulerGeneration.value!=generation);
+  Budget next(128);CHECK(resume_owned_global_selection(n,*st,next)==invalidated&&!st->scratch_bytes()&&unchanged());
+ }
+ {
+  auto st=std::make_unique<State>();CHECK(ready(*st));
+  auto generation=n->schedulerGeneration.value;
+  DFWorld backup(*n);CHECK(backup.schedulerGeneration.value!=generation&&n->schedulerGeneration.value==generation);
+  *n=std::move(backup);CHECK(n->schedulerGeneration.value!=generation&&unchanged());
+  CHECK(acquire_owned_global_selection(n,*st,first)==-5&&unchanged());
+ }
+ {
+  auto st=std::make_unique<State>();CHECK(ready(*st));
+  World loaded(df_load(cp.data(),uint32_t(cp.size())),df_destroy);CHECK(loaded&&loaded->schedulerGeneration.value!=n->schedulerGeneration.value&&snap(loaded.get())==cp);
+  CHECK(acquire_owned_global_selection(loaded.get(),*st,first)==-5&&snap(loaded.get())==cp&&unchanged());
+ }
+ // Existing actual acquisition failure must invalidate a prior receipt,
+ // even when authoritative state and journal are rolled back exactly.
+ {
+  auto st=std::make_unique<State>();CHECK(ready(*st));
+  stage593_reset_stack();arm_lifecycle_fault("owned_acquisition_failure",0);
+  int rc=acquire_shared_group(n,first,true);disarm_lifecycle_fault();
+  CHECK(rc==-3&&unchanged()&&acquire_owned_global_selection(n,*st,first)==-5&&unchanged());
+ }
+ {
+  auto st=std::make_unique<State>();CHECK(ready(*st));
+  auto before=n->schedulerGeneration.value;
+  CHECK(!cancel_shared_group(n,first)&&n->schedulerGeneration.value!=before);
+  auto cancelled=snap(n);auto commands=journal_of(n);
+  CHECK(acquire_owned_global_selection(n,*st,first)==-5&&snap(n)==cancelled&&command_equal(journal_of(n),commands));
+ }
+ auto fresh=std::make_unique<State>();Budget b(1000000);
+ CHECK(resume_owned_global_selection(n,*fresh,b)==second);
+ CHECK(!acquire_owned_global_selection(n,*fresh,second)&&acquire_owned_global_selection(n,*fresh,second)==-2);
+ CHECK(stage584_clean(n)&&checkpoint(n)&&replay_equal(n,origin));
+ std::cout<<"PASS Stage593 lifetime rejected_mutation=PASS rollback_assignment=PASS load_identity=PASS allocation_failure=PASS cancelled_winner=PASS single_use=PASS replay=PASS\n";return 0;
+}
 int main(int argc,char** argv){
  lifecycle_diagnostics();
  std::set_terminate([](){std::fprintf(stderr,"STAGE593_TERMINATE phase=%s point=%ld remaining=%ld selection_site=%s\n",lifecycle_fault_phase,lifecycle_fault_point,fail_after,global_shared_fault_site);std::fflush(stderr);stage593_termination_stack();std::abort();});
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
- std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():mode=="nested"?stage593_nested():mode=="preflight"?stage593_preflight():mode=="selection"?stage593_selection():1;
+ std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():mode=="nested"?stage593_nested():mode=="preflight"?stage593_preflight():mode=="selection"?stage593_selection():mode=="lifetime"?stage593_lifetime():1;
 }

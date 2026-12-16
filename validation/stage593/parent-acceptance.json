@@ -1,6 +1,6 @@
 {
-  "release": "0.35.8d.4d.2i.40",
-  "parent": "bf8682e05f57ddb494eb7a7180d4d35beb2a2c1b",
+  "release": "0.35.8d.4d.2i.41",
+  "parent": "1f2eeab91eaa4ce8f2dfa77720d9d1ac5384a360",
   "stage592": {
     "run": 49633461276,
     "clang_job": 152860596827,
@@ -18,24 +18,32 @@
   "abi_changed": false,
   "current_ci": "PENDING",
   "stage593": {
-    "run": 49772231660,
-    "clang_job": 153333646978,
-    "msvc_job": 153333646053,
-    "runtime_pass": 22,
-    "runtime_total": 22,
-    "nested_cases_per_platform": 58,
-    "preflight_cases_per_platform": 20,
-    "clang_indirect_rollback": 51,
-    "msvc_indirect_rollback": 177,
-    "preflight_maximum": {
+    "run": 49780134020,
+    "clang_job": 153360940280,
+    "msvc_job": 153360939836,
+    "runtime_pass": 24,
+    "runtime_total": 24,
+    "selection_cases_per_platform": 7,
+    "selection_maximum": {
       "cells": 4194304,
-      "slices": 65,
-      "work": 4217159,
+      "candidates": 8,
       "peak_scratch_bytes": 16777216,
-      "clang_max_slice_ms": 2.63418,
-      "msvc_max_slice_ms": 1.2746,
-      "clang_total_ms": 9.68395,
-      "msvc_total_ms": 4.2935
+      "indirect": {
+        "slices": 515,
+        "work": 33737505,
+        "clang_max_slice_ms": 2.55046,
+        "msvc_max_slice_ms": 1.3288,
+        "clang_total_ms": 26.9539,
+        "msvc_total_ms": 37.7803
+      },
+      "dense": {
+        "slices": 761,
+        "work": 49807393,
+        "clang_max_slice_ms": 8.20339,
+        "msvc_max_slice_ms": 4.1311,
+        "clang_total_ms": 1960.36,
+        "msvc_total_ms": 734.42
+      }
     }
   },
   "parent_workflows": {
@@ -43,7 +51,7 @@
     "total": 92
   },
   "stage592_regression": {
-    "run": 49772234491,
+    "run": 49780133667,
     "conclusion": "success"
   },
   "local_exception_control": {

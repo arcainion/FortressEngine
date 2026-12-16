@@ -6,6 +6,7 @@
 #include "rescue_frontier.h"
 #include "structural_load.h"
 #include <algorithm>
+#include <atomic>
 #include <iterator>
 #ifdef DF_RESCUE_PROFILE
 #include <chrono>
@@ -128,7 +129,28 @@ public:
  // Test/diagnostic identity only; does not expose mutable page storage.
  const void* page_identity(size_t i)const noexcept{return pages[i/pageSize].get();}
 };
+// Noncanonical lifetime stamp. No allocation, and rollback assignment
+// must never restore a prior receipt's generation. Saturate at zero
+// (fail closed) instead of reusing a generation after counter exhaustion.
+static uint64_t next_scheduler_generation() noexcept {
+ static std::atomic<uint64_t> next{1};
+ auto value=next.load(std::memory_order_relaxed);
+ while(value&&value!=UINT64_MAX){
+  if(next.compare_exchange_weak(value,value+1,std::memory_order_relaxed))return value;
+ }
+ return 0;
+}
+struct SchedulerGeneration {
+ uint64_t value=next_scheduler_generation();
+ SchedulerGeneration()noexcept=default;
+ SchedulerGeneration(const SchedulerGeneration&)noexcept{}
+ SchedulerGeneration(SchedulerGeneration&&)noexcept{}
+ SchedulerGeneration& operator=(const SchedulerGeneration&)noexcept{invalidate();return *this;}
+ SchedulerGeneration& operator=(SchedulerGeneration&&)noexcept{invalidate();return *this;}
+ void invalidate()noexcept{value=next_scheduler_generation();}
+};
 struct DFWorld {
+ SchedulerGeneration schedulerGeneration;
  // Experimental isolated thermofluid state; temperature = energy / (8 + magma depth).
  static constexpr uint32_t ambientEnergy=8*293, thermalBudget=4096, maxThermalEnergy=1000000;
  RollbackOwned<fortress::BurialLedger> burial;
@@ -5886,9 +5908,9 @@ static void prepare_lifecycle_rollback(DFWorld& backup,const DFWorld* w){
  backup.generalDigs.reserve(w->generalDigs.capacity());
  static_assert(std::is_nothrow_move_assignable<DFWorld>::value,"lifecycle rollback must not allocate");
 }
-int32_t DF_CALL df_enable_structural_hauling(DFWorld* w){if(!w)return -1;if(w->structuralHauling)return 0;if(!w->structuralEnabled)return -2;try{auto free=w->structuralStockpiles;if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,70,0,0,0});}w->freeStockpiles=std::move(free);w->structuralHauling=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_designate_structural_kitchen(DFWorld* w,int32_t x,int32_t y,int32_t z){if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->terrain_footprint_reserved(a))return -2;if(w->kitchen==a)return 0;if(w->bridge_span(a).first>=0||w->construction_owned(a)||w->kitchen>=0||!w->structuralNutrition||w->structuralStockpiles.count(a)||!w->pass(a)||w->tiles[a].stairs)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->structuralStockpiles.insert(a);try{w->free_destination_insert(a);}catch(...){w->structuralStockpiles.erase(a);throw;}w->kitchen=a;w->structural_restart();if(w->recording)w->journal.push_back({w->s.tick,74,x,y,z});return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_designate_structural_workshop(DFWorld* w,int32_t recipe,int32_t x,int32_t y,int32_t z){if(!w||recipe>7||!DFWorld::structural_recipe(recipe).ticks)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->strictRepairClaims&&DFWorld::is_construction(recipe))return -2;if(w->terrain_footprint_reserved(a))return -2;auto it=w->structuralWorkshops.find(a);if(it!=w->structuralWorkshops.end())return it->second.recipe==recipe?0:-2;if(w->bridge_span(a).first>=0||(recipe==7&&w->bridge_span(w->construction_target(a)).first>=0)||(recipe==7&&(!w->construction_clear(a)||w->construction_owned(w->construction_target(a))))||w->construction_owned(a)||!w->structuralNutrition||w->structuralWorkshops.size()>=w->workshop_limit()||w->structuralStockpiles.count(a)||!w->pass(a)||w->tiles[a].stairs)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->structuralWorkshops.emplace(a,DFWorld::StructuralWorkshop{recipe});try{w->structuralStockpiles.insert(a);w->free_destination_insert(a);}catch(...){w->structuralWorkshops.erase(a);w->structuralStockpiles.erase(a);w->free_destination_erase(a);throw;}if(recipe>=3)w->extendedCrafting=true;if(DFWorld::structural_recipe(recipe).second)w->multiCrafting=true;if(recipe==6)w->quantityCrafting=true;w->structural_restart();if(w->recording)w->journal.push_back({w->s.tick,76,recipe,a,0});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_structural_hauling(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->structuralHauling)return 0;if(!w->structuralEnabled)return -2;try{auto free=w->structuralStockpiles;if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,70,0,0,0});}w->freeStockpiles=std::move(free);w->structuralHauling=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_designate_structural_kitchen(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->terrain_footprint_reserved(a))return -2;if(w->kitchen==a)return 0;if(w->bridge_span(a).first>=0||w->construction_owned(a)||w->kitchen>=0||!w->structuralNutrition||w->structuralStockpiles.count(a)||!w->pass(a)||w->tiles[a].stairs)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->structuralStockpiles.insert(a);try{w->free_destination_insert(a);}catch(...){w->structuralStockpiles.erase(a);throw;}w->kitchen=a;w->structural_restart();if(w->recording)w->journal.push_back({w->s.tick,74,x,y,z});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_designate_structural_workshop(DFWorld* w,int32_t recipe,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();if(!w||recipe>7||!DFWorld::structural_recipe(recipe).ticks)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->strictRepairClaims&&DFWorld::is_construction(recipe))return -2;if(w->terrain_footprint_reserved(a))return -2;auto it=w->structuralWorkshops.find(a);if(it!=w->structuralWorkshops.end())return it->second.recipe==recipe?0:-2;if(w->bridge_span(a).first>=0||(recipe==7&&w->bridge_span(w->construction_target(a)).first>=0)||(recipe==7&&(!w->construction_clear(a)||w->construction_owned(w->construction_target(a))))||w->construction_owned(a)||!w->structuralNutrition||w->structuralWorkshops.size()>=w->workshop_limit()||w->structuralStockpiles.count(a)||!w->pass(a)||w->tiles[a].stairs)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->structuralWorkshops.emplace(a,DFWorld::StructuralWorkshop{recipe});try{w->structuralStockpiles.insert(a);w->free_destination_insert(a);}catch(...){w->structuralWorkshops.erase(a);w->structuralStockpiles.erase(a);w->free_destination_erase(a);throw;}if(recipe>=3)w->extendedCrafting=true;if(DFWorld::structural_recipe(recipe).second)w->multiCrafting=true;if(recipe==6)w->quantityCrafting=true;w->structural_restart();if(w->recording)w->journal.push_back({w->s.tick,76,recipe,a,0});return 0;}catch(...){return -3;}}
 // Explicit global and legacy support calls avoid the mixed allocating
 // dispatcher that terminated under optimized MSVC in Stage593.
 // Internal proof slots used only by the guarded resumable preflight.
@@ -6069,174 +6091,174 @@ static int designate_bridge_span(DFWorld* w,int lo,int hi){
   w->bridgePlans.emplace(lo,hi);if(w->recording)w->journal.push_back({w->s.tick,156,lo,hi,0});return 0;
  }catch(...){return -3;}
 }
-int32_t DF_CALL df_designate_bridge_span(DFWorld* w,int32_t x1,int32_t y1,int32_t x2,int32_t y2,int32_t z){
+int32_t DF_CALL df_designate_bridge_span(DFWorld* w,int32_t x1,int32_t y1,int32_t x2,int32_t y2,int32_t z){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;return designate_bridge_span(w,w->index(x1,y1,z),w->index(x2,y2,z));
 }
-int32_t DF_CALL df_enable_automatic_bridge_spans(DFWorld* w){
+int32_t DF_CALL df_enable_automatic_bridge_spans(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->automaticBridgeSpans)return 0;
  if(!w->graphSupport||!w->surfaceDebris||!w->dynamicConstructionStaging||!w->structuralNutrition)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,157,0,0,0});}w->automaticBridgeSpans=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_automatic_salvage_access(DFWorld* w){
+int32_t DF_CALL df_enable_automatic_salvage_access(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->automaticSalvageAccess)return 0;
  if(!w->automaticBridgeSpans||!w->generalReconstruction||!w->staircaseSupport)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,160,0,0,0});}w->automaticSalvageAccess=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_managed_salvage_projects(DFWorld* w){
+int32_t DF_CALL df_enable_managed_salvage_projects(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->managedSalvageProjects)return 0;if(!w->automaticSalvageAccess)return -2;
  for(auto e:w->constructionTargets){const auto& j=w->structuralWorkshops.at(e.first);if(j.orders&&w->salvage_ledge_geometry(e.second,e.first,j.recipe))return -2;}
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,161,0,0,0});}w->managedSalvageProjects=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_resilient_salvage_projects(DFWorld* w){
+int32_t DF_CALL df_enable_resilient_salvage_projects(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->resilientSalvageProjects)return 0;if(!w->managedSalvageProjects)return -2;
  // A legacy world may contain a stale but historically accepted reservation.
  // Do not publish an activation that makes its current checkpoint invalid.
  w->resilientSalvageProjects=true;bool valid=w->salvage_project_valid();w->resilientSalvageProjects=false;if(!valid)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,162,0,0,0});}w->resilientSalvageProjects=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_transactional_support_salvage(DFWorld* w){
+int32_t DF_CALL df_enable_transactional_support_salvage(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->transactionalSupportSalvage)return 0;if(!w->resilientSalvageProjects)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,163,0,0,0});}w->transactionalSupportSalvage=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_cascading_bridge_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_cascading_bridge_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->cascadingBridgeRecovery)return 0;if(!w->transactionalSupportSalvage)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,164,0,0,0});}w->cascadingBridgeRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_clearance_aware_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_clearance_aware_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->clearanceAwareRecovery)return 0;if(!w->cascadingBridgeRecovery)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,165,0,0,0});}w->clearanceAwareRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_access_reassignment(DFWorld* w){
+int32_t DF_CALL df_enable_access_reassignment(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->accessReassignment)return 0;if(!w->clearanceAwareRecovery)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,166,0,0,0});}w->accessReassignment=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_clearance_lifecycle(DFWorld* w){
+int32_t DF_CALL df_enable_clearance_lifecycle(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->clearanceLifecycle)return 0;if(!w->accessReassignment)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,167,0,0,0});}w->clearanceLifecycle=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_project_clearance(DFWorld* w){
+int32_t DF_CALL df_enable_project_clearance(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->perProjectClearance)return 0;if(!w->clearanceLifecycle)return -2;
  try{std::map<int,int> owners;for(int a:w->autonomousClearance)owners.emplace(a,-1);
   if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,168,0,0,0});}
   w->clearanceOwners.swap(owners);w->perProjectClearance=true;return 0;
  }catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_exhaustion_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_exhaustion_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->exhaustionRecovery)return 0;if(!w->perProjectClearance)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,169,0,0,0});}w->exhaustionRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_fair_clearance_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_fair_clearance_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->fairClearanceRecovery)return 0;if(!w->exhaustionRecovery)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,170,0,0,0});}w->fairClearanceRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_survivable_bridge_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_survivable_bridge_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->survivableBridgeRecovery)return 0;if(!w->fairClearanceRecovery||!w->structuralNutritionReservations)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,171,0,0,0});}w->survivableBridgeRecovery=true;return 0;}catch(...){return -3;}
 }
 
-int32_t DF_CALL df_enable_component_bridge_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_component_bridge_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->componentBridgeRecovery)return 0;if(!w->survivableBridgeRecovery)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,172,0,0,0});}w->componentBridgeRecovery=true;return 0;}catch(...){return -3;}
 }
 
-int32_t DF_CALL df_enable_cross_claim_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_cross_claim_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->crossClaimRecovery)return 0;if(!w->componentBridgeRecovery)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,173,0,0,0});}w->crossClaimRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_bottom_up_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_bottom_up_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->bottomUpRecovery)return 0;if(!w->crossClaimRecovery)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,174,0,0,0});}w->bottomUpRecovery=true;return 0;}catch(...){return -3;}
 }
 
-int32_t DF_CALL df_enable_gravity_material_delivery(DFWorld* w){
+int32_t DF_CALL df_enable_gravity_material_delivery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->gravityMaterialDelivery)return 0;if(!w->bottomUpRecovery||!w->surfaceGravity)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,175,0,0,0});}w->gravityMaterialDelivery=true;return 0;}catch(...){return -3;}
 }
 
-int32_t DF_CALL df_enable_saturated_stair_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_saturated_stair_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->saturatedStairRecovery)return 0;if(!w->gravityMaterialDelivery)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,176,0,0,0});}w->saturatedStairRecovery=true;return 0;}catch(...){return -3;}
 }
 
-int32_t DF_CALL df_enable_dependency_deck_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_dependency_deck_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->dependencyDeckRecovery)return 0;if(!w->saturatedStairRecovery)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,177,0,0,0});}w->dependencyDeckRecovery=true;return 0;}catch(...){return -3;}
 }
 
-int32_t DF_CALL df_enable_hardened_deck_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_hardened_deck_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->hardenedDeckRecovery)return 0;if(!w->dependencyDeckRecovery)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,178,0,0,0});}w->hardenedDeckRecovery=true;return 0;}catch(...){return -3;}
 }
 
-int32_t DF_CALL df_enable_terrain_access_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_terrain_access_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->terrainAccessRecovery)return 0;if(!w->hardenedDeckRecovery)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,179,0,0,0});}w->terrainAccessRecovery=true;return 0;}catch(...){return -3;}
 }
 
-int32_t DF_CALL df_enable_natural_stair_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_natural_stair_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->naturalStairRecovery)return 0;if(w->automaticOverload||!w->terrainAccessRecovery)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,180,0,0,0});}w->naturalStairRecovery=true;return 0;}catch(...){return -3;}
 }
 
-int32_t DF_CALL df_enable_corridor_terrain_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_corridor_terrain_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->corridorTerrainRecovery)return 0;if(!w->naturalStairRecovery)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,181,0,0,0});}w->corridorTerrainRecovery=true;return 0;}catch(...){return -3;}
 }
 
-int32_t DF_CALL df_enable_turning_terrain_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_turning_terrain_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->turningTerrainRecovery)return 0;if(!w->corridorTerrainRecovery)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,182,0,0,0});}w->turningTerrainRecovery=true;return 0;}catch(...){return -3;}
 }
 
-int32_t DF_CALL df_enable_exclusive_terrain_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_exclusive_terrain_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->exclusiveTerrainRecovery)return 0;if(!w->turningTerrainRecovery||!w->terrain_footprint_clear(w->terrainAccessDig))return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,183,0,0,0});}w->exclusiveTerrainRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_staged_terrain_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_staged_terrain_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->stagedTerrainRecovery)return 0;if(!w->exclusiveTerrainRecovery||w->terrainAccessDig.wall>=0)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,185,0,0,0});}w->stagedTerrainRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_dynamic_terrain_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_dynamic_terrain_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->dynamicTerrainRecovery)return 0;if(!w->stagedTerrainRecovery||w->terrainAccessDig.wall>=0)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,186,0,0,0});}w->dynamicTerrainRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_transit_terrain_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_transit_terrain_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->transitTerrainRecovery)return 0;if(!w->dynamicTerrainRecovery||w->terrainAccessDig.wall>=0)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,187,0,0,0});}w->transitTerrainRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_frontier_terrain_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_frontier_terrain_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->frontierTerrainRecovery)return 0;if(!w->transitTerrainRecovery||w->terrainAccessDig.wall>=0)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,188,0,0,0});}w->frontierTerrainRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_generalized_frontier_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_generalized_frontier_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->generalizedFrontierRecovery)return 0;if(!w->frontierTerrainRecovery||w->terrainAccessDig.wall>=0)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,189,0,0,0});}w->generalizedFrontierRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_recovery_liveness(DFWorld* w){
+int32_t DF_CALL df_enable_recovery_liveness(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->recoveryLiveness)return 0;if(!w->crossLevelRecovery)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,205,0,0,0});}w->recoveryLiveness=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_cross_level_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_cross_level_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->crossLevelRecovery)return 0;if(!w->concurrentDisasterRecovery)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,204,0,0,0});}w->crossLevelRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_concurrent_disaster_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_concurrent_disaster_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->concurrentDisasterRecovery)return 0;if(!w->concurrentTopologyRecovery)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,203,0,0,0});}w->concurrentDisasterRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_concurrent_topology_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_concurrent_topology_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->concurrentTopologyRecovery)return 0;if(!w->concurrentTerrainRecovery)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,202,0,0,0});}w->concurrentTopologyRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_concurrent_terrain_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_concurrent_terrain_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->concurrentTerrainRecovery)return 0;if(!w->globalStairReservations||w->terrainAccessDig.wall>=0)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,201,0,0,0});}w->concurrentTerrainRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_global_stair_reservations(DFWorld* w){
+int32_t DF_CALL df_enable_global_stair_reservations(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->globalStairReservations)return 0;if(!w->fairGoalRecovery||w->terrainAccessDig.wall>=0)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,199,0,0,0});}w->globalStairReservations=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_set_natural_stair_reservation(DFWorld* w,int32_t owner,int32_t pairs){
+int32_t DF_CALL df_set_natural_stair_reservation(DFWorld* w,int32_t owner,int32_t pairs){if(w)w->schedulerGeneration.invalidate();
  if(!w||owner<1||owner>int32_t(DFWorld::naturalStairLimit)||pairs<0||pairs>4)return -1;
  if(!w->globalStairReservations)return -2;
  auto& slot=w->stairClaims[size_t(owner-1)];if(slot==uint32_t(pairs))return 0;
@@ -6248,43 +6270,43 @@ int32_t DF_CALL df_get_natural_stair_available(const DFWorld* w){
  if(!w->global_stair_capacity_valid())return -3;
  return int32_t(DFWorld::naturalStairLimit-w->natural_stair_occupied()-w->terrain_stair_required(w->terrainAccessDig));
 }
-int32_t DF_CALL df_enable_fair_goal_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_fair_goal_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->fairGoalRecovery)return 0;if(!w->deepDescentRecovery||w->terrainAccessDig.wall>=0)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,198,0,0,0});}w->fairGoalRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_deep_descent_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_deep_descent_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->deepDescentRecovery)return 0;if(!w->pinnedGoalRecovery||w->terrainAccessDig.wall>=0)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,197,0,0,0});}w->deepDescentRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_pinned_goal_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_pinned_goal_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->pinnedGoalRecovery)return 0;if(!w->mixedDirectionRecovery||w->terrainAccessDig.wall>=0)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,196,0,0,0});}w->pinnedGoalRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_mixed_direction_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_mixed_direction_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->mixedDirectionRecovery)return 0;if(!w->saturatedHorizontalRecovery||w->terrainAccessDig.wall>=0)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,195,0,0,0});}w->mixedDirectionRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_saturated_horizontal_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_saturated_horizontal_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->saturatedHorizontalRecovery)return 0;if(!w->multistageDownwardRecovery||w->terrainAccessDig.wall>=0)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,194,0,0,0});}w->saturatedHorizontalRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_multistage_downward_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_multistage_downward_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->multistageDownwardRecovery)return 0;if(!w->capacityAwareTerrainRecovery||w->terrainAccessDig.wall>=0)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,193,0,0,0});}w->multistageDownwardRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_capacity_aware_terrain_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_capacity_aware_terrain_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->capacityAwareTerrainRecovery)return 0;if(!w->downwardTerrainRecovery||w->terrainAccessDig.wall>=0)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,192,0,0,0});}w->capacityAwareTerrainRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_downward_terrain_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_downward_terrain_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->downwardTerrainRecovery)return 0;if(!w->geologicalDegradation||w->terrainAccessDig.wall>=0)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,191,0,0,0});}w->downwardTerrainRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_geological_degradation(DFWorld* w){
+int32_t DF_CALL df_enable_geological_degradation(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->geologicalDegradation)return 0;if(!w->generalizedFrontierRecovery||!w->coupledHeat||!w->phaseEnabled)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,190,0,0,0});}w->geologicalDegradation=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_cancel_terrain_access_project(DFWorld* w){
+int32_t DF_CALL df_cancel_terrain_access_project(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(!w->exclusiveTerrainRecovery)return -2;if(w->terrainAccessDig.wall<0&&w->pinnedTerrainKit<0&&w->deferredTerrainKit<0&&w->secondaryTerrainDig.wall<0&&w->secondaryPinnedKit<0&&w->secondaryDeferredKit<0)return 0;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,184,0,0,0});}w->terrainAccessDig={};w->pinnedTerrainKit=w->deferredTerrainKit=-1;w->terrainGoalMisses=w->deferredTerrainSearches=0;w->secondaryTerrainDig={};w->secondaryPinnedKit=w->secondaryDeferredKit=-1;w->secondaryMisses=w->secondarySearches=0;return 0;}catch(...){return -3;}
 }
@@ -6702,7 +6724,7 @@ static int set_bridge_intent(DFWorld* w,int lo,int state){
   if(w->recording)w->journal.push_back({w->s.tick,158,lo,state,0});return 0;
  }catch(...){return -3;}
 }
-int32_t DF_CALL df_set_bridge_span_intent(DFWorld* w,int32_t x,int32_t y,int32_t z,int32_t state){
+int32_t DF_CALL df_set_bridge_span_intent(DFWorld* w,int32_t x,int32_t y,int32_t z,int32_t state){if(w)w->schedulerGeneration.invalidate();
  if(!w||state<0||state>2)return -1;int a=w->index(x,y,z);if(a<0)return -1;
  return set_bridge_intent(w,w->bridge_span(a).first,state);
 }
@@ -6713,36 +6735,36 @@ int32_t DF_CALL df_get_bridge_span(const DFWorld* w,int32_t x,int32_t y,int32_t 
  if(!w||!first||!last)return -1;int a=w->index(x,y,z);if(a<0)return -1;auto e=w->bridge_span(a);if(e.first<0)return 0;
  auto p=w->pos(e.first),q=w->pos(e.second);*first={p[0],p[1],p[2]};*last={q[0],q[1],q[2]};return 1;
 }
-int32_t DF_CALL df_designate_structural_wall(DFWorld* w,int32_t x,int32_t y,int32_t z,int32_t direction){return designate_construction(w,x,y,z,direction,7);}
-int32_t DF_CALL df_designate_structural_stair(DFWorld* w,int32_t x,int32_t y,int32_t z,int32_t direction,int32_t kind){if(kind<1||kind>3)return -1;return designate_construction(w,x,y,z,direction,7+kind);}
-int32_t DF_CALL df_designate_structural_infrastructure(DFWorld* w,int32_t x,int32_t y,int32_t z,int32_t direction,int32_t kind){if(kind<1||kind>4)return -1;return designate_construction(w,x,y,z,direction,10+kind);}
+int32_t DF_CALL df_designate_structural_wall(DFWorld* w,int32_t x,int32_t y,int32_t z,int32_t direction){if(w)w->schedulerGeneration.invalidate();return designate_construction(w,x,y,z,direction,7);}
+int32_t DF_CALL df_designate_structural_stair(DFWorld* w,int32_t x,int32_t y,int32_t z,int32_t direction,int32_t kind){if(w)w->schedulerGeneration.invalidate();if(kind<1||kind>3)return -1;return designate_construction(w,x,y,z,direction,7+kind);}
+int32_t DF_CALL df_designate_structural_infrastructure(DFWorld* w,int32_t x,int32_t y,int32_t z,int32_t direction,int32_t kind){if(w)w->schedulerGeneration.invalidate();if(kind<1||kind>4)return -1;return designate_construction(w,x,y,z,direction,10+kind);}
 // Status: 0 absent, 1 pending, 2 completed and locally supported, 3 completed but obstructed/unsupported.
 int32_t DF_CALL df_get_structural_infrastructure(const DFWorld* w,int32_t x,int32_t y,int32_t z,int32_t* kind){if(!w||!kind)return -1;int a=w->index(x,y,z);if(a<0)return -1;*kind=0;for(const auto& e:w->constructionTargets){auto ws=w->structuralWorkshops.find(e.first);if(e.second!=a||ws==w->structuralWorkshops.end()||ws->second.recipe<11)continue;int recipe=ws->second.recipe;*kind=recipe-10;if(ws->second.orders)return 1;if(w->surfaceNavigation&&(w->destroyedSurfaces.count(a)||w->destroyedColumns.count(a)))return 3;return w->infrastructure_supported(a,recipe)&&(recipe==14?w->solid(a):w->pass(a))?2:3;}return 0;}
-int32_t DF_CALL df_enable_surface_navigation(DFWorld* w){if(!w)return -1;if(w->surfaceNavigation)return 0;if(!w->logisticsAudit||w->s.tick!=0)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,86,0,0,0});}w->surfaceNavigation=true;w->invalidate_surfaces();return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_foundation_support(DFWorld* w){if(!w)return -1;if(w->foundationSupport)return 0;if(!w->surfaceGravity||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,88,0,0,0});}w->foundationSupport=true;w->invalidate_surfaces();return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_support_graph(DFWorld* w){if(!w)return -1;if(w->graphSupport)return 0;if(!w->foundationSupport||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,89,0,0,0});}w->graphSupport=true;w->invalidate_surfaces();return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_surface_navigation(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->surfaceNavigation)return 0;if(!w->logisticsAudit||w->s.tick!=0)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,86,0,0,0});}w->surfaceNavigation=true;w->invalidate_surfaces();return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_foundation_support(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->foundationSupport)return 0;if(!w->surfaceGravity||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,88,0,0,0});}w->foundationSupport=true;w->invalidate_surfaces();return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_support_graph(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->graphSupport)return 0;if(!w->foundationSupport||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,89,0,0,0});}w->graphSupport=true;w->invalidate_surfaces();return 0;}catch(...){return -3;}}
 // Nominal kit-equivalents represented by completed column records (one kit per recipe 14).
 // Not an inventory or lifetime salvage ledger: consumed item UIDs are not linked to columns.
-int32_t DF_CALL df_enable_structural_debris(DFWorld* w){if(!w)return -1;if(w->debrisEnabled)return 0;if(!w->graphSupport||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,90,0,0,0});}w->debrisEnabled=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_surface_debris(DFWorld* w){if(!w)return -1;if(w->surfaceDebris)return 0;if(!w->debrisEnabled||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,91,0,0,0});}w->surfaceDebris=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_debris_impact(DFWorld* w){if(!w)return -1;if(w->debrisImpact)return 0;if(!w->surfaceDebris||!w->burialSurvival||!w->rescuePathfinding||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,92,0,0,0});}w->debrisImpact=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_flooded_debris_impact(DFWorld* w){if(!w)return -1;if(w->floodedDebrisImpact)return 0;if(!w->debrisImpact||!w->unrestrictedFluid||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,93,0,0,0});}w->floodedDebrisImpact=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_built_kit_provenance(DFWorld* w){if(!w)return -1;if(w->builtKitProvenance)return 0;if(!w->surfaceDebris||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,94,0,0,0});}w->builtKitProvenance=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_structural_debris(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->debrisEnabled)return 0;if(!w->graphSupport||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,90,0,0,0});}w->debrisEnabled=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_surface_debris(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->surfaceDebris)return 0;if(!w->debrisEnabled||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,91,0,0,0});}w->surfaceDebris=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_debris_impact(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->debrisImpact)return 0;if(!w->surfaceDebris||!w->burialSurvival||!w->rescuePathfinding||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,92,0,0,0});}w->debrisImpact=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_flooded_debris_impact(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->floodedDebrisImpact)return 0;if(!w->debrisImpact||!w->unrestrictedFluid||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,93,0,0,0});}w->floodedDebrisImpact=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_built_kit_provenance(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->builtKitProvenance)return 0;if(!w->surfaceDebris||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,94,0,0,0});}w->builtKitProvenance=true;return 0;}catch(...){return -3;}}
 // 0 absent, 1 embedded, 2 released. UID refers to the original physical item.
-int32_t DF_CALL df_enable_staircase_support(DFWorld* w){if(!w)return -1;if(w->staircaseSupport)return 0;if(!w->builtKitProvenance||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,95,0,0,0});}w->groundCache.clear();w->groundDependents.clear();w->staircaseSupport=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_fair_construction_scheduling(DFWorld* w){if(!w)return -1;if(w->fairConstructionScheduling)return 0;if(!w->staircaseSupport||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,96,0,0,0});}w->fairConstructionScheduling=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_component_material_scheduling(DFWorld* w){if(!w)return -1;if(w->componentMaterialScheduling)return 0;if(!w->fairConstructionScheduling||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,97,0,0,0});}w->componentMaterialScheduling=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_indexed_material_scheduling(DFWorld* w){if(!w)return -1;if(w->indexedMaterialScheduling)return 0;if(!w->componentMaterialScheduling||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,98,0,0,0});}w->indexedMaterialScheduling=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_hydraulic_debris_burial(DFWorld* w){if(!w)return -1;if(w->hydraulicDebrisBurial)return 0;if(!w->floodedDebrisImpact||w->thermalEnabled||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,101,0,0,0});}w->hydraulicDebrisBurial=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_corridor_access(DFWorld* w){if(!w)return -1;if(w->corridorAccess)return 0;if(!w->emergencyAccess||w->s.tick)return -2;try{w->corridorDigs.reserve(DFWorld::corridorLimit);if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,104,0,0,0});}w->corridorAccess=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_cooled_access(DFWorld* w){if(!w)return -1;if(w->cooledAccess)return 0;if(!w->managedAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,113,0,0,0});}w->cooledAccess=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_reactive_access(DFWorld* w){if(!w)return -1;if(w->reactiveAccess)return 0;if(!w->adaptiveAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,115,0,0,0});}w->reactiveAccess=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_precise_access(DFWorld* w){if(!w)return -1;if(w->preciseAccess)return 0;if(!w->reactiveAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,116,0,0,0});}w->preciseAccess=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_vertical_access(DFWorld* w){if(!w)return -1;if(w->verticalAccess)return 0;if(!w->preciseAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,117,0,0,0});}w->verticalAccess=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_stair_reconstruction(DFWorld* w){if(!w)return -1;if(w->stairReconstruction)return 0;if(!w->indexedPrefixAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,123,0,0,0});}w->stairReconstruction=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_reconstruction_policy(DFWorld* w){if(!w)return -1;if(w->reconstructionPolicy)return 0;if(!w->stairReconstruction||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,124,0,0,0});}w->reconstructionPolicy=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_general_reconstruction(DFWorld* w){if(!w)return -1;if(w->generalReconstruction)return 0;if(!w->reconstructionPolicy||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,126,0,0,0});}w->generalReconstruction=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_strict_repair_claims(DFWorld* w){
+int32_t DF_CALL df_enable_staircase_support(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->staircaseSupport)return 0;if(!w->builtKitProvenance||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,95,0,0,0});}w->groundCache.clear();w->groundDependents.clear();w->staircaseSupport=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_fair_construction_scheduling(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->fairConstructionScheduling)return 0;if(!w->staircaseSupport||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,96,0,0,0});}w->fairConstructionScheduling=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_component_material_scheduling(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->componentMaterialScheduling)return 0;if(!w->fairConstructionScheduling||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,97,0,0,0});}w->componentMaterialScheduling=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_indexed_material_scheduling(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->indexedMaterialScheduling)return 0;if(!w->componentMaterialScheduling||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,98,0,0,0});}w->indexedMaterialScheduling=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_hydraulic_debris_burial(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->hydraulicDebrisBurial)return 0;if(!w->floodedDebrisImpact||w->thermalEnabled||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,101,0,0,0});}w->hydraulicDebrisBurial=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_corridor_access(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->corridorAccess)return 0;if(!w->emergencyAccess||w->s.tick)return -2;try{w->corridorDigs.reserve(DFWorld::corridorLimit);if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,104,0,0,0});}w->corridorAccess=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_cooled_access(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->cooledAccess)return 0;if(!w->managedAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,113,0,0,0});}w->cooledAccess=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_reactive_access(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->reactiveAccess)return 0;if(!w->adaptiveAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,115,0,0,0});}w->reactiveAccess=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_precise_access(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->preciseAccess)return 0;if(!w->reactiveAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,116,0,0,0});}w->preciseAccess=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_vertical_access(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->verticalAccess)return 0;if(!w->preciseAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,117,0,0,0});}w->verticalAccess=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_stair_reconstruction(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->stairReconstruction)return 0;if(!w->indexedPrefixAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,123,0,0,0});}w->stairReconstruction=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_reconstruction_policy(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->reconstructionPolicy)return 0;if(!w->stairReconstruction||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,124,0,0,0});}w->reconstructionPolicy=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_general_reconstruction(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->generalReconstruction)return 0;if(!w->reconstructionPolicy||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,126,0,0,0});}w->generalReconstruction=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_strict_repair_claims(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->strictRepairClaims)return 0;
  // Initial activation only: historical worlds may contain consumed or aliased
  // original kits; no implicit migration or retroactive ownership seizure.
@@ -6757,7 +6779,7 @@ int32_t DF_CALL df_get_strict_repair_claim(const DFWorld* w,int32_t x,int32_t y,
  if(!w||!uid)return -1;int target=w->index(x,y,z);if(target<0)return -1;if(!w->strictRepairClaims)return -2;
  int id=w->strict_repair_original(target);*uid=id<0?0:w->public_id(id);return id<0?0:1;
 }
-int32_t DF_CALL df_set_reconstruction_enabled(DFWorld* w,int32_t x,int32_t y,int32_t z,int32_t enabled){
+int32_t DF_CALL df_set_reconstruction_enabled(DFWorld* w,int32_t x,int32_t y,int32_t z,int32_t enabled){if(w)w->schedulerGeneration.invalidate();
  if(!w||(enabled!=0&&enabled!=1))return -1;int target=w->index(x,y,z);if(target<0)return -1;
  if(!w->reconstructionPolicy)return -2;int stage=w->reconstruction_stage(target);if(stage<0)return -2;
  if(w->recording&&w->journal.size()>=1000000)return -2;
@@ -6781,43 +6803,43 @@ int32_t DF_CALL df_get_reconstruction_enabled(const DFWorld* w,int32_t x,int32_t
  if(!w||!enabled)return -1;int target=w->index(x,y,z);if(target<0)return -1;if(!w->reconstructionPolicy||w->reconstruction_stage(target)<0)return -2;
  *enabled=w->suppressedReconstruction.count(target)?0:1;return 0;
 }
-int32_t DF_CALL df_enable_indexed_prefix_access(DFWorld* w){if(!w)return -1;if(w->indexedPrefixAccess)return 0;if(!w->completePrefixAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,122,0,0,0});}w->indexedPrefixAccess=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_complete_prefix_access(DFWorld* w){if(!w)return -1;if(w->completePrefixAccess)return 0;if(!w->extendedApproach||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,121,0,0,0});}w->completePrefixAccess=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_extended_approach(DFWorld* w){if(!w)return -1;if(w->extendedApproach)return 0;if(!w->mixedLevelAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,120,0,0,0});}w->extendedApproach=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_mixed_level_access(DFWorld* w){if(!w)return -1;if(w->mixedLevelAccess)return 0;if(!w->stackedAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,119,0,0,0});}w->mixedLevelAccess=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_stacked_access(DFWorld* w){if(!w)return -1;if(w->stackedAccess)return 0;if(!w->verticalAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,118,0,0,0});}w->stackedAccess=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_adaptive_access(DFWorld* w){if(!w)return -1;if(w->adaptiveAccess)return 0;if(!w->cooledAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,114,0,0,0});}w->adaptiveAccess=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_managed_access(DFWorld* w){if(!w)return -1;if(w->managedAccess)return 0;if(!w->immediateAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,112,0,0,0});}w->managedAccess=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_immediate_access(DFWorld* w){if(!w)return -1;if(w->immediateAccess)return 0;if(!w->durableAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,111,0,0,0});}w->immediateAccess=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_durable_access(DFWorld* w){if(!w)return -1;if(w->durableAccess)return 0;if(!w->fairAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,110,0,0,0});}w->durableAccess=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_fair_access(DFWorld* w){if(!w)return -1;if(w->fairAccess)return 0;if(!w->dynamicAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,109,0,0,0});}w->fairAccess=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_dynamic_access(DFWorld* w){if(!w)return -1;if(w->dynamicAccess)return 0;if(!w->persistentAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,108,0,0,0});}w->dynamicAccess=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_persistent_access(DFWorld* w){if(!w)return -1;if(w->persistentAccess)return 0;if(!w->costAwareAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,107,0,0,0});}w->persistentAccess=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_cost_aware_access(DFWorld* w){if(!w)return -1;if(w->costAwareAccess)return 0;if(!w->generalAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,106,0,0,0});}w->costAwareAccess=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_general_access(DFWorld* w){if(!w)return -1;if(w->generalAccess)return 0;if(!w->corridorAccess||w->s.tick)return -2;try{w->generalDigs.reserve(DFWorld::corridorLimit);if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,105,0,0,0});}w->generalAccess=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_emergency_access(DFWorld* w){if(!w)return -1;if(w->emergencyAccess)return 0;if(!w->extendedHydraulicDisplacement||!w->adaptiveRescue||!w->builtKitProvenance||!w->staircaseSupport||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,103,0,0,0});}w->emergencyAccess=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_extended_hydraulic_displacement(DFWorld* w){if(!w)return -1;if(w->extendedHydraulicDisplacement)return 0;if(!w->hydraulicDebrisBurial||w->thermalEnabled||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,102,0,0,0});}w->extendedHydraulicDisplacement=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_component_readiness_scheduling(DFWorld* w){if(!w)return -1;if(w->componentReadinessScheduling)return 0;if(!w->scalableWorkshopScheduling||!w->structuralNutritionReservations||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,100,0,0,0});}w->componentReadinessScheduling=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_scalable_workshop_scheduling(DFWorld* w){if(!w)return -1;if(w->scalableWorkshopScheduling)return 0;if(!w->indexedMaterialScheduling||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,99,0,0,0});}w->scalableWorkshopScheduling=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_indexed_prefix_access(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->indexedPrefixAccess)return 0;if(!w->completePrefixAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,122,0,0,0});}w->indexedPrefixAccess=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_complete_prefix_access(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->completePrefixAccess)return 0;if(!w->extendedApproach||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,121,0,0,0});}w->completePrefixAccess=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_extended_approach(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->extendedApproach)return 0;if(!w->mixedLevelAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,120,0,0,0});}w->extendedApproach=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_mixed_level_access(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->mixedLevelAccess)return 0;if(!w->stackedAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,119,0,0,0});}w->mixedLevelAccess=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_stacked_access(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->stackedAccess)return 0;if(!w->verticalAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,118,0,0,0});}w->stackedAccess=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_adaptive_access(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->adaptiveAccess)return 0;if(!w->cooledAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,114,0,0,0});}w->adaptiveAccess=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_managed_access(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->managedAccess)return 0;if(!w->immediateAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,112,0,0,0});}w->managedAccess=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_immediate_access(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->immediateAccess)return 0;if(!w->durableAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,111,0,0,0});}w->immediateAccess=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_durable_access(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->durableAccess)return 0;if(!w->fairAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,110,0,0,0});}w->durableAccess=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_fair_access(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->fairAccess)return 0;if(!w->dynamicAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,109,0,0,0});}w->fairAccess=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_dynamic_access(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->dynamicAccess)return 0;if(!w->persistentAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,108,0,0,0});}w->dynamicAccess=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_persistent_access(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->persistentAccess)return 0;if(!w->costAwareAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,107,0,0,0});}w->persistentAccess=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_cost_aware_access(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->costAwareAccess)return 0;if(!w->generalAccess||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,106,0,0,0});}w->costAwareAccess=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_general_access(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->generalAccess)return 0;if(!w->corridorAccess||w->s.tick)return -2;try{w->generalDigs.reserve(DFWorld::corridorLimit);if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,105,0,0,0});}w->generalAccess=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_emergency_access(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->emergencyAccess)return 0;if(!w->extendedHydraulicDisplacement||!w->adaptiveRescue||!w->builtKitProvenance||!w->staircaseSupport||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,103,0,0,0});}w->emergencyAccess=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_extended_hydraulic_displacement(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->extendedHydraulicDisplacement)return 0;if(!w->hydraulicDebrisBurial||w->thermalEnabled||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,102,0,0,0});}w->extendedHydraulicDisplacement=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_component_readiness_scheduling(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->componentReadinessScheduling)return 0;if(!w->scalableWorkshopScheduling||!w->structuralNutritionReservations||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,100,0,0,0});}w->componentReadinessScheduling=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_scalable_workshop_scheduling(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->scalableWorkshopScheduling)return 0;if(!w->indexedMaterialScheduling||w->s.tick)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,99,0,0,0});}w->scalableWorkshopScheduling=true;return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_get_built_kit(const DFWorld* w,int32_t x,int32_t y,int32_t z,uint32_t* uid,int32_t* state){if(!w||!uid||!state||!w->builtKitProvenance)return -1;int a=w->index(x,y,z);if(a<0)return -1;auto k=w->builtKits.find(a);*uid=0;*state=0;if(k!=w->builtKits.end()){*uid=w->items[k->second.item].uid;*state=k->second.destroyed?2:1;}return 0;}
 int32_t DF_CALL df_get_column_kit_accounting(const DFWorld* w,uint32_t* completed,uint32_t* destroyed){if(!w||!completed||!destroyed||completed==destroyed||!w->graphSupport)return -1;uint32_t c=0,d=0;for(auto e:w->constructionTargets)if(w->completed_column(e.second)){++c;if(w->destroyedColumns.count(e.second))++d;}*completed=c;*destroyed=d;return 0;}
 int32_t DF_CALL df_get_foundation_support(const DFWorld* w,int32_t x,int32_t y,int32_t z){if(!w||!w->foundationSupport)return -1;int a=w->index(x,y,z);if(a<0)return -1;return w->foundation_connected(a)?1:0;}
-int32_t DF_CALL df_enable_surface_gravity(DFWorld* w){if(!w)return -1;if(w->surfaceGravity)return 0;if(!w->surfaceNavigation||w->s.tick!=0)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,87,0,0,0});}w->surfaceGravity=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_surface_gravity(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->surfaceGravity)return 0;if(!w->surfaceNavigation||w->s.tick!=0)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,87,0,0,0});}w->surfaceGravity=true;return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_get_surface(const DFWorld* w,int32_t x,int32_t y,int32_t z,int32_t* type,int32_t* state){if(!w||!type||!state||!w->surfaceNavigation)return -1;int a=w->index(x,y,z);if(a<0)return -1;int recipe=w->constructed_surface(a);*type=recipe?recipe-9:(w->walkable(a)?1:0);*state=w->destroyedSurfaces.count(a)?3:w->walkable(a)?1:0;return 0;}
-int32_t DF_CALL df_enable_logistics_audit(DFWorld* w){if(!w)return -1;if(w->logisticsAudit)return 0;if(!w->resilientLogistics)return -2;try{if(w->recording&&w->journal.size()>=1000000)return -2;std::vector<DFWorld::LogisticsRecord> records(w->dwarves.size());if(w->recording)w->journal.push_back({w->s.tick,83,0,0,0});w->logistics=std::move(records);w->logisticsAudit=true;for(size_t i=0;i<w->hauling.size();++i)if(w->hauling[i]>=0)w->log_begin(i,w->hauling[i]);return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_logistics_audit(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->logisticsAudit)return 0;if(!w->resilientLogistics)return -2;try{if(w->recording&&w->journal.size()>=1000000)return -2;std::vector<DFWorld::LogisticsRecord> records(w->dwarves.size());if(w->recording)w->journal.push_back({w->s.tick,83,0,0,0});w->logistics=std::move(records);w->logisticsAudit=true;for(size_t i=0;i<w->hauling.size();++i)if(w->hauling[i]>=0)w->log_begin(i,w->hauling[i]);return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_audit_logistics(const DFWorld* w){if(!w||!w->logisticsAudit)return -1;try{return w->audit_logistics()&&w->audit_corridor_access()&&w->audit_item_heat()?0:-2;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_resilient_logistics(DFWorld* w){if(!w)return -1;if(w->resilientLogistics)return 0;if(!w->dynamicConstructionStaging)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,82,0,0,0});}w->resilientLogistics=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_dynamic_construction_staging(DFWorld* w){if(!w)return -1;if(w->dynamicConstructionStaging)return 0;if(!w->structuralNutrition||!w->destructibleStockpiles)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,81,0,0,0});}w->dynamicConstructionStaging=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_industrial_reconciliation(DFWorld* w){if(!w)return -1;if(w->industrialReconciliation)return 0;if(!w->industrialPlanning)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,79,0,0,0});}w->industrialReconciliation=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_set_structural_inventory_target(DFWorld* w,int32_t type,int32_t count){if(!w||type<1||type>11||count<0||count>10000)return -1;if(!w->structuralNutrition||!DFWorld::industrial_graph_valid())return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,78,type,count,0});}w->industrialTargets[type]=uint32_t(count);w->industrialPlanning=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_queue_structural_recipe(DFWorld* w,int32_t x,int32_t y,int32_t z,int32_t count){if(!w||count<=0)return -1;int a=w->index(x,y,z);auto it=w->structuralWorkshops.find(a);if(it==w->structuralWorkshops.end()||w->bridge_intent(w->bridge_span(w->construction_target(a)).first)!=0||(w->generalReconstruction&&it->second.recipe>=11&&it->second.recipe<=14&&w->reconstruction_stage(w->construction_target(a))>=0&&!w->destroyedColumns.count(w->construction_target(a))&&!w->destroyedSurfaces.count(w->construction_target(a)))||(DFWorld::is_construction(it->second.recipe)&&(count!=1||it->second.orders||(w->reconstructionPolicy&&w->suppressedReconstruction.count(w->construction_target(a)))||!w->construction_clear(a)))||uint32_t(count)>10000-it->second.orders)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,77,a,count,0});}if(!it->second.orders){if(w->generalReconstruction&&it->second.recipe>=11&&it->second.recipe<=14)w->begin_infrastructure_repair(w->construction_target(a),it->second.recipe);w->pending_membership_changed(a);}it->second.orders+=uint32_t(count);return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_queue_structural_meals(DFWorld* w,int32_t count){if(!w||count<=0)return -1;if(w->kitchen<0||uint32_t(count)>10000-w->kitchenOrders)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,75,count,0,0});}w->kitchenOrders+=uint32_t(count);return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_structural_nutrition_reservations(DFWorld* w){if(!w)return -1;if(w->structuralNutritionReservations)return 0;if(!w->structuralNutrition)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,73,0,0,0});}w->structuralNutritionReservations=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_structural_nutrition(DFWorld* w){if(!w)return -1;if(w->structuralNutrition)return 0;if(!w->structuralHauling)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,72,0,0,0});}w->structuralNutrition=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_destructible_stockpiles(DFWorld* w){if(!w)return -1;if(w->destructibleStockpiles)return 0;if(!w->structuralHauling)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,71,0,0,0});}w->destructibleStockpiles=true;w->structural_restart();return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_designate_structural_stockpile(DFWorld* w,int32_t x,int32_t y,int32_t z){if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->terrain_footprint_reserved(a))return -2;if(!w->structuralEnabled||!w->pass(a)||w->tiles[a].stairs||w->construction_owned(a)||w->bridge_span(a).first>=0)return -2;if(w->structuralStockpiles.count(a)){if(w->gravityMaterialDelivery&&w->deliveryTemporaryStage==a){try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,68,x,y,z});}w->deliveryTemporaryStage=-1;return 0;}catch(...){return -3;}}if(!w->autonomousClearance.count(a))return 0;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,68,x,y,z});}w->autonomousClearance.erase(a);w->clearanceOwners.erase(a);return 0;}catch(...){return -3;}}try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->structuralStockpiles.insert(a);if(w->structuralHauling)w->free_destination_insert(a);w->structural_restart();if(w->recording)w->journal.push_back({w->s.tick,68,x,y,z});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_resilient_logistics(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->resilientLogistics)return 0;if(!w->dynamicConstructionStaging)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,82,0,0,0});}w->resilientLogistics=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_dynamic_construction_staging(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->dynamicConstructionStaging)return 0;if(!w->structuralNutrition||!w->destructibleStockpiles)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,81,0,0,0});}w->dynamicConstructionStaging=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_industrial_reconciliation(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->industrialReconciliation)return 0;if(!w->industrialPlanning)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,79,0,0,0});}w->industrialReconciliation=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_set_structural_inventory_target(DFWorld* w,int32_t type,int32_t count){if(w)w->schedulerGeneration.invalidate();if(!w||type<1||type>11||count<0||count>10000)return -1;if(!w->structuralNutrition||!DFWorld::industrial_graph_valid())return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,78,type,count,0});}w->industrialTargets[type]=uint32_t(count);w->industrialPlanning=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_queue_structural_recipe(DFWorld* w,int32_t x,int32_t y,int32_t z,int32_t count){if(w)w->schedulerGeneration.invalidate();if(!w||count<=0)return -1;int a=w->index(x,y,z);auto it=w->structuralWorkshops.find(a);if(it==w->structuralWorkshops.end()||w->bridge_intent(w->bridge_span(w->construction_target(a)).first)!=0||(w->generalReconstruction&&it->second.recipe>=11&&it->second.recipe<=14&&w->reconstruction_stage(w->construction_target(a))>=0&&!w->destroyedColumns.count(w->construction_target(a))&&!w->destroyedSurfaces.count(w->construction_target(a)))||(DFWorld::is_construction(it->second.recipe)&&(count!=1||it->second.orders||(w->reconstructionPolicy&&w->suppressedReconstruction.count(w->construction_target(a)))||!w->construction_clear(a)))||uint32_t(count)>10000-it->second.orders)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,77,a,count,0});}if(!it->second.orders){if(w->generalReconstruction&&it->second.recipe>=11&&it->second.recipe<=14)w->begin_infrastructure_repair(w->construction_target(a),it->second.recipe);w->pending_membership_changed(a);}it->second.orders+=uint32_t(count);return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_queue_structural_meals(DFWorld* w,int32_t count){if(w)w->schedulerGeneration.invalidate();if(!w||count<=0)return -1;if(w->kitchen<0||uint32_t(count)>10000-w->kitchenOrders)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,75,count,0,0});}w->kitchenOrders+=uint32_t(count);return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_structural_nutrition_reservations(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->structuralNutritionReservations)return 0;if(!w->structuralNutrition)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,73,0,0,0});}w->structuralNutritionReservations=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_structural_nutrition(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->structuralNutrition)return 0;if(!w->structuralHauling)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,72,0,0,0});}w->structuralNutrition=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_destructible_stockpiles(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->destructibleStockpiles)return 0;if(!w->structuralHauling)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,71,0,0,0});}w->destructibleStockpiles=true;w->structural_restart();return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_designate_structural_stockpile(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->terrain_footprint_reserved(a))return -2;if(!w->structuralEnabled||!w->pass(a)||w->tiles[a].stairs||w->construction_owned(a)||w->bridge_span(a).first>=0)return -2;if(w->structuralStockpiles.count(a)){if(w->gravityMaterialDelivery&&w->deliveryTemporaryStage==a){try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,68,x,y,z});}w->deliveryTemporaryStage=-1;return 0;}catch(...){return -3;}}if(!w->autonomousClearance.count(a))return 0;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,68,x,y,z});}w->autonomousClearance.erase(a);w->clearanceOwners.erase(a);return 0;}catch(...){return -3;}}try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->structuralStockpiles.insert(a);if(w->structuralHauling)w->free_destination_insert(a);w->structural_restart();if(w->recording)w->journal.push_back({w->s.tick,68,x,y,z});return 0;}catch(...){return -3;}}
 static void remove_structural_stockpile_unjournaled(DFWorld* w,int a){w->autonomousClearance.erase(a);w->clearanceOwners.erase(a);w->structuralStockpiles.erase(a);if(w->structuralHauling){for(size_t i=0;i<w->hauling.size();++i)if(w->hauling[i]>=0){if(w->held_at(w->items[w->hauling[i]].destination,a,true))w->drop_haul(i);}for(size_t j=0;j<w->hauling.size();++j)if(w->hauling[j]>=0&&w->items[w->hauling[j]].storedInput&&w->items[w->hauling[j]].tile==a)w->drop_haul(j);for(size_t j=0;j<w->nutrition.size();++j)if(w->nutrition[j]>=0&&w->items[w->nutrition[j]].destination==a)w->release_nutrition(j);for(size_t j=0;j<w->hauling.size();++j)if(w->hauling[j]>=0&&w->items[w->hauling[j]].destination==a)w->drop_haul(j);auto it=w->itemsByTile.find(a);if(it!=w->itemsByTile.end())for(int id:it->second)if(w->items[id].state==3){w->items[id].state=0;if(w->pass(a))w->looseItems.insert(id);}w->free_destination_erase(a);}w->structural_restart();}
-int32_t DF_CALL df_remove_structural_stockpile(DFWorld* w,int32_t x,int32_t y,int32_t z){if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(!w->structuralEnabled)return -2;if(a==w->kitchen||w->structuralWorkshops.count(a))return -2;if(!w->structuralStockpiles.count(a))return 0;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}remove_structural_stockpile_unjournaled(w,a);if(w->recording)w->journal.push_back({w->s.tick,69,x,y,z});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_remove_structural_stockpile(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(!w->structuralEnabled)return -2;if(a==w->kitchen||w->structuralWorkshops.count(a))return -2;if(!w->structuralStockpiles.count(a))return 0;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}remove_structural_stockpile_unjournaled(w,a);if(w->recording)w->journal.push_back({w->s.tick,69,x,y,z});return 0;}catch(...){return -3;}}
 // Explicit construction lifecycle inspection: the kit is provenance, not a reservation.
 // 0 absent, 1 initial pending, 2 completed live, 3 destroyed, 4 pending repair.
 int32_t DF_CALL df_get_construction_provenance(const DFWorld* w,int32_t x,int32_t y,int32_t z,int32_t* recipe,int32_t* uid){
@@ -6964,17 +6986,17 @@ static int32_t abandon_framed_group(DFWorld* w,const int* targets,size_t count){
   return 0;
  }catch(...){return -3;}
 }
-int32_t DF_CALL df_abandon_structural_construction_group(DFWorld* w,const DFPoint* sites,int32_t count){
+int32_t DF_CALL df_abandon_structural_construction_group(DFWorld* w,const DFPoint* sites,int32_t count){if(w)w->schedulerGeneration.invalidate();
  if(!w||!sites||count<1||count>32)return -1;
  int targets[32];
  for(int i=0;i<count;++i){targets[i]=w->index(sites[i].x,sites[i].y,sites[i].z);if(targets[i]<0)return -1;}
  return abandon_framed_group(w,targets,size_t(count));
 }
-int32_t DF_CALL df_abandon_structural_construction(DFWorld* w,int32_t x,int32_t y,int32_t z){
+int32_t DF_CALL df_abandon_structural_construction(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();
  // Keep the qualified single-site path independent of group pre-reservation.
  return construction_lifecycle_transaction(w,x,y,z,false);
 }
-int32_t DF_CALL df_deconstruct_structural_construction(DFWorld* w,int32_t x,int32_t y,int32_t z){
+int32_t DF_CALL df_deconstruct_structural_construction(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();
  return construction_lifecycle_transaction(w,x,y,z,true);
 }
 // Internal transaction and replay implementation for public feature226.
@@ -7096,7 +7118,7 @@ static int32_t designate_construction_blueprint(DFWorld* w,uint32_t priority,
 }
 // Experimental shared-stage world path: one wall member per project,
 // no mixing with the legacy blueprint admission path. No public exports.
-static int32_t enable_shared_staging(DFWorld* w){
+static int32_t enable_shared_staging(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->sharedStaging)return 0;
  if(!w->constructionProjects||!w->constructionProjects->records().empty()||w->s.tick)return -2;
  try{
@@ -7105,7 +7127,7 @@ static int32_t enable_shared_staging(DFWorld* w){
   if(w->recording)w->journal.push_back({w->s.tick,218,0,0,0});return 0;
  }catch(...){return -3;}
 }
-static int32_t enqueue_shared_staging(DFWorld* w,uint32_t priority,int target,int stage,uint32_t dependency,uint32_t* id){
+static int32_t enqueue_shared_staging(DFWorld* w,uint32_t priority,int target,int stage,uint32_t dependency,uint32_t* id){if(w)w->schedulerGeneration.invalidate();
  if(!w||!id||priority>255||target<0||stage<0||size_t(target)>=w->tiles.size()||size_t(stage)>=w->tiles.size()||target==stage)return -1;
  if(!w->sharedStaging||w->sharedStaging->next_id()!=w->constructionProjects->next_id())return -2;
  auto t=w->pos(target),a=w->pos(stage);
@@ -7127,7 +7149,7 @@ static int32_t enqueue_shared_staging(DFWorld* w,uint32_t priority,int target,in
   }catch(...){*w=std::move(backup);return -3;}
  }catch(...){return -3;}
 }
-static int32_t acquire_shared_staging(DFWorld* w,uint32_t id){
+static int32_t acquire_shared_staging(DFWorld* w,uint32_t id){if(w)w->schedulerGeneration.invalidate();
  if(!w||!id)return -1;if(!w->sharedStaging)return -2;
  const auto* q=w->sharedStaging->find(id);
  if(!q||!w->constructionProjects->find(q->project)||w->constructionProjects->find(q->project)->targets.size()!=1||w->sharedStaging->next_ready(q->stage)!=id||!w->constructionProjects->ready(q->project))return -2;
@@ -7144,7 +7166,7 @@ static int32_t acquire_shared_staging(DFWorld* w,uint32_t id){
   }catch(...){*w=std::move(backup);return -3;}
  }catch(...){return -3;}
 }
-static int32_t cancel_shared_staging(DFWorld* w,uint32_t id){
+static int32_t cancel_shared_staging(DFWorld* w,uint32_t id){if(w)w->schedulerGeneration.invalidate();
  if(!w||!id)return -1;if(!w->sharedStaging)return -2;
  using SS=fortress::SharedStagingRequests::State;
  const auto* q=w->sharedStaging->find(id);if(!q||!w->constructionProjects->find(q->project)||w->constructionProjects->find(q->project)->targets.size()!=1||!fortress::SharedStagingRequests::live(q->state))return -2;
@@ -7217,7 +7239,7 @@ static int32_t migrate_completed_shared_staging(DFWorld* w,uint32_t id,int repla
 // Typed group intent. Every member uses a distinct staging tile inside its
 // group; stages may be shared between groups. No partial lease acquisition.
 struct SharedGroupSite {int target,stage,recipe;};
-static int32_t enqueue_shared_group(DFWorld* w,uint32_t priority,const SharedGroupSite* input,size_t count,const uint32_t* dependencies,size_t depCount,uint32_t* id){
+static int32_t enqueue_shared_group(DFWorld* w,uint32_t priority,const SharedGroupSite* input,size_t count,const uint32_t* dependencies,size_t depCount,uint32_t* id){if(w)w->schedulerGeneration.invalidate();
  if(!w||!id||!input||!count||count>32||priority>255||depCount>64||(depCount&&!dependencies))return -1;
  if(!w->sharedStaging)return -2;
  try{
@@ -7487,7 +7509,14 @@ static FE_GLOBAL_SHARED_NOINLINE uint32_t resume_global_shared_group(const DFWor
  }
  return st.finish(st.best);
 }
-static int32_t acquire_shared_group(DFWorld* w,uint32_t id,bool global=false){
+// Engine-managed receipt entry. Generation is intentionally conservative:
+// mutable API entry invalidates even rejected commands; read-only work does
+// not. Automatic progress across simulation ticks is a later design task.
+static uint32_t resume_owned_global_selection(const DFWorld* w,GlobalSelectionContinuation& st,DFWorld::GlobalSupportBudget& budget){
+ if(!w||!w->schedulerGeneration.value)return st.finish(global_shared_selection_invalidated);
+ return resume_global_shared_group(w,st,w->schedulerGeneration.value,budget);
+}
+static int32_t acquire_shared_group(DFWorld* w,uint32_t id,bool global=false){if(w)w->schedulerGeneration.invalidate();
  if(!w||!id)return -1;if(!w->sharedStaging||!w->constructionProjects->ready(id))return -2;
  using SS=fortress::SharedStagingRequests::State;
  try{
@@ -7515,7 +7544,18 @@ static int32_t acquire_shared_group(DFWorld* w,uint32_t id,bool global=false){
   }catch(...){*w=std::move(backup);return -3;}
  }catch(...){return -3;}
 }
-static int32_t cancel_shared_group(DFWorld* w,uint32_t id){
+// The receipt is an admission guard, not permission to skip the existing
+// synchronous winner selection or atomic physical publication. Consume
+// the receipt before the transaction, even if the transaction rejects.
+static int32_t acquire_owned_global_selection(DFWorld* w,GlobalSelectionContinuation& st,uint32_t id){
+ if(!w||!id||id>fortress::ConstructionProjects::record_limit)return -1;
+ if(st.phase!=GlobalSelectionContinuation::Phase::terminal||st.result!=id)return -2;
+ DFWorld::GlobalSupportBudget zero(0);
+ if(resume_owned_global_selection(w,st,zero)!=id)return -5;
+ st.finish(global_shared_selection_invalidated);
+ return acquire_shared_group(w,id,true);
+}
+static int32_t cancel_shared_group(DFWorld* w,uint32_t id){if(w)w->schedulerGeneration.invalidate();
  if(!w||!id)return -1;if(!w->sharedStaging)return -2;
  using SS=fortress::SharedStagingRequests::State;
  try{
@@ -7545,17 +7585,17 @@ static int32_t cancel_shared_group(DFWorld* w,uint32_t id){
  }catch(...){return -3;}
 }
 // Public feature226 wrappers retain the internal transaction and framed replay.
-int32_t DF_CALL df_enable_construction_projects(DFWorld* w){return enable_construction_projects(w);}
+int32_t DF_CALL df_enable_construction_projects(DFWorld* w){if(w)w->schedulerGeneration.invalidate();return enable_construction_projects(w);}
 int32_t DF_CALL df_get_construction_projects_enabled(const DFWorld* w){return w?int32_t(bool(w->constructionProjects)):-1;}
-int32_t DF_CALL df_designate_construction_blueprint(DFWorld* w,uint32_t priority,const uint32_t* targets,const uint32_t* staging,int32_t count,const uint32_t* deps,int32_t depCount,uint32_t* id){
+int32_t DF_CALL df_designate_construction_blueprint(DFWorld* w,uint32_t priority,const uint32_t* targets,const uint32_t* staging,int32_t count,const uint32_t* deps,int32_t depCount,uint32_t* id){if(w)w->schedulerGeneration.invalidate();
  if(!w||!targets||!staging||!id||count<1||count>32||depCount<0||depCount>64||(depCount&&!deps)||priority>255)return -1;
  std::array<std::pair<int,int>,32> pairs{};
  for(int i=0;i<count;++i){if(targets[i]>=w->tiles.size()||staging[i]>=w->tiles.size())return -1;pairs[i]={int(targets[i]),int(staging[i])};}
  return designate_construction_blueprint(w,priority,pairs.data(),size_t(count),deps,size_t(depCount),id);
 }
-int32_t DF_CALL df_activate_construction_project(DFWorld* w,uint32_t id){return change_construction_project(w,id,215);}
-int32_t DF_CALL df_complete_construction_project(DFWorld* w,uint32_t id){return change_construction_project(w,id,216);}
-int32_t DF_CALL df_cancel_construction_project(DFWorld* w,uint32_t id){return change_construction_project(w,id,217);}
+int32_t DF_CALL df_activate_construction_project(DFWorld* w,uint32_t id){if(w)w->schedulerGeneration.invalidate();return change_construction_project(w,id,215);}
+int32_t DF_CALL df_complete_construction_project(DFWorld* w,uint32_t id){if(w)w->schedulerGeneration.invalidate();return change_construction_project(w,id,216);}
+int32_t DF_CALL df_cancel_construction_project(DFWorld* w,uint32_t id){if(w)w->schedulerGeneration.invalidate();return change_construction_project(w,id,217);}
 int32_t DF_CALL df_copy_construction_projects(const DFWorld* w,uint32_t* out,int32_t cap){
  if(!w||cap<0||(!out&&cap))return -1;if(!w->constructionProjects)return -2;
  int n=int(w->constructionProjects->records().size());if(!out)return n;if(cap<n)return -1;
@@ -7579,7 +7619,7 @@ int32_t DF_CALL df_copy_construction_project_members(const DFWorld* w,uint32_t i
  std::copy(members.begin(),members.end(),out);return n;
 }
 // Feature227 publishes the qualified internal typed transaction.
-int32_t DF_CALL df_designate_typed_construction_blueprint(DFWorld* w,uint32_t priority,const uint32_t* targets,const uint32_t* staging,const uint32_t* recipes,int32_t count,const uint32_t* deps,int32_t depCount,uint32_t* id){
+int32_t DF_CALL df_designate_typed_construction_blueprint(DFWorld* w,uint32_t priority,const uint32_t* targets,const uint32_t* staging,const uint32_t* recipes,int32_t count,const uint32_t* deps,int32_t depCount,uint32_t* id){if(w)w->schedulerGeneration.invalidate();
  if(!w||!targets||!staging||!recipes||!id||count<1||count>32||depCount<0||depCount>64||(depCount&&!deps)||priority>255)return -1;
  std::array<std::pair<int,int>,32> pairs{};std::array<int,32> kinds{};
  for(int i=0;i<count;++i){
@@ -7603,7 +7643,7 @@ int32_t DF_CALL df_copy_construction_project_estimate(const DFWorld* w,uint32_t 
 }
 // Explicit salvage retains the physical construction record and its original kit.
 // Legacy command 128 continues to permanently abandon a deconstructed site.
-int32_t DF_CALL df_salvage_bridge_segment(DFWorld* w,int32_t x,int32_t y,int32_t z){
+int32_t DF_CALL df_salvage_bridge_segment(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;int target=w->index(x,y,z);if(target<0)return -1;
  if(!w->automaticBridgeSpans||!w->generalReconstruction||w->bridge_span(target).first<0)return -2;
  int recipe=0,uid=0;if(df_get_construction_provenance(w,x,y,z,&recipe,&uid)!=2||recipe!=13||uid<=0)return -2;
@@ -7640,7 +7680,7 @@ static bool overload_mode(const DFWorld* w) noexcept {
  return w->generalReconstruction&&w->surfaceGravity&&w->graphSupport&&w->logisticsAudit&&!w->thermalEnabled&&!w->naturalStairRecovery;
 }
 int32_t DF_CALL df_get_automatic_overload(const DFWorld* w){return w?int32_t(w->automaticOverload):-1;}
-int32_t DF_CALL df_set_automatic_overload(DFWorld* w,int32_t enabled){
+int32_t DF_CALL df_set_automatic_overload(DFWorld* w,int32_t enabled){if(w)w->schedulerGeneration.invalidate();
  if(!w||(enabled!=0&&enabled!=1))return -1;
  if(w->automaticOverload==bool(enabled))return 0;
  if(enabled&&!overload_mode(w))return -2;
@@ -7719,7 +7759,7 @@ static int apply_overload_selected(DFWorld* w,int tile,int uid,bool external){
  }catch(...){return -3;}
 }
 
-int32_t DF_CALL df_apply_structural_overload(DFWorld* w,int32_t expected_tile,int32_t expected_uid){
+int32_t DF_CALL df_apply_structural_overload(DFWorld* w,int32_t expected_tile,int32_t expected_uid){if(w)w->schedulerGeneration.invalidate();
  if(!w||expected_tile<0||size_t(expected_tile)>=w->tiles.size()||expected_uid<=0)return -1;
  int32_t tile=-1,uid=0;uint64_t excess=0;
  int rc=df_get_structural_overload(w,&tile,&uid,&excess);if(rc)return rc;
@@ -7940,13 +7980,13 @@ int32_t DF_CALL df_preview_structural_reservation_losses(const DFWorld* w,int32_
  if(losses.size()>INT32_MAX)return -3;if(!records)return int32_t(losses.size());if(size_t(capacity)<losses.size())return -1;
  std::copy(losses.begin(),losses.end(),records);return int32_t(losses.size());
 }
-int32_t DF_CALL df_operational_guarded_deconstruction(DFWorld* w,int32_t x,int32_t y,int32_t z){
+int32_t DF_CALL df_operational_guarded_deconstruction(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();
  if(w&&w->coupledHeat&&w->unsafe_heat(w->index(x,y,z)))return -2;
  DFDeconstructionImpact impact{};int rc=df_preview_structural_reservation_losses(w,x,y,z,&impact,nullptr,0);if(rc<0)return rc;
  if(rc||impact.dependent_losses||impact.workers_affected||impact.rescue_assignments_lost)return -2;
  return df_deconstruct_structural_construction(w,x,y,z);
 }
-int32_t DF_CALL df_guarded_structural_deconstruction(DFWorld* w,int32_t x,int32_t y,int32_t z){
+int32_t DF_CALL df_guarded_structural_deconstruction(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();
  if(w&&w->coupledHeat&&w->unsafe_heat(w->index(x,y,z)))return -2;
  DFDeconstructionImpact impact{};int rc=df_preview_structural_deconstruction(w,x,y,z,&impact);if(rc)return rc;
  if(impact.dependent_losses||impact.workers_affected||impact.rescue_assignments_lost)return -2;
@@ -7954,12 +7994,12 @@ int32_t DF_CALL df_guarded_structural_deconstruction(DFWorld* w,int32_t x,int32_
  // historical replay semantics; the guard itself never changes state.
  return df_deconstruct_structural_construction(w,x,y,z);
 }
-int32_t DF_CALL df_enable_structural_history(DFWorld* w){
+int32_t DF_CALL df_enable_structural_history(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->structuralHistory)return 0;
  if(!w->generalReconstruction||w->s.tick||!w->constructionTargets.empty())return -2;
  try{w->structuralEvents.reserve(DFWorld::historyLimit);if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,129,0,0,0});}w->structuralHistory=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_structural_history_causes(DFWorld* w){
+int32_t DF_CALL df_enable_structural_history_causes(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->structuralHistoryCauses)return 0;if(!w->structuralHistory)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,136,0,0,0});}w->structuralHistoryCauses=true;return 0;}catch(...){return -3;}
 }
@@ -7968,90 +8008,90 @@ int32_t DF_CALL df_copy_structural_history(const DFWorld* w,DFStructuralHistoryE
  int n=int(w->structuralEvents.size());*omitted=w->historyOmitted;if(!out)return n;if(cap<n)return -1;
  std::copy(w->structuralEvents.begin(),w->structuralEvents.end(),out);return n;
 }
-int32_t DF_CALL df_enable_scheduled_demolition(DFWorld* w){
+int32_t DF_CALL df_enable_scheduled_demolition(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->scheduledDemolition)return 0;if(!w->structuralHistory)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,130,0,0,0});}w->scheduledDemolition=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_resilient_demolition(DFWorld* w){
+int32_t DF_CALL df_enable_resilient_demolition(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->resilientDemolition)return 0;if(!w->scheduledDemolition)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,133,0,0,0});}w->resilientDemolition=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_demolition_evacuation(DFWorld* w){
+int32_t DF_CALL df_enable_demolition_evacuation(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->evacuationDemolition)return 0;if(!w->resilientDemolition)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,134,0,0,0});}w->evacuationDemolition=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_region_evacuation(DFWorld* w){
+int32_t DF_CALL df_enable_region_evacuation(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->regionEvacuation)return 0;if(!w->evacuationDemolition)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,135,0,0,0});}w->regionEvacuation=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_operational_demolition(DFWorld* w){
+int32_t DF_CALL df_enable_operational_demolition(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->operationalDemolition)return 0;if(!w->regionEvacuation)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,137,0,0,0});}w->operationalDemolition=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_production_demolition(DFWorld* w){
+int32_t DF_CALL df_enable_production_demolition(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->productionDemolition)return 0;if(!w->operationalDemolition)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,138,0,0,0});}w->productionDemolition=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_egress_demolition(DFWorld* w){
+int32_t DF_CALL df_enable_egress_demolition(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->egressDemolition)return 0;if(!w->productionDemolition)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,139,0,0,0});}w->egressDemolition=true;return 0;}catch(...){return -3;}
 }
 
 // Compatibility-gated correction: a dead worker's retained coordinates are
 // historical, not a living occupancy reservation or a simulated corpse item.
-int32_t DF_CALL df_enable_structural_thermal(DFWorld* w){
+int32_t DF_CALL df_enable_structural_thermal(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->coupledHeat)return 0;if(w->automaticOverload||!w->schedulingClosure||!w->populatedStructural||!w->unrestrictedFluid||w->thermalEnabled)return -2;
  try{RollbackPages<uint32_t> heat(w->tiles.size(),DFWorld::ambientEnergy);RollbackPages<uint8_t> magma(w->tiles.size()),steam(w->tiles.size()),hot(w->tiles.size());if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
   w->heat.swap(heat);w->magma.swap(magma);w->steam.swap(steam);w->coupledHot.swap(hot);w->thermalEnergy=uint64_t(w->tiles.size())*DFWorld::ambientEnergy;w->coupledHeat=w->thermalEnabled=w->thermalHazards=w->safeThermalRoutes=w->telemetry=true;
   for(auto& r:w->routes)if(!r.hierarchical)r=DFWorld::Route{};if(w->recording)w->journal.push_back({w->s.tick,144,0,0,0});return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_structural_phases(DFWorld* w){
+int32_t DF_CALL df_enable_structural_phases(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(!w->coupledHeat)return -2;if(w->phaseEnabled)return 0;
  if(w->fluidVolume||!w->wet.empty()||w->magmaVolume)return -2;
  try{RollbackPages<uint8_t> rock(w->tiles.size());if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
   w->rock.swap(rock);w->phaseEnabled=w->vaporTransport=true;
   if(w->recording)w->journal.push_back({w->s.tick,145,0,0,0});return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_structural_magma(DFWorld* w){
+int32_t DF_CALL df_enable_structural_magma(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(!w->coupledHeat||!w->phaseEnabled)return -2;if(w->coupledMagma)return 0;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,146,0,0,0});}w->coupledMagma=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_structural_strength(DFWorld* w){
+int32_t DF_CALL df_enable_structural_strength(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(!w->coupledMagma)return -2;if(w->coupledStrength)return 0;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,147,0,0,0});}w->coupledStrength=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_item_enthalpy(DFWorld* w){
+int32_t DF_CALL df_enable_item_enthalpy(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(!w->coupledStrength)return -2;if(w->coupledItemHeat)return 0;
  try{auto sites=w->item_heat_sites();if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,148,0,0,0});}w->coupledItemHeat=true;for(size_t i=0;i<sites.size();++i)if(sites[i]>=0){w->items[i].enthalpy=293;w->itemEnergyAdded+=293;}return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_basalt_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_basalt_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(!w->coupledItemHeat)return -2;if(w->basaltRecovery)return 0;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,149,0,0,0});}w->basaltRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_basalt_logistics(DFWorld* w){
+int32_t DF_CALL df_enable_basalt_logistics(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(!w->basaltRecovery||!w->structuralHauling)return -2;if(w->basaltLogistics)return 0;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,151,0,0,0});}w->basaltLogistics=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_basalt_provenance(DFWorld* w){
+int32_t DF_CALL df_enable_basalt_provenance(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(!w->basaltLogistics)return -2;if(w->basaltProvenance)return 0;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,152,0,0,0});}w->basaltProvenance=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_fair_thermal_egress(DFWorld* w){
+int32_t DF_CALL df_enable_fair_thermal_egress(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(!w->basaltProvenance)return -2;if(w->fairThermalEgress)return 0;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,153,0,0,0});}w->fairThermalEgress=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_resumable_thermal_egress(DFWorld* w){
+int32_t DF_CALL df_enable_resumable_thermal_egress(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(!w->sharedThermalEgress)return -2;if(w->resumableThermalEgress)return 0;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,155,0,0,0});}w->resumableThermalEgress=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_shared_thermal_egress(DFWorld* w){
+int32_t DF_CALL df_enable_shared_thermal_egress(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(!w->fairThermalEgress)return -2;if(w->sharedThermalEgress)return 0;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,154,0,0,0});}w->sharedThermalEgress=true;return 0;}catch(...){return -3;}
 }
 int32_t DF_CALL df_copy_basalt_transfers(const DFWorld* w,uint32_t* out,int32_t cap,uint64_t* total){
  if(!w||!total||cap<0)return -1;if(!w->basaltProvenance)return -2;int32_t n=int32_t(w->basaltTransfers.size());if(out&&cap<n*8)return -1;*total=w->basaltTransferTotal;if(out)for(size_t i=0;i<w->basaltTransfers.size();++i){const auto& e=w->basalt_transfer_at(i);std::copy(e.begin(),e.end(),out);out+=8;}return n;
 }
-int32_t DF_CALL df_harvest_partial_basalt(DFWorld* w,int32_t x,int32_t y,int32_t z){
+int32_t DF_CALL df_harvest_partial_basalt(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(!w->partial_rock_clearable(a))return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}auto ns=w->neighbors(a);for(int k=0;k<4;++k)if(w->basalt_face(ns[k])&&w->harvest_basalt(a,ns[k])){if(w->recording)w->journal.push_back({w->s.tick,150,x,y,z});return 0;}return -2;}catch(...){return -3;}
 }
@@ -8071,32 +8111,32 @@ int32_t DF_CALL df_get_structural_strength_stats(const DFWorld* w,uint64_t* fail
  if(!w||!failures||!buriedHeatLost||!weakenedKits)return -1;if(!w->coupledStrength)return -2;
  *failures=w->thermalFailures;*buriedHeatLost=w->buriedThermalLost;*weakenedKits=w->thermalWeakening.size();return 0;
 }
-int32_t DF_CALL df_enable_scheduling_closure(DFWorld* w){
+int32_t DF_CALL df_enable_scheduling_closure(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->schedulingClosure)return 0;if(!w->impactRecovery)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,143,0,0,0});}w->schedulingClosure=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_impact_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_impact_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->impactRecovery)return 0;if(!w->hazardEvacuation||!w->fatalRecovery)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,142,0,0,0});}w->impactRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_hazard_evacuation(DFWorld* w){
+int32_t DF_CALL df_enable_hazard_evacuation(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->hazardEvacuation)return 0;if(!w->egressDemolition)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,141,0,0,0});}w->hazardEvacuation=true;return 0;}catch(...){return -3;}
 }
 int32_t DF_CALL df_copy_evacuation_route(const DFWorld* w,uint32_t worker,DFPoint* out,int32_t cap){
  if(!w||!worker||worker>w->dwarves.size()||cap<0||(!out&&cap))return -1;if(!w->hazardEvacuation)return -2;auto it=w->evacuationRoutes.find(worker);if(it==w->evacuationRoutes.end())return 0;int n=int(it->second.size());if(!out)return n;if(cap<n)return -1;for(int i=0;i<n;++i){auto p=w->pos(it->second[i]);out[i]={p[0],p[1],p[2]};}return n;
 }
-int32_t DF_CALL df_enable_fatal_recovery(DFWorld* w){
+int32_t DF_CALL df_enable_fatal_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;if(w->fatalRecovery)return 0;if(!w->generalReconstruction)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,140,0,0,0});}w->fatalRecovery=true;return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_queue_structural_demolition(DFWorld* w,int32_t x,int32_t y,int32_t z){
+int32_t DF_CALL df_queue_structural_demolition(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(!w->scheduledDemolition)return -2;
  int recipe=0,uid=0;if(df_get_construction_provenance(w,x,y,z,&recipe,&uid)!=2)return -2;
  if(w->demolitionJobs.count(a))return 0;if(w->demolitionJobs.size()>=DFWorld::demolitionLimit)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->demolitionJobs.emplace(a,DFWorld::DemolitionJob{recipe,uid});if(w->recording)w->journal.push_back({w->s.tick,131,a,0,0});return 0;}catch(...){return -3;}
 }
-int32_t DF_CALL df_cancel_structural_demolition(DFWorld* w,int32_t x,int32_t y,int32_t z){
+int32_t DF_CALL df_cancel_structural_demolition(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(!w->scheduledDemolition)return -2;if(!w->demolitionJobs.count(a))return 0;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->demolitionJobs.erase(a);if(w->recording)w->journal.push_back({w->s.tick,132,a,0,0});return 0;}catch(...){return -3;}
 }
@@ -8126,9 +8166,9 @@ int32_t DF_CALL df_page_structural_site_history(const DFWorld* w,int32_t x,int32
  for(;i<w->structuralEvents.size()&&copied<cap;++i){const auto& e=w->structuralEvents[i];if(e.x==x&&e.y==y&&e.z==z)out[copied++]=e;}
  *next=uint32_t(i);*omitted=w->historyOmitted;return copied;
 }
-int32_t DF_CALL df_designate_stockpile(DFWorld* w,int32_t x,int32_t y,int32_t z){if(!w)return -1;if(w->structuralEnabled)return -2;if(w->fluidEnabled&&!w->populatedFluid)return -2;int a=w->index(x,y,z);if(a<0)return -1;if(!w->pass(a)||w->builds.count(a)||w->workshops.count(a)||w->farms.count(a))return -2;if(w->stockpiles.count(a))return 0;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->stockpiles.insert(a);w->free_destination_insert(a);if(w->recording)w->journal.push_back({w->s.tick,7,x,y,z});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_designate_stockpile(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->structuralEnabled)return -2;if(w->fluidEnabled&&!w->populatedFluid)return -2;int a=w->index(x,y,z);if(a<0)return -1;if(!w->pass(a)||w->builds.count(a)||w->workshops.count(a)||w->farms.count(a))return -2;if(w->stockpiles.count(a))return 0;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->stockpiles.insert(a);w->free_destination_insert(a);if(w->recording)w->journal.push_back({w->s.tick,7,x,y,z});return 0;}catch(...){return -3;}}
 // Structural loose objects are isolated from the economy until its compatibility stage.
-int32_t DF_CALL df_supply_structural_item(DFWorld* w,int32_t type,int32_t x,int32_t y,int32_t z){
+int32_t DF_CALL df_supply_structural_item(DFWorld* w,int32_t type,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();
  if(!w||type<1||type>11)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->terrain_footprint_reserved(a))return -2;
  if(!w->structuralEnabled||!w->pass(a)||!w->item_room())return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
@@ -8136,32 +8176,32 @@ int32_t DF_CALL df_supply_structural_item(DFWorld* w,int32_t type,int32_t x,int3
  if(w->recording)w->journal.push_back({w->s.tick,67,type,a,0});return 0;}catch(...){return -3;}
 }
 int32_t DF_CALL df_copy_items(const DFWorld* w,DFItem* out,int32_t cap){if(!w||cap<0)return -1;int n=0;for(auto& v:w->items)if(v.state!=4)++n;if(!out)return n;if(cap<n)return -1;int j=0;for(size_t i=0;i<w->items.size();++i){auto& v=w->items[i];if(v.state==4)continue;auto p=w->pos(v.tile);out[j++]={w->public_id(int(i)),v.type,1,p[0],p[1],p[2],(w->structuralEnabled&&w->solid(v.tile))?10:v.state,v.worker,v.destination};}return n;}
-int32_t DF_CALL df_designate_wall(DFWorld* w,int32_t x,int32_t y,int32_t z){if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->stockpiles.empty()||!w->buildable(a))return -2;try{if(w->builds.count(a))return 0;if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->builds.emplace(a,DFWorld::Build{});if(w->recording)w->journal.push_back({w->s.tick,8,x,y,z});return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_cancel_wall(DFWorld* w,int32_t x,int32_t y,int32_t z){if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;auto it=w->builds.find(a);if(it==w->builds.end())return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}if(it->second.worker)w->release_build(it->second.worker-1);w->builds.erase(it);if(w->recording)w->journal.push_back({w->s.tick,9,x,y,z});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_designate_wall(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->stockpiles.empty()||!w->buildable(a))return -2;try{if(w->builds.count(a))return 0;if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->builds.emplace(a,DFWorld::Build{});if(w->recording)w->journal.push_back({w->s.tick,8,x,y,z});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_cancel_wall(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;auto it=w->builds.find(a);if(it==w->builds.end())return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}if(it->second.worker)w->release_build(it->second.worker-1);w->builds.erase(it);if(w->recording)w->journal.push_back({w->s.tick,9,x,y,z});return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_copy_construction(const DFWorld* w,DFConstruction* out,int32_t cap){if(!w||cap<0)return -1;int n=int(w->builds.size());if(!out)return n;if(cap<n)return -1;int j=0;for(auto& e:w->builds){auto p=w->pos(e.first);auto& b=e.second;out[j++]={e.first,p[0],p[1],p[2],b.worker,w->public_id(b.item),b.progress,recipes[b.kind].ticks,b.kind};}return n;}
 
-int32_t DF_CALL df_designate_stonework(DFWorld* w,int32_t x,int32_t y,int32_t z){if(!w)return -1;if(w->structuralEnabled)return -2;int a=w->index(x,y,z);if(a<0)return -1;if(w->workshops.count(a))return 0;if(w->stockpiles.empty()||!w->buildable(a)||w->builds.count(a))return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->workshops.insert(a);if(w->recording)w->journal.push_back({w->s.tick,10,x,y,z});return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_queue_stone_block(DFWorld* w,int32_t x,int32_t y,int32_t z){if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(!w->workshops.count(a)||w->builds.count(a))return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}DFWorld::Build b{};b.kind=1;w->builds.emplace(a,b);if(w->recording)w->journal.push_back({w->s.tick,11,x,y,z});return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_queue_masonry_kit(DFWorld* w,int32_t x,int32_t y,int32_t z){if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(!w->workshops.count(a)||w->builds.count(a))return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}DFWorld::Build b{};b.kind=2;w->builds.emplace(a,b);if(w->recording)w->journal.push_back({w->s.tick,12,x,y,z});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_designate_stonework(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->structuralEnabled)return -2;int a=w->index(x,y,z);if(a<0)return -1;if(w->workshops.count(a))return 0;if(w->stockpiles.empty()||!w->buildable(a)||w->builds.count(a))return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->workshops.insert(a);if(w->recording)w->journal.push_back({w->s.tick,10,x,y,z});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_queue_stone_block(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(!w->workshops.count(a)||w->builds.count(a))return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}DFWorld::Build b{};b.kind=1;w->builds.emplace(a,b);if(w->recording)w->journal.push_back({w->s.tick,11,x,y,z});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_queue_masonry_kit(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(!w->workshops.count(a)||w->builds.count(a))return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}DFWorld::Build b{};b.kind=2;w->builds.emplace(a,b);if(w->recording)w->journal.push_back({w->s.tick,12,x,y,z});return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_get_recipe(int32_t kind, DFRecipe* out){if(!out||kind<1||kind==5||kind>7)return -1;auto r=recipes[kind];*out={kind,r.first,r.second,r.output,r.ticks};return 0;}
 static int queue_metal(DFWorld* w,int x,int y,int z,int kind){if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(!w->workshops.count(a)||w->builds.count(a))return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}DFWorld::Build b{};b.kind=kind;w->builds.emplace(a,b);if(w->recording)w->journal.push_back({w->s.tick,kind>=6?kind+14:kind+10,x,y,z});return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_queue_smelting(DFWorld* w,int32_t x,int32_t y,int32_t z){return queue_metal(w,x,y,z,3);}
-int32_t DF_CALL df_queue_forging(DFWorld* w,int32_t x,int32_t y,int32_t z){return queue_metal(w,x,y,z,4);}
+int32_t DF_CALL df_queue_smelting(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();return queue_metal(w,x,y,z,3);}
+int32_t DF_CALL df_queue_forging(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();return queue_metal(w,x,y,z,4);}
 // World editor: provision a coal deposit on a solid, undesignated tile in physical mode.
-int32_t DF_CALL df_set_coal_deposit(DFWorld* w,int32_t x,int32_t y,int32_t z){if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->stockpiles.empty()||!w->solid(a)||w->tiles[a].designation)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->tiles[a].ore=2;w->tiles.changed(a);if(w->recording)w->journal.push_back({w->s.tick,15,x,y,z});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_set_coal_deposit(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->stockpiles.empty()||!w->solid(a)||w->tiles[a].designation)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->tiles[a].ore=2;w->tiles.changed(a);if(w->recording)w->journal.push_back({w->s.tick,15,x,y,z});return 0;}catch(...){return -3;}}
 const char* DF_CALL df_material_name(int32_t id){static constexpr const char* names[]={nullptr,"Raw stone","Iron ore","Stone block","Masonry kit","Coal","Iron bar","Pickaxe","Crop seed","Crop","Prepared meal","Brewed drink"};return id>=1&&id<=11?names[id]:nullptr;}
-int32_t DF_CALL df_queue_recipe(DFWorld* w,int32_t kind,int32_t x,int32_t y,int32_t z){switch(kind){case 1:return df_queue_stone_block(w,x,y,z);case 2:return df_queue_masonry_kit(w,x,y,z);case 3:return df_queue_smelting(w,x,y,z);case 4:return df_queue_forging(w,x,y,z);case 6:case 7:return queue_metal(w,x,y,z,kind);default:return -1;}}
-int32_t DF_CALL df_enable_physical_nutrition(DFWorld* w){if(!w)return -1;if(w->stockpiles.empty())return -2;if(w->physicalNutrition)return 0;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->physicalNutrition=true;if(w->recording)w->journal.push_back({w->s.tick,19,0,0,0});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_queue_recipe(DFWorld* w,int32_t kind,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();switch(kind){case 1:return df_queue_stone_block(w,x,y,z);case 2:return df_queue_masonry_kit(w,x,y,z);case 3:return df_queue_smelting(w,x,y,z);case 4:return df_queue_forging(w,x,y,z);case 6:case 7:return queue_metal(w,x,y,z,kind);default:return -1;}}
+int32_t DF_CALL df_enable_physical_nutrition(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->stockpiles.empty())return -2;if(w->physicalNutrition)return 0;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->physicalNutrition=true;if(w->recording)w->journal.push_back({w->s.tick,19,0,0,0});return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_get_nutrition_stats(const DFWorld* w,DFNutritionStats* out){if(!w||!out)return -1;*out={};for(auto& d:w->dwarves)if(d.health){++out->alive;out->hungry+=d.food<3000;out->thirsty+=d.drink<3000;out->critical_food+=d.food<1000;out->critical_drink+=d.drink<500;}out->crops=int(w->materialAvailable[9].size());out->meals=int(w->materialAvailable[10].size());out->drinks=int(w->materialAvailable[11].size());for(int id:w->nutrition)out->nutrition_reserved+=id>=0;for(auto& e:w->builds){out->planting_orders+=e.second.kind==5;out->cooking_orders+=e.second.kind==6;out->brewing_orders+=e.second.kind==7;}return 0;}
-int32_t DF_CALL df_supply_provision(DFWorld* w,int32_t type,int32_t x,int32_t y,int32_t z){if(!w||type<10||type>11)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->s.tick||w->stockpiles.empty()||!w->pass(a)||!w->item_room())return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->create_loose(type,a);if(w->recording)w->journal.push_back({w->s.tick,type+12,x,y,z});return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_set_auto_production(DFWorld* w,int32_t kind,int32_t x,int32_t y,int32_t z){if(!w||kind<0||(kind!=0&&(kind<5||kind>7)))return -1;int a=w->index(x,y,z);if(a<0)return -1;if(kind&&!w->station(a,kind))return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}if(kind)w->automation[a]=kind;else w->automation.erase(a);if(w->recording)w->journal.push_back({w->s.tick,kind?kind+20:24,x,y,z});return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_long_horizon(DFWorld* w){if(!w)return -1;if(!w->physicalNutrition)return -2;if(w->longHorizon)return 0;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->longHorizon=true;if(w->recording)w->journal.push_back({w->s.tick,28,0,0,0});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_supply_provision(DFWorld* w,int32_t type,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();if(!w||type<10||type>11)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->s.tick||w->stockpiles.empty()||!w->pass(a)||!w->item_room())return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->create_loose(type,a);if(w->recording)w->journal.push_back({w->s.tick,type+12,x,y,z});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_set_auto_production(DFWorld* w,int32_t kind,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();if(!w||kind<0||(kind!=0&&(kind<5||kind>7)))return -1;int a=w->index(x,y,z);if(a<0)return -1;if(kind&&!w->station(a,kind))return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}if(kind)w->automation[a]=kind;else w->automation.erase(a);if(w->recording)w->journal.push_back({w->s.tick,kind?kind+20:24,x,y,z});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_long_horizon(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(!w->physicalNutrition)return -2;if(w->longHorizon)return 0;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->longHorizon=true;if(w->recording)w->journal.push_back({w->s.tick,28,0,0,0});return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_get_economy_stats(const DFWorld* w,DFEconomyStats* out){if(!w||!out)return -1;*out={};out->enabled=w->longHorizon;out->allocated=uint32_t(w->items.size());out->retired=uint32_t(w->retired.size());out->live=out->allocated-out->retired;out->last_id=w->nextUid-1;out->reused=w->reused;out->harvested=w->harvested;out->food_consumed=w->foodConsumed;out->drink_consumed=w->drinkConsumed;for(int i=0;i<8;++i)out->completed[i]=w->completed[i];return 0;}
 int32_t DF_CALL df_physical_nutrition(const DFWorld* w){return w?int(w->physicalNutrition):-1;}
 // Farming: seed provisioning is an explicit scenario/editor input.
-int32_t DF_CALL df_designate_farm(DFWorld* w,int32_t x,int32_t y,int32_t z){if(!w)return -1;if(w->structuralEnabled)return -2;int a=w->index(x,y,z);if(a<0)return -1;if(w->farms.count(a))return 0;if(w->stockpiles.empty()||!w->buildable(a)||w->builds.count(a))return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->farms.emplace(a,DFWorld::Farm{});if(w->recording)w->journal.push_back({w->s.tick,16,x,y,z});return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_supply_seed(DFWorld* w,int32_t x,int32_t y,int32_t z){if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->stockpiles.empty()||!w->pass(a)||!w->item_room())return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->create_loose(8,a);if(w->recording)w->journal.push_back({w->s.tick,17,x,y,z});return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_queue_plant(DFWorld* w,int32_t x,int32_t y,int32_t z){if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;auto f=w->farms.find(a);if(f==w->farms.end()||f->second.item>=0||w->builds.count(a))return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}DFWorld::Build b{};b.kind=5;w->builds.emplace(a,b);if(w->recording)w->journal.push_back({w->s.tick,18,x,y,z});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_designate_farm(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->structuralEnabled)return -2;int a=w->index(x,y,z);if(a<0)return -1;if(w->farms.count(a))return 0;if(w->stockpiles.empty()||!w->buildable(a)||w->builds.count(a))return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->farms.emplace(a,DFWorld::Farm{});if(w->recording)w->journal.push_back({w->s.tick,16,x,y,z});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_supply_seed(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->stockpiles.empty()||!w->pass(a)||!w->item_room())return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->create_loose(8,a);if(w->recording)w->journal.push_back({w->s.tick,17,x,y,z});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_queue_plant(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;auto f=w->farms.find(a);if(f==w->farms.end()||f->second.item>=0||w->builds.count(a))return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}DFWorld::Build b{};b.kind=5;w->builds.emplace(a,b);if(w->recording)w->journal.push_back({w->s.tick,18,x,y,z});return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_get_crop(int32_t kind,DFCrop* out){if(kind!=1||!out)return -1;*out={1,8,9,recipes[5].ticks,DFWorld::growthTicks,1,1};return 0;}
 int32_t DF_CALL df_copy_farms(const DFWorld* w,DFFarm* out,int32_t cap){if(!w||cap<0)return -1;int n=int(w->farms.size());if(!out)return n;if(cap<n)return -1;int j=0;for(auto& e:w->farms){auto p=w->pos(e.first);out[j++]={e.first,p[0],p[1],p[2],e.second.item>=0?2:w->builds.count(e.first)?1:0,e.second.remaining,w->public_id(e.second.item)};}return n;}
 int32_t DF_CALL df_copy_workshops(const DFWorld* w,DFPoint* out,int32_t cap){if(!w||cap<0)return -1;int n=int(w->workshops.size());if(!out)return n;if(cap<n)return -1;int j=0;for(int a:w->workshops){auto p=w->pos(a);out[j++]={p[0],p[1],p[2]};}return n;}
@@ -8178,7 +8218,7 @@ int32_t DF_CALL df_plan_route(DFWorld* w,DFPoint a,DFPoint b,uint32_t limit,DFPo
  for(int i=0;i<n;++i){auto p=w->pos(path[i]);out[i]={p[0],p[1],p[2]};}return n;
  }catch(...){return -3;}}
 int32_t DF_CALL df_connected(DFWorld* w,int32_t ax,int32_t ay,int32_t az,int32_t bx,int32_t by,int32_t bz){if(!w)return -1;int a=w->index(ax,ay,az),b=w->index(bx,by,bz);if(a<0||b<0)return -1;try{return w->connected(a,b)?1:0;}catch(...){return -3;}}
-int32_t DF_CALL df_cancel_mine(DFWorld* w,int32_t x,int32_t y,int32_t z){if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(!w->designated.count(a))return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->designated.erase(a);auto it=w->owners.find(a);if(it!=w->owners.end())w->release(it->second);w->remove_offer(a);w->tiles[a].designation=0;w->tiles.changed(a);if(w->recording)w->journal.push_back({w->s.tick,4,x,y,z});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_cancel_mine(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(!w->designated.count(a))return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->designated.erase(a);auto it=w->owners.find(a);if(it!=w->owners.end())w->release(it->second);w->remove_offer(a);w->tiles[a].designation=0;w->tiles.changed(a);if(w->recording)w->journal.push_back({w->s.tick,4,x,y,z});return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_copy_job_details(const DFWorld* w,DFJobDetail* out,int32_t cap){if(!w||cap<0)return -1;int n=int(w->designated.size()+w->orders.size());if(!out)return n;if(cap<n)return -1;int i=0;for(int a:w->designated){auto p=w->pos(a);auto it=w->owners.find(a);int worker=0,progress=0;if(it!=w->owners.end()){worker=w->dwarves[it->second].id;progress=w->tasks[it->second].progress;}out[i++]={1,a,worker?(progress?2:1):0,worker,p[0],p[1],p[2],progress,w->tiles[a].hardness*10,1,-1};}int ordinal=0;for(auto& o:w->orders){out[i++]={2,ordinal++,o.progress?2:0,0,-1,-1,-1,o.progress,o.recipe==0?100:o.recipe==1?150:50,o.remaining,o.recipe};}return n;}
 int32_t DF_CALL df_get_work_stats(const DFWorld* w,DFWorkStats* out){if(!w||!out)return -1;*out=w->work;return 0;}
 int32_t DF_CALL df_copy_jobs(const DFWorld* w,DFJob* out,int32_t cap){if(!w||cap<0)return -1;if(!out)return int(w->designated.size());if(cap<int(w->designated.size()))return -1;int n=0;for(int a:w->designated){auto p=w->pos(a);auto it=w->owners.find(a);int worker=0,progress=0;if(it!=w->owners.end()){worker=w->dwarves[it->second].id;progress=w->tasks[it->second].progress;}out[n++]={a,p[0],p[1],p[2],worker,progress,w->tiles[a].hardness*10};}return n;}
@@ -9176,7 +9216,7 @@ DFWorld* DF_CALL df_create_profile(const DFConfig* c,uint32_t profile){
 }
 int32_t DF_CALL df_get_generation_profile(const DFWorld* w,uint32_t* out){if(!w||!out)return -1;*out=w->generationProfile;return 0;}
 void DF_CALL df_destroy(DFWorld* w){delete w;}
-int32_t DF_CALL df_step(DFWorld* w,uint32_t n){
+int32_t DF_CALL df_step(DFWorld* w,uint32_t n){if(w)w->schedulerGeneration.invalidate();
  if(!w||n>10000||n>UINT32_MAX-w->s.tick)return -1;
  try{while(n--){
   auto advance=[&](){if(w->automaticOverload){int rc=automatic_overload_boundary(w);if(rc)return rc;}w->tick();return 0;};
@@ -9204,8 +9244,8 @@ int32_t DF_CALL df_get_tile(const DFWorld* w,int32_t x,int32_t y,int32_t z,DFTil
 int32_t DF_CALL df_copy_layer(const DFWorld* w,int32_t z,DFTile* out,int32_t cap){if(!w||!out||z<0||z>=w->c.levels||cap<w->c.width*w->c.height)return -1;int n=w->c.width*w->c.height;for(int i=0;i<n;++i)out[i]=w->tiles[z*n+i];return n;}
 int32_t DF_CALL df_copy_dwarves(const DFWorld* w,DFDwarf* out,int32_t cap){if(!w||cap<int(w->dwarves.size())||(!out&&!w->dwarves.empty()))return -1;if(!w->dwarves.empty())std::copy(w->dwarves.begin(),w->dwarves.end(),out);return int(w->dwarves.size());}
 int32_t DF_CALL df_get_stats(const DFWorld* w,DFStats* out){if(!w||!out)return -1;*out=w->s;return 0;}
-int32_t DF_CALL df_designate_mine(DFWorld* w,int32_t x,int32_t y,int32_t z){if(!w)return -1;if(w->structuralEnabled)return -2;int i=w->index(x,y,z);if(i<0)return -1;if(!w->solid(i)||(w->phaseEnabled&&w->rock[i]))return -2;try{if(w->recording&&w->journal.size()>=1000000)return -2;if(w->recording)w->journal.reserve(w->journal.size()==w->journal.capacity()?std::max<size_t>(16,w->journal.size()*2):w->journal.capacity());w->designated.insert(i);w->offer(i);if(!w->tiles[i].designation){w->tiles[i].designation=1;w->tiles.changed(i);}if(w->recording)w->journal.push_back({w->s.tick,1,x,y,z});return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_set_stairs(DFWorld* w,int32_t x,int32_t y,int32_t z){if(!w)return -1;if(w->structuralEnabled&&!w->persistentRescue)return -2;int i=w->index(x,y,z);if(i<0)return -1;if(w->terrain_footprint_reserved(i))return -2;if(!w->pass(i)||w->construction_owned(i)||w->structuralStockpiles.count(i)||w->builds.count(i)||w->workshops.count(i)||w->farms.count(i))return -2;try{if(w->recording&&w->journal.size()>=1000000)return -2;if(w->recording)w->journal.reserve(w->journal.size()==w->journal.capacity()?std::max<size_t>(16,w->journal.size()*2):w->journal.capacity());if(!w->tiles[i].stairs){w->tiles[i].stairs=1;w->tiles.changed(i);w->topology_added(i);if(w->structuralEnabled)w->structural_restart();w->wake_access_on_edit(i);}w->cancel_unsafe_access();if(w->recording)w->journal.push_back({w->s.tick,2,x,y,z});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_designate_mine(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->structuralEnabled)return -2;int i=w->index(x,y,z);if(i<0)return -1;if(!w->solid(i)||(w->phaseEnabled&&w->rock[i]))return -2;try{if(w->recording&&w->journal.size()>=1000000)return -2;if(w->recording)w->journal.reserve(w->journal.size()==w->journal.capacity()?std::max<size_t>(16,w->journal.size()*2):w->journal.capacity());w->designated.insert(i);w->offer(i);if(!w->tiles[i].designation){w->tiles[i].designation=1;w->tiles.changed(i);}if(w->recording)w->journal.push_back({w->s.tick,1,x,y,z});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_set_stairs(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->structuralEnabled&&!w->persistentRescue)return -2;int i=w->index(x,y,z);if(i<0)return -1;if(w->terrain_footprint_reserved(i))return -2;if(!w->pass(i)||w->construction_owned(i)||w->structuralStockpiles.count(i)||w->builds.count(i)||w->workshops.count(i)||w->farms.count(i))return -2;try{if(w->recording&&w->journal.size()>=1000000)return -2;if(w->recording)w->journal.reserve(w->journal.size()==w->journal.capacity()?std::max<size_t>(16,w->journal.size()*2):w->journal.capacity());if(!w->tiles[i].stairs){w->tiles[i].stairs=1;w->tiles.changed(i);w->topology_added(i);if(w->structuralEnabled)w->structural_restart();w->wake_access_on_edit(i);}w->cancel_unsafe_access();if(w->recording)w->journal.push_back({w->s.tick,2,x,y,z});return 0;}catch(...){return -3;}}
 // Terrain editing primitives: no resource cost; not autonomous construction.
 static int32_t remove_stairs_unchecked(DFWorld* w,int32_t x,int32_t y,int32_t z){
  if(!w)return -1;
@@ -9217,7 +9257,7 @@ static int32_t remove_stairs_unchecked(DFWorld* w,int32_t x,int32_t y,int32_t z)
  return 0;}catch(...){return -3;}}
 // Natural geometry removal may recursively prune both directional halves.
 // Keep terrain, topology and journal publication inside one rollback boundary.
-int32_t DF_CALL df_remove_stairs(DFWorld* w,int32_t x,int32_t y,int32_t z){
+int32_t DF_CALL df_remove_stairs(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();
  if(!w||!w->stagedTerrainRecovery||w->naturalStairs.empty())return remove_stairs_unchecked(w,x,y,z);
  int a=w->index(x,y,z);if(a<0||w->terrain_footprint_reserved(a)||(!w->naturalStairs.count(a)&&!w->naturalStairs.count(w->neighbors(a)[4])))return remove_stairs_unchecked(w,x,y,z);
  try{DFWorld backup(*w);
@@ -9226,7 +9266,7 @@ int32_t DF_CALL df_remove_stairs(DFWorld* w,int32_t x,int32_t y,int32_t z){
   int rc=remove_stairs_unchecked(w,x,y,z);if(rc)*w=std::move(backup);return rc;
  }catch(...){return -3;}
 }
-int32_t DF_CALL df_place_wall(DFWorld* w,int32_t x,int32_t y,int32_t z){
+int32_t DF_CALL df_place_wall(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;
  int a=w->index(x,y,z);if(a<0)return -1;if(w->terrain_footprint_reserved(a))return -2;
  if(!w->pass(a)||(w->thermalEnabled&&(w->magma[a]||(w->phaseEnabled&&(w->steam[a]||w->rock[a]))))||w->tiles[a].stairs||w->tiles[a].water||w->stockpiles.count(a)||w->structuralStockpiles.count(a)||w->builds.count(a)||w->workshops.count(a)||w->farms.count(a))return -2;
@@ -9237,17 +9277,17 @@ int32_t DF_CALL df_place_wall(DFWorld* w,int32_t x,int32_t y,int32_t z){
  auto& t=w->tiles[a];t.material=1;t.hardness=5;t.ore=0;w->tiles.changed(a);w->topology_removed(a);w->structural_restart();
  w->wake_access_on_edit(a);w->cancel_unsafe_access();if(w->recording)w->journal.push_back({w->s.tick,6,x,y,z});
  return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_queue_production(DFWorld* w,int32_t r,int32_t q){if(!w||r<0||r>2||q<1||q>1000)return -1;if(w->structuralEnabled)return -2;if(w->s.pending>10000-q)return -2;try{if(w->recording&&w->journal.size()>=1000000)return -2;if(w->recording)w->journal.reserve(w->journal.size()==w->journal.capacity()?std::max<size_t>(16,w->journal.size()*2):w->journal.capacity());w->orders.push_back({r,q,0});w->s.pending+=q;if(w->recording)w->journal.push_back({w->s.tick,3,r,q,0});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_queue_production(DFWorld* w,int32_t r,int32_t q){if(w)w->schedulerGeneration.invalidate();if(!w||r<0||r>2||q<1||q>1000)return -1;if(w->structuralEnabled)return -2;if(w->s.pending>10000-q)return -2;try{if(w->recording&&w->journal.size()>=1000000)return -2;if(w->recording)w->journal.reserve(w->journal.size()==w->journal.capacity()?std::max<size_t>(16,w->journal.size()*2):w->journal.capacity());w->orders.push_back({r,q,0});w->s.pending+=q;if(w->recording)w->journal.push_back({w->s.tick,3,r,q,0});return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_chunk_revisions(const DFWorld* w,uint64_t* out,int32_t cap){if(!w||!out||cap<int(w->tiles.revisions.size()))return -1;std::copy(w->tiles.revisions.begin(),w->tiles.revisions.end(),out);return int(w->tiles.revisions.size());}
-int32_t DF_CALL df_journal_begin(DFWorld* w){if(!w)return -1;w->journal.clear();w->recording=true;return 0;}
+int32_t DF_CALL df_journal_begin(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;w->journal.clear();w->recording=true;return 0;}
 int32_t DF_CALL df_journal_count(const DFWorld* w){return !w?-1:int(w->journal.size());}
 int32_t DF_CALL df_journal_copy(const DFWorld* w,DFCommand* out,int32_t cap){if(!w||cap<int(w->journal.size())||(!out&&!w->journal.empty()))return -1;if(!w->journal.empty())std::copy(w->journal.begin(),w->journal.end(),out);return int(w->journal.size());}
-int32_t DF_CALL df_enable_hydrology(DFWorld* w){if(!w)return -1;if(w->structuralEnabled)return -2;if(w->fluidEnabled)return 0;if(!w->dwarves.empty()||!w->stockpiles.empty())return -2;try{for(size_t i=0;i<w->tiles.size();++i)if(w->tiles[i].water)return -2;if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->fluidEnabled=true;if(w->recording)w->journal.push_back({w->s.tick,29,0,0,0});return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_populated_hydrology(DFWorld* w){if(!w)return -1;if(w->structuralEnabled)return -2;if(w->populatedFluid)return 0;if(w->fluidEnabled)return -2;try{for(size_t i=0;i<w->tiles.size();++i)if(w->tiles[i].water)return -2;if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->populatedFluid=w->fluidEnabled=true;if(w->recording)w->journal.push_back({w->s.tick,33,0,0,0});return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_unrestricted_hydrology(DFWorld* w){if(!w)return -1;if(w->unrestrictedFluid)return 0;if(w->structuralEnabled&&(!w->surfaceGravity||w->s.tick))return -2;if(w->fluidEnabled&&!w->populatedFluid)return -2;try{if(!w->fluidEnabled)for(size_t i=0;i<w->tiles.size();++i)if(w->tiles[i].water)return -2;if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->unrestrictedFluid=w->populatedFluid=w->fluidEnabled=true;w->protectedWater.clear();if(w->recording)w->journal.push_back({w->s.tick,40,0,0,0});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_hydrology(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->structuralEnabled)return -2;if(w->fluidEnabled)return 0;if(!w->dwarves.empty()||!w->stockpiles.empty())return -2;try{for(size_t i=0;i<w->tiles.size();++i)if(w->tiles[i].water)return -2;if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->fluidEnabled=true;if(w->recording)w->journal.push_back({w->s.tick,29,0,0,0});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_populated_hydrology(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->structuralEnabled)return -2;if(w->populatedFluid)return 0;if(w->fluidEnabled)return -2;try{for(size_t i=0;i<w->tiles.size();++i)if(w->tiles[i].water)return -2;if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->populatedFluid=w->fluidEnabled=true;if(w->recording)w->journal.push_back({w->s.tick,33,0,0,0});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_unrestricted_hydrology(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->unrestrictedFluid)return 0;if(w->structuralEnabled&&(!w->surfaceGravity||w->s.tick))return -2;if(w->fluidEnabled&&!w->populatedFluid)return -2;try{if(!w->fluidEnabled)for(size_t i=0;i<w->tiles.size();++i)if(w->tiles[i].water)return -2;if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->unrestrictedFluid=w->populatedFluid=w->fluidEnabled=true;w->protectedWater.clear();if(w->recording)w->journal.push_back({w->s.tick,40,0,0,0});return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_get_flood_stats(const DFWorld* w,DFFloodStats* out){if(!w||!out)return -1;*out={};out->enabled=w->unrestrictedFluid;for(auto& d:w->dwarves)if(d.health){int depth=w->tiles[w->index(d.x,d.y,d.z)].water;out->endangered+=depth>=5;out->submerged+=depth==7;}for(auto& v:w->items)if(v.state!=4&&w->tiles[v.tile].water==7)++out->submerged_items;for(auto& f:w->farms)out->wet_farms+=w->tiles[f.first].water>0;for(auto t:w->workshops)out->flooded_workshops+=w->tiles[t].water==7;for(auto t:w->stockpiles)out->flooded_stockpiles+=w->tiles[t].water==7;return 0;}
-int32_t DF_CALL df_set_hydraulic_boundary(DFWorld* w,int32_t kind,int32_t x,int32_t y,int32_t z){if(!w||kind<0||kind>4)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->terrain_footprint_reserved(a))return -2;if(!w->fluidEnabled||(w->structuralEnabled&&kind)||(w->thermalEnabled&&((kind!=0&&kind!=3&&!w->vaporTransport)||(kind==3&&(w->magma[a]||(w->phaseEnabled&&(w->steam[a]||w->rock[a]))))))||(kind&&w->tiles[a].material!=0)||(kind&&!w->hydraulic.count(a)&&w->hydraulic.size()>=4096)||(kind==3&&w->tiles[a].water)||(kind==4&&w->neighbors(a)[5]<0))return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}if(kind)w->hydraulic[a]=DFWorld::hydraulic_value(kind);else w->hydraulic.erase(a);if(w->recording)w->journal.push_back({w->s.tick,34+kind,x,y,z});return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_seed_geological_reservoirs(DFWorld* w){
+int32_t DF_CALL df_set_hydraulic_boundary(DFWorld* w,int32_t kind,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();if(!w||kind<0||kind>4)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->terrain_footprint_reserved(a))return -2;if(!w->fluidEnabled||(w->structuralEnabled&&kind)||(w->thermalEnabled&&((kind!=0&&kind!=3&&!w->vaporTransport)||(kind==3&&(w->magma[a]||(w->phaseEnabled&&(w->steam[a]||w->rock[a]))))))||(kind&&w->tiles[a].material!=0)||(kind&&!w->hydraulic.count(a)&&w->hydraulic.size()>=4096)||(kind==3&&w->tiles[a].water)||(kind==4&&w->neighbors(a)[5]<0))return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}if(kind)w->hydraulic[a]=DFWorld::hydraulic_value(kind);else w->hydraulic.erase(a);if(w->recording)w->journal.push_back({w->s.tick,34+kind,x,y,z});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_seed_geological_reservoirs(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;
  if(w->thermalEnabled||w->generationProfile!=1||!w->fluidEnabled||w->unrestrictedFluid||w->s.tick||w->waterAdded||w->waterRemoved||!w->wet.empty()||!w->hydraulic.empty())return -2;
  try{w->refresh_water_protection();std::vector<uint8_t> seen(w->tiles.size());std::vector<int> q,fill;const size_t limit=16384;
@@ -9266,8 +9306,8 @@ int32_t DF_CALL df_seed_geological_reservoirs(DFWorld* w){
 }
 int32_t DF_CALL df_get_hydraulic_boundary(const DFWorld* w,int32_t x,int32_t y,int32_t z){if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;auto it=w->hydraulic.find(a);return it==w->hydraulic.end()?0:DFWorld::hydraulic_kind(it->second);}
 static int water_command(DFWorld* w,int x,int y,int z,int delta){if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if((w->thermalEnabled&&!w->phaseEnabled&&!w->coupledHeat)||!w->fluidEnabled||!w->water_cell(a)||w->tiles[a].water+delta<0||w->tiles[a].water+delta>7||(delta>0&&w->waterAdded==UINT64_MAX)||(delta<0&&w->waterRemoved==UINT64_MAX))return -2;try{w->refresh_water_protection();if(delta>0&&w->tiles[a].water>=w->water_capacity(a))return -2;if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}if(!w->boundary_water(a,delta))return -2;w->invalidate_water_routes();if(w->coupledHeat&&w->phaseEnabled)w->reconcile_coupled_heat();w->wake_access_on_edit(a);w->cancel_unsafe_access();if(w->recording)w->journal.push_back({w->s.tick,delta>0?30:31,x,y,z});return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_add_water(DFWorld* w,int32_t x,int32_t y,int32_t z){return water_command(w,x,y,z,1);}
-int32_t DF_CALL df_drain_water(DFWorld* w,int32_t x,int32_t y,int32_t z){return water_command(w,x,y,z,-1);}
+int32_t DF_CALL df_add_water(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();return water_command(w,x,y,z,1);}
+int32_t DF_CALL df_drain_water(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();return water_command(w,x,y,z,-1);}
 static int32_t fluid_excavate_unchecked(DFWorld* w,int32_t x,int32_t y,int32_t z){if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->terrain_footprint_reserved(a))return -2;if((!w->fluidEnabled&&!w->structuralEnabled)||!w->solid(a)||w->tiles[a].designation||(w->phaseEnabled&&w->rock[a]&&!w->coupledMagma))return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}// In item-enthalpy mode an explicit full-basalt excavation harvests one
  // raw-stone resource per solid voxel. Transfer its unit-capacity enthalpy
  // into the new item; the other six units of sensible capacity equilibrate
@@ -9367,7 +9407,7 @@ static bool remote_support_edit_requires_rollback(const DFWorld& w,int cell){
  }
  return false;
 }
-int32_t DF_CALL df_fluid_excavate(DFWorld* w,int32_t x,int32_t y,int32_t z){
+int32_t DF_CALL df_fluid_excavate(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();
  // A public support edit may interrupt a strict active terrain worker on
  // the subsequent gravity boundary. Do not leave partially published terrain,
  // reservations or journal on allocation failure in this full-mode scope.
@@ -9492,13 +9532,13 @@ int32_t DF_CALL df_fluid_excavate(DFWorld* w,int32_t x,int32_t y,int32_t z){
 }
 int32_t DF_CALL df_get_fluid_stats(const DFWorld* w,DFFluidStats* out){if(!w||!out)return -1;*out={w->fluidEnabled?1u:0u,w->fluidVolume,uint32_t(w->wet.size()),w->fluidProbes,w->waterAdded,w->waterRemoved};return 0;}
 // Initial thermal qualification deliberately excludes water and populations.
-int32_t DF_CALL df_enable_thermal(DFWorld* w){if(!w)return -1;if(w->automaticOverload||w->hydraulicDebrisBurial)return -2;if(w->thermalEnabled)return 0;
+int32_t DF_CALL df_enable_thermal(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->automaticOverload||w->hydraulicDebrisBurial)return -2;if(w->thermalEnabled)return 0;
  if(!w->fluidEnabled||w->populatedFluid||!w->dwarves.empty()||!w->stockpiles.empty()||!w->wet.empty())return -2;
  for(auto h:w->hydraulic)if(h.second!=2)return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}RollbackPages<uint32_t> heat(w->tiles.size(),DFWorld::ambientEnergy);RollbackPages<uint8_t> magma(w->tiles.size(),0);w->heat.swap(heat);w->magma.swap(magma);w->thermalEnergy=uint64_t(w->tiles.size())*DFWorld::ambientEnergy;w->thermalEnabled=true;if(w->recording)w->journal.push_back({w->s.tick,41,0,0,0});return 0;}catch(...){return -3;}}
 // Atomic initialization from a dry unrestricted hydrology world. Existing water
 // must be drained first, so the ambient-energy baseline remains exact.
-int32_t DF_CALL df_enable_populated_thermal(DFWorld* w){
+int32_t DF_CALL df_enable_populated_thermal(DFWorld* w){if(w)w->schedulerGeneration.invalidate();
  if(!w)return -1;
  if(w->populatedThermal)return 0;
  if(w->structuralEnabled||w->thermalEnabled||!w->unrestrictedFluid||!w->wet.empty())return -2;
@@ -9513,49 +9553,49 @@ int32_t DF_CALL df_enable_populated_thermal(DFWorld* w){
   return 0;
  }catch(...){return -3;}
 }
-int32_t DF_CALL df_enable_nutrition_recovery(DFWorld* w){if(!w)return -1;if(!w->safeThermalRoutes||!w->physicalNutrition)return -2;if(w->nutritionRecovery)return 0;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,52,0,0,0});}w->nutritionRecovery=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_environmental_telemetry(DFWorld* w){if(!w)return -1;if(!w->thermalHazards)return -2;if(w->telemetry)return 0;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,51,0,0,0});}w->telemetry=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_nutrition_recovery(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(!w->safeThermalRoutes||!w->physicalNutrition)return -2;if(w->nutritionRecovery)return 0;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,52,0,0,0});}w->nutritionRecovery=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_environmental_telemetry(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(!w->thermalHazards)return -2;if(w->telemetry)return 0;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,51,0,0,0});}w->telemetry=true;return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_get_environmental_stats(const DFWorld* w,DFEnvironmentalStats* out){if(!w||!out)return -1;if(!w->telemetry)return -2;*out=w->env;return 0;}
-int32_t DF_CALL df_enable_safe_thermal_routes(DFWorld* w){if(!w)return -1;if(!w->thermalHazards)return -2;if(w->safeThermalRoutes)return 0;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,50,0,0,0});}for(auto& r:w->routes)r=DFWorld::Route{};w->safeThermalRoutes=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_thermal_hazards(DFWorld* w){if(!w)return -1;if(w->coupledHeat)return 0;if(!w->populatedThermal)return -2;if(w->thermalHazards)return 0;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,49,0,0,0});}w->thermalHazards=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_safe_thermal_routes(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(!w->thermalHazards)return -2;if(w->safeThermalRoutes)return 0;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,50,0,0,0});}for(auto& r:w->routes)r=DFWorld::Route{};w->safeThermalRoutes=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_thermal_hazards(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->coupledHeat)return 0;if(!w->populatedThermal)return -2;if(w->thermalHazards)return 0;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,49,0,0,0});}w->thermalHazards=true;return 0;}catch(...){return -3;}}
 static int thermal_command(DFWorld* w,int kind,int x,int y,int z){if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(!w->thermalEnabled||(w->coupledHeat&&!w->coupledMagma&&(kind==43||kind==44)))return -2;
  uint32_t q=kind==42?800u:kind==43?(w->phaseEnabled?1800u:1400u):kind==44?uint32_t(w->temperature(a))+(w->phaseEnabled?400u:0u):800u;bool add=kind==42||kind==43;
  if((kind==43&&(!w->water_cell(a)||w->magma[a]>=w->magma_capacity(a)))||(kind==44&&!w->magma[a])||(add&&(w->heat[a]>DFWorld::maxThermalEnergy-q||w->energyAdded>UINT64_MAX-q-uint64_t(w->tiles.size())*DFWorld::ambientEnergy))||(!add&&w->heat[a]<q+w->latent(a)-(kind==44&&w->phaseEnabled?400u:0u))||(kind==43&&w->magmaAdded==UINT64_MAX)||(kind==44&&w->magmaRemoved==UINT64_MAX))return -2;
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->thermalActive.insert(a);if(add){w->heat[a]+=q;w->thermalEnergy+=q;w->energyAdded+=q;}else{w->heat[a]-=q;w->thermalEnergy-=q;w->energyRemoved+=q;}if(kind==43){++w->magma[a];++w->magmaVolume;++w->magmaAdded;}if(kind==44){--w->magma[a];--w->magmaVolume;++w->magmaRemoved;}w->thermal_touch(a);w->reconcile_coupled_heat();if(w->recording)w->journal.push_back({w->s.tick,kind,x,y,z});return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_add_heat(DFWorld* w,int32_t x,int32_t y,int32_t z){return thermal_command(w,42,x,y,z);}
-int32_t DF_CALL df_add_magma(DFWorld* w,int32_t x,int32_t y,int32_t z){return thermal_command(w,43,x,y,z);}
-int32_t DF_CALL df_drain_magma(DFWorld* w,int32_t x,int32_t y,int32_t z){return thermal_command(w,44,x,y,z);}
-int32_t DF_CALL df_remove_heat(DFWorld* w,int32_t x,int32_t y,int32_t z){return thermal_command(w,45,x,y,z);}
+int32_t DF_CALL df_add_heat(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();return thermal_command(w,42,x,y,z);}
+int32_t DF_CALL df_add_magma(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();return thermal_command(w,43,x,y,z);}
+int32_t DF_CALL df_drain_magma(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();return thermal_command(w,44,x,y,z);}
+int32_t DF_CALL df_remove_heat(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();return thermal_command(w,45,x,y,z);}
 int32_t DF_CALL df_get_thermal_tile(const DFWorld* w,int32_t x,int32_t y,int32_t z,DFThermalTile* out){if(!w||!out)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(!w->thermalEnabled)return -2;*out={w->heat[a],uint32_t(w->temperature(a)),w->magma[a]};return 0;}
 int32_t DF_CALL df_copy_thermal_layer(const DFWorld* w,int32_t z,DFThermalTile* out,int32_t cap){if(!w||!out||z<0||z>=w->c.levels||cap<w->c.width*w->c.height)return -1;if(!w->thermalEnabled)return -2;int n=w->c.width*w->c.height;for(int i=0;i<n;++i){int a=z*n+i;out[i]={w->heat[a],uint32_t(w->temperature(a)),w->magma[a]};}return n;}
 int32_t DF_CALL df_get_thermal_stats(const DFWorld* w,DFThermalStats* out){if(!w||!out)return -1;*out={w->thermalEnabled?1u:0u,w->thermalProbes,uint32_t(w->thermalActive.size()),w->magmaVolume,w->thermalEnergy,w->energyAdded,w->energyRemoved,w->magmaAdded,w->magmaRemoved};return 0;}
-int32_t DF_CALL df_enable_phases(DFWorld* w){if(!w)return -1;if(w->phaseEnabled)return 0;if(w->coupledHeat||!w->thermalEnabled||w->magmaVolume||w->fluidVolume)return -2;try{RollbackPages<uint8_t> a(w->tiles.size()),b(w->tiles.size());if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->steam.swap(a);w->rock.swap(b);w->phaseEnabled=true;if(w->recording)w->journal.push_back({w->s.tick,46,0,0,0});return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_vapor_transport(DFWorld* w){if(!w)return -1;if(w->vaporTransport)return 0;if(!w->phaseEnabled)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,47,0,0,0});}w->vaporTransport=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_phases(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->phaseEnabled)return 0;if(w->coupledHeat||!w->thermalEnabled||w->magmaVolume||w->fluidVolume)return -2;try{RollbackPages<uint8_t> a(w->tiles.size()),b(w->tiles.size());if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->steam.swap(a);w->rock.swap(b);w->phaseEnabled=true;if(w->recording)w->journal.push_back({w->s.tick,46,0,0,0});return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_vapor_transport(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->vaporTransport)return 0;if(!w->phaseEnabled)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,47,0,0,0});}w->vaporTransport=true;return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_get_phase_tile(const DFWorld* w,int32_t x,int32_t y,int32_t z,DFPhaseTile* out){if(!w||!out)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(!w->phaseEnabled)return -2;*out={uint32_t(w->tiles[a].water),w->magma[a],w->steam[a],w->rock[a],w->latent(a)};return 0;}
 int32_t DF_CALL df_copy_phase_layer(const DFWorld* w,int32_t z,DFPhaseTile* out,int32_t cap){if(!w||!out||z<0||z>=w->c.levels||cap<w->c.width*w->c.height)return -1;if(!w->phaseEnabled)return -2;int n=w->c.width*w->c.height;for(int i=0;i<n;++i){int a=z*n+i;out[i]={uint32_t(w->tiles[a].water),w->magma[a],w->steam[a],w->rock[a],w->latent(a)};}return n;}
 int32_t DF_CALL df_get_phase_stats(const DFWorld* w,DFPhaseStats* out){if(!w||!out)return -1;*out={};if(!w->phaseEnabled)return 0;uint64_t vapor=w->evaporated-w->condensed;uint64_t latent=800*vapor+400ull*w->magmaVolume;*out={1u,w->fluidVolume,w->magmaVolume,uint32_t(vapor),w->rockVolume,w->thermalEnergy-latent,latent,w->waterAdded-w->condensed,w->waterRemoved-w->evaporated,w->magmaAdded,w->magmaRemoved-w->rockVolume,w->evaporated,w->condensed};return 0;}
-int32_t DF_CALL df_enable_structural(DFWorld* w){if(!w)return -1;if(w->structuralEnabled)return 0;try{if(!w->structural_compatible())return -2;if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,53,0,0,0});}w->structuralEnabled=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_structural(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->structuralEnabled)return 0;try{if(!w->structural_compatible())return -2;if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,53,0,0,0});}w->structuralEnabled=true;return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_get_structural_stats(const DFWorld* w,DFStructuralStats* out){if(!w||!out)return -1;*out={};if(!w->structuralEnabled)return 0;try{auto support=w->structural_support();out->enabled=1;out->displacements=w->structuralMoves;for(size_t a=0;a<support.size();++a)if(w->solid(int(a))){if(support[a])++out->supported;else ++out->unsupported;}return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_incremental_structural(DFWorld* w){if(!w)return -1;if(w->incrementalStructural)return 0;if(!w->structuralEnabled)return -2;try{std::vector<uint8_t> marks(w->tiles.size());std::vector<int> frontier;frontier.reserve(w->tiles.size());if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,54,0,0,0});}w->structuralMarks=std::move(marks);w->structuralFrontier=std::move(frontier);w->incrementalStructural=true;w->structural_restart();return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_incremental_structural(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->incrementalStructural)return 0;if(!w->structuralEnabled)return -2;try{std::vector<uint8_t> marks(w->tiles.size());std::vector<int> frontier;frontier.reserve(w->tiles.size());if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,54,0,0,0});}w->structuralMarks=std::move(marks);w->structuralFrontier=std::move(frontier);w->incrementalStructural=true;w->structural_restart();return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_get_structural_schedule(const DFWorld* w,DFStructuralSchedule* out){if(!w||!out)return -1;*out={};if(w->incrementalStructural)*out={1,w->structuralStage,w->structuralOps,w->structuralCursor,uint32_t(w->structuralFrontier.size()-w->structuralHead)};return 0;}
-int32_t DF_CALL df_enable_populated_structural(DFWorld* w){if(!w)return -1;if(w->populatedStructural)return 0;if(w->structuralEnabled||w->dwarves.empty()||!w->structural_compatible(true))return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,55,0,0,0});}w->structuralEnabled=w->populatedStructural=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_populated_structural(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->populatedStructural)return 0;if(w->structuralEnabled||w->dwarves.empty()||!w->structural_compatible(true))return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,55,0,0,0});}w->structuralEnabled=w->populatedStructural=true;return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_get_structural_impact(const DFWorld* w,DFStructuralImpact* out){if(!w||!out)return -1;*out=w->impact;return 0;}
-int32_t DF_CALL df_enable_structural_evacuation(DFWorld* w){if(!w)return -1;if(w->structuralEvacuation)return 0;if(!w->populatedStructural||!w->incrementalStructural)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,56,0,0,0});}w->structuralEvacuation=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_structural_evacuation(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->structuralEvacuation)return 0;if(!w->populatedStructural||!w->incrementalStructural)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,56,0,0,0});}w->structuralEvacuation=true;return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_get_structural_escapes(const DFWorld* w,uint64_t* out){if(!w||!out)return -1;*out=w->structuralEscapes;return 0;}
-int32_t DF_CALL df_enable_structural_cooldown(DFWorld* w){if(!w)return -1;if(w->impactCooldown)return 0;if(!w->localizedStructural)return -2;try{std::vector<uint32_t> times(w->dwarves.size());if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,58,0,0,0});}w->lastImpact=std::move(times);w->impactCooldown=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_localized_structural(DFWorld* w){if(!w)return -1;if(w->localizedStructural)return 0;if(!w->populatedStructural||!w->incrementalStructural)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,57,0,0,0});}w->localizedStructural=true;w->structural_restart();return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_structural_cooldown(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->impactCooldown)return 0;if(!w->localizedStructural)return -2;try{std::vector<uint32_t> times(w->dwarves.size());if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,58,0,0,0});}w->lastImpact=std::move(times);w->impactCooldown=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_localized_structural(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->localizedStructural)return 0;if(!w->populatedStructural||!w->incrementalStructural)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,57,0,0,0});}w->localizedStructural=true;w->structural_restart();return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_get_deferred_collapse(const DFWorld* w,uint32_t* out){if(!w||!out)return -1;*out=uint32_t(w->deferredCollapse.size());return 0;}
-int32_t DF_CALL df_enable_burial(DFWorld* w){if(!w)return -1;if(w->burial)return 0;if(!w->impactCooldown)return -2;try{auto ledger=std::make_unique<fortress::BurialLedger>(uint32_t(w->dwarves.size()),uint32_t(w->tiles.size()));if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,59,0,0,0});}w->burial=std::move(ledger);return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_burial(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->burial)return 0;if(!w->impactCooldown)return -2;try{auto ledger=std::make_unique<fortress::BurialLedger>(uint32_t(w->dwarves.size()),uint32_t(w->tiles.size()));if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,59,0,0,0});}w->burial=std::move(ledger);return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_get_buried_count(const DFWorld* w,uint32_t* out){if(!w||!out)return -1;*out=w->burial?uint32_t(w->burial->size()):0;return 0;}
-int32_t DF_CALL df_enable_burial_survival(DFWorld* w){if(!w)return -1;if(w->burialSurvival)return 0;if(!w->burial)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,60,0,0,0});}w->burialSurvival=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_burial_survival(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->burialSurvival)return 0;if(!w->burial)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,60,0,0,0});}w->burialSurvival=true;return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_get_burial_stats(const DFWorld* w,DFBurialStats* out){if(!w||!out)return -1;*out=w->burialStats;return 0;}
 int32_t DF_CALL df_get_burial_worker(const DFWorld* w,uint32_t id,DFBurialWorker* out){if(!w||!out||!id||id>w->dwarves.size())return -1;const auto& d=w->dwarves[id-1];*out={id,uint32_t(w->burial&&w->burial->buried(id)),d.x,d.y,d.z,d.health};return 0;}
-int32_t DF_CALL df_enable_rescue(DFWorld* w){if(!w)return -1;if(w->rescueEnabled)return 0;if(!w->burialSurvival)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,61,0,0,0});}w->rescueEnabled=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_rescue_pathfinding(DFWorld* w){if(!w)return -1;if(w->rescuePathfinding)return 0;if(!w->rescueEnabled)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,62,0,0,0});}w->rescuePathfinding=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_concurrent_rescue(DFWorld* w){if(!w)return -1;if(w->concurrentRescue)return 0;if(!w->rescuePathfinding||w->rescueVictim)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,63,0,0,0});}w->concurrentRescue=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_persistent_rescue(DFWorld* w){if(!w)return -1;if(w->persistentRescue)return 0;if(!w->concurrentRescue)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,64,0,0,0});}w->persistentRescue=true;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_enable_adaptive_rescue(DFWorld* w){if(!w)return -1;if(!w->persistentRescue)return -2;if(w->adaptiveRescue)return 0;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,66,0,0,0});}w->adaptiveRescue=true;w->rescueQuietTicks=0;return 0;}catch(...){return -3;}}
-int32_t DF_CALL df_set_rescue_capacity(DFWorld* w,uint32_t capacity){if(!w)return -1;if(!w->persistentRescue||w->adaptiveRescue||!(capacity==8||capacity==16||capacity==32||capacity==64)||w->rescueJobs.size()>capacity)return -2;if(w->rescueCapacity==capacity)return 0;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,65,int32_t(capacity),0,0});}w->rescueCapacity=capacity;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_rescue(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->rescueEnabled)return 0;if(!w->burialSurvival)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,61,0,0,0});}w->rescueEnabled=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_rescue_pathfinding(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->rescuePathfinding)return 0;if(!w->rescueEnabled)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,62,0,0,0});}w->rescuePathfinding=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_concurrent_rescue(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->concurrentRescue)return 0;if(!w->rescuePathfinding||w->rescueVictim)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,63,0,0,0});}w->concurrentRescue=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_persistent_rescue(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(w->persistentRescue)return 0;if(!w->concurrentRescue)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,64,0,0,0});}w->persistentRescue=true;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_enable_adaptive_rescue(DFWorld* w){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(!w->persistentRescue)return -2;if(w->adaptiveRescue)return 0;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,66,0,0,0});}w->adaptiveRescue=true;w->rescueQuietTicks=0;return 0;}catch(...){return -3;}}
+int32_t DF_CALL df_set_rescue_capacity(DFWorld* w,uint32_t capacity){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;if(!w->persistentRescue||w->adaptiveRescue||!(capacity==8||capacity==16||capacity==32||capacity==64)||w->rescueJobs.size()>capacity)return -2;if(w->rescueCapacity==capacity)return 0;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,65,int32_t(capacity),0,0});}w->rescueCapacity=capacity;return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_get_concurrent_rescue_count(const DFWorld* w,uint32_t* out){if(!w||!out)return -1;if(!w->concurrentRescue)return -2;*out=uint32_t(w->rescueJobs.size());return 0;}
 int32_t DF_CALL df_get_rescue_search_ops(const DFWorld* w,uint32_t* out){if(!w||!out)return -1;if(!w->rescuePathfinding)return -2;*out=w->rescueSearchOps;return 0;}
 int32_t DF_CALL df_get_rescue_stats(const DFWorld* w,DFRescueStats* out){if(!w||!out)return -1;if(!w->rescueEnabled)return -2;*out={w->rescueRecovered,w->rescueVictim,w->rescueWorker,w->rescueProgress,0};return 0;}
