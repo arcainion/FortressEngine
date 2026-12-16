@@ -64,9 +64,31 @@ static void stage593_termination_stack()noexcept{}
 
 // Explicitly route array allocations through the inherited fault injector.
 // Do not depend on the platform CRT's default new[] forwarding behaviour.
-void* operator new[](std::size_t n){stage593_capture_array();return ::operator new(n);}
-void operator delete[](void* p) noexcept{::operator delete(p);}
-void operator delete[](void* p,std::size_t n) noexcept{::operator delete(p,n);}
+// Scoped, allocation-free accounting of actual array requests and lifetimes.
+// Enabled only in the maximum-world probe, not other qualification modes.
+struct Stage593ScratchMeter {
+ struct Entry {void* ptr=nullptr;size_t bytes=0;};
+ Entry entries[8]{};
+ size_t attempts=0,successful=0,total=0,live=0,peak=0;
+ bool overflow=false;
+ void request()noexcept{++attempts;}
+ void allocated(void* p,size_t bytes)noexcept{
+  ++successful;total+=bytes;live+=bytes;peak=std::max(peak,live);
+  for(auto& e:entries)if(!e.ptr){e={p,bytes};return;}
+  overflow=true;
+ }
+ void released(void* p)noexcept{for(auto& e:entries)if(e.ptr&&e.ptr==p){live-=e.bytes;e={};return;}}
+};
+static Stage593ScratchMeter* stage593_meter=nullptr;
+void* operator new[](std::size_t n){
+ stage593_capture_array();
+ if(stage593_meter)stage593_meter->request();
+ void* p=::operator new(n);
+ if(stage593_meter)stage593_meter->allocated(p,n);
+ return p;
+}
+void operator delete[](void* p) noexcept{if(stage593_meter)stage593_meter->released(p);::operator delete(p);}
+void operator delete[](void* p,std::size_t n) noexcept{if(stage593_meter)stage593_meter->released(p);::operator delete(p,n);}
 
 static int stage593_history(){
  DFConfig cfg{48,48,8,4,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);
@@ -335,9 +357,71 @@ static int stage593_support(){
  std::cout<<"PASS Stage593 support cases="<<cases<<" axes=2 allocation_rollbacks="<<faults<<" lateral_surfaces=PASS registered_banks=PASS registered_piers=PASS public_span_replay=PASS\n";
  return 0;
 }
+// Maximum legal geometry. Synthetic topology is intentionally isolated
+// from physical lifecycle tests; no save, replay, tick or acquisition claims.
+static int stage593_maximum(){
+ const DFConfig cfg{256,256,64,4,42};
+ const auto start=std::chrono::steady_clock::now();
+ World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();
+ const size_t cells=n->tiles.size(),arrayBytes=cells*sizeof(int);
+ CHECK(cells==4194304&&arrayBytes==16777216);
+ const auto createMs=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
+ const auto initialPeak=peak_rss();
+ n->graphSupport=true;n->foundationSupport=true;n->surfaceNavigation=true;n->staircaseSupport=true;
+ auto open=[&](int x,int y,int z){auto& t=n->tiles[n->index(x,y,z)];t.material=0;t.stairs=0;t.water=0;};
+ const int direct=n->index(130,128,32),indirect=n->index(128,128,32);
+ const int target=n->index(126,128,32),anchor=n->index(127,128,32),stage=n->index(1,127,32);
+ open(128,128,30);open(126,128,31);open(127,128,30);
+ n->constructionTargets.emplace(stage,anchor);n->structuralWorkshops.emplace(stage,DFWorld::StructuralWorkshop{11,0});
+ CHECK(n->direct_infrastructure_proof(direct,11)&&!n->direct_infrastructure_proof(indirect,11)&&!n->direct_infrastructure_proof(target,11));
+ size_t cases=0,rollbacks=0,maxScratch=0;
+ auto measure=[&](const char* name,auto query,bool expected,size_t arrays,size_t simultaneous,int repeats){
+  const auto rev=n->tiles.mutationRevision;
+  const auto hits=n->groundCacheHits,misses=n->groundCacheMisses;
+  const auto targets=n->constructionTargets.size(),worksites=n->structuralWorkshops.size();
+  const auto unchanged=[&](){return n->tiles.mutationRevision==rev&&n->groundCacheHits==hits&&n->groundCacheMisses==misses&&n->constructionTargets.size()==targets&&n->structuralWorkshops.size()==worksites;};
+  double times[5]{};
+  for(int i=0;i<repeats;++i){
+   Stage593ScratchMeter m;bool failed=false;
+   auto t=std::chrono::steady_clock::now();stage593_meter=&m;
+   const bool result=query(&failed);
+   stage593_meter=nullptr;times[i]=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-t).count();
+   if(result!=expected||failed||m.overflow||m.live||m.attempts!=arrays||m.successful!=arrays||m.total!=arrays*arrayBytes||m.peak!=simultaneous*arrayBytes||!unchanged())return false;
+   maxScratch=std::max(maxScratch,m.peak);
+  }
+  for(size_t k=0;k<arrays;++k){
+   Stage593ScratchMeter m;bool failed=false;
+   stage593_reset_stack();arm_lifecycle_fault(name,long(k));stage593_meter=&m;
+   const bool result=query(&failed);
+   stage593_meter=nullptr;disarm_lifecycle_fault();
+   if(result||!failed||m.overflow||m.live||m.attempts!=k+1||m.successful!=k||m.total!=k*arrayBytes||m.peak>simultaneous*arrayBytes||!unchanged())return false;
+   Stage593ScratchMeter retry;failed=false;stage593_meter=&retry;
+   const bool retried=query(&failed);stage593_meter=nullptr;
+   if(retried!=expected||failed||retry.overflow||retry.live||retry.successful!=arrays||retry.peak!=simultaneous*arrayBytes||!unchanged())return false;
+   ++rollbacks;
+  }
+  std::sort(times,times+repeats);
+  std::cout<<"Stage593 maximum "<<name<<" supported="<<expected<<" arrays="<<arrays<<" total_scratch_bytes="<<arrays*arrayBytes<<" peak_live_scratch_bytes="<<simultaneous*arrayBytes<<" min_ms="<<times[0]<<" median_ms="<<times[repeats/2]<<" max_ms="<<times[repeats-1]<<" repeats="<<repeats<<" process_peak_bytes="<<peak_rss()<<"\n";
+  ++cases;return true;
+ };
+ CHECK(measure("direct_floor",[&](bool* f){return n->global_infrastructure_supported(direct,11,f);},true,0,0,5));
+ CHECK(measure("indirect_floor",[&](bool* f){return n->global_infrastructure_supported(indirect,11,f);},true,1,1,5));
+ CHECK(measure("nested_lateral_floor",[&](bool* f){return n->global_infrastructure_supported(target,11,f);},true,2,2,5));
+ n->constructionTargets.erase(stage);n->structuralWorkshops.erase(stage);
+ CHECK(measure("unsupported_floor",[&](bool* f){return n->global_infrastructure_supported(target,11,f);},false,1,1,5));
+ // Disconnect the entire seeded solid mass from z=0. Its known expected
+ // negative result follows from the empty base, not a second huge STL BFS.
+ // The reachable solid region has 31 full layers minus the three edits.
+ for(int y=0;y<256;++y)for(int x=0;x<256;++x)open(x,y,0);
+ const size_t reachableSolids=size_t(31)*256*256-3;
+ CHECK(measure("dense_disconnected_foundation",[&](bool* f){return n->global_graph_grounded(n->index(128,128,31),f);},false,1,1,3));
+ CHECK(cases==5&&rollbacks==5&&maxScratch==2*arrayBytes);
+ std::cout<<"PASS Stage593 maximum cells="<<cells<<" cases="<<cases<<" allocation_rollbacks="<<rollbacks<<" dense_reachable_solids="<<reachableSolids<<" max_live_scratch_bytes="<<maxScratch<<" create_ms="<<createMs<<" initial_peak_bytes="<<initialPeak<<" final_peak_bytes="<<peak_rss()<<"\n";
+ return 0;
+}
 int main(int argc,char** argv){
  lifecycle_diagnostics();
  std::set_terminate([](){std::fprintf(stderr,"STAGE593_TERMINATE phase=%s point=%ld remaining=%ld selection_site=%s\n",lifecycle_fault_phase,lifecycle_fault_point,fail_after,global_shared_fault_site);std::fflush(stderr);stage593_termination_stack();std::abort();});
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
- std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():1;
+ std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():1;
 }

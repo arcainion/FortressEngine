@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.34 — Maximum-world structural-support capacity
+
+**PARENT v2i.32 92/92 WORKFLOWS PASS / v2i.33 STAGE593 8/8 MODES PASS / 54/54 CROSS-PLATFORM SUPPORT CASES AND 50/50 SUPPORT FAULTS / MAXIMUM-WORLD QUALIFICATION CANDIDATE / CI PENDING.** Add measured maximum legal world scratch accounting, nested and dense support traversal, latency and process peak receipts. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_34.md).
+
+---
+
 # Current v0.35.8d.4d.2i.33 — Extended physical support equivalence
 
 **PARENT STAGE593 6/6 MODES PASS / OPTIMIZED MSVC 12/12 FAULT BOUNDARIES AND 177/177 ROLLBACK / 90/92 WORKFLOWS PASS, TWO QUEUED / SUPPORT QUALIFICATION CANDIDATE / CI PENDING.** Add lateral surface and registered bridge bank/pier differential coverage on both axes, exhaustive observed support scratch faults and public span checkpoint/replay. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_33.md).
