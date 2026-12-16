@@ -250,9 +250,94 @@ static int stage593_contention(){
  double ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
  std::cout<<"PASS Stage593 contention projects=8 recipes=8 distinct_kits=16 migrations=8 checkpoint_replay=PASS tick="<<n->s.tick<<" elapsed_ms="<<ms<<" peak_bytes="<<peak_rss()<<"\n";return 0;
 }
+// Differential topology microfixtures. Direct edits below are confined to
+// fresh, disposable worlds; they deliberately do not claim legal lifecycle,
+// provenance, persistence or replay. The public-command fixture is separate.
+static bool stage593_support_case(DFWorld* n,int target,int recipe,bool expected,const char* label,size_t& faults){
+ const bool reference=n->infrastructure_supported(target,recipe);
+ if(reference!=expected||n->direct_infrastructure_proof(target,recipe))return false;
+ const auto revision=n->tiles.mutationRevision;
+ const auto cacheHits=n->groundCacheHits,cacheMisses=n->groundCacheMisses;
+ const auto worksites=n->structuralWorkshops.size(),targets=n->constructionTargets.size();
+ auto unchanged=[&](){return n->tiles.mutationRevision==revision&&n->groundCacheHits==cacheHits&&n->groundCacheMisses==cacheMisses&&n->structuralWorkshops.size()==worksites&&n->constructionTargets.size()==targets;};
+ bool failed=false;size_t start=scalar_allocations;
+ const bool actual=n->global_infrastructure_supported(target,recipe,&failed);
+ const size_t allocations=scalar_allocations-start;
+ if(failed||actual!=expected||!unchanged())return false;
+ for(size_t k=0;k<allocations;++k){
+  failed=false;stage593_reset_stack();arm_lifecycle_fault(label,long(k));
+  const bool result=n->global_infrastructure_supported(target,recipe,&failed);
+  disarm_lifecycle_fault();
+  if(result||!failed||!unchanged())return false;
+  failed=false;
+  if(n->global_infrastructure_supported(target,recipe,&failed)!=expected||failed||!unchanged())return false;
+  ++faults;
+ }
+ std::cout<<"Stage593 support "<<label<<" recipe="<<recipe<<" supported="<<expected<<" allocations="<<allocations<<" differential=PASS\n";
+ return true;
+}
+static int stage593_support(){
+ const DFConfig cfg{24,24,8,4,42};size_t cases=0,faults=0;
+ for(int axis=0;axis<2;++axis){
+  auto at=[&](DFWorld* n,int x,int z){return axis?n->index(8,x,z):n->index(x,8,z);};
+  auto open=[&](DFWorld* n,int x,int z){auto& t=n->tiles[at(n,x,z)];t.material=0;t.stairs=0;t.water=0;};
+  auto complete=[&](DFWorld* n,int x,int z,int recipe){const int stage=n->index(1,x,z);n->constructionTargets.emplace(stage,at(n,x,z));n->structuralWorkshops.emplace(stage,DFWorld::StructuralWorkshop{recipe,0});};
+  for(int scenario=0;scenario<4;++scenario){
+   World w(df_create(&cfg),df_destroy);CHECK(w&&stage584_modes(w.get()));auto n=w.get();
+   for(int x=8;x<=10;++x)open(n,x,4);
+   open(n,8,3);open(n,9,3);open(n,10,2);
+   // Two completed surfaces lead to a laterally grounded anchor. Remove
+   // the intervening deck, mark it destroyed, or remove its final footing.
+   if(scenario!=1)complete(n,9,4,11);
+   complete(n,10,4,12);
+   if(scenario==2)n->destroyedSurfaces.insert(at(n,9,4));
+   if(scenario==3)open(n,10,3);
+   const char* labels[]={"lateral_chain","lateral_gap","lateral_destroyed","lateral_anchor_lost"};
+   for(int recipe:{11,12}){
+    CHECK(stage593_support_case(n,at(n,8,4),recipe,scenario==0,labels[scenario],faults));++cases;
+   }
+   const bool expected=scenario==0;
+   CHECK(n->walkable(at(n,9,4))==expected);
+   bool failed=false;CHECK(n->global_walkable(at(n,9,4),&failed)==expected&&!failed);
+  }
+  for(int scenario=0;scenario<5;++scenario){
+   World w(df_create(&cfg),df_destroy);CHECK(w&&stage584_modes(w.get()));auto n=w.get();
+   for(int x=6;x<=10;++x)open(n,x,4);
+   for(int x:{7,8,10})open(n,x,3);
+   open(n,6,2);
+   n->bridgePlans.emplace(at(n,6,4),at(n,10,4));
+   complete(n,7,4,13);
+   if(scenario>=1)n->destroyedSurfaces.insert(at(n,7,4));
+   if(scenario>=2){
+    // Only the right neighbouring completed deck and its column can
+    // support the candidate; the right bank has no footing.
+    open(n,9,2);complete(n,9,3,14);complete(n,9,4,13);
+    n->automaticBridgeSpans=scenario!=4;
+    if(scenario==3)n->destroyedColumns.insert(at(n,9,3));
+   }
+   const char* labels[]={"span_bank","span_destroyed_deck","span_pier","span_destroyed_pier","span_pier_disabled"};
+   CHECK(n->bridge_span(at(n,8,4)).first==at(n,6,4));
+   CHECK(stage593_support_case(n,at(n,8,4),13,scenario==0||scenario==2,labels[scenario],faults));++cases;
+  }
+ }
+ // Public-command case: register a one-cell span over excavated soil;
+ // its first bank has a lateral rather than a vertical foundation.
+ World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);
+ CHECK(!origin.empty()&&!df_journal_begin(n)&&stage584_modes(n));
+ CHECK(!df_fluid_excavate(n,7,8,3)&&!df_fluid_excavate(n,6,8,2));
+ CHECK(!df_designate_bridge_span(n,6,8,8,8,4));
+ const int target=n->index(7,8,4);
+ CHECK(n->bridge_span(target).first==n->index(6,8,4));
+ auto before=snap(n);auto commands=journal_of(n);
+ CHECK(!before.empty()&&stage593_support_case(n,target,13,true,"registered_public_bank",faults));++cases;
+ CHECK(snap(n)==before&&command_equal(journal_of(n),commands)&&stage584_clean(n)&&checkpoint(n)&&replay_equal(n,origin));
+ CHECK(cases==27&&faults>0);
+ std::cout<<"PASS Stage593 support cases="<<cases<<" axes=2 allocation_rollbacks="<<faults<<" lateral_surfaces=PASS registered_banks=PASS registered_piers=PASS public_span_replay=PASS\n";
+ return 0;
+}
 int main(int argc,char** argv){
  lifecycle_diagnostics();
  std::set_terminate([](){std::fprintf(stderr,"STAGE593_TERMINATE phase=%s point=%ld remaining=%ld selection_site=%s\n",lifecycle_fault_phase,lifecycle_fault_point,fail_after,global_shared_fault_site);std::fflush(stderr);stage593_termination_stack();std::abort();});
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
- std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():1;
+ std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():1;
 }

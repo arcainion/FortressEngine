@@ -1,6 +1,6 @@
 {
-  "release": "0.35.8d.4d.2i.32",
-  "parent": "6470dfc44d35322560057ff26f5203d8f8c343c9",
+  "release": "0.35.8d.4d.2i.33",
+  "parent": "3741ed963d53e145885d7e36c26262f9865d7850",
   "stage592": {
     "run": 49633461276,
     "clang_job": 152860596827,
@@ -18,41 +18,33 @@
   "abi_changed": false,
   "current_ci": "PENDING",
   "stage593": {
-    "run": 49722154445,
-    "clang_job": 153168038271,
-    "msvc_job": 153168038682,
-    "runtime_pass": 5,
+    "run": 49733923555,
+    "clang_job": 153206333874,
+    "msvc_job": 153206333424,
+    "runtime_pass": 6,
     "runtime_total": 6,
     "clang_boundaries": 12,
-    "msvc_optimized_boundaries": 11,
+    "msvc_optimized_boundaries": 12,
     "clang_indirect_rollback": 51,
-    "msvc_raw_preflight": "PASS",
-    "msvc_status_selection": "PASS",
-    "msvc_throwing_selection": "TERMINATE",
-    "msvc_optimized_phase": "selection_operational_failure",
-    "msvc_optimized_exit": -1073740791,
-    "msvc_od_indirect_rollback": 177,
-    "msvc_od_exit": 0,
-    "standalone_controls": {
-      "clang_o1": 3,
-      "msvc_o1": 3,
-      "msvc_od": 3
-    },
-    "stack": {
-      "allocation_frames": 16,
-      "termination_frames": 20,
-      "symbols": true,
-      "throw_origin": "next_global_shared_group:6974"
-    },
+    "msvc_indirect_rollback": 177,
+    "msvc_inline_control_rollback": 177,
+    "msvc_inline_control_exit": 0,
+    "competing_acquisitions": "PASS",
     "history_requests": 4096,
     "contention_tick": 398
   },
   "parent_workflows": {
-    "success": 91,
-    "total": 92
+    "success": 90,
+    "total": 92,
+    "queued": 2,
+    "failure": 0,
+    "pending": [
+      49733923617,
+      49733923548
+    ]
   },
   "stage592_regression": {
-    "run": 49722154268,
+    "run": 49733923594,
     "conclusion": "success"
   },
   "local_exception_control": {

@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.33 — Extended physical support equivalence
+
+**PARENT STAGE593 6/6 MODES PASS / OPTIMIZED MSVC 12/12 FAULT BOUNDARIES AND 177/177 ROLLBACK / 90/92 WORKFLOWS PASS, TWO QUEUED / SUPPORT QUALIFICATION CANDIDATE / CI PENDING.** Add lateral surface and registered bridge bank/pier differential coverage on both axes, exhaustive observed support scratch faults and public span checkpoint/replay. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_33.md).
+
+---
+
 # Current v0.35.8d.4d.2i.32 — Explicit global arbitration failure sentinel
 
 **PARENT 91/92 WORKFLOWS PASS / MSVC /O1 11/12 BOUNDARIES PASS / SOURCE-LOCAL PREFLIGHT RECOVERED / REDUNDANT SELECTOR THROW TERMINATION / RECOVERY CANDIDATE / CI PENDING.** Eliminate reconstructed arbitration exception, distinct sentinel and actual competing acquisition fault tests. Preserve full exhaustive rollback and existing standalone throwing support tests. [Engineering report](ENGINEERING_V35_8D4D2I_32.md).
