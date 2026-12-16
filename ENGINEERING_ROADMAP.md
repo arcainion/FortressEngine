@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.35 — Physical support integration and maximum-world arbitration cost
+
+**PARENT STAGE593 10/10 MODES PASS / 4,194,304 CELLS / MEASURED 32 MiB MAXIMUM LIVE SUPPORT SCRATCH / PHYSICAL AND MULTI-CANDIDATE QUALIFICATION CANDIDATE / CI PENDING.** Add real lateral shared construction, registered bridge construction and demolition, maximum-world eight-candidate selector receipts. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_35.md).
+
+---
+
 # Current v0.35.8d.4d.2i.34 — Maximum-world structural-support capacity
 
 **PARENT v2i.32 92/92 WORKFLOWS PASS / v2i.33 STAGE593 8/8 MODES PASS / 54/54 CROSS-PLATFORM SUPPORT CASES AND 50/50 SUPPORT FAULTS / MAXIMUM-WORLD QUALIFICATION CANDIDATE / CI PENDING.** Add measured maximum legal world scratch accounting, nested and dense support traversal, latency and process peak receipts. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_34.md).

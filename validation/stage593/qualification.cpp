@@ -419,9 +419,110 @@ static int stage593_maximum(){
  std::cout<<"PASS Stage593 maximum cells="<<cells<<" cases="<<cases<<" allocation_rollbacks="<<rollbacks<<" dense_reachable_solids="<<reachableSolids<<" max_live_scratch_bytes="<<maxScratch<<" create_ms="<<createMs<<" initial_peak_bytes="<<initialPeak<<" final_peak_bytes="<<peak_rss()<<"\n";
  return 0;
 }
+// Real physical lifecycle and shared acquisition, using command mutations
+// only. Bridge footprint admission remains excluded from shared projects.
+static int stage593_physical(){
+ {
+  DFConfig cfg{24,24,8,4,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);
+  CHECK(!origin.empty()&&!df_journal_begin(n)&&stage584_modes(n)&&!enable_shared_staging(n));
+  const int z=n->dwarves[0].z,anchor=n->index(8,8,z),target=n->index(9,8,z),stage=n->index(9,9,z);
+  CHECK(!df_fluid_excavate(n,9,8,z-1));
+  CHECK(!df_designate_structural_infrastructure(n,8,8,z,1,1)&&!df_supply_structural_item(n,4,1,1,z));
+  for(int t=0;t<500&&!stage584_built(n,anchor,11);++t)CHECK(!df_step(n,1)&&stage584_clean(n));
+  int a=0,b=0;CHECK(stage584_built(n,anchor,11,&a)&&a==1&&checkpoint(n));
+  CHECK(!n->direct_infrastructure_proof(target,11)&&n->infrastructure_supported(target,11));
+  bool failed=false;CHECK(n->global_infrastructure_supported(target,11,&failed)&&!failed);
+  SharedGroupSite site{target,stage,11};uint32_t id=0;
+  CHECK(!enqueue_shared_group(n,10,&site,1,nullptr,0,&id)&&id==1&&next_global_shared_group(n)==id);
+  CHECK(!acquire_shared_group(n,id,true)&&!df_activate_construction_project(n,id)&&!df_supply_structural_item(n,4,2,1,z));
+  for(int t=0;t<500&&!stage584_built(n,target,11);++t)CHECK(!df_step(n,1)&&stage584_clean(n));
+  CHECK(stage584_built(n,target,11,&b)&&b==2&&a!=b&&!df_complete_construction_project(n,id));
+  CHECK(n->global_walkable(target)&&n->walkable(target)&&stage584_clean(n)&&checkpoint(n));
+  auto before=snap(n);auto commands=journal_of(n);
+  // Completed shared members remain protected by the current ownership policy.
+  CHECK(df_deconstruct_structural_construction(n,9,8,z)==-2&&snap(n)==before&&command_equal(journal_of(n),commands)&&replay_equal(n,origin));
+  std::cout<<"Stage593 physical lateral_shared=PASS original_kits=2 protected_demolition=PASS replay=PASS tick="<<n->s.tick<<"\n";
+ }
+ {
+  DFConfig cfg{8,8,8,1,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);
+  CHECK(!origin.empty()&&!df_journal_begin(n)&&stage584_modes(n));
+  const int z=n->dwarves[0].z;
+  for(int y=0;y<8;++y)for(int x=3;x<=5;++x)CHECK(!df_fluid_excavate(n,x,y,z-1));
+  // Known public bridge-span geometry; the first bank is indirectly grounded.
+  CHECK(!df_fluid_excavate(n,2,0,z-2)&&!df_designate_bridge_span(n,2,0,6,0,z));
+  CHECK(checkpoint(n));
+  std::set<int> uids;
+  for(int x=3;x<=5;++x){
+   const int target=n->index(x,0,z),stage=n->index(x-1,0,z);
+   CHECK(!construction_pair_preflight(n,target,stage,13,false,false,true));
+   CHECK(!df_designate_structural_infrastructure(n,x,0,z,1,3)&&!df_supply_structural_item(n,4,0,0,z));
+   for(int t=0;t<500&&!stage584_built(n,target,13);++t)CHECK(!df_step(n,1)&&stage584_clean(n));
+   int uid=0;CHECK(stage584_built(n,target,13,&uid)&&uids.insert(uid).second&&uid==x-2);
+   CHECK(n->infrastructure_supported(target,13)&&n->global_infrastructure_supported(target,13)&&n->global_walkable(target)&&checkpoint(n));
+  }
+  DFPoint route[64];DFRouteStats rs{};
+  CHECK(df_plan_route(n,{2,0,z},{6,0,z},4096,route,64,&rs)==5);
+  // Select an unoccupied end segment; its remaining neighbours retain
+  // an independent bank path. Demolition must release the original kit.
+  int x=5;for(const auto& d:n->dwarves)if(d.health>0&&d.x==5&&d.y==0&&d.z==z)x=3;
+  int uid=0;CHECK(stage584_built(n,n->index(x,0,z),13,&uid));
+  CHECK(!df_deconstruct_structural_construction(n,x,0,z));
+  int recipe=-1,removed=-1;CHECK(df_get_construction_provenance(n,x,0,z,&recipe,&removed)==0);
+  bool released=false;for(const auto& item:n->items)if(int(item.uid)==uid&&item.state!=4)released=true;
+  CHECK(released&&!n->global_walkable(n->index(x,0,z)));
+  for(int j=3;j<=5;++j)if(j!=x)CHECK(stage584_built(n,n->index(j,0,z),13)&&n->infrastructure_supported(n->index(j,0,z),13)&&n->global_infrastructure_supported(n->index(j,0,z),13));
+  CHECK(stage584_clean(n)&&checkpoint(n)&&replay_equal(n,origin));
+  std::cout<<"Stage593 physical bridge_segments=3 original_kits=3 demolished_end="<<x<<" original_kit_released=PASS remaining_support=PASS replay=PASS tick="<<n->s.tick<<"\n";
+ }
+ std::cout<<"PASS Stage593 physical lateral_shared=PASS bridge_segments=3 protected_demolition=PASS bridge_demolition=PASS replay=PASS\n";
+ return 0;
+}
+// Maximum-world selector-only benchmark. Synthetic registry and geometry
+// isolate screening cost from admission, physical construction and replay.
+static int stage593_arbitration(){
+ const DFConfig cfg{256,256,64,4,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();
+ const size_t cells=n->tiles.size(),arrayBytes=cells*sizeof(int);CHECK(cells==4194304);
+ n->graphSupport=true;n->foundationSupport=true;n->surfaceNavigation=true;n->staircaseSupport=true;n->structuralNutrition=true;
+ n->constructionProjects=std::make_unique<fortress::ConstructionProjects>(uint32_t(cells));
+ n->sharedStaging=std::make_unique<fortress::SharedStagingRequests>(uint32_t(cells));
+ auto open=[&](int x,int y,int z){auto& t=n->tiles[n->index(x,y,z)];t.material=0;t.stairs=0;t.water=0;};
+ for(uint32_t i=0;i<8;++i){
+  int x=32+int(i)*4;uint32_t target=uint32_t(n->index(x,64,32)),stage=uint32_t(n->index(x+1,64,32));
+  open(x,64,30);
+  CHECK(n->constructionProjects->create(2*i,{target},{},{11})==i+1);
+  CHECK(n->sharedStaging->enqueue(i+1,target,stage,11,2*i)==i+1);
+  CHECK(!n->direct_infrastructure_proof(int(target),11));
+ }
+ auto sample=[&](const char* label,uint32_t expected,size_t arrays){
+  const auto rev=n->tiles.mutationRevision;const auto hits=n->groundCacheHits,misses=n->groundCacheMisses;
+  const auto unchanged=[&](){return n->tiles.mutationRevision==rev&&n->groundCacheHits==hits&&n->groundCacheMisses==misses&&n->structuralWorkshops.empty()&&n->constructionTargets.empty()&&n->sharedStaging->records().size()==8&&n->constructionProjects->records().size()==8;};
+  double times[3]{};
+  for(int i=0;i<3;++i){
+   Stage593ScratchMeter m;SharedSelectionStats stats;bool failed=false;
+   auto start=std::chrono::steady_clock::now();stage593_meter=&m;
+   auto winner=next_global_shared_group(n,&stats,&failed);stage593_meter=nullptr;
+   times[i]=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
+   if(winner!=expected||failed||m.overflow||m.live||m.attempts!=arrays||m.successful!=arrays||m.total!=arrays*arrayBytes||m.peak!=arrayBytes||stats.historyVisits!=16||stats.projectVisits!=16||stats.physicalChecks!=8||stats.leasedStages||!unchanged())return false;
+  }
+  for(size_t k:{size_t(0),arrays-1}){
+   Stage593ScratchMeter m;bool failed=false;stage593_reset_stack();arm_lifecycle_fault(label,long(k));stage593_meter=&m;
+   auto winner=next_global_shared_group(n,nullptr,&failed);stage593_meter=nullptr;disarm_lifecycle_fault();
+   if(winner!=global_shared_selection_failed||!failed||m.overflow||m.live||m.attempts!=k+1||m.successful!=k||!unchanged())return false;
+   if(next_global_shared_group(n)!=expected||!unchanged())return false;
+  }
+  std::sort(times,times+3);
+  std::cout<<"Stage593 arbitration "<<label<<" candidates=8 winner="<<expected<<" arrays="<<arrays<<" total_scratch_bytes="<<arrays*arrayBytes<<" peak_live_scratch_bytes="<<arrayBytes<<" min_ms="<<times[0]<<" median_ms="<<times[1]<<" max_ms="<<times[2]<<" sampled_faults=2 retry=PASS process_peak_bytes="<<peak_rss()<<"\n";
+  return true;
+ };
+ CHECK(sample("indirect_candidates",8,8));
+ for(int y=0;y<256;++y)for(int x=0;x<256;++x)open(x,y,0);
+ CHECK(sample("dense_disconnected_candidates",0,16));
+ std::cout<<"PASS Stage593 arbitration cells="<<cells<<" candidates=8 scenarios=2 sampled_faults=4 history_visits=16 project_visits=16 physical_checks=8 peak_live_scratch_bytes="<<arrayBytes<<"\n";
+ return 0;
+}
 int main(int argc,char** argv){
  lifecycle_diagnostics();
  std::set_terminate([](){std::fprintf(stderr,"STAGE593_TERMINATE phase=%s point=%ld remaining=%ld selection_site=%s\n",lifecycle_fault_phase,lifecycle_fault_point,fail_after,global_shared_fault_site);std::fflush(stderr);stage593_termination_stack();std::abort();});
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
- std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():1;
+ std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():1;
 }
