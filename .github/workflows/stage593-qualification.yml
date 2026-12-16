@@ -39,7 +39,7 @@ jobs:
           for mode in direct preflight status; do
             if ! evidence/exception-control "$mode" 2>&1 | tee "evidence/exception-control-$mode.log"; then failed=1; fi
           done
-          for mode in history indirect contention support maximum physical arbitration budget resume nested preflight selection lifetime; do
+          for mode in history indirect contention support maximum physical arbitration budget resume nested preflight selection lifetime cross_tick; do
             if evidence/probe "$mode" 2>&1 | tee "evidence/$mode.log"; then
               if ! grep -F "PASS Stage593 $mode " "evidence/$mode.log"; then failed=1; fi
             else
@@ -89,7 +89,7 @@ jobs:
               if ($controlExit -ne 0) { $failed=1 }
             }
           }
-          foreach ($mode in @('history','indirect','contention','support','maximum','physical','arbitration','budget','resume','nested','preflight','selection','lifetime')) {
+          foreach ($mode in @('history','indirect','contention','support','maximum','physical','arbitration','budget','resume','nested','preflight','selection','lifetime','cross_tick')) {
             & evidence/probe.exe $mode 2>&1 | Tee-Object "evidence/$mode.log"
             $rc=$LASTEXITCODE
             if ($rc -ne 0 -or -not (Select-String -LiteralPath "evidence/$mode.log" -SimpleMatch "PASS Stage593 $mode " -Quiet)) {

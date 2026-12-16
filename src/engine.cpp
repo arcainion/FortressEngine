@@ -7362,13 +7362,13 @@ struct GlobalSelectionContinuation {
  using Requests=fortress::SharedStagingRequests;
  enum class Phase {fresh,readiness,leases,sort,screen,score,terminal};
  struct ProjectRecord {uint32_t id=0,priority=0,state=0;size_t members=0,deps=0;};
- struct Check {bool seen=false;int cheap=0,stairRoot=-3;};
+ struct Check {bool seen=false;int cheap=0,stairRoot=-3,stageProof=-3;};
  Phase phase=Phase::fresh;
  const DFWorld* owner=nullptr;
  uint64_t generation=0;
  uint32_t tick=0,projectNext=0,requestNext=0,result=global_shared_selection_deferred,best=0,score=0;
  size_t journalSize=0,usedSites=0,limit=0,projectCount=0,requestCount=0,memberCount=0,dependencyCount=0,cursor=0,leaseCount=0,sortRemaining=0;
- bool surface=false,stairs=false,nutrition=false,checking=false;
+ bool surface=false,stairs=false,nutrition=false,checking=false,allowTickAdvance=false;
  std::array<ProjectRecord,Projects::record_limit> projects{};
  std::array<uint32_t,Projects::total_member_limit> targets{},recipes{};
  std::array<uint32_t,Projects::record_limit*Projects::dependency_limit> dependencies{};
@@ -7385,11 +7385,20 @@ struct GlobalSelectionContinuation {
 };
 // Fixed-capacity exact registry receipts. This scans bounded metadata on
 // every resume; these validation scans are not part of the slice meter.
-static bool global_selection_snapshot(const DFWorld* w,GlobalSelectionContinuation& st,bool capture,uint64_t generation){
+// A stage proof depends on more than the final cheap preflight status:
+ // distinguish direct, obstructed and constructed-surface staging even
+ // when the assumed-positive cheap result is unchanged.
+static int global_selection_stage_proof(const DFWorld* w,int a){
+ if(a<0||a>=int(w->tiles.size())||!w->pass(a))return 0;
+ if(!w->surfaceNavigation||w->tiles[a].stairs||w->pos(a)[2]==0||w->solid(w->neighbors(a)[4]))return 1;
+ return w->destroyedSurfaces.count(a)?0:w->constructed_surface(a);
+}
+static bool global_selection_snapshot(const DFWorld* w,GlobalSelectionContinuation& st,bool capture,uint64_t generation,bool allowTickAdvance=false){
  using State=GlobalSelectionContinuation;
  if(!w||!w->constructionProjects||!w->sharedStaging||
     w->constructionProjects->records().size()>st.projects.size()||w->sharedStaging->records().size()>st.requests.size())return false;
- if(!capture&&(st.owner!=w||st.generation!=generation||st.tick!=w->s.tick||st.journalSize!=w->journal.size()||
+ if(!capture&&(st.owner!=w||st.generation!=generation||st.allowTickAdvance!=allowTickAdvance||
+    (allowTickAdvance?w->s.tick<st.tick:w->s.tick!=st.tick)||st.journalSize!=w->journal.size()||
     st.usedSites!=w->structuralWorkshops.size()||st.limit!=w->workshop_limit()||
     st.surface!=w->surfaceNavigation||st.stairs!=w->staircaseSupport||st.nutrition!=w->structuralNutrition||
     st.projectNext!=w->constructionProjects->next_id()||st.requestNext!=w->sharedStaging->next_id()||
@@ -7422,30 +7431,35 @@ static bool global_selection_snapshot(const DFWorld* w,GlobalSelectionContinuati
     const GlobalPairProofs assumed{1,1};
     if(construction_pair_preflight(w,int(q.target),int(q.stage),int(q.recipe),false,false,true,nullptr,&assumed)!=checked.cheap)return false;
     if(checked.stairRoot!=-3&&global_pair_stair_root(w,int(q.target))!=checked.stairRoot)return false;
+    if(checked.stageProof!=-3&&global_selection_stage_proof(w,int(q.stage))!=checked.stageProof)return false;
    }
   }
   ++qi;
  }
  if(capture){
-  st.owner=w;st.generation=generation;st.tick=w->s.tick;st.journalSize=w->journal.size();
+  st.owner=w;st.generation=generation;st.tick=w->s.tick;st.journalSize=w->journal.size();st.allowTickAdvance=allowTickAdvance;
   st.usedSites=w->structuralWorkshops.size();st.limit=w->workshop_limit();
   st.surface=w->surfaceNavigation;st.stairs=w->staircaseSupport;st.nutrition=w->structuralNutrition;
   st.projectNext=w->constructionProjects->next_id();st.requestNext=w->sharedStaging->next_id();
   st.projectCount=pi;st.requestCount=qi;st.memberCount=mi;st.dependencyCount=di;
- }else if(mi!=st.memberCount||di!=st.dependencyCount)return false;
+ }else {
+  if(mi!=st.memberCount||di!=st.dependencyCount)return false;
+  // Update the last validated tick only after every exact guard passed.
+  st.tick=w->s.tick;
+ }
  return true;
 }
-static FE_GLOBAL_SHARED_NOINLINE uint32_t resume_global_shared_group(const DFWorld* w,GlobalSelectionContinuation& st,uint64_t generation,DFWorld::GlobalSupportBudget& budget){
+static FE_GLOBAL_SHARED_NOINLINE uint32_t resume_global_shared_group(const DFWorld* w,GlobalSelectionContinuation& st,uint64_t generation,DFWorld::GlobalSupportBudget& budget,bool allowTickAdvance=false){
  using Phase=GlobalSelectionContinuation::Phase;
  using SS=fortress::SharedStagingRequests::State;
  if(st.phase==Phase::fresh){
   if(!budget.charge())return global_shared_selection_deferred;
-  if(!global_selection_snapshot(w,st,true,generation))return st.finish(global_shared_selection_invalidated);
+  if(!global_selection_snapshot(w,st,true,generation,allowTickAdvance))return st.finish(global_shared_selection_invalidated);
   if(st.usedSites>=st.limit)return st.finish(0);
   st.phase=Phase::readiness;
  }else{
   if(st.phase==Phase::terminal&&(st.result==global_shared_selection_failed||st.result==global_shared_selection_invalidated))return st.result;
-  if(!global_selection_snapshot(w,st,false,generation))return st.finish(global_shared_selection_invalidated);
+  if(!global_selection_snapshot(w,st,false,generation,allowTickAdvance))return st.finish(global_shared_selection_invalidated);
   if(st.phase==Phase::terminal)return st.result;
  }
  if(st.phase==Phase::readiness){
@@ -7488,7 +7502,7 @@ static FE_GLOBAL_SHARED_NOINLINE uint32_t resume_global_shared_group(const DFWor
     ++st.stats.physicalChecks;
     const GlobalPairProofs assumed{1,1};
     const int cheap=construction_pair_preflight(w,int(q.target),int(q.stage),int(q.recipe),false,false,true,nullptr,&assumed);
-    st.checks[st.cursor]={true,cheap,cheap==0&&w->staircaseSupport&&q.recipe>=8&&q.recipe<=10?global_pair_stair_root(w,int(q.target)):-3};
+    st.checks[st.cursor]={true,cheap,cheap==0&&w->staircaseSupport&&q.recipe>=8&&q.recipe<=10?global_pair_stair_root(w,int(q.target)):-3,global_selection_stage_proof(w,int(q.stage))};
     st.checking=true;
    }
    const int rc=resume_global_pair_preflight(w,st.pair,int(q.target),int(q.stage),int(q.recipe),budget);
@@ -7509,12 +7523,13 @@ static FE_GLOBAL_SHARED_NOINLINE uint32_t resume_global_shared_group(const DFWor
  }
  return st.finish(st.best);
 }
-// Engine-managed receipt entry. Generation is intentionally conservative:
-// mutable API entry invalidates even rejected commands; read-only work does
-// not. Automatic progress across simulation ticks is a later design task.
-static uint32_t resume_owned_global_selection(const DFWorld* w,GlobalSelectionContinuation& st,DFWorld::GlobalSupportBudget& budget){
+// Engine-managed receipt entry. All non-step mutable API entries and
+// rollback invalidate the lifetime stamp. A separate opt-in policy admits
+// successful forward tick progress only after exact support guards pass.
+// This remains caller-driven, not automatic tick scheduling.
+static uint32_t resume_owned_global_selection(const DFWorld* w,GlobalSelectionContinuation& st,DFWorld::GlobalSupportBudget& budget,bool allowTickAdvance=false){
  if(!w||!w->schedulerGeneration.value)return st.finish(global_shared_selection_invalidated);
- return resume_global_shared_group(w,st,w->schedulerGeneration.value,budget);
+ return resume_global_shared_group(w,st,w->schedulerGeneration.value,budget,allowTickAdvance);
 }
 static int32_t acquire_shared_group(DFWorld* w,uint32_t id,bool global=false){if(w)w->schedulerGeneration.invalidate();
  if(!w||!id)return -1;if(!w->sharedStaging||!w->constructionProjects->ready(id))return -2;
@@ -7551,7 +7566,7 @@ static int32_t acquire_owned_global_selection(DFWorld* w,GlobalSelectionContinua
  if(!w||!id||id>fortress::ConstructionProjects::record_limit)return -1;
  if(st.phase!=GlobalSelectionContinuation::Phase::terminal||st.result!=id)return -2;
  DFWorld::GlobalSupportBudget zero(0);
- if(resume_owned_global_selection(w,st,zero)!=id)return -5;
+ if(resume_owned_global_selection(w,st,zero,st.allowTickAdvance)!=id)return -5;
  st.finish(global_shared_selection_invalidated);
  return acquire_shared_group(w,id,true);
 }
@@ -9216,7 +9231,15 @@ DFWorld* DF_CALL df_create_profile(const DFConfig* c,uint32_t profile){
 }
 int32_t DF_CALL df_get_generation_profile(const DFWorld* w,uint32_t* out){if(!w||!out)return -1;*out=w->generationProfile;return 0;}
 void DF_CALL df_destroy(DFWorld* w){delete w;}
-int32_t DF_CALL df_step(DFWorld* w,uint32_t n){if(w)w->schedulerGeneration.invalidate();
+int32_t DF_CALL df_step(DFWorld* w,uint32_t n){
+ // Successful tick-only progress does not replace the world lifetime.
+ // Failed/invalid/partially committed steps conservatively invalidate.
+ // Rollback assignment and any nested mutable API entry still refresh
+ // the stamp independently. Strict receipts still compare tick identity.
+ struct StepLifetimeGuard {
+  DFWorld* world;bool success=false;
+  ~StepLifetimeGuard(){if(world&&!success)world->schedulerGeneration.invalidate();}
+ } lifetime{w};
  if(!w||n>10000||n>UINT32_MAX-w->s.tick)return -1;
  try{while(n--){
   auto advance=[&](){if(w->automaticOverload){int rc=automatic_overload_boundary(w);if(rc)return rc;}w->tick();return 0;};
@@ -9238,7 +9261,7 @@ int32_t DF_CALL df_step(DFWorld* w,uint32_t n){if(w)w->schedulerGeneration.inval
    FE_DEMOLITION_SITE("tick_advance");try{int rc=advance();if(rc){*w=std::move(backup);return rc;}}
    catch(...){*w=std::move(backup);throw;}
   }else{int rc=advance();if(rc)return rc;}
- }return 0;}catch(...){return -3;}
+ }lifetime.success=true;return 0;}catch(...){return -3;}
 }
 int32_t DF_CALL df_get_tile(const DFWorld* w,int32_t x,int32_t y,int32_t z,DFTile* out){if(!w||!out)return -1;int i=w->index(x,y,z);if(i<0)return -1;*out=w->tiles[i];return 0;}
 int32_t DF_CALL df_copy_layer(const DFWorld* w,int32_t z,DFTile* out,int32_t cap){if(!w||!out||z<0||z>=w->c.levels||cap<w->c.width*w->c.height)return -1;int n=w->c.width*w->c.height;for(int i=0;i<n;++i)out[i]=w->tiles[z*n+i];return n;}

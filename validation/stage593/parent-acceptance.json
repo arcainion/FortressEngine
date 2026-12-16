@@ -1,6 +1,6 @@
 {
-  "release": "0.35.8d.4d.2i.41",
-  "parent": "1f2eeab91eaa4ce8f2dfa77720d9d1ac5384a360",
+  "release": "0.35.8d.4d.2i.42",
+  "parent": "c7b8a333c55b599b661e156ea0b53fca410caea2",
   "stage592": {
     "run": 49633461276,
     "clang_job": 152860596827,
@@ -18,40 +18,21 @@
   "abi_changed": false,
   "current_ci": "PENDING",
   "stage593": {
-    "run": 49780134020,
-    "clang_job": 153360940280,
-    "msvc_job": 153360939836,
-    "runtime_pass": 24,
-    "runtime_total": 24,
-    "selection_cases_per_platform": 7,
-    "selection_maximum": {
-      "cells": 4194304,
-      "candidates": 8,
-      "peak_scratch_bytes": 16777216,
-      "indirect": {
-        "slices": 515,
-        "work": 33737505,
-        "clang_max_slice_ms": 2.55046,
-        "msvc_max_slice_ms": 1.3288,
-        "clang_total_ms": 26.9539,
-        "msvc_total_ms": 37.7803
-      },
-      "dense": {
-        "slices": 761,
-        "work": 49807393,
-        "clang_max_slice_ms": 8.20339,
-        "msvc_max_slice_ms": 4.1311,
-        "clang_total_ms": 1960.36,
-        "msvc_total_ms": 734.42
-      }
-    }
+    "run": 49789340563,
+    "clang_job": 153392577286,
+    "msvc_job": 153392576828,
+    "clang_compile": "FAIL",
+    "msvc_compile": "FAIL",
+    "error": "qualification.cpp:954 Budget b redefines SharedGroupSite b",
+    "runtime": "NOT_EXECUTED",
+    "full_history_timing": "NOT_EXECUTED"
   },
   "parent_workflows": {
-    "success": 92,
+    "success": 91,
     "total": 92
   },
   "stage592_regression": {
-    "run": 49780133667,
+    "run": 49789340685,
     "conclusion": "success"
   },
   "local_exception_control": {

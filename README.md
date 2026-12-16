@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.42 — Guarded cross-tick selection continuation
+
+**PARENT 91/92 WORKFLOWS PASS / STAGE593 BOTH COMPILERS FAIL TEST LOCAL REDEFINITION / FIXTURE CORRECTION AND OPT-IN CROSS-TICK RECEIPT CANDIDATE / CI PENDING.** Preserve lifetime generation on successful tick-only progression, exact topology and registry revalidation, failed-step invalidation, stage proof signature and guarded acquisition. [Engineering report](ENGINEERING_V35_8D4D2I_42.md).
+
+---
+
 # Current v0.35.8d.4d.2i.41 — Engine-owned scheduler lifetime and stale-winner guard
 
 **PARENT 92/92 WORKFLOWS PASS / STAGE593 24/24 MODES PASS / MAXIMUM SELECTOR 515/761 SLICES, 16 MiB / ENGINE-OWNED GENERATION AND SINGLE-USE ACQUISITION RECEIPT CANDIDATE / CI PENDING.** Noncanonical generation changes on mutable API entry, private shared mutations and rollback assignment; retain authoritative synchronous acquisition. [Engineering report](ENGINEERING_V35_8D4D2I_41.md).

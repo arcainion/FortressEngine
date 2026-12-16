@@ -951,15 +951,85 @@ static int stage593_lifetime(){
   auto cancelled=snap(n);auto commands=journal_of(n);
   CHECK(acquire_owned_global_selection(n,*st,first)==-5&&snap(n)==cancelled&&command_equal(journal_of(n),commands));
  }
- auto fresh=std::make_unique<State>();Budget b(1000000);
- CHECK(resume_owned_global_selection(n,*fresh,b)==second);
+ auto fresh=std::make_unique<State>();Budget freshBudget(1000000);
+ CHECK(resume_owned_global_selection(n,*fresh,freshBudget)==second);
  CHECK(!acquire_owned_global_selection(n,*fresh,second)&&acquire_owned_global_selection(n,*fresh,second)==-2);
  CHECK(stage584_clean(n)&&checkpoint(n)&&replay_equal(n,origin));
  std::cout<<"PASS Stage593 lifetime rejected_mutation=PASS rollback_assignment=PASS load_identity=PASS allocation_failure=PASS cancelled_winner=PASS single_use=PASS replay=PASS\n";return 0;
+}
+// Caller-driven cross-tick progress. Ordinary tick changes need not
+// invalidate structural evidence; real terrain changes still must.
+static int stage593_cross_tick(){
+ using State=GlobalSelectionContinuation;using Budget=DFWorld::GlobalSupportBudget;
+ const auto deferred=global_shared_selection_deferred,invalidated=global_shared_selection_invalidated;
+ DFConfig cfg{24,24,8,4,42};
+ auto prepare=[&](DFWorld* n,uint32_t* first,uint32_t* second){
+  if(!stage584_modes(n)||enable_shared_staging(n))return false;
+  SharedGroupSite a{2395,2396,11},b{2429,2430,7};auto xyz=n->pos(a.target);
+  return !df_fluid_excavate(n,xyz[0],xyz[1],xyz[2]-2)&&!enqueue_shared_group(n,10,&a,1,nullptr,0,first)&&!enqueue_shared_group(n,0,&b,1,nullptr,0,second);
+ };
+ {
+  World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);uint32_t first=0,second=0;
+  CHECK(!origin.empty()&&!df_journal_begin(n)&&prepare(n,&first,&second));
+  auto st=std::make_unique<State>(),strict=std::make_unique<State>();
+  Budget strictSlice(128);CHECK(resume_owned_global_selection(n,*strict,strictSlice)==deferred);
+  auto generation=n->schedulerGeneration.value,revision=n->tiles.mutationRevision;
+  uint32_t winner=deferred;size_t slices=0,work=0,ticks=0;
+  while(winner==deferred&&slices<100){
+   Budget slice(128);winner=resume_owned_global_selection(n,*st,slice,true);++slices;work+=slice.used;
+   CHECK(slice.used<=128);
+   if(winner==deferred){
+    CHECK(slice.deferred&&slice.used==128&&!df_step(n,1));++ticks;
+    CHECK(n->schedulerGeneration.value==generation&&n->tiles.mutationRevision==revision&&stage584_clean(n));
+    if(ticks==1){Budget next(128);CHECK(resume_owned_global_selection(n,*strict,next)==invalidated&&!strict->scratch_bytes());}
+   }
+  }
+  CHECK(winner==first&&slices>1&&ticks==slices-1&&n->s.tick==ticks&&!st->scratch_bytes()&&next_global_shared_group(n)==first);
+  // A completed cross-tick receipt remains admissible after another
+  // benign tick, but strict receipts and a changed policy do not.
+  CHECK(!df_step(n,1)&&n->schedulerGeneration.value==generation&&n->tiles.mutationRevision==revision);
+  Budget zero(0);CHECK(resume_owned_global_selection(n,*st,zero,true)==first&&!zero.used);
+  CHECK(!acquire_owned_global_selection(n,*st,first)&&stage584_clean(n)&&checkpoint(n)&&replay_equal(n,origin));
+  std::cout<<"Stage593 cross_tick quiet ticks="<<n->s.tick<<" slices="<<slices<<" work="<<work<<" winner="<<winner<<" acquire=PASS replay=PASS\n";
+ }
+ {
+  World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();uint32_t first=0,second=0;
+  CHECK(prepare(n,&first,&second));
+  // An explicit public command changes the generation even if tick
+  // continuation was opted in, including invalid step arguments.
+  auto st=std::make_unique<State>();Budget b(128);
+  CHECK(resume_owned_global_selection(n,*st,b,true)==deferred&&st->scratch_bytes());
+  auto generation=n->schedulerGeneration.value;
+  CHECK(df_step(n,10001)==-1&&n->schedulerGeneration.value!=generation);
+  Budget next(128);CHECK(resume_owned_global_selection(n,*st,next,true)==invalidated&&!st->scratch_bytes());
+  auto wrong=std::make_unique<State>();Budget start(128);
+  CHECK(resume_owned_global_selection(n,*wrong,start,true)==deferred&&wrong->scratch_bytes());
+  Budget change(128);CHECK(resume_owned_global_selection(n,*wrong,change,false)==invalidated&&!wrong->scratch_bytes());
+ }
+ {
+  World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);uint32_t first=0,second=0;
+  CHECK(!origin.empty()&&!df_journal_begin(n)&&prepare(n,&first,&second));
+  // Real water movement during df_step publishes a tile revision. Place
+  // water above the starting surface, away from either admitted site.
+  const int z=n->dwarves[0].z;
+  CHECK(!df_add_water(n,5,5,z+1));
+  auto st=std::make_unique<State>(),done=std::make_unique<State>();
+  Budget b(128),ample(1000000);
+  CHECK(resume_owned_global_selection(n,*st,b,true)==deferred&&st->scratch_bytes());
+  CHECK(resume_owned_global_selection(n,*done,ample,true)==first);
+  auto revision=n->tiles.mutationRevision;
+  CHECK(!df_step(n,1)&&n->tiles.mutationRevision!=revision);
+  Budget next(128);CHECK(resume_owned_global_selection(n,*st,next,true)==invalidated&&!st->scratch_bytes());
+  auto cp=snap(n);auto journal=journal_of(n);
+  CHECK(acquire_owned_global_selection(n,*done,first)==-5&&snap(n)==cp&&command_equal(journal_of(n),journal));
+  auto retry=std::make_unique<State>();Budget full(1000000);
+  CHECK(resume_owned_global_selection(n,*retry,full,true)==next_global_shared_group(n)&&checkpoint(n)&&replay_equal(n,origin));
+ }
+ std::cout<<"PASS Stage593 cross_tick quiet_progress=PASS strict_tick_rejection=PASS failed_step_invalidation=PASS policy_guard=PASS terrain_tick_invalidation=PASS stale_winner=PASS replay=PASS\n";return 0;
 }
 int main(int argc,char** argv){
  lifecycle_diagnostics();
  std::set_terminate([](){std::fprintf(stderr,"STAGE593_TERMINATE phase=%s point=%ld remaining=%ld selection_site=%s\n",lifecycle_fault_phase,lifecycle_fault_point,fail_after,global_shared_fault_site);std::fflush(stderr);stage593_termination_stack();std::abort();});
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
- std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():mode=="nested"?stage593_nested():mode=="preflight"?stage593_preflight():mode=="selection"?stage593_selection():mode=="lifetime"?stage593_lifetime():1;
+ std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():mode=="nested"?stage593_nested():mode=="preflight"?stage593_preflight():mode=="selection"?stage593_selection():mode=="lifetime"?stage593_lifetime():mode=="cross_tick"?stage593_cross_tick():1;
 }
