@@ -545,10 +545,10 @@ static int stage593_budget(){
  }
  // Allocation failure after admission of scratch must remain operational,
  // not deferral. No allocation can be attempted with an insufficient cap.
- DFWorld::GlobalSupportBudget small(0);Stage593ScratchMeter sm;failed=true;
+ DFWorld::GlobalSupportBudget zeroBudget(0);Stage593ScratchMeter sm;failed=true;
  arm_lifecycle_fault("budget_before_allocation",0);stage593_meter=&sm;
- auto winner=next_global_shared_group(n,nullptr,&failed,&small);stage593_meter=nullptr;disarm_lifecycle_fault();
- CHECK(winner==global_shared_selection_deferred&&small.deferred&&!failed&&!sm.attempts&&unchanged());
+ auto winner=next_global_shared_group(n,nullptr,&failed,&zeroBudget);stage593_meter=nullptr;disarm_lifecycle_fault();
+ CHECK(winner==global_shared_selection_deferred&&zeroBudget.deferred&&!failed&&!sm.attempts&&unchanged());
  DFWorld::GlobalSupportBudget enough(work);failed=false;
  arm_lifecycle_fault("budget_operational_failure",0);
  winner=next_global_shared_group(n,nullptr,&failed,&enough);disarm_lifecycle_fault();
@@ -559,9 +559,73 @@ static int stage593_budget(){
  std::cout<<"PASS Stage593 budget exact_work="<<work<<" tested_caps="<<tested<<" no_partial_winner=PASS scratch_admission=PASS distinct_failure=PASS checkpoint_replay=PASS\n";
  return 0;
 }
+// Budget slices below the full scratch size must eventually complete;
+// preserve the exact synchronous predicate and reject stale continuation.
+static int stage593_resume(){
+ using Result=DFWorld::GlobalGroundingResult;using State=DFWorld::GlobalGroundingContinuation;
+ using Budget=DFWorld::GlobalSupportBudget;
+ DFConfig cfg{24,24,8,4,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);
+ CHECK(!origin.empty()&&!df_journal_begin(n)&&stage584_modes(n));
+ const int target=n->index(11,8,3),direct=n->index(12,8,3);
+ CHECK(!df_fluid_excavate(n,11,8,2)&&n->global_graph_grounded(target)&&n->global_graph_grounded(direct));
+ const auto cp=snap(n);const auto commands=journal_of(n);const auto rev=n->tiles.mutationRevision;
+ const auto hits=n->groundCacheHits,misses=n->groundCacheMisses;
+ size_t completed=0;
+ for(int a:{-1,direct,target})for(size_t cap:{size_t(1),size_t(17),size_t(257)}){
+  State state;Budget zero(0);CHECK(n->resume_global_grounding(state,a,zero)==Result::deferred&&zero.deferred&&!state.scratch_bytes());
+  size_t slices=0,charged=0,allocStart=scalar_allocations;Result r=Result::deferred;
+  while(r==Result::deferred&&slices<100000){
+   Budget slice(cap);const size_t beforeInit=state.initialized,beforeVisited=state.visited;
+   r=n->resume_global_grounding(state,a,slice);++slices;charged+=slice.used;
+   CHECK(slice.used<=cap&&state.initialized>=beforeInit&&state.visited>=beforeVisited&&state.scratch_bytes()<=n->tiles.size()*sizeof(int));
+   if(r==Result::deferred)CHECK(slice.deferred&&slice.used==cap);
+  }
+  CHECK(r==(a<0?Result::unsupported:Result::supported)&&!state.scratch_bytes()&&scalar_allocations-allocStart==size_t(a==target));
+  Budget terminal(0);CHECK(n->resume_global_grounding(state,a,terminal)==r&&!terminal.used);
+  CHECK(snap(n)==cp&&command_equal(journal_of(n),commands)&&n->tiles.mutationRevision==rev&&n->groundCacheHits==hits&&n->groundCacheMisses==misses&&stage584_clean(n));
+  std::cout<<"Stage593 resume target="<<a<<" cap="<<cap<<" slices="<<slices<<" charged="<<charged<<" initialized="<<state.initialized<<" visited="<<state.visited<<" result="<<(r==Result::supported?"supported":"unsupported")<<"\n";++completed;
+ }
+ // Allocation rejection occurs at source and retains no frontier.
+ State fault;Budget admission(64);
+ stage593_reset_stack();arm_lifecycle_fault("resume_frontier_allocate",0);
+ const auto rejected=n->resume_global_grounding(fault,target,admission);disarm_lifecycle_fault();
+ CHECK(rejected==Result::failed&&!fault.scratch_bytes()&&!admission.deferred&&snap(n)==cp&&command_equal(journal_of(n),commands));
+ State retry;Budget ample(100000);CHECK(n->resume_global_grounding(retry,target,ample)==Result::supported&&!retry.scratch_bytes());
+ // Invalidated after a legal terrain edit, including a completed proof.
+ State stale;Budget first(64);CHECK(n->resume_global_grounding(stale,target,first)==Result::deferred&&stale.scratch_bytes());
+ CHECK(!df_fluid_excavate(n,10,8,2));
+ Budget next(64);CHECK(n->resume_global_grounding(stale,target,next)==Result::invalidated&&!stale.scratch_bytes());
+ Budget terminal(0);CHECK(n->resume_global_grounding(retry,target,terminal)==Result::invalidated);
+ CHECK(checkpoint(n)&&replay_equal(n,origin)&&stage584_clean(n));
+ // Synthetic marker replacement with unchanged count and terrain revision.
+ // This specifically guards against invalidation by size alone.
+ State marker; n->destroyedColumns.insert(n->index(1,1,1));Budget firstMarker(64);
+ CHECK(n->resume_global_grounding(marker,target,firstMarker)==Result::deferred&&marker.scratch_bytes());
+ const auto markerRev=n->tiles.mutationRevision;
+ n->destroyedColumns.erase(n->index(1,1,1));n->destroyedColumns.insert(n->index(2,1,1));
+ Budget markerSlice(64);CHECK(n->tiles.mutationRevision==markerRev&&n->resume_global_grounding(marker,target,markerSlice)==Result::invalidated&&!marker.scratch_bytes());
+ // Max legal geometry, dense negative topology; no synthetic persistence
+ // claim. 65,536 units per slice, far below one full frontier initialization.
+ DFConfig big{256,256,64,4,42};World dense(df_create(&big),df_destroy);CHECK(dense);auto d=dense.get();
+ for(int y=0;y<256;++y)for(int x=0;x<256;++x)d->tiles[d->index(x,y,0)].material=0;
+ const int root=d->index(128,128,31);const size_t denseCells=d->tiles.size();
+ CHECK(denseCells==4194304&&!d->global_graph_grounded(root));
+ State progress;size_t slices=0,total=0,maxScratch=0;Result result=Result::deferred;
+ auto start=std::chrono::steady_clock::now();double maxSliceMs=0;
+ while(result==Result::deferred&&slices<200){
+  Budget slice(65536);auto t=std::chrono::steady_clock::now();
+  result=d->resume_global_grounding(progress,root,slice);
+  maxSliceMs=std::max(maxSliceMs,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-t).count());
+  CHECK(slice.used<=65536);if(result==Result::deferred)CHECK(slice.deferred&&slice.used==65536);
+  total+=slice.used;++slices;maxScratch=std::max(maxScratch,progress.scratch_bytes());
+ }
+ CHECK(result==Result::unsupported&&!progress.scratch_bytes()&&progress.initialized==denseCells&&progress.visited==size_t(31)*256*256&&maxScratch==denseCells*sizeof(int));
+ std::cout<<"PASS Stage593 resume small_cases="<<completed<<" dense_cells="<<denseCells<<" dense_visited="<<progress.visited<<" dense_slices="<<slices<<" dense_work="<<total<<" peak_scratch_bytes="<<maxScratch<<" max_slice_ms="<<maxSliceMs<<" total_ms="<<std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count()<<" allocation_failure=PASS revision_invalidation=PASS exact_marker_invalidation=PASS replay=PASS\n";
+ return 0;
+}
 int main(int argc,char** argv){
  lifecycle_diagnostics();
  std::set_terminate([](){std::fprintf(stderr,"STAGE593_TERMINATE phase=%s point=%ld remaining=%ld selection_site=%s\n",lifecycle_fault_phase,lifecycle_fault_point,fail_after,global_shared_fault_site);std::fflush(stderr);stage593_termination_stack();std::abort();});
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
- std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():1;
+ std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():1;
 }

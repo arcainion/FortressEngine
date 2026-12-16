@@ -1,6 +1,6 @@
 {
-  "release": "0.35.8d.4d.2i.36",
-  "parent": "341774e867cc9785d0bfc7f640f4d46090242547",
+  "release": "0.35.8d.4d.2i.37",
+  "parent": "b911fbc31d7fa3e62be9335467f39c8152b47eee",
   "stage592": {
     "run": 49633461276,
     "clang_job": 152860596827,
@@ -18,42 +18,22 @@
   "abi_changed": false,
   "current_ci": "PENDING",
   "stage593": {
-    "run": 49741799513,
-    "clang_job": 153231994100,
-    "msvc_job": 153231994489,
-    "runtime_pass": 14,
-    "runtime_total": 14,
-    "clang_indirect_rollback": 51,
-    "msvc_indirect_rollback": 177,
-    "physical": {
-      "lateral_tick": 75,
-      "bridge_tick": 116,
-      "bridge_segments": 3
-    },
-    "arbitration": {
-      "candidates": 8,
-      "indirect_median_ms": [
-        26.9576,
-        53.6149
-      ],
-      "dense_median_ms": [
-        2304.48,
-        934.53
-      ],
-      "peak_live_scratch_bytes": 16777216,
-      "sampled_faults_per_platform": 4
-    },
-    "maximum_peak_live_scratch_bytes": 33554432
+    "run": 49743419429,
+    "clang_job": 153237232505,
+    "msvc_job": 153237232913,
+    "clang_runtime_pass": 8,
+    "clang_runtime_total": 8,
+    "msvc_compile": "FAIL",
+    "msvc_error": "C2628 qualification.cpp:548 GlobalSupportBudget followed by char",
+    "clang_budget_work": 4689,
+    "clang_budget_caps": 9
   },
   "parent_workflows": {
-    "success": 1,
-    "total": 1,
-    "previous_production_success": 92,
-    "previous_production_total": 92,
-    "previous_production_sha": "3741ed963d53e145885d7e36c26262f9865d7850"
+    "success": 91,
+    "total": 92
   },
   "stage592_regression": {
-    "run": 49733923594,
+    "run": 49743417947,
     "conclusion": "success"
   },
   "local_exception_control": {

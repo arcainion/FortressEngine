@@ -1781,6 +1781,90 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   void push(int a)noexcept{links[a]=-1;if(last<0)first=a;else links[last]=a;last=a;}
   int next(int a)const noexcept{return links[a];}
  };
+ // Caller-owned, transient continuation for a single grounded-solid query.
+ // The caller must retain the same live world instance, serialize access,
+ // and discard continuations before load/rollback/replacement. Not a save
+ // field or a tick scheduler. Terrain revisions and exact destroyed-column
+ // markers reject stale work across ordinary edits of that live world.
+ enum class GlobalGroundingResult {deferred,supported,unsupported,failed,invalidated};
+ struct GlobalGroundingContinuation {
+  enum class Phase {fresh,vertical,allocate,initialize,search,terminal};
+  Phase phase=Phase::fresh;
+  GlobalGroundingResult result=GlobalGroundingResult::deferred;
+  const DFWorld* owner=nullptr;
+  uint64_t revision=0;
+  size_t cells=0,initialized=0,visited=0;
+  // Current production workshop limit is at most 256. Fail closed if a
+  // future mode exceeds this guard rather than silently truncate markers.
+  std::array<int,256> destroyed{};
+  size_t destroyedCount=0;
+  int target=-1,cursor=-1,tail=-1;
+  std::unique_ptr<int[]> links;
+  size_t scratch_bytes()const noexcept{return links?cells*sizeof(int):0;}
+  GlobalGroundingResult finish(GlobalGroundingResult r)noexcept{
+   links.reset();phase=Phase::terminal;result=r;return r;
+  }
+ };
+ FE_GLOBAL_SUPPORT_NOINLINE GlobalGroundingResult resume_global_grounding(GlobalGroundingContinuation& state,int target,GlobalSupportBudget& budget)const{
+  using Result=GlobalGroundingResult;using Phase=GlobalGroundingContinuation::Phase;
+  if(state.phase!=Phase::fresh){
+   // Always check before returning even a previously completed proof.
+   if(state.owner!=this||state.target!=target||state.cells!=tiles.size()||state.revision!=tiles.mutationRevision||
+      state.destroyedCount!=destroyedColumns.size()||!std::equal(destroyedColumns.begin(),destroyedColumns.end(),state.destroyed.begin()))
+    return state.finish(Result::invalidated);
+   if(state.phase==Phase::terminal)return state.result;
+  }else{
+   if(!budget.charge())return Result::deferred;
+   state.owner=this;state.target=target;state.cells=tiles.size();state.revision=tiles.mutationRevision;
+   state.destroyedCount=destroyedColumns.size();
+   if(state.destroyedCount>state.destroyed.size()){
+    // Keep the terminal guard safe on later calls.
+    state.destroyedCount=0;return state.finish(Result::invalidated);
+   }
+   std::copy(destroyedColumns.begin(),destroyedColumns.end(),state.destroyed.begin());
+   if(target<0||target>=int(state.cells)||!solid(target)||destroyedColumns.count(target))return state.finish(Result::unsupported);
+   state.cursor=target;state.phase=Phase::vertical;
+  }
+  if(state.phase==Phase::vertical){
+   while(state.cursor>=0){
+    if(!budget.charge())return Result::deferred;
+    int b=state.cursor;
+    if(!solid(b)||destroyedColumns.count(b))break;
+    if(pos(b)[2]==0)return state.finish(Result::supported);
+    state.cursor=neighbors(b)[4];
+   }
+   state.phase=Phase::allocate;
+  }
+  if(state.phase==Phase::allocate){
+   // Reserve raw (uninitialized) storage once; initialize in budget slices.
+   // Allocation itself is a single admission unit, not a latency guarantee.
+   if(!budget.charge())return Result::deferred;
+   bool failed=false;state.links.reset(allocate_global_support(state.cells,&failed));
+   if(failed||!state.links)return state.finish(Result::failed);
+   state.phase=Phase::initialize;
+  }
+  if(state.phase==Phase::initialize){
+   if(state.initialized<state.cells){
+    if(budget.deferred||!budget.remaining){budget.charge();return Result::deferred;}
+    const size_t count=std::min(budget.remaining,state.cells-state.initialized);
+    if(!budget.charge(count))return Result::deferred;
+    std::fill_n(state.links.get()+state.initialized,count,-2);state.initialized+=count;
+    if(state.initialized<state.cells){budget.charge();return Result::deferred;}
+   }
+   state.cursor=state.tail=target;state.links[target]=-1;state.phase=Phase::search;
+  }
+  while(state.cursor>=0){
+   if(!budget.charge())return Result::deferred;
+   int b=state.cursor;++state.visited;
+   if(pos(b)[2]==0)return state.finish(Result::supported);
+   auto ns=neighbors(b);
+   for(int k=0;k<5;++k){int v=ns[k];if(v>=0&&state.links[v]==-2&&solid(v)&&!destroyedColumns.count(v)){
+    state.links[v]=-1;state.links[state.tail]=v;state.tail=v;
+   }}
+   state.cursor=state.links[b];
+  }
+  return state.finish(Result::unsupported);
+ }
  FE_GLOBAL_SUPPORT_NOINLINE bool global_graph_grounded(int a,bool* failed=nullptr,GlobalSupportBudget* budget=nullptr)const{if((failed&&*failed)||!global_charge(budget))return false;
   if(a<0||a>=int(tiles.size())||!solid(a)||destroyedColumns.count(a))return false;
   for(int b=a;b>=0;b=neighbors(b)[4]){

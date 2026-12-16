@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.37 — Resumable grounded-solid traversal
+
+**PARENT 91/92 WORKFLOWS PASS / CLANG 8/8 STAGE593 MODES / EXACT BUDGET 4689 / MSVC PROBE COMPILE ERROR AT small / RESUMABLE FOUNDATION CANDIDATE / CI PENDING.** Rename Windows macro collision, introduce caller-owned incremental initialization and FIFO continuation with exact marker and terrain revision invalidation. No automatic tick integration. [Engineering report](ENGINEERING_V35_8D4D2I_37.md).
+
+---
+
 # Current v0.35.8d.4d.2i.36 — Deterministic structural-support work admission
 
 **PARENT STAGE593 14/14 MODES PASS / PHYSICAL LATERAL AND BRIDGE LIFECYCLE PASS / MAXIMUM EIGHT-CANDIDATE DENSE SELECTOR 2304.48/934.53 ms / BUDGETED SELECTOR CANDIDATE / CI PENDING.** Optional deterministic work accounting, explicit deferred outcome, scratch admission and no partial winner; no automatic tick integration. [Engineering report](ENGINEERING_V35_8D4D2I_36.md).
