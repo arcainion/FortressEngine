@@ -149,6 +149,26 @@ struct SchedulerGeneration {
  SchedulerGeneration& operator=(SchedulerGeneration&&)noexcept{invalidate();return *this;}
  void invalidate()noexcept{value=next_scheduler_generation();}
 };
+// Selection-local read receipt: one bit per 16^3 chunk, maximum legal
+// geometry 16*16*4 chunks. Capture only within serialized read-only
+// selection calls; never persist a pointer to a continuation in a world.
+// This records negative frontier reads as well as positive support.
+struct SelectionTerrainReads {
+ static constexpr size_t capacity=1024;
+ std::array<uint64_t,capacity/64> bits{};
+ bool overflow=false;
+ void mark(size_t k)noexcept{if(k>=capacity){overflow=true;return;}bits[k/64]|=uint64_t(1)<<(k%64);}
+ bool contains(size_t k)const noexcept{return k<capacity&&(bits[k/64]&(uint64_t(1)<<(k%64)));}
+ size_t count()const noexcept{size_t n=0;for(auto word:bits)while(word){word&=word-1;++n;}return n;}
+};
+struct SelectionTerrainReadScope {
+ static thread_local SelectionTerrainReadScope* active;
+ const void* grid;SelectionTerrainReads* reads;SelectionTerrainReadScope* prior;
+ SelectionTerrainReadScope(const void* g,SelectionTerrainReads* r)noexcept:grid(g),reads(r),prior(active){if(reads)active=this;}
+ ~SelectionTerrainReadScope(){if(reads)active=prior;}
+ static void observe(const void* grid,size_t k)noexcept{if(active&&active->grid==grid)active->reads->mark(k);}
+};
+thread_local SelectionTerrainReadScope* SelectionTerrainReadScope::active=nullptr;
 struct DFWorld {
  SchedulerGeneration schedulerGeneration;
  // Experimental isolated thermofluid state; temperature = energy / (8 + magma depth).
@@ -583,7 +603,7 @@ struct DFWorld {
   size_t chunk_index(size_t i)const{int x=int(i%w),y=int((i/w)%h),z=int(i/(w*h));return size_t((z/16*ny+y/16)*nx+x/16);}
   size_t chunk_offset(size_t i)const{int x=int(i%w),y=int((i/w)%h),z=int(i/(w*h));return size_t(((z%16)*16+y%16)*16+x%16);}
   DFTile& operator[](size_t i){auto& p=chunks[chunk_index(i)];if(!p.unique())p=std::make_shared<TileChunk>(*p);return (*p)[chunk_offset(i)];}
-  const DFTile& operator[](size_t i)const{return (*chunks[chunk_index(i)])[chunk_offset(i)];}
+  const DFTile& operator[](size_t i)const{const size_t k=chunk_index(i);SelectionTerrainReadScope::observe(this,k);return (*chunks[k])[chunk_offset(i)];}
  } tiles; std::set<int> designated; std::vector<DFDwarf> dwarves;
  struct Order {int recipe,remaining,progress=0;}; std::vector<Order> orders;
  struct Task {int target=-1,progress=0;}; std::vector<Task> tasks;
@@ -7368,7 +7388,9 @@ struct GlobalSelectionContinuation {
  uint64_t generation=0;
  uint32_t tick=0,projectNext=0,requestNext=0,result=global_shared_selection_deferred,best=0,score=0;
  size_t journalSize=0,usedSites=0,limit=0,projectCount=0,requestCount=0,memberCount=0,dependencyCount=0,cursor=0,leaseCount=0,sortRemaining=0;
- bool surface=false,stairs=false,nutrition=false,checking=false,allowTickAdvance=false;
+ bool surface=false,stairs=false,nutrition=false,checking=false,allowTickAdvance=false,allowLocalizedTerrain=false;
+ SelectionTerrainReads terrainReads;
+ size_t terrainRebases=0;
  std::array<ProjectRecord,Projects::record_limit> projects{};
  std::array<uint32_t,Projects::total_member_limit> targets{},recipes{};
  std::array<uint32_t,Projects::record_limit*Projects::dependency_limit> dependencies{};
@@ -7393,16 +7415,43 @@ static int global_selection_stage_proof(const DFWorld* w,int a){
  if(!w->surfaceNavigation||w->tiles[a].stairs||w->pos(a)[2]==0||w->solid(w->neighbors(a)[4]))return 1;
  return w->destroyedSurfaces.count(a)?0:w->constructed_surface(a);
 }
-static bool global_selection_snapshot(const DFWorld* w,GlobalSelectionContinuation& st,bool capture,uint64_t generation,bool allowTickAdvance=false){
+// Only the outer receipt may rebase inner revision guards. Rebase is
+// allowed after every previously observed chunk has been validated
+// against the last validated global revision. Unread chunks can change
+// freely until they are first observed. All nonterrain guards stay exact.
+static bool global_selection_rebase_terrain(const DFWorld* w,GlobalSelectionContinuation& st){
+ const auto& grid=w->tiles;
+ if(st.terrainReads.overflow||grid.lastMutation.size()>SelectionTerrainReads::capacity||
+    grid.mutationRevision<st.topology.revision)return false;
+ if(grid.mutationRevision==st.topology.revision)return true;
+ for(size_t k=0;k<grid.lastMutation.size();++k)
+  if(st.terrainReads.contains(k)&&grid.lastMutation[k]>st.topology.revision)return false;
+ const auto revision=grid.mutationRevision;
+ st.topology.revision=revision;
+ if(st.pair.started){
+  st.pair.topology.revision=revision;
+  if(st.pair.infra.started){
+   st.pair.infra.revision=revision;
+   if(st.pair.infra.ground.phase!=DFWorld::GlobalGroundingContinuation::Phase::fresh)st.pair.infra.ground.revision=revision;
+  }
+  if(st.pair.ground.phase!=DFWorld::GlobalGroundingContinuation::Phase::fresh)st.pair.ground.revision=revision;
+ }
+ ++st.terrainRebases;return true;
+}
+static bool global_selection_snapshot(const DFWorld* w,GlobalSelectionContinuation& st,bool capture,uint64_t generation,bool allowTickAdvance=false,bool allowLocalizedTerrain=false){
  using State=GlobalSelectionContinuation;
  if(!w||!w->constructionProjects||!w->sharedStaging||
     w->constructionProjects->records().size()>st.projects.size()||w->sharedStaging->records().size()>st.requests.size())return false;
- if(!capture&&(st.owner!=w||st.generation!=generation||st.allowTickAdvance!=allowTickAdvance||
+ if(!capture&&(st.owner!=w||st.generation!=generation||st.allowTickAdvance!=allowTickAdvance||st.allowLocalizedTerrain!=allowLocalizedTerrain||
     (allowTickAdvance?w->s.tick<st.tick:w->s.tick!=st.tick)||st.journalSize!=w->journal.size()||
     st.usedSites!=w->structuralWorkshops.size()||st.limit!=w->workshop_limit()||
     st.surface!=w->surfaceNavigation||st.stairs!=w->staircaseSupport||st.nutrition!=w->structuralNutrition||
     st.projectNext!=w->constructionProjects->next_id()||st.requestNext!=w->sharedStaging->next_id()||
     st.projectCount!=w->constructionProjects->records().size()||st.requestCount!=w->sharedStaging->records().size()))return false;
+ if(allowLocalizedTerrain){
+  if(!allowTickAdvance||w->tiles.lastMutation.size()>SelectionTerrainReads::capacity)return false;
+  if(!capture&&!global_selection_rebase_terrain(w,st))return false;
+ }
  if(!w->infrastructure_continuation_topology(st.topology,capture))return false;
  size_t pi=0,mi=0,di=0,qi=0;
  for(const auto& e:w->constructionProjects->records()){
@@ -7437,7 +7486,7 @@ static bool global_selection_snapshot(const DFWorld* w,GlobalSelectionContinuati
   ++qi;
  }
  if(capture){
-  st.owner=w;st.generation=generation;st.tick=w->s.tick;st.journalSize=w->journal.size();st.allowTickAdvance=allowTickAdvance;
+  st.owner=w;st.generation=generation;st.tick=w->s.tick;st.journalSize=w->journal.size();st.allowTickAdvance=allowTickAdvance;st.allowLocalizedTerrain=allowLocalizedTerrain;
   st.usedSites=w->structuralWorkshops.size();st.limit=w->workshop_limit();
   st.surface=w->surfaceNavigation;st.stairs=w->staircaseSupport;st.nutrition=w->structuralNutrition;
   st.projectNext=w->constructionProjects->next_id();st.requestNext=w->sharedStaging->next_id();
@@ -7449,17 +7498,20 @@ static bool global_selection_snapshot(const DFWorld* w,GlobalSelectionContinuati
  }
  return true;
 }
-static FE_GLOBAL_SHARED_NOINLINE uint32_t resume_global_shared_group(const DFWorld* w,GlobalSelectionContinuation& st,uint64_t generation,DFWorld::GlobalSupportBudget& budget,bool allowTickAdvance=false){
+static FE_GLOBAL_SHARED_NOINLINE uint32_t resume_global_shared_group(const DFWorld* w,GlobalSelectionContinuation& st,uint64_t generation,DFWorld::GlobalSupportBudget& budget,bool allowTickAdvance=false,bool allowLocalizedTerrain=false){
+ // Scope covers snapshot guards and every nested const terrain read.
+ // Validate prior bits before reading terrain in the new slice.
+ SelectionTerrainReadScope readScope(w?&w->tiles:nullptr,allowLocalizedTerrain?&st.terrainReads:nullptr);
  using Phase=GlobalSelectionContinuation::Phase;
  using SS=fortress::SharedStagingRequests::State;
  if(st.phase==Phase::fresh){
   if(!budget.charge())return global_shared_selection_deferred;
-  if(!global_selection_snapshot(w,st,true,generation,allowTickAdvance))return st.finish(global_shared_selection_invalidated);
+  if(!global_selection_snapshot(w,st,true,generation,allowTickAdvance,allowLocalizedTerrain))return st.finish(global_shared_selection_invalidated);
   if(st.usedSites>=st.limit)return st.finish(0);
   st.phase=Phase::readiness;
  }else{
   if(st.phase==Phase::terminal&&(st.result==global_shared_selection_failed||st.result==global_shared_selection_invalidated))return st.result;
-  if(!global_selection_snapshot(w,st,false,generation,allowTickAdvance))return st.finish(global_shared_selection_invalidated);
+  if(!global_selection_snapshot(w,st,false,generation,allowTickAdvance,allowLocalizedTerrain))return st.finish(global_shared_selection_invalidated);
   if(st.phase==Phase::terminal)return st.result;
  }
  if(st.phase==Phase::readiness){
@@ -7527,9 +7579,9 @@ static FE_GLOBAL_SHARED_NOINLINE uint32_t resume_global_shared_group(const DFWor
 // rollback invalidate the lifetime stamp. A separate opt-in policy admits
 // successful forward tick progress only after exact support guards pass.
 // This remains caller-driven, not automatic tick scheduling.
-static uint32_t resume_owned_global_selection(const DFWorld* w,GlobalSelectionContinuation& st,DFWorld::GlobalSupportBudget& budget,bool allowTickAdvance=false){
+static uint32_t resume_owned_global_selection(const DFWorld* w,GlobalSelectionContinuation& st,DFWorld::GlobalSupportBudget& budget,bool allowTickAdvance=false,bool allowLocalizedTerrain=false){
  if(!w||!w->schedulerGeneration.value)return st.finish(global_shared_selection_invalidated);
- return resume_global_shared_group(w,st,w->schedulerGeneration.value,budget,allowTickAdvance);
+ return resume_global_shared_group(w,st,w->schedulerGeneration.value,budget,allowTickAdvance,allowLocalizedTerrain);
 }
 static int32_t acquire_shared_group(DFWorld* w,uint32_t id,bool global=false){if(w)w->schedulerGeneration.invalidate();
  if(!w||!id)return -1;if(!w->sharedStaging||!w->constructionProjects->ready(id))return -2;
@@ -7566,7 +7618,7 @@ static int32_t acquire_owned_global_selection(DFWorld* w,GlobalSelectionContinua
  if(!w||!id||id>fortress::ConstructionProjects::record_limit)return -1;
  if(st.phase!=GlobalSelectionContinuation::Phase::terminal||st.result!=id)return -2;
  DFWorld::GlobalSupportBudget zero(0);
- if(resume_owned_global_selection(w,st,zero,st.allowTickAdvance)!=id)return -5;
+ if(resume_owned_global_selection(w,st,zero,st.allowTickAdvance,st.allowLocalizedTerrain)!=id)return -5;
  st.finish(global_shared_selection_invalidated);
  return acquire_shared_group(w,id,true);
 }

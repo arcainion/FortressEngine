@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.43 — Localized selection terrain dependencies
+
+**PARENT 92/92 WORKFLOWS PASS / STAGE593 28/28 MODES PASS / CROSS-TICK 37 SLICES, 4686 WORK / FULL HISTORY 4096 REQUESTS QUALIFIED / LOCALIZED RECEIPT CANDIDATE / CI PENDING.** Opt-in read-chunk receipt, rebase only after exact dependency validation, retain all registry/lifetime/acquisition guards. [Engineering report](ENGINEERING_V35_8D4D2I_43.md).
+
+---
+
 # Current v0.35.8d.4d.2i.42 — Guarded cross-tick selection continuation
 
 **PARENT 91/92 WORKFLOWS PASS / STAGE593 BOTH COMPILERS FAIL TEST LOCAL REDEFINITION / FIXTURE CORRECTION AND OPT-IN CROSS-TICK RECEIPT CANDIDATE / CI PENDING.** Preserve lifetime generation on successful tick-only progression, exact topology and registry revalidation, failed-step invalidation, stage proof signature and guarded acquisition. [Engineering report](ENGINEERING_V35_8D4D2I_42.md).

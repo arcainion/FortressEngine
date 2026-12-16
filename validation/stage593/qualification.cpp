@@ -1027,9 +1027,92 @@ static int stage593_cross_tick(){
  }
  std::cout<<"PASS Stage593 cross_tick quiet_progress=PASS strict_tick_rejection=PASS failed_step_invalidation=PASS policy_guard=PASS terrain_tick_invalidation=PASS stale_winner=PASS replay=PASS\n";return 0;
 }
+// Localized terrain receipts retain all previously read chunks, including
+// negative frontier neighbors. Public remote water movement must not force
+// a restart; a new grounding path across a previously negative boundary must.
+static int stage593_localized(){
+ using State=GlobalSelectionContinuation;using Budget=DFWorld::GlobalSupportBudget;
+ const auto deferred=global_shared_selection_deferred,invalidated=global_shared_selection_invalidated;
+ {
+  DFConfig cfg{48,48,8,4,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);
+  CHECK(!origin.empty()&&!df_journal_begin(n)&&stage584_modes(n)&&!enable_shared_staging(n));
+  const int target=n->index(8,8,4),stage=n->index(9,8,4),remote=n->index(40,40,5);
+  CHECK(!df_fluid_excavate(n,8,8,2));
+  SharedGroupSite a{target,stage,11},b{n->index(11,8,4),n->index(12,8,4),7};uint32_t first=0,second=0;
+  CHECK(!enqueue_shared_group(n,10,&a,1,nullptr,0,&first)&&!enqueue_shared_group(n,0,&b,1,nullptr,0,&second));
+  CHECK(!df_add_water(n,40,40,5));
+  auto st=std::make_unique<State>(),strict=std::make_unique<State>();
+  Budget begin(1024),old(1024);
+  CHECK(resume_owned_global_selection(n,*st,begin,true,true)==deferred&&st->scratch_bytes());
+  CHECK(resume_owned_global_selection(n,*strict,old,true)==deferred&&strict->scratch_bytes());
+  CHECK(st->terrainReads.contains(n->tiles.chunk_index(target))&&!st->terrainReads.contains(n->tiles.chunk_index(remote))&&!SelectionTerrainReadScope::active);
+  size_t slices=1,work=begin.used,changedTicks=0;uint32_t winner=deferred;auto gen=n->schedulerGeneration.value;
+  while(winner==deferred&&slices<100){
+   auto rev=n->tiles.mutationRevision;CHECK(!df_step(n,1)&&n->schedulerGeneration.value==gen);
+   if(rev!=n->tiles.mutationRevision)++changedTicks;
+   if(slices==1){CHECK(rev!=n->tiles.mutationRevision);Budget next(1024);CHECK(resume_owned_global_selection(n,*strict,next,true)==invalidated&&!strict->scratch_bytes());}
+   Budget slice(1024);winner=resume_owned_global_selection(n,*st,slice,true,true);
+   ++slices;work+=slice.used;CHECK(slice.used<=1024&&!SelectionTerrainReadScope::active);
+  }
+  CHECK(winner==first&&changedTicks>0&&st->terrainRebases>0&&!st->scratch_bytes()&&next_global_shared_group(n)==first);
+  CHECK(!st->terrainReads.contains(n->tiles.chunk_index(remote))&&st->terrainReads.count()>0);
+  auto cp=snap(n);auto j=journal_of(n);
+  CHECK(!acquire_owned_global_selection(n,*st,first)&&stage584_clean(n)&&checkpoint(n)&&replay_equal(n,origin));
+  std::cout<<"Stage593 localized remote ticks="<<n->s.tick<<" changed_ticks="<<changedTicks<<" rebases="<<st->terrainRebases<<" chunks="<<st->terrainReads.count()<<" slices="<<slices<<" work="<<work<<" winner="<<winner<<" acquire=PASS replay=PASS\n";
+ }
+ {
+  // Synthetic isolated solid component: the empty x=16 seam is read but
+  // never enqueued. Adding one seam tile connects to the grounded right
+  // half; a terminal negative receipt must detect that read dependency.
+  DFConfig cfg{32,16,8,0,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();
+  n->graphSupport=true;n->foundationSupport=true;n->surfaceNavigation=true;n->staircaseSupport=true;n->structuralNutrition=true;
+  n->constructionProjects=std::make_unique<fortress::ConstructionProjects>(uint32_t(n->tiles.size()));
+  n->sharedStaging=std::make_unique<fortress::SharedStagingRequests>(uint32_t(n->tiles.size()));
+  int target=n->index(15,8,4),stage=n->index(14,8,4),boundary=n->index(16,8,3);
+  for(int y=0;y<16;++y){
+   for(int x=0;x<16;++x){int a=n->index(x,y,0);n->tiles[a].material=0;n->tiles.changed(a);}
+   for(int z=0;z<4;++z){int a=n->index(16,y,z);n->tiles[a].material=0;n->tiles.changed(a);}
+  }
+  CHECK(n->constructionProjects->create(10,{uint32_t(target)},{},{11})==1&&n->sharedStaging->enqueue(1,uint32_t(target),uint32_t(stage),11,10)==1);
+  CHECK(next_global_shared_group(n)==0);
+  auto st=std::make_unique<State>();Budget full(1000000);
+  CHECK(resume_owned_global_selection(n,*st,full,true,true)==0&&!st->scratch_bytes()&&st->terrainReads.contains(n->tiles.chunk_index(boundary)));
+  n->tiles[boundary].material=1;n->tiles.changed(boundary);
+  Budget zero(0);CHECK(resume_owned_global_selection(n,*st,zero,true,true)==invalidated&&next_global_shared_group(n)==1);
+  auto fresh=std::make_unique<State>();Budget again(1000000);
+  CHECK(resume_owned_global_selection(n,*fresh,again,true,true)==1);
+  // Even an unrelated edit inside a read chunk conservatively invalidates.
+  int sameChunk=n->index(0,0,7);n->tiles.changed(sameChunk);
+  Budget terminal(0);CHECK(resume_owned_global_selection(n,*fresh,terminal,true,true)==invalidated&&!SelectionTerrainReadScope::active);
+ }
+ {
+  // Real active construction completes while a second project is queued.
+  // Keep a completed localized receipt and require invalidation at the
+  // actual physical/registry transition, not just synthetic marker edits.
+  DFConfig cfg{24,24,8,4,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);
+  CHECK(!origin.empty()&&!df_journal_begin(n)&&stage584_modes(n)&&!enable_shared_staging(n));
+  SharedGroupSite a{2379,2380,7},b{2429,2430,7};uint32_t first=0,second=0;
+  CHECK(!enqueue_shared_group(n,10,&a,1,nullptr,0,&first)&&!enqueue_shared_group(n,0,&b,1,nullptr,0,&second)&&!acquire_shared_group(n,first,true)&&!df_activate_construction_project(n,first));
+  auto xyz=n->pos(a.stage);CHECK(!df_supply_structural_item(n,4,xyz[0],xyz[1],xyz[2]));
+  auto st=std::make_unique<State>();Budget full(1000000);
+  CHECK(resume_owned_global_selection(n,*st,full,true,true)==second);
+  bool invalid=false;
+  for(int i=0;i<500&&!stage584_built(n,a.target,7);++i){
+   CHECK(!df_step(n,1));Budget zero(0);auto winner=resume_owned_global_selection(n,*st,zero,true,true);
+   if(winner==invalidated)invalid=true;else CHECK(winner==second&&!invalid);
+  }
+  CHECK(stage584_built(n,a.target,7)&&invalid&&!df_complete_construction_project(n,first)&&stage584_clean(n));
+  auto cp=snap(n);auto j=journal_of(n);
+  CHECK(acquire_owned_global_selection(n,*st,second)==-2&&snap(n)==cp&&command_equal(journal_of(n),j));
+  auto fresh=std::make_unique<State>();Budget next(1000000);
+  CHECK(resume_owned_global_selection(n,*fresh,next,true,true)==second&&!acquire_owned_global_selection(n,*fresh,second)&&stage584_clean(n)&&checkpoint(n)&&replay_equal(n,origin));
+  std::cout<<"Stage593 localized completed_project tick="<<n->s.tick<<" invalidated=PASS fresh_acquire=PASS replay=PASS\n";
+ }
+ std::cout<<"PASS Stage593 localized remote_progress=PASS negative_boundary=PASS same_chunk=PASS physical_completion=PASS stale_winner=PASS replay=PASS\n";return 0;
+}
 int main(int argc,char** argv){
  lifecycle_diagnostics();
  std::set_terminate([](){std::fprintf(stderr,"STAGE593_TERMINATE phase=%s point=%ld remaining=%ld selection_site=%s\n",lifecycle_fault_phase,lifecycle_fault_point,fail_after,global_shared_fault_site);std::fflush(stderr);stage593_termination_stack();std::abort();});
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
- std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():mode=="nested"?stage593_nested():mode=="preflight"?stage593_preflight():mode=="selection"?stage593_selection():mode=="lifetime"?stage593_lifetime():mode=="cross_tick"?stage593_cross_tick():1;
+ std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():mode=="nested"?stage593_nested():mode=="preflight"?stage593_preflight():mode=="selection"?stage593_selection():mode=="lifetime"?stage593_lifetime():mode=="cross_tick"?stage593_cross_tick():mode=="localized"?stage593_localized():1;
 }
