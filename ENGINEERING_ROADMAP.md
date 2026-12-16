@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.39 — Resumable ordinary construction preflight
+
+**PARENT 91/92 WORKFLOWS PASS / 54 NESTED EXECUTIONS PER PLATFORM PASS BEFORE PAIRED-BANK NEGATIVE FIXTURE FAIL / FIXTURE REVISION CORRECTION AND PREFLIGHT CONTINUATION CANDIDATE / CI PENDING.** Publish synthetic footing change to reference cache, add ordinary preflight continuation with live ownership checks, resumable staging/target support and staircase roots. [Engineering report](ENGINEERING_V35_8D4D2I_39.md).
+
+---
+
 # Current v0.35.8d.4d.2i.38 — Resumable nested infrastructure support
 
 **PARENT 92/92 WORKFLOWS PASS / STAGE593 18/18 MODES PASS / MAXIMUM FOUNDATION 96 SLICES, IDENTICAL 6225954 WORK / NESTED SUPPORT CANDIDATE / CI PENDING.** Add caller-owned surface and registered bridge continuation with bounded surface frontier, nested grounded-solid resume and exact topology invalidation. [Engineering report](ENGINEERING_V35_8D4D2I_38.md).

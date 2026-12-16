@@ -5891,7 +5891,11 @@ int32_t DF_CALL df_designate_structural_kitchen(DFWorld* w,int32_t x,int32_t y,i
 int32_t DF_CALL df_designate_structural_workshop(DFWorld* w,int32_t recipe,int32_t x,int32_t y,int32_t z){if(!w||recipe>7||!DFWorld::structural_recipe(recipe).ticks)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->strictRepairClaims&&DFWorld::is_construction(recipe))return -2;if(w->terrain_footprint_reserved(a))return -2;auto it=w->structuralWorkshops.find(a);if(it!=w->structuralWorkshops.end())return it->second.recipe==recipe?0:-2;if(w->bridge_span(a).first>=0||(recipe==7&&w->bridge_span(w->construction_target(a)).first>=0)||(recipe==7&&(!w->construction_clear(a)||w->construction_owned(w->construction_target(a))))||w->construction_owned(a)||!w->structuralNutrition||w->structuralWorkshops.size()>=w->workshop_limit()||w->structuralStockpiles.count(a)||!w->pass(a)||w->tiles[a].stairs)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->structuralWorkshops.emplace(a,DFWorld::StructuralWorkshop{recipe});try{w->structuralStockpiles.insert(a);w->free_destination_insert(a);}catch(...){w->structuralWorkshops.erase(a);w->structuralStockpiles.erase(a);w->free_destination_erase(a);throw;}if(recipe>=3)w->extendedCrafting=true;if(DFWorld::structural_recipe(recipe).second)w->multiCrafting=true;if(recipe==6)w->quantityCrafting=true;w->structural_restart();if(w->recording)w->journal.push_back({w->s.tick,76,recipe,a,0});return 0;}catch(...){return -3;}}
 // Explicit global and legacy support calls avoid the mixed allocating
 // dispatcher that terminated under optimized MSVC in Stage593.
-static FE_GLOBAL_SHARED_NOINLINE int construction_pair_preflight(const DFWorld* w,int target,int staging,int recipe,bool ledge,bool reclaim,bool directProof=false,DFWorld::GlobalSupportBudget* budget=nullptr){
+// Internal proof slots used only by the guarded resumable preflight.
+// -1 means not evaluated, 0/1 are completed negative/positive proofs.
+// -6/-7 request a proof from its continuation; never exposed by manual calls.
+struct GlobalPairProofs {int stage=-1,target=-1;};
+static FE_GLOBAL_SHARED_NOINLINE int construction_pair_preflight(const DFWorld* w,int target,int staging,int recipe,bool ledge,bool reclaim,bool directProof=false,DFWorld::GlobalSupportBudget* budget=nullptr,const GlobalPairProofs* proofs=nullptr){
  if(!DFWorld::global_charge(budget))return -4;
  FE_GLOBAL_SHARED_SITE("preflight_bounds");
  if(!w||!DFWorld::is_construction(recipe)||target<0||staging<0||target>=int(w->tiles.size())||staging>=int(w->tiles.size()))return -1;
@@ -5910,12 +5914,14 @@ static FE_GLOBAL_SHARED_NOINLINE int construction_pair_preflight(const DFWorld* 
  FE_GLOBAL_SHARED_SITE("preflight_clearance_and_staging");
  if(!w->structuralNutrition||w->structuralWorkshops.size()>=w->workshop_limit()||(w->structuralStockpiles.count(staging)&&!(reclaim&&w->autonomousClearance.count(staging)))||(w->construction_owned(staging)&&!w->bridge_deck_stage(target,staging))||w->construction_owned(target))return -2;
  bool failed=false;
- const bool stageWalkable=directProof?w->global_walkable(staging,&failed,budget):w->walkable(staging);
+ if(proofs&&proofs->stage<0)return -6;
+ const bool stageWalkable=proofs?proofs->stage!=0:directProof?w->global_walkable(staging,&failed,budget):w->walkable(staging);
  if(failed)return -3;
  if(budget&&budget->deferred)return -4;
  if(!stageWalkable||w->tiles[staging].stairs||!w->pass(target)||w->tiles[target].stairs||w->tiles[target].water||(w->structuralStockpiles.count(target)&&!(reclaim&&w->autonomousClearance.count(target))&&!(planned&&w->bridge_stage_site(target))))return -2;
  if(recipe>=11){
-  if(directProof){
+  if(proofs){if(proofs->target<0)return -7;if(!proofs->target)return -2;}
+  else if(directProof){
    FE_GLOBAL_SHARED_SITE("preflight_global_infrastructure");
    const bool supported=w->global_infrastructure_supported(target,recipe,&failed,budget);
    if(failed)return -3;
@@ -5926,7 +5932,8 @@ static FE_GLOBAL_SHARED_NOINLINE int construction_pair_preflight(const DFWorld* 
    if(!w->infrastructure_supported(target,recipe))return -2;
   }
  }else if(w->staircaseSupport&&recipe>=8&&recipe<=10){
-  if(directProof){
+  if(proofs){if(proofs->target<0)return -7;if(!proofs->target)return -2;}
+  else if(directProof){
    FE_GLOBAL_SHARED_SITE("preflight_global_staircase");
    const bool supported=w->global_staircase_supported(target,&failed,budget);
    if(failed)return -3;
@@ -5947,6 +5954,90 @@ static FE_GLOBAL_SHARED_NOINLINE int global_pair_preflight(const DFWorld* w,int 
  FE_GLOBAL_SHARED_SITE("physical_preflight");
  try{return construction_pair_preflight(w,target,staging,recipe,ledge,false,true,budget);}
  catch(...){FE_GLOBAL_SHARED_SITE("physical_preflight_caught");return -3;}
+}
+// Private ordinary (non-salvage/non-reclaim) pair continuation. Cheap
+// authoritative guards are rerun at every resume, including terminal reuse.
+// Expensive proofs are reused only under an exact live topology guard.
+// Same-world serialized access and discard-before-rollback/load contract.
+struct GlobalPairContinuation {
+ using Result=DFWorld::GlobalGroundingResult;
+ const DFWorld* owner=nullptr;
+ int target=-1,stage=-1,recipe=0;
+ bool started=false,terminal=false,surface=false,stairs=false;
+ bool stairRootCaptured=false;
+ int stairRoot=-2,result=-4;
+ GlobalPairProofs proofs;
+ DFWorld::GlobalInfrastructureContinuation topology,infra;
+ DFWorld::GlobalGroundingContinuation ground;
+ size_t scratch_bytes()const noexcept{return infra.scratch_bytes()+ground.scratch_bytes();}
+ int finish(int rc)noexcept{infra.ground.links.reset();ground.links.reset();terminal=true;result=rc;return rc;}
+};
+// Bounded vertical scan (at most 64 levels). -1 is a supported base,
+// -2 is a broken physical staircase, otherwise a geological root.
+// Revalidate on every resume, including completed results, because built
+// kit destruction can change independently of terrain revisions.
+static int global_pair_stair_root(const DFWorld* w,int a){
+ if(a<0||a>=int(w->tiles.size()))return -2;
+ while(w->pos(a)[2]>0){
+  int b=w->neighbors(a)[4];if(w->solid(b))return b;
+  auto k=w->builtKits.find(b);
+  if(k==w->builtKits.end()||k->second.destroyed||w->tiles[b].stairs<2)return -2;
+  a=b;
+ }
+ return -1;
+}
+static FE_GLOBAL_SHARED_NOINLINE int resume_global_pair_preflight(const DFWorld* w,GlobalPairContinuation& st,int target,int staging,int recipe,DFWorld::GlobalSupportBudget& budget){
+ using Result=DFWorld::GlobalGroundingResult;
+ if(!w)return st.finish(-1);
+ if(st.started){
+  if(st.owner!=w||st.target!=target||st.stage!=staging||st.recipe!=recipe||
+     st.surface!=w->surfaceNavigation||st.stairs!=w->staircaseSupport||
+     !w->infrastructure_continuation_topology(st.topology,false)||
+     (st.stairRootCaptured&&st.stairRoot!=global_pair_stair_root(w,target)))return st.finish(-5);
+ }else{
+  if(!budget.charge())return -4;
+  st.started=true;st.owner=w;st.target=target;st.stage=staging;st.recipe=recipe;
+  st.surface=w->surfaceNavigation;st.stairs=w->staircaseSupport;
+  if(!w->infrastructure_continuation_topology(st.topology,true))return st.finish(-5);
+ }
+ // Failed/invalidated states are terminal; other outcomes are re-screened
+ // against live reservations, stockpiles, ownership and bridge intent.
+ if(st.terminal&&(st.result==-3||st.result==-5))return st.result;
+ for(;;){
+  const int rc=construction_pair_preflight(w,target,staging,recipe,false,false,true,nullptr,&st.proofs);
+  if(rc!=-6&&rc!=-7)return st.finish(rc);
+  // A rejected cheap guard may later disappear. Never turn a terminal
+  // rejection into an accepted proof; the caller must start fresh.
+  if(st.terminal)return st.finish(-5);
+  Result res=Result::unsupported;
+  if(rc==-6){
+   if(!w->pass(staging)){
+    if(!budget.charge())return -4;
+   }else if(!w->surfaceNavigation||w->tiles[staging].stairs||w->pos(staging)[2]==0||w->solid(w->neighbors(staging)[4])){
+    if(!budget.charge())return -4;
+    res=Result::supported;
+   }else{
+    int r=w->constructed_surface(staging);
+    if(!r||w->destroyedSurfaces.count(staging)){if(!budget.charge())return -4;}
+    else res=w->resume_global_infrastructure(st.infra,staging,r,budget);
+   }
+  }else if(recipe>=11)res=w->resume_global_infrastructure(st.infra,target,recipe,budget);
+  else{
+   if(!st.stairRootCaptured){
+    if(!budget.charge())return -4;
+    st.stairRoot=global_pair_stair_root(w,target);st.stairRootCaptured=true;
+   }
+   if(st.stairRoot<0)res=st.stairRoot==-1?Result::supported:Result::unsupported;
+   else res=w->resume_global_grounding(st.ground,st.stairRoot,budget);
+  }
+  if(res==Result::deferred)return -4;
+  if(res==Result::failed)return st.finish(-3);
+  if(res==Result::invalidated)return st.finish(-5);
+  if(rc==-6)st.proofs.stage=res==Result::supported;
+  else st.proofs.target=res==Result::supported;
+  st.infra=DFWorld::GlobalInfrastructureContinuation{};
+  st.ground=DFWorld::GlobalGroundingContinuation{};
+ }
 }
 static int designate_construction_pair(DFWorld* w,int target,int staging,int recipe=7,bool ledge=false,bool sharedAdmission=false,bool directProof=false){
  if(w&&!sharedAdmission&&(w->shared_footprint(target)||w->shared_footprint(staging)))return -2;

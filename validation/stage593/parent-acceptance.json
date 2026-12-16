@@ -1,6 +1,6 @@
 {
-  "release": "0.35.8d.4d.2i.38",
-  "parent": "2bc6fc152602599ae9fed4ad7bd09d0cd801e2ac",
+  "release": "0.35.8d.4d.2i.39",
+  "parent": "dad1f812a8019237f73755e3a3e6bec4afd3a41a",
   "stage592": {
     "run": 49633461276,
     "clang_job": 152860596827,
@@ -18,34 +18,20 @@
   "abi_changed": false,
   "current_ci": "PENDING",
   "stage593": {
-    "run": 49750736817,
-    "clang_job": 153261251392,
-    "msvc_job": 153261251976,
-    "runtime_pass": 18,
-    "runtime_total": 18,
-    "budget_work": 4689,
-    "budget_caps": 9,
-    "clang_indirect_rollback": 51,
-    "msvc_indirect_rollback": 177,
-    "resume": {
-      "small_cases_per_platform": 9,
-      "cells": 4194304,
-      "visited": 2031616,
-      "slices": 96,
-      "work": 6225954,
-      "peak_scratch_bytes": 16777216,
-      "clang_max_slice_ms": 10.3735,
-      "msvc_max_slice_ms": 3.2259,
-      "clang_total_ms": 293.856,
-      "msvc_total_ms": 89.5844
-    }
+    "run": 49761582026,
+    "clang_job": 153297550692,
+    "msvc_job": 153297551606,
+    "prior_runtime_pass_per_platform": 9,
+    "nested_pass_before_failure_per_platform": 54,
+    "nested_failure": "qualification.cpp:677 paired-bank negative",
+    "root_cause_candidate": "synthetic mutation missing tiles.changed"
   },
   "parent_workflows": {
-    "success": 92,
+    "success": 91,
     "total": 92
   },
   "stage592_regression": {
-    "run": 49750738108,
+    "run": 49761582069,
     "conclusion": "success"
   },
   "local_exception_control": {

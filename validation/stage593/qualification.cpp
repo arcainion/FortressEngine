@@ -629,7 +629,8 @@ static int stage593_nested(){
  using Result=DFWorld::GlobalGroundingResult;using State=DFWorld::GlobalInfrastructureContinuation;using Budget=DFWorld::GlobalSupportBudget;
  DFConfig cfg{24,24,8,4,42};size_t cases=0,rollbacks=0;
  auto run=[&](DFWorld* n,int target,int recipe,bool expected,size_t cap){
-  if(n->infrastructure_supported(target,recipe)!=expected||n->global_infrastructure_supported(target,recipe)!=expected)return false;
+  const bool legacy=n->infrastructure_supported(target,recipe),global=n->global_infrastructure_supported(target,recipe);
+  if(legacy!=expected||global!=expected){std::cerr<<"Stage593 nested reference mismatch target="<<target<<" recipe="<<recipe<<" expected="<<expected<<" legacy="<<legacy<<" global="<<global<<" revision="<<n->tiles.mutationRevision<<"\n";return false;}
   const auto rev=n->tiles.mutationRevision,hits=n->groundCacheHits,misses=n->groundCacheMisses;
   State st;Result r=Result::deferred;size_t slices=0,work=0,peak=0;
   while(r==Result::deferred&&slices<100000){
@@ -673,7 +674,9 @@ static int stage593_nested(){
   for(int x:{7,9})n->tiles[n->index(x,8,2)].material=0;
   for(int y:{7,9})n->tiles[n->index(8,y,3)].material=0;
   CHECK(run(n,target,13,true,1)&&run(n,target,13,true,257));
-  n->tiles[n->index(9,8,3)].material=0;
+  const int removed=n->index(9,8,3);auto revision=n->tiles.mutationRevision;
+  n->tiles[removed].material=0;n->tiles.changed(removed);
+  CHECK(n->tiles.mutationRevision!=revision&&!n->global_infrastructure_supported(target,13)&&!n->infrastructure_supported(target,13));
   CHECK(run(n,target,13,false,1)&&run(n,target,13,false,257));
  }
  // Public-command registered span: canonical query invariance and replay.
@@ -713,9 +716,94 @@ static int stage593_nested(){
  CHECK(cases==58&&rollbacks==1);
  std::cout<<"PASS Stage593 nested cases="<<cases<<" allocation_rollbacks="<<rollbacks<<" lateral=PASS registered_banks_piers=PASS paired_banks=PASS exact_topology_invalidation=PASS public_span_replay=PASS\n";return 0;
 }
+// Compare complete ordinary preflight, not only support predicates.
+static int stage593_preflight(){
+ using Budget=DFWorld::GlobalSupportBudget;
+ DFConfig cfg{24,24,8,4,42};size_t cases=0;
+ auto run=[&](DFWorld* n,int target,int staging,int recipe,int expected,size_t cap){
+  int sync=global_pair_preflight(n,target,staging,recipe);
+  if(sync!=expected){std::cerr<<"Stage593 preflight reference mismatch recipe="<<recipe<<" expected="<<expected<<" actual="<<sync<<"\n";return false;}
+  auto rev=n->tiles.mutationRevision,hits=n->groundCacheHits,misses=n->groundCacheMisses;
+  GlobalPairContinuation st;int rc=-4;size_t slices=0,work=0,peak=0;
+  while(rc==-4&&slices<100000){
+   Budget slice(cap);rc=resume_global_pair_preflight(n,st,target,staging,recipe,slice);
+   ++slices;work+=slice.used;peak=std::max(peak,st.scratch_bytes());
+   if(slice.used>cap||(rc==-4&&(!slice.deferred||slice.used!=cap)))return false;
+  }
+  if(rc!=expected||st.scratch_bytes()||peak>n->tiles.size()*sizeof(int)||n->tiles.mutationRevision!=rev||n->groundCacheHits!=hits||n->groundCacheMisses!=misses){
+   std::cerr<<"Stage593 preflight continuation mismatch recipe="<<recipe<<" expected="<<expected<<" actual="<<rc<<" slices="<<slices<<"\n";return false;
+  }
+  Budget zero(0);if(resume_global_pair_preflight(n,st,target,staging,recipe,zero)!=rc||zero.used)return false;
+  std::cout<<"Stage593 preflight recipe="<<recipe<<" result="<<rc<<" cap="<<cap<<" slices="<<slices<<" work="<<work<<" peak_scratch_bytes="<<peak<<"\n";++cases;return true;
+ };
+ {
+  World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);
+  CHECK(!origin.empty()&&!df_journal_begin(n)&&stage584_modes(n)&&!enable_shared_staging(n));
+  int target=2395,staging=2396;auto pos=n->pos(target);
+  CHECK(!df_fluid_excavate(n,pos[0],pos[1],pos[2]-2));
+  auto cp=snap(n);auto journal=journal_of(n);
+  for(size_t cap:{size_t(1),size_t(257)}){
+   for(int recipe:{7,8,11,14})CHECK(run(n,target,staging,recipe,0,cap));
+   CHECK(run(n,target,staging+1,11,-2,cap)&&run(n,-1,staging,11,-1,cap));
+  }
+  GlobalPairContinuation fault;Budget enough(128);
+  stage593_reset_stack();arm_lifecycle_fault("preflight_resume_allocate",0);
+  int rc=resume_global_pair_preflight(n,fault,target,staging,11,enough);disarm_lifecycle_fault();
+  CHECK(rc==-3&&!fault.scratch_bytes()&&snap(n)==cp&&command_equal(journal_of(n),journal));
+  GlobalPairContinuation pending;Budget first(128);
+  CHECK(resume_global_pair_preflight(n,pending,target,staging,11,first)==-4&&pending.scratch_bytes());
+  // A live staging reservation must prevent a previously started proof
+  // from being accepted. Synthetic marker only; remove before replay.
+  n->structuralStockpiles.insert(staging);Budget again(128);
+  CHECK(resume_global_pair_preflight(n,pending,target,staging,11,again)==-2&&!pending.scratch_bytes());
+  n->structuralStockpiles.erase(staging);
+  Budget noRetry(128);CHECK(resume_global_pair_preflight(n,pending,target,staging,11,noRetry)==-5);
+  CHECK(snap(n)==cp&&command_equal(journal_of(n),journal)&&checkpoint(n)&&replay_equal(n,origin)&&stage584_clean(n));
+  GlobalPairContinuation stale;Budget begin(128);
+  CHECK(resume_global_pair_preflight(n,stale,target,staging,8,begin)==-4&&stale.scratch_bytes());
+  CHECK(!df_fluid_excavate(n,pos[0],pos[1],pos[2]-1));Budget changed(128);
+  CHECK(resume_global_pair_preflight(n,stale,target,staging,8,changed)==-5&&!stale.scratch_bytes());
+  for(size_t cap:{size_t(1),size_t(257)})CHECK(run(n,target,staging,8,-2,cap)&&run(n,target,staging,11,-2,cap));
+  CHECK(checkpoint(n)&&replay_equal(n,origin));
+ }
+ {
+  // Isolated registered-deck staging topology. Both stage and target
+  // require indirect geological support; no synthetic persistence claim.
+  World w(df_create(&cfg),df_destroy);CHECK(w&&stage584_modes(w.get()));auto n=w.get();
+  int bank=n->index(6,8,4),staging=n->index(7,8,4),target=n->index(8,8,4);
+  n->tiles[n->index(6,8,2)].material=0;
+  for(int x:{7,8,9})n->tiles[n->index(x,8,3)].material=0;
+  n->bridgePlans.emplace(bank,n->index(10,8,4));n->constructionTargets.emplace(bank,staging);n->structuralWorkshops.emplace(bank,DFWorld::StructuralWorkshop{13,0});
+  CHECK(!n->direct_infrastructure_proof(staging,13)&&!n->solid(n->neighbors(staging)[4]));
+  for(size_t cap:{size_t(1),size_t(257)})CHECK(run(n,target,staging,13,0,cap));
+  n->destroyedSurfaces.insert(staging);
+  for(size_t cap:{size_t(1),size_t(257)})CHECK(run(n,target,staging,13,-2,cap));
+ }
+ // Maximum-world nested preflight through a completed lateral surface.
+ // Direct stage and indirect target; retain only a single dense array.
+ {
+  DFConfig big{256,256,64,4,42};World w(df_create(&big),df_destroy);CHECK(w);auto n=w.get();
+  n->graphSupport=true;n->foundationSupport=true;n->surfaceNavigation=true;n->staircaseSupport=true;n->structuralNutrition=true;
+  int target=n->index(126,128,32),staging=n->index(125,128,32),anchor=n->index(127,128,32),site=n->index(1,127,32);
+  n->tiles[n->index(126,128,31)].material=0;n->tiles[n->index(127,128,30)].material=0;
+  n->constructionTargets.emplace(site,anchor);n->structuralWorkshops.emplace(site,DFWorld::StructuralWorkshop{11,0});
+  CHECK(!global_pair_preflight(n,target,staging,11));
+  GlobalPairContinuation st;size_t slices=0,work=0,peak=0;int rc=-4;double maximum=0;
+  auto start=std::chrono::steady_clock::now();
+  while(rc==-4&&slices<200){
+   Budget b(65536);auto t=std::chrono::steady_clock::now();rc=resume_global_pair_preflight(n,st,target,staging,11,b);
+   maximum=std::max(maximum,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-t).count());
+   ++slices;work+=b.used;peak=std::max(peak,st.scratch_bytes());CHECK(b.used<=65536);
+  }
+  CHECK(!rc&&!st.scratch_bytes()&&peak==16777216&&slices>1);
+  std::cout<<"Stage593 preflight maximum cells="<<n->tiles.size()<<" slices="<<slices<<" work="<<work<<" peak_scratch_bytes="<<peak<<" max_slice_ms="<<maximum<<" total_ms="<<std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count()<<"\n";
+ }
+ CHECK(cases==20);
+ std::cout<<"PASS Stage593 preflight cases="<<cases<<" max_world=PASS staging_deck=PASS staircase=PASS live_guard=PASS allocation_failure=PASS invalidation=PASS replay=PASS\n";return 0;
+}
 int main(int argc,char** argv){
  lifecycle_diagnostics();
  std::set_terminate([](){std::fprintf(stderr,"STAGE593_TERMINATE phase=%s point=%ld remaining=%ld selection_site=%s\n",lifecycle_fault_phase,lifecycle_fault_point,fail_after,global_shared_fault_site);std::fflush(stderr);stage593_termination_stack();std::abort();});
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
- std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():mode=="nested"?stage593_nested():1;
+ std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():mode=="nested"?stage593_nested():mode=="preflight"?stage593_preflight():1;
 }
