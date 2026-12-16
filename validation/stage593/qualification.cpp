@@ -1,10 +1,70 @@
+#if defined(_WIN32) && defined(FE_STAGE593_STACK_DIAGNOSTIC)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#endif
 #define FE_GLOBAL_SHARED_FAULT_TRACE
 #define FE_STAGE584_NO_MAIN
 #include "../stage584/qualification.cpp"
 
+#if defined(_WIN32) && defined(FE_STAGE593_STACK_DIAGNOSTIC)
+#include <windows.h>
+#include <dbghelp.h>
+#pragma comment(lib,"Dbghelp.lib")
+// Record the first failing array allocation before raising bad_alloc.
+// Fixed storage and raw stack capture: no C++ heap usage in the capture.
+static void* allocation_frames[48]{};
+static USHORT allocation_depth=0;
+static const char* allocation_phase=nullptr;
+static long allocation_point=-1;
+static void stage593_capture_array()noexcept{
+ if(!(forbid_alloc||fail_after==0)||allocation_depth)return;
+ allocation_phase=lifecycle_fault_phase;allocation_point=lifecycle_fault_point;
+ allocation_depth=CaptureStackBackTrace(0,48,allocation_frames,nullptr);
+}
+static void stage593_reset_stack()noexcept{allocation_depth=0;allocation_phase=nullptr;allocation_point=-1;}
+static void stage593_dump_stack(const char* name,void** frames,USHORT depth,bool symbols)noexcept{
+ const DWORD64 base=reinterpret_cast<DWORD64>(GetModuleHandleW(nullptr));
+ HANDLE process=GetCurrentProcess();
+ for(USHORT i=0;i<depth;++i){
+  const DWORD64 address=reinterpret_cast<DWORD64>(frames[i]);
+  alignas(SYMBOL_INFO) unsigned char storage[sizeof(SYMBOL_INFO)+MAX_SYM_NAME]{};
+  auto info=reinterpret_cast<SYMBOL_INFO*>(storage);info->SizeOfStruct=sizeof(SYMBOL_INFO);info->MaxNameLen=MAX_SYM_NAME;
+  DWORD64 disp=0;
+  std::fprintf(stderr,"STACK %s %u pc=%llx image_relative=%llx",name,unsigned(i),static_cast<unsigned long long>(address),static_cast<unsigned long long>(address>=base?address-base:0));
+  if(symbols&&SymFromAddr(process,address,&disp,info)){
+   std::fprintf(stderr," symbol=%s+%llx",info->Name,static_cast<unsigned long long>(disp));
+   IMAGEHLP_LINE64 line{};line.SizeOfStruct=sizeof(line);DWORD offset=0;
+   if(SymGetLineFromAddr64(process,address,&offset,&line))std::fprintf(stderr," file=%s:%lu",line.FileName,static_cast<unsigned long>(line.LineNumber));
+  }
+  std::fputc('\n',stderr);
+ }
+}
+static void stage593_termination_stack()noexcept{
+ void* frames[48]{};USHORT depth=CaptureStackBackTrace(0,48,frames,nullptr);
+ // Injection remains armed until entry to terminate; disable only for
+ // postmortem symbolization, never to allow the operation to continue.
+ fail_after=-1;forbid_alloc=false;
+ SymSetOptions(SYMOPT_DEFERRED_LOADS|SYMOPT_UNDNAME|SYMOPT_LOAD_LINES);
+ HANDLE process=GetCurrentProcess();bool symbols=SymInitialize(process,nullptr,TRUE)!=FALSE;
+ std::fprintf(stderr,"STACK_RECEIPT array_frames=%u phase=%s point=%ld symbols=%d\n",unsigned(allocation_depth),allocation_phase?allocation_phase:"none",allocation_point,int(symbols));
+ stage593_dump_stack("allocation",allocation_frames,allocation_depth,symbols);
+ stage593_dump_stack("terminate",frames,depth,symbols);
+ if(symbols)SymCleanup(process);
+ std::fflush(stderr);
+}
+#else
+static void stage593_capture_array()noexcept{}
+static void stage593_reset_stack()noexcept{}
+static void stage593_termination_stack()noexcept{}
+#endif
+
 // Explicitly route array allocations through the inherited fault injector.
 // Do not depend on the platform CRT's default new[] forwarding behaviour.
-void* operator new[](std::size_t n){return ::operator new(n);}
+void* operator new[](std::size_t n){stage593_capture_array();return ::operator new(n);}
 void operator delete[](void* p) noexcept{::operator delete(p);}
 void operator delete[](void* p,std::size_t n) noexcept{::operator delete(p,n);}
 
@@ -61,6 +121,7 @@ static int stage593_indirect(){
  auto boundary=[&](const char* phase,auto query){
   World probe=restore();if(!probe||snap(probe.get())!=cp||df_journal_begin(probe.get()))return false;
   bool caught=false;
+  stage593_reset_stack();
   FE_GLOBAL_SHARED_SITE("boundary_entry");
   arm_lifecycle_fault(phase,0);
   try{query(probe.get());}catch(const std::bad_alloc&){caught=true;}catch(...){disarm_lifecycle_fault();return false;}
@@ -91,6 +152,7 @@ static int stage593_indirect(){
  // rejection or silently skip a more eligible project.
  auto status_boundary=[&](const char* phase,auto query){
   World probe=restore();if(!probe||snap(probe.get())!=cp||df_journal_begin(probe.get()))return false;
+  stage593_reset_stack();
   FE_GLOBAL_SHARED_SITE("boundary_entry");
   arm_lifecycle_fault(phase,0);bool ok=query(probe.get());disarm_lifecycle_fault();
   ok=ok&&snap(probe.get())==cp&&df_journal_count(probe.get())==0&&stage584_clean(probe.get())&&next_global_shared_group(probe.get())==id;
@@ -107,6 +169,7 @@ static int stage593_indirect(){
  auto expected=snap(control.get());auto expectedJournal=journal_of(control.get());size_t rejected=0,committed=0;
  for(size_t k=0;k<count;++k){
   World test=restore();CHECK(test&&snap(test.get())==cp&&!df_journal_begin(test.get()));
+  stage593_reset_stack();
   arm_lifecycle_fault("indirect_global_acquire",long(k));rc=acquire_shared_group(test.get(),id,true);disarm_lifecycle_fault();
   if(rc){CHECK(rc==-3&&snap(test.get())==cp&&df_journal_count(test.get())==0&&stage584_clean(test.get())&&next_global_shared_group(test.get())==id);++rejected;CHECK(!acquire_shared_group(test.get(),id,true));}
   else ++committed;
@@ -154,7 +217,7 @@ static int stage593_contention(){
 }
 int main(int argc,char** argv){
  lifecycle_diagnostics();
- std::set_terminate([](){std::fprintf(stderr,"STAGE593_TERMINATE phase=%s point=%ld remaining=%ld selection_site=%s\n",lifecycle_fault_phase,lifecycle_fault_point,fail_after,global_shared_fault_site);std::fflush(stderr);std::abort();});
+ std::set_terminate([](){std::fprintf(stderr,"STAGE593_TERMINATE phase=%s point=%ld remaining=%ld selection_site=%s\n",lifecycle_fault_phase,lifecycle_fault_point,fail_after,global_shared_fault_site);std::fflush(stderr);stage593_termination_stack();std::abort();});
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
  std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():1;
 }

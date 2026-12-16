@@ -34,7 +34,11 @@ jobs:
           clang++ -std=c++17 -DDF_BUILD -Iinclude -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize validation/stage593/qualification.cpp -o evidence/probe
           python3 validation/platform/audit_bindings.py | tee evidence/bindings.log
           git diff --exit-code -- validation/platform/abi_exports.generated.h validation/platform/abi_contract.json validation/platform/abi_layout.generated.h validation/platform/FortressPlatformLayouts.generated.cs
+          clang++ -std=c++17 -O1 -DNDEBUG -fno-inline-functions -fno-vectorize -fno-slp-vectorize validation/stage593/exception_control.cpp -o evidence/exception-control
           failed=0
+          for mode in direct preflight status; do
+            if ! evidence/exception-control "$mode" 2>&1 | tee "evidence/exception-control-$mode.log"; then failed=1; fi
+          done
           for mode in history indirect contention; do
             if evidence/probe "$mode" 2>&1 | tee "evidence/$mode.log"; then
               if ! grep -F "PASS Stage593 $mode " "evidence/$mode.log"; then failed=1; fi
@@ -72,6 +76,19 @@ jobs:
           cmake --build build --config Release --target FortressEngine --parallel 1 2>&1 | Tee-Object evidence/dll-build.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $failed=0
+          # Standalone control has no engine or inherited test harness.
+          foreach ($opt in @('O1','Od')) {
+            cl /std:c++17 /EHsc /$opt /DNDEBUG /MD validation/stage593/exception_control.cpp /Feevidence/exception-control-$opt.exe 2>&1 | Tee-Object "evidence/exception-control-$opt-build.log"
+            $controlBuild=$LASTEXITCODE
+            "build_exit=$controlBuild" | Set-Content "evidence/exception-control-$opt-status.txt"
+            if ($controlBuild -ne 0) { $failed=1; continue }
+            foreach ($case in @('direct','preflight','status')) {
+              & "evidence/exception-control-$opt.exe" $case 2>&1 | Tee-Object "evidence/exception-control-$opt-$case.log"
+              $controlExit=$LASTEXITCODE
+              "$case exit=$controlExit" | Add-Content "evidence/exception-control-$opt-status.txt"
+              if ($controlExit -ne 0) { $failed=1 }
+            }
+          }
           foreach ($mode in @('history','indirect','contention')) {
             & evidence/probe.exe $mode 2>&1 | Tee-Object "evidence/$mode.log"
             $rc=$LASTEXITCODE
@@ -86,6 +103,17 @@ jobs:
             if ($LASTEXITCODE -eq 0) {
               & evidence/probe-od.exe indirect 2>&1 | Tee-Object evidence/diagnostic-od-indirect.log
               Write-Host "Diagnostic /Od indirect exit $LASTEXITCODE"
+            }
+            # Symbolized same-optimization postmortem. This separate build
+            # must not replace the mandatory optimized result.
+            cl /std:c++17 /EHsc /O1 /Zi /DNDEBUG /MD /bigobj /DDF_BUILD /DFE_STAGE593_STACK_DIAGNOSTIC /Iinclude validation/stage593/qualification.cpp /Feevidence/probe-stack.exe /Fdevidence/probe-stack-compile.pdb /link /DEBUG /PDB:evidence/probe-stack.pdb /MAP:evidence/probe-stack.map 2>&1 | Tee-Object evidence/diagnostic-stack-build.log
+            $stackBuild=$LASTEXITCODE
+            "build_exit=$stackBuild" | Set-Content evidence/diagnostic-stack-status.txt
+            if ($stackBuild -eq 0) {
+              & evidence/probe-stack.exe indirect 2>&1 | Tee-Object evidence/diagnostic-stack-indirect.log
+              $stackExit=$LASTEXITCODE
+              "runtime_exit=$stackExit" | Add-Content evidence/diagnostic-stack-status.txt
+              Write-Host "Diagnostic symbolized /O1 indirect exit $stackExit"
             }
             exit $failed
           }

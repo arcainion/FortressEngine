@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.30 — Stack-level allocation exception diagnosis
+
+**PARENT 91/92 WORKFLOWS PASS / CLANG 9/9 BOUNDARIES AND 51/51 ROLLBACK / MSVC /Od 177/177 ROLLBACK / OPTIMIZED GLOBAL INFRASTRUCTURE PREFLIGHT TERMINATION / DIAGNOSTIC ITERATION / CI PENDING.** Production unchanged; independent exception control, symbolized Windows allocation/termination stacks, mandatory gates preserved. [Engineering report](ENGINEERING_V35_8D4D2I_30.md).
+
+---
+
 # Current v0.35.8d.4d.2i.29 — Separate global structural-support dispatch
 
 **PARENT 91/92 WORKFLOWS PASS / CLANG 51/51 ROLLBACK / MSVC /Od 177/177 ROLLBACK / SCOPED WORKAROUND FAILED AT TARGET SUPPORT / RECOVERY CANDIDATE / CI PENDING.** Remove ineffective optimization pragma; split global and legacy support dispatch, explicit leaf noinline boundaries, additional indirect staircase faults. ABI unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_29.md).

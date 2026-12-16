@@ -1,6 +1,6 @@
 {
-  "release": "0.35.8d.4d.2i.29",
-  "parent": "256c13d042988098e408ad4e7047c192385cb908",
+  "release": "0.35.8d.4d.2i.30",
+  "parent": "4fdea1b83e48ac6dae92b1ae4ffdc3c68449c7ce",
   "stage592": {
     "run": 49633461276,
     "clang_job": 152860596827,
@@ -18,18 +18,18 @@
   "abi_changed": false,
   "current_ci": "PENDING",
   "stage593": {
-    "run": 49690621358,
-    "clang_job": 153063100955,
-    "msvc_job": 153063100464,
+    "run": 49707282754,
+    "clang_job": 153118895694,
+    "msvc_job": 153118896513,
     "runtime_pass": 5,
     "runtime_total": 6,
+    "clang_boundaries": 9,
     "clang_indirect_rollback": 51,
     "msvc_optimized_raw_preflight": "TERMINATE",
-    "msvc_optimized_phase": "preflight_target_support",
+    "msvc_optimized_phase": "preflight_global_infrastructure",
     "msvc_optimized_exit": -1073740791,
     "msvc_od_indirect_rollback": 177,
     "msvc_od_exit": 0,
-    "scoped_workaround": "FAILED",
     "history_requests": 4096,
     "contention_tick": 398
   },
@@ -38,7 +38,14 @@
     "total": 92
   },
   "stage592_regression": {
-    "run": 49690621916,
+    "run": 49707282872,
     "conclusion": "success"
+  },
+  "local_exception_control": {
+    "compiler": "clang++",
+    "optimization": "-O1",
+    "direct": "PASS",
+    "preflight": "PASS",
+    "status": "PASS"
   }
 }
