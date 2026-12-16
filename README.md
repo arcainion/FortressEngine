@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.29 — Separate global structural-support dispatch
+
+**PARENT 91/92 WORKFLOWS PASS / CLANG 51/51 ROLLBACK / MSVC /Od 177/177 ROLLBACK / SCOPED WORKAROUND FAILED AT TARGET SUPPORT / RECOVERY CANDIDATE / CI PENDING.** Remove ineffective optimization pragma; split global and legacy support dispatch, explicit leaf noinline boundaries, additional indirect staircase faults. ABI unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_29.md).
+
+---
+
 # Current v0.35.8d.4d.2i.28 — Scoped MSVC preflight optimization recovery
 
 **PARENT 91/92 WORKFLOWS PASS / CLANG 51/51 ROLLBACK / MSVC /Od 177/177 ROLLBACK / MSVC /O1 RAW PREFLIGHT TERMINATION / RECOVERY CANDIDATE / CI PENDING.** MSVC-only optimization workaround restricted to pair preflight; finer diagnostic phase receipts, legacy/global admission comparison and optimized no-workaround control. ABI unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_28.md).

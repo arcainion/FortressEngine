@@ -54,6 +54,13 @@ static thread_local const char* global_shared_fault_site="outside selection";
 #else
 #define FE_GLOBAL_SHARED_NOINLINE
 #endif
+// Keep the allocating global support paths separate from the legacy
+// cached dispatcher. Diagnostic builds may omit the leaf noinline hints.
+#if defined(FE_GLOBAL_SUPPORT_DIAGNOSTIC_INLINE)
+#define FE_GLOBAL_SUPPORT_NOINLINE
+#else
+#define FE_GLOBAL_SUPPORT_NOINLINE FE_GLOBAL_SHARED_NOINLINE
+#endif
 static void collect_demolition_hazards(DFWorld* w);
 static void schedule_bridge_spans(DFWorld* w);
 // Supply outer envelope geometry to nested legacy validation on this thread only.
@@ -1749,7 +1756,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   void push(int a)noexcept{links[a]=-1;if(last<0)first=a;else links[last]=a;last=a;}
   int next(int a)const noexcept{return links[a];}
  };
- bool global_graph_grounded(int a)const{
+ FE_GLOBAL_SUPPORT_NOINLINE bool global_graph_grounded(int a)const{
   if(a<0||a>=int(tiles.size())||!solid(a)||destroyedColumns.count(a))return false;
   for(int b=a;b>=0;b=neighbors(b)[4]){
    if(!solid(b)||destroyedColumns.count(b))break;
@@ -1762,10 +1769,10 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   }
   return false;
  }
- bool global_foundation_connected(int a)const{
+ FE_GLOBAL_SUPPORT_NOINLINE bool global_foundation_connected(int a)const{
   return graphSupport?global_graph_grounded(a):foundation_connected(a);
  }
- bool global_bridge_segment_supported(int target)const{
+ FE_GLOBAL_SUPPORT_NOINLINE bool global_bridge_segment_supported(int target)const{
   auto e=bridge_span(target);int stride=0,length=0;if(!bridge_geometry(e.first,e.second,stride,length))return false;
   auto bank=[&](int a){int below=neighbors(a)[4];return below>=0&&!solid(a)&&!tiles[a].stairs&&solid(below)&&global_foundation_connected(below);};
   auto pier=[&](int a){int below=neighbors(a)[4];return automaticBridgeSpans&&below>=0&&completed_column(below)&&!destroyedColumns.count(below)&&bank(a);};
@@ -1777,7 +1784,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   }
   return false;
  }
- bool global_infrastructure_supported(int a,int recipe)const{
+ FE_GLOBAL_SUPPORT_NOINLINE bool global_infrastructure_supported(int a,int recipe)const{
   if(a<0||a>=int(tiles.size()))return false;
   if(recipe==13&&bridge_span(a).first>=0)return global_bridge_segment_supported(a);
   if(direct_infrastructure_proof(a,recipe))return true;
@@ -1799,16 +1806,20 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   if(recipe==13){auto ns=neighbors(a);return (grounded(ns[0])&&grounded(ns[1])&&(fluidEnabled?!solid(ns[0]):pass(ns[0]))&&(fluidEnabled?!solid(ns[1]):pass(ns[1])))||(grounded(ns[2])&&grounded(ns[3])&&(fluidEnabled?!solid(ns[2]):pass(ns[2]))&&(fluidEnabled?!solid(ns[3]):pass(ns[3])));}
   return grounded(a);
  }
- bool infrastructure_supported(int a,int recipe,std::set<int>* deps=nullptr,bool directProof=false)const{if(a<0||a>=int(tiles.size()))return false;
-  // Global acquisition uses an uncached, exception-propagating support query.
-  if(directProof&&!deps)return global_infrastructure_supported(a,recipe);
+ bool infrastructure_supported(int a,int recipe,std::set<int>* deps=nullptr)const{if(a<0||a>=int(tiles.size()))return false;
   if(recipe==13&&bridge_span(a).first>=0)return bridge_segment_supported(a,deps);auto touch=[&](int b){if(deps&&b>=0)deps->insert(chunk(b));};touch(a);auto ns=neighbors(a);auto grounded=[&](int b){touch(b);if(b>=0)touch(neighbors(b)[4]);return b>=0&&(pos(b)[2]==0||(foundationSupport?foundation_connected(neighbors(b)[4],deps):solid(neighbors(b)[4])));};if(graphSupport&&recipe>=11&&recipe<=13){auto anchor=[&](int b,int r){auto n=neighbors(b);if(r!=13)return grounded(b);return (grounded(n[0])&&grounded(n[1])&&!solid(n[0])&&!solid(n[1]))||(grounded(n[2])&&grounded(n[3])&&!solid(n[2])&&!solid(n[3]));};std::set<int> seen{a};std::vector<int> q{a};for(size_t i=0;i<q.size();++i){int b=q[i];touch(b);int r=b==a?recipe:constructed_surface(b);if(r==13&&bridge_span(b).first>=0){if(bridge_segment_supported(b,deps))return true;continue;}if(anchor(b,r))return true;auto n=neighbors(b);for(int k=0;k<4;++k){int v=n[k];touch(v);if(v>=0&&!solid(v)&&!destroyedSurfaces.count(v)&&constructed_surface(v)&&seen.insert(v).second)q.push_back(v);}}return false;}if(recipe==13)return (grounded(ns[0])&&grounded(ns[1])&&(fluidEnabled?!solid(ns[0]):pass(ns[0]))&&(fluidEnabled?!solid(ns[1]):pass(ns[1])))||(grounded(ns[2])&&grounded(ns[3])&&(fluidEnabled?!solid(ns[2]):pass(ns[2]))&&(fluidEnabled?!solid(ns[3]):pass(ns[3])));return grounded(a);}
  // Load is carried by a continuous stack of physical stairs or grounded solid.
  // Primitive stairs are access aids rather than structural anchors.
- bool staircase_supported(int a,std::set<int>* deps=nullptr,bool globalProof=false)const{
+ bool staircase_supported(int a,std::set<int>* deps=nullptr)const{
   if(a<0||a>=int(tiles.size()))return false;
   if(deps)deps->insert(chunk(a));
-  while(pos(a)[2]>0){int b=neighbors(a)[4];if(deps)deps->insert(chunk(b));if(solid(b))return globalProof&&!deps?global_graph_grounded(b):graph_grounded(b,deps);
+  while(pos(a)[2]>0){int b=neighbors(a)[4];if(deps)deps->insert(chunk(b));if(solid(b))return graph_grounded(b,deps);
+   auto k=builtKits.find(b);if(k==builtKits.end()||k->second.destroyed||tiles[b].stairs<2)return false;a=b;}
+  return true;
+ }
+ FE_GLOBAL_SUPPORT_NOINLINE bool global_staircase_supported(int a)const{
+  if(a<0||a>=int(tiles.size()))return false;
+  while(pos(a)[2]>0){int b=neighbors(a)[4];if(solid(b))return global_graph_grounded(b);
    auto k=builtKits.find(b);if(k==builtKits.end()||k->second.destroyed||tiles[b].stairs<2)return false;a=b;}
   return true;
  }
@@ -2516,7 +2527,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  int inspect_world_loads_incremental(fortress::load::WorldSnapshot& out,size_t* propagated=nullptr) const noexcept;
  int inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot* out,fortress::load::OverloadCandidate* selected,size_t* propagated,size_t publicationBudget=dynamicLoadPublicationBudget,size_t scratchBudget=dynamicLoadScratchBudget,size_t pageLimitOverride=0,bool sourcePreflight=true) const noexcept;
  int constructed_surface(int a)const{for(auto e:constructionTargets){if(e.second!=a)continue;auto w=structuralWorkshops.find(e.first);if(w!=structuralWorkshops.end()&&!w->second.orders&&w->second.recipe>=11&&w->second.recipe<=13)return w->second.recipe;}return 0;}
- bool global_walkable(int a)const{if(!pass(a))return false;if(!surfaceNavigation)return true;if(tiles[a].stairs||pos(a)[2]==0||solid(neighbors(a)[4]))return true;int recipe=constructed_surface(a);return recipe&&!destroyedSurfaces.count(a)&&global_infrastructure_supported(a,recipe);}
+ FE_GLOBAL_SUPPORT_NOINLINE bool global_walkable(int a)const{if(!pass(a))return false;if(!surfaceNavigation)return true;if(tiles[a].stairs||pos(a)[2]==0||solid(neighbors(a)[4]))return true;int recipe=constructed_surface(a);return recipe&&!destroyedSurfaces.count(a)&&global_infrastructure_supported(a,recipe);}
  bool walkable(int a)const{if(!pass(a))return false;if(!surfaceNavigation)return true;if(tiles[a].stairs||pos(a)[2]==0||solid(neighbors(a)[4]))return true;int recipe=constructed_surface(a);return recipe&&!destroyedSurfaces.count(a)&&infrastructure_supported(a,recipe);}
  // Gravity is independent of water depth: flooded supported ground is not a void.
  int gravity_landing(int a)const{if(a<0||solid(a))return a;while(pos(a)[2]>0&&!tiles[a].stairs&&!solid(neighbors(a)[4])){int recipe=constructed_surface(a);if(recipe&&!destroyedSurfaces.count(a)&&infrastructure_supported(a,recipe))break;int b=neighbors(a)[4];if(b<0||solid(b))break;a=b;}return a;}
@@ -5636,13 +5647,8 @@ static void prepare_lifecycle_rollback(DFWorld& backup,const DFWorld* w){
 int32_t DF_CALL df_enable_structural_hauling(DFWorld* w){if(!w)return -1;if(w->structuralHauling)return 0;if(!w->structuralEnabled)return -2;try{auto free=w->structuralStockpiles;if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.push_back({w->s.tick,70,0,0,0});}w->freeStockpiles=std::move(free);w->structuralHauling=true;return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_designate_structural_kitchen(DFWorld* w,int32_t x,int32_t y,int32_t z){if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->terrain_footprint_reserved(a))return -2;if(w->kitchen==a)return 0;if(w->bridge_span(a).first>=0||w->construction_owned(a)||w->kitchen>=0||!w->structuralNutrition||w->structuralStockpiles.count(a)||!w->pass(a)||w->tiles[a].stairs)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->structuralStockpiles.insert(a);try{w->free_destination_insert(a);}catch(...){w->structuralStockpiles.erase(a);throw;}w->kitchen=a;w->structural_restart();if(w->recording)w->journal.push_back({w->s.tick,74,x,y,z});return 0;}catch(...){return -3;}}
 int32_t DF_CALL df_designate_structural_workshop(DFWorld* w,int32_t recipe,int32_t x,int32_t y,int32_t z){if(!w||recipe>7||!DFWorld::structural_recipe(recipe).ticks)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->strictRepairClaims&&DFWorld::is_construction(recipe))return -2;if(w->terrain_footprint_reserved(a))return -2;auto it=w->structuralWorkshops.find(a);if(it!=w->structuralWorkshops.end())return it->second.recipe==recipe?0:-2;if(w->bridge_span(a).first>=0||(recipe==7&&w->bridge_span(w->construction_target(a)).first>=0)||(recipe==7&&(!w->construction_clear(a)||w->construction_owned(w->construction_target(a))))||w->construction_owned(a)||!w->structuralNutrition||w->structuralWorkshops.size()>=w->workshop_limit()||w->structuralStockpiles.count(a)||!w->pass(a)||w->tiles[a].stairs)return -2;try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->structuralWorkshops.emplace(a,DFWorld::StructuralWorkshop{recipe});try{w->structuralStockpiles.insert(a);w->free_destination_insert(a);}catch(...){w->structuralWorkshops.erase(a);w->structuralStockpiles.erase(a);w->free_destination_erase(a);throw;}if(recipe>=3)w->extendedCrafting=true;if(DFWorld::structural_recipe(recipe).second)w->multiCrafting=true;if(recipe==6)w->quantityCrafting=true;w->structural_restart();if(w->recording)w->journal.push_back({w->s.tick,76,recipe,a,0});return 0;}catch(...){return -3;}}
-// Stage593 MSVC /O1 terminates on injected allocation zero in this
-// function; the same fixture passes /Od at every observed allocation.
-// Keep the workaround local until the exact optimizer/exception mechanism
-// is established. Restore command-line optimization immediately afterward.
-#if defined(_MSC_VER) && !defined(__clang__) && !defined(FE_GLOBAL_PREFLIGHT_DIAGNOSTIC_OPTIMIZED)
-#pragma optimize("", off)
-#endif
+// Explicit global and legacy support calls avoid the mixed allocating
+// dispatcher that terminated under optimized MSVC in Stage593.
 static FE_GLOBAL_SHARED_NOINLINE int construction_pair_preflight(const DFWorld* w,int target,int staging,int recipe,bool ledge,bool reclaim,bool directProof=false){
  FE_GLOBAL_SHARED_SITE("preflight_bounds");
  if(!w||!DFWorld::is_construction(recipe)||target<0||staging<0||target>=int(w->tiles.size())||staging>=int(w->tiles.size()))return -1;
@@ -5660,15 +5666,27 @@ static FE_GLOBAL_SHARED_NOINLINE int construction_pair_preflight(const DFWorld* 
  if(w->bridge_span(staging).first>=0&&(!planned||!w->bridge_deck_stage(target,staging)))return -2;
  FE_GLOBAL_SHARED_SITE("preflight_clearance_and_staging");
  if(!w->structuralNutrition||w->structuralWorkshops.size()>=w->workshop_limit()||(w->structuralStockpiles.count(staging)&&!(reclaim&&w->autonomousClearance.count(staging)))||(w->construction_owned(staging)&&!w->bridge_deck_stage(target,staging))||w->construction_owned(target)||!(directProof?w->global_walkable(staging):w->walkable(staging))||w->tiles[staging].stairs||!w->pass(target)||w->tiles[target].stairs||w->tiles[target].water||(w->structuralStockpiles.count(target)&&!(reclaim&&w->autonomousClearance.count(target))&&!(planned&&w->bridge_stage_site(target))))return -2;
- FE_GLOBAL_SHARED_SITE("preflight_target_support");
- if((recipe>=11&&!w->infrastructure_supported(target,recipe,nullptr,directProof))||(w->staircaseSupport&&recipe>=8&&recipe<=10&&!w->staircase_supported(target,nullptr,directProof)))return -2;
+ if(recipe>=11){
+  if(directProof){
+   FE_GLOBAL_SHARED_SITE("preflight_global_infrastructure");
+   if(!w->global_infrastructure_supported(target,recipe))return -2;
+  }else{
+   FE_GLOBAL_SHARED_SITE("preflight_legacy_infrastructure");
+   if(!w->infrastructure_supported(target,recipe))return -2;
+  }
+ }else if(w->staircaseSupport&&recipe>=8&&recipe<=10){
+  if(directProof){
+   FE_GLOBAL_SHARED_SITE("preflight_global_staircase");
+   if(!w->global_staircase_supported(target))return -2;
+  }else{
+   FE_GLOBAL_SHARED_SITE("preflight_legacy_staircase");
+   if(!w->staircase_supported(target))return -2;
+  }
+ }
 
  FE_GLOBAL_SHARED_SITE("preflight_complete");
  return 0;
 }
-#if defined(_MSC_VER) && !defined(__clang__) && !defined(FE_GLOBAL_PREFLIGHT_DIAGNOSTIC_OPTIMIZED)
-#pragma optimize("", on)
-#endif
 // Separate throwing support traversal from arbitration and transaction
 // callers. -3 is operational failure, never a physical infeasibility.
 static FE_GLOBAL_SHARED_NOINLINE int global_pair_preflight(const DFWorld* w,int target,int staging,int recipe,bool ledge=false)noexcept{

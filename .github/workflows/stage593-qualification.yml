@@ -89,16 +89,16 @@ jobs:
             }
             exit $failed
           }
-          # Compare the scoped workaround with the same optimized build
-          # without it. This diagnostic does not determine acceptance.
-          cl /std:c++17 /EHsc /O1 /DNDEBUG /MD /bigobj /DDF_BUILD /DFE_GLOBAL_PREFLIGHT_DIAGNOSTIC_OPTIMIZED /Iinclude validation/stage593/qualification.cpp /Feevidence/probe-no-workaround.exe 2>&1 | Tee-Object evidence/diagnostic-no-workaround-build.log
+          # Compare the split dispatch with and without explicit leaf
+          # noinline hints; the compiler may still decline inlining.
+          cl /std:c++17 /EHsc /O1 /DNDEBUG /MD /bigobj /DDF_BUILD /DFE_GLOBAL_SUPPORT_DIAGNOSTIC_INLINE /Iinclude validation/stage593/qualification.cpp /Feevidence/probe-inline-control.exe 2>&1 | Tee-Object evidence/diagnostic-inline-build.log
           $diagnosticBuild=$LASTEXITCODE
-          "build_exit=$diagnosticBuild" | Set-Content evidence/diagnostic-no-workaround-status.txt
+          "build_exit=$diagnosticBuild" | Set-Content evidence/diagnostic-inline-status.txt
           if ($diagnosticBuild -eq 0) {
-            & evidence/probe-no-workaround.exe indirect 2>&1 | Tee-Object evidence/diagnostic-no-workaround-indirect.log
+            & evidence/probe-inline-control.exe indirect 2>&1 | Tee-Object evidence/diagnostic-inline-indirect.log
             $diagnosticExit=$LASTEXITCODE
-            "runtime_exit=$diagnosticExit" | Add-Content evidence/diagnostic-no-workaround-status.txt
-            Write-Host "Diagnostic /O1 without scoped workaround exit $diagnosticExit"
+            "runtime_exit=$diagnosticExit" | Add-Content evidence/diagnostic-inline-status.txt
+            Write-Host "Diagnostic /O1 without support noinline hints exit $diagnosticExit"
           }
           exit 0
       - uses: actions/upload-artifact@v4
