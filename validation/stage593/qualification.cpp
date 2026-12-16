@@ -145,9 +145,7 @@ static int stage593_indirect(){
  }
  CHECK(boundary("indirect_ground_query",[&](DFWorld* q){(void)q->global_graph_grounded(q->neighbors(target)[4]);}));
  CHECK(boundary("indirect_infrastructure_query",[&](DFWorld* q){(void)q->global_infrastructure_supported(target,11);}));
- CHECK(boundary("indirect_raw_preflight",[&](DFWorld* q){(void)construction_pair_preflight(q,target,stage,11,false,false,true);}));
  CHECK(boundary("indirect_staircase_query",[&](DFWorld* q){(void)q->global_staircase_supported(target);}));
- CHECK(boundary("indirect_staircase_preflight",[&](DFWorld* q){(void)construction_pair_preflight(q,target,stage,8,false,false,true);}));
  // The status boundary must not turn allocation failure into a semantic
  // rejection or silently skip a more eligible project.
  auto status_boundary=[&](const char* phase,auto query){
@@ -159,10 +157,28 @@ static int stage593_indirect(){
   if(ok)std::cout<<"Stage593 boundary "<<phase<<" allocation0=PASS\n";
   return ok;
  };
+ CHECK(status_boundary("indirect_ground_status",[&](DFWorld* q){bool failed=false;return !q->global_graph_grounded(q->neighbors(target)[4],&failed)&&failed;}));
+ CHECK(status_boundary("indirect_infrastructure_status",[&](DFWorld* q){bool failed=false;return !q->global_infrastructure_supported(target,11,&failed)&&failed;}));
+ CHECK(status_boundary("indirect_staircase_query_status",[&](DFWorld* q){bool failed=false;return !q->global_staircase_supported(target,&failed)&&failed;}));
+ CHECK(status_boundary("indirect_raw_preflight",[&](DFWorld* q){return construction_pair_preflight(q,target,stage,11,false,false,true)==-3;}));
+ CHECK(status_boundary("indirect_staircase_preflight",[&](DFWorld* q){return construction_pair_preflight(q,target,stage,8,false,false,true)==-3;}));
  CHECK(status_boundary("indirect_preflight_status",[&](DFWorld* q){return global_pair_preflight(q,target,stage,11)==-3;}));
  CHECK(status_boundary("indirect_staircase_status",[&](DFWorld* q){return global_pair_preflight(q,target,stage,8)==-3;}));
  CHECK(status_boundary("indirect_selection_status",[](DFWorld* q){bool failed=false;return next_global_shared_group(q,nullptr,&failed)==0&&failed;}));
  CHECK(boundary("indirect_group_selection",[](DFWorld* q){(void)next_global_shared_group(q);}));
+ // Lower-priority directly supported project must not become winner
+ // when the earlier indirect candidate cannot allocate its frontier.
+ {
+  World competing=restore();CHECK(competing);
+  const SharedGroupSite fallback[]={{2429,2430,7}};uint32_t second=0;
+  CHECK(!enqueue_shared_group(competing.get(),0,fallback,1,nullptr,0,&second)&&second==2);
+  CHECK(next_global_shared_group(competing.get())==id);
+  auto before=snap(competing.get());CHECK(!df_journal_begin(competing.get()));
+  bool failed=false;stage593_reset_stack();arm_lifecycle_fault("indirect_competing_selection",0);
+  auto winner=next_global_shared_group(competing.get(),nullptr,&failed);disarm_lifecycle_fault();
+  CHECK(winner==0&&failed&&snap(competing.get())==before&&!df_journal_count(competing.get())&&stage584_clean(competing.get())&&next_global_shared_group(competing.get())==id);
+  std::cout<<"Stage593 allocation failure lower_priority_fallback=BLOCKED\n";
+ }
  World control=restore();CHECK(control&&snap(control.get())==cp&&!df_journal_begin(control.get()));
  size_t start=scalar_allocations;int rc=acquire_shared_group(control.get(),id,true);size_t count=scalar_allocations-start;
  CHECK(!rc&&count>0&&stage584_clean(control.get()));

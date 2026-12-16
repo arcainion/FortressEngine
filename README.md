@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.31 — Source-local global support allocation status
+
+**PARENT STAGE593 CLANG PASS / MSVC /O1 FAIL / STANDALONE CONTROL 9/9 PASS / SYMBOLIZED ALLOCATION AND UNHANDLED EXCEPTION STACK RECOVERED / RECOVERY CANDIDATE / CI PENDING.** Catch scratch allocation exhaustion at source; propagate operational failure status through global support and preflight, preserve throwing standalone queries and exhaustive transaction gates. [Engineering report](ENGINEERING_V35_8D4D2I_31.md).
+
+---
+
 # Current v0.35.8d.4d.2i.30 — Stack-level allocation exception diagnosis
 
 **PARENT 91/92 WORKFLOWS PASS / CLANG 9/9 BOUNDARIES AND 51/51 ROLLBACK / MSVC /Od 177/177 ROLLBACK / OPTIMIZED GLOBAL INFRASTRUCTURE PREFLIGHT TERMINATION / DIAGNOSTIC ITERATION / CI PENDING.** Production unchanged; independent exception control, symbolized Windows allocation/termination stacks, mandatory gates preserved. [Engineering report](ENGINEERING_V35_8D4D2I_30.md).

@@ -1746,59 +1746,71 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  }
  // Uncached FIFO traversal: -2 is unseen, -1 is the end of the
  // queue, and every other value is the next visited tile. A tile is
- // enqueued once. One throwing array allocation, no STL growth or
- // container-proxy allocation; scratch is never published to the world.
+ // enqueued once. One array allocation, no STL growth or container
+ // proxy allocation; scratch is never published to the world.
+ // A status-aware transaction catches exhaustion at its origin, rather
+ // than depending on unwinding through nested support predicates.
+ static FE_GLOBAL_SUPPORT_NOINLINE int* allocate_global_support(size_t n,bool* failed){
+  if(!failed)return new int[n]; // standalone throwing query contract
+  if(*failed)return nullptr;
+  try{return new int[n];}
+  catch(const std::bad_alloc&){*failed=true;return nullptr;}
+ }
  struct GlobalSupportFrontier {
   std::unique_ptr<int[]> links;
   int first=-1,last=-1;
-  explicit GlobalSupportFrontier(size_t n):links(new int[n]){std::fill_n(links.get(),n,-2);}
+  explicit GlobalSupportFrontier(size_t n,bool* failed):links(allocate_global_support(n,failed)){if(links)std::fill_n(links.get(),n,-2);}
+  explicit operator bool()const noexcept{return bool(links);}
   bool unseen(int a)const noexcept{return links[a]==-2;}
   void push(int a)noexcept{links[a]=-1;if(last<0)first=a;else links[last]=a;last=a;}
   int next(int a)const noexcept{return links[a];}
  };
- FE_GLOBAL_SUPPORT_NOINLINE bool global_graph_grounded(int a)const{
+ FE_GLOBAL_SUPPORT_NOINLINE bool global_graph_grounded(int a,bool* failed=nullptr)const{if(failed&&*failed)return false;
   if(a<0||a>=int(tiles.size())||!solid(a)||destroyedColumns.count(a))return false;
   for(int b=a;b>=0;b=neighbors(b)[4]){
    if(!solid(b)||destroyedColumns.count(b))break;
    if(pos(b)[2]==0)return true;
   }
-  GlobalSupportFrontier pending(tiles.size());pending.push(a);
+  GlobalSupportFrontier pending(tiles.size(),failed);if(!pending)return false;pending.push(a);
   for(int b=pending.first;b>=0;b=pending.next(b)){
    if(pos(b)[2]==0)return true;auto ns=neighbors(b);
    for(int k=0;k<5;++k){int n=ns[k];if(n>=0&&pending.unseen(n)&&solid(n)&&!destroyedColumns.count(n))pending.push(n);}
   }
   return false;
  }
- FE_GLOBAL_SUPPORT_NOINLINE bool global_foundation_connected(int a)const{
-  return graphSupport?global_graph_grounded(a):foundation_connected(a);
+ FE_GLOBAL_SUPPORT_NOINLINE bool global_foundation_connected(int a,bool* failed=nullptr)const{if(failed&&*failed)return false;
+  return graphSupport?global_graph_grounded(a,failed):foundation_connected(a);
  }
- FE_GLOBAL_SUPPORT_NOINLINE bool global_bridge_segment_supported(int target)const{
+ FE_GLOBAL_SUPPORT_NOINLINE bool global_bridge_segment_supported(int target,bool* failed=nullptr)const{if(failed&&*failed)return false;
   auto e=bridge_span(target);int stride=0,length=0;if(!bridge_geometry(e.first,e.second,stride,length))return false;
-  auto bank=[&](int a){int below=neighbors(a)[4];return below>=0&&!solid(a)&&!tiles[a].stairs&&solid(below)&&global_foundation_connected(below);};
+  auto bank=[&](int a){int below=neighbors(a)[4];return below>=0&&!solid(a)&&!tiles[a].stairs&&solid(below)&&global_foundation_connected(below,failed);};
   auto pier=[&](int a){int below=neighbors(a)[4];return automaticBridgeSpans&&below>=0&&completed_column(below)&&!destroyedColumns.count(below)&&bank(a);};
   if(pier(target))return true;
+  if(failed&&*failed)return false;
   for(int direction:{-stride,stride})for(int a=target+direction;;a+=direction){
-   if(a==(direction<0?e.first:e.second)){if(bank(a))return true;break;}
+   if(a==(direction<0?e.first:e.second)){if(bank(a))return true;if(failed&&*failed)return false;break;}
    if(solid(a)||destroyedSurfaces.count(a)||constructed_surface(a)!=13)break;
-   if(pier(a))return true;
+   if(pier(a))return true;if(failed&&*failed)return false;
   }
   return false;
  }
- FE_GLOBAL_SUPPORT_NOINLINE bool global_infrastructure_supported(int a,int recipe)const{
+ FE_GLOBAL_SUPPORT_NOINLINE bool global_infrastructure_supported(int a,int recipe,bool* failed=nullptr)const{if(failed&&*failed)return false;
   if(a<0||a>=int(tiles.size()))return false;
-  if(recipe==13&&bridge_span(a).first>=0)return global_bridge_segment_supported(a);
+  if(recipe==13&&bridge_span(a).first>=0)return global_bridge_segment_supported(a,failed);
   if(direct_infrastructure_proof(a,recipe))return true;
-  auto grounded=[&](int b){return b>=0&&(pos(b)[2]==0||(foundationSupport?global_foundation_connected(neighbors(b)[4]):solid(neighbors(b)[4])));};
+  auto grounded=[&](int b){return !(failed&&*failed)&&b>=0&&(pos(b)[2]==0||(foundationSupport?global_foundation_connected(neighbors(b)[4],failed):solid(neighbors(b)[4])));};
   auto anchor=[&](int b,int r){auto ns=neighbors(b);if(r!=13)return grounded(b);return (grounded(ns[0])&&grounded(ns[1])&&!solid(ns[0])&&!solid(ns[1]))||(grounded(ns[2])&&grounded(ns[3])&&!solid(ns[2])&&!solid(ns[3]));};
   if(graphSupport&&recipe>=11&&recipe<=13){
    // As in the reference graph, the candidate itself may not yet exist.
    // Try its anchor before allocating the lateral surface search.
    if(anchor(a,recipe))return true;
-   GlobalSupportFrontier pending(tiles.size());pending.push(a);
+   if(failed&&*failed)return false;
+   GlobalSupportFrontier pending(tiles.size(),failed);if(!pending)return false;pending.push(a);
    for(int b=pending.first;b>=0;b=pending.next(b)){
     int r=b==a?recipe:constructed_surface(b);
-    if(r==13&&bridge_span(b).first>=0){if(global_bridge_segment_supported(b))return true;continue;}
+    if(r==13&&bridge_span(b).first>=0){if(global_bridge_segment_supported(b,failed))return true;if(failed&&*failed)return false;continue;}
     if(b!=a&&anchor(b,r))return true;
+    if(failed&&*failed)return false;
     auto ns=neighbors(b);for(int k=0;k<4;++k){int v=ns[k];if(v>=0&&pending.unseen(v)&&!solid(v)&&!destroyedSurfaces.count(v)&&constructed_surface(v))pending.push(v);}
    }
    return false;
@@ -1817,9 +1829,9 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    auto k=builtKits.find(b);if(k==builtKits.end()||k->second.destroyed||tiles[b].stairs<2)return false;a=b;}
   return true;
  }
- FE_GLOBAL_SUPPORT_NOINLINE bool global_staircase_supported(int a)const{
+ FE_GLOBAL_SUPPORT_NOINLINE bool global_staircase_supported(int a,bool* failed=nullptr)const{if(failed&&*failed)return false;
   if(a<0||a>=int(tiles.size()))return false;
-  while(pos(a)[2]>0){int b=neighbors(a)[4];if(solid(b))return global_graph_grounded(b);
+  while(pos(a)[2]>0){int b=neighbors(a)[4];if(solid(b))return global_graph_grounded(b,failed);
    auto k=builtKits.find(b);if(k==builtKits.end()||k->second.destroyed||tiles[b].stairs<2)return false;a=b;}
   return true;
  }
@@ -2527,7 +2539,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  int inspect_world_loads_incremental(fortress::load::WorldSnapshot& out,size_t* propagated=nullptr) const noexcept;
  int inspect_world_loads_incremental_impl(fortress::load::WorldSnapshot* out,fortress::load::OverloadCandidate* selected,size_t* propagated,size_t publicationBudget=dynamicLoadPublicationBudget,size_t scratchBudget=dynamicLoadScratchBudget,size_t pageLimitOverride=0,bool sourcePreflight=true) const noexcept;
  int constructed_surface(int a)const{for(auto e:constructionTargets){if(e.second!=a)continue;auto w=structuralWorkshops.find(e.first);if(w!=structuralWorkshops.end()&&!w->second.orders&&w->second.recipe>=11&&w->second.recipe<=13)return w->second.recipe;}return 0;}
- FE_GLOBAL_SUPPORT_NOINLINE bool global_walkable(int a)const{if(!pass(a))return false;if(!surfaceNavigation)return true;if(tiles[a].stairs||pos(a)[2]==0||solid(neighbors(a)[4]))return true;int recipe=constructed_surface(a);return recipe&&!destroyedSurfaces.count(a)&&global_infrastructure_supported(a,recipe);}
+ FE_GLOBAL_SUPPORT_NOINLINE bool global_walkable(int a,bool* failed=nullptr)const{if(failed&&*failed)return false;if(!pass(a))return false;if(!surfaceNavigation)return true;if(tiles[a].stairs||pos(a)[2]==0||solid(neighbors(a)[4]))return true;int recipe=constructed_surface(a);return recipe&&!destroyedSurfaces.count(a)&&global_infrastructure_supported(a,recipe,failed);}
  bool walkable(int a)const{if(!pass(a))return false;if(!surfaceNavigation)return true;if(tiles[a].stairs||pos(a)[2]==0||solid(neighbors(a)[4]))return true;int recipe=constructed_surface(a);return recipe&&!destroyedSurfaces.count(a)&&infrastructure_supported(a,recipe);}
  // Gravity is independent of water depth: flooded supported ground is not a void.
  int gravity_landing(int a)const{if(a<0||solid(a))return a;while(pos(a)[2]>0&&!tiles[a].stairs&&!solid(neighbors(a)[4])){int recipe=constructed_surface(a);if(recipe&&!destroyedSurfaces.count(a)&&infrastructure_supported(a,recipe))break;int b=neighbors(a)[4];if(b<0||solid(b))break;a=b;}return a;}
@@ -5665,11 +5677,17 @@ static FE_GLOBAL_SHARED_NOINLINE int construction_pair_preflight(const DFWorld* 
  if(planned&&(w->bridge_intent(span.first)!=0||recipe!=13||!w->bridge_stage(target,staging)))return -2;
  if(w->bridge_span(staging).first>=0&&(!planned||!w->bridge_deck_stage(target,staging)))return -2;
  FE_GLOBAL_SHARED_SITE("preflight_clearance_and_staging");
- if(!w->structuralNutrition||w->structuralWorkshops.size()>=w->workshop_limit()||(w->structuralStockpiles.count(staging)&&!(reclaim&&w->autonomousClearance.count(staging)))||(w->construction_owned(staging)&&!w->bridge_deck_stage(target,staging))||w->construction_owned(target)||!(directProof?w->global_walkable(staging):w->walkable(staging))||w->tiles[staging].stairs||!w->pass(target)||w->tiles[target].stairs||w->tiles[target].water||(w->structuralStockpiles.count(target)&&!(reclaim&&w->autonomousClearance.count(target))&&!(planned&&w->bridge_stage_site(target))))return -2;
+ if(!w->structuralNutrition||w->structuralWorkshops.size()>=w->workshop_limit()||(w->structuralStockpiles.count(staging)&&!(reclaim&&w->autonomousClearance.count(staging)))||(w->construction_owned(staging)&&!w->bridge_deck_stage(target,staging))||w->construction_owned(target))return -2;
+ bool failed=false;
+ const bool stageWalkable=directProof?w->global_walkable(staging,&failed):w->walkable(staging);
+ if(failed)return -3;
+ if(!stageWalkable||w->tiles[staging].stairs||!w->pass(target)||w->tiles[target].stairs||w->tiles[target].water||(w->structuralStockpiles.count(target)&&!(reclaim&&w->autonomousClearance.count(target))&&!(planned&&w->bridge_stage_site(target))))return -2;
  if(recipe>=11){
   if(directProof){
    FE_GLOBAL_SHARED_SITE("preflight_global_infrastructure");
-   if(!w->global_infrastructure_supported(target,recipe))return -2;
+   const bool supported=w->global_infrastructure_supported(target,recipe,&failed);
+   if(failed)return -3;
+   if(!supported)return -2;
   }else{
    FE_GLOBAL_SHARED_SITE("preflight_legacy_infrastructure");
    if(!w->infrastructure_supported(target,recipe))return -2;
@@ -5677,7 +5695,9 @@ static FE_GLOBAL_SHARED_NOINLINE int construction_pair_preflight(const DFWorld* 
  }else if(w->staircaseSupport&&recipe>=8&&recipe<=10){
   if(directProof){
    FE_GLOBAL_SHARED_SITE("preflight_global_staircase");
-   if(!w->global_staircase_supported(target))return -2;
+   const bool supported=w->global_staircase_supported(target,&failed);
+   if(failed)return -3;
+   if(!supported)return -2;
   }else{
    FE_GLOBAL_SHARED_SITE("preflight_legacy_staircase");
    if(!w->staircase_supported(target))return -2;
@@ -5687,8 +5707,8 @@ static FE_GLOBAL_SHARED_NOINLINE int construction_pair_preflight(const DFWorld* 
  FE_GLOBAL_SHARED_SITE("preflight_complete");
  return 0;
 }
-// Separate throwing support traversal from arbitration and transaction
-// callers. -3 is operational failure, never a physical infeasibility.
+// Global scratch exhaustion is returned at source; retain a protective
+// exception boundary for other unexpected failures. -3 is operational.
 static FE_GLOBAL_SHARED_NOINLINE int global_pair_preflight(const DFWorld* w,int target,int staging,int recipe,bool ledge=false)noexcept{
  FE_GLOBAL_SHARED_SITE("physical_preflight");
  try{return construction_pair_preflight(w,target,staging,recipe,ledge,false,true);}
