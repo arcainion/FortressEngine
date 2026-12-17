@@ -1,6 +1,6 @@
 {
-  "release": "0.35.8d.4d.2i.47",
-  "parent": "58cfa020b180c90013b7a9a4ef2e7ca8fb85f665",
+  "release": "0.35.8d.4d.2i.48",
+  "parent": "acd3a6b0b9efddc650b90036e58b69c20cfa4593",
   "stage592": {
     "run": 49633461276,
     "clang_job": 152860596827,
@@ -18,33 +18,35 @@
   "abi_changed": false,
   "current_ci": "PENDING",
   "stage593": {
-    "run": 49968615911,
-    "clang_job": 154021094681,
-    "msvc_job": 154021093941,
-    "runtime_pass": 38,
-    "runtime_total": 38,
-    "receipt_authority": {
-      "work": 5,
-      "caps": [
-        1,
-        2,
-        17
-      ],
-      "slices": [
-        5,
-        3,
-        1
-      ],
-      "finite_arrays": 3,
-      "receipt_arrays": 0,
-      "clang_finite_faults": 54,
-      "msvc_finite_faults": 180,
-      "clang_receipt_faults": 51,
-      "msvc_receipt_faults": 177
+    "run": 49978409908,
+    "clang_job": 154053351883,
+    "msvc_job": 154053352169,
+    "runtime_pass": 46,
+    "runtime_total": 46,
+    "receipt_contention": {
+      "projects": 8,
+      "recipes": 8,
+      "kits": 16,
+      "migrations": 8,
+      "ticks": 398
     },
-    "owned_budget": {
-      "exact_work": 14053,
-      "caps_per_platform": 6
+    "receipt_physical": "PASS",
+    "receipt_boundary": "PASS",
+    "receipt_maximum": {
+      "cells": 4194304,
+      "requests": 4096,
+      "projects": 128,
+      "members": 32,
+      "work": 4128,
+      "arrays": 0,
+      "clang_backup_ms": 0.529882,
+      "msvc_backup_ms": 1.1148,
+      "clang_audit_ms": 0.927653,
+      "msvc_audit_ms": 0.3347,
+      "clang_acquire_ms": 4.57345,
+      "msvc_acquire_ms": 4.8068,
+      "clang_peak_bytes": 159145984,
+      "msvc_peak_bytes": 156651520
     }
   },
   "parent_workflows": {
@@ -52,7 +54,7 @@
     "total": 92
   },
   "stage592_regression": {
-    "run": 49968617447,
+    "run": 49978411906,
     "conclusion": "success"
   },
   "local_exception_control": {
