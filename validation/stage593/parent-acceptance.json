@@ -1,6 +1,6 @@
 {
-  "release": "0.35.8d.4d.2i.55",
-  "parent": "05c45880962d26f1f3147202debaf3bfd668038f",
+  "release": "0.35.8d.4d.2i.56",
+  "parent": "e4745a6b7bc9ef08a9eb5698ddb6bfdf0c6ddbdc",
   "stage592": {
     "run": 49633461276,
     "clang_job": 152860596827,
@@ -15,11 +15,12 @@
     "run": 50150505531,
     "conclusion": "success"
   },
-  "abi_changed": false,
+  "abi_changed": true,
   "current_ci": "PENDING",
   "parent_workflows": {
-    "success": 92,
-    "total": 92
+    "success": 1,
+    "total": 1,
+    "scope": "qualification-only Stage593"
   },
   "stage592_regression": {
     "run": 50150505237,
@@ -33,7 +34,7 @@
     "run": 50150506132,
     "conclusion": "success"
   },
-  "current_expected_stage593_modes": 66,
+  "current_expected_stage593_modes": 68,
   "stage593_baseline": {
     "run": 50019221064,
     "clang_job": 154188109347,
@@ -127,11 +128,11 @@
     }
   },
   "stage593": {
-    "run": 50150506116,
-    "clang_job": 154646641481,
-    "msvc_job": 154646641066,
-    "runtime_pass": 62,
-    "runtime_total": 62,
+    "run": 50161074212,
+    "clang_job": 154683869848,
+    "msvc_job": 154683869197,
+    "runtime_pass": 66,
+    "runtime_total": 66,
     "auto_epoch": {
       "first_tick": 14,
       "second_tick": 16,
@@ -282,6 +283,35 @@
       "cold_load": "PASS",
       "rollback": "PASS",
       "replay": "PASS"
+    },
+    "auto_negative": {
+      "negative_work": 4879,
+      "retained_work": 4878,
+      "due_ticks": 4,
+      "negative_chunk": "PASS",
+      "automatic_rejection": "PASS",
+      "reopened_winner": "PASS",
+      "synthetic_scope": 1
+    },
+    "auto_admission_localized": {
+      "cases": 2,
+      "remote_reused": 18517,
+      "observed_logical_work": 18520,
+      "clang": {
+        "remote_rejected": 4,
+        "observed_rejected": 6,
+        "recovered": 0
+      },
+      "msvc": {
+        "remote_rejected": 10,
+        "observed_rejected": 12,
+        "recovered": 0
+      },
+      "other_tick": 3,
+      "peer_tick": 4,
+      "cold": "PASS",
+      "rollback": "PASS",
+      "replay": "PASS"
     }
   },
   "local_reset_control": {
@@ -303,5 +333,8 @@
     "diagnostic": "unique_ptr::reset called with two arguments at qualification.cpp:1976",
     "production_behavior": "NOT_RUN"
   },
-  "current_expected_push_workflows": 1
+  "current_expected_push_workflows": 92,
+  "abi_version": 1,
+  "feature_version": 228,
+  "exports": 313
 }

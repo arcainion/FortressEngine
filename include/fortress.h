@@ -517,6 +517,35 @@ DF_API int32_t DF_CALL df_copy_construction_project_members(const DFWorld*,uint3
 DF_API int32_t DF_CALL df_designate_typed_construction_blueprint(DFWorld*,uint32_t,const uint32_t*,const uint32_t*,const uint32_t*,int32_t,const uint32_t*,int32_t,uint32_t*);
 DF_API int32_t DF_CALL df_copy_construction_project_recipes(const DFWorld*,uint32_t,uint32_t*,int32_t);
 DF_API int32_t DF_CALL df_copy_construction_project_estimate(const DFWorld*,uint32_t,uint32_t*,int32_t);
+// Feature228: shared staging and automatic scheduling, opt-in at tick zero
+// after enabling construction projects (empty registry). Serialized access.
+// Return codes: 0 success for mutation; -1 malformed arguments; -2 state or
+// semantic rejection; -3 operational failure. ID output unchanged on failure.
+// Enqueue uses typed blueprint arrays, 1..32 members, 0..64 dependencies;
+// stage-stage overlap between projects is legal, target overlap is not.
+// Cancel uses project ID. Migration uses a leased request ID of a completed
+// project and replacement linear tile index; it is explicit, not automatic.
+// Configure period 1..1024, 1 <= initial <= ceiling <= 134217728; (0,0,0)
+// disables cadence AND lifecycle. Same policy is idempotent, other changes
+// reset epoch to current tick and credit to initial. Lifecycle 0/1 is separate,
+// enabling requires nonzero cadence. Credit is logical work, not time.
+// Copy calls: null output and capacity zero return required count; short or
+// malformed buffers are rejected without writes. Policy always available:
+// 8 words [shared_enabled,epoch,period,initial,ceiling,credit,lifecycle,tick].
+// Request list is ascending ID; project=0 means all requests. Request info:
+// 7 words [id,project,target,stage,recipe,priority,state]; state 0 queued,
+// 1 leased, 2 completed/released, 3 cancelled. History is retained; a
+// completed migration keeps the original request stage, not its new physical site.
+// No transient continuation, pointers or derived counters are exported.
+DF_API int32_t DF_CALL df_enable_shared_staging(DFWorld*);
+DF_API int32_t DF_CALL df_enqueue_shared_group(DFWorld*,uint32_t,const uint32_t*,const uint32_t*,const uint32_t*,int32_t,const uint32_t*,int32_t,uint32_t*);
+DF_API int32_t DF_CALL df_cancel_shared_group(DFWorld*,uint32_t);
+DF_API int32_t DF_CALL df_migrate_completed_shared_staging(DFWorld*,uint32_t,uint32_t);
+DF_API int32_t DF_CALL df_configure_automatic_shared_scheduler(DFWorld*,uint32_t,uint32_t,uint32_t);
+DF_API int32_t DF_CALL df_configure_automatic_shared_lifecycle(DFWorld*,uint32_t);
+DF_API int32_t DF_CALL df_copy_automatic_shared_policy(const DFWorld*,uint32_t*,int32_t);
+DF_API int32_t DF_CALL df_copy_shared_requests(const DFWorld*,uint32_t,uint32_t*,int32_t);
+DF_API int32_t DF_CALL df_copy_shared_request_info(const DFWorld*,uint32_t,uint32_t*,int32_t);
 #ifdef __cplusplus
 }
 #endif

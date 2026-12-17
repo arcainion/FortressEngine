@@ -38,6 +38,7 @@ jobs:
           python3 validation/stage579/abi_consumer.py "$PWD/build/libFortressEngine.so" | tee evidence/legacy-579.log
           LD_LIBRARY_PATH="$PWD/build" dotnet run --project validation/stage582/TypedSmoke.csproj -c Release | tee evidence/managed.log
           grep -F 'PASS Stage582 managed typed wrapper ' evidence/managed.log
+          grep -F 'PASS Stage582 managed automatic scheduler ' evidence/managed.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -75,6 +76,7 @@ jobs:
           $env:PATH=(Resolve-Path build/Release).Path + ';' + $env:PATH
           dotnet run --project validation/stage582/TypedSmoke.csproj -c Release | Tee-Object evidence/managed.log
           if ($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath evidence/managed.log -SimpleMatch 'PASS Stage582 managed typed wrapper ' -Quiet)) { throw 'Managed wrapper failed' }
+          if (-not (Select-String -LiteralPath evidence/managed.log -SimpleMatch 'PASS Stage582 managed automatic scheduler ' -Quiet)) { throw 'Managed automatic scheduler failed' }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

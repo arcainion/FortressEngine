@@ -2300,9 +2300,88 @@ static int stage593_auto_admission_localized(){
           <<" observed_logical_work="<<localWork<<" allocations="<<totalFaults<<" rejected="<<rejected<<" recovered="<<recovered
           <<" cold=PASS rollback=PASS nonpreemptive=PASS release=PASS replay=PASS\n";return 0;
 }
+// Feature228 public entry points: no private mutations after prerequisites.
+// Read-only fixed word buffers, config faults, automatic physical lifecycle,
+// migration, cancellation, disabled policy and exact replay.
+static int stage593_auto_public(){
+ using PS=fortress::ConstructionProjects::State;
+ DFConfig cfg{24,24,8,8,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);
+ CHECK(df_abi_version()==1&&df_feature_version()>=228&&!origin.empty()&&!df_journal_begin(n));
+ std::array<uint32_t,8> policy{};policy.fill(99);
+ CHECK(df_copy_automatic_shared_policy(nullptr,policy.data(),8)==-1&&df_copy_automatic_shared_policy(n,nullptr,0)==8&&
+       df_copy_automatic_shared_policy(n,policy.data(),7)==-1&&df_copy_automatic_shared_policy(n,nullptr,8)==-1&&
+       std::all_of(policy.begin(),policy.end(),[](uint32_t v){return v==99;}));
+ const std::array<uint32_t,8> disabled{};
+ CHECK(df_copy_automatic_shared_policy(n,policy.data(),8)==8&&policy==disabled);
+ CHECK(df_enable_shared_staging(n)==-2&&df_configure_automatic_shared_scheduler(n,1,128,16384)==-2&&
+       df_configure_automatic_shared_lifecycle(n,1)==-2&&df_copy_shared_requests(n,0,nullptr,0)==-2&&snap(n)==origin);
+ CHECK(stage584_modes(n)&&!df_enable_shared_staging(n));
+ auto setup=snap(n);auto commands=journal_of(n);
+ CHECK(!df_enable_shared_staging(n)&&snap(n)==setup&&command_equal(journal_of(n),commands));
+ CHECK(df_configure_automatic_shared_scheduler(n,1025,128,16384)==-1&&
+       df_configure_automatic_shared_scheduler(n,0,128,128)==-1&&
+       df_configure_automatic_shared_scheduler(n,1,0,128)==-1&&
+       df_configure_automatic_shared_scheduler(n,1,256,128)==-1&&
+       df_configure_automatic_shared_scheduler(n,1,1,134217729)==-1&&
+       df_configure_automatic_shared_lifecycle(n,2)==-1&&snap(n)==setup&&command_equal(journal_of(n),commands));
+ uint32_t first=999,peer=999,other=999,cancelled=999;
+ uint32_t a=2395,sa=2396,ar=11,b=2397,br=7,c=2429,sc=2430,d=2379,sd=2380;
+ auto xyz=n->pos(int(a));CHECK(!df_fluid_excavate(n,xyz[0],xyz[1],xyz[2]-2));
+ setup=snap(n);commands=journal_of(n);
+ CHECK(df_enqueue_shared_group(n,200,&a,&sa,nullptr,1,nullptr,0,&first)==-1&&
+       df_enqueue_shared_group(n,200,&a,&sa,&ar,33,nullptr,0,&first)==-1&&first==999&&snap(n)==setup&&command_equal(journal_of(n),commands));
+ CHECK(!df_enqueue_shared_group(n,200,&a,&sa,&ar,1,nullptr,0,&first)&&first==1&&
+       !df_enqueue_shared_group(n,190,&b,&sa,&br,1,nullptr,0,&peer)&&peer==2&&
+       !df_enqueue_shared_group(n,100,&c,&sc,&br,1,nullptr,0,&other)&&other==3&&
+       !df_enqueue_shared_group(n,0,&d,&sd,&br,1,nullptr,0,&cancelled)&&cancelled==4);
+ CHECK(!df_cancel_shared_group(n,cancelled)&&df_migrate_completed_shared_staging(n,first,a-1)==-2);
+ std::array<uint32_t,4> ids{};ids.fill(99);
+ CHECK(df_copy_shared_requests(n,0,nullptr,0)==4&&df_copy_shared_requests(n,0,ids.data(),3)==-1&&
+       std::all_of(ids.begin(),ids.end(),[](uint32_t v){return v==99;})&&df_copy_shared_requests(n,0,ids.data(),4)==4&&
+       ids[0]==1&&ids[1]==2&&ids[2]==3&&ids[3]==4);
+ CHECK(df_copy_shared_requests(n,peer,nullptr,0)==1&&df_copy_shared_requests(n,999,nullptr,0)==-2);
+ std::array<uint32_t,7> info{};info.fill(99);
+ CHECK(df_copy_shared_request_info(n,first,nullptr,0)==7&&df_copy_shared_request_info(n,first,info.data(),6)==-1&&
+       df_copy_shared_request_info(n,999,info.data(),7)==-2&&std::all_of(info.begin(),info.end(),[](uint32_t v){return v==99;}));
+ CHECK(df_copy_shared_request_info(n,cancelled,info.data(),7)==7&&info[6]==3);
+ // Force the journal reserve allocation to fail without relying on the
+ // implementation's previous vector capacity. Observe canonical rollback.
+ auto before=snap(n);commands=journal_of(n);
+ {decltype(n->journal) tight(n->journal.begin(),n->journal.end());n->journal.swap(tight);}
+ arm_lifecycle_fault("public_scheduler_configure",0);int rc=df_configure_automatic_shared_scheduler(n,1,128,16384);disarm_lifecycle_fault();
+ CHECK(rc==-3&&snap(n)==before&&command_equal(journal_of(n),commands));
+ CHECK(!df_configure_automatic_shared_scheduler(n,1,128,16384)&&!df_configure_automatic_shared_lifecycle(n,1));
+ auto configured=snap(n);commands=journal_of(n);
+ CHECK(!df_configure_automatic_shared_scheduler(n,1,128,16384)&&!df_configure_automatic_shared_lifecycle(n,1)&&
+       snap(n)==configured&&command_equal(journal_of(n),commands));
+ CHECK(df_copy_automatic_shared_policy(n,policy.data(),8)==8&&policy[0]==1&&policy[1]==0&&policy[2]==1&&policy[3]==128&&policy[4]==16384&&policy[5]==128&&policy[6]==1);
+ int z=n->dwarves[0].z;
+ CHECK(!df_supply_structural_item(n,4,1,1,z)&&!df_supply_structural_item(n,4,2,1,z)&&!df_supply_structural_item(n,4,3,1,z));
+ auto cp=snap(n);World cold(df_load(cp.data(),uint32_t(cp.size())),df_destroy);CHECK(cold);
+ auto done=[&](DFWorld* q,uint32_t id){return q->constructionProjects->find(id)->state==PS::completed;};
+ bool migrated=false;uint32_t migrationTick=0,peerTick=0;size_t checks=0;
+ for(int i=0;i<600&&!(done(n,first)&&done(n,other)&&done(n,peer));++i){
+  CHECK(!df_step(n,1)&&!df_step(cold.get(),1)&&snap(n)==snap(cold.get())&&stage584_clean(n));++checks;
+  if(!migrated){
+   CHECK(df_copy_shared_request_info(n,peer,info.data(),7)==7&&info[6]==0);
+   if(done(n,first)){
+    CHECK(!df_migrate_completed_shared_staging(n,first,a-1)&&!df_migrate_completed_shared_staging(cold.get(),first,a-1));
+    migrated=true;migrationTick=n->s.tick;
+    CHECK(df_copy_shared_request_info(n,first,info.data(),7)==7&&info[3]==sa&&info[6]==2&&n->explicit_construction_stage(int(a))==int(a-1));
+   }
+  }else if(!peerTick&&n->constructionProjects->find(peer)->state!=PS::draft)peerTick=n->s.tick;
+ }
+ CHECK(migrated&&peerTick>migrationTick&&done(n,first)&&done(n,other)&&done(n,peer)&&snap(n)==snap(cold.get()));
+ CHECK(df_copy_automatic_shared_policy(n,policy.data(),8)==8&&policy[7]==n->s.tick&&policy[6]==1&&checkpoint(n)&&replay_equal(n,origin));
+ auto tick=n->s.tick;CHECK(!df_configure_automatic_shared_scheduler(n,0,0,0)&&df_copy_automatic_shared_policy(n,policy.data(),8)==8&&
+       policy[0]==1&&policy[1]==0&&policy[2]==0&&policy[3]==0&&policy[4]==0&&policy[5]==0&&policy[6]==0&&policy[7]==tick&&checkpoint(n)&&replay_equal(n,origin));
+ for(const auto& cmd:journal_of(n))CHECK(cmd.kind!=215&&cmd.kind!=216&&cmd.kind!=229);
+ std::cout<<"PASS Stage593 auto_public feature="<<df_feature_version()<<" checks="<<checks<<" migration_tick="<<migrationTick
+          <<" peer_tick="<<peerTick<<" completed_tick="<<tick<<" buffers=PASS config_fault=PASS idempotent=PASS replay=PASS disabled=PASS\n";return 0;
+}
 int main(int argc,char** argv){
  lifecycle_diagnostics();
  std::set_terminate([](){std::fprintf(stderr,"STAGE593_TERMINATE phase=%s point=%ld remaining=%ld selection_site=%s\n",lifecycle_fault_phase,lifecycle_fault_point,fail_after,global_shared_fault_site);std::fflush(stderr);stage593_termination_stack();std::abort();});
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
- std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():mode=="nested"?stage593_nested():mode=="preflight"?stage593_preflight():mode=="selection"?stage593_selection():mode=="lifetime"?stage593_lifetime():mode=="cross_tick"?stage593_cross_tick():mode=="localized"?stage593_localized():mode=="combined"?stage593_combined():mode=="receipt_acquire"?stage593_receipt_acquire():mode=="owned_budget"?stage593_owned_budget():mode=="receipt_authority"?stage593_receipt_authority():mode=="receipt_contention"?stage593_contention(true):mode=="receipt_physical"?stage593_physical(true):mode=="receipt_boundary"?stage593_receipt_boundary():mode=="receipt_maximum"?stage593_receipt_maximum():mode=="auto_epoch"?stage593_auto_epoch():mode=="auto_faults"?stage593_auto_faults():mode=="auto_lifecycle"?stage593_auto_lifecycle():mode=="auto_maximum"?stage593_auto_maximum():mode=="auto_reuse"?stage593_auto_reuse():mode=="auto_retained_maximum"?stage593_auto_retained_maximum():mode=="auto_admission"?stage593_auto_admission():mode=="auto_localized"?stage593_auto_localized():mode=="auto_negative"?stage593_auto_negative():mode=="auto_admission_localized"?stage593_auto_admission_localized():1;
+ std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():mode=="nested"?stage593_nested():mode=="preflight"?stage593_preflight():mode=="selection"?stage593_selection():mode=="lifetime"?stage593_lifetime():mode=="cross_tick"?stage593_cross_tick():mode=="localized"?stage593_localized():mode=="combined"?stage593_combined():mode=="receipt_acquire"?stage593_receipt_acquire():mode=="owned_budget"?stage593_owned_budget():mode=="receipt_authority"?stage593_receipt_authority():mode=="receipt_contention"?stage593_contention(true):mode=="receipt_physical"?stage593_physical(true):mode=="receipt_boundary"?stage593_receipt_boundary():mode=="receipt_maximum"?stage593_receipt_maximum():mode=="auto_epoch"?stage593_auto_epoch():mode=="auto_faults"?stage593_auto_faults():mode=="auto_lifecycle"?stage593_auto_lifecycle():mode=="auto_maximum"?stage593_auto_maximum():mode=="auto_reuse"?stage593_auto_reuse():mode=="auto_retained_maximum"?stage593_auto_retained_maximum():mode=="auto_admission"?stage593_auto_admission():mode=="auto_localized"?stage593_auto_localized():mode=="auto_negative"?stage593_auto_negative():mode=="auto_admission_localized"?stage593_auto_admission_localized():mode=="auto_public"?stage593_auto_public():1;
 }

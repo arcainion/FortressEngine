@@ -13,6 +13,17 @@ namespace FortressEngine {
  public event Action SnapshotChanged;
  void Start(){try {if(Native.df_abi_version()!=1||Native.df_feature_version()<3)throw new Exception("ABI mismatch");var c=new Native.Config{width=width,height=height,levels=levels,dwarves=population,seed=seed};if(geologicalTerrain&&Native.df_feature_version()<22)throw new Exception("Geological profile requires engine v0.22");world=geologicalTerrain?Native.df_create_profile(ref c,1):Native.df_create(ref c);GenerationProfile=geologicalTerrain?1u:0u;if(world==IntPtr.Zero)throw new Exception("Native world creation failed");Dwarves=new Native.Dwarf[population];Layer=new Native.Tile[width*height];ViewLevel=levels/2;Refresh();}catch(Exception e){Debug.LogException(e,this);enabled=false;}}
  void Update(){if(paused||world==IntPtr.Zero)return;accumulator+=Time.unscaledDeltaTime;uint n=(uint)Math.Min(8,Math.Floor(accumulator*10));if(n==0)return;if(Native.df_step(world,n)!=0){paused=true;Debug.LogError("Native simulation failed; reset required",this);return;}accumulator-=n*0.1;Refresh();}
+ // Explicit opt-in after caller enables construction prerequisites at tick
+ // zero. No implicit feature setup or automatic mutation during Start/Load.
+ public int EnableAutomaticSharedStaging(){int rc=AutomaticConstructionScheduler.Enable(world);if(rc==0)Refresh();return rc;}
+ public int ConfigureAutomaticSharedScheduler(uint period,uint initial,uint ceiling){int rc=AutomaticConstructionScheduler.Configure(world,period,initial,ceiling);if(rc==0)Refresh();return rc;}
+ public int SetAutomaticSharedLifecycle(bool enabled){int rc=AutomaticConstructionScheduler.SetLifecycle(world,enabled);if(rc==0)Refresh();return rc;}
+ public int EnqueueSharedGroup(uint priority,uint[] targets,uint[] stages,ConstructionProjects.Recipe[] recipes,uint[] dependencies,ref uint id){int rc=AutomaticConstructionScheduler.Enqueue(world,priority,targets,stages,recipes,dependencies,ref id);if(rc==0)Refresh();return rc;}
+ public int CancelSharedGroup(uint id){int rc=AutomaticConstructionScheduler.Cancel(world,id);if(rc==0)Refresh();return rc;}
+ public int MigrateCompletedSharedStaging(uint request,uint replacement){int rc=AutomaticConstructionScheduler.Migrate(world,request,replacement);if(rc==0)Refresh();return rc;}
+ public int ReadAutomaticSharedPolicy(out AutomaticConstructionScheduler.Policy policy)=>AutomaticConstructionScheduler.ReadPolicy(world,out policy);
+ public int ListSharedRequests(uint project,out uint[] ids)=>AutomaticConstructionScheduler.ListRequests(world,project,out ids);
+ public int ReadSharedRequest(uint id,out AutomaticConstructionScheduler.Request request)=>AutomaticConstructionScheduler.ReadRequest(world,id,out request);
  public int EnableVaporTransport(){if(world==IntPtr.Zero||Native.df_feature_version()<29)return -1;int rc=Native.df_enable_vapor_transport(world);if(rc==0)Refresh();return rc;}
  public int EnablePopulatedThermal(){if(world==IntPtr.Zero||Native.df_feature_version()<31)return -1;int rc=Native.df_enable_populated_thermal(world);if(rc==0)Refresh();return rc;}
  public int EnableRescue(){if(world==IntPtr.Zero||Native.df_feature_version()<45)return -1;int rc=Native.df_enable_rescue(world);if(rc==0)Refresh();return rc;}

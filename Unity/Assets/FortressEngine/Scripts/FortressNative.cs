@@ -2,6 +2,15 @@ using System;
 using System.Runtime.InteropServices;
 namespace FortressEngine {
  public static class Native {
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_enable_shared_staging(IntPtr world);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_enqueue_shared_group(IntPtr world,uint priority,uint[] targets,uint[] stages,uint[] recipes,int count,uint[] deps,int depCount,out uint id);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_cancel_shared_group(IntPtr world,uint project);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_migrate_completed_shared_staging(IntPtr world,uint request,uint replacement);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_configure_automatic_shared_scheduler(IntPtr world,uint period,uint initial,uint ceiling);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_configure_automatic_shared_lifecycle(IntPtr world,uint enabled);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_copy_automatic_shared_policy(IntPtr world,[Out] uint[] words,int capacity);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_copy_shared_requests(IntPtr world,uint project,[Out] uint[] ids,int capacity);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_copy_shared_request_info(IntPtr world,uint request,[Out] uint[] words,int capacity);
  [StructLayout(LayoutKind.Sequential)] public struct RescueStats {public ulong recovered;public uint victim,worker,progress,reserved;}
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_enable_rescue(IntPtr world);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_enable_persistent_rescue(IntPtr world);

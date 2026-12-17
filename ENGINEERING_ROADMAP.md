@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.56 — Public automatic construction scheduler ABI
+
+**PARENT STAGE593 66/66 MODES PASS / 32/32 LOCALIZED ADMISSION ALLOCATION FAULTS / FEATURE228 ADDITIVE ABI CANDIDATE / 313 EXPORTS / CI PENDING.** Native shared-group admission/cancel/migrate, canonical scheduler configuration and inspection, request discovery, managed facade and Unity component entry points. Default remains disabled; save and journal formats unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_56.md).
+
+---
+
 # Current v0.35.8d.4d.2i.55 — Automatic negative-dependency and terminal-admission robustness
 
 **PARENT 92/92 WORKFLOWS PASS / STAGE593 62/62 MODES PASS / 5 REMOTE REBASES / 4 OBSERVED REJECTIONS / 262144 EXTRA REUSED LOGICAL UNITS / NEGATIVE AND TERMINAL ADMISSION QUALIFICATION CANDIDATE / CI PENDING.** Negative frontier dependency rejection, real fluid churn during terminal admission and observed allocation sweeps. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_55.md).

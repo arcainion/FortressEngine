@@ -6,7 +6,7 @@ class Config(C.Structure):_fields_=[('width',I),('height',I),('levels',I),('dwar
 class Command(C.Structure):_fields_=[('tick',U),('kind',I),('a',I),('b',I),('c',I)]
 def bind(n,r,*a):
  f=getattr(L,n);f.restype=r;f.argtypes=a;return f
-assert bind('df_feature_version',U)()==227 and bind('df_abi_version',U)()==1
+assert bind('df_feature_version',U)()>=227 and bind('df_abi_version',U)()==1
 create=bind('df_create',P,C.POINTER(Config));destroy=bind('df_destroy',None,P)
 enable=bind('df_enable_construction_projects',I,P)
 typed=bind('df_designate_typed_construction_blueprint',I,P,U,UP,UP,UP,I,UP,I,UP)
