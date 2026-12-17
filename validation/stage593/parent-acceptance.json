@@ -1,6 +1,6 @@
 {
-  "release": "0.35.8d.4d.2i.52",
-  "parent": "c821fd89d49a88bdf34c1bdcb64fd21c27d08ca7",
+  "release": "0.35.8d.4d.2i.53",
+  "parent": "a22d466bd3c25651e0e30078f86a95668279a084",
   "stage592": {
     "run": 49633461276,
     "clang_job": 152860596827,
@@ -17,7 +17,26 @@
   },
   "abi_changed": false,
   "current_ci": "PENDING",
-  "stage593": {
+  "parent_workflows": {
+    "success": 0,
+    "total": 1,
+    "failure": 1,
+    "scope": "Stage593-only qualification push; production unchanged"
+  },
+  "stage592_regression": {
+    "run": 50019220990,
+    "conclusion": "success"
+  },
+  "stage481_regression": {
+    "run": 50019222985,
+    "conclusion": "success"
+  },
+  "stage496_regression": {
+    "run": 50019222890,
+    "conclusion": "success"
+  },
+  "current_expected_stage593_modes": 60,
+  "stage593_baseline": {
     "run": 50019221064,
     "clang_job": 154188109347,
     "msvc_job": 154188109790,
@@ -109,21 +128,23 @@
       "replay": "PASS"
     }
   },
-  "parent_workflows": {
-    "success": 92,
-    "total": 92
+  "stage593": {
+    "run": 50029669438,
+    "clang_job": 154223860244,
+    "msvc_job": 154223860868,
+    "runtime_pass": 0,
+    "runtime_total": 60,
+    "executed": 0,
+    "compilation": "FAIL",
+    "diagnostic": "unique_ptr::reset called with two arguments at qualification.cpp:1976",
+    "production_behavior": "NOT_RUN"
   },
-  "stage592_regression": {
-    "run": 50019220990,
-    "conclusion": "success"
-  },
-  "stage481_regression": {
-    "run": 50019222985,
-    "conclusion": "success"
-  },
-  "stage496_regression": {
-    "run": 50019222890,
-    "conclusion": "success"
-  },
-  "current_expected_stage593_modes": 60
+  "local_reset_control": {
+    "compiler": "clang++",
+    "standard": "C++17",
+    "flags": "-Wall -Wextra -Werror",
+    "compile": "PASS",
+    "run": "PASS",
+    "scope": "standalone smart-pointer API, not engine"
+  }
 }

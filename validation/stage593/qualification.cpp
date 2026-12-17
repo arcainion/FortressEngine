@@ -1874,7 +1874,10 @@ static int stage593_auto_retained_maximum(){
  using PS=fortress::ConstructionProjects::State;
  const DFConfig cfg{256,256,64,4,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();
  uint32_t first=0,second=0;
- CHECK(stage584_modes(n)&&!enable_shared_staging(n)&&!stage593_prepare_maximum_history(n,first,second,true));
+ CHECK(stage584_modes(n)&&!enable_shared_staging(n));
+ std::cout<<"Stage593 auto_retained_maximum setup cells="<<n->tiles.size()<<" surface_z="<<n->dwarves[0].z<<"\n";
+ CHECK(!stage593_prepare_maximum_history(n,first,second,true));
+ std::cout<<"Stage593 auto_retained_maximum history_ready first="<<first<<" second="<<second<<"\n";
  const size_t arrayBytes=n->tiles.size()*sizeof(int);
  CHECK(arrayBytes==16777216&&!configure_automatic_shared_scheduler(n,1,65536,65536)&&!configure_automatic_shared_lifecycle(n,true)&&!df_journal_begin(n));
  auto origin=snap(n);CHECK(!origin.empty()&&origin[4]==176);
@@ -1891,6 +1894,11 @@ static int stage593_auto_retained_maximum(){
   stage593_auto_work={};start=std::chrono::steady_clock::now();int cr=df_step(cold.get(),1);
   double cm=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();auto b=stage593_auto_work;
   global_shared_auto_work_probe=nullptr;
+  std::cout<<"Stage593 auto_retained_maximum step tick="<<n->s.tick<<" warm_rc="<<rc<<" cold_rc="<<cr
+           <<" warm_work="<<a.logical<<" cold_work="<<b.logical<<" reused="<<a.reused
+           <<" deferred="<<a.deferred<<" credit="<<n->automaticSharedScheduler.credit
+           <<" scratch="<<(n->schedulerStorage.automatic?n->schedulerStorage.automatic->scratch_bytes():0)
+           <<" worksites="<<n->structuralWorkshops.size()<<"\n";
   if(rc||cr||!a.seen||!b.seen||b.reused||a.logical!=b.logical||a.deferred!=b.deferred||
      a.reused>a.logical||(discard&&a.reused)||n->schedulerStorage.selection||!stage584_clean(n)||snap(n)!=snap(cold.get()))return false;
   warmMs+=wm;coldMs+=cm;reused+=a.reused;logical+=a.logical;++checks;if(discard)++invalidations;
@@ -1914,6 +1922,8 @@ static int stage593_auto_retained_maximum(){
        n->schedulerStorage.selection.get()!=autoPtr&&n->schedulerStorage.selection->scratch_bytes()==arrayBytes&&retained());
  dual=n->schedulerStorage.selection->scratch_bytes()+n->schedulerStorage.automatic->scratch_bytes();
  CHECK(dual==2*arrayBytes&&snap(n)==before);
+ std::cout<<"Stage593 auto_retained_maximum dual_scratch_bytes="<<dual
+          <<" metadata_bytes_each="<<sizeof(GlobalSelectionContinuation)<<"\n";
  {
   DFWorld backup(*n);CHECK(!backup.schedulerStorage.selection&&!backup.schedulerStorage.automatic&&!backup.schedulerStorage.automaticWork);
  }
@@ -1964,16 +1974,32 @@ static int stage593_auto_admission(){
  CHECK(!df_fluid_excavate(n,pos[0],pos[1],pos[2]-2));
  uint32_t first=0,peer=0,other=0;
  CHECK(!enqueue_shared_group(n,200,&a,1,nullptr,0,&first)&&!enqueue_shared_group(n,100,&b,1,nullptr,0,&peer)&&!enqueue_shared_group(n,0,&c,1,nullptr,0,&other));
- GlobalSelectionContinuation selection;Budget full(1000000);
- CHECK(resume_owned_global_selection(n,selection,full,true,true)==first);
- const uint32_t cap=uint32_t(full.used+1);
+ // Size the selection on an independent canonical world AFTER ordinary
+ // tick work, at precisely the state where the first due attempt runs.
+ // Do not use an optimistic pre-tick proof or keep a large receipt on the
+ // Windows default stack. The measured reference never publishes.
+ size_t selectionWork=0;
+ {
+  auto state=snap(n);World sizing(df_load(state.data(),uint32_t(state.size())),df_destroy);
+  CHECK(sizing&&!sizing->automaticSharedScheduler.period&&!df_step(sizing.get(),1));
+  auto selection=std::make_unique<GlobalSelectionContinuation>();Budget full(1000000);
+  CHECK(resume_owned_global_selection(sizing.get(),*selection,full,true,true)==first);
+  selectionWork=full.used;
+ }
+ CHECK(selectionWork>0&&selectionWork<AutomaticSharedScheduler::maxCredit/2);
+ const uint32_t cap=uint32_t(selectionWork+1);
+ std::cout<<"Stage593 auto_admission setup selection_work="<<selectionWork<<" cap="<<cap<<"\n";
  CHECK(!configure_automatic_shared_scheduler(n,1,cap,cap*2));
  auto initial=snap(n);World cold(df_load(initial.data(),uint32_t(initial.size())),df_destroy);CHECK(cold);
  CHECK(!df_step(n,1)&&!df_step(cold.get(),1)&&snap(n)==snap(cold.get()));
+ const auto& deferred=n->schedulerStorage.automatic;
+ std::cout<<"Stage593 auto_admission deferred tick="<<n->s.tick<<" work="<<n->schedulerStorage.automaticWork
+          <<" phase="<<(deferred?int(deferred->phase):-1)<<" cursor="<<(deferred?deferred->admissionCursor:0)
+          <<" worksites="<<n->structuralWorkshops.size()<<"\n";
  CHECK(n->schedulerStorage.automatic&&n->schedulerStorage.automatic->phase==GlobalSelectionContinuation::Phase::terminal&&
        n->schedulerStorage.automatic->admissionCursor==1&&n->schedulerStorage.automaticWork==cap&&n->structuralWorkshops.empty());
  auto pending=snap(n);auto commands=journal_of(n);
- cold.reset(df_load(pending.data(),uint32_t(pending.size())),df_destroy);CHECK(cold&&!cold->schedulerStorage.automatic);
+ cold.reset(df_load(pending.data(),uint32_t(pending.size())));CHECK(cold&&!cold->schedulerStorage.automatic);
  // A warm terminal prefix reaches publication without another support
  // allocation. Inject the first actual allocation after ordinary tick.
  auto_fault_point=0;global_shared_due_probe=stage593_auto_due_probe;
@@ -1985,6 +2011,8 @@ static int stage593_auto_admission(){
  World warm(df_load(initial.data(),uint32_t(initial.size())),df_destroy);CHECK(warm&&!df_step(warm.get(),1)&&snap(warm.get())==pending&&warm->schedulerStorage.automatic);
  stage593_auto_work={};global_shared_auto_work_probe=stage593_auto_work_observe;
  rc=df_step(warm.get(),1);auto receipt=stage593_auto_work;global_shared_auto_work_probe=nullptr;
+ std::cout<<"Stage593 auto_admission warm_publication rc="<<rc<<" reused="<<receipt.reused
+          <<" logical="<<receipt.logical<<" deferred="<<receipt.deferred<<"\n";
  CHECK(!rc&&receipt.seen&&receipt.reused==cap&&!receipt.deferred&&!df_step(n,1)&&!df_step(cold.get(),1)&&
        snap(warm.get())==snap(n)&&snap(n)==snap(cold.get()));
  CHECK(n->sharedStaging->lease(uint32_t(a.stage))==first&&n->sharedStaging->find(peer)->state==SS::queued);
@@ -2001,7 +2029,7 @@ static int stage593_auto_admission(){
  }
  CHECK(peerTick>otherTick&&n->sharedStaging->lease(uint32_t(a.stage))==peer&&stage584_clean(n)&&checkpoint(n)&&replay_equal(n,origin));
  for(const auto& cmd:journal_of(n))CHECK(cmd.kind!=229);
- std::cout<<"PASS Stage593 auto_admission selection_work="<<full.used<<" retained_admission_work="<<receipt.reused
+ std::cout<<"PASS Stage593 auto_admission selection_work="<<selectionWork<<" retained_admission_work="<<receipt.reused
           <<" publication_work="<<receipt.logical<<" independent_tick="<<otherTick<<" peer_tick="<<peerTick
           <<" rollback=PASS cold_admission=PASS nonpreemptive=PASS release=PASS replay=PASS\n";return 0;
 }

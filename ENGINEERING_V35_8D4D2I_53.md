@@ -1,0 +1,13 @@
+# v0.35.8d.4d.2i.53 — Maximum retained scheduler qualification recovery
+
+**QUALIFICATION RECOVERY CANDIDATE / CI PENDING.** Parent a22d466bd3c25651e0e30078f86a95668279a084, Stage593-only push run50029669438 failed: Clang154223860244 at qualification.cpp:1976:62 "too many arguments to function call, expected at most single argument '__p', have 2 arguments"; MSVC154223860868 C2660 std::unique_ptr<DFWorld,void (__cdecl *)(DFWorld *)>::reset function does not take 2 arguments. No runtime modes executed (0/60 executed, not 60 behavioral failures). No production defect observed. Last qualified production v2i.51 c821fd89d49a88bdf34c1bdcb64fd21c27d08ca7:92/92 workflows and56/56 Stage593 runtime modes, including 12032/17135 logical work reused,212 cold reloads and physical completion tick84. v2i.52 changed qualification only and triggered Stage593 alone.
+
+## Changes
+
+Correct cold.reset(df_load(...),df_destroy) to cold.reset(df_load(...)); the already-installed function-pointer deleter remains unchanged. Inspect all df_load reset expressions in Stage593 for the same signature error. Local standalone Clang C++17 compile and execution of the corrected smart-pointer API passed under -Wall -Wextra -Werror; it is not a full engine build. Derive auto_admission selection work on a separate loaded world after its first ordinary tick with automatic scheduling disabled, before deriving the exact selection-plus-one admission allowance. Allocate its reference continuation on the heap rather than the Windows default stack. This avoids a pre-tick sizing assumption; same first winner, terminal cursor1, exact work, warm reuse, cold equivalence, rollback and nonpreemption gates remain mandatory. Add setup, deferred admission, warm publication, dual scratch and per-step maximum fixture receipts to expose the first failing phase without relaxing assertions.
+
+All30 mandatory modes per platform (60 total) remain registered; workflow unchanged. No production source, ABI1, feature227, exports304, envelope175/176, journal230/231 or frozen v2h.51 changes. Local full-engine clone remains blocked by GitHub DNS resolution, so actual new engine compile/run pending CI. No new localized terrain reuse until maximum retained capacity and admission pass. Existing strict terrain-revision invalidation retained.
+
+## Next
+
+Require optimized Linux/Windows Stage593 all60 gates, inspect max-world dual frontier capacity and exact cold differential, and repair any behavioral failure. Then qualify localized automatic dependency reuse under exact canonical allowance and cold publication equivalence; do not relabel a compile failure as a runtime failure or a successful compile as qualification.

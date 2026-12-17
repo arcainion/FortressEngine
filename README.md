@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.53 — Maximum retained scheduler qualification recovery
+
+**PARENT STAGE593 0/1 WORKFLOW PASS / BOTH COMPILERS REJECT INVALID UNIQUE_PTR RESET / 0/60 RUNTIME GATES EXECUTED / FIXTURE COMPILE RECOVERY CANDIDATE / CI PENDING.** Correct one-argument reset, derive admission budget from independent post-ordinary-tick reference, add phase receipts; preserve every mandatory runtime gate. Last accepted production v2i.51 92/92 workflows and 56/56 Stage593 modes. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_53.md).
+
+---
+
 # Current v0.35.8d.4d.2i.52 — Maximum retained scheduler and automatic admission qualification
 
 **PARENT 92/92 WORKFLOWS PASS / STAGE593 56/56 MODES PASS / 12032 OF 17135 LOGICAL WORK REUSED / 212 COLD RELOADS / MAXIMUM RETAINED FRONTIER AND ADMISSION CANDIDATE / CI PENDING.** Real maximum due ticks, dual live frontier capacity, retained memory and timing receipts, cold differential, warm allocation faults and deferred admission contention. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_52.md).
