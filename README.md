@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.55 — Automatic negative-dependency and terminal-admission robustness
+
+**PARENT 92/92 WORKFLOWS PASS / STAGE593 62/62 MODES PASS / 5 REMOTE REBASES / 4 OBSERVED REJECTIONS / 262144 EXTRA REUSED LOGICAL UNITS / NEGATIVE AND TERMINAL ADMISSION QUALIFICATION CANDIDATE / CI PENDING.** Negative frontier dependency rejection, real fluid churn during terminal admission and observed allocation sweeps. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_55.md).
+
+---
+
 # Current v0.35.8d.4d.2i.54 — Localized automatic terrain dependency reuse
 
 **PARENT STAGE593 60/60 MODES PASS / MAXIMUM DUAL FRONTIER 32 MiB / 8388608 OF 12886085 WORK REUSED / DEFERRED ADMISSION PASS / LOCALIZED PRODUCTION CANDIDATE / CI PENDING.** Existing chunk dependency receipts now authorize automatic prefix rebasing during ordinary simulation only, with strict lifetime/journal and canonical logical allowance. New maximum-world strict differential under real water churn. [Engineering report](ENGINEERING_V35_8D4D2I_54.md).

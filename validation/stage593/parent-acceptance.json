@@ -1,6 +1,6 @@
 {
-  "release": "0.35.8d.4d.2i.54",
-  "parent": "7de3f5f356d42e313cfdc63eaa167a792ee81aec",
+  "release": "0.35.8d.4d.2i.55",
+  "parent": "05c45880962d26f1f3147202debaf3bfd668038f",
   "stage592": {
     "run": 49633461276,
     "clang_job": 152860596827,
@@ -12,29 +12,28 @@
     "direct_query_allocations": 0
   },
   "stage591_regression": {
-    "run": 50019221169,
+    "run": 50150505531,
     "conclusion": "success"
   },
   "abi_changed": false,
   "current_ci": "PENDING",
   "parent_workflows": {
-    "success": 1,
-    "total": 1,
-    "scope": "qualification-only Stage593"
+    "success": 92,
+    "total": 92
   },
   "stage592_regression": {
-    "run": 50019220990,
+    "run": 50150505237,
     "conclusion": "success"
   },
   "stage481_regression": {
-    "run": 50019222985,
+    "run": 50150509428,
     "conclusion": "success"
   },
   "stage496_regression": {
-    "run": 50019222890,
+    "run": 50150506132,
     "conclusion": "success"
   },
-  "current_expected_stage593_modes": 62,
+  "current_expected_stage593_modes": 66,
   "stage593_baseline": {
     "run": 50019221064,
     "clang_job": 154188109347,
@@ -128,11 +127,11 @@
     }
   },
   "stage593": {
-    "run": 50035961963,
-    "clang_job": 154245524541,
-    "msvc_job": 154245524197,
-    "runtime_pass": 60,
-    "runtime_total": 60,
+    "run": 50150506116,
+    "clang_job": 154646641481,
+    "msvc_job": 154646641066,
+    "runtime_pass": 62,
+    "runtime_total": 62,
     "auto_epoch": {
       "first_tick": 14,
       "second_tick": 16,
@@ -233,14 +232,14 @@
       "cold_loads": 2,
       "invalidations": 3,
       "clang": {
-        "process_peak_bytes": 1974231040,
-        "warm_step_ms": 57.7958,
-        "cold_step_ms": 76.8281
+        "process_peak_bytes": 1974362112,
+        "warm_step_ms": 40.0486,
+        "cold_step_ms": 52.8224
       },
       "msvc": {
-        "process_peak_bytes": 1745563648,
-        "warm_step_ms": 68.2755,
-        "cold_step_ms": 84.9025
+        "process_peak_bytes": 1745637376,
+        "warm_step_ms": 44.219,
+        "cold_step_ms": 52.2557
       },
       "rollback": "PASS",
       "manual_pressure": "PASS",
@@ -256,6 +255,32 @@
       "cold_admission": "PASS",
       "nonpreemptive": "PASS",
       "release": "PASS",
+      "replay": "PASS"
+    },
+    "auto_localized": {
+      "cells": 4194304,
+      "requests": 4096,
+      "projects": 128,
+      "checks": 22,
+      "remote_rebases": 5,
+      "observed_rejections": 4,
+      "command_rejections": 2,
+      "warm_reused": 8650752,
+      "strict_reused": 8388608,
+      "logical_work": 13410373,
+      "peak_scratch_bytes": 16777216,
+      "first_tick": 21,
+      "second_tick": 22,
+      "clang": {
+        "warm_step_ms": 44.9844,
+        "strict_step_ms": 66.1714
+      },
+      "msvc": {
+        "warm_step_ms": 63.2694,
+        "strict_step_ms": 59.9498
+      },
+      "cold_load": "PASS",
+      "rollback": "PASS",
       "replay": "PASS"
     }
   },
@@ -278,5 +303,5 @@
     "diagnostic": "unique_ptr::reset called with two arguments at qualification.cpp:1976",
     "production_behavior": "NOT_RUN"
   },
-  "current_expected_push_workflows": 92
+  "current_expected_push_workflows": 1
 }

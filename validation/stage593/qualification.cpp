@@ -2145,9 +2145,164 @@ static int stage593_auto_localized(){
           <<" warm_step_ms="<<warmMs<<" strict_step_ms="<<strictMs<<" peak_scratch_bytes="<<peak
           <<" first_tick="<<firstTick<<" second_tick="<<secondTick<<" cold_load=PASS rollback=PASS replay=PASS\n";return 0;
 }
+// Synthetic isolated negative seam, using actual automatic due ticks.
+// No persistence or physical publication claim for private preparation.
+static int stage593_auto_negative(){
+ using Budget=DFWorld::GlobalSupportBudget;
+ using State=GlobalSelectionContinuation;
+ DFConfig cfg{32,16,8,0,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();
+ n->graphSupport=true;n->foundationSupport=true;n->surfaceNavigation=true;n->staircaseSupport=true;n->structuralNutrition=true;
+ n->constructionProjects=std::make_unique<fortress::ConstructionProjects>(uint32_t(n->tiles.size()));
+ n->sharedStaging=std::make_unique<fortress::SharedStagingRequests>(uint32_t(n->tiles.size()));
+ const int target=n->index(15,8,4),stage=n->index(14,8,4),boundary=n->index(16,8,3);
+ for(int y=0;y<16;++y){
+  for(int x=0;x<16;++x){int a=n->index(x,y,0);n->tiles[a].material=0;n->tiles.changed(a);}
+  for(int z=0;z<4;++z){int a=n->index(16,y,z);n->tiles[a].material=0;n->tiles.changed(a);}
+ }
+ CHECK(n->constructionProjects->create(10,{uint32_t(target)},{},{11})==1&&n->sharedStaging->enqueue(1,uint32_t(target),uint32_t(stage),11,10)==1);
+ CHECK(next_global_shared_group(n)==0);
+ size_t work=0;
+ {
+  auto receipt=std::make_unique<State>();Budget full(1000000);
+  CHECK(resume_owned_global_selection(n,*receipt,full,true,true)==0&&receipt->terrainReads.contains(n->tiles.chunk_index(boundary))&&receipt->checks[0].seen&&!receipt->checks[0].accepted);
+  work=full.used;
+ }
+ CHECK(work>1&&work<AutomaticSharedScheduler::maxCredit);
+ const uint32_t cap=uint32_t(work-1);
+ CHECK(!configure_automatic_shared_scheduler(n,1,cap,cap));
+ auto step=[&](){
+  stage593_auto_work={};global_shared_auto_work_probe=stage593_auto_work_observe;
+  int rc=df_step(n,1);global_shared_auto_work_probe=nullptr;return rc;
+ };
+ auto deferred=[&](){
+  auto st=n->schedulerStorage.automatic;
+  return st&&st->phase==State::Phase::score&&st->checks[0].seen&&!st->checks[0].accepted&&
+         !st->scratch_bytes()&&st->terrainReads.contains(n->tiles.chunk_index(boundary))&&
+         n->schedulerStorage.automaticWork==cap&&n->structuralWorkshops.empty()&&
+         stage593_auto_work.seen&&stage593_auto_work.deferred&&stage593_auto_work.logical==cap;
+ };
+ CHECK(!step()&&deferred()&&!stage593_auto_work.reused);
+ CHECK(!step()&&deferred()&&stage593_auto_work.reused==cap);
+ const auto gen=n->schedulerGeneration.value;const auto journalSize=n->journal.size();
+ CHECK(!std::as_const(n->tiles)[boundary].material);
+ // Change a field of the negative neighbor without connecting geology.
+ // No command or generation change can mask the dependency check.
+ n->tiles[boundary].water=1;n->tiles.changed(boundary);
+ CHECK(n->schedulerGeneration.value==gen&&n->journal.size()==journalSize);
+ CHECK(!step()&&deferred()&&!stage593_auto_work.reused&&n->schedulerGeneration.value==gen&&next_global_shared_group(n)==0);
+ CHECK(!step()&&deferred()&&stage593_auto_work.reused==cap);
+ // Open the seam, independently compare the old negative receipt with
+ // the new supported winner. This final check does not publish.
+ n->tiles[boundary].water=0;n->tiles[boundary].material=1;n->tiles.changed(boundary);
+ auto stale=n->schedulerStorage.automatic;Budget zero(0);
+ CHECK(resume_owned_global_selection(n,*stale,zero,true,true)==global_shared_selection_invalidated&&next_global_shared_group(n)==1);
+ n->schedulerStorage.clear_automatic();
+ auto fresh=std::make_unique<State>();Budget full(1000000);
+ CHECK(resume_owned_global_selection(n,*fresh,full,true,true)==1&&n->structuralWorkshops.empty()&&!SelectionTerrainReadScope::active);
+ std::cout<<"PASS Stage593 auto_negative negative_work="<<work<<" retained_work="<<cap<<" due_ticks="<<n->s.tick
+          <<" negative_chunk=PASS automatic_rejection=PASS reopened_winner=PASS synthetic_scope=1\n";return 0;
+}
+static void stage593_auto_localized_fault_probe(){
+ stage593_auto_terrain_observe();stage593_auto_due_probe();
+}
+// Public-command terminal admission under real ordinary-tick flow.
+// Sweep the observed post-ordinary-tick allocation points in both paths.
+static int stage593_auto_admission_localized(){
+ using Budget=DFWorld::GlobalSupportBudget;
+ using SS=fortress::SharedStagingRequests::State;
+ using State=GlobalSelectionContinuation;
+ size_t rejected=0,recovered=0,totalFaults=0,remoteWork=0,localWork=0,cases=0;
+ for(bool observed:{false,true}){
+  DFConfig cfg{48,48,8,4,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);
+  CHECK(!origin.empty()&&!df_journal_begin(n)&&stage584_modes(n)&&!enable_shared_staging(n));
+  const int target=n->index(8,8,4),stage=n->index(9,8,4);
+  SharedGroupSite a{target,stage,11},b{n->index(10,8,4),stage,7},c{n->index(11,8,4),n->index(12,8,4),7};
+  uint32_t first=0,peer=0,other=0;
+  CHECK(!df_fluid_excavate(n,8,8,2)&&!enqueue_shared_group(n,200,&a,1,nullptr,0,&first)&&
+        !enqueue_shared_group(n,100,&b,1,nullptr,0,&peer)&&!enqueue_shared_group(n,0,&c,1,nullptr,0,&other));
+  const int wx=observed?2:40,wy=observed?2:40,water=n->index(wx,wy,7);
+  CHECK((n->tiles.chunk_index(water)==n->tiles.chunk_index(target))==observed&&!df_add_water(n,wx,wy,7));
+  size_t selectionWork=0;
+  {
+   auto bytes=snap(n);World sizing(df_load(bytes.data(),uint32_t(bytes.size())),df_destroy);CHECK(sizing&&!df_step(sizing.get(),1));
+   auto receipt=std::make_unique<State>();Budget full(1000000);
+   CHECK(resume_owned_global_selection(sizing.get(),*receipt,full,true,true)==first);
+   selectionWork=full.used;
+  }
+  CHECK(selectionWork>0&&selectionWork<AutomaticSharedScheduler::maxCredit/2);
+  uint32_t cap=uint32_t(selectionWork+1);
+  CHECK(!configure_automatic_shared_scheduler(n,1,cap,cap*2));
+  auto initial=snap(n);CHECK(!initial.empty()&&!df_step(n,1));
+  auto pending=snap(n);
+  auto hasTerminal=[&](DFWorld* q){
+   auto st=q->schedulerStorage.automatic;
+   return st&&st->phase==State::Phase::terminal&&st->result==first&&st->admissionCursor==1&&
+          st->admissionCount==1&&q->schedulerStorage.automaticWork==cap&&q->structuralWorkshops.empty()&&
+          st->terrainReads.contains(q->tiles.chunk_index(target))&&st->terrainReads.contains(q->tiles.chunk_index(water))==observed;
+  };
+  CHECK(hasTerminal(n));
+  World cold(df_load(pending.data(),uint32_t(pending.size())),df_destroy);CHECK(cold&&!cold->schedulerStorage.automatic);
+  struct Result {int rc=0;size_t allocations=0;Stage593AutoWorkReceipt work;Stage593AutoTerrainObservation terrain;};
+  auto step=[&](DFWorld* q,long fault){
+   stage593_auto_terrain_world=q;stage593_auto_terrain_strict=false;stage593_auto_terrain={};stage593_auto_work={};
+   auto_fault_point=fault;global_shared_due_probe=stage593_auto_localized_fault_probe;
+   global_shared_auto_work_probe=stage593_auto_work_observe;
+   int rc=df_step(q,1);size_t count=scalar_allocations-auto_fault_begin;
+   global_shared_due_probe=nullptr;global_shared_auto_work_probe=nullptr;stage593_auto_terrain_world=nullptr;
+   auto_fault_point=-1;disarm_lifecycle_fault();
+   return Result{rc,count,stage593_auto_work,stage593_auto_terrain};
+  };
+  auto aResult=step(n,-1),bResult=step(cold.get(),-1);
+  std::cout<<"Stage593 auto_admission_localized observed="<<observed<<" changed="<<aResult.terrain.changed
+           <<" read_change="<<aResult.terrain.observed<<" unread_change="<<aResult.terrain.unread
+           <<" reused="<<aResult.work.reused<<" logical="<<aResult.work.logical<<" allocations="<<aResult.allocations
+           <<" rc="<<aResult.rc<<"/"<<bResult.rc<<"\n";
+  CHECK(!aResult.rc&&!bResult.rc&&aResult.terrain.cached&&aResult.terrain.lifetime&&aResult.terrain.changed&&
+        aResult.terrain.observed==observed&&(observed||aResult.terrain.unread)&&aResult.work.seen&&bResult.work.seen&&
+        aResult.work.reused==(observed?0:cap)&&!bResult.work.reused&&aResult.work.logical==bResult.work.logical&&
+        !aResult.work.deferred&&!bResult.work.deferred&&snap(n)==snap(cold.get())&&stage584_clean(n));
+  CHECK(n->sharedStaging->lease(uint32_t(stage))==first&&n->sharedStaging->find(peer)->state==SS::queued&&n->structuralWorkshops.size()==1);
+  if(observed)localWork=aResult.work.logical;else remoteWork=aResult.work.reused;
+  auto expected=snap(n);CHECK(aResult.allocations>0);
+  size_t variantRejected=0,variantRecovered=0;
+  for(size_t k=0;k<aResult.allocations;++k){
+   World probe(df_load(initial.data(),uint32_t(initial.size())),df_destroy);
+   CHECK(probe&&!df_step(probe.get(),1)&&hasTerminal(probe.get())&&snap(probe.get())==pending);
+   auto commands=journal_of(probe.get());auto result=step(probe.get(),long(k));
+   CHECK(result.terrain.changed&&result.terrain.observed==observed&&result.terrain.lifetime);
+   if(result.rc==-3){
+    CHECK(snap(probe.get())==pending&&command_equal(journal_of(probe.get()),commands)&&
+          !probe->schedulerStorage.automatic&&!probe->schedulerStorage.selection&&stage584_clean(probe.get()));
+    CHECK(!df_step(probe.get(),1)&&snap(probe.get())==expected);++variantRejected;
+   }else{
+    CHECK(!result.rc&&snap(probe.get())==expected&&stage584_clean(probe.get()));++variantRecovered;
+   }
+  }
+  CHECK(variantRejected&&variantRejected+variantRecovered==aResult.allocations);
+  rejected+=variantRejected;recovered+=variantRecovered;totalFaults+=aResult.allocations;
+  uint32_t otherTick=0,peerTick=0;
+  for(int i=0;i<16&&!otherTick;++i){
+   CHECK(!df_step(n,1)&&!df_step(cold.get(),1)&&snap(n)==snap(cold.get())&&n->sharedStaging->lease(uint32_t(stage))==first);
+   if(n->sharedStaging->find(other)->state==SS::leased)otherTick=n->s.tick;
+  }
+  CHECK(otherTick&&n->sharedStaging->find(peer)->state==SS::queued&&!cancel_shared_group(n,first)&&!cancel_shared_group(cold.get(),first));
+  for(int i=0;i<16&&!peerTick;++i){
+   CHECK(!df_step(n,1)&&!df_step(cold.get(),1)&&snap(n)==snap(cold.get()));
+   if(n->sharedStaging->find(peer)->state==SS::leased)peerTick=n->s.tick;
+  }
+  CHECK(peerTick>otherTick&&n->sharedStaging->lease(uint32_t(stage))==peer&&stage584_clean(n)&&checkpoint(n)&&replay_equal(n,origin));
+  for(const auto& cmd:journal_of(n))CHECK(cmd.kind!=229);
+  std::cout<<"Stage593 auto_admission_localized fault_receipt observed="<<observed<<" rejected="<<variantRejected
+           <<" recovered="<<variantRecovered<<" other_tick="<<otherTick<<" peer_tick="<<peerTick<<"\n";++cases;
+ }
+ CHECK(cases==2&&remoteWork&&localWork&&rejected+recovered==totalFaults);
+ std::cout<<"PASS Stage593 auto_admission_localized cases="<<cases<<" remote_reused="<<remoteWork
+          <<" observed_logical_work="<<localWork<<" allocations="<<totalFaults<<" rejected="<<rejected<<" recovered="<<recovered
+          <<" cold=PASS rollback=PASS nonpreemptive=PASS release=PASS replay=PASS\n";return 0;
+}
 int main(int argc,char** argv){
  lifecycle_diagnostics();
  std::set_terminate([](){std::fprintf(stderr,"STAGE593_TERMINATE phase=%s point=%ld remaining=%ld selection_site=%s\n",lifecycle_fault_phase,lifecycle_fault_point,fail_after,global_shared_fault_site);std::fflush(stderr);stage593_termination_stack();std::abort();});
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
- std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():mode=="nested"?stage593_nested():mode=="preflight"?stage593_preflight():mode=="selection"?stage593_selection():mode=="lifetime"?stage593_lifetime():mode=="cross_tick"?stage593_cross_tick():mode=="localized"?stage593_localized():mode=="combined"?stage593_combined():mode=="receipt_acquire"?stage593_receipt_acquire():mode=="owned_budget"?stage593_owned_budget():mode=="receipt_authority"?stage593_receipt_authority():mode=="receipt_contention"?stage593_contention(true):mode=="receipt_physical"?stage593_physical(true):mode=="receipt_boundary"?stage593_receipt_boundary():mode=="receipt_maximum"?stage593_receipt_maximum():mode=="auto_epoch"?stage593_auto_epoch():mode=="auto_faults"?stage593_auto_faults():mode=="auto_lifecycle"?stage593_auto_lifecycle():mode=="auto_maximum"?stage593_auto_maximum():mode=="auto_reuse"?stage593_auto_reuse():mode=="auto_retained_maximum"?stage593_auto_retained_maximum():mode=="auto_admission"?stage593_auto_admission():mode=="auto_localized"?stage593_auto_localized():1;
+ std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():mode=="nested"?stage593_nested():mode=="preflight"?stage593_preflight():mode=="selection"?stage593_selection():mode=="lifetime"?stage593_lifetime():mode=="cross_tick"?stage593_cross_tick():mode=="localized"?stage593_localized():mode=="combined"?stage593_combined():mode=="receipt_acquire"?stage593_receipt_acquire():mode=="owned_budget"?stage593_owned_budget():mode=="receipt_authority"?stage593_receipt_authority():mode=="receipt_contention"?stage593_contention(true):mode=="receipt_physical"?stage593_physical(true):mode=="receipt_boundary"?stage593_receipt_boundary():mode=="receipt_maximum"?stage593_receipt_maximum():mode=="auto_epoch"?stage593_auto_epoch():mode=="auto_faults"?stage593_auto_faults():mode=="auto_lifecycle"?stage593_auto_lifecycle():mode=="auto_maximum"?stage593_auto_maximum():mode=="auto_reuse"?stage593_auto_reuse():mode=="auto_retained_maximum"?stage593_auto_retained_maximum():mode=="auto_admission"?stage593_auto_admission():mode=="auto_localized"?stage593_auto_localized():mode=="auto_negative"?stage593_auto_negative():mode=="auto_admission_localized"?stage593_auto_admission_localized():1;
 }
