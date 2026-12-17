@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.49 — Automatic lifecycle and due-tick rollback qualification
+
+**PARENT 92/92 WORKFLOWS PASS / STAGE593 48/48 MODES PASS / AUTOMATIC LEASES TICKS14/16, BUILT58 / LIFECYCLE AND SINGLE ROLLBACK CANDIDATE / CI PENDING.** Private automatic activation/completion, canonical envelope176 and journal231, shared due-tick rollback image, exhaustive scheduler-boundary faults and sustained real construction fixture. [Engineering report](ENGINEERING_V35_8D4D2I_49.md).
+
+---
+
 # Current v0.35.8d.4d.2i.48 — Canonical epoch automatic shared scheduling
 
 **PARENT 92/92 WORKFLOWS PASS / STAGE593 46/46 MODES PASS / ALL STANDALONE RECIPES AND MAXIMUM TRANSACTION QUALIFIED / PRIVATE AUTOMATIC EPOCH CANDIDATE / CI PENDING.** Canonical epoch, period and adaptive allowance in opt-in envelope175; journal230 config; deterministic due-tick receipt publication without duplicate journal229; legacy default unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_48.md).

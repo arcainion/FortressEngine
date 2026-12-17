@@ -43,6 +43,9 @@ static thread_local const char* demolition_fault_site="outside demolition";
 // Test-only phase receipt for global shared construction arbitration.
 #ifdef FE_GLOBAL_SHARED_FAULT_TRACE
 static thread_local const char* global_shared_fault_site="outside selection";
+// Qualification-only injection boundary after ordinary tick work and
+// before automatic selection. Not present in production library builds.
+static thread_local void (*global_shared_due_probe)()=nullptr;
 #define FE_GLOBAL_SHARED_SITE(label) (global_shared_fault_site=(label))
 #else
 #define FE_GLOBAL_SHARED_SITE(label) ((void)0)
@@ -188,8 +191,9 @@ struct OwnedSchedulerStorage {
 struct AutomaticSharedScheduler {
  static constexpr uint32_t maxPeriod=1024,maxCredit=1u<<27;
  uint32_t epoch=0,period=0,initial=0,ceiling=0,credit=0;
+ bool lifecycle=false;
  bool valid(uint32_t tick)const noexcept{
-  if(!period)return !epoch&&!initial&&!ceiling&&!credit;
+  if(!period)return !epoch&&!initial&&!ceiling&&!credit&&!lifecycle;
   if(epoch>tick||period>maxPeriod||!initial||initial>ceiling||ceiling>maxCredit||credit<initial||credit>ceiling)return false;
   uint32_t v=initial;
   while(v<credit)v=std::min(ceiling,v*2);
@@ -7713,7 +7717,7 @@ static int32_t acquire_world_scheduler(DFWorld* w,uint32_t id,DFWorld::GlobalSup
 // is necessary if all its exact dependency receipts are still valid.
 // Publication is atomic and synchronous; units meter record screening and
 // member admission, not backup, lease scan, audit or allocator latency.
-static int32_t resume_world_scheduler_acquisition(DFWorld* w,uint32_t id,DFWorld::GlobalSupportBudget& budget){
+static int32_t resume_world_scheduler_acquisition(DFWorld* w,uint32_t id,DFWorld::GlobalSupportBudget& budget,bool dueTickRollbackOwned=false){
  if(!w||!id||id>fortress::ConstructionProjects::record_limit)return -1;
  auto receipt=w->schedulerStorage.selection; // lifetime pin across rollback
  if(!receipt||receipt->phase!=GlobalSelectionContinuation::Phase::terminal||receipt->result!=id)return -2;
@@ -7755,26 +7759,37 @@ static int32_t resume_world_scheduler_acquisition(DFWorld* w,uint32_t id,DFWorld
  w->schedulerStorage.selection.reset();
  st.finish(global_shared_selection_invalidated);
  w->schedulerGeneration.invalidate();
+ // Automatic due ticks already own a complete prepared rollback
+ // image from before ordinary simulation. On that path, any publication
+ // error is propagated to df_step, which restores the entire tick.
+ auto publish=[&](){
+  struct PublicationRecording {
+   DFWorld* world;bool old;
+   explicit PublicationRecording(DFWorld* p):world(p),old(p->recording){p->recording=false;}
+   ~PublicationRecording(){world->recording=old;}
+  } recording(w);
+  for(size_t i=0;i<st.admissionCount;++i){
+   const size_t index=st.admissionIndices[i];const auto& q=st.requests[index];const auto& proof=st.checks[index];
+   if(!topologyValid()||global_selection_stage_proof(w,int(q.stage))!=proof.stageProof||
+      (proof.stairRoot!=-3&&global_pair_stair_root(w,int(q.target))!=proof.stairRoot)||
+      w->sharedStaging->next_eligible(q.stage,eligible)!=q.id)return -5;
+   int rc=designate_construction_pair(w,int(q.target),int(q.stage),int(q.recipe),false,true,true,nullptr,&supported);
+   if(rc||!w->sharedStaging->acquire_eligible(q.id,eligible))return rc?rc:-3;
+  }
+  if(!topologyValid()||!w->audit_logistics())return -3;
+  if(recording.old)w->journal.push_back({w->s.tick,229,int32_t(id),0,0});
+  return 0;
+ };
  try{
+  if(dueTickRollbackOwned){
+   // No direct caller may use this path with journal recording enabled.
+   if(w->recording)return -3;
+   return publish();
+  }
   if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
   DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
-  try{
-   const bool record=w->recording;w->recording=false;
-   for(size_t i=0;i<st.admissionCount;++i){
-    const size_t index=st.admissionIndices[i];const auto& q=st.requests[index];const auto& proof=st.checks[index];
-    if(!topologyValid()||global_selection_stage_proof(w,int(q.stage))!=proof.stageProof||
-       (proof.stairRoot!=-3&&global_pair_stair_root(w,int(q.target))!=proof.stairRoot)||
-       w->sharedStaging->next_eligible(q.stage,eligible)!=q.id){
-     *w=std::move(backup);return -5;
-    }
-    int rc=designate_construction_pair(w,int(q.target),int(q.stage),int(q.recipe),false,true,true,nullptr,&supported);
-    if(rc||!w->sharedStaging->acquire_eligible(q.id,eligible)){*w=std::move(backup);return rc?rc:-3;}
-   }
-   w->recording=record;
-   if(!topologyValid()||!w->audit_logistics()){*w=std::move(backup);return -3;}
-   if(record)w->journal.push_back({w->s.tick,229,int32_t(id),0,0});
-   return 0;
-  }catch(...){*w=std::move(backup);return -3;}
+  try{int rc=publish();if(rc)*w=std::move(backup);return rc;}
+  catch(...){*w=std::move(backup);return -3;}
  }catch(...){return -3;}
 }
 // Private opt-in command; recorded once as canonical configuration.
@@ -7783,7 +7798,7 @@ static int32_t resume_world_scheduler_acquisition(DFWorld* w,uint32_t id,DFWorld
 static int32_t configure_automatic_shared_scheduler(DFWorld* w,uint32_t period,uint32_t initial,uint32_t ceiling){
  if(!w)return -1;
  AutomaticSharedScheduler next;
- if(period){next={w->s.tick,period,initial,ceiling,initial};}
+ if(period){next={w->s.tick,period,initial,ceiling,initial,w->automaticSharedScheduler.lifecycle};}
  else if(initial||ceiling)return -1;
  if(!next.valid(w->s.tick))return -1;
  if(period&&(!w->sharedStaging||!w->constructionProjects||!w->graphSupport||!w->foundationSupport))return -2;
@@ -7796,6 +7811,41 @@ static int32_t configure_automatic_shared_scheduler(DFWorld* w,uint32_t period,u
   if(w->recording)w->journal.push_back({w->s.tick,230,int32_t(period),int32_t(initial),int32_t(ceiling)});
   return 0;
  }catch(...){return -3;}
+}
+// Independently opt in to automatic project activation and completion.
+// No change to the acquisition-only envelope175 behaviour.
+static int32_t configure_automatic_shared_lifecycle(DFWorld* w,bool enabled){
+ if(!w)return -1;
+ if(enabled&&!w->automaticSharedScheduler.period)return -2;
+ if(w->automaticSharedScheduler.lifecycle==enabled)return 0;
+ try{
+  if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
+  w->schedulerGeneration.invalidate();w->schedulerStorage.selection.reset();
+  w->automaticSharedScheduler.lifecycle=enabled;
+  if(w->recording)w->journal.push_back({w->s.tick,231,enabled?1:0,0,0});
+  return 0;
+ }catch(...){return -3;}
+}
+// Completion is certified by the same original-kit provenance contract
+// as the public project-completion operation, in ascending project ID.
+static int32_t automatic_shared_complete_ready(DFWorld* w){
+ using PS=fortress::ConstructionProjects::State;
+ for(const auto& e:w->constructionProjects->records()){
+  const auto& p=e.second;if(p.state!=PS::active)continue;
+  bool ready=true;
+  for(size_t i=0;i<p.targets.size();++i){
+   auto pos=w->pos(int(p.targets[i]));int recipe=0,uid=0;
+   if(df_get_construction_provenance(w,pos[0],pos[1],pos[2],&recipe,&uid)!=2||uint32_t(recipe)!=p.recipe_at(i)||uid<=0){ready=false;break;}
+  }
+  if(ready&&change_construction_project(w,p.id,216))return -3;
+ }
+ return 0;
+}
+// Activate at most one acquired draft each epoch, using the existing
+// authoritative activation ordering and dependency/lease guards.
+static int32_t automatic_shared_activate_ready(DFWorld* w){
+ const auto id=w->next_project_ready();
+ return id?change_construction_project(w,id,215):0;
 }
 // This boundary is called only from a rollback-protected due tick.
 // Start fresh even if a private caller left a warm receipt: publication
@@ -7812,16 +7862,30 @@ static int32_t automatic_shared_scheduler_boundary(DFWorld* w){
   ~RecordGuard(){world->recording=old;}
  } record(w);
  w->schedulerStorage.selection.reset();
+ if(policy.lifecycle&&automatic_shared_complete_ready(w))return -3;
+ auto finish=[&](bool deferred){
+  w->schedulerStorage.selection.reset();
+  if(deferred)policy.deferred();else policy.completed();
+  if(policy.lifecycle&&automatic_shared_activate_ready(w))return -3;
+  return 0;
+ };
+ // In lifecycle mode, no queued request means no acquisition can occur.
+ // Avoid allocating selector metadata and rescanning geological support
+ // merely to rediscover idle while existing active projects are building.
+ if(policy.lifecycle){
+  bool queued=false;
+  for(const auto& e:w->sharedStaging->records())if(e.second.state==fortress::SharedStagingRequests::State::queued){queued=true;break;}
+  if(!queued)return finish(false);
+ }
  DFWorld::GlobalSupportBudget budget(policy.credit);
  const uint32_t winner=advance_world_scheduler(w,budget);
- if(winner==global_shared_selection_deferred){w->schedulerStorage.selection.reset();policy.deferred();return 0;}
+ if(winner==global_shared_selection_deferred)return finish(true);
  if(winner==global_shared_selection_failed||winner==global_shared_selection_invalidated){w->schedulerStorage.selection.reset();return -3;}
- if(!winner){w->schedulerStorage.selection.reset();policy.completed();return 0;}
- const int rc=resume_world_scheduler_acquisition(w,winner,budget);
- w->schedulerStorage.selection.reset();
- if(rc==-4){policy.deferred();return 0;}
+ if(!winner)return finish(false);
+ const int rc=resume_world_scheduler_acquisition(w,winner,budget,true);
+ if(rc==-4)return finish(true);
  if(rc)return -3;
- policy.completed();return 0;
+ return finish(false);
 }
 static int32_t cancel_shared_group(DFWorld* w,uint32_t id){if(w)w->schedulerGeneration.invalidate();
  if(!w||!id)return -1;if(!w->sharedStaging)return -2;
@@ -9374,7 +9438,7 @@ int32_t DF_CALL df_save(const DFWorld* w,uint8_t* out,uint32_t cap){
  try{
   auto words=w->constructionProjects->encode();Writer e;e.b.reserve(size);
   const auto& policy=w->automaticSharedScheduler;
-  e.u(0x46534644);e.u(policy.period?175:w->sharedStaging?174:173);e.u(inner);e.u(uint32_t(words.size()));
+  e.u(0x46534644);e.u(policy.period?(policy.lifecycle?176:175):w->sharedStaging?174:173);e.u(inner);e.u(uint32_t(words.size()));
   std::vector<uint32_t> shared;if(w->sharedStaging){shared=w->sharedStaging->encode();e.u(uint32_t(shared.size()));}
   if(policy.period){e.u(policy.epoch);e.u(policy.period);e.u(policy.initial);e.u(policy.ceiling);e.u(policy.credit);}
   for(auto v:words)e.u(v);for(auto v:shared)e.u(v);
@@ -9384,13 +9448,14 @@ int32_t DF_CALL df_save(const DFWorld* w,uint8_t* out,uint32_t cap){
 }
 DFWorld* DF_CALL df_load(const uint8_t* data,uint32_t len){
  if(!data||len<8)return nullptr;try{Reader r{data,len};require(r.u()==0x46534644);auto version=r.u();
- if(version==174||version==175){
+ if(version==174||version==175||version==176){
   require(!bridgeLoadPlans&&!strictTerrainLoad);auto inner=r.u(),count=r.u(),sharedCount=r.u();
-  require(inner>=84&&count>=4&&count<=4+256*5+2*4096+256*64&&sharedCount>=4&&sharedCount<=4+7*4096&&uint64_t(inner)+(version==175?44:24)+4ull*(count+sharedCount)==len);
+  require(inner>=84&&count>=4&&count<=4+256*5+2*4096+256*64&&sharedCount>=4&&sharedCount<=4+7*4096&&uint64_t(inner)+(version>=175?44:24)+4ull*(count+sharedCount)==len);
   Reader tail{data+len-4,4};require(tail.u()==checksum(data,len-4));
   AutomaticSharedScheduler policy;
-  if(version==175){
+  if(version>=175){
    policy.epoch=r.u();policy.period=r.u();policy.initial=r.u();policy.ceiling=r.u();policy.credit=r.u();
+   policy.lifecycle=version==176;
    require(policy.period&&policy.valid(UINT32_MAX));
   }
   std::vector<uint32_t> words,shared;words.reserve(count);shared.reserve(sharedCount);
@@ -9509,7 +9574,15 @@ int32_t DF_CALL df_step(DFWorld* w,uint32_t n){
  if(!w||n>10000||n>UINT32_MAX-w->s.tick)return -1;
  try{while(n--){
   const bool schedulerBoundary=w->automaticSharedScheduler.due(w->s.tick+1);
-  auto advance=[&](){if(w->automaticOverload){int rc=automatic_overload_boundary(w);if(rc)return rc;}w->tick();return schedulerBoundary?automatic_shared_scheduler_boundary(w):0;};
+  auto advance=[&](){
+   if(w->automaticOverload){int rc=automatic_overload_boundary(w);if(rc)return rc;}
+   w->tick();
+   if(!schedulerBoundary)return 0;
+#ifdef FE_GLOBAL_SHARED_FAULT_TRACE
+   if(global_shared_due_probe)global_shared_due_probe();
+#endif
+   return automatic_shared_scheduler_boundary(w);
+  };
   // A strict burial-recovery tick may clear impact debris late in worker
   // scheduling, after earlier phases already changed authoritative state.
   // The local clearance rollback alone cannot restore the public tick.
@@ -9912,6 +9985,7 @@ DFWorld* DF_CALL df_replay(const uint8_t* checkpoint,uint32_t size,const DFComma
  case 228:if(c.a>0&&!c.b&&!c.c)result=cancel_shared_group(w.get(),uint32_t(c.a));break;
  case 229:if(c.a>0&&!c.b&&!c.c)result=acquire_shared_group(w.get(),uint32_t(c.a),true);break;
  case 230:if(c.a>=0&&c.b>=0&&c.c>=0)result=configure_automatic_shared_scheduler(w.get(),uint32_t(c.a),uint32_t(c.b),uint32_t(c.c));break;
+ case 231:if((c.a==0||c.a==1)&&!c.b&&!c.c)result=configure_automatic_shared_lifecycle(w.get(),c.a!=0);break;
  case 211:if(!c.a&&!c.b&&!c.c)result=enable_construction_projects(w.get());break;
  case 212:{
   if(c.a<0||c.a>255||c.b<1||c.b>32||c.c<0||c.c>64||c.b+c.c>count-i-1)return nullptr;

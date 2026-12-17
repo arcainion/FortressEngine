@@ -1,6 +1,6 @@
 {
-  "release": "0.35.8d.4d.2i.48",
-  "parent": "acd3a6b0b9efddc650b90036e58b69c20cfa4593",
+  "release": "0.35.8d.4d.2i.49",
+  "parent": "de9b2127a80919f540d9318b2610c186832e1446",
   "stage592": {
     "run": 49633461276,
     "clang_job": 152860596827,
@@ -18,20 +18,21 @@
   "abi_changed": false,
   "current_ci": "PENDING",
   "stage593": {
-    "run": 49978409908,
-    "clang_job": 154053351883,
-    "msvc_job": 154053352169,
-    "runtime_pass": 46,
-    "runtime_total": 46,
-    "receipt_contention": {
-      "projects": 8,
-      "recipes": 8,
-      "kits": 16,
-      "migrations": 8,
-      "ticks": 398
+    "run": 49989337483,
+    "clang_job": 154088917057,
+    "msvc_job": 154088916486,
+    "runtime_pass": 48,
+    "runtime_total": 48,
+    "auto_epoch": {
+      "first_tick": 14,
+      "second_tick": 16,
+      "completed_tick": 58,
+      "cold_reloads": 16,
+      "automatic_journal229": 0,
+      "partition": "PASS",
+      "rollback": "PASS",
+      "replay": "PASS"
     },
-    "receipt_physical": "PASS",
-    "receipt_boundary": "PASS",
     "receipt_maximum": {
       "cells": 4194304,
       "requests": 4096,
@@ -39,13 +40,13 @@
       "members": 32,
       "work": 4128,
       "arrays": 0,
-      "clang_backup_ms": 0.529882,
-      "msvc_backup_ms": 1.1148,
-      "clang_audit_ms": 0.927653,
-      "msvc_audit_ms": 0.3347,
-      "clang_acquire_ms": 4.57345,
-      "msvc_acquire_ms": 4.8068,
-      "clang_peak_bytes": 159145984,
+      "clang_backup_ms": 0.594139,
+      "msvc_backup_ms": 1.5042,
+      "clang_audit_ms": 0.972311,
+      "msvc_audit_ms": 0.3695,
+      "clang_acquire_ms": 4.98259,
+      "msvc_acquire_ms": 5.292,
+      "clang_peak_bytes": 159342592,
       "msvc_peak_bytes": 156651520
     }
   },
@@ -54,7 +55,7 @@
     "total": 92
   },
   "stage592_regression": {
-    "run": 49978411906,
+    "run": 49989340457,
     "conclusion": "success"
   },
   "local_exception_control": {

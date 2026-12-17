@@ -1535,9 +1535,124 @@ static int stage593_auto_epoch(){
  }
  std::cout<<"PASS Stage593 auto_epoch cold_tick=PASS partition=PASS concurrent_leases=PASS physical_completion=PASS journal_once=PASS corrupt_envelope=PASS rollback=PASS ceiling=PASS disable=PASS replay=PASS\n";return 0;
 }
+// Exhaust every allocation observed specifically after ordinary due-tick
+// work and before/inside automatic publication. Outer tick image already
+// exists at this instrumentation boundary. Ordinary tick allocations are
+// not counted by this sweep; first outer-backup failure is covered by
+// auto_epoch and sampled below for a multi-step committed prefix.
+static size_t auto_fault_begin=0;
+static long auto_fault_point=-1;
+static void stage593_auto_due_probe(){
+ auto_fault_begin=scalar_allocations;
+ if(auto_fault_point>=0)arm_lifecycle_fault("automatic_scheduler_boundary",auto_fault_point);
+}
+static int stage593_auto_faults(){
+ using PS=fortress::ConstructionProjects::State;
+ DFConfig cfg{24,24,8,4,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();
+ CHECK(stage584_modes(n)&&!enable_shared_staging(n));
+ SharedGroupSite a{2395,2396,11},b{2429,2430,7};auto xyz=n->pos(a.target);
+ CHECK(!df_fluid_excavate(n,xyz[0],xyz[1],xyz[2]-2));
+ uint32_t first=0,second=0;
+ CHECK(!enqueue_shared_group(n,10,&a,1,nullptr,0,&first)&&!enqueue_shared_group(n,0,&b,1,nullptr,0,&second));
+ CHECK(!configure_automatic_shared_scheduler(n,2,16384,16384)&&!configure_automatic_shared_lifecycle(n,true));
+ auto configured=snap(n);CHECK(!configured.empty()&&!df_step(n,1));auto before=snap(n);
+ auto restore=[&](){return World(df_load(before.data(),uint32_t(before.size())),df_destroy);};
+ World reference=restore();CHECK(reference&&!df_journal_begin(reference.get()));
+ auto_fault_point=-1;global_shared_due_probe=stage593_auto_due_probe;
+ Stage593ScratchMeter meter;stage593_meter=&meter;
+ int rc=df_step(reference.get(),1);
+ stage593_meter=nullptr;global_shared_due_probe=nullptr;
+ const size_t count=scalar_allocations-auto_fault_begin;
+ CHECK(!rc&&count&&meter.attempts>=1&&!meter.live&&reference->constructionProjects->find(first)->state==PS::active&&df_journal_count(reference.get())==0);
+ auto expected=snap(reference.get());size_t rejected=0,recovered=0;
+ for(size_t k=0;k<count;++k){
+  World probe=restore();CHECK(probe&&!df_journal_begin(probe.get()));
+  stage593_reset_stack();auto_fault_point=long(k);global_shared_due_probe=stage593_auto_due_probe;
+  rc=df_step(probe.get(),1);
+  global_shared_due_probe=nullptr;auto_fault_point=-1;disarm_lifecycle_fault();
+  if(rc==-3){
+   CHECK(snap(probe.get())==before&&probe->s.tick==1&&!probe->schedulerStorage.selection&&df_journal_count(probe.get())==0&&stage584_clean(probe.get()));
+   CHECK(!df_step(probe.get(),1)&&snap(probe.get())==expected);++rejected;
+  }else if(!rc){
+   // Some derived index allocations deliberately recover by rebuilding.
+   CHECK(snap(probe.get())==expected&&stage584_clean(probe.get()));++recovered;
+  }else{std::cerr<<"Stage593 auto fault point="<<k<<" rc="<<rc<<"\n";return 1;}
+  CHECK(df_journal_count(probe.get())==0&&checkpoint(probe.get())&&replay_equal(probe.get(),before));
+ }
+ CHECK(rejected&&rejected+recovered==count);
+ // Fail a later due boundary in a multi-tick call: tick1 is committed,
+ // tick2 rolled back, not the entire batch.
+ World batch(df_load(configured.data(),uint32_t(configured.size())),df_destroy);CHECK(batch&&!df_journal_begin(batch.get()));
+ auto_fault_point=0;global_shared_due_probe=stage593_auto_due_probe;
+ rc=df_step(batch.get(),2);
+ global_shared_due_probe=nullptr;auto_fault_point=-1;disarm_lifecycle_fault();
+ CHECK(rc==-3&&batch->s.tick==1&&snap(batch.get())==before&&df_journal_count(batch.get())==0&&!df_step(batch.get(),1)&&snap(batch.get())==expected);
+ std::cout<<"PASS Stage593 auto_faults boundary_allocations="<<count<<" rejected="<<rejected<<" recovered="<<recovered<<" arrays="<<meter.attempts<<" prefix=PASS rollback=PASS retry=PASS replay=PASS\n";return 0;
+}
+// Sustained actual automatic lifecycle. Two independent groups may be
+// active together; a dependent group waits for physical completion and a
+// competing staging group waits for explicit completed-lease migration.
+static int stage593_auto_lifecycle(){
+ using PS=fortress::ConstructionProjects::State;
+ using SS=fortress::SharedStagingRequests::State;
+ DFConfig cfg{24,24,8,8,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();auto origin=snap(n);
+ CHECK(!origin.empty()&&!df_journal_begin(n)&&stage584_modes(n)&&!enable_shared_staging(n));
+ auto before=snap(n);auto journal=journal_of(n);
+ CHECK(configure_automatic_shared_lifecycle(n,true)==-2&&snap(n)==before&&command_equal(journal_of(n),journal));
+ SharedGroupSite a{2395,2396,11},b{2429,2430,7},c{2379,2380,7},d{2397,2396,7};auto xyz=n->pos(a.target);
+ CHECK(!df_fluid_excavate(n,xyz[0],xyz[1],xyz[2]-2));
+ uint32_t first=0,second=0,dependent=0,peer=0;
+ CHECK(!enqueue_shared_group(n,200,&a,1,nullptr,0,&first)&&!enqueue_shared_group(n,100,&b,1,nullptr,0,&second)&&
+       !enqueue_shared_group(n,180,&c,1,&first,1,&dependent)&&!enqueue_shared_group(n,190,&d,1,nullptr,0,&peer));
+ CHECK(!configure_automatic_shared_scheduler(n,1,16384,65536)&&!configure_automatic_shared_lifecycle(n,true));
+ auto configured=snap(n);CHECK(configured[4]==176&&checkpoint(n));
+ int z=n->dwarves[0].z;CHECK(!df_supply_structural_item(n,4,1,1,z)&&!df_supply_structural_item(n,4,2,1,z)&&!df_supply_structural_item(n,4,3,1,z)&&!df_supply_structural_item(n,4,4,1,z));
+ // Real fluid movement away from the sites. Further public water
+ // commands below are mirrored in the cold reference and journal.
+ CHECK(!df_add_water(n,22,22,z+1));
+ auto cp=snap(n);World cold(df_load(cp.data(),uint32_t(cp.size())),df_destroy);CHECK(cold&&cold->automaticSharedScheduler.lifecycle);
+ auto state=[&](DFWorld* q,uint32_t id){return q->constructionProjects->find(id)->state;};
+ auto allDone=[&](DFWorld* q){for(auto id:{first,second,dependent,peer})if(state(q,id)!=PS::completed)return false;return true;};
+ uint32_t firstDone=0,dependentStart=0,peerStart=0,migrationTick=0;size_t maxActive=0,changedTicks=0,reloads=0,waterCommands=1;
+ bool migrated=false;
+ for(int t=0;t<600&&!allDone(n);++t){
+  if(t&&t%13==0&&std::as_const(n->tiles)[n->index(22,22,z+1)].water<7){
+   CHECK(!df_add_water(n,22,22,z+1)&&!df_add_water(cold.get(),22,22,z+1));++waterCommands;
+  }
+  auto revision=n->tiles.mutationRevision;
+  CHECK(!df_step(n,1)&&!df_step(cold.get(),1)&&snap(n)==snap(cold.get())&&stage584_clean(n));
+  if(n->tiles.mutationRevision!=revision)++changedTicks;
+  size_t active=0;for(auto id:{first,second,dependent,peer})active+=state(n,id)==PS::active;
+  maxActive=std::max(maxActive,active);
+  if(state(n,first)==PS::completed&&!firstDone)firstDone=n->s.tick;
+  if(state(n,dependent)==PS::active&&!dependentStart)dependentStart=n->s.tick;
+  if(state(n,peer)==PS::active&&!peerStart)peerStart=n->s.tick;
+  if(!firstDone)CHECK(state(n,dependent)==PS::draft&&n->sharedStaging->find(dependent)->state==SS::queued);
+  if(!migrated){
+   CHECK(state(n,peer)==PS::draft&&n->sharedStaging->find(peer)->state==SS::queued);
+   if(firstDone){
+    CHECK(!migrate_completed_shared_staging(n,first,a.target-1)&&!migrate_completed_shared_staging(cold.get(),first,a.target-1));
+    migrated=true;migrationTick=n->s.tick;
+   }
+  }
+  if(n->s.tick%7==0){
+   auto bytes=snap(cold.get());cold.reset(df_load(bytes.data(),uint32_t(bytes.size())));
+   CHECK(cold&&snap(cold.get())==bytes&&cold->automaticSharedScheduler.lifecycle);++reloads;
+  }
+ }
+ CHECK(allDone(n)&&allDone(cold.get())&&maxActive>=2&&changedTicks>0&&migrated&&firstDone&&dependentStart>=firstDone&&peerStart>migrationTick&&waterCommands>1);
+ std::set<int> uids;
+ for(auto site:{a,b,c,d}){int uid=0;CHECK(stage584_built(n,site.target,site.recipe,&uid)&&uids.insert(uid).second);}
+ CHECK(snap(n)==snap(cold.get())&&checkpoint(n)&&replay_equal(n,origin));
+ size_t duplicate=0;for(const auto& cmd:journal_of(n))if(cmd.kind==215||cmd.kind==216||cmd.kind==229)++duplicate;
+ CHECK(!duplicate);
+ auto done=snap(n);CHECK(!configure_automatic_shared_lifecycle(n,false)&&snap(n)[4]==175&&snap(n).size()==done.size()&&checkpoint(n)&&replay_equal(n,origin));
+ CHECK(!configure_automatic_shared_scheduler(n,0,0,0)&&snap(n)[4]==174&&checkpoint(n)&&replay_equal(n,origin));
+ std::cout<<"PASS Stage593 auto_lifecycle projects=4 kits="<<uids.size()<<" max_active="<<maxActive<<" first_complete="<<firstDone<<" dependent_active="<<dependentStart<<" peer_active="<<peerStart<<" migration_tick="<<migrationTick<<" tick="<<n->s.tick<<" changed_ticks="<<changedTicks<<" water_commands="<<waterCommands<<" reloads="<<reloads<<" duplicate_commands="<<duplicate<<" replay=PASS\n";return 0;
+}
 int main(int argc,char** argv){
  lifecycle_diagnostics();
  std::set_terminate([](){std::fprintf(stderr,"STAGE593_TERMINATE phase=%s point=%ld remaining=%ld selection_site=%s\n",lifecycle_fault_phase,lifecycle_fault_point,fail_after,global_shared_fault_site);std::fflush(stderr);stage593_termination_stack();std::abort();});
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
- std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():mode=="nested"?stage593_nested():mode=="preflight"?stage593_preflight():mode=="selection"?stage593_selection():mode=="lifetime"?stage593_lifetime():mode=="cross_tick"?stage593_cross_tick():mode=="localized"?stage593_localized():mode=="combined"?stage593_combined():mode=="receipt_acquire"?stage593_receipt_acquire():mode=="owned_budget"?stage593_owned_budget():mode=="receipt_authority"?stage593_receipt_authority():mode=="receipt_contention"?stage593_contention(true):mode=="receipt_physical"?stage593_physical(true):mode=="receipt_boundary"?stage593_receipt_boundary():mode=="receipt_maximum"?stage593_receipt_maximum():mode=="auto_epoch"?stage593_auto_epoch():1;
+ std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():mode=="nested"?stage593_nested():mode=="preflight"?stage593_preflight():mode=="selection"?stage593_selection():mode=="lifetime"?stage593_lifetime():mode=="cross_tick"?stage593_cross_tick():mode=="localized"?stage593_localized():mode=="combined"?stage593_combined():mode=="receipt_acquire"?stage593_receipt_acquire():mode=="owned_budget"?stage593_owned_budget():mode=="receipt_authority"?stage593_receipt_authority():mode=="receipt_contention"?stage593_contention(true):mode=="receipt_physical"?stage593_physical(true):mode=="receipt_boundary"?stage593_receipt_boundary():mode=="receipt_maximum"?stage593_receipt_maximum():mode=="auto_epoch"?stage593_auto_epoch():mode=="auto_faults"?stage593_auto_faults():mode=="auto_lifecycle"?stage593_auto_lifecycle():1;
 }
