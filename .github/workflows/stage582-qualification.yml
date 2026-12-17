@@ -35,6 +35,8 @@ jobs:
           cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize'
           cmake --build build --target FortressEngine --parallel 1 2>&1 | tee evidence/build.log
           python3 validation/stage582/abi_consumer.py "$PWD/build/libFortressEngine.so" | tee evidence/project-abi.log
+          python3 validation/stage582/automatic_abi_consumer.py "$PWD/build/libFortressEngine.so" | tee evidence/automatic-abi.log
+          grep -F 'PASS Stage582 automatic ABI history ' evidence/automatic-abi.log
           python3 validation/stage579/abi_consumer.py "$PWD/build/libFortressEngine.so" | tee evidence/legacy-579.log
           LD_LIBRARY_PATH="$PWD/build" dotnet run --project validation/stage582/TypedSmoke.csproj -c Release | tee evidence/managed.log
           grep -F 'PASS Stage582 managed typed wrapper ' evidence/managed.log
@@ -71,6 +73,8 @@ jobs:
           $dll=(Resolve-Path build/Release/FortressEngine.dll).Path
           python validation/stage582/abi_consumer.py $dll | Tee-Object evidence/project-abi.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python validation/stage582/automatic_abi_consumer.py $dll | Tee-Object evidence/automatic-abi.log
+          if ($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath evidence/automatic-abi.log -SimpleMatch 'PASS Stage582 automatic ABI history ' -Quiet)) { throw 'Automatic ABI history failed' }
           python validation/stage579/abi_consumer.py $dll | Tee-Object evidence/legacy-579.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $env:PATH=(Resolve-Path build/Release).Path + ';' + $env:PATH

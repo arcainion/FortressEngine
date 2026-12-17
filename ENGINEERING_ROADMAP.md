@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.57 — Independent automatic scheduler ABI history qualification
+
+**PARENT 92/92 WORKFLOWS PASS / STAGE593 68/68 MODES PASS / 313 LINKED EXPORTS / LOCAL GCC LINKED HISTORY, TYPED AND LEGACY ABI GATES PASS / CROSS-PLATFORM CI PENDING.** New mandatory independent 4096-record public ABI history, malformed-input, buffer and canonical replay checks. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_57.md).
+
+---
+
 # Current v0.35.8d.4d.2i.56 — Public automatic construction scheduler ABI
 
 **PARENT STAGE593 66/66 MODES PASS / 32/32 LOCALIZED ADMISSION ALLOCATION FAULTS / FEATURE228 ADDITIVE ABI CANDIDATE / 313 EXPORTS / CI PENDING.** Native shared-group admission/cancel/migrate, canonical scheduler configuration and inspection, request discovery, managed facade and Unity component entry points. Default remains disabled; save and journal formats unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_56.md).

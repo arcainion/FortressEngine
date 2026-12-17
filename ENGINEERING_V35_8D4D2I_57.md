@@ -1,0 +1,15 @@
+# v0.35.8d.4d.2i.57 — Independent automatic scheduler ABI history and boundary qualification
+
+**QUALIFICATION CANDIDATE / LOCAL LINKED GATES PASS / CROSS-PLATFORM CI PENDING.** Parent c3ecbc924d72e1d2536c81f8a8761c20cf9f4bfe: 92/92 push workflows succeeded. Stage593 run 50176233876 (Clang 154736963132, MSVC 154736963744): all 68 modes passed; public automatic path completed three projects in 93 ticks, explicit migration tick 49 and peer acquisition tick 50. Stage582 run 50176230211 (Clang 154736952222, MSVC 154736952749) managed scheduler smoke completed at tick 33 on both platforms. Stage496 run 50176233874 Windows ABI job 154736963070 reported all 313 native exports, ABI1 feature228, checkpoint/replay and simulation acceptance.
+
+## New actual shared-library consumer
+
+Stage582 now requires a separate Python ctypes consumer on both Clang and MSVC linked binaries. No private engine structs, internal fixture helpers or test-only mutation. A deterministic 48x48x8 world admits 128 groups of 32 members, cancels the first 126, retains two queued groups, and reaches exactly 4096 requests. Reversed member input must yield ascending canonical request IDs, correctly associated project/target/stage/recipe/priority/state. Every record and every per-project filter verified on live, loaded and replayed worlds. Oversized outputs preserve trailing sentinels; undersized, negative, null and missing-ID queries do not change output or canonical state. Full-history overflow must reject without consuming output ID or changing checkpoint/journal bytes. Independent malformed mutations exercise null handles/arrays, bounds, counts, duplicate target/dependency, invalid geometry/priority, unknown dependencies and configuration errors. Checks include explicit project-vs-request distinction and migration rejection for queued requests, empty-list semantics, exact maximum policy boundary, idempotence and coupled disable. All history changes occur at tick zero; this is not a sustained contention or physical-completion fixture (parent Stage593 covers physical completion).
+
+## Local execution
+
+Built the unchanged production source as a GCC C++17 x64 shared library with -O0 -DNDEBUG, hidden visibility and DF_BUILD. Actual linked export names exactly matched the generated 313-entry inventory; source binding audit passed 313 signatures, 39 records and 274 fields. New independent history consumer and existing Stage582 typed / Stage579 public ABI consumers passed. Cross-platform new gate pending; no new licensed Unity player or memory qualification. No production, feature number, ABI, journal or save-envelope changes; frozen v2h.51 untouched. Expected Stage582-only path-triggered workflow.
+
+## Next
+
+Verify new Stage582 cross-platform gates. Then qualify managed component lifecycle (refresh, start/load, invalid and destroyed handle boundaries) and long-horizon contention with physical material supply, before scoped resource and licensed Unity evidence. Formal closure remains gated on those results and owner acceptance.
