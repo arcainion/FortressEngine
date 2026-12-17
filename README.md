@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.45 — Budget-aware acquisition and world-owned selector storage
+
+**PARENT 92/92 WORKFLOWS PASS / STAGE593 34/34 MODES PASS / COMBINED 514/760 REBASES / GUARDED 53/179 FAULTS PASS / BUDGETED ADMISSION AND LAZY WORLD STORAGE CANDIDATE / CI PENDING.** Retain synchronous winner and publication checks; reserve measured publication work before rollback image, defer without publication, store private transient selection in world. [Engineering report](ENGINEERING_V35_8D4D2I_45.md).
+
+---
+
 # Current v0.35.8d.4d.2i.44 — Combined-capacity localized selection and guarded acquisition optimization
 
 **PARENT 92/92 WORKFLOWS PASS / STAGE593 30/30 MODES PASS / LOCALIZED REMOTE 19 SLICES, 18510 WORK / COMBINED CAPACITY AND GUARDED ACQUISITION CANDIDATE / CI PENDING.** Paired strict/localized/churn maximum-world full-history measurements and redundant intermediate preflight elimination, retaining full authoritative selection and transactional publication. [Engineering report](ENGINEERING_V35_8D4D2I_44.md).

@@ -1228,9 +1228,65 @@ static int stage593_receipt_acquire(){
  }
  std::cout<<"PASS Stage593 receipt_acquire ordinary_arrays="<<ordinary.attempts<<" optimized_arrays="<<optimized.attempts<<" ordinary_allocations="<<ordinaryAllocations<<" optimized_allocations="<<optimizedAllocations<<" rejected="<<rejected<<" ordinary_ms="<<ordinaryMs<<" optimized_ms="<<optimizedMs<<" checkpoint=PASS replay=PASS retry=PASS\n";return 0;
 }
+// Budget-aware guarded acquisition and world-owned derived storage.
+// The budget meters synchronous support, not backup/audit wall time.
+static int stage593_owned_budget(){
+ using State=GlobalSelectionContinuation;using Budget=DFWorld::GlobalSupportBudget;
+ const auto deferred=global_shared_selection_deferred,invalidated=global_shared_selection_invalidated,failed=global_shared_selection_failed;
+ DFConfig cfg{24,24,8,4,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();
+ CHECK(stage584_modes(n)&&!enable_shared_staging(n));
+ const int target=2395,stage=2396;auto xyz=n->pos(target);
+ CHECK(!df_fluid_excavate(n,xyz[0],xyz[1],xyz[2]-2));
+ SharedGroupSite sites[]={{2379,2380,7},{target,stage,11}},other{2429,2430,7};
+ uint32_t first=0,second=0;
+ CHECK(!enqueue_shared_group(n,10,sites,2,nullptr,0,&first)&&!enqueue_shared_group(n,0,&other,1,nullptr,0,&second));
+ auto cp=snap(n);CHECK(!cp.empty());
+ auto restore=[&](){return World(df_load(cp.data(),uint32_t(cp.size())),df_destroy);};
+ auto ready=[&](DFWorld* q){
+  uint32_t winner=deferred;size_t slices=0;
+  while(winner==deferred&&slices<100){Budget b(128);winner=advance_world_scheduler(q,b);if(b.used>128)return false;++slices;}
+  return winner==first&&q->schedulerStorage.selection&&!q->schedulerStorage.selection->scratch_bytes();
+ };
+ World manual=restore(),qualified=restore();CHECK(manual&&qualified&&!df_journal_begin(manual.get())&&!df_journal_begin(qualified.get()));
+ CHECK(!acquire_shared_group(manual.get(),first,true)&&ready(qualified.get()));
+ Budget ample(1000000);CHECK(!acquire_world_scheduler(qualified.get(),first,ample)&&!ample.deferred);
+ const size_t required=ample.used;
+ CHECK(required>qualified->tiles.size()&&!qualified->schedulerStorage.selection&&snap(qualified.get())==snap(manual.get())&&command_equal(journal_of(qualified.get()),journal_of(manual.get()))&&checkpoint(qualified.get())&&replay_equal(qualified.get(),cp));
+ size_t cases=0;
+ for(size_t cap:{size_t(0),size_t(1),required/2,required-1,required,required+1}){
+  World probe=restore();CHECK(probe&&!df_journal_begin(probe.get())&&ready(probe.get()));
+  Budget admission(cap);const int rc=acquire_world_scheduler(probe.get(),first,admission);
+  CHECK(admission.used<=cap&&!probe->schedulerStorage.selection&&acquire_world_scheduler(probe.get(),first,admission)==-2);
+  if(cap<required){
+   CHECK(rc==-4&&admission.deferred&&snap(probe.get())==cp&&df_journal_count(probe.get())==0&&stage584_clean(probe.get()));
+   CHECK(ready(probe.get()));Budget retry(required);CHECK(!acquire_world_scheduler(probe.get(),first,retry)&&retry.used==required);
+  }else CHECK(!rc&&!admission.deferred&&admission.used==required);
+  CHECK(snap(probe.get())==snap(manual.get())&&command_equal(journal_of(probe.get()),journal_of(manual.get())));++cases;
+ }
+ {
+  World probe=restore();CHECK(probe);auto q=probe.get();
+  Budget zero(0);CHECK(advance_world_scheduler(q,zero)==deferred&&!q->schedulerStorage.selection);
+  stage593_reset_stack();arm_lifecycle_fault("owned_storage_allocate",0);Budget start(128);
+  auto rc=advance_world_scheduler(q,start);disarm_lifecycle_fault();
+  CHECK(rc==failed&&!q->schedulerStorage.selection&&snap(q)==cp);
+  Budget slice(128);CHECK(advance_world_scheduler(q,slice)==deferred&&q->schedulerStorage.selection&&q->schedulerStorage.selection->scratch_bytes());
+  CHECK(snap(q)==cp);
+  // Copy/rollback and loading do not retain derived storage.
+  DFWorld backup(*q);CHECK(!backup.schedulerStorage.selection&&q->schedulerStorage.selection);
+  auto pinned=q->schedulerStorage.selection;
+  *q=std::move(backup);CHECK(!q->schedulerStorage.selection&&snap(q)==cp);
+  Budget stale(128);CHECK(resume_owned_global_selection(q,*pinned,stale,true,true)==invalidated&&!pinned->scratch_bytes());
+  World loaded=restore();CHECK(loaded&&!loaded->schedulerStorage.selection&&snap(loaded.get())==cp);
+  CHECK(ready(q));
+  // Rejected mutable API changes lifetime; stale slot is discarded.
+  CHECK(df_designate_mine(q,-1,-1,-1)<0);Budget next(128);
+  CHECK(advance_world_scheduler(q,next)==invalidated&&!q->schedulerStorage.selection&&snap(q)==cp);
+ }
+ std::cout<<"PASS Stage593 owned_budget exact_work="<<required<<" caps="<<cases<<" no_partial_publication=PASS retry=PASS allocation_failure=PASS rollback_storage=PASS load_storage=PASS replay=PASS\n";return 0;
+}
 int main(int argc,char** argv){
  lifecycle_diagnostics();
  std::set_terminate([](){std::fprintf(stderr,"STAGE593_TERMINATE phase=%s point=%ld remaining=%ld selection_site=%s\n",lifecycle_fault_phase,lifecycle_fault_point,fail_after,global_shared_fault_site);std::fflush(stderr);stage593_termination_stack();std::abort();});
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
- std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():mode=="nested"?stage593_nested():mode=="preflight"?stage593_preflight():mode=="selection"?stage593_selection():mode=="lifetime"?stage593_lifetime():mode=="cross_tick"?stage593_cross_tick():mode=="localized"?stage593_localized():mode=="combined"?stage593_combined():mode=="receipt_acquire"?stage593_receipt_acquire():1;
+ std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():mode=="nested"?stage593_nested():mode=="preflight"?stage593_preflight():mode=="selection"?stage593_selection():mode=="lifetime"?stage593_lifetime():mode=="cross_tick"?stage593_cross_tick():mode=="localized"?stage593_localized():mode=="combined"?stage593_combined():mode=="receipt_acquire"?stage593_receipt_acquire():mode=="owned_budget"?stage593_owned_budget():1;
 }

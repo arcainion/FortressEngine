@@ -1,6 +1,6 @@
 {
-  "release": "0.35.8d.4d.2i.44",
-  "parent": "a78dc6844b64bb9f6381f935714ac3f97c849e81",
+  "release": "0.35.8d.4d.2i.45",
+  "parent": "c4be4b2807b2e5fa2492b921104f222d67d477e4",
   "stage592": {
     "run": 49633461276,
     "clang_job": 152860596827,
@@ -18,46 +18,37 @@
   "abi_changed": false,
   "current_ci": "PENDING",
   "stage593": {
-    "run": 49909659555,
-    "clang_job": 153819090456,
-    "msvc_job": 153819090021,
-    "runtime_pass": 30,
-    "runtime_total": 30,
-    "localized": {
-      "ticks": 18,
-      "slices": 19,
-      "work": 18510,
-      "rebases": 1,
-      "read_chunks": 1,
-      "physical_completion_tick": 25
-    },
-    "history": {
+    "run": 49934302648,
+    "clang_job": 153905671547,
+    "msvc_job": 153905672180,
+    "runtime_pass": 34,
+    "runtime_total": 34,
+    "combined": {
+      "cells": 4194304,
       "requests": 4096,
-      "projects": 128,
-      "slices": 34,
-      "work": 8577,
-      "metadata_bytes": 326712,
-      "clang_max_slice_ms": 0.227632,
-      "msvc_max_slice_ms": 0.1839,
-      "clang_guard_mean_ms": 0.10324,
-      "msvc_guard_mean_ms": 0.060775,
-      "clang_acquire_ms": 5.08167,
-      "msvc_acquire_ms": 4.8158
-    },
-    "selection_maximum": {
+      "projects": 134,
+      "executions_per_platform": 6,
+      "peak_scratch_bytes": 16777216,
       "indirect": {
         "slices": 515,
-        "work": 33737505,
-        "clang_max_slice_ms": 2.7201,
-        "msvc_max_slice_ms": 1.9235
+        "work": 33746045,
+        "rebases": 514,
+        "read_chunks": 38
       },
       "dense": {
         "slices": 761,
-        "work": 49807393,
-        "clang_max_slice_ms": 9.94356,
-        "msvc_max_slice_ms": 4.4128
-      },
-      "peak_scratch_bytes": 16777216
+        "work": 49815821,
+        "rebases": 760,
+        "read_chunks": 517
+      }
+    },
+    "receipt_acquire": {
+      "ordinary_arrays": 3,
+      "optimized_arrays": 2,
+      "clang_rejected": 53,
+      "msvc_rejected": 179,
+      "checkpoint": "PASS",
+      "replay": "PASS"
     }
   },
   "parent_workflows": {
@@ -65,7 +56,7 @@
     "total": 92
   },
   "stage592_regression": {
-    "run": 49909657467,
+    "run": 49934302516,
     "conclusion": "success"
   },
   "local_exception_control": {

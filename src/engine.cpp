@@ -169,8 +169,22 @@ struct SelectionTerrainReadScope {
  static void observe(const void* grid,size_t k)noexcept{if(active&&active->grid==grid)active->reads->mark(k);}
 };
 thread_local SelectionTerrainReadScope* SelectionTerrainReadScope::active=nullptr;
+// Derived, lazy scheduler storage. Rollback images never copy an active
+// search or its scratch; assignment discards the destination receipt.
+// shared_ptr supports an incomplete continuation type here and permits
+// a local lifetime pin while the acquisition transaction replaces DFWorld.
+struct GlobalSelectionContinuation;
+struct OwnedSchedulerStorage {
+ std::shared_ptr<GlobalSelectionContinuation> selection;
+ OwnedSchedulerStorage()noexcept=default;
+ OwnedSchedulerStorage(const OwnedSchedulerStorage&)noexcept{}
+ OwnedSchedulerStorage(OwnedSchedulerStorage&&)noexcept{}
+ OwnedSchedulerStorage& operator=(const OwnedSchedulerStorage&)noexcept{selection.reset();return *this;}
+ OwnedSchedulerStorage& operator=(OwnedSchedulerStorage&&)noexcept{selection.reset();return *this;}
+};
 struct DFWorld {
  SchedulerGeneration schedulerGeneration;
+ OwnedSchedulerStorage schedulerStorage;
  // Experimental isolated thermofluid state; temperature = energy / (8 + magma depth).
  static constexpr uint32_t ambientEnergy=8*293, thermalBudget=4096, maxThermalEnergy=1000000;
  RollbackOwned<fortress::BurialLedger> burial;
@@ -6081,9 +6095,9 @@ static FE_GLOBAL_SHARED_NOINLINE int resume_global_pair_preflight(const DFWorld*
   st.ground=DFWorld::GlobalGroundingContinuation{};
  }
 }
-static int designate_construction_pair(DFWorld* w,int target,int staging,int recipe=7,bool ledge=false,bool sharedAdmission=false,bool directProof=false){
+static int designate_construction_pair(DFWorld* w,int target,int staging,int recipe=7,bool ledge=false,bool sharedAdmission=false,bool directProof=false,DFWorld::GlobalSupportBudget* budget=nullptr){
  if(w&&!sharedAdmission&&(w->shared_footprint(target)||w->shared_footprint(staging)))return -2;
- if(int rc=directProof?global_pair_preflight(w,target,staging,recipe,ledge):construction_pair_preflight(w,target,staging,recipe,ledge,false))return rc;
+ if(int rc=directProof?global_pair_preflight(w,target,staging,recipe,ledge,budget):construction_pair_preflight(w,target,staging,recipe,ledge,false))return rc;
  // Explicit wall designations may await physical clearance.
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
  w->constructionTargets.emplace(staging,target);try{w->structuralWorkshops.emplace(staging,DFWorld::StructuralWorkshop{recipe,1});w->structuralStockpiles.insert(staging);w->free_destination_insert(staging);}catch(...){w->constructionTargets.erase(staging);w->structuralWorkshops.erase(staging);w->structuralStockpiles.erase(staging);w->free_destination_erase(staging);throw;}
@@ -7588,28 +7602,45 @@ static uint32_t resume_owned_global_selection(const DFWorld* w,GlobalSelectionCo
 // and designate_construction_pair still performs the authoritative live
 // preflight immediately before each publication inside the rollback image.
 // Manual callers and framed journal replay retain the original path.
-static int32_t acquire_shared_group(DFWorld* w,uint32_t id,bool global=false,bool omitDuplicatePreflight=false){if(w)w->schedulerGeneration.invalidate();
+static int32_t acquire_shared_group(DFWorld* w,uint32_t id,bool global=false,bool omitDuplicatePreflight=false,DFWorld::GlobalSupportBudget* budget=nullptr){if(w)w->schedulerGeneration.invalidate();
  if(!w||!id)return -1;if(!w->sharedStaging||!w->constructionProjects->ready(id))return -2;
  using SS=fortress::SharedStagingRequests::State;
  try{
-  if(global){const auto winner=next_global_shared_group(w);if(winner==global_shared_selection_failed)return -3;if(winner!=id)return -2;}
+  if(budget&&!global)return -1;
+  if(global){const auto winner=next_global_shared_group(w,nullptr,nullptr,budget);if(winner==global_shared_selection_failed)return -3;if(winner==global_shared_selection_deferred)return -4;if(winner!=id)return -2;}
   auto eligible=[&](const fortress::SharedStagingRequests::Request& q)noexcept{return global?q.project==id:w->constructionProjects->ready(q.project);};
   std::array<uint32_t,32> requests{};size_t count=0;
   for(const auto& e:w->sharedStaging->records())if(e.second.project==id){
    auto q=e.second;if(count>=requests.size()||q.state!=SS::queued||w->sharedStaging->next_eligible(q.stage,eligible)!=q.id)return -2;
    if(!(global&&omitDuplicatePreflight)){
-    if(int rc=global?global_pair_preflight(w,int(q.target),int(q.stage),int(q.recipe)):construction_pair_preflight(w,int(q.target),int(q.stage),int(q.recipe),false,false))return rc;
+    if(int rc=global?global_pair_preflight(w,int(q.target),int(q.stage),int(q.recipe),false,budget):construction_pair_preflight(w,int(q.target),int(q.stage),int(q.recipe),false,false))return rc;
    }
    requests[count++]=q.id;
   }
   if(!count||count!=w->constructionProjects->find(id)->targets.size()||count>w->workshop_limit()-w->structuralWorkshops.size())return -2;
+  // With a finite allowance, measure each still-unpublished member's
+  // synchronous preflight once, then reserve the exact same work for its
+  // live publication preflight. Cheap inter-member checks still run live.
+  // No rollback image or worksite is created when this admission defers.
+  size_t publicationWork=0;
+  if(budget){
+   for(size_t i=0;i<count;++i){
+    const auto& q=*w->sharedStaging->find(requests[i]);
+    size_t before=budget->used;
+    int rc=global_pair_preflight(w,int(q.target),int(q.stage),int(q.recipe),false,budget);
+    if(rc)return rc;
+    publicationWork+=budget->used-before;
+   }
+   if(!budget->charge(publicationWork))return -4;
+  }
+  DFWorld::GlobalSupportBudget publicationBudget(publicationWork);
   if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
   DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
   try{
    const bool record=w->recording;w->recording=false;
    for(size_t i=0;i<count;++i){
     auto q=*w->sharedStaging->find(requests[i]);
-    int rc=designate_construction_pair(w,int(q.target),int(q.stage),int(q.recipe),false,true,global);
+    int rc=designate_construction_pair(w,int(q.target),int(q.stage),int(q.recipe),false,true,global,budget?&publicationBudget:nullptr);
     if(rc||!w->sharedStaging->acquire_eligible(q.id,eligible)){*w=std::move(backup);return rc?rc:-3;}
    }
    w->recording=record;
@@ -7621,13 +7652,35 @@ static int32_t acquire_shared_group(DFWorld* w,uint32_t id,bool global=false,boo
 // The receipt is an admission guard, not permission to skip the existing
 // synchronous winner selection or atomic physical publication. Consume
 // the receipt before the transaction, even if the transaction rejects.
-static int32_t acquire_owned_global_selection(DFWorld* w,GlobalSelectionContinuation& st,uint32_t id){
+static int32_t acquire_owned_global_selection(DFWorld* w,GlobalSelectionContinuation& st,uint32_t id,DFWorld::GlobalSupportBudget* budget=nullptr){
  if(!w||!id||id>fortress::ConstructionProjects::record_limit)return -1;
  if(st.phase!=GlobalSelectionContinuation::Phase::terminal||st.result!=id)return -2;
  DFWorld::GlobalSupportBudget zero(0);
  if(resume_owned_global_selection(w,st,zero,st.allowTickAdvance,st.allowLocalizedTerrain)!=id)return -5;
  st.finish(global_shared_selection_invalidated);
- return acquire_shared_group(w,id,true,true);
+ return acquire_shared_group(w,id,true,true,budget);
+}
+// Private caller-driven world-owned selector. Lazy allocation is not
+// canonical; no automatic tick invocation or save-envelope change.
+// A stale or failed receipt is discarded, never silently reused.
+static uint32_t advance_world_scheduler(DFWorld* w,DFWorld::GlobalSupportBudget& budget){
+ if(!w||!w->sharedStaging||!w->constructionProjects)return 0;
+ auto& slot=w->schedulerStorage.selection;
+ if(!slot){
+  if(!budget.remaining){budget.charge();return global_shared_selection_deferred;}
+  try{slot=std::make_shared<GlobalSelectionContinuation>();}
+  catch(const std::bad_alloc&){return global_shared_selection_failed;}
+ }
+ auto result=resume_owned_global_selection(w,*slot,budget,true,true);
+ if(result==global_shared_selection_failed||result==global_shared_selection_invalidated)slot.reset();
+ return result;
+}
+static int32_t acquire_world_scheduler(DFWorld* w,uint32_t id,DFWorld::GlobalSupportBudget& budget){
+ if(!w||!id)return -1;
+ if(!w->schedulerStorage.selection)return -2;
+ // Detach before mutation: rollback may clear the world's storage.
+ auto receipt=std::move(w->schedulerStorage.selection);
+ return acquire_owned_global_selection(w,*receipt,id,&budget);
 }
 static int32_t cancel_shared_group(DFWorld* w,uint32_t id){if(w)w->schedulerGeneration.invalidate();
  if(!w||!id)return -1;if(!w->sharedStaging)return -2;
