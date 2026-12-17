@@ -1,6 +1,6 @@
 {
-  "release": "0.35.8d.4d.2i.51",
-  "parent": "99728e16a2193aaf2fc8ce2d858b01d3cdc03d05",
+  "release": "0.35.8d.4d.2i.52",
+  "parent": "c821fd89d49a88bdf34c1bdcb64fd21c27d08ca7",
   "stage592": {
     "run": 49633461276,
     "clang_job": 152860596827,
@@ -12,17 +12,17 @@
     "direct_query_allocations": 0
   },
   "stage591_regression": {
-    "run": 50009735675,
+    "run": 50019221169,
     "conclusion": "success"
   },
   "abi_changed": false,
   "current_ci": "PENDING",
   "stage593": {
-    "run": 50009734787,
-    "clang_job": 154156036036,
-    "msvc_job": 154156036674,
-    "runtime_pass": 54,
-    "runtime_total": 54,
+    "run": 50019221064,
+    "clang_job": 154188109347,
+    "msvc_job": 154188109790,
+    "runtime_pass": 56,
+    "runtime_total": 56,
     "auto_epoch": {
       "first_tick": 14,
       "second_tick": 16,
@@ -67,28 +67,45 @@
       "outer_backups": 1,
       "receipt_backups": 0,
       "clang": {
-        "ordinary_ms": 0.053939,
-        "due_ms": 8.17372,
-        "backup_ms": 0.919965,
-        "ordinary_due_ms": 0.08835,
-        "scheduler_and_exit_ms": 7.1654,
-        "peak_bytes": 157474816,
+        "ordinary_ms": 0.04187,
+        "due_ms": 5.88292,
+        "backup_ms": 0.768159,
+        "ordinary_due_ms": 0.066868,
+        "scheduler_and_exit_ms": 5.04789,
+        "peak_bytes": 157548544,
         "allocations": 129,
         "late_sample": 128
       },
       "msvc": {
-        "ordinary_ms": 0.0565,
-        "due_ms": 3.9971,
-        "backup_ms": 0.861,
-        "ordinary_due_ms": 0.051,
-        "scheduler_and_exit_ms": 3.0851,
-        "peak_bytes": 156946432,
+        "ordinary_ms": 0.065,
+        "due_ms": 5.5371,
+        "backup_ms": 1.0545,
+        "ordinary_due_ms": 0.0652,
+        "scheduler_and_exit_ms": 4.4174,
+        "peak_bytes": 156839936,
         "allocations": 135,
         "late_sample": 134
       },
       "rollback": "PASS",
       "prefix": "PASS",
       "cold_load": "PASS",
+      "replay": "PASS"
+    },
+    "auto_reuse": {
+      "reused_ticks": 37,
+      "reused_work": 12032,
+      "logical_work": 17135,
+      "peak_scratch_bytes": 18432,
+      "first_tick": 41,
+      "second_tick": 42,
+      "completed_tick": 84,
+      "service_tick": 212,
+      "cold_reloads": 212,
+      "changed_ticks": 15,
+      "ceiling": "PASS",
+      "invalidation": "PASS",
+      "rollback": "PASS",
+      "cold_equivalence": "PASS",
       "replay": "PASS"
     }
   },
@@ -97,16 +114,16 @@
     "total": 92
   },
   "stage592_regression": {
-    "run": 50009735623,
+    "run": 50019220990,
     "conclusion": "success"
   },
   "stage481_regression": {
-    "run": 50009735477,
+    "run": 50019222985,
     "conclusion": "success"
   },
   "stage496_regression": {
-    "run": 50009735793,
+    "run": 50019222890,
     "conclusion": "success"
   },
-  "current_expected_stage593_modes": 56
+  "current_expected_stage593_modes": 60
 }

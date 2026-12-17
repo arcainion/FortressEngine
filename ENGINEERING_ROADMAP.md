@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.52 — Maximum retained scheduler and automatic admission qualification
+
+**PARENT 92/92 WORKFLOWS PASS / STAGE593 56/56 MODES PASS / 12032 OF 17135 LOGICAL WORK REUSED / 212 COLD RELOADS / MAXIMUM RETAINED FRONTIER AND ADMISSION CANDIDATE / CI PENDING.** Real maximum due ticks, dual live frontier capacity, retained memory and timing receipts, cold differential, warm allocation faults and deferred admission contention. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_52.md).
+
+---
+
 # Current v0.35.8d.4d.2i.51 — Deterministic automatic deferred-work reuse
 
 **PARENT 92/92 WORKFLOWS PASS / STAGE593 54/54 MODES PASS / MAXIMUM DUE TICK 8.174/3.997 ms / ONE OUTER ZERO RECEIPT BACKUPS / GUARDED REUSE CANDIDATE / CI PENDING.** Separate derived automatic continuation, full logical prefix debit, strict topology/lifetime/registry guards, cold fallback and long-horizon differential. [Engineering report](ENGINEERING_V35_8D4D2I_51.md).

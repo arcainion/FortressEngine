@@ -1,0 +1,15 @@
+# v0.35.8d.4d.2i.52 — Maximum retained scheduler and automatic admission qualification
+
+**QUALIFICATION CANDIDATE / CI PENDING.** Parent c821fd89d49a88bdf34c1bdcb64fd21c27d08ca7: 92/92 workflows passed. Stage593 run50019221064, Clang154188109347/MSVC154188109790, 56/56 modes. Both auto_reuse: 37 reused ticks, 12032/17135 logical work (70.22%), 18432 scratch bytes, first/second lease41/42, physical completion84, service212, 212 exact cold reloads, 15 terrain-changing ticks, ceiling/invalidation/rollback/replay PASS. Maximum due tick5.88292/5.5371 ms, one outer and zero receipt backups; checkpoint121772056 bytes. Separate runners and logical work are not CPU savings.
+
+## New mandatory gates
+
+auto_retained_maximum: maximum 4194304 cells, 4096 requests, 128 projects, four workers, two 32-member groups, first includes real indirect floor with public excavation. Fixed65536 allowance retains actual 16 MiB geological frontier; manual allocation fault with retained automatic slot; independent manual frontier gives 32 MiB combined dense scratch, plus two fixed continuation metadata objects. Copy excludes both slots. Due tick discards manual slot, reuses automatic prefix. Sample warm outer backup failure and exact canonical retry, two public water edits with forced invalidation, sampled actual cold reload, then adaptive credit65536..16777216 until both groups active with64 worksites. Compare canonical bytes after every paired step; cold-derived reference drops automatic cache each tick, not a full load every tick. Replay from prepared max-history checkpoint. No claim of 64 physical completions or max population; synthetic terminal history as existing fixture. Report inclusive paired step sums, logical work, retained scratch capacity, metadata and process high-water; no hard timing threshold or allocator overhead estimate.
+
+auto_admission: three public projects including conflicting same-stage peer and independent lower-priority group. Derive exact selection allowance plus one admission unit, verify terminal deferred admission with no worksite; sampled first publication allocation fault after ordinary due tick, exact rollback, independent warm terminal reference and cold retry equivalence; explicit owner cancellation releases blocked peer, independent project progresses without preemption. Exact checkpoint and journal replay, no duplicate229. Not an exhaustive max-world fault sweep.
+
+Production source unchanged, feature227, ABI1, exports304, envelope175/176, journal230/231, frozen v2h.51 unchanged. New mandatory runtime inventory60 across both compilers. Local git ls-remote failed DNS resolution; no local full engine build/run claimed.
+
+## Next
+
+Verify both new modes and 92 workflows, recover any fixture/production fault. Then address localized automatic terrain reuse under exact logical-cost equivalence, expand genuine contention and fault coverage, and progress stable public C ABI and Unity wiring. Insufficient ceiling may defer indefinitely; automatic migration and supply remain explicit.
