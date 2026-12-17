@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.54 — Localized automatic terrain dependency reuse
+
+**PARENT STAGE593 60/60 MODES PASS / MAXIMUM DUAL FRONTIER 32 MiB / 8388608 OF 12886085 WORK REUSED / DEFERRED ADMISSION PASS / LOCALIZED PRODUCTION CANDIDATE / CI PENDING.** Existing chunk dependency receipts now authorize automatic prefix rebasing during ordinary simulation only, with strict lifetime/journal and canonical logical allowance. New maximum-world strict differential under real water churn. [Engineering report](ENGINEERING_V35_8D4D2I_54.md).
+
+---
+
 # Current v0.35.8d.4d.2i.53 — Maximum retained scheduler qualification recovery
 
 **PARENT STAGE593 0/1 WORKFLOW PASS / BOTH COMPILERS REJECT INVALID UNIQUE_PTR RESET / 0/60 RUNTIME GATES EXECUTED / FIXTURE COMPILE RECOVERY CANDIDATE / CI PENDING.** Correct one-argument reset, derive admission budget from independent post-ordinary-tick reference, add phase receipts; preserve every mandatory runtime gate. Last accepted production v2i.51 92/92 workflows and 56/56 Stage593 modes. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_53.md).

@@ -2033,9 +2033,121 @@ static int stage593_auto_admission(){
           <<" publication_work="<<receipt.logical<<" independent_tick="<<otherTick<<" peer_tick="<<peerTick
           <<" rollback=PASS cold_admission=PASS nonpreemptive=PASS release=PASS replay=PASS\n";return 0;
 }
+// Test real ordinary-tick terrain churn on a maximum canonical world.
+// Strict reference retains quiet prefixes but drops them on ANY revision
+// change, reproducing v2i.51 behavior without a production policy switch.
+struct Stage593AutoTerrainObservation {
+ bool cached=false,changed=false,observed=false,unread=false,lifetime=false;
+ size_t work=0;
+};
+static DFWorld* stage593_auto_terrain_world=nullptr;
+static bool stage593_auto_terrain_strict=false;
+static Stage593AutoTerrainObservation stage593_auto_terrain;
+static void stage593_auto_terrain_observe(){
+ auto n=stage593_auto_terrain_world;
+ if(!n||!n->schedulerStorage.automatic)return;
+ const auto& st=*n->schedulerStorage.automatic;
+ auto& o=stage593_auto_terrain;
+ o.cached=true;o.work=n->schedulerStorage.automaticWork;
+ o.changed=st.topology.revision!=n->tiles.mutationRevision;
+ o.lifetime=st.generation==n->schedulerGeneration.value&&st.journalSize==n->journal.size();
+ for(size_t k=0;k<n->tiles.lastMutation.size();++k)
+  if(n->tiles.lastMutation[k]>st.topology.revision){
+   if(st.terrainReads.contains(k))o.observed=true;else o.unread=true;
+  }
+ if(stage593_auto_terrain_strict&&o.changed)n->schedulerStorage.clear_automatic();
+}
+static int stage593_auto_localized(){
+ using PS=fortress::ConstructionProjects::State;
+ const DFConfig cfg{256,256,64,4,42};World w(df_create(&cfg),df_destroy);CHECK(w);auto n=w.get();
+ uint32_t first=0,second=0;
+ CHECK(stage584_modes(n)&&!enable_shared_staging(n)&&!stage593_prepare_maximum_history(n,first,second,true));
+ const int z=n->dwarves[0].z,target=n->index(4,64,z),remote=n->index(240,240,z+6),local=n->index(12,72,z+5);
+ CHECK(remote>=0&&local>=0&&n->tiles.chunk_index(target)==n->tiles.chunk_index(local)&&
+       n->tiles.chunk_index(target)!=n->tiles.chunk_index(remote));
+ CHECK(!df_add_water(n,240,240,z+6)&&!configure_automatic_shared_scheduler(n,1,65536,65536)&&
+       !configure_automatic_shared_lifecycle(n,true)&&!df_journal_begin(n));
+ auto origin=snap(n);CHECK(!origin.empty()&&origin[4]==176);
+ World strict(df_load(origin.data(),uint32_t(origin.size())),df_destroy);CHECK(strict);
+ size_t checks=0,remoteRebases=0,observedRejects=0,commandRejects=0,warmReused=0,strictReused=0,logical=0,peak=0;
+ double warmMs=0,strictMs=0;
+ struct Receipt {int rc=0;Stage593AutoWorkReceipt work;Stage593AutoTerrainObservation terrain;double ms=0;};
+ auto step=[&](DFWorld* q,bool isStrict){
+  stage593_auto_terrain_world=q;stage593_auto_terrain_strict=isStrict;stage593_auto_terrain={};stage593_auto_work={};
+  global_shared_due_probe=stage593_auto_terrain_observe;global_shared_auto_work_probe=stage593_auto_work_observe;
+  auto start=std::chrono::steady_clock::now();int rc=df_step(q,1);
+  double ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
+  global_shared_due_probe=nullptr;global_shared_auto_work_probe=nullptr;stage593_auto_terrain_world=nullptr;
+  return Receipt{rc,stage593_auto_work,stage593_auto_terrain,ms};
+ };
+ auto tick=[&](){
+  auto a=step(n,false),b=step(strict.get(),true);++checks;
+  const auto& t=a.terrain;
+  std::cout<<"Stage593 auto_localized tick="<<n->s.tick<<" changed="<<t.changed<<" observed="<<t.observed
+           <<" unread="<<t.unread<<" lifetime="<<t.lifetime<<" warm_reused="<<a.work.reused
+           <<" strict_reused="<<b.work.reused<<" logical="<<a.work.logical<<" rc="<<a.rc<<"/"<<b.rc<<"\n";
+  if(a.rc||b.rc||!a.work.seen||!b.work.seen||a.work.logical!=b.work.logical||
+     a.work.deferred!=b.work.deferred||a.work.reused>a.work.logical||b.work.reused>b.work.logical||
+     (b.terrain.changed&&b.work.reused)||n->schedulerStorage.selection||strict->schedulerStorage.selection||
+     !stage584_clean(n)||snap(n)!=snap(strict.get())||SelectionTerrainReadScope::active)return false;
+  if(t.cached&&!t.lifetime){if(a.work.reused)return false;++commandRejects;}
+  if(t.cached&&t.lifetime&&t.changed&&t.observed){if(a.work.reused)return false;++observedRejects;}
+  if(t.cached&&t.lifetime&&t.changed&&t.unread&&!t.observed&&a.work.reused){
+   if(a.work.reused!=t.work||b.work.reused)return false;
+   ++remoteRebases;
+  }
+  if(n->schedulerStorage.automatic){
+   auto scratch=n->schedulerStorage.automatic->scratch_bytes();
+   if(scratch>n->tiles.size()*sizeof(int)||n->schedulerStorage.automaticWork!=a.work.logical)return false;
+   peak=std::max(peak,scratch);
+  }
+  warmReused+=a.work.reused;strictReused+=b.work.reused;logical+=a.work.logical;warmMs+=a.ms;strictMs+=b.ms;
+  return true;
+ };
+ CHECK(tick()&&n->schedulerStorage.automatic&&n->schedulerStorage.automatic->scratch_bytes()==16777216);
+ CHECK(n->schedulerStorage.automatic->terrainReads.contains(n->tiles.chunk_index(target))&&
+       !n->schedulerStorage.automatic->terrainReads.contains(n->tiles.chunk_index(remote)));
+ // Water falls across multiple ticks, without another public mutation.
+ for(int i=0;i<5;++i)CHECK(tick()&&n->structuralWorkshops.empty());
+ CHECK(remoteRebases>=2&&warmReused>strictReused);
+ // Actual cold load of the strict reference while warm work survives.
+ auto cp=snap(strict.get());strict.reset(df_load(cp.data(),uint32_t(cp.size())));
+ CHECK(strict&&!strict->schedulerStorage.automatic&&snap(strict.get())==cp);
+ // Public edits retain the strict lifetime fence, even if remote.
+ CHECK(!df_add_water(n,240,240,z+6)&&!df_add_water(strict.get(),240,240,z+6)&&tick()&&commandRejects);
+ // Water in the already-observed target chunk moves during subsequent
+ // ordinary ticks. Reject those prefixes even without a lifetime change.
+ CHECK(!df_add_water(n,12,72,z+5)&&!df_add_water(strict.get(),12,72,z+5)&&tick());
+ for(int i=0;i<4;++i)CHECK(tick()&&n->structuralWorkshops.empty());
+ CHECK(observedRejects>=2&&commandRejects>=2);
+ // Failure at the outer rollback image must clear a live rebased prefix,
+ // preserve canonical bytes, and permit the same successful retry.
+ CHECK(n->schedulerStorage.automatic);
+ cp=snap(n);auto commands=journal_of(n);
+ arm_lifecycle_fault("auto_localized_backup",0);int rc=df_step(n,1);disarm_lifecycle_fault();
+ CHECK(rc==-3&&!n->schedulerStorage.automatic&&!n->schedulerStorage.automaticWork&&
+       snap(n)==cp&&command_equal(journal_of(n),commands)&&tick());
+ // Raise the allowance; both groups must activate on identical ticks.
+ CHECK(!configure_automatic_shared_scheduler(n,1,65536,16777216)&&
+       !configure_automatic_shared_scheduler(strict.get(),1,65536,16777216));
+ uint32_t firstTick=0,secondTick=0;
+ for(int i=0;i<32&&!secondTick;++i){
+  CHECK(tick());
+  if(n->constructionProjects->find(first)->state==PS::active&&!firstTick)firstTick=n->s.tick;
+  if(n->constructionProjects->find(second)->state==PS::active)secondTick=n->s.tick;
+ }
+ CHECK(firstTick&&secondTick>firstTick&&n->structuralWorkshops.size()==64&&peak==16777216&&
+       !n->schedulerStorage.automatic&&stage584_clean(n)&&snap(n)==snap(strict.get())&&replay_equal(n,origin));
+ for(const auto& cmd:journal_of(n))CHECK(cmd.kind!=215&&cmd.kind!=216&&cmd.kind!=229);
+ std::cout<<"PASS Stage593 auto_localized cells=4194304 requests=4096 projects=128 checks="<<checks
+          <<" remote_rebases="<<remoteRebases<<" observed_rejections="<<observedRejects<<" command_rejections="<<commandRejects
+          <<" warm_reused="<<warmReused<<" strict_reused="<<strictReused<<" logical_work="<<logical
+          <<" warm_step_ms="<<warmMs<<" strict_step_ms="<<strictMs<<" peak_scratch_bytes="<<peak
+          <<" first_tick="<<firstTick<<" second_tick="<<secondTick<<" cold_load=PASS rollback=PASS replay=PASS\n";return 0;
+}
 int main(int argc,char** argv){
  lifecycle_diagnostics();
  std::set_terminate([](){std::fprintf(stderr,"STAGE593_TERMINATE phase=%s point=%ld remaining=%ld selection_site=%s\n",lifecycle_fault_phase,lifecycle_fault_point,fail_after,global_shared_fault_site);std::fflush(stderr);stage593_termination_stack();std::abort();});
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
- std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():mode=="nested"?stage593_nested():mode=="preflight"?stage593_preflight():mode=="selection"?stage593_selection():mode=="lifetime"?stage593_lifetime():mode=="cross_tick"?stage593_cross_tick():mode=="localized"?stage593_localized():mode=="combined"?stage593_combined():mode=="receipt_acquire"?stage593_receipt_acquire():mode=="owned_budget"?stage593_owned_budget():mode=="receipt_authority"?stage593_receipt_authority():mode=="receipt_contention"?stage593_contention(true):mode=="receipt_physical"?stage593_physical(true):mode=="receipt_boundary"?stage593_receipt_boundary():mode=="receipt_maximum"?stage593_receipt_maximum():mode=="auto_epoch"?stage593_auto_epoch():mode=="auto_faults"?stage593_auto_faults():mode=="auto_lifecycle"?stage593_auto_lifecycle():mode=="auto_maximum"?stage593_auto_maximum():mode=="auto_reuse"?stage593_auto_reuse():mode=="auto_retained_maximum"?stage593_auto_retained_maximum():mode=="auto_admission"?stage593_auto_admission():1;
+ std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():mode=="nested"?stage593_nested():mode=="preflight"?stage593_preflight():mode=="selection"?stage593_selection():mode=="lifetime"?stage593_lifetime():mode=="cross_tick"?stage593_cross_tick():mode=="localized"?stage593_localized():mode=="combined"?stage593_combined():mode=="receipt_acquire"?stage593_receipt_acquire():mode=="owned_budget"?stage593_owned_budget():mode=="receipt_authority"?stage593_receipt_authority():mode=="receipt_contention"?stage593_contention(true):mode=="receipt_physical"?stage593_physical(true):mode=="receipt_boundary"?stage593_receipt_boundary():mode=="receipt_maximum"?stage593_receipt_maximum():mode=="auto_epoch"?stage593_auto_epoch():mode=="auto_faults"?stage593_auto_faults():mode=="auto_lifecycle"?stage593_auto_lifecycle():mode=="auto_maximum"?stage593_auto_maximum():mode=="auto_reuse"?stage593_auto_reuse():mode=="auto_retained_maximum"?stage593_auto_retained_maximum():mode=="auto_admission"?stage593_auto_admission():mode=="auto_localized"?stage593_auto_localized():1;
 }

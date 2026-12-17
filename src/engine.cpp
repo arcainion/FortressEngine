@@ -7861,7 +7861,8 @@ static int32_t automatic_shared_activate_ready(DFWorld* w){
 // Ignore caller-owned receipts. A deferred automatic prefix is only a
 // derived acceleration: debit its full logical work again at each epoch.
 // Cold load, replay and warm execution therefore get the same allowance.
-// Conservatively discard on ANY terrain revision or lifetime change.
+// Rebase only across unread terrain chunks; lifetime and journal changes
+// still invalidate automatic work. All nonterrain guards remain exact.
 // Auto publication is a deterministic tick effect, not a journal229
 // command. Explicit manual/receipt acquisitions still record normally.
 static int32_t automatic_shared_scheduler_boundary(DFWorld* w){
@@ -7902,11 +7903,13 @@ static int32_t automatic_shared_scheduler_boundary(DFWorld* w){
  }
  // The old prefix is never authoritative on its own. Exact registry,
  // topology and screened cheap guards are checked before charging credit.
- // Do not use localized terrain rebasing here: any changed revision
- // restarts the canonical attempt. Existing manual continuation is unchanged.
+ // Reuse the existing localized dependency receipt: every previously
+ // read chunk (including negative frontier reads) must be unchanged.
+ // The snapshot validates before rebasing nested revision guards. A
+ // public mutation still changes generation and cannot use this path.
  if(storage.automatic&&storage.automaticWork&&storage.automaticWork<=budget.remaining){
   auto& cached=*storage.automatic;
-  if(cached.topology.revision==w->tiles.mutationRevision&&cached.generation==w->schedulerGeneration.value){
+  if(cached.generation==w->schedulerGeneration.value){
    SelectionTerrainReadScope reads(&w->tiles,&cached.terrainReads);
    if(global_selection_snapshot(w,cached,false,w->schedulerGeneration.value,true,true)){
     reused=storage.automaticWork;

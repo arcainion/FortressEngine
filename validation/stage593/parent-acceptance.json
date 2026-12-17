@@ -1,6 +1,6 @@
 {
-  "release": "0.35.8d.4d.2i.53",
-  "parent": "a22d466bd3c25651e0e30078f86a95668279a084",
+  "release": "0.35.8d.4d.2i.54",
+  "parent": "7de3f5f356d42e313cfdc63eaa167a792ee81aec",
   "stage592": {
     "run": 49633461276,
     "clang_job": 152860596827,
@@ -18,10 +18,9 @@
   "abi_changed": false,
   "current_ci": "PENDING",
   "parent_workflows": {
-    "success": 0,
+    "success": 1,
     "total": 1,
-    "failure": 1,
-    "scope": "Stage593-only qualification push; production unchanged"
+    "scope": "qualification-only Stage593"
   },
   "stage592_regression": {
     "run": 50019220990,
@@ -35,7 +34,7 @@
     "run": 50019222890,
     "conclusion": "success"
   },
-  "current_expected_stage593_modes": 60,
+  "current_expected_stage593_modes": 62,
   "stage593_baseline": {
     "run": 50019221064,
     "clang_job": 154188109347,
@@ -129,6 +128,146 @@
     }
   },
   "stage593": {
+    "run": 50035961963,
+    "clang_job": 154245524541,
+    "msvc_job": 154245524197,
+    "runtime_pass": 60,
+    "runtime_total": 60,
+    "auto_epoch": {
+      "first_tick": 14,
+      "second_tick": 16,
+      "completed_tick": 58,
+      "cold_reloads": 16,
+      "automatic_journal229": 0,
+      "partition": "PASS",
+      "rollback": "PASS",
+      "replay": "PASS"
+    },
+    "auto_faults": {
+      "clang_rejected": 6,
+      "msvc_rejected": 12,
+      "recovered": 0,
+      "prefix": "PASS",
+      "rollback": "PASS",
+      "retry": "PASS",
+      "replay": "PASS"
+    },
+    "auto_lifecycle": {
+      "projects": 4,
+      "kits": 4,
+      "max_active": 2,
+      "first_complete": 43,
+      "dependent_active": 43,
+      "peer_active": 44,
+      "migration_tick": 43,
+      "tick": 91,
+      "changed_ticks": 13,
+      "water_commands": 7,
+      "reloads": 13,
+      "duplicate_commands": 0,
+      "replay": "PASS"
+    },
+    "auto_maximum": {
+      "cells": 4194304,
+      "workers": 4,
+      "requests": 4096,
+      "projects": 128,
+      "members": 32,
+      "save_bytes": 121772056,
+      "outer_backups": 1,
+      "receipt_backups": 0,
+      "clang": {
+        "ordinary_ms": 0.04187,
+        "due_ms": 5.88292,
+        "backup_ms": 0.768159,
+        "ordinary_due_ms": 0.066868,
+        "scheduler_and_exit_ms": 5.04789,
+        "peak_bytes": 157548544,
+        "allocations": 129,
+        "late_sample": 128
+      },
+      "msvc": {
+        "ordinary_ms": 0.065,
+        "due_ms": 5.5371,
+        "backup_ms": 1.0545,
+        "ordinary_due_ms": 0.0652,
+        "scheduler_and_exit_ms": 4.4174,
+        "peak_bytes": 156839936,
+        "allocations": 135,
+        "late_sample": 134
+      },
+      "rollback": "PASS",
+      "prefix": "PASS",
+      "cold_load": "PASS",
+      "replay": "PASS"
+    },
+    "auto_reuse": {
+      "reused_ticks": 37,
+      "reused_work": 12032,
+      "logical_work": 17135,
+      "peak_scratch_bytes": 18432,
+      "first_tick": 41,
+      "second_tick": 42,
+      "completed_tick": 84,
+      "service_tick": 212,
+      "cold_reloads": 212,
+      "changed_ticks": 15,
+      "ceiling": "PASS",
+      "invalidation": "PASS",
+      "rollback": "PASS",
+      "cold_equivalence": "PASS",
+      "replay": "PASS"
+    },
+    "auto_retained_maximum": {
+      "cells": 4194304,
+      "requests": 4096,
+      "projects": 128,
+      "checks": 14,
+      "reused_work": 8388608,
+      "logical_work": 12886085,
+      "peak_scratch_bytes": 16777216,
+      "dual_scratch_bytes": 33554432,
+      "continuation_metadata_bytes": 343376,
+      "first_tick": 13,
+      "second_tick": 14,
+      "cold_loads": 2,
+      "invalidations": 3,
+      "clang": {
+        "process_peak_bytes": 1974231040,
+        "warm_step_ms": 57.7958,
+        "cold_step_ms": 76.8281
+      },
+      "msvc": {
+        "process_peak_bytes": 1745563648,
+        "warm_step_ms": 68.2755,
+        "cold_step_ms": 84.9025
+      },
+      "rollback": "PASS",
+      "manual_pressure": "PASS",
+      "replay": "PASS"
+    },
+    "auto_admission": {
+      "selection_work": 4692,
+      "retained_admission_work": 4693,
+      "publication_work": 4696,
+      "independent_tick": 3,
+      "peer_tick": 4,
+      "rollback": "PASS",
+      "cold_admission": "PASS",
+      "nonpreemptive": "PASS",
+      "release": "PASS",
+      "replay": "PASS"
+    }
+  },
+  "local_reset_control": {
+    "compiler": "clang++",
+    "standard": "C++17",
+    "flags": "-Wall -Wextra -Werror",
+    "compile": "PASS",
+    "run": "PASS",
+    "scope": "standalone smart-pointer API, not engine"
+  },
+  "stage593_recovery": {
     "run": 50029669438,
     "clang_job": 154223860244,
     "msvc_job": 154223860868,
@@ -139,12 +278,5 @@
     "diagnostic": "unique_ptr::reset called with two arguments at qualification.cpp:1976",
     "production_behavior": "NOT_RUN"
   },
-  "local_reset_control": {
-    "compiler": "clang++",
-    "standard": "C++17",
-    "flags": "-Wall -Wextra -Werror",
-    "compile": "PASS",
-    "run": "PASS",
-    "scope": "standalone smart-pointer API, not engine"
-  }
+  "current_expected_push_workflows": 92
 }
