@@ -1419,9 +1419,7 @@ static int stage593_receipt_boundary(){
 // Maximum legal geometry and history, with fully enabled production modes.
 // Construct bounded terminal history directly to isolate transaction cost,
 // not to claim a public-command history or journal replay for this fixture.
-static int stage593_receipt_maximum(){
- using Budget=DFWorld::GlobalSupportBudget;
- DFConfig cfg{256,256,64,4,42};World w(df_create(&cfg),df_destroy);CHECK(w&&stage584_modes(w.get())&&!enable_shared_staging(w.get()));auto n=w.get();
+static int stage593_prepare_maximum_history(DFWorld* n,uint32_t& first,uint32_t& second){
  CHECK(n->tiles.size()==4194304);
  const int z=n->dwarves[0].z;std::vector<uint32_t> history;
  for(int j=0;j<32;++j)history.push_back(uint32_t(n->index(4+j*4,32,z)));
@@ -1430,12 +1428,20 @@ static int stage593_receipt_maximum(){
   for(auto target:history){auto q=n->sharedStaging->enqueue(i,target,target+1,7,0);CHECK(q&&n->sharedStaging->cancel(q));}
   CHECK(n->constructionProjects->cancel(i));
  }
- SharedGroupSite sites[32];uint32_t first=0,second=0;
+ SharedGroupSite sites[32];first=second=0;
  for(int j=0;j<32;++j)sites[j]={n->index(4+j*4,64,z),n->index(5+j*4,64,z),7};
  CHECK(!enqueue_shared_group(n,10,sites,32,nullptr,0,&first)&&first==127);
  for(int j=0;j<32;++j)sites[j]={n->index(4+j*4,80,z),n->index(5+j*4,80,z),7};
  CHECK(!enqueue_shared_group(n,0,sites,32,nullptr,0,&second)&&second==128);
  CHECK(n->sharedStaging->records().size()==4096&&stage584_clean(n)&&next_global_shared_group(n)==first);
+ return 0;
+}
+static size_t stage593_receipt_backup_count=0;
+static void stage593_receipt_backup_observe(){++stage593_receipt_backup_count;}
+static int stage593_receipt_maximum(){
+ using Budget=DFWorld::GlobalSupportBudget;
+ DFConfig cfg{256,256,64,4,42};World w(df_create(&cfg),df_destroy);CHECK(w&&stage584_modes(w.get())&&!enable_shared_staging(w.get()));auto n=w.get();
+ uint32_t first=0,second=0;CHECK(!stage593_prepare_maximum_history(n,first,second));
  double backupMs=0,auditMs=0,acquireMs=0;
  {
   auto start=std::chrono::steady_clock::now();DFWorld backup(*n);prepare_lifecycle_rollback(backup,n);
@@ -1445,7 +1451,9 @@ static int stage593_receipt_maximum(){
  auto start=std::chrono::steady_clock::now();CHECK(n->audit_logistics());auditMs=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
  Budget full(1000000);CHECK(advance_world_scheduler(n,full)==first);
  Budget admission(1000000);Stage593ScratchMeter meter;start=std::chrono::steady_clock::now();stage593_meter=&meter;
- int rc=resume_world_scheduler_acquisition(n,first,admission);stage593_meter=nullptr;
+ stage593_receipt_backup_count=0;global_shared_receipt_backup_probe=stage593_receipt_backup_observe;
+ int rc=resume_world_scheduler_acquisition(n,first,admission);stage593_meter=nullptr;global_shared_receipt_backup_probe=nullptr;
+ CHECK(stage593_receipt_backup_count==1);
  acquireMs=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
  CHECK(!rc&&admission.used==4128&&!meter.attempts&&!meter.live&&!n->schedulerStorage.selection&&n->structuralWorkshops.size()==32&&stage584_clean(n)&&next_global_shared_group(n)==second);
  CHECK(!cancel_shared_group(n,first)&&n->structuralWorkshops.empty()&&stage584_clean(n));
@@ -1650,9 +1658,127 @@ static int stage593_auto_lifecycle(){
  CHECK(!configure_automatic_shared_scheduler(n,0,0,0)&&snap(n)[4]==174&&checkpoint(n)&&replay_equal(n,origin));
  std::cout<<"PASS Stage593 auto_lifecycle projects=4 kits="<<uids.size()<<" max_active="<<maxActive<<" first_complete="<<firstDone<<" dependent_active="<<dependentStart<<" peer_active="<<peerStart<<" migration_tick="<<migrationTick<<" tick="<<n->s.tick<<" changed_ticks="<<changedTicks<<" water_commands="<<waterCommands<<" reloads="<<reloads<<" duplicate_commands="<<duplicate<<" replay=PASS\n";return 0;
 }
+// Actual maximum-capacity due tick, not an isolated acquisition or backup.
+// Keep the timed control free of save/load allocations. Process peak is a
+// monotonic high-water mark, not an exclusive rollback-image measurement.
+static std::chrono::steady_clock::time_point auto_maximum_boundary_time,auto_maximum_backup_time;
+static size_t auto_maximum_boundary_peak=0,auto_maximum_backup_peak=0,auto_maximum_backup_count=0;
+static void stage593_auto_maximum_backup_boundary(){
+ ++auto_maximum_backup_count;auto_maximum_backup_time=std::chrono::steady_clock::now();auto_maximum_backup_peak=peak_rss();
+}
+static Stage593ScratchMeter* auto_maximum_scratch=nullptr;
+static void stage593_auto_maximum_profile_boundary(){
+ auto_maximum_boundary_time=std::chrono::steady_clock::now();
+ auto_maximum_boundary_peak=peak_rss();
+ stage593_meter=auto_maximum_scratch;
+ auto_fault_begin=scalar_allocations;
+}
+static int stage593_auto_maximum(){
+ using PS=fortress::ConstructionProjects::State;
+ using SS=fortress::SharedStagingRequests::State;
+ const DFConfig cfg{256,256,64,4,42};
+ const uint32_t credit=1000000;
+ auto prepare=[&](DFWorld* q){
+  uint32_t first=0,second=0;
+  return q&&stage584_modes(q)&&!enable_shared_staging(q)&&
+   !stage593_prepare_maximum_history(q,first,second)&&first==127&&second==128&&
+   !configure_automatic_shared_scheduler(q,2,credit,credit)&&
+   !configure_automatic_shared_lifecycle(q,true)&&!df_journal_begin(q);
+ };
+ auto active=[&](DFWorld* q){
+  if(q->s.tick!=2||q->constructionProjects->find(127)->state!=PS::active||
+     q->constructionProjects->find(128)->state!=PS::draft||
+     q->structuralWorkshops.size()!=32||q->schedulerStorage.selection||
+     q->automaticSharedScheduler.credit!=credit||df_journal_count(q)!=0||
+     q->sharedStaging->records().size()!=4096||q->constructionProjects->records().size()!=128||
+     !stage584_clean(q))return false;
+  size_t leased=0,queued=0;
+  for(const auto& e:q->sharedStaging->records()){
+   if(e.second.state==SS::leased)++leased;
+   if(e.second.state==SS::queued)++queued;
+  }
+  return leased==32&&queued==32;
+ };
+ using Clock=std::chrono::steady_clock;
+ auto elapsed=[](Clock::time_point a,Clock::time_point b){return std::chrono::duration<double,std::milli>(b-a).count();};
+ std::vector<uint8_t> expected,before;
+ size_t boundaryAllocs=0;
+ {
+  World control(df_create(&cfg),df_destroy);CHECK(prepare(control.get()));auto n=control.get();
+  auto begin=Clock::now();CHECK(!df_step(n,1));const auto ordinaryMs=elapsed(begin,Clock::now());
+  CHECK(n->s.tick==1&&n->structuralWorkshops.empty());
+  const auto preDuePeak=peak_rss();
+  Stage593ScratchMeter scratch;
+  auto_maximum_scratch=&scratch;global_shared_due_probe=stage593_auto_maximum_profile_boundary;
+  auto_maximum_backup_count=stage593_receipt_backup_count=0;
+  global_shared_due_backup_probe=stage593_auto_maximum_backup_boundary;
+  global_shared_receipt_backup_probe=stage593_receipt_backup_observe;
+  begin=Clock::now();int rc=df_step(n,1);auto end=Clock::now();
+  boundaryAllocs=scalar_allocations-auto_fault_begin;
+  stage593_meter=nullptr;auto_maximum_scratch=nullptr;global_shared_due_probe=nullptr;
+  global_shared_due_backup_probe=nullptr;global_shared_receipt_backup_probe=nullptr;
+  const auto duePeak=peak_rss();
+  CHECK(!rc&&auto_maximum_backup_count==1&&stage593_receipt_backup_count==0&&
+        auto_maximum_backup_time>=begin&&auto_maximum_boundary_time>=auto_maximum_backup_time&&auto_maximum_boundary_time<=end&&
+        boundaryAllocs&& !scratch.overflow&&!scratch.live&&active(n));
+  std::cout<<"Stage593 auto_maximum profile cells="<<n->tiles.size()<<" workers="<<n->dwarves.size()
+           <<" requests=4096 projects=128 members=32 pre_due_peak_bytes="<<preDuePeak
+           <<" backup_peak_bytes="<<auto_maximum_backup_peak<<" boundary_peak_bytes="<<auto_maximum_boundary_peak<<" due_peak_bytes="<<duePeak
+           <<" outer_backups="<<auto_maximum_backup_count<<" receipt_backups="<<stage593_receipt_backup_count
+           <<" ordinary_ms="<<ordinaryMs<<" due_ms="<<elapsed(begin,end)<<" entry_and_backup_ms="<<elapsed(begin,auto_maximum_backup_time)
+           <<" ordinary_due_ms="<<elapsed(auto_maximum_backup_time,auto_maximum_boundary_time)
+           <<" scheduler_and_exit_ms="<<elapsed(auto_maximum_boundary_time,end)
+           <<" scheduler_allocations="<<boundaryAllocs<<" scheduler_arrays="<<scratch.attempts
+           <<" scheduler_peak_array_bytes="<<scratch.peak<<"\n";
+  // Serialization deliberately starts only after resource receipts.
+  expected=snap(n);CHECK(!expected.empty()&&expected[4]==176);
+ }
+ {
+  World baseline(df_create(&cfg),df_destroy);CHECK(prepare(baseline.get())&&!df_step(baseline.get(),1));
+  before=snap(baseline.get());CHECK(!before.empty()&&before[4]==176);
+ }
+ {
+  World probe(df_load(before.data(),uint32_t(before.size())),df_destroy);
+  CHECK(probe&&snap(probe.get())==before&&!df_journal_begin(probe.get()));
+  auto n=probe.get();
+  // First outer-image failure, before any ordinary tick mutation.
+  arm_lifecycle_fault("auto_maximum_backup",0);int rc=df_step(n,1);disarm_lifecycle_fault();
+  CHECK(rc==-3&&n->s.tick==1&&snap(n)==before&&!df_journal_count(n)&&stage584_clean(n));
+  // The first scheduler allocation after ordinary tick work must reject.
+  auto_fault_point=0;global_shared_due_probe=stage593_auto_due_probe;
+  rc=df_step(n,1);
+  global_shared_due_probe=nullptr;auto_fault_point=-1;disarm_lifecycle_fault();
+  CHECK(rc==-3&&n->s.tick==1&&snap(n)==before&&!df_journal_count(n)&&stage584_clean(n));
+  // Sample the final observed scheduler allocation. A derived index may
+  // recover instead of rejecting, but may never change canonical outcome.
+  auto_fault_point=long(boundaryAllocs-1);global_shared_due_probe=stage593_auto_due_probe;
+  rc=df_step(n,1);
+  global_shared_due_probe=nullptr;auto_fault_point=-1;disarm_lifecycle_fault();
+  if(rc==-3){
+   CHECK(n->s.tick==1&&snap(n)==before&&!df_journal_count(n)&&stage584_clean(n));
+   CHECK(!df_step(n,1));
+  }else CHECK(!rc);
+  CHECK(active(n)&&snap(n)==expected);
+  std::cout<<"Stage593 auto_maximum late_sample="<<(rc==-3?"rejected":"recovered")
+           <<" allocation_index="<<boundaryAllocs-1<<" canonical_retry=PASS\n";
+ }
+ {
+  // Independent prepared world: a two-tick call must retain tick 1
+  // when the due boundary of tick 2 rejects.
+  World batch(df_create(&cfg),df_destroy);CHECK(prepare(batch.get()));auto n=batch.get();
+  auto_fault_point=0;global_shared_due_probe=stage593_auto_due_probe;
+  int rc=df_step(n,2);
+  global_shared_due_probe=nullptr;auto_fault_point=-1;disarm_lifecycle_fault();
+  CHECK(rc==-3&&n->s.tick==1&&snap(n)==before&&!df_journal_count(n)&&stage584_clean(n));
+  CHECK(!df_step(n,1)&&active(n)&&snap(n)==expected);
+  CHECK(replay_equal(n,before));
+ }
+ std::cout<<"PASS Stage593 auto_maximum cells=4194304 workers=4 requests=4096 projects=128 members=32 save_bytes="
+          <<expected.size()<<" backup_fault=PASS boundary_first=PASS boundary_last=PASS prefix=PASS cold_load=PASS retry=PASS replay=PASS\n";return 0;
+}
 int main(int argc,char** argv){
  lifecycle_diagnostics();
  std::set_terminate([](){std::fprintf(stderr,"STAGE593_TERMINATE phase=%s point=%ld remaining=%ld selection_site=%s\n",lifecycle_fault_phase,lifecycle_fault_point,fail_after,global_shared_fault_site);std::fflush(stderr);stage593_termination_stack();std::abort();});
  std::cout<<std::unitbuf;std::cerr<<std::unitbuf;
- std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():mode=="nested"?stage593_nested():mode=="preflight"?stage593_preflight():mode=="selection"?stage593_selection():mode=="lifetime"?stage593_lifetime():mode=="cross_tick"?stage593_cross_tick():mode=="localized"?stage593_localized():mode=="combined"?stage593_combined():mode=="receipt_acquire"?stage593_receipt_acquire():mode=="owned_budget"?stage593_owned_budget():mode=="receipt_authority"?stage593_receipt_authority():mode=="receipt_contention"?stage593_contention(true):mode=="receipt_physical"?stage593_physical(true):mode=="receipt_boundary"?stage593_receipt_boundary():mode=="receipt_maximum"?stage593_receipt_maximum():mode=="auto_epoch"?stage593_auto_epoch():mode=="auto_faults"?stage593_auto_faults():mode=="auto_lifecycle"?stage593_auto_lifecycle():1;
+ std::string mode=argc==2?argv[1]:"";return mode=="history"?stage593_history():mode=="indirect"?stage593_indirect():mode=="contention"?stage593_contention():mode=="support"?stage593_support():mode=="maximum"?stage593_maximum():mode=="physical"?stage593_physical():mode=="arbitration"?stage593_arbitration():mode=="budget"?stage593_budget():mode=="resume"?stage593_resume():mode=="nested"?stage593_nested():mode=="preflight"?stage593_preflight():mode=="selection"?stage593_selection():mode=="lifetime"?stage593_lifetime():mode=="cross_tick"?stage593_cross_tick():mode=="localized"?stage593_localized():mode=="combined"?stage593_combined():mode=="receipt_acquire"?stage593_receipt_acquire():mode=="owned_budget"?stage593_owned_budget():mode=="receipt_authority"?stage593_receipt_authority():mode=="receipt_contention"?stage593_contention(true):mode=="receipt_physical"?stage593_physical(true):mode=="receipt_boundary"?stage593_receipt_boundary():mode=="receipt_maximum"?stage593_receipt_maximum():mode=="auto_epoch"?stage593_auto_epoch():mode=="auto_faults"?stage593_auto_faults():mode=="auto_lifecycle"?stage593_auto_lifecycle():mode=="auto_maximum"?stage593_auto_maximum():1;
 }

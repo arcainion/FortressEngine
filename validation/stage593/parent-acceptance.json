@@ -1,6 +1,6 @@
 {
-  "release": "0.35.8d.4d.2i.49",
-  "parent": "de9b2127a80919f540d9318b2610c186832e1446",
+  "release": "0.35.8d.4d.2i.50",
+  "parent": "cd8de5b37eaac2abec60a9c93e2466437b7cb386",
   "stage592": {
     "run": 49633461276,
     "clang_job": 152860596827,
@@ -12,17 +12,17 @@
     "direct_query_allocations": 0
   },
   "stage591_regression": {
-    "run": 49633461056,
+    "run": 49998638122,
     "conclusion": "success"
   },
   "abi_changed": false,
   "current_ci": "PENDING",
   "stage593": {
-    "run": 49989337483,
-    "clang_job": 154088917057,
-    "msvc_job": 154088916486,
-    "runtime_pass": 48,
-    "runtime_total": 48,
+    "run": 49998638279,
+    "clang_job": 154119278345,
+    "msvc_job": 154119278263,
+    "runtime_pass": 52,
+    "runtime_total": 52,
     "auto_epoch": {
       "first_tick": 14,
       "second_tick": 16,
@@ -33,6 +33,30 @@
       "rollback": "PASS",
       "replay": "PASS"
     },
+    "auto_faults": {
+      "clang_rejected": 6,
+      "msvc_rejected": 12,
+      "recovered": 0,
+      "prefix": "PASS",
+      "rollback": "PASS",
+      "retry": "PASS",
+      "replay": "PASS"
+    },
+    "auto_lifecycle": {
+      "projects": 4,
+      "kits": 4,
+      "max_active": 2,
+      "first_complete": 43,
+      "dependent_active": 43,
+      "peer_active": 44,
+      "migration_tick": 43,
+      "tick": 91,
+      "changed_ticks": 13,
+      "water_commands": 7,
+      "reloads": 13,
+      "duplicate_commands": 0,
+      "replay": "PASS"
+    },
     "receipt_maximum": {
       "cells": 4194304,
       "requests": 4096,
@@ -40,14 +64,14 @@
       "members": 32,
       "work": 4128,
       "arrays": 0,
-      "clang_backup_ms": 0.594139,
-      "msvc_backup_ms": 1.5042,
-      "clang_audit_ms": 0.972311,
-      "msvc_audit_ms": 0.3695,
-      "clang_acquire_ms": 4.98259,
-      "msvc_acquire_ms": 5.292,
-      "clang_peak_bytes": 159342592,
-      "msvc_peak_bytes": 156651520
+      "clang_backup_ms": 0.645669,
+      "msvc_backup_ms": 1.2442,
+      "clang_audit_ms": 1.34219,
+      "msvc_audit_ms": 0.3678,
+      "clang_acquire_ms": 7.45837,
+      "msvc_acquire_ms": 4.2117,
+      "clang_peak_bytes": 159223808,
+      "msvc_peak_bytes": 156626944
     }
   },
   "parent_workflows": {
@@ -55,22 +79,16 @@
     "total": 92
   },
   "stage592_regression": {
-    "run": 49989340457,
+    "run": 49998638169,
     "conclusion": "success"
   },
-  "local_exception_control": {
-    "compiler": "clang++",
-    "optimization": "-O1",
-    "direct": "PASS",
-    "preflight": "PASS",
-    "status": "PASS"
-  },
   "stage481_regression": {
-    "run": 49733923548,
+    "run": 49998638011,
     "conclusion": "success"
   },
   "stage496_regression": {
-    "run": 49733923617,
+    "run": 49998640559,
     "conclusion": "success"
-  }
+  },
+  "current_expected_stage593_modes": 54
 }

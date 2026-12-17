@@ -46,6 +46,8 @@ static thread_local const char* global_shared_fault_site="outside selection";
 // Qualification-only injection boundary after ordinary tick work and
 // before automatic selection. Not present in production library builds.
 static thread_local void (*global_shared_due_probe)()=nullptr;
+static thread_local void (*global_shared_due_backup_probe)()=nullptr;
+static thread_local void (*global_shared_receipt_backup_probe)()=nullptr;
 #define FE_GLOBAL_SHARED_SITE(label) (global_shared_fault_site=(label))
 #else
 #define FE_GLOBAL_SHARED_SITE(label) ((void)0)
@@ -7788,6 +7790,9 @@ static int32_t resume_world_scheduler_acquisition(DFWorld* w,uint32_t id,DFWorld
   }
   if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
   DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
+#ifdef FE_GLOBAL_SHARED_FAULT_TRACE
+  if(global_shared_receipt_backup_probe)global_shared_receipt_backup_probe();
+#endif
   try{int rc=publish();if(rc)*w=std::move(backup);return rc;}
   catch(...){*w=std::move(backup);return -3;}
  }catch(...){return -3;}
@@ -9598,6 +9603,9 @@ int32_t DF_CALL df_step(DFWorld* w,uint32_t n){
      w->generalizedFrontierRecovery&&w->burial&&
      (w->burial->size()||w->strict_falling_impact_pending()||w->strict_structural_impact_pending()||w->strict_late_structural_impact_pending()))){
    FE_DEMOLITION_SITE("tick_backup");DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
+#ifdef FE_GLOBAL_SHARED_FAULT_TRACE
+   if(schedulerBoundary&&global_shared_due_backup_probe)global_shared_due_backup_probe();
+#endif
    FE_DEMOLITION_SITE("tick_advance");try{int rc=advance();if(rc){*w=std::move(backup);return rc;}}
    catch(...){*w=std::move(backup);throw;}
   }else{int rc=advance();if(rc)return rc;}

@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.50 — Maximum-world automatic due-tick qualification
+
+**PARENT 92/92 WORKFLOWS PASS / STAGE593 52/52 MODES PASS / 18/18 SCHEDULER FAULTS REJECTED / FOUR PROJECTS BUILT TICK91 / MAXIMUM AUTOMATIC TICK CANDIDATE / CI PENDING.** Actual due-tick resource receipts before serialization, one outer backup and zero nested receipt backups, full 4096-request history, 32-member lease/activation, sampled outer and scheduler faults, canonical cold load, retry, prefix and replay. Diagnostic-only production-source hooks; normal library behavior unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_50.md).
+
+---
+
 # Current v0.35.8d.4d.2i.49 — Automatic lifecycle and due-tick rollback qualification
 
 **PARENT 92/92 WORKFLOWS PASS / STAGE593 48/48 MODES PASS / AUTOMATIC LEASES TICKS14/16, BUILT58 / LIFECYCLE AND SINGLE ROLLBACK CANDIDATE / CI PENDING.** Private automatic activation/completion, canonical envelope176 and journal231, shared due-tick rollback image, exhaustive scheduler-boundary faults and sustained real construction fixture. [Engineering report](ENGINEERING_V35_8D4D2I_49.md).
