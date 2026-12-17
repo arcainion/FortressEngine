@@ -48,6 +48,7 @@ static thread_local const char* global_shared_fault_site="outside selection";
 static thread_local void (*global_shared_due_probe)()=nullptr;
 static thread_local void (*global_shared_due_backup_probe)()=nullptr;
 static thread_local void (*global_shared_receipt_backup_probe)()=nullptr;
+static thread_local void (*global_shared_auto_work_probe)(size_t,size_t,bool)=nullptr;
 #define FE_GLOBAL_SHARED_SITE(label) (global_shared_fault_site=(label))
 #else
 #define FE_GLOBAL_SHARED_SITE(label) ((void)0)
@@ -181,11 +182,15 @@ thread_local SelectionTerrainReadScope* SelectionTerrainReadScope::active=nullpt
 struct GlobalSelectionContinuation;
 struct OwnedSchedulerStorage {
  std::shared_ptr<GlobalSelectionContinuation> selection;
+ // Automatic deferred work is separate from caller-driven receipts.
+ std::shared_ptr<GlobalSelectionContinuation> automatic;
+ size_t automaticWork=0;
+ void clear_automatic()noexcept{automatic.reset();automaticWork=0;}
  OwnedSchedulerStorage()noexcept=default;
  OwnedSchedulerStorage(const OwnedSchedulerStorage&)noexcept{}
  OwnedSchedulerStorage(OwnedSchedulerStorage&&)noexcept{}
- OwnedSchedulerStorage& operator=(const OwnedSchedulerStorage&)noexcept{selection.reset();return *this;}
- OwnedSchedulerStorage& operator=(OwnedSchedulerStorage&&)noexcept{selection.reset();return *this;}
+ OwnedSchedulerStorage& operator=(const OwnedSchedulerStorage&)noexcept{selection.reset();clear_automatic();return *this;}
+ OwnedSchedulerStorage& operator=(OwnedSchedulerStorage&&)noexcept{selection.reset();clear_automatic();return *this;}
 };
 // Canonical automatic scheduling policy. Derived search receipts do
 // not determine the publication tick: each due epoch reconstructs from
@@ -7811,7 +7816,7 @@ static int32_t configure_automatic_shared_scheduler(DFWorld* w,uint32_t period,u
  if(old.period==period&&old.initial==initial&&old.ceiling==ceiling)return 0;
  try{
   if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
-  w->schedulerGeneration.invalidate();w->schedulerStorage.selection.reset();
+  w->schedulerGeneration.invalidate();w->schedulerStorage.selection.reset();w->schedulerStorage.clear_automatic();
   w->automaticSharedScheduler=next;
   if(w->recording)w->journal.push_back({w->s.tick,230,int32_t(period),int32_t(initial),int32_t(ceiling)});
   return 0;
@@ -7825,7 +7830,7 @@ static int32_t configure_automatic_shared_lifecycle(DFWorld* w,bool enabled){
  if(w->automaticSharedScheduler.lifecycle==enabled)return 0;
  try{
   if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
-  w->schedulerGeneration.invalidate();w->schedulerStorage.selection.reset();
+  w->schedulerGeneration.invalidate();w->schedulerStorage.selection.reset();w->schedulerStorage.clear_automatic();
   w->automaticSharedScheduler.lifecycle=enabled;
   if(w->recording)w->journal.push_back({w->s.tick,231,enabled?1:0,0,0});
   return 0;
@@ -7853,8 +7858,10 @@ static int32_t automatic_shared_activate_ready(DFWorld* w){
  return id?change_construction_project(w,id,215):0;
 }
 // This boundary is called only from a rollback-protected due tick.
-// Start fresh even if a private caller left a warm receipt: publication
-// timing must be identical after cold load and during journal replay.
+// Ignore caller-owned receipts. A deferred automatic prefix is only a
+// derived acceleration: debit its full logical work again at each epoch.
+// Cold load, replay and warm execution therefore get the same allowance.
+// Conservatively discard on ANY terrain revision or lifetime change.
 // Auto publication is a deterministic tick effect, not a journal229
 // command. Explicit manual/receipt acquisitions still record normally.
 static int32_t automatic_shared_scheduler_boundary(DFWorld* w){
@@ -7866,12 +7873,23 @@ static int32_t automatic_shared_scheduler_boundary(DFWorld* w){
   explicit RecordGuard(DFWorld* p):world(p),old(p->recording){p->recording=false;}
   ~RecordGuard(){world->recording=old;}
  } record(w);
- w->schedulerStorage.selection.reset();
+ auto& storage=w->schedulerStorage;
+ storage.selection.reset();
  if(policy.lifecycle&&automatic_shared_complete_ready(w))return -3;
+ DFWorld::GlobalSupportBudget budget(policy.credit);
+ size_t reused=0;
  auto finish=[&](bool deferred){
-  w->schedulerStorage.selection.reset();
+  storage.clear_automatic();
+  if(deferred&&storage.selection&&budget.used){
+   storage.automatic=std::move(storage.selection);
+   storage.automaticWork=budget.used;
+  }
+  storage.selection.reset();
   if(deferred)policy.deferred();else policy.completed();
   if(policy.lifecycle&&automatic_shared_activate_ready(w))return -3;
+#ifdef FE_GLOBAL_SHARED_FAULT_TRACE
+  if(global_shared_auto_work_probe)global_shared_auto_work_probe(reused,budget.used,deferred);
+#endif
   return 0;
  };
  // In lifecycle mode, no queued request means no acquisition can occur.
@@ -7882,8 +7900,29 @@ static int32_t automatic_shared_scheduler_boundary(DFWorld* w){
   for(const auto& e:w->sharedStaging->records())if(e.second.state==fortress::SharedStagingRequests::State::queued){queued=true;break;}
   if(!queued)return finish(false);
  }
- DFWorld::GlobalSupportBudget budget(policy.credit);
- const uint32_t winner=advance_world_scheduler(w,budget);
+ // The old prefix is never authoritative on its own. Exact registry,
+ // topology and screened cheap guards are checked before charging credit.
+ // Do not use localized terrain rebasing here: any changed revision
+ // restarts the canonical attempt. Existing manual continuation is unchanged.
+ if(storage.automatic&&storage.automaticWork&&storage.automaticWork<=budget.remaining){
+  auto& cached=*storage.automatic;
+  if(cached.topology.revision==w->tiles.mutationRevision&&cached.generation==w->schedulerGeneration.value){
+   SelectionTerrainReadScope reads(&w->tiles,&cached.terrainReads);
+   if(global_selection_snapshot(w,cached,false,w->schedulerGeneration.value,true,true)){
+    reused=storage.automaticWork;
+    budget.charge(reused);
+    storage.selection=std::move(storage.automatic);
+   }
+  }
+ }
+ storage.clear_automatic();
+ uint32_t winner=advance_world_scheduler(w,budget);
+ // A nested proof may discover an additional invalidation. Retry once
+ // from scratch with the original logical allowance, before publication.
+ if(reused&&winner==global_shared_selection_invalidated){
+  storage.selection.reset();budget=DFWorld::GlobalSupportBudget(policy.credit);reused=0;
+  winner=advance_world_scheduler(w,budget);
+ }
  if(winner==global_shared_selection_deferred)return finish(true);
  if(winner==global_shared_selection_failed||winner==global_shared_selection_invalidated){w->schedulerStorage.selection.reset();return -3;}
  if(!winner)return finish(false);
@@ -9574,7 +9613,7 @@ int32_t DF_CALL df_step(DFWorld* w,uint32_t n){
  // the stamp independently. Strict receipts still compare tick identity.
  struct StepLifetimeGuard {
   DFWorld* world;bool success=false;
-  ~StepLifetimeGuard(){if(world&&!success)world->schedulerGeneration.invalidate();}
+  ~StepLifetimeGuard(){if(world&&!success){world->schedulerGeneration.invalidate();world->schedulerStorage.clear_automatic();}}
  } lifetime{w};
  if(!w||n>10000||n>UINT32_MAX-w->s.tick)return -1;
  try{while(n--){

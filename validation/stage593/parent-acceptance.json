@@ -1,6 +1,6 @@
 {
-  "release": "0.35.8d.4d.2i.50",
-  "parent": "cd8de5b37eaac2abec60a9c93e2466437b7cb386",
+  "release": "0.35.8d.4d.2i.51",
+  "parent": "99728e16a2193aaf2fc8ce2d858b01d3cdc03d05",
   "stage592": {
     "run": 49633461276,
     "clang_job": 152860596827,
@@ -12,17 +12,17 @@
     "direct_query_allocations": 0
   },
   "stage591_regression": {
-    "run": 49998638122,
+    "run": 50009735675,
     "conclusion": "success"
   },
   "abi_changed": false,
   "current_ci": "PENDING",
   "stage593": {
-    "run": 49998638279,
-    "clang_job": 154119278345,
-    "msvc_job": 154119278263,
-    "runtime_pass": 52,
-    "runtime_total": 52,
+    "run": 50009734787,
+    "clang_job": 154156036036,
+    "msvc_job": 154156036674,
+    "runtime_pass": 54,
+    "runtime_total": 54,
     "auto_epoch": {
       "first_tick": 14,
       "second_tick": 16,
@@ -57,21 +57,39 @@
       "duplicate_commands": 0,
       "replay": "PASS"
     },
-    "receipt_maximum": {
+    "auto_maximum": {
       "cells": 4194304,
+      "workers": 4,
       "requests": 4096,
       "projects": 128,
       "members": 32,
-      "work": 4128,
-      "arrays": 0,
-      "clang_backup_ms": 0.645669,
-      "msvc_backup_ms": 1.2442,
-      "clang_audit_ms": 1.34219,
-      "msvc_audit_ms": 0.3678,
-      "clang_acquire_ms": 7.45837,
-      "msvc_acquire_ms": 4.2117,
-      "clang_peak_bytes": 159223808,
-      "msvc_peak_bytes": 156626944
+      "save_bytes": 121772056,
+      "outer_backups": 1,
+      "receipt_backups": 0,
+      "clang": {
+        "ordinary_ms": 0.053939,
+        "due_ms": 8.17372,
+        "backup_ms": 0.919965,
+        "ordinary_due_ms": 0.08835,
+        "scheduler_and_exit_ms": 7.1654,
+        "peak_bytes": 157474816,
+        "allocations": 129,
+        "late_sample": 128
+      },
+      "msvc": {
+        "ordinary_ms": 0.0565,
+        "due_ms": 3.9971,
+        "backup_ms": 0.861,
+        "ordinary_due_ms": 0.051,
+        "scheduler_and_exit_ms": 3.0851,
+        "peak_bytes": 156946432,
+        "allocations": 135,
+        "late_sample": 134
+      },
+      "rollback": "PASS",
+      "prefix": "PASS",
+      "cold_load": "PASS",
+      "replay": "PASS"
     }
   },
   "parent_workflows": {
@@ -79,16 +97,16 @@
     "total": 92
   },
   "stage592_regression": {
-    "run": 49998638169,
+    "run": 50009735623,
     "conclusion": "success"
   },
   "stage481_regression": {
-    "run": 49998638011,
+    "run": 50009735477,
     "conclusion": "success"
   },
   "stage496_regression": {
-    "run": 49998640559,
+    "run": 50009735793,
     "conclusion": "success"
   },
-  "current_expected_stage593_modes": 54
+  "current_expected_stage593_modes": 56
 }

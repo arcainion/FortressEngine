@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.51 — Deterministic automatic deferred-work reuse
+
+**PARENT 92/92 WORKFLOWS PASS / STAGE593 54/54 MODES PASS / MAXIMUM DUE TICK 8.174/3.997 ms / ONE OUTER ZERO RECEIPT BACKUPS / GUARDED REUSE CANDIDATE / CI PENDING.** Separate derived automatic continuation, full logical prefix debit, strict topology/lifetime/registry guards, cold fallback and long-horizon differential. [Engineering report](ENGINEERING_V35_8D4D2I_51.md).
+
+---
+
 # Current v0.35.8d.4d.2i.50 — Maximum-world automatic due-tick qualification
 
 **PARENT 92/92 WORKFLOWS PASS / STAGE593 52/52 MODES PASS / 18/18 SCHEDULER FAULTS REJECTED / FOUR PROJECTS BUILT TICK91 / MAXIMUM AUTOMATIC TICK CANDIDATE / CI PENDING.** Actual due-tick resource receipts before serialization, one outer backup and zero nested receipt backups, full 4096-request history, 32-member lease/activation, sampled outer and scheduler faults, canonical cold load, retry, prefix and replay. Diagnostic-only production-source hooks; normal library behavior unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_50.md).
