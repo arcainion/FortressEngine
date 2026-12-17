@@ -1,6 +1,6 @@
 {
-  "release": "0.35.8d.4d.2i.46",
-  "parent": "3269973d14adfbd59c5c1f57a5bd7a4f0549c641",
+  "release": "0.35.8d.4d.2i.47",
+  "parent": "58cfa020b180c90013b7a9a4ef2e7ca8fb85f665",
   "stage592": {
     "run": 49633461276,
     "clang_job": 152860596827,
@@ -18,29 +18,33 @@
   "abi_changed": false,
   "current_ci": "PENDING",
   "stage593": {
-    "run": 49946995670,
-    "clang_job": 153949087299,
-    "msvc_job": 153949086760,
-    "runtime_pass": 36,
-    "runtime_total": 36,
+    "run": 49968615911,
+    "clang_job": 154021094681,
+    "msvc_job": 154021093941,
+    "runtime_pass": 38,
+    "runtime_total": 38,
+    "receipt_authority": {
+      "work": 5,
+      "caps": [
+        1,
+        2,
+        17
+      ],
+      "slices": [
+        5,
+        3,
+        1
+      ],
+      "finite_arrays": 3,
+      "receipt_arrays": 0,
+      "clang_finite_faults": 54,
+      "msvc_finite_faults": 180,
+      "clang_receipt_faults": 51,
+      "msvc_receipt_faults": 177
+    },
     "owned_budget": {
       "exact_work": 14053,
-      "caps_per_platform": 6,
-      "rollback_storage": "PASS",
-      "load_storage": "PASS",
-      "replay": "PASS"
-    },
-    "receipt_acquire": {
-      "clang_rejected": 53,
-      "msvc_rejected": 179
-    },
-    "history": {
-      "requests": 4096,
-      "slices": 34,
-      "work": 8577,
-      "metadata_bytes": 326712,
-      "clang_acquire_ms": 7.41671,
-      "msvc_acquire_ms": 3.044
+      "caps_per_platform": 6
     }
   },
   "parent_workflows": {
@@ -48,7 +52,7 @@
     "total": 92
   },
   "stage592_regression": {
-    "run": 49946995451,
+    "run": 49968617447,
     "conclusion": "success"
   },
   "local_exception_control": {

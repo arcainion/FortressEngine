@@ -6061,7 +6061,7 @@ static FE_GLOBAL_SHARED_NOINLINE int resume_global_pair_preflight(const DFWorld*
  if(st.terminal&&(st.result==-3||st.result==-5))return st.result;
  for(;;){
   const int rc=construction_pair_preflight(w,target,staging,recipe,false,false,true,nullptr,&st.proofs);
-  if(rc!=-6&&rc!=-7)return st.finish(rc);
+  if(rc!=-6&&rc!=-7)return st.finish(st.terminal&&rc!=st.result?-5:rc);
   // A rejected cheap guard may later disappear. Never turn a terminal
   // rejection into an accepted proof; the caller must start fresh.
   if(st.terminal)return st.finish(-5);
@@ -7225,7 +7225,7 @@ static int32_t cancel_shared_staging(DFWorld* w,uint32_t id){if(w)w->schedulerGe
 // Retain target-keyed built, surface or column kit and completed workshop.
 // Move only the physical repair workface; later reconstruction uses the original UID.
 // The caller selects an alternate adjacent tile; no hidden search or preemption.
-static int32_t migrate_completed_shared_staging(DFWorld* w,uint32_t id,int replacement){
+static int32_t migrate_completed_shared_staging(DFWorld* w,uint32_t id,int replacement){if(w)w->schedulerGeneration.invalidate();
  if(!w||!id||replacement<0||size_t(replacement)>=w->tiles.size())return -1;
  if(!w->sharedStaging)return -2;
  using SS=fortress::SharedStagingRequests::State;using PS=fortress::ConstructionProjects::State;

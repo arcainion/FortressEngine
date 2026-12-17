@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.47 — Receipt authority differential and maximum transaction qualification
+
+**PARENT 92/92 WORKFLOWS PASS / STAGE593 38/38 MODES PASS / RECEIPT ADMISSION 5 WORK / 462/462 FINITE AND RECEIPT FAULTS PASS / EXTENDED DIFFERENTIAL CANDIDATE / CI PENDING.** All standalone recipes, lateral support, registered-span exclusion, live lease transfer, cold admission and maximum-world/history transaction timing. [Engineering report](ENGINEERING_V35_8D4D2I_47.md).
+
+---
+
 # Current v0.35.8d.4d.2i.46 — Resumable receipt acquisition authority
 
 **PARENT 92/92 WORKFLOWS PASS / STAGE593 36/36 MODES PASS / BUDGET EXACT 14053 / RECEIPT AUTHORITY CANDIDATE / CI PENDING.** Private incremental admission retains validated selection, checks live topology and ownership, atomic publication without repeated geological search; synchronous manual/replay unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_46.md).
