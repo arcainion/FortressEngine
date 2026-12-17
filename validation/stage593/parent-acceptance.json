@@ -1,6 +1,6 @@
 {
-  "release": "0.35.8d.4d.2i.45",
-  "parent": "c4be4b2807b2e5fa2492b921104f222d67d477e4",
+  "release": "0.35.8d.4d.2i.46",
+  "parent": "3269973d14adfbd59c5c1f57a5bd7a4f0549c641",
   "stage592": {
     "run": 49633461276,
     "clang_job": 152860596827,
@@ -18,37 +18,29 @@
   "abi_changed": false,
   "current_ci": "PENDING",
   "stage593": {
-    "run": 49934302648,
-    "clang_job": 153905671547,
-    "msvc_job": 153905672180,
-    "runtime_pass": 34,
-    "runtime_total": 34,
-    "combined": {
-      "cells": 4194304,
-      "requests": 4096,
-      "projects": 134,
-      "executions_per_platform": 6,
-      "peak_scratch_bytes": 16777216,
-      "indirect": {
-        "slices": 515,
-        "work": 33746045,
-        "rebases": 514,
-        "read_chunks": 38
-      },
-      "dense": {
-        "slices": 761,
-        "work": 49815821,
-        "rebases": 760,
-        "read_chunks": 517
-      }
+    "run": 49946995670,
+    "clang_job": 153949087299,
+    "msvc_job": 153949086760,
+    "runtime_pass": 36,
+    "runtime_total": 36,
+    "owned_budget": {
+      "exact_work": 14053,
+      "caps_per_platform": 6,
+      "rollback_storage": "PASS",
+      "load_storage": "PASS",
+      "replay": "PASS"
     },
     "receipt_acquire": {
-      "ordinary_arrays": 3,
-      "optimized_arrays": 2,
       "clang_rejected": 53,
-      "msvc_rejected": 179,
-      "checkpoint": "PASS",
-      "replay": "PASS"
+      "msvc_rejected": 179
+    },
+    "history": {
+      "requests": 4096,
+      "slices": 34,
+      "work": 8577,
+      "metadata_bytes": 326712,
+      "clang_acquire_ms": 7.41671,
+      "msvc_acquire_ms": 3.044
     }
   },
   "parent_workflows": {
@@ -56,7 +48,7 @@
     "total": 92
   },
   "stage592_regression": {
-    "run": 49934302516,
+    "run": 49946995451,
     "conclusion": "success"
   },
   "local_exception_control": {

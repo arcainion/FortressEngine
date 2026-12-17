@@ -6095,9 +6095,12 @@ static FE_GLOBAL_SHARED_NOINLINE int resume_global_pair_preflight(const DFWorld*
   st.ground=DFWorld::GlobalGroundingContinuation{};
  }
 }
-static int designate_construction_pair(DFWorld* w,int target,int staging,int recipe=7,bool ledge=false,bool sharedAdmission=false,bool directProof=false,DFWorld::GlobalSupportBudget* budget=nullptr){
+static int designate_construction_pair(DFWorld* w,int target,int staging,int recipe=7,bool ledge=false,bool sharedAdmission=false,bool directProof=false,DFWorld::GlobalSupportBudget* budget=nullptr,const GlobalPairProofs* receiptProofs=nullptr){
  if(w&&!sharedAdmission&&(w->shared_footprint(target)||w->shared_footprint(staging)))return -2;
- if(int rc=directProof?global_pair_preflight(w,target,staging,recipe,ledge,budget):construction_pair_preflight(w,target,staging,recipe,ledge,false))return rc;
+ // Only the private validated receipt publication path supplies proofs.
+ // Live cheap preflight remains authoritative; legacy callers unchanged.
+ if(receiptProofs&&(!sharedAdmission||!directProof||ledge||budget))return -1;
+ if(int rc=receiptProofs?construction_pair_preflight(w,target,staging,recipe,false,false,true,nullptr,receiptProofs):directProof?global_pair_preflight(w,target,staging,recipe,ledge,budget):construction_pair_preflight(w,target,staging,recipe,ledge,false))return rc;
  // Explicit wall designations may await physical clearance.
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
  w->constructionTargets.emplace(staging,target);try{w->structuralWorkshops.emplace(staging,DFWorld::StructuralWorkshop{recipe,1});w->structuralStockpiles.insert(staging);w->free_destination_insert(staging);}catch(...){w->constructionTargets.erase(staging);w->structuralWorkshops.erase(staging);w->structuralStockpiles.erase(staging);w->free_destination_erase(staging);throw;}
@@ -7396,7 +7399,7 @@ struct GlobalSelectionContinuation {
  using Requests=fortress::SharedStagingRequests;
  enum class Phase {fresh,readiness,leases,sort,screen,score,terminal};
  struct ProjectRecord {uint32_t id=0,priority=0,state=0;size_t members=0,deps=0;};
- struct Check {bool seen=false;int cheap=0,stairRoot=-3,stageProof=-3;};
+ struct Check {bool seen=false;int cheap=0,stairRoot=-3,stageProof=-3;bool accepted=false;};
  Phase phase=Phase::fresh;
  const DFWorld* owner=nullptr;
  uint64_t generation=0;
@@ -7405,6 +7408,10 @@ struct GlobalSelectionContinuation {
  bool surface=false,stairs=false,nutrition=false,checking=false,allowTickAdvance=false,allowLocalizedTerrain=false;
  SelectionTerrainReads terrainReads;
  size_t terrainRebases=0;
+ // Separate resumable admission cursor over the already selected group.
+ // Reserve bounded member publication units without repeating geology.
+ size_t admissionCursor=0,admissionCount=0,admissionReserved=0;
+ std::array<size_t,32> admissionIndices{};
  std::array<ProjectRecord,Projects::record_limit> projects{};
  std::array<uint32_t,Projects::total_member_limit> targets{},recipes{};
  std::array<uint32_t,Projects::record_limit*Projects::dependency_limit> dependencies{};
@@ -7575,7 +7582,8 @@ static FE_GLOBAL_SHARED_NOINLINE uint32_t resume_global_shared_group(const DFWor
    if(rc==-4)return global_shared_selection_deferred;
    if(rc==-3)return st.finish(global_shared_selection_failed);
    if(rc==-5)return st.finish(global_shared_selection_invalidated);
-   if(rc)st.possible[q.project]=false;else ++st.counts[q.project];
+   if(rc)st.possible[q.project]=false;
+   else {++st.counts[q.project];st.checks[st.cursor].accepted=true;}
    st.pair=GlobalPairContinuation{};st.checking=false;++st.cursor;
   }
   st.cursor=0;st.phase=Phase::score;
@@ -7681,6 +7689,75 @@ static int32_t acquire_world_scheduler(DFWorld* w,uint32_t id,DFWorld::GlobalSup
  // Detach before mutation: rollback may clear the world's storage.
  auto receipt=std::move(w->schedulerStorage.selection);
  return acquire_owned_global_selection(w,*receipt,id,&budget);
+}
+// Experimental receipt authority: keep a completed, fully revalidated
+// global selection through incremental admission. No new geological query
+// is necessary if all its exact dependency receipts are still valid.
+// Publication is atomic and synchronous; units meter record screening and
+// member admission, not backup, lease scan, audit or allocator latency.
+static int32_t resume_world_scheduler_acquisition(DFWorld* w,uint32_t id,DFWorld::GlobalSupportBudget& budget){
+ if(!w||!id||id>fortress::ConstructionProjects::record_limit)return -1;
+ auto receipt=w->schedulerStorage.selection; // lifetime pin across rollback
+ if(!receipt||receipt->phase!=GlobalSelectionContinuation::Phase::terminal||receipt->result!=id)return -2;
+ auto& st=*receipt;
+ auto discard=[&](int rc){st.finish(global_shared_selection_invalidated);w->schedulerStorage.selection.reset();return rc;};
+ DFWorld::GlobalSupportBudget zero(0);
+ if(resume_owned_global_selection(w,st,zero,st.allowTickAdvance,st.allowLocalizedTerrain)!=id)return discard(-5);
+ if(!st.possible[id]||!st.counts[id]||st.counts[id]>st.admissionIndices.size())return discard(-2);
+ using SS=fortress::SharedStagingRequests::State;
+ while(st.admissionCursor<st.requestCount){
+  if(!budget.charge())return -4;
+  const size_t index=st.admissionCursor++;
+  const auto& q=st.requests[index];if(q.project!=id)continue;
+  const auto& proof=st.checks[index];
+  if(q.state!=SS::queued||!proof.seen||!proof.accepted||proof.cheap||proof.stageProof<=0||st.admissionCount==st.admissionIndices.size())return discard(-2);
+  // Public admission already enforces disjointness. Recheck here rather
+  // than rely on malformed or synthetic registry records for authority.
+  for(size_t i=0;i<st.admissionCount;++i){
+   const auto& p=st.requests[st.admissionIndices[i]];
+   if(q.target==p.target||q.target==p.stage||q.stage==p.target||q.stage==p.stage)return discard(-2);
+  }
+  st.admissionIndices[st.admissionCount++]=index;
+ }
+ if(st.admissionCount!=st.counts[id]||!w->constructionProjects->ready(id)||
+    st.admissionCount!=w->constructionProjects->find(id)->targets.size()||
+    w->structuralWorkshops.size()>w->workshop_limit()||
+    st.admissionCount>w->workshop_limit()-w->structuralWorkshops.size())return discard(-2);
+ while(st.admissionReserved<st.admissionCount){
+  if(!budget.charge())return -4;
+  ++st.admissionReserved;
+ }
+ // No mutation between validation and publication, under serialized
+ // engine access. Recheck lease authority and support class for every
+ // member immediately before publication. Adding an incomplete worksite
+ // does not change completed surfaces or geological support.
+ auto eligible=[&](const fortress::SharedStagingRequests::Request& q)noexcept{return q.project==id;};
+ const GlobalPairProofs supported{1,1};
+ auto topologyValid=[&](){return st.surface==w->surfaceNavigation&&st.stairs==w->staircaseSupport&&st.nutrition==w->structuralNutrition&&w->infrastructure_continuation_topology(st.topology,false);};
+ w->schedulerStorage.selection.reset();
+ st.finish(global_shared_selection_invalidated);
+ w->schedulerGeneration.invalidate();
+ try{
+  if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}
+  DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
+  try{
+   const bool record=w->recording;w->recording=false;
+   for(size_t i=0;i<st.admissionCount;++i){
+    const size_t index=st.admissionIndices[i];const auto& q=st.requests[index];const auto& proof=st.checks[index];
+    if(!topologyValid()||global_selection_stage_proof(w,int(q.stage))!=proof.stageProof||
+       (proof.stairRoot!=-3&&global_pair_stair_root(w,int(q.target))!=proof.stairRoot)||
+       w->sharedStaging->next_eligible(q.stage,eligible)!=q.id){
+     *w=std::move(backup);return -5;
+    }
+    int rc=designate_construction_pair(w,int(q.target),int(q.stage),int(q.recipe),false,true,true,nullptr,&supported);
+    if(rc||!w->sharedStaging->acquire_eligible(q.id,eligible)){*w=std::move(backup);return rc?rc:-3;}
+   }
+   w->recording=record;
+   if(!topologyValid()||!w->audit_logistics()){*w=std::move(backup);return -3;}
+   if(record)w->journal.push_back({w->s.tick,229,int32_t(id),0,0});
+   return 0;
+  }catch(...){*w=std::move(backup);return -3;}
+ }catch(...){return -3;}
 }
 static int32_t cancel_shared_group(DFWorld* w,uint32_t id){if(w)w->schedulerGeneration.invalidate();
  if(!w||!id)return -1;if(!w->sharedStaging)return -2;

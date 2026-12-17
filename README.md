@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.46 — Resumable receipt acquisition authority
+
+**PARENT 92/92 WORKFLOWS PASS / STAGE593 36/36 MODES PASS / BUDGET EXACT 14053 / RECEIPT AUTHORITY CANDIDATE / CI PENDING.** Private incremental admission retains validated selection, checks live topology and ownership, atomic publication without repeated geological search; synchronous manual/replay unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_46.md).
+
+---
+
 # Current v0.35.8d.4d.2i.45 — Budget-aware acquisition and world-owned selector storage
 
 **PARENT 92/92 WORKFLOWS PASS / STAGE593 34/34 MODES PASS / COMBINED 514/760 REBASES / GUARDED 53/179 FAULTS PASS / BUDGETED ADMISSION AND LAZY WORLD STORAGE CANDIDATE / CI PENDING.** Retain synchronous winner and publication checks; reserve measured publication work before rollback image, defer without publication, store private transient selection in world. [Engineering report](ENGINEERING_V35_8D4D2I_45.md).
