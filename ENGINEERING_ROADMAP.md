@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.59 — Scaled multi-group automatic construction contention
+
+**PARENT STAGE582 CLANG/MSVC NATIVE AND MANAGED PASS / LOCAL GCC LINKED 232 PAIRED TICKS / 16 WORKERS / 7 PROJECTS / 8 PHYSICAL MEMBERS / 3 RECIPES / 4 MIGRATIONS / 14 COLD RELOADS / CI PENDING.** Atomic multi-stage acquisition, dependency joins, nonpreemptive priority handover and distinct original kits. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_59.md).
+
+---
+
 # Current v0.35.8d.4d.2i.58 — Managed world ownership and sustained automatic contention
 
 **PARENT STAGE582 BOTH COMPILERS PASS / LOCAL GCC LINKED 245 PAIRED TICKS / 4 PHYSICAL COMPLETIONS / 2 EXPLICIT MIGRATIONS / 15 COLD RELOADS / MANAGED AND CROSS-PLATFORM CI PENDING.** Component preloaded-world ownership and destruction guards; new mandatory host component lifecycle and sustained contention gates. Native production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_58.md).

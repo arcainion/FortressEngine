@@ -40,6 +40,8 @@ jobs:
           grep -F 'PASS Stage582 automatic ABI history ' evidence/automatic-abi.log
           python3 validation/stage582/automatic_contention_consumer.py "$PWD/build/libFortressEngine.so" | tee evidence/automatic-contention.log
           grep -F 'PASS Stage582 sustained automatic contention ' evidence/automatic-contention.log
+          python3 validation/stage582/automatic_multigroup_consumer.py "$PWD/build/libFortressEngine.so" | tee evidence/automatic-multigroup.log
+          grep -F 'PASS Stage582 multigroup automatic contention ' evidence/automatic-multigroup.log
           python3 validation/stage579/abi_consumer.py "$PWD/build/libFortressEngine.so" | tee evidence/legacy-579.log
           LD_LIBRARY_PATH="$PWD/build" dotnet run --project validation/stage582/TypedSmoke.csproj -c Release | tee evidence/managed.log
           grep -F 'PASS Stage582 managed typed wrapper ' evidence/managed.log
@@ -81,6 +83,8 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath evidence/automatic-abi.log -SimpleMatch 'PASS Stage582 automatic ABI history ' -Quiet)) { throw 'Automatic ABI history failed' }
           python validation/stage582/automatic_contention_consumer.py $dll | Tee-Object evidence/automatic-contention.log
           if ($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath evidence/automatic-contention.log -SimpleMatch 'PASS Stage582 sustained automatic contention ' -Quiet)) { throw 'Automatic contention failed' }
+          python validation/stage582/automatic_multigroup_consumer.py $dll | Tee-Object evidence/automatic-multigroup.log
+          if ($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath evidence/automatic-multigroup.log -SimpleMatch 'PASS Stage582 multigroup automatic contention ' -Quiet)) { throw 'Automatic multigroup contention failed' }
           python validation/stage579/abi_consumer.py $dll | Tee-Object evidence/legacy-579.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $env:PATH=(Resolve-Path build/Release).Path + ';' + $env:PATH
