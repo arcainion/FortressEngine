@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.61 — Multi-wave construction recovery and scoped native allocation
+
+**PARENT STAGE582 BOTH COMPILERS PASS / LOCAL GCC 377 PAIRED TICKS / 32 WORKERS / 7 COMPLETE + 3 CANCELLED / 10 PHYSICAL MEMBERS / 17 PARTIAL CANCEL REJECTIONS / 23 COLD RELOADS / NATIVE ORDINARY ALLOCATION RESIDUAL ZERO / CI PENDING.** Explicit dependency-chain recovery, split-stage atomic handover, three supply waves after initial kit, scoped live allocation limit and high cumulative request traffic measured. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_61.md).
+
+---
+
 # Current v0.35.8d.4d.2i.60 — Automatic physical contention under resource pressure
 
 **PARENT STAGE582 CLANG/MSVC PASS / LOCAL GCC LINKED 199 PAIRED TICKS / 24 WORKERS / 6 COMPLETE + 1 CANCELLED / 8 PHYSICAL MEMBERS / 101 ACTIVE DEFERRALS / 12 COLD RELOADS / SCOPED PROCESS, CHECKPOINT AND JOURNAL LIMITS PASS / CI PENDING.** Delayed supply, atomic cancellation, rejected-operation rollback, fresh retry and two stage migrations. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_60.md).
