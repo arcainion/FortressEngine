@@ -15,8 +15,8 @@ import subprocess
 import sys
 import zipfile
 
-PARENT = "62599d3f861cbd5e51a3be982c8e615f76330a38"
-PARENT_SOURCE = "470496cfc35825f1fb305a1854aac7f31bd620c4"
+PARENT = "bb3e555cd88de31ee75131e708a27b2b9cfbd69c"
+PARENT_SOURCE = "2bed057c4fa67acdda78303b555734a5ed94ad01"
 MODES = ("full_two_runs", "disabled", "ample", "deferred")
 PHASES = ("other", "save_size", "save_buffer", "save", "load",
           "ordinary_tick", "due_rollback_prepare", "automatic_boundary",
@@ -71,9 +71,9 @@ def profile(log):
             records = numbers(line)["records"]
         elif line.startswith("PASS Stage582 save envelope contract "):
             contract += 1
-            require(numbers(line) == dict(fixtures=7, sweeps=2, canaries=1,
+            require(numbers(line) == dict(fixtures=26, sweeps=3, canaries=1,
                                          malformed=1, roundtrip=1), "contract receipt")
-    require(contract == 1 and scope is not None and records == 706, "missing scope/contract/corpus")
+    require(contract == 1 and scope is not None and records == 745, "missing scope/contract/corpus")
     require(set(summaries) == set(MODES) and set(phases) == {
         (mode, p) for mode in MODES for p in PHASES}, "incomplete profile")
     require(scope["residual_bytes"] == 0 and scope["allocations"] == scope["frees"],
@@ -133,7 +133,7 @@ def compare(parent_log, candidate_log, parent_corpus, candidate_corpus):
         print(f"save comparison mode={mode} parent_bytes={old} candidate_bytes={new} "
               f"reduction_percent={(1-new/old)*100:.3f} "
               f"parent_peak={before['peak_increment_bytes']} candidate_peak={after['peak_increment_bytes']}")
-    print("PASS Stage582 nested save envelope optimization modes=4 byte_identical=706 "
+    print("PASS Stage582 nested save envelope optimization modes=4 byte_identical=745 "
           "min_save_reduction_percent=40 peak_nonincrease=1")
 
 

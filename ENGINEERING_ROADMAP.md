@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.65 — Single private outer save image
+
+**PARENT 92/92 WORKFLOWS PASS / LOCAL GCC 73.935% FURTHER SAVE-BODY REDUCTION / 25.841% TOTAL TRAFFIC REDUCTION / 745 EXACT RAW CHECKPOINTS / 4,194,304-CELL MAXIMUM SAVE 74.359% TRAFFIC AND PEAK REDUCTION / FULL CI PENDING.** One exact-size private checkpoint image, checked nested lengths and checksum spans, atomic publication; 41 save-allocation faults, 35 linked native tests and seven ABI consumers pass. [Engineering report](ENGINEERING_V35_8D4D2I_65.md).
+
+---
+
 # Current v0.35.8d.4d.2i.64 — Reusable per-save serialization workspace
 
 **PARENT 92/92 WORKFLOWS PASS / LOCAL GCC 92.857% FURTHER SAVE REDUCTION / 81.962% TOTAL TRAFFIC REDUCTION / 706 EXACT RAW CHECKPOINTS / 4,194,304-CELL MAXIMUM SAVE 92.267% TRAFFIC REDUCTION AND 20.408% PEAK REDUCTION / FULL CI PENDING.** One pre-reserved base image and reusable metadata prefix, no persistent scratch, atomic caller publication; 33 representative allocation faults, 27 linked native tests and seven ABI consumers pass. [Engineering report](ENGINEERING_V35_8D4D2I_64.md).

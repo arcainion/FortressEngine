@@ -100,7 +100,7 @@ static std::vector<uint8_t> image(DFWorld* w){
  std::vector<uint8_t> b;{Scope scope(meter::save_buffer);b.resize(size);}
  {Scope scope(meter::save);REQUIRE(df_save(w,b.data(),size)==0);}record_image(b);return b;
 }
-static void prepare_public(DFWorld* w){
+static void prepare_public(DFWorld* w,bool projects=true){
  REQUIRE(df_enable_populated_structural(w)==0);
  REQUIRE(df_enable_incremental_structural(w)==0);
  REQUIRE(df_enable_localized_structural(w)==0);
@@ -156,6 +156,7 @@ static void prepare_public(DFWorld* w){
  REQUIRE(df_enable_reconstruction_policy(w)==0);
  REQUIRE(df_enable_general_reconstruction(w)==0);
  REQUIRE(df_enable_structural_history(w)==0);
+ if(!projects)return;
  REQUIRE(df_enable_strict_repair_claims(w)==0);
  REQUIRE(df_enable_fair_construction_scheduling(w)==0);
  REQUIRE(df_enable_construction_projects(w)==0&&df_enable_shared_staging(w)==0);
@@ -163,8 +164,9 @@ static void prepare_public(DFWorld* w){
 // Check exact publication boundaries, checksum/truncation rejection and
 // every ordinary allocation failure in two small representative save paths.
 // Run before the warmup; fault sweeps do not enter the four profile totals.
-static void save_contract(DFWorld* w,bool sweep){
+static void save_contract(DFWorld* w,bool sweep,unsigned version=0){
  const auto expected=image(w);const uint32_t n=uint32_t(expected.size());
+ if(version)REQUIRE(n>=8&&expected[4]==version&&expected[5]==0&&expected[6]==0&&expected[7]==0);
  std::vector<uint8_t> out(n+9,0xa5);
  REQUIRE(df_save(w,out.data()+3,n-1)==-1);
  REQUIRE(std::all_of(out.begin(),out.end(),[](uint8_t v){return v==0xa5;}));
@@ -202,7 +204,30 @@ static void legacy_save_contract(){
  DFConfig p{24,24,8,4,42};
  Owner populated(df_create(&p),df_destroy);REQUIRE(populated);prepare_public(populated.get());
  save_contract(populated.get(),true);
- std::printf("PASS Stage582 save envelope contract fixtures=7 sweeps=2 canaries=1 malformed=1 roundtrip=1\n");
+ // Exercise every changed outer writer, including its nonzero nested offset.
+ Owner outer(df_create(&p),df_destroy);REQUIRE(outer);prepare_public(outer.get(),false);
+ auto q=outer.get();save_contract(q,false,100);
+ REQUIRE(!df_enable_structural_history_causes(q));save_contract(q,false,105);
+ REQUIRE(!df_enable_scheduled_demolition(q));save_contract(q,false,101);
+ REQUIRE(!df_enable_resilient_demolition(q));save_contract(q,false,102);
+ REQUIRE(!df_enable_demolition_evacuation(q));save_contract(q,false,103);
+ REQUIRE(!df_enable_region_evacuation(q));save_contract(q,false,104);
+ REQUIRE(!df_enable_operational_demolition(q));save_contract(q,false,106);
+ REQUIRE(!df_enable_production_demolition(q));save_contract(q,false,107);
+ REQUIRE(!df_enable_egress_demolition(q));save_contract(q,false,108);
+ REQUIRE(!df_enable_fatal_recovery(q));save_contract(q,false,109);
+ REQUIRE(!df_enable_hazard_evacuation(q));save_contract(q,false,110);
+ REQUIRE(!df_enable_impact_recovery(q));save_contract(q,false,111);
+ REQUIRE(!df_enable_scheduling_closure(q));save_contract(q,false,112);
+ REQUIRE(!df_enable_structural_thermal(q));save_contract(q,true,113);
+ Owner bridge(df_create(&p),df_destroy);REQUIRE(bridge);prepare_public(bridge.get(),false);
+ q=bridge.get();REQUIRE(!df_enable_automatic_bridge_spans(q));save_contract(q,false,125);
+ REQUIRE(!df_set_automatic_overload(q,1));save_contract(q,false,171);
+ Owner projects(df_create(&p),df_destroy);REQUIRE(projects);prepare_public(projects.get(),false);
+ q=projects.get();REQUIRE(!df_enable_strict_repair_claims(q));save_contract(q,false,172);
+ REQUIRE(!df_enable_fair_construction_scheduling(q)&&!df_enable_construction_projects(q));save_contract(q,false,173);
+ REQUIRE(!df_enable_shared_staging(q)&&!df_configure_automatic_shared_scheduler(q,1,32,65536));save_contract(q,false,175);
+ std::printf("PASS Stage582 save envelope contract fixtures=26 sweeps=3 canaries=1 malformed=1 roundtrip=1\n");
 }
 static uint32_t tile(int x,int y){return (4*48+y)*48+x;}
 static void workload(){
