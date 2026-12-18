@@ -47,7 +47,12 @@ jobs:
           python3 validation/stage582/automatic_multiwave_consumer.py "$PWD/build/libFortressEngine.so" | tee evidence/automatic-multiwave.log
           grep -F 'PASS Stage582 automatic multiwave ' evidence/automatic-multiwave.log
           clang++ -std=c++17 -DDF_BUILD -Iinclude -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize validation/stage582/native_allocation_probe.cpp -o evidence/native-allocation-probe
-          evidence/native-allocation-probe | tee evidence/native-allocation.log
+          evidence/native-allocation-probe build/candidate.corpus | tee evidence/native-allocation.log
+          python3 validation/stage582/save_envelope_compare.py prepare build/save-parent | tee evidence/save-parent-source.log
+          clang++ -std=c++17 -DDF_BUILD -Ibuild/save-parent/include -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize build/save-parent/validation/stage582/native_allocation_probe.cpp -o evidence/save-parent-probe
+          evidence/save-parent-probe build/parent.corpus | tee evidence/save-parent-allocation.log
+          python3 validation/stage582/save_envelope_compare.py compare evidence/save-parent-allocation.log evidence/native-allocation.log build/parent.corpus build/candidate.corpus | tee evidence/save-envelope-comparison.log
+          grep -F 'PASS Stage582 nested save envelope optimization ' evidence/save-envelope-comparison.log
           grep -F 'PASS Stage582 native ordinary allocation scope ' evidence/native-allocation.log
           for profile in full_two_runs disabled ample deferred; do
             grep -F "PASS Stage582 native allocation phase profile workload=$profile " evidence/native-allocation.log
@@ -101,11 +106,19 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath evidence/automatic-multiwave.log -SimpleMatch 'PASS Stage582 automatic multiwave ' -Quiet)) { throw 'Automatic multiwave failed' }
           cl /std:c++17 /EHsc /O1 /DNDEBUG /MD /bigobj /DDF_BUILD /Iinclude validation/stage582/native_allocation_probe.cpp /Feevidence/native-allocation-probe.exe 2>&1 | Tee-Object evidence/native-allocation-build.log
           if ($LASTEXITCODE -ne 0) { throw 'Native allocation probe compilation failed' }
-          & evidence/native-allocation-probe.exe | Tee-Object evidence/native-allocation.log
+          & evidence/native-allocation-probe.exe build/candidate.corpus | Tee-Object evidence/native-allocation.log
           if ($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath evidence/native-allocation.log -SimpleMatch 'PASS Stage582 native ordinary allocation scope ' -Quiet)) { throw 'Native allocation scope failed' }
           foreach ($profile in @('full_two_runs','disabled','ample','deferred')) {
             if (-not (Select-String -LiteralPath evidence/native-allocation.log -SimpleMatch "PASS Stage582 native allocation phase profile workload=$profile " -Quiet)) { throw "Native allocation profile $profile failed" }
           }
+          python validation/stage582/save_envelope_compare.py prepare build/save-parent | Tee-Object evidence/save-parent-source.log
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned save parent extraction failed' }
+          cl /std:c++17 /EHsc /O1 /DNDEBUG /MD /bigobj /DDF_BUILD /Ibuild/save-parent/include build/save-parent/validation/stage582/native_allocation_probe.cpp /Feevidence/save-parent-probe.exe 2>&1 | Tee-Object evidence/save-parent-build.log
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned save parent compilation failed' }
+          & evidence/save-parent-probe.exe build/parent.corpus | Tee-Object evidence/save-parent-allocation.log
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned save parent workload failed' }
+          python validation/stage582/save_envelope_compare.py compare evidence/save-parent-allocation.log evidence/native-allocation.log build/parent.corpus build/candidate.corpus | Tee-Object evidence/save-envelope-comparison.log
+          if ($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath evidence/save-envelope-comparison.log -SimpleMatch 'PASS Stage582 nested save envelope optimization ' -Quiet)) { throw 'Save-envelope comparison failed' }
           python validation/stage579/abi_consumer.py $dll | Tee-Object evidence/legacy-579.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $env:PATH=(Resolve-Path build/Release).Path + ';' + $env:PATH

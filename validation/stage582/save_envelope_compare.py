@@ -1,0 +1,146 @@
+"""Pinned parent/candidate save byte and allocation-traffic qualification.
+
+Both executables use the current standalone harness, their respective
+source AND headers, and the same compiler/options. The corpus is compared
+as raw length-framed bytes, not solely by hash. Keep bulky corpora outside
+the workflow evidence artifact, and retain logs/receipt instead.
+"""
+import hashlib
+import io
+from pathlib import Path
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import zipfile
+
+PARENT = "cb512d7b4f0630378ae698097ec075271cd8982f"
+PARENT_SOURCE = "95da32f59390f365776cc30ce38a7180943e8183"
+MODES = ("full_two_runs", "disabled", "ample", "deferred")
+PHASES = ("other", "save_size", "save_buffer", "save", "load",
+          "ordinary_tick", "due_rollback_prepare", "automatic_boundary",
+          "audit", "replay_inclusive")
+
+
+def require(ok, why):
+    if not ok:
+        raise RuntimeError(why)
+
+
+def prepare(destination):
+    if subprocess.run(["git", "cat-file", "-e", PARENT + "^{commit}"],
+                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode:
+        subprocess.run(["git", "fetch", "--depth=1", "origin", PARENT], check=True)
+    source = subprocess.check_output(
+        ["git", "rev-parse", PARENT + ":src/engine.cpp"], text=True).strip()
+    require(source == PARENT_SOURCE, "unexpected parent engine blob")
+    destination.mkdir(parents=True, exist_ok=False)
+    archive = subprocess.check_output(
+        ["git", "archive", "--format=zip", PARENT, "src", "include"])
+    with zipfile.ZipFile(io.BytesIO(archive)) as z:
+        z.extractall(destination)
+    harness = Path("validation/stage582/native_allocation_probe.cpp")
+    (destination / harness).parent.mkdir(parents=True)
+    shutil.copyfile(harness, destination / harness)
+    print(f"pinned parent={PARENT} source={source}")
+
+
+def numbers(line):
+    return {key: int(value) for key, value in re.findall(r"(\w+)=(\d+)", line)}
+
+
+def profile(log):
+    phases, summaries = {}, {}
+    scope = records = None
+    contract = 0
+    for line in log.read_text(encoding="utf-8-sig").splitlines():
+        if line.startswith("phase workload="):
+            mode, name = re.match(r"phase workload=(\w+) name=(\w+)", line).groups()
+            require((mode, name) not in phases, "duplicate phase")
+            phases[mode, name] = numbers(line)
+        elif line.startswith("PASS Stage582 native allocation phase profile workload="):
+            mode = re.search(r"workload=(\w+)", line)[1]
+            require(mode not in summaries, "duplicate profile summary")
+            summaries[mode] = numbers(line)
+        elif line.startswith("PASS Stage582 native ordinary allocation scope "):
+            require(scope is None, "duplicate scope")
+            scope = numbers(line)
+        elif line.startswith("PASS Stage582 save envelope corpus records="):
+            require(records is None, "duplicate corpus receipt")
+            records = numbers(line)["records"]
+        elif line.startswith("PASS Stage582 save envelope contract "):
+            contract += 1
+            require(numbers(line) == dict(fixtures=7, sweeps=2, canaries=1,
+                                         malformed=1, roundtrip=1), "contract receipt")
+    require(contract == 1 and scope is not None and records == 706, "missing scope/contract/corpus")
+    require(set(summaries) == set(MODES) and set(phases) == {
+        (mode, p) for mode in MODES for p in PHASES}, "incomplete profile")
+    require(scope["residual_bytes"] == 0 and scope["allocations"] == scope["frees"],
+            "full allocation scope")
+    for mode in MODES:
+        summary = summaries[mode]
+        if mode == "full_two_runs":
+            summary["peak_increment_bytes"] = scope["peak_increment_bytes"]
+            require(summary["requested_bytes"] == scope["total_requested_bytes"]
+                    and summary["allocations"] == scope["allocations"], "full totals")
+        require(summary["residual_bytes"] == 0 and
+                summary["peak_increment_bytes"] <= 64 * 1024 * 1024, "live allocation bound")
+        require(sum(phases[mode, p]["requested_bytes"] for p in PHASES)
+                == summary["requested_bytes"], "phase byte reconciliation")
+        require(sum(phases[mode, p]["allocations"] for p in PHASES)
+                == summary["allocations"], "phase call reconciliation")
+    return phases, summaries, records
+
+
+def compare_corpus(parent, candidate, expected):
+    digest = hashlib.sha256()
+    count = total = 0
+    with parent.open("rb") as a, candidate.open("rb") as b:
+        while True:
+            h, k = a.read(4), b.read(4)
+            require(h == k, f"checkpoint length differs at record {count}")
+            if not h:
+                break
+            require(len(h) == 4, "truncated checkpoint frame")
+            n, = struct.unpack("<I", h)
+            require(0 < n <= 4 * 1024 * 1024, "invalid record size")
+            x, y = a.read(n), b.read(n)
+            require(len(x) == n and x == y, f"checkpoint differs at record {count}")
+            digest.update(h)
+            digest.update(x)
+            count += 1
+            total += n
+    require(count == expected, "record count mismatch")
+    print(f"exact raw checkpoint corpus records={count} payload_bytes={total} "
+          f"framed_sha256={digest.hexdigest()}")
+
+
+def compare(parent_log, candidate_log, parent_corpus, candidate_corpus):
+    original, old_summaries, records = profile(parent_log)
+    revised, new_summaries, new_records = profile(candidate_log)
+    require(records == new_records, "different corpus size")
+    compare_corpus(parent_corpus, candidate_corpus, records)
+    for mode in MODES:
+        old = original[mode, "save"]["requested_bytes"]
+        new = revised[mode, "save"]["requested_bytes"]
+        before, after = old_summaries[mode], new_summaries[mode]
+        require(old > 0 and 100 * new <= 70 * old, f"{mode}: save reduction below 30%")
+        require(after["requested_bytes"] < before["requested_bytes"], f"{mode}: total traffic")
+        require(after["peak_increment_bytes"] <= before["peak_increment_bytes"], f"{mode}: peak increased")
+        require(all(after[k] == before[k] for k in
+                    ("due_backups", "automatic_boundaries", "deferred")), f"{mode}: scheduler receipt")
+        print(f"save comparison mode={mode} parent_bytes={old} candidate_bytes={new} "
+              f"reduction_percent={(1-new/old)*100:.3f} "
+              f"parent_peak={before['peak_increment_bytes']} candidate_peak={after['peak_increment_bytes']}")
+    print("PASS Stage582 nested save envelope optimization modes=4 byte_identical=706 "
+          "min_save_reduction_percent=30 peak_nonincrease=1")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "prepare":
+        prepare(Path(sys.argv[2]))
+    elif len(sys.argv) == 6 and sys.argv[1] == "compare":
+        compare(*map(Path, sys.argv[2:]))
+    else:
+        raise SystemExit("prepare DEST | compare PARENT_LOG CANDIDATE_LOG PARENT_CORPUS CANDIDATE_CORPUS")

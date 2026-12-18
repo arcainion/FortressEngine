@@ -17,6 +17,10 @@ namespace meter {
  struct Traffic {std::size_t calls=0,bytes=0;};
  static Traffic phases[phase_count]{};
  static Phase phase=other;
+ // One-shot ordinary allocation fault, enabled only in the separate save
+ // contract sweep (never in measured profile workloads).
+ constexpr std::size_t no_fault=std::numeric_limits<std::size_t>::max();
+ static std::size_t fail_after=no_fault;
  struct Scope {
   Phase previous;
   explicit Scope(Phase p):previous(phase){phase=p;}
@@ -25,6 +29,7 @@ namespace meter {
  static void reset_phases(){for(auto& p:phases)p={};}
 
  static void* alloc(std::size_t n){
+  if(fail_after!=no_fault){if(!fail_after){fail_after=no_fault;throw std::bad_alloc();}--fail_after;}
   if(n>std::numeric_limits<std::size_t>::max()-sizeof(Header))throw std::bad_alloc();
   auto raw=std::malloc(sizeof(Header)+(n?n:1));if(!raw)throw std::bad_alloc();
   auto h=::new(raw) Header{n,magic};
@@ -79,10 +84,21 @@ static bool audited(DFWorld* w){Scope scope(meter::audit);return !df_audit_logis
 static Owner replay_world(const std::vector<uint8_t>& origin,const std::vector<DFCommand>& commands,uint32_t tick){
  Scope scope(meter::replay);return Owner(df_replay(origin.data(),uint32_t(origin.size()),commands.data(),int32_t(commands.size()),tick),df_destroy);
 }
+// Optional length-framed raw byte corpus. C stdio is outside the ordinary
+// C++ meter, and recording happens after the save-body measurement.
+static std::FILE* corpus=nullptr;
+static unsigned corpus_records=0;
+static void record_image(const std::vector<uint8_t>& b){
+ if(!corpus)return;
+ const uint32_t n=uint32_t(b.size());
+ const uint8_t frame[]={uint8_t(n),uint8_t(n>>8),uint8_t(n>>16),uint8_t(n>>24)};
+ REQUIRE(std::fwrite(frame,1,4,corpus)==4&&std::fwrite(b.data(),1,n,corpus)==n);
+ ++corpus_records;
+}
 static std::vector<uint8_t> image(DFWorld* w){
  uint32_t size=0;{Scope scope(meter::save_size);REQUIRE(df_save_size(w,&size)==0&&size>0&&size<=4*1024*1024);}
  std::vector<uint8_t> b;{Scope scope(meter::save_buffer);b.resize(size);}
- {Scope scope(meter::save);REQUIRE(df_save(w,b.data(),size)==0);}return b;
+ {Scope scope(meter::save);REQUIRE(df_save(w,b.data(),size)==0);}record_image(b);return b;
 }
 static void prepare_public(DFWorld* w){
  REQUIRE(df_enable_populated_structural(w)==0);
@@ -143,6 +159,50 @@ static void prepare_public(DFWorld* w){
  REQUIRE(df_enable_strict_repair_claims(w)==0);
  REQUIRE(df_enable_fair_construction_scheduling(w)==0);
  REQUIRE(df_enable_construction_projects(w)==0&&df_enable_shared_staging(w)==0);
+}
+// Check exact publication boundaries, checksum/truncation rejection and
+// every ordinary allocation failure in two small representative save paths.
+// Run before the warmup; fault sweeps do not enter the four profile totals.
+static void save_contract(DFWorld* w,bool sweep){
+ const auto expected=image(w);const uint32_t n=uint32_t(expected.size());
+ std::vector<uint8_t> out(n+9,0xa5);
+ REQUIRE(df_save(w,out.data()+3,n-1)==-1);
+ REQUIRE(std::all_of(out.begin(),out.end(),[](uint8_t v){return v==0xa5;}));
+ auto calls=meter::calls;
+ REQUIRE(!df_save(w,out.data()+3,n+6));
+ const auto allocations=meter::calls-calls;
+ REQUIRE(std::equal(expected.begin(),expected.end(),out.begin()+3));
+ REQUIRE(std::all_of(out.begin(),out.begin()+3,[](uint8_t v){return v==0xa5;})&&
+         std::all_of(out.begin()+3+n,out.end(),[](uint8_t v){return v==0xa5;}));
+ Owner q=cold_load(expected);REQUIRE(q&&image(q.get())==expected);
+ REQUIRE(!df_load(expected.data(),n-1));
+ auto bad=expected;bad.back()^=1;REQUIRE(!df_load(bad.data(),n));
+ if(sweep){
+  REQUIRE(allocations>0&&allocations<4096);
+  for(std::size_t i=0;i<allocations;++i){
+   std::fill(out.begin(),out.end(),0xa5);
+   const auto live=meter::live;
+   meter::fail_after=i;
+   const auto rc=df_save(w,out.data()+3,n);
+   REQUIRE(meter::fail_after==meter::no_fault&&rc==-3&&meter::live==live);
+   REQUIRE(std::all_of(out.begin(),out.end(),[](uint8_t v){return v==0xa5;}));
+  }
+  REQUIRE(image(w)==expected);
+  std::printf("save allocation failure sweep allocations=%zu unchanged=1\n",allocations);
+ }
+}
+static void legacy_save_contract(){
+ DFConfig c{16,16,8,0,42};
+ Owner w(df_create(&c),df_destroy);REQUIRE(w);save_contract(w.get(),false);
+ Owner profile(df_create_profile(&c,1),df_destroy);REQUIRE(profile);save_contract(profile.get(),false);
+ REQUIRE(!df_enable_hydrology(w.get()));save_contract(w.get(),false);
+ REQUIRE(!df_enable_thermal(w.get()));save_contract(w.get(),false);
+ REQUIRE(!df_enable_phases(w.get()));save_contract(w.get(),true);
+ REQUIRE(!df_add_water(w.get(),3,3,4)&&!df_add_heat(w.get(),3,3,4)&&!df_step(w.get(),1));save_contract(w.get(),false);
+ DFConfig p{24,24,8,4,42};
+ Owner populated(df_create(&p),df_destroy);REQUIRE(populated);prepare_public(populated.get());
+ save_contract(populated.get(),true);
+ std::printf("PASS Stage582 save envelope contract fixtures=7 sweeps=2 canaries=1 malformed=1 roundtrip=1\n");
 }
 static uint32_t tile(int x,int y){return (4*48+y)*48+x;}
 static void workload(){
@@ -226,7 +286,10 @@ struct Profile {
   std::printf("PASS Stage582 native allocation phase profile workload=%s allocations=%zu requested_bytes=%zu peak_increment_bytes=%zu due_backups=%u automatic_boundaries=%u deferred=%u residual_bytes=0\n",label,calls,bytes,meter::peak-start_live,backups,boundaries,deferred);
  }
 };
-int main(){
+int main(int argc,char** argv){
+ REQUIRE(argc==1||argc==2);
+ if(argc==2){corpus=std::fopen(argv[1],"wb");REQUIRE(corpus);}
+ legacy_save_contract();
  global_shared_due_backup_probe=after_backup;
  global_shared_due_probe=before_selection;
  global_shared_auto_work_probe=after_selection;
@@ -252,5 +315,6 @@ int main(){
  {Profile p;matched_workload(0);p.report("disabled",0,0);}
  {Profile p;matched_workload(65536);p.report("ample",48,UINT32_MAX);}
  {Profile p;matched_workload(1);p.report("deferred",48,48);}
+ if(corpus){REQUIRE(std::fclose(corpus)==0);std::printf("PASS Stage582 save envelope corpus records=%u\n",corpus_records);}
 
 }

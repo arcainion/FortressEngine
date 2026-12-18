@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.63 — Nested save-envelope allocation optimization
+
+**PARENT STAGE582 BOTH COMPILERS PASS / LOCAL GCC 64.584% SAVE-BODY REDUCTION / 61.681% TOTAL TRAFFIC REDUCTION / 706 BYTE-IDENTICAL CHECKPOINTS / 369 SAVE-ALLOCATION FAULTS PASS / 27 LINKED NATIVE TESTS + 7 ABI CONSUMERS PASS / FULL CI PENDING.** 66 nested wrappers reserve complete envelope and checksum capacity with checked arithmetic, preserving canonical format and atomic caller publication. [Engineering report](ENGINEERING_V35_8D4D2I_63.md).
+
+---
+
 # Current v0.35.8d.4d.2i.62 — Exclusive native allocation phase attribution
 
 **PARENT STAGE582 BOTH COMPILERS PASS / LOCAL GCC FOUR EXCLUSIVE PROFILE MODES PASS / 95.50% SAVE-BODY ALLOCATION TRAFFIC / 328 DUE BACKUPS + 76 DEFERRALS / MATCHED DISABLED, AMPLE AND FORCED-DEFERRED POLICIES / ZERO RESIDUAL / CI PENDING.** Serialization dominates cumulative requested bytes independently of scheduler activation. Production unchanged; next target measured nested-envelope allocation reduction. [Engineering report](ENGINEERING_V35_8D4D2I_62.md).
