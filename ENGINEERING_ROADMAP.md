@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.60 — Automatic physical contention under resource pressure
+
+**PARENT STAGE582 CLANG/MSVC PASS / LOCAL GCC LINKED 199 PAIRED TICKS / 24 WORKERS / 6 COMPLETE + 1 CANCELLED / 8 PHYSICAL MEMBERS / 101 ACTIVE DEFERRALS / 12 COLD RELOADS / SCOPED PROCESS, CHECKPOINT AND JOURNAL LIMITS PASS / CI PENDING.** Delayed supply, atomic cancellation, rejected-operation rollback, fresh retry and two stage migrations. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_60.md).
+
+---
+
 # Current v0.35.8d.4d.2i.59 — Scaled multi-group automatic construction contention
 
 **PARENT STAGE582 CLANG/MSVC NATIVE AND MANAGED PASS / LOCAL GCC LINKED 232 PAIRED TICKS / 16 WORKERS / 7 PROJECTS / 8 PHYSICAL MEMBERS / 3 RECIPES / 4 MIGRATIONS / 14 COLD RELOADS / CI PENDING.** Atomic multi-stage acquisition, dependency joins, nonpreemptive priority handover and distinct original kits. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_59.md).
