@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.64 — Reusable per-save serialization workspace
+
+**PARENT 92/92 WORKFLOWS PASS / LOCAL GCC 92.857% FURTHER SAVE REDUCTION / 81.962% TOTAL TRAFFIC REDUCTION / 706 EXACT RAW CHECKPOINTS / 4,194,304-CELL MAXIMUM SAVE 92.267% TRAFFIC REDUCTION AND 20.408% PEAK REDUCTION / FULL CI PENDING.** One pre-reserved base image and reusable metadata prefix, no persistent scratch, atomic caller publication; 33 representative allocation faults, 27 linked native tests and seven ABI consumers pass. [Engineering report](ENGINEERING_V35_8D4D2I_64.md).
+
+---
+
 # Current v0.35.8d.4d.2i.63 — Nested save-envelope allocation optimization
 
 **PARENT STAGE582 BOTH COMPILERS PASS / LOCAL GCC 64.584% SAVE-BODY REDUCTION / 61.681% TOTAL TRAFFIC REDUCTION / 706 BYTE-IDENTICAL CHECKPOINTS / 369 SAVE-ALLOCATION FAULTS PASS / 27 LINKED NATIVE TESTS + 7 ABI CONSUMERS PASS / FULL CI PENDING.** 66 nested wrappers reserve complete envelope and checksum capacity with checked arithmetic, preserving canonical format and atomic caller publication. [Engineering report](ENGINEERING_V35_8D4D2I_63.md).

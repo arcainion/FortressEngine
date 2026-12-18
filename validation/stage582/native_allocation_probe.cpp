@@ -286,7 +286,57 @@ struct Profile {
   std::printf("PASS Stage582 native allocation phase profile workload=%s allocations=%zu requested_bytes=%zu peak_increment_bytes=%zu due_backups=%u automatic_boundaries=%u deferred=%u residual_bytes=0\n",label,calls,bytes,meter::peak-start_live,backups,boundaries,deferred);
  }
 };
+// Maximum supported world, populated and deep save feature stack. The
+// preallocated caller destination and world are excluded from incremental
+// save-body peak. Two identical saves of the same live world, then a cold
+// roundtrip, are compared to the raw first save in fixed-size file chunks.
+// No large corpus copy or extra temporary vector is part of the measurement.
+static void match_maximum_file(const char* path,const uint8_t* data,uint32_t size){
+ auto f=std::fopen(path,"rb");REQUIRE(f);
+ uint8_t chunk[65536];
+ for(size_t at=0;at<size;){
+  const auto n=std::min<size_t>(sizeof(chunk),size-at);
+  REQUIRE(std::fread(chunk,1,n,f)==n&&std::equal(chunk,chunk+n,data+at));at+=n;
+ }
+ REQUIRE(std::fgetc(f)==EOF&&!std::ferror(f)&&std::fclose(f)==0);
+}
+static void maximum_save_contract(const char* path){
+ const auto initial_live=meter::live;
+ DFConfig config{256,256,64,4,42};
+ Owner world(df_create(&config),df_destroy);REQUIRE(world);
+ prepare_public(world.get());
+ uint32_t n=0;REQUIRE(!df_save_size(world.get(),&n)&&n>100u*1024u*1024u&&n<256u*1024u*1024u);
+ std::vector<uint8_t> out(size_t(n)+2,0xa5);
+ auto live=meter::live;
+ REQUIRE(df_save(world.get(),out.data()+1,n-1)==-1&&meter::live==live);
+ REQUIRE(std::all_of(out.begin(),out.end(),[](uint8_t b){return b==0xa5;}));
+ size_t bytes=0,peak=0,allocations=0,frees=0;
+ constexpr size_t limit=1024ull*1024ull*1024ull;
+ for(unsigned run=0;run<2;++run){
+  const auto before=meter::live,total=meter::total,calls=meter::calls,releases=meter::releases;
+  meter::peak=before;
+  REQUIRE(!df_save(world.get(),out.data()+1,n));
+  REQUIRE(meter::live==before&&meter::calls-calls==meter::releases-releases&&meter::peak-before<=limit);
+  bytes+=meter::total-total;allocations+=meter::calls-calls;frees+=meter::releases-releases;
+  peak=std::max(peak,meter::peak-before);
+  REQUIRE(out.front()==0xa5&&out.back()==0xa5);
+  if(!run){
+   auto f=std::fopen(path,"wb");REQUIRE(f&&std::fwrite(out.data()+1,1,n,f)==n&&std::fclose(f)==0);
+  }else match_maximum_file(path,out.data()+1,n);
+ }
+ world.reset();
+ world.reset(df_load(out.data()+1,n));REQUIRE(world);
+ uint32_t cold_size=0;REQUIRE(!df_save_size(world.get(),&cold_size)&&cold_size==n);
+ std::fill(out.begin()+1,out.end()-1,0x5a);
+ const auto cold_live=meter::live;
+ REQUIRE(!df_save(world.get(),out.data()+1,n)&&meter::live==cold_live&&out.front()==0xa5&&out.back()==0xa5);
+ match_maximum_file(path,out.data()+1,n);
+ world.reset();std::vector<uint8_t>().swap(out);
+ REQUIRE(meter::live==initial_live&&allocations==frees&&bytes>0);
+ std::printf("PASS Stage582 maximum save workspace cells=4194304 population=4 save_bytes=%u runs=2 requested_bytes=%zu allocations=%zu frees=%zu peak_increment_bytes=%zu limit_bytes=%zu residual_bytes=0 short_buffer=1 canaries=1 repeat_exact=1 cold_roundtrip=1\n",n,bytes,allocations,frees,peak,limit);
+}
 int main(int argc,char** argv){
+ if(argc==3&&std::strcmp(argv[1],"--maximum")==0){maximum_save_contract(argv[2]);return 0;}
  REQUIRE(argc==1||argc==2);
  if(argc==2){corpus=std::fopen(argv[1],"wb");REQUIRE(corpus);}
  legacy_save_contract();

@@ -15,8 +15,8 @@ import subprocess
 import sys
 import zipfile
 
-PARENT = "cb512d7b4f0630378ae698097ec075271cd8982f"
-PARENT_SOURCE = "95da32f59390f365776cc30ce38a7180943e8183"
+PARENT = "62599d3f861cbd5e51a3be982c8e615f76330a38"
+PARENT_SOURCE = "470496cfc35825f1fb305a1854aac7f31bd620c4"
 MODES = ("full_two_runs", "disabled", "ample", "deferred")
 PHASES = ("other", "save_size", "save_buffer", "save", "load",
           "ordinary_tick", "due_rollback_prepare", "automatic_boundary",
@@ -125,7 +125,7 @@ def compare(parent_log, candidate_log, parent_corpus, candidate_corpus):
         old = original[mode, "save"]["requested_bytes"]
         new = revised[mode, "save"]["requested_bytes"]
         before, after = old_summaries[mode], new_summaries[mode]
-        require(old > 0 and 100 * new <= 70 * old, f"{mode}: save reduction below 30%")
+        require(old > 0 and 100 * new <= 60 * old, f"{mode}: save reduction below 40%")
         require(after["requested_bytes"] < before["requested_bytes"], f"{mode}: total traffic")
         require(after["peak_increment_bytes"] <= before["peak_increment_bytes"], f"{mode}: peak increased")
         require(all(after[k] == before[k] for k in
@@ -134,7 +134,49 @@ def compare(parent_log, candidate_log, parent_corpus, candidate_corpus):
               f"reduction_percent={(1-new/old)*100:.3f} "
               f"parent_peak={before['peak_increment_bytes']} candidate_peak={after['peak_increment_bytes']}")
     print("PASS Stage582 nested save envelope optimization modes=4 byte_identical=706 "
-          "min_save_reduction_percent=30 peak_nonincrease=1")
+          "min_save_reduction_percent=40 peak_nonincrease=1")
+
+
+def maximum_receipt(log):
+    lines = [line for line in log.read_text(encoding="utf-8-sig").splitlines()
+             if line.startswith("PASS Stage582 maximum save workspace ")]
+    require(len(lines) == 1, "missing or duplicate maximum workspace receipt")
+    result = numbers(lines[0])
+    for key, expected in dict(cells=4194304, population=4, runs=2, residual_bytes=0,
+                              short_buffer=1, canaries=1, repeat_exact=1,
+                              cold_roundtrip=1, limit_bytes=1024**3).items():
+        require(result[key] == expected, f"maximum receipt: {key}")
+    require(100*1024**2 < result["save_bytes"] < 256*1024**2, "maximum save size")
+    require(0 < result["peak_increment_bytes"] <= result["limit_bytes"] and
+            result["allocations"] == result["frees"] > 0, "maximum allocation bound")
+    return result
+
+
+def compare_maximum(parent_log, candidate_log, parent_image, candidate_image):
+    before, after = maximum_receipt(parent_log), maximum_receipt(candidate_log)
+    size = before["save_bytes"]
+    require(size == after["save_bytes"] == parent_image.stat().st_size ==
+            candidate_image.stat().st_size, "maximum raw save length")
+    digest = hashlib.sha256()
+    compared = 0
+    with parent_image.open("rb") as a, candidate_image.open("rb") as b:
+        while True:
+            x, y = a.read(1024**2), b.read(1024**2)
+            require(x == y, f"maximum save bytes differ at chunk offset {compared}")
+            if not x:
+                break
+            digest.update(x)
+            compared += len(x)
+    require(compared == size, "maximum raw save incomplete")
+    old, new = before["requested_bytes"], after["requested_bytes"]
+    require(old > 0 and 100*new <= 60*old, "maximum save reduction below 40%")
+    require(after["peak_increment_bytes"] <= before["peak_increment_bytes"], "maximum peak increased")
+    print(f"maximum exact raw checkpoint bytes={size} sha256={digest.hexdigest()} "
+          f"parent_requested_bytes={old} candidate_requested_bytes={new} "
+          f"reduction_percent={(1-new/old)*100:.3f} "
+          f"parent_peak={before['peak_increment_bytes']} candidate_peak={after['peak_increment_bytes']}")
+    print("PASS Stage582 maximum save workspace comparison byte_identical=1 "
+          "min_save_reduction_percent=40 peak_nonincrease=1")
 
 
 if __name__ == "__main__":
@@ -142,5 +184,7 @@ if __name__ == "__main__":
         prepare(Path(sys.argv[2]))
     elif len(sys.argv) == 6 and sys.argv[1] == "compare":
         compare(*map(Path, sys.argv[2:]))
+    elif len(sys.argv) == 6 and sys.argv[1] == "compare-maximum":
+        compare_maximum(*map(Path, sys.argv[2:]))
     else:
-        raise SystemExit("prepare DEST | compare PARENT_LOG CANDIDATE_LOG PARENT_CORPUS CANDIDATE_CORPUS")
+        raise SystemExit("prepare DEST | compare PARENT_LOG CANDIDATE_LOG PARENT_CORPUS CANDIDATE_CORPUS | compare-maximum PARENT_LOG CANDIDATE_LOG PARENT_IMAGE CANDIDATE_IMAGE")

@@ -53,6 +53,10 @@ jobs:
           evidence/save-parent-probe build/parent.corpus | tee evidence/save-parent-allocation.log
           python3 validation/stage582/save_envelope_compare.py compare evidence/save-parent-allocation.log evidence/native-allocation.log build/parent.corpus build/candidate.corpus | tee evidence/save-envelope-comparison.log
           grep -F 'PASS Stage582 nested save envelope optimization ' evidence/save-envelope-comparison.log
+          evidence/native-allocation-probe --maximum build/candidate.max | tee evidence/candidate-max-save.log
+          evidence/save-parent-probe --maximum build/parent.max | tee evidence/parent-max-save.log
+          python3 validation/stage582/save_envelope_compare.py compare-maximum evidence/parent-max-save.log evidence/candidate-max-save.log build/parent.max build/candidate.max | tee evidence/maximum-save-comparison.log
+          grep -F 'PASS Stage582 maximum save workspace comparison ' evidence/maximum-save-comparison.log
           grep -F 'PASS Stage582 native ordinary allocation scope ' evidence/native-allocation.log
           for profile in full_two_runs disabled ample deferred; do
             grep -F "PASS Stage582 native allocation phase profile workload=$profile " evidence/native-allocation.log
@@ -119,6 +123,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Pinned save parent workload failed' }
           python validation/stage582/save_envelope_compare.py compare evidence/save-parent-allocation.log evidence/native-allocation.log build/parent.corpus build/candidate.corpus | Tee-Object evidence/save-envelope-comparison.log
           if ($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath evidence/save-envelope-comparison.log -SimpleMatch 'PASS Stage582 nested save envelope optimization ' -Quiet)) { throw 'Save-envelope comparison failed' }
+          & evidence/native-allocation-probe.exe --maximum build/candidate.max | Tee-Object evidence/candidate-max-save.log
+          if ($LASTEXITCODE -ne 0) { throw 'Maximum candidate save workspace failed' }
+          & evidence/save-parent-probe.exe --maximum build/parent.max | Tee-Object evidence/parent-max-save.log
+          if ($LASTEXITCODE -ne 0) { throw 'Maximum parent save workspace failed' }
+          python validation/stage582/save_envelope_compare.py compare-maximum evidence/parent-max-save.log evidence/candidate-max-save.log build/parent.max build/candidate.max | Tee-Object evidence/maximum-save-comparison.log
+          if ($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath evidence/maximum-save-comparison.log -SimpleMatch 'PASS Stage582 maximum save workspace comparison ' -Quiet)) { throw 'Maximum save workspace comparison failed' }
           python validation/stage579/abi_consumer.py $dll | Tee-Object evidence/legacy-579.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $env:PATH=(Resolve-Path build/Release).Path + ';' + $env:PATH
