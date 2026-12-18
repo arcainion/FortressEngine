@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.58 — Managed world ownership and sustained automatic contention
+
+**PARENT STAGE582 BOTH COMPILERS PASS / LOCAL GCC LINKED 245 PAIRED TICKS / 4 PHYSICAL COMPLETIONS / 2 EXPLICIT MIGRATIONS / 15 COLD RELOADS / MANAGED AND CROSS-PLATFORM CI PENDING.** Component preloaded-world ownership and destruction guards; new mandatory host component lifecycle and sustained contention gates. Native production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_58.md).
+
+---
+
 # Current v0.35.8d.4d.2i.57 — Independent automatic scheduler ABI history qualification
 
 **PARENT 92/92 WORKFLOWS PASS / STAGE593 68/68 MODES PASS / 313 LINKED EXPORTS / LOCAL GCC LINKED HISTORY, TYPED AND LEGACY ABI GATES PASS / CROSS-PLATFORM CI PENDING.** New mandatory independent 4096-record public ABI history, malformed-input, buffer and canonical replay checks. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_57.md).

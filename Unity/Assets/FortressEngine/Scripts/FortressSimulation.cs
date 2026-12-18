@@ -7,14 +7,15 @@ namespace FortressEngine {
  [SerializeField] bool geologicalTerrain=false;
  public uint GenerationProfile { get; private set; }
  [SerializeField] bool paused;
- IntPtr world; double accumulator; public Native.Dwarf[] Dwarves {get;private set;}
+ IntPtr world; bool destroyed; double accumulator; public Native.Dwarf[] Dwarves {get;private set;}
  public Native.Tile[] Layer {get;private set;} public Native.Stats Stats {get;private set;}
  public int ViewLevel {get;private set;} public int Levels => levels; public int WorldGeneration {get;private set;} public int Width => width; public int Height => height;
  public event Action SnapshotChanged;
- void Start(){try {if(Native.df_abi_version()!=1||Native.df_feature_version()<3)throw new Exception("ABI mismatch");var c=new Native.Config{width=width,height=height,levels=levels,dwarves=population,seed=seed};if(geologicalTerrain&&Native.df_feature_version()<22)throw new Exception("Geological profile requires engine v0.22");world=geologicalTerrain?Native.df_create_profile(ref c,1):Native.df_create(ref c);GenerationProfile=geologicalTerrain?1u:0u;if(world==IntPtr.Zero)throw new Exception("Native world creation failed");Dwarves=new Native.Dwarf[population];Layer=new Native.Tile[width*height];ViewLevel=levels/2;Refresh();}catch(Exception e){Debug.LogException(e,this);enabled=false;}}
+ void Start(){if(destroyed||world!=IntPtr.Zero)return;try {if(Native.df_abi_version()!=1||Native.df_feature_version()<3)throw new Exception("ABI mismatch");var c=new Native.Config{width=width,height=height,levels=levels,dwarves=population,seed=seed};if(geologicalTerrain&&Native.df_feature_version()<22)throw new Exception("Geological profile requires engine v0.22");world=geologicalTerrain?Native.df_create_profile(ref c,1):Native.df_create(ref c);GenerationProfile=geologicalTerrain?1u:0u;if(world==IntPtr.Zero)throw new Exception("Native world creation failed");Dwarves=new Native.Dwarf[population];Layer=new Native.Tile[width*height];ViewLevel=levels/2;Refresh();}catch(Exception e){Debug.LogException(e,this);enabled=false;}}
  void Update(){if(paused||world==IntPtr.Zero)return;accumulator+=Time.unscaledDeltaTime;uint n=(uint)Math.Min(8,Math.Floor(accumulator*10));if(n==0)return;if(Native.df_step(world,n)!=0){paused=true;Debug.LogError("Native simulation failed; reset required",this);return;}accumulator-=n*0.1;Refresh();}
  // Explicit opt-in after caller enables construction prerequisites at tick
  // zero. No implicit feature setup or automatic mutation during Start/Load.
+ public int EnableConstructionProjects(){int rc=ConstructionProjects.Enable(world);if(rc==0)Refresh();return rc;}
  public int EnableAutomaticSharedStaging(){int rc=AutomaticConstructionScheduler.Enable(world);if(rc==0)Refresh();return rc;}
  public int ConfigureAutomaticSharedScheduler(uint period,uint initial,uint ceiling){int rc=AutomaticConstructionScheduler.Configure(world,period,initial,ceiling);if(rc==0)Refresh();return rc;}
  public int SetAutomaticSharedLifecycle(bool enabled){int rc=AutomaticConstructionScheduler.SetLifecycle(world,enabled);if(rc==0)Refresh();return rc;}
@@ -289,7 +290,7 @@ namespace FortressEngine {
  public Native.Point[] CopyWorkshops(){if(!ConstructionReady())return Array.Empty<Native.Point>();int n=Native.df_copy_workshops(world,null,0);if(n<0)throw new Exception("Workshop count failed");var result=new Native.Point[n];if(Native.df_copy_workshops(world,result,n)!=n)throw new Exception("Workshop copy failed");return result;}
  public int Produce(int recipe,int quantity)=>world==IntPtr.Zero?-1:Native.df_queue_production(world,recipe,quantity);
  public byte[] SaveState(){if(world==IntPtr.Zero||Native.df_save_size(world,out uint n)!=0)throw new Exception("Save size failed");var data=new byte[checked((int)n)];if(Native.df_save(world,data,n)!=0)throw new Exception("Save failed");return data;}
- public bool LoadState(byte[] data){if(data==null)return false;var candidate=Native.df_load(data,(uint)data.Length);if(candidate==IntPtr.Zero)return false;
+ public bool LoadState(byte[] data){if(destroyed||data==null)return false;var candidate=Native.df_load(data,(uint)data.Length);if(candidate==IntPtr.Zero)return false;
  Native.Dwarf[] dwarves;Native.Tile[] layer;Native.Config c;
  try{if(Native.df_get_config(candidate,out c)!=0)throw new Exception("Config failed");dwarves=new Native.Dwarf[c.dwarves];layer=new Native.Tile[c.width*c.height];}catch{Native.df_destroy(candidate);throw;}
  if(world!=IntPtr.Zero)Native.df_destroy(world);world=candidate;GenerationProfile=0;if(Native.df_feature_version()>=22&&Native.df_get_generation_profile(world,out uint profile)==0)GenerationProfile=profile;geologicalTerrain=GenerationProfile==1;WorldGeneration++;width=c.width;height=c.height;levels=c.levels;population=c.dwarves;seed=c.seed;Dwarves=dwarves;Layer=layer;ViewLevel=Math.Min(ViewLevel,levels-1);accumulator=0;Refresh();return true;}
@@ -303,7 +304,7 @@ namespace FortressEngine {
  public byte[] BeginReplay(){var checkpoint=SaveState();if(Native.df_journal_begin(world)!=0)throw new Exception("Journal start failed");return checkpoint;}
  public Native.Command[] CopyJournal(){int n=Native.df_journal_count(world);if(n<0)throw new Exception("Journal unavailable");var commands=new Native.Command[n];if(Native.df_journal_copy(world,commands,n)!=n)throw new Exception("Journal copy failed");return commands;}
  void Refresh(){if(Native.df_copy_layer(world,ViewLevel,Layer,Layer.Length)<0||Native.df_copy_dwarves(world,Dwarves,Dwarves.Length)<0||Native.df_get_stats(world,out var stats)!=0){paused=true;throw new Exception("Snapshot failed");}Stats=stats;SnapshotChanged?.Invoke();}
- void OnDestroy(){if(world!=IntPtr.Zero){Native.df_destroy(world);world=IntPtr.Zero;}}
+ void OnDestroy(){destroyed=true;var old=world;world=IntPtr.Zero;if(old!=IntPtr.Zero)Native.df_destroy(old);}
  public static Vector3 UnityPosition(Native.Dwarf d)=>new Vector3(d.x,d.z,d.y);
  }
 }

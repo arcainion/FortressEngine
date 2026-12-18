@@ -7,6 +7,7 @@ on:
       - 'include/**'
       - 'Unity/Assets/FortressEngine/Scripts/FortressNative.cs'
       - 'Unity/Assets/FortressEngine/Scripts/ConstructionProjects.cs'
+      - 'Unity/Assets/FortressEngine/Scripts/FortressSimulation.cs'
       - 'validation/platform/**'
       - 'validation/stage582/**'
       - '.github/workflows/stage582-qualification.yml'
@@ -37,10 +38,13 @@ jobs:
           python3 validation/stage582/abi_consumer.py "$PWD/build/libFortressEngine.so" | tee evidence/project-abi.log
           python3 validation/stage582/automatic_abi_consumer.py "$PWD/build/libFortressEngine.so" | tee evidence/automatic-abi.log
           grep -F 'PASS Stage582 automatic ABI history ' evidence/automatic-abi.log
+          python3 validation/stage582/automatic_contention_consumer.py "$PWD/build/libFortressEngine.so" | tee evidence/automatic-contention.log
+          grep -F 'PASS Stage582 sustained automatic contention ' evidence/automatic-contention.log
           python3 validation/stage579/abi_consumer.py "$PWD/build/libFortressEngine.so" | tee evidence/legacy-579.log
           LD_LIBRARY_PATH="$PWD/build" dotnet run --project validation/stage582/TypedSmoke.csproj -c Release | tee evidence/managed.log
           grep -F 'PASS Stage582 managed typed wrapper ' evidence/managed.log
           grep -F 'PASS Stage582 managed automatic scheduler ' evidence/managed.log
+          grep -F 'PASS Stage582 managed component lifecycle ' evidence/managed.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -75,12 +79,15 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python validation/stage582/automatic_abi_consumer.py $dll | Tee-Object evidence/automatic-abi.log
           if ($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath evidence/automatic-abi.log -SimpleMatch 'PASS Stage582 automatic ABI history ' -Quiet)) { throw 'Automatic ABI history failed' }
+          python validation/stage582/automatic_contention_consumer.py $dll | Tee-Object evidence/automatic-contention.log
+          if ($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath evidence/automatic-contention.log -SimpleMatch 'PASS Stage582 sustained automatic contention ' -Quiet)) { throw 'Automatic contention failed' }
           python validation/stage579/abi_consumer.py $dll | Tee-Object evidence/legacy-579.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $env:PATH=(Resolve-Path build/Release).Path + ';' + $env:PATH
           dotnet run --project validation/stage582/TypedSmoke.csproj -c Release | Tee-Object evidence/managed.log
           if ($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath evidence/managed.log -SimpleMatch 'PASS Stage582 managed typed wrapper ' -Quiet)) { throw 'Managed wrapper failed' }
           if (-not (Select-String -LiteralPath evidence/managed.log -SimpleMatch 'PASS Stage582 managed automatic scheduler ' -Quiet)) { throw 'Managed automatic scheduler failed' }
+          if (-not (Select-String -LiteralPath evidence/managed.log -SimpleMatch 'PASS Stage582 managed component lifecycle ' -Quiet)) { throw 'Managed component lifecycle failed' }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

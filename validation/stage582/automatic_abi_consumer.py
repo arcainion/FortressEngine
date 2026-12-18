@@ -283,9 +283,10 @@ def run(w):
             destroy(q)
     print('PASS Stage582 automatic ABI history projects=128 requests=4096 malformed=PASS canaries=PASS overflow=PASS policy=PASS checkpoint_replay=PASS')
 
-world = create(C.byref(Config(48,48,8,4,42)))
-assert world
-try:
-    run(world)
-finally:
-    destroy(world)
+if __name__ == "__main__":
+    world = create(C.byref(Config(48,48,8,4,42)))
+    assert world
+    try:
+        run(world)
+    finally:
+        destroy(world)
