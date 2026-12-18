@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.62 — Exclusive native allocation phase attribution
+
+**PARENT STAGE582 BOTH COMPILERS PASS / LOCAL GCC FOUR EXCLUSIVE PROFILE MODES PASS / 95.50% SAVE-BODY ALLOCATION TRAFFIC / 328 DUE BACKUPS + 76 DEFERRALS / MATCHED DISABLED, AMPLE AND FORCED-DEFERRED POLICIES / ZERO RESIDUAL / CI PENDING.** Serialization dominates cumulative requested bytes independently of scheduler activation. Production unchanged; next target measured nested-envelope allocation reduction. [Engineering report](ENGINEERING_V35_8D4D2I_62.md).
+
+---
+
 # Current v0.35.8d.4d.2i.61 — Multi-wave construction recovery and scoped native allocation
 
 **PARENT STAGE582 BOTH COMPILERS PASS / LOCAL GCC 377 PAIRED TICKS / 32 WORKERS / 7 COMPLETE + 3 CANCELLED / 10 PHYSICAL MEMBERS / 17 PARTIAL CANCEL REJECTIONS / 23 COLD RELOADS / NATIVE ORDINARY ALLOCATION RESIDUAL ZERO / CI PENDING.** Explicit dependency-chain recovery, split-stage atomic handover, three supply waves after initial kit, scoped live allocation limit and high cumulative request traffic measured. Production unchanged. [Engineering report](ENGINEERING_V35_8D4D2I_61.md).
