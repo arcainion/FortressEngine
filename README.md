@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.67 — Ordinary tick copy-on-write terrain allocation optimization
+
+**LOCAL GCC 94.018% ORDINARY-TICK TRAFFIC REDUCTION / 18.147% TOTAL TRAFFIC REDUCTION / 752 NON-MUTATING CHUNK DETACHMENTS ELIMINATED / 745 BYTE-IDENTICAL CHECKPOINTS / HISTORICAL ROLLBACK AND MAXIMUM SAVE GATES PASS / FULL CI PENDING.** Const-only terrain queries preserve actual mutation and rollback isolation; exclusive tick/replay allocation receipts, independently calibrated history allocation signature, 35 linked native tests and seven ABI consumers pass. Parent MSVC history signature correction and Windows full-native rerun pending qualification. [Engineering report](ENGINEERING_V35_8D4D2I_67.md).
+
+---
+
 # Current v0.35.8d.4d.2i.66 — Due-tick history reserve rollback optimization
 
 **PARENT 92/92 WORKFLOWS PASS / LOCAL GCC 93.526% DUE-ROLLBACK TRAFFIC REDUCTION / 55.869% TOTAL TRAFFIC REDUCTION / 745 BYTE-IDENTICAL CHECKPOINTS / MAXIMUM SAVE NONREGRESSION / FULL CI PENDING.** Reuse live history capacity on nonthrowing restore while independently copying actual authoritative records; real append/near-full/full history rollback and allocation-free retry, 35 linked native and five history regressions pass. [Engineering report](ENGINEERING_V35_8D4D2I_66.md).

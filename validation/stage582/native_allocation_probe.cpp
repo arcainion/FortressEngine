@@ -17,9 +17,15 @@ namespace meter {
  struct Traffic {std::size_t calls=0,bytes=0;};
  static Traffic phases[phase_count]{};
  static Phase phase=other;
+ constexpr unsigned tick_part_count=10;
+ static unsigned tick_part=0;
+ static Traffic tick_parts[tick_part_count]{},replay_parts[tick_part_count]{};
  // Exact reservation-size signature, scoped only to observed due backups.
  // Retain an independent predicted byte count from the live ledger.
- static size_t history_request=0,history_expected=0,history_matches=0,history_match_bytes=0,history_copy_bytes=0;
+ // Volatile diagnostic only, so optimized builds observe the requested
+ // signature across the allocator callback rather than caching its value.
+ static volatile size_t history_request=0;
+ static size_t history_expected=0,history_matches=0,history_match_bytes=0,history_copy_bytes=0,history_allocator_overhead=0;
  // One-shot ordinary allocation fault, enabled only in the separate save
  // contract sweep (never in measured profile workloads).
  constexpr std::size_t no_fault=std::numeric_limits<std::size_t>::max();
@@ -29,7 +35,7 @@ namespace meter {
   explicit Scope(Phase p):previous(phase){phase=p;}
   ~Scope(){phase=previous;}
  };
- static void reset_phases(){for(auto& p:phases)p={};history_request=history_expected=history_matches=history_match_bytes=history_copy_bytes=0;}
+ static void reset_phases(){for(auto& p:phases)p={};history_request=history_expected=history_matches=history_match_bytes=history_copy_bytes=0;tick_part=0;for(auto& p:tick_parts)p={};for(auto& p:replay_parts)p={};}
 
  static void* alloc(std::size_t n){
   if(fail_after!=no_fault){if(!fail_after){fail_after=no_fault;throw std::bad_alloc();}--fail_after;}
@@ -37,6 +43,7 @@ namespace meter {
   auto raw=std::malloc(sizeof(Header)+(n?n:1));if(!raw)throw std::bad_alloc();
   auto h=::new(raw) Header{n,magic};
   live+=n;peak=std::max(peak,live);++calls;total+=n;++phases[phase].calls;phases[phase].bytes+=n;
+  if(phase==tick||phase==replay){auto& part=(phase==tick?tick_parts:replay_parts)[tick_part];++part.calls;part.bytes+=n;}
   if(phase==rollback&&history_request&&n==history_request){++history_matches;history_match_bytes+=n;}
   return h+1;
  }
@@ -66,9 +73,30 @@ using meter::Scope;
 // Existing diagnostic hooks are compiled only into this standalone probe.
 // Replay remains inclusive (its internal df_step hooks do not reattribute).
 static bool tracing_step=false;
+static void tick_phase(unsigned p){REQUIRE(p<meter::tick_part_count);meter::tick_part=p;}
 static unsigned backups=0,boundaries=0,deferred=0;
-static void after_backup(){if(tracing_step){REQUIRE(meter::phase==meter::rollback);++backups;meter::phase=meter::tick;}}
-static void before_selection(){if(tracing_step){REQUIRE(meter::phase==meter::tick);++boundaries;meter::phase=meter::selection;}}
+static DFWorld* step_world=nullptr;
+static const DFWorld::ChunkGrid::TileChunk* tick_chunk_before[1024]{};
+static uint64_t tick_revision_before[1024]{};
+static size_t chunk_count=0,unchanged_detaches=0,changed_detaches=0;
+static void reset_chunk_receipts(){unchanged_detaches=changed_detaches=0;chunk_count=0;}
+static void after_backup(){if(tracing_step){
+ REQUIRE(meter::phase==meter::rollback&&step_world);++backups;
+ const auto& grid=step_world->tiles;chunk_count=grid.chunks.size();REQUIRE(chunk_count<=1024);
+ // The outer rollback image pins these payloads until before_selection.
+ for(size_t i=0;i<chunk_count;++i){tick_chunk_before[i]=grid.chunks[i].get();tick_revision_before[i]=grid.revisions[i];}
+ meter::phase=meter::tick;
+}}
+static void before_selection(){if(tracing_step){
+ REQUIRE(meter::phase==meter::tick&&step_world);++boundaries;
+ const auto& grid=step_world->tiles;REQUIRE(grid.chunks.size()==chunk_count);
+ for(size_t i=0;i<chunk_count;++i)if(grid.chunks[i].get()!=tick_chunk_before[i]){
+  const bool unchanged=grid.revisions[i]==tick_revision_before[i]&&
+    !std::memcmp(grid.chunks[i]->data(),tick_chunk_before[i]->data(),DFWorld::ChunkGrid::volume*sizeof(DFTile));
+  if(unchanged)++unchanged_detaches;else ++changed_detaches;
+ }
+ chunk_count=0;meter::phase=meter::selection;
+}}
 static void after_selection(size_t,size_t,bool was_deferred){
  if(tracing_step){REQUIRE(meter::phase==meter::selection);deferred+=was_deferred;meter::phase=meter::tick;}
 }
@@ -81,11 +109,11 @@ static void step_once(DFWorld* w){
  if(due){
   const auto& events=w->structuralEvents;
   REQUIRE(events.size()<events.capacity()&&events.capacity()>=DFWorld::historyLimit);
-  meter::history_request=events.capacity()*sizeof(DFStructuralHistoryEvent);
+  meter::history_request=events.capacity()*sizeof(DFStructuralHistoryEvent)+meter::history_allocator_overhead;
   meter::history_expected+=meter::history_request;
   meter::history_copy_bytes+=events.size()*sizeof(DFStructuralHistoryEvent);
  }
- tracing_step=true;REQUIRE(!df_step(w,1));tracing_step=false;
+ meter::tick_part=0;step_world=w;tracing_step=true;REQUIRE(!df_step(w,1));tracing_step=false;step_world=nullptr;REQUIRE(!meter::tick_part);
  meter::history_request=0;
  REQUIRE(backups-b==unsigned(due)&&boundaries-s==unsigned(due)&&meter::phase==meter::tick);
 }
@@ -94,7 +122,7 @@ static Owner cold_load(const std::vector<uint8_t>& b){
 }
 static bool audited(DFWorld* w){Scope scope(meter::audit);return !df_audit_logistics(w);}
 static Owner replay_world(const std::vector<uint8_t>& origin,const std::vector<DFCommand>& commands,uint32_t tick){
- Scope scope(meter::replay);return Owner(df_replay(origin.data(),uint32_t(origin.size()),commands.data(),int32_t(commands.size()),tick),df_destroy);
+ Scope scope(meter::replay);REQUIRE(!meter::tick_part);Owner result(df_replay(origin.data(),uint32_t(origin.size()),commands.data(),int32_t(commands.size()),tick),df_destroy);REQUIRE(!meter::tick_part);return result;
 }
 // Optional length-framed raw byte corpus. C stdio is outside the ordinary
 // C++ meter, and recording happens after the save-body measurement.
@@ -308,6 +336,38 @@ static void history_rollback_contract(){
  REQUIRE(meter::live==initial_live);
  std::printf("PASS Stage582 due history rollback real_append=1 near_full=1 full=1 indexed=1 noalloc_restore=1 retry=1 residual_bytes=0\n");
 }
+static void calibrate_history_allocation(){
+ // Some STL implementations align large allocations manually and request
+ // extra bytes from operator new. Measure the actual allocator request,
+ // independently of the world snapshot and before measured workloads.
+ constexpr size_t payload=DFWorld::historyLimit*sizeof(DFStructuralHistoryEvent);
+ auto total=meter::total,calls=meter::calls,live=meter::live;
+ {
+  std::vector<DFStructuralHistoryEvent> events;
+  events.reserve(DFWorld::historyLimit);
+  REQUIRE(events.capacity()==DFWorld::historyLimit&&meter::calls-calls==1);
+  const auto requested=meter::total-total;
+  REQUIRE(requested>=payload&&requested-payload<=128);
+  meter::history_allocator_overhead=requested-payload;
+ }
+ REQUIRE(meter::live==live);
+ std::printf("history allocation calibration payload_bytes=%zu requested_bytes=%zu overhead_bytes=%zu allocations=1\n",
+             payload,payload+meter::history_allocator_overhead,meter::history_allocator_overhead);
+}
+static void report_tick_parts(const char* mode){
+ std::printf("tick chunk receipt workload=%s unchanged_detaches=%zu changed_detaches=%zu\n",mode,unchanged_detaches,changed_detaches);
+ static const char* names[]={"outside_tick","setup","structural","rescue","fluid","thermal","growth_planning","worker_preparation","worker_update","final_reconciliation"};
+ static_assert(sizeof(names)/sizeof(*names)==meter::tick_part_count);
+ for(auto phase:{meter::tick,meter::replay}){
+  const auto& parts=phase==meter::tick?meter::tick_parts:meter::replay_parts;
+  size_t bytes=0,calls=0;
+  for(unsigned i=0;i<meter::tick_part_count;++i){
+   bytes+=parts[i].bytes;calls+=parts[i].calls;
+   std::printf("tick subphase workload=%s scope=%s name=%s allocations=%zu requested_bytes=%zu\n",mode,phase==meter::tick?"ordinary":"replay",names[i],parts[i].calls,parts[i].bytes);
+  }
+  REQUIRE(calls==meter::phases[phase].calls&&bytes==meter::phases[phase].bytes);
+ }
+}
 static void report_history(const char* mode){
  std::printf("rollback history signature workload=%s expected_reserve_bytes=%zu matching_allocations=%zu matching_bytes=%zu record_copy_bytes=%zu\n",
           mode,meter::history_expected,meter::history_matches,meter::history_match_bytes,meter::history_copy_bytes);
@@ -376,7 +436,7 @@ static void matched_workload(unsigned credit){
 }
 struct Profile {
  std::size_t start_calls=meter::calls,start_total=meter::total,start_live=meter::live,start_frees=meter::releases;
- Profile(){meter::reset_phases();backups=boundaries=deferred=0;meter::peak=meter::live;}
+ Profile(){meter::reset_phases();reset_chunk_receipts();backups=boundaries=deferred=0;meter::peak=meter::live;}
  void report(const char* label,unsigned due,unsigned expected_deferred){
   static const char* names[]={"other","save_size","save_buffer","save","load","ordinary_tick","due_rollback_prepare","automatic_boundary","audit","replay_inclusive"};
   static_assert(sizeof(names)/sizeof(*names)==meter::phase_count);
@@ -391,7 +451,7 @@ struct Profile {
   if(expected_deferred!=UINT32_MAX)REQUIRE(deferred==expected_deferred);
   REQUIRE(meter::phases[meter::save_buffer].bytes>0&&meter::phases[meter::save].bytes>0&&meter::phases[meter::load].bytes>0&&meter::phases[meter::replay].bytes>0);
   REQUIRE(bool(meter::phases[meter::rollback].calls)==bool(due));
-  report_history(label);
+  report_history(label);report_tick_parts(label);
   std::printf("PASS Stage582 native allocation phase profile workload=%s allocations=%zu requested_bytes=%zu peak_increment_bytes=%zu due_backups=%u automatic_boundaries=%u deferred=%u residual_bytes=0\n",label,calls,bytes,meter::peak-start_live,backups,boundaries,deferred);
  }
 };
@@ -448,8 +508,10 @@ int main(int argc,char** argv){
  if(argc==3&&std::strcmp(argv[1],"--maximum")==0){maximum_save_contract(argv[2]);return 0;}
  REQUIRE(argc==1||argc==2);
  if(argc==2){corpus=std::fopen(argv[1],"wb");REQUIRE(corpus);}
+ calibrate_history_allocation();
  legacy_save_contract();
  {auto file=corpus;corpus=nullptr;history_rollback_contract();corpus=file;}
+ global_shared_tick_phase_probe=tick_phase;
  global_shared_due_backup_probe=after_backup;
  global_shared_due_probe=before_selection;
  global_shared_auto_work_probe=after_selection;
@@ -459,7 +521,7 @@ int main(int argc,char** argv){
  workload();
  auto baseline=meter::live,begin_calls=meter::calls,begin_frees=meter::releases,begin_total=meter::total;
  meter::peak=baseline;
- meter::reset_phases();backups=boundaries=deferred=0;
+ meter::reset_phases();reset_chunk_receipts();backups=boundaries=deferred=0;
  constexpr std::size_t max_delta=64u*1024u*1024u;
  for(int run=0;run<2;++run){workload();REQUIRE(meter::live==baseline&&meter::peak-baseline<=max_delta);}
  REQUIRE(meter::calls>begin_calls&&meter::calls-begin_calls==meter::releases-begin_frees);
@@ -469,7 +531,7 @@ int main(int argc,char** argv){
  REQUIRE(full_calls==meter::calls-begin_calls&&full_bytes==meter::total-begin_total);
  // The full lifecycle workload includes 328 independently observed due ticks.
  REQUIRE(backups==328&&boundaries==328);
- report_history("full_two_runs");
+ report_history("full_two_runs");report_tick_parts("full_two_runs");
  static const char* full_names[]={"other","save_size","save_buffer","save","load","ordinary_tick","due_rollback_prepare","automatic_boundary","audit","replay_inclusive"};
  for(unsigned i=0;i<meter::phase_count;++i)std::printf("phase workload=full_two_runs name=%s allocations=%zu requested_bytes=%zu\n",full_names[i],meter::phases[i].calls,meter::phases[i].bytes);
  std::printf("PASS Stage582 native allocation phase profile workload=full_two_runs allocations=%zu requested_bytes=%zu due_backups=%u automatic_boundaries=%u deferred=%u residual_bytes=0\n",full_calls,full_bytes,backups,boundaries,deferred);

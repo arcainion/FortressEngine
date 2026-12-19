@@ -52,7 +52,12 @@ jobs:
           clang++ -std=c++17 -DDF_BUILD -Ibuild/save-parent/include -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize build/save-parent/validation/stage582/native_allocation_probe.cpp -o evidence/save-parent-probe
           evidence/save-parent-probe build/parent.corpus | tee evidence/save-parent-allocation.log
           python3 validation/stage582/save_envelope_compare.py compare evidence/save-parent-allocation.log evidence/native-allocation.log build/parent.corpus build/candidate.corpus | tee evidence/save-envelope-comparison.log
-          grep -F 'PASS Stage582 due rollback optimization ' evidence/save-envelope-comparison.log
+          grep -F 'PASS Stage582 ordinary tick optimization ' evidence/save-envelope-comparison.log
+          python3 validation/stage582/save_envelope_compare.py prepare-rollback build/rollback-parent | tee evidence/rollback-parent-source.log
+          clang++ -std=c++17 -DDF_BUILD -Ibuild/rollback-parent/include -O1 -DNDEBUG -w -fno-inline-functions -fno-vectorize -fno-slp-vectorize build/rollback-parent/validation/stage582/native_allocation_probe.cpp -o evidence/rollback-parent-probe
+          evidence/rollback-parent-probe build/rollback-parent.corpus | tee evidence/rollback-parent-allocation.log
+          python3 validation/stage582/save_envelope_compare.py compare-rollback evidence/rollback-parent-allocation.log evidence/save-parent-allocation.log build/rollback-parent.corpus build/parent.corpus | tee evidence/rollback-comparison.log
+          grep -F 'PASS Stage582 due rollback optimization ' evidence/rollback-comparison.log
           evidence/native-allocation-probe --maximum build/candidate.max | tee evidence/candidate-max-save.log
           evidence/save-parent-probe --maximum build/parent.max | tee evidence/parent-max-save.log
           python3 validation/stage582/save_envelope_compare.py compare-maximum evidence/parent-max-save.log evidence/candidate-max-save.log build/parent.max build/candidate.max | tee evidence/maximum-save-comparison.log
@@ -122,7 +127,15 @@ jobs:
           & evidence/save-parent-probe.exe build/parent.corpus | Tee-Object evidence/save-parent-allocation.log
           if ($LASTEXITCODE -ne 0) { throw 'Pinned save parent workload failed' }
           python validation/stage582/save_envelope_compare.py compare evidence/save-parent-allocation.log evidence/native-allocation.log build/parent.corpus build/candidate.corpus | Tee-Object evidence/save-envelope-comparison.log
-          if ($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath evidence/save-envelope-comparison.log -SimpleMatch 'PASS Stage582 due rollback optimization ' -Quiet)) { throw 'Save-envelope comparison failed' }
+          if ($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath evidence/save-envelope-comparison.log -SimpleMatch 'PASS Stage582 ordinary tick optimization ' -Quiet)) { throw 'Tick comparison failed' }
+          python validation/stage582/save_envelope_compare.py prepare-rollback build/rollback-parent | Tee-Object evidence/rollback-parent-source.log
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned rollback parent extraction failed' }
+          cl /std:c++17 /EHsc /O1 /DNDEBUG /MD /bigobj /DDF_BUILD /Ibuild/rollback-parent/include build/rollback-parent/validation/stage582/native_allocation_probe.cpp /Foevidence/rollback-parent-probe.obj /Feevidence/rollback-parent-probe.exe 2>&1 | Tee-Object evidence/rollback-parent-build.log
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned rollback parent compilation failed' }
+          & evidence/rollback-parent-probe.exe build/rollback-parent.corpus | Tee-Object evidence/rollback-parent-allocation.log
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned rollback parent profile failed' }
+          python validation/stage582/save_envelope_compare.py compare-rollback evidence/rollback-parent-allocation.log evidence/save-parent-allocation.log build/rollback-parent.corpus build/parent.corpus | Tee-Object evidence/rollback-comparison.log
+          if ($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath evidence/rollback-comparison.log -SimpleMatch 'PASS Stage582 due rollback optimization ' -Quiet)) { throw 'Rollback comparison failed' }
           & evidence/native-allocation-probe.exe --maximum build/candidate.max | Tee-Object evidence/candidate-max-save.log
           if ($LASTEXITCODE -ne 0) { throw 'Maximum candidate save workspace failed' }
           & evidence/save-parent-probe.exe --maximum build/parent.max | Tee-Object evidence/parent-max-save.log

@@ -46,12 +46,15 @@ static thread_local const char* global_shared_fault_site="outside selection";
 // Qualification-only injection boundary after ordinary tick work and
 // before automatic selection. Not present in production library builds.
 static thread_local void (*global_shared_due_probe)()=nullptr;
+static thread_local void (*global_shared_tick_phase_probe)(unsigned)=nullptr;
+#define FE_TICK_PHASE(n) do{if(global_shared_tick_phase_probe)global_shared_tick_phase_probe(n);}while(0)
 static thread_local void (*global_shared_due_backup_probe)()=nullptr;
 static thread_local void (*global_shared_receipt_backup_probe)()=nullptr;
 static thread_local void (*global_shared_auto_work_probe)(size_t,size_t,bool)=nullptr;
 #define FE_GLOBAL_SHARED_SITE(label) (global_shared_fault_site=(label))
 #else
 #define FE_GLOBAL_SHARED_SITE(label) ((void)0)
+#define FE_TICK_PHASE(n) ((void)0)
 #endif
 // Keep the exception-to-status boundary out of MSVC's caller inlining.
 #if defined(_MSC_VER)
@@ -1597,7 +1600,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   if(target<0){if(builds.empty()||budget<=0||(s.tick+d.id)%5!=0)return false;
    auto job=builds.begin();if(builds.size()>16){int origin=physicalNutrition&&c.dwarves>32&&(s.tick/5+d.id)%4!=0?std::max(0,a-c.width):int((uint64_t(s.tick)/5+d.id)%tiles.size());job=builds.lower_bound(origin);if(job==builds.end())job=builds.begin();}
    size_t priority=drinkDeficit?std::min<size_t>(16,brewCandidates.size()):0;
-   for(size_t probes=0;probes<priority+std::min<size_t>(16,builds.size());++probes){auto selected=job;if(probes<priority){auto j=brewCandidates[(size_t(d.id)+s.tick/5+probes)%brewCandidates.size()];selected=builds.find(j);if(selected==builds.end())continue;}else if(++job==builds.end())job=builds.begin();auto& entry=*selected;int t=entry.first;auto& b=entry.second;if(b.worker||unsafe_heat(t)||(unrestrictedFluid&&(!pass(t)||(b.kind==5&&tiles[t].water)))||(b.kind==0?!buildable(t):!station(t,b.kind)))continue;
+   for(size_t probes=0;probes<priority+std::min<size_t>(16,builds.size());++probes){auto selected=job;if(probes<priority){auto j=brewCandidates[(size_t(d.id)+s.tick/5+probes)%brewCandidates.size()];selected=builds.find(j);if(selected==builds.end())continue;}else if(++job==builds.end())job=builds.begin();auto& entry=*selected;int t=entry.first;auto& b=entry.second;if(b.worker||unsafe_heat(t)||(unrestrictedFluid&&(!pass(t)||(b.kind==5&&std::as_const(tiles)[t].water)))||(b.kind==0?!buildable(t):!station(t,b.kind)))continue;
     int face=-1;for(int k=0;k<4;++k){int v=neighbors(t)[k];if(pass(v)&&!unsafe_heat(v)&&!builds.count(v)&&connected(a,v)){face=v;break;}}if(face<0)continue;
     int first=-1,second=-1,inspected=0;
     bool multi=recipes[b.kind].second!=0;
@@ -2647,7 +2650,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  void route_pop(Route& r,bool safe=false,bool dry=false,int blocked=-2){
   auto n=r.open.top();r.open.pop();++r.pops;int a=n[2];auto v=r.seen.at(a);if(-n[1]!=v.first)return;
   if(a==r.goal){for(int b=a;b>=0;b=r.seen.at(b).second)r.path.push_back(b);std::reverse(r.path.begin(),r.path.end());return;}
-  auto ns=neighbors(a);for(int k=0;k<6;++k){int b=ns[k];if(b==blocked||!edge(a,b,k)||(safe&&unsafe_heat(b))||(dry&&!demolition_face(b)))continue;int cost=v.first+10+5*tiles[b].water;auto it=r.seen.find(b);if(it==r.seen.end()||cost<it->second.first){r.seen[b]={cost,a};r.open.push({cost+10*distance(b,r.goal),-cost,b});}}
+  auto ns=neighbors(a);for(int k=0;k<6;++k){int b=ns[k];if(b==blocked||!edge(a,b,k)||(safe&&unsafe_heat(b))||(dry&&!demolition_face(b)))continue;int cost=v.first+10+5*std::as_const(tiles)[b].water;auto it=r.seen.find(b);if(it==r.seen.end()||cost<it->second.first){r.seen[b]={cost,a};r.open.push({cost+10*distance(b,r.goal),-cost,b});}}
  }
  // Safe searches are atomic: only explicit completed paths are persisted.
  int safe_route(int a,int b,uint32_t limit,std::vector<int>& path,DFRouteStats& stats,bool dry=false){
@@ -4588,8 +4591,8 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   int mood=0,stress=0;for(int v:{d.food,d.drink,d.sleep,d.social,d.work}){mood+=v<2000?-10:v<4000?-5:v>8000?2:0;stress+=v<3000?2:0;}d.mood=clamp(d.mood+mood);d.stress=clamp(d.stress+stress-(d.mood>7000?1:0));
   d.stamina=clamp(d.stamina+(d.activity==1?-50:100));d.activity=0;
   if(thermalHazards){int at=index(d.x,d.y,d.z),damage=thermal_damage(at);if(damage||(basaltLogistics&&steam[at])||(sharedThermalEgress&&thermal_exposed(at))){if(coupledHeat){cancel_falling_rescue(i);evacuationRoutes.erase(uint32_t(i+1));for(auto& e:demolitionJobs)if(e.second.worker==i+1)reset_demolition(e.second);}environmental_damage(d,at,true);release_nutrition(i);drop_haul(i,strictRepairClaims&&!d.health?4:1);release_build(i);release(i);if(d.health){int b=thermal_escape(at);evacuation_result(b);if(b>=0){auto p=pos(b);d.x=p[0];d.y=p[1];d.z=p[2];}}return;}}
-  if(unrestrictedFluid&&tiles[index(d.x,d.y,d.z)].water==7){environmental_damage(d,index(d.x,d.y,d.z),false);release_nutrition(i);drop_haul(i,strictRepairClaims&&!d.health?4:1);release_build(i);release(i);if(!d.health)return;int escape=escape_step(index(d.x,d.y,d.z));evacuation_result(escape);if(escape>=0){auto p=pos(escape);d.x=p[0];d.y=p[1];d.z=p[2];}return;}
-  if(populatedFluid){int at=index(d.x,d.y,d.z);if(tiles[at].water>=5){int escape=-1;auto ns=neighbors(at);for(int k=0;k<6;++k){int b=ns[k];if(edge(at,b,k)&&tiles[b].water<tiles[at].water&&(escape<0||tiles[b].water<tiles[escape].water))escape=b;}if(escape<0)escape=escape_step(at);if(escape>=0){release_nutrition(i);drop_haul(i);release_build(i);release(i);auto p=pos(escape);d.x=p[0];d.y=p[1];d.z=p[2];return;}}}
+  if(unrestrictedFluid&&std::as_const(tiles)[index(d.x,d.y,d.z)].water==7){environmental_damage(d,index(d.x,d.y,d.z),false);release_nutrition(i);drop_haul(i,strictRepairClaims&&!d.health?4:1);release_build(i);release(i);if(!d.health)return;int escape=escape_step(index(d.x,d.y,d.z));evacuation_result(escape);if(escape>=0){auto p=pos(escape);d.x=p[0];d.y=p[1];d.z=p[2];}return;}
+  if(populatedFluid){int at=index(d.x,d.y,d.z);if(std::as_const(tiles)[at].water>=5){int escape=-1;auto ns=neighbors(at);for(int k=0;k<6;++k){int b=ns[k];if(edge(at,b,k)&&std::as_const(tiles)[b].water<std::as_const(tiles)[at].water&&(escape<0||std::as_const(tiles)[b].water<std::as_const(tiles)[escape].water))escape=b;}if(escape<0)escape=escape_step(at);if(escape>=0){release_nutrition(i);drop_haul(i);release_build(i);release(i);auto p=pos(escape);d.x=p[0];d.y=p[1];d.z=p[2];return;}}}
   if(structuralNutrition&&structural_nourish(i))return;
   if(physicalNutrition&&nourish(i))return;
   if(!physicalNutrition&&!structuralNutrition&&d.drink<3000&&s.drink>0){--s.drink;d.drink=10000;d.activity=3;return;}
@@ -4600,7 +4603,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   if(evacuate_demolition_target(i,a))return;
   if(building[i]>=0){construct(i,a);return;}
   if(hauling[i]>=0){haul(i,a);return;}
-  if(task.target>=0&&(!solid(task.target)||!tiles[task.target].designation))release(i);
+  if(task.target>=0&&(!solid(task.target)||!std::as_const(tiles)[task.target].designation))release(i);
   // Stagger idle searches; rank spatial buckets, then inspect at most 16 jobs.
   if(task.target<0&&!available.empty()&&(s.tick+d.id)%5==0&&budget>0){
    auto p=pos(a);std::vector<std::pair<int,int>> buckets;
@@ -4619,7 +4622,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   }
   if(task.target<0){if(strict_dead_impact_clearance(i,a))return;if(terrain_access_step(i,a))return;if(basalt_clearance_work(i,a))return;if(demolition_work(i,a))return;if(construct(i,a))return;if(haul(i,a))return;if(strict_deep_idle_yield(i,a))return;if(s.tick%5==0){auto ns=neighbors(a);int k=int(random()%4);if(edge(a,ns[k],k)&&!unsafe_heat(ns[k])&&(!hazardEvacuation||!evacuation_hazard(ns[k]))&&!strict_descent_idle_blocked(i,ns[k])){auto p=pos(ns[k]);d.x=p[0];d.y=p[1];d.z=p[2];}}return;}
   auto ns=neighbors(task.target);int step=-1;
-  for(int k=0;k<4;++k)if(ns[k]==a){d.activity=1;d.work=clamp(d.work+20);if(!stockpiles.empty()&&!item_room())return;if(++task.progress>=tiles[task.target].hardness*10){auto& t=tiles[task.target];if(!stockpiles.empty()){create_loose(t.ore==2?5:t.ore?2:1,task.target);}else if(t.ore==2)++s.coal;else if(t.ore)++s.iron_ore;else ++s.stone;t.material=t.hardness=t.ore=t.designation=0;tiles.changed(task.target);designated.erase(task.target);topology_added(task.target);d.mining=std::min(20,d.mining+1);release(i);}return;}
+  for(int k=0;k<4;++k)if(ns[k]==a){d.activity=1;d.work=clamp(d.work+20);if(!stockpiles.empty()&&!item_room())return;if(++task.progress>=std::as_const(tiles)[task.target].hardness*10){auto& t=tiles[task.target];if(!stockpiles.empty()){create_loose(t.ore==2?5:t.ore?2:1,task.target);}else if(t.ore==2)++s.coal;else if(t.ore)++s.iron_ore;else ++s.stone;t.material=t.hardness=t.ore=t.designation=0;tiles.changed(task.target);designated.erase(task.target);topology_added(task.target);d.mining=std::min(20,d.mining+1);release(i);}return;}
   // Keep a selected work face stable across ticks; choose nearest reachable face initially.
   int goal=routes[i].goal;
   if(goal<0){for(int k=0;k<4;++k){int b=ns[k];if(pass(b)&&connected(a,b)&&(goal<0||distance(a,b)<distance(a,goal)))goal=b;}}
@@ -4629,7 +4632,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  }
  void production(){if(orders.empty())return;auto& o=orders.front();int *a=nullptr,*b=nullptr,*out=nullptr,n=1,duration=0;switch(o.recipe){case 0:a=&s.iron_ore;b=&s.coal;out=&s.iron_bar;duration=100;break;case 1:a=&s.iron_bar;out=&s.pickaxe;n=2;duration=150;break;default:a=&s.raw_meat;out=&s.meals;duration=50;}
   if(o.progress==0){if(*a<n||(b&&*b<1))return;*a-=n;if(b)--*b;}if(++o.progress>=duration){++*out;o.progress=0;--s.pending;if(--o.remaining==0)orders.erase(orders.begin());}}
- void grow(){for(auto& entry:farms){auto& f=entry.second;if(f.item<0||unsafe_heat(entry.first)||(unrestrictedFluid&&tiles[entry.first].water))continue;if(f.remaining>0)--f.remaining;if(f.remaining||!item_room())continue;try{looseItems.insert(f.item);material_insert(9,f.item);create_loose(8,entry.first);}catch(...){looseItems.erase(f.item);material_erase(9,f.item);throw;}auto& crop=items[f.item];crop.type=9;crop.state=0;if(longHorizon)++harvested;f=Farm{};}}
+ void grow(){for(auto& entry:farms){auto& f=entry.second;if(f.item<0||unsafe_heat(entry.first)||(unrestrictedFluid&&std::as_const(tiles)[entry.first].water))continue;if(f.remaining>0)--f.remaining;if(f.remaining||!item_room())continue;try{looseItems.insert(f.item);material_insert(9,f.item);create_loose(8,entry.first);}catch(...){looseItems.erase(f.item);material_erase(9,f.item);throw;}auto& crop=items[f.item];crop.type=9;crop.state=0;if(longHorizon)++harvested;f=Farm{};}}
  // Protected populated mode: preserve the existing traversability invariants.
  void refresh_water_protection(){protectedWater.clear();if(!populatedFluid||unrestrictedFluid)return;
   for(auto& d:dwarves)protectedWater.insert(index(d.x,d.y,d.z));
@@ -5872,7 +5875,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   try{for(auto& e:structuralWorkshops){auto& job=e.second;
    if(job.recipe!=13||job.orders||!constructionTargets.count(e.first))continue;
    int target=construction_target(e.first);auto span=bridge_span(target);
-   if(span.first<0||bridge_intent(span.first)!=0||tiles[target].stairs||solid(target)||suppressedReconstruction.count(target)||!bridge_segment_supported(target)||!deck_repair_frontier_ready(target,e.first))continue;
+   if(span.first<0||bridge_intent(span.first)!=0||std::as_const(tiles)[target].stairs||solid(target)||suppressedReconstruction.count(target)||!bridge_segment_supported(target)||!deck_repair_frontier_ready(target,e.first))continue;
    bool pending=false;for(const auto& ct:constructionTargets){if(bridge_span(ct.second)!=span)continue;auto p=structuralWorkshops.find(ct.first);if(p!=structuralWorkshops.end()&&p->second.orders&&pending_deck_progress_possible(ct.second,ct.first)){pending=true;break;}}
    if(pending)continue;
    if(!begin_infrastructure_repair(target,job.recipe))continue;
@@ -5900,7 +5903,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
      if(reachablePending)continue;
     }
    }
-   if(tiles[target].stairs||(reconstructionPolicy&&(suppressedReconstruction.count(target)||solid(target))))continue;
+   if(std::as_const(tiles)[target].stairs||(reconstructionPolicy&&(suppressedReconstruction.count(target)||solid(target))))continue;
    if(job.recipe>=11){if(!begin_infrastructure_repair(target,job.recipe))continue;}
    else if(k==builtKits.end()||!k->second.destroyed)continue;
    job.orders=1;job.progress=0;job.automatic=0;job.activeAuto=false;pending_membership_changed(e.first);
@@ -5911,9 +5914,9 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   std::vector<int> stages;for(auto e:constructionTargets)stages.push_back(e.first);
   auto distance_to_worker=[&](int tile){int best=INT_MAX;for(const auto& d:dwarves){if(d.health<=0)continue;int a=index(d.x,d.y,d.z);if(connected(a,tile))best=std::min(best,distance(a,tile));}return best;};
   for(int old:stages){auto ws=structuralWorkshops.find(old);if(ws==structuralWorkshops.end()||!ws->second.orders||!construction_terrain_clear(old))continue;
-   if(walkable(old)&&!tiles[old].stairs&&distance_to_worker(old)!=INT_MAX)continue;
+   if(walkable(old)&&!std::as_const(tiles)[old].stairs&&distance_to_worker(old)!=INT_MAX)continue;
    int target=constructionTargets.at(old),best=-1,score=INT_MAX;if((sharedStaging&&sharedStaging->lease(uint32_t(old)))||shared_completed_target(target))continue;if(salvage_ledge_geometry(target,old,ws->second.recipe)||(managedSalvageProjects&&salvageProject.lower>=0&&old==salvageProject.second&&target==neighbors(salvageProject.lower)[5]))continue;auto ns=neighbors(target);
-   for(int k=0;k<4;++k){int a=ns[k];if(a<0||a==old||shared_footprint(a)||terrain_footprint_reserved(a)||!walkable(a)||tiles[a].stairs||structuralStockpiles.count(a)||(construction_owned(a)&&!bridge_deck_stage(target,a))||(bridge_span(target).first>=0&&!bridge_stage(target,a))||(bridge_span(a).first>=0&&!bridge_deck_stage(target,a)))continue;int d=distance_to_worker(a);if(d<score||(d==score&&d!=INT_MAX&&(best<0||a<best))){best=a;score=d;}}
+   for(int k=0;k<4;++k){int a=ns[k];if(a<0||a==old||shared_footprint(a)||terrain_footprint_reserved(a)||!walkable(a)||std::as_const(tiles)[a].stairs||structuralStockpiles.count(a)||(construction_owned(a)&&!bridge_deck_stage(target,a))||(bridge_span(target).first>=0&&!bridge_stage(target,a))||(bridge_span(a).first>=0&&!bridge_deck_stage(target,a)))continue;int d=distance_to_worker(a);if(d<score||(d==score&&d!=INT_MAX&&(best<0||a<best))){best=a;score=d;}}
    // Release any active kit first, even when no alternative exists.
    for(size_t i=0;i<hauling.size();++i)if(hauling[i]>=0&&items[hauling[i]].destination==old)drop_haul(i);
    if(best<0)continue;
@@ -5932,18 +5935,19 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   if(fairThermalEgress){size_t exposed=0;for(size_t i=0;i<dwarves.size();++i){const auto& d=dwarves[i];if(!d.health||(burial&&burial->buried(uint32_t(i+1))))continue;int a=index(d.x,d.y,d.z);if(unsafe_heat(a)||steam[a]||(sharedThermalEgress&&thermal_exposed(a)))if(++exposed>16){stride=16;break;}}}
   return size_t((uint64_t(s.tick)*stride)%dwarves.size());
  }
- void tick(){++s.tick;work={};portalWork={};budget=20000;escapeBudget=4096;demolitionWorked.clear();demolitionPreviews=0;
+ void tick(){FE_TICK_PHASE(1);++s.tick;work={};portalWork={};budget=20000;escapeBudget=4096;demolitionWorked.clear();demolitionPreviews=0;
   uint64_t accessPhaseRevision=tiles.mutationRevision;std::vector<int> accessWorkerOrigins;
   if(preciseAccess)tiles.begin_wake_tracking();
   if(reactiveAccess)accessWorkerOrigins=reactive_worker_origins();
   auto accessBoundary=[&](){internal_access_boundary();reactive_terrain_boundary(accessPhaseRevision);};
   if(exclusiveTerrainRecovery&&terrainAccessDig.worker>0&&!dwarves[terrainAccessDig.worker-1].health)terrainAccessDig={};
   if(concurrentTerrainRecovery){auto interrupted=[&](const TerrainAccessDig& q){return q.worker>0&&(!dwarves[q.worker-1].health||(burial&&burial->buried(uint32_t(q.worker))));};if(interrupted(terrainAccessDig))terrainAccessDig={};if(interrupted(secondaryTerrainDig))secondaryTerrainDig={};}
-  structural_step();prune_natural_stairs();resolve_surface_gravity();reconcile_hauling();reconcile_coupled_heat();accessBoundary();rescue_step();if(reactiveAccess)reactive_terrain_boundary(accessPhaseRevision);flow();accessBoundary();thermal_step();item_thermal_step();thermal_strength_step();prune_natural_stairs();geological_strength_step();resolve_surface_gravity();reconcile_hauling();reconcile_coupled_heat();accessBoundary();if(populatedThermal||(coupledHeat&&phaseEnabled))invalidate_water_routes();grow();reopen_destroyed_stairs();if(s.tick%10==1){recover_construction_staging();if(automaticBridgeSpans)schedule_bridge_spans(this);industrial_plan();}
+  FE_TICK_PHASE(2);structural_step();prune_natural_stairs();resolve_surface_gravity();reconcile_hauling();reconcile_coupled_heat();accessBoundary();FE_TICK_PHASE(3);rescue_step();if(reactiveAccess)reactive_terrain_boundary(accessPhaseRevision);FE_TICK_PHASE(4);flow();accessBoundary();FE_TICK_PHASE(5);thermal_step();item_thermal_step();thermal_strength_step();prune_natural_stairs();geological_strength_step();resolve_surface_gravity();reconcile_hauling();reconcile_coupled_heat();accessBoundary();if(populatedThermal||(coupledHeat&&phaseEnabled))invalidate_water_routes();FE_TICK_PHASE(6);grow();reopen_destroyed_stairs();if(s.tick%10==1){recover_construction_staging();if(automaticBridgeSpans)schedule_bridge_spans(this);industrial_plan();}
   // Replenish explicitly configured orders, without external commands or free inputs.
   if(s.tick%10==1){size_t alive=0;for(auto& d:dwarves)alive+=d.health>0;
   for(auto e:automation){if(longHorizon){if(!alive)continue;if(e.second==5&&materialAvailable[9].size()>=8*alive)continue;if(e.second==6&&materialAvailable[10].size()>=2*alive)continue;if(e.second==7&&materialAvailable[11].size()>=2*alive)continue;}if(builds.count(e.first))continue;if(e.second==5&&farms.at(e.first).item>=0)continue;Build b{};b.kind=e.second;builds.emplace(e.first,b);}}
 
+  FE_TICK_PHASE(7);
   // Derived each tick from authoritative state, no persistence fields needed.
   drinkDeficit=false;brewCandidates.clear();
   if(physicalNutrition&&c.dwarves>32&&!automation.empty()){
@@ -5956,14 +5960,14 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   // Rotating start makes fixed global navigation budget fair; tick determines order.
   const size_t workerStart=worker_start();
   auto eligible=[&](size_t j){return j!=rescueBusy&&(!concurrentRescue||!rescueWorked.count(j));};
-  if(sharedThermalEgress){
+  FE_TICK_PHASE(8);if(sharedThermalEgress){
    std::array<bool,1000> serviced{};thermalEgressField.clear();thermalFieldPrepared=false;thermalDiscoveryResult=ThermalDiscoveryResult::Idle;thermalDiscoveryOrigin=-1;
    // Process exposed workers together while the phase geometry is fixed.
    for(size_t i=0;i<dwarves.size();++i){size_t j=(i+workerStart)%dwarves.size();const auto& d=dwarves[j];if(eligible(j)&&d.health&&(!burial||!burial->buried(uint32_t(j+1)))&&thermal_exposed(index(d.x,d.y,d.z))){update_dwarf(j);serviced[j]=true;}}
    thermalEgressField.clear();
    for(size_t i=0;i<dwarves.size();++i){size_t j=(i+workerStart)%dwarves.size();if(!serviced[j]&&eligible(j)){update_dwarf(j);thermalEgressField.clear();thermalFieldPrepared=false;}}
   }else for(size_t i=0;i<dwarves.size();++i){auto j=(i+workerStart)%dwarves.size();if(eligible(j))update_dwarf(j);}
-  production();resolve_surface_gravity();reconcile_item_heat();reconcile_coupled_heat();accessBoundary();if(preciseAccess)tiles.end_wake_tracking();reactive_worker_boundary(accessWorkerOrigins);prune_rescue_failures();if(accessDig.victim&&!access_record_valid(accessDig))accessDig={};if(corridorAccess)prune_corridor_access();if(persistentAccess)prune_access_frontiers();reconcile_demolition();reconcile_evacuation();reconcile_interrupted_terrain_workers();reconcile_terrain_goal();}
+  FE_TICK_PHASE(9);production();resolve_surface_gravity();reconcile_item_heat();reconcile_coupled_heat();accessBoundary();if(preciseAccess)tiles.end_wake_tracking();reactive_worker_boundary(accessWorkerOrigins);prune_rescue_failures();if(accessDig.victim&&!access_record_valid(accessDig))accessDig={};if(corridorAccess)prune_corridor_access();if(persistentAccess)prune_access_frontiers();reconcile_demolition();reconcile_evacuation();reconcile_interrupted_terrain_workers();reconcile_terrain_goal();FE_TICK_PHASE(0);}
 };
 namespace {
 bool valid_config(const DFConfig& c){return c.width>=4&&c.width<=256&&c.height>=4&&c.height<=256&&c.levels>=3&&c.levels<=64&&c.dwarves>=0&&c.dwarves<=1000;}
