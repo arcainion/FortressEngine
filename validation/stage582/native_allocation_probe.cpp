@@ -17,6 +17,9 @@ namespace meter {
  struct Traffic {std::size_t calls=0,bytes=0;};
  static Traffic phases[phase_count]{};
  static Phase phase=other;
+ // Exact reservation-size signature, scoped only to observed due backups.
+ // Retain an independent predicted byte count from the live ledger.
+ static size_t history_request=0,history_expected=0,history_matches=0,history_match_bytes=0,history_copy_bytes=0;
  // One-shot ordinary allocation fault, enabled only in the separate save
  // contract sweep (never in measured profile workloads).
  constexpr std::size_t no_fault=std::numeric_limits<std::size_t>::max();
@@ -26,7 +29,7 @@ namespace meter {
   explicit Scope(Phase p):previous(phase){phase=p;}
   ~Scope(){phase=previous;}
  };
- static void reset_phases(){for(auto& p:phases)p={};}
+ static void reset_phases(){for(auto& p:phases)p={};history_request=history_expected=history_matches=history_match_bytes=history_copy_bytes=0;}
 
  static void* alloc(std::size_t n){
   if(fail_after!=no_fault){if(!fail_after){fail_after=no_fault;throw std::bad_alloc();}--fail_after;}
@@ -34,6 +37,7 @@ namespace meter {
   auto raw=std::malloc(sizeof(Header)+(n?n:1));if(!raw)throw std::bad_alloc();
   auto h=::new(raw) Header{n,magic};
   live+=n;peak=std::max(peak,live);++calls;total+=n;++phases[phase].calls;phases[phase].bytes+=n;
+  if(phase==rollback&&history_request&&n==history_request){++history_matches;history_match_bytes+=n;}
   return h+1;
  }
  static void free(void* p) noexcept{
@@ -74,7 +78,15 @@ static void step_once(DFWorld* w){
  bool due=p[2]&&p[7]+1>p[1]&&(p[7]+1-p[1])%p[2]==0;
  auto b=backups,s=boundaries;
  Scope scope(due?meter::rollback:meter::tick);
+ if(due){
+  const auto& events=w->structuralEvents;
+  REQUIRE(events.size()<events.capacity()&&events.capacity()>=DFWorld::historyLimit);
+  meter::history_request=events.capacity()*sizeof(DFStructuralHistoryEvent);
+  meter::history_expected+=meter::history_request;
+  meter::history_copy_bytes+=events.size()*sizeof(DFStructuralHistoryEvent);
+ }
  tracing_step=true;REQUIRE(!df_step(w,1));tracing_step=false;
+ meter::history_request=0;
  REQUIRE(backups-b==unsigned(due)&&boundaries-s==unsigned(due)&&meter::phase==meter::tick);
 }
 static Owner cold_load(const std::vector<uint8_t>& b){
@@ -230,6 +242,77 @@ static void legacy_save_contract(){
  std::printf("PASS Stage582 save envelope contract fixtures=26 sweeps=3 canaries=1 malformed=1 roundtrip=1\n");
 }
 static uint32_t tile(int x,int y){return (4*48+y)*48+x;}
+// Real ordinary-tick history append, followed by an injected scheduler
+// boundary failure. Then near-full and full ledger synthetic event pairs
+// isolate reserve exhaustion and omission rollback without changing gameplay.
+static DFWorld* history_world=nullptr;
+static size_t history_before=0;
+static bool history_observed=false,history_fault=false,history_saturation=false;
+static void history_boundary(){
+ auto* w=history_world;
+ REQUIRE(w);
+ if(history_saturation){
+  const int target=w->index(5,3,4);
+  meter::fail_after=0;
+  w->history_event(1,target,7,0);w->history_event(5,target,7,0);
+  w->history_event(1,target,7,0);
+  REQUIRE(w->structuralEvents.size()==DFWorld::historyLimit&&w->historyOmitted>0);
+  throw std::bad_alloc();
+ }
+ history_observed=w->structuralEvents.size()>history_before;
+ if(history_fault){
+  REQUIRE(history_observed);meter::fail_after=0;throw std::bad_alloc();
+ }
+}
+static void history_rollback_contract(){
+ const auto initial_live=meter::live;
+ {
+  DFConfig cfg{48,48,8,32,42};Owner w(df_create(&cfg),df_destroy);REQUIRE(w);
+  prepare_public(w.get());
+  uint32_t target=tile(5,3),stage=tile(6,3),recipe=7,id=0;
+  REQUIRE(!df_enqueue_shared_group(w.get(),200,&target,&stage,&recipe,1,nullptr,0,&id));
+  REQUIRE(!df_configure_automatic_shared_scheduler(w.get(),1,65536,65536)&&!df_configure_automatic_shared_lifecycle(w.get(),1));
+  REQUIRE(!df_supply_structural_item(w.get(),4,1,1,4));
+  global_shared_due_probe=history_boundary;bool tested=false;
+  for(unsigned tick=0;tick<180&&!tested;++tick){
+   const auto cp=image(w.get());history_world=w.get();history_before=w->structuralEvents.size();
+   history_observed=false;REQUIRE(!df_step(w.get(),1));
+   if(!history_observed||!history_before)continue;
+   const auto expected=image(w.get());
+   Owner q=cold_load(cp);REQUIRE(q&&q->ensure_history_index());
+   const auto index=q->historySiteIndex;const auto indexed=q->historyIndexed;
+   const auto capacity=q->structuralEvents.capacity();
+   history_world=q.get();history_fault=true;
+   REQUIRE(df_step(q.get(),1)==-3&&meter::fail_after==0);meter::fail_after=meter::no_fault;history_fault=false;
+   REQUIRE(q->structuralEvents.capacity()>=capacity&&q->historyIndexed==indexed&&q->historySiteIndex==index&&image(q.get())==cp);
+   REQUIRE(!df_step(q.get(),1)&&image(q.get())==expected&&audited(q.get()));
+   tested=true;
+  }
+  REQUIRE(tested);
+  for(size_t count:{DFWorld::historyLimit-2,DFWorld::historyLimit}){
+   DFConfig c{16,16,8,4,42};Owner q(df_create(&c),df_destroy);REQUIRE(q);prepare_public(q.get());
+   REQUIRE(!df_configure_automatic_shared_scheduler(q.get(),1,65536,65536));
+   const int target=q->index(5,3,4);
+   for(size_t j=0;j<count;j+=2){q->history_event(1,target,7,0);q->history_event(5,target,7,0);}
+   const auto cp=image(q.get());Owner check=cold_load(cp);REQUIRE(check&&image(check.get())==cp);check.reset();
+   REQUIRE(q->ensure_history_index());const auto capacity=q->structuralEvents.capacity();
+   history_world=q.get();history_saturation=true;
+   REQUIRE(df_step(q.get(),1)==-3&&meter::fail_after==0);meter::fail_after=meter::no_fault;history_saturation=false;
+   REQUIRE(q->structuralEvents.capacity()>=capacity&&q->historyOmitted==0&&q->historyIndexed==count&&image(q.get())==cp);
+   global_shared_due_probe=nullptr;
+   REQUIRE(!df_step(q.get(),1)&&audited(q.get()));
+   global_shared_due_probe=history_boundary;
+  }
+  global_shared_due_probe=nullptr;history_world=nullptr;
+ }
+ REQUIRE(meter::live==initial_live);
+ std::printf("PASS Stage582 due history rollback real_append=1 near_full=1 full=1 indexed=1 noalloc_restore=1 retry=1 residual_bytes=0\n");
+}
+static void report_history(const char* mode){
+ std::printf("rollback history signature workload=%s expected_reserve_bytes=%zu matching_allocations=%zu matching_bytes=%zu record_copy_bytes=%zu\n",
+          mode,meter::history_expected,meter::history_matches,meter::history_match_bytes,meter::history_copy_bytes);
+}
+
 static void workload(){
  DFConfig cfg{48,48,8,32,42};Owner w(df_create(&cfg),df_destroy);REQUIRE(w);
  auto origin=image(w.get());REQUIRE(!df_journal_begin(w.get()));prepare_public(w.get());
@@ -308,6 +391,7 @@ struct Profile {
   if(expected_deferred!=UINT32_MAX)REQUIRE(deferred==expected_deferred);
   REQUIRE(meter::phases[meter::save_buffer].bytes>0&&meter::phases[meter::save].bytes>0&&meter::phases[meter::load].bytes>0&&meter::phases[meter::replay].bytes>0);
   REQUIRE(bool(meter::phases[meter::rollback].calls)==bool(due));
+  report_history(label);
   std::printf("PASS Stage582 native allocation phase profile workload=%s allocations=%zu requested_bytes=%zu peak_increment_bytes=%zu due_backups=%u automatic_boundaries=%u deferred=%u residual_bytes=0\n",label,calls,bytes,meter::peak-start_live,backups,boundaries,deferred);
  }
 };
@@ -365,6 +449,7 @@ int main(int argc,char** argv){
  REQUIRE(argc==1||argc==2);
  if(argc==2){corpus=std::fopen(argv[1],"wb");REQUIRE(corpus);}
  legacy_save_contract();
+ {auto file=corpus;corpus=nullptr;history_rollback_contract();corpus=file;}
  global_shared_due_backup_probe=after_backup;
  global_shared_due_probe=before_selection;
  global_shared_auto_work_probe=after_selection;
@@ -384,6 +469,7 @@ int main(int argc,char** argv){
  REQUIRE(full_calls==meter::calls-begin_calls&&full_bytes==meter::total-begin_total);
  // The full lifecycle workload includes 328 independently observed due ticks.
  REQUIRE(backups==328&&boundaries==328);
+ report_history("full_two_runs");
  static const char* full_names[]={"other","save_size","save_buffer","save","load","ordinary_tick","due_rollback_prepare","automatic_boundary","audit","replay_inclusive"};
  for(unsigned i=0;i<meter::phase_count;++i)std::printf("phase workload=full_two_runs name=%s allocations=%zu requested_bytes=%zu\n",full_names[i],meter::phases[i].calls,meter::phases[i].bytes);
  std::printf("PASS Stage582 native allocation phase profile workload=full_two_runs allocations=%zu requested_bytes=%zu due_backups=%u automatic_boundaries=%u deferred=%u residual_bytes=0\n",full_calls,full_bytes,backups,boundaries,deferred);

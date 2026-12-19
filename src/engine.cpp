@@ -210,6 +210,32 @@ struct AutomaticSharedScheduler {
  void deferred()noexcept{credit=std::min(ceiling,credit*2);}
  void completed()noexcept{credit=initial;}
 };
+// A history ledger is append-only during simulation, and its live buffer is
+// pre-reserved for noexcept event publication. A rollback snapshot needs
+// only its actual records; restoring it can reuse the destination reserve.
+// Preserve that reserve on every whole-world move assignment, including
+// nested rollback or staged publication. No allocation on restoration.
+struct StructuralHistoryEvents : std::vector<DFStructuralHistoryEvent> {
+ using Base=std::vector<DFStructuralHistoryEvent>;
+ StructuralHistoryEvents()=default;
+ StructuralHistoryEvents(const StructuralHistoryEvents&)=default;
+ StructuralHistoryEvents(StructuralHistoryEvents&&)=default;
+ StructuralHistoryEvents& operator=(const StructuralHistoryEvents&)=default;
+ StructuralHistoryEvents& operator=(StructuralHistoryEvents&& other) noexcept {
+  static_assert(std::is_nothrow_default_constructible<DFStructuralHistoryEvent>::value&&
+                std::is_nothrow_copy_assignable<DFStructuralHistoryEvent>::value,
+                "reserved history restoration must not throw");
+  if(this==&other)return *this;
+  if(capacity()>other.capacity()){
+   // Both the size and capacity are bounded by the existing destination.
+   // resize/copy of these trivial records cannot allocate or throw.
+   resize(other.size());
+   std::copy(other.begin(),other.end(),begin());
+   other.clear();
+  }else Base::operator=(std::move(other));
+  return *this;
+ }
+};
 struct DFWorld {
  SchedulerGeneration schedulerGeneration;
  OwnedSchedulerStorage schedulerStorage;
@@ -369,7 +395,7 @@ struct DFWorld {
   HistoryEditScope(DFWorld* q,int a,unsigned k):w(q),target(q->historyEditTarget),cause(q->historyEditCause){q->historyEditTarget=a;q->historyEditCause=k;}
   ~HistoryEditScope(){w->historyEditTarget=target;w->historyEditCause=cause;}
  };
- std::vector<DFStructuralHistoryEvent> structuralEvents;
+ StructuralHistoryEvents structuralEvents;
  // Derived on demand; authoritative history only appends. Do not allocate in
  // noexcept lifecycle hooks. Failed cache allocation falls back to the scan.
  mutable std::map<int,std::vector<uint32_t>> historySiteIndex;
@@ -5983,7 +6009,7 @@ static int32_t abandon_group_unchecked(DFWorld* w,const int* targets,size_t coun
 }
 // Shared rollback image for lifecycle transactions. Preserve reserved
 // capacity contracts before allowing the first authoritative mutation.
-static void prepare_lifecycle_rollback(DFWorld& backup,const DFWorld* w){
+static void prepare_lifecycle_rollback(DFWorld& backup,const DFWorld* w,bool retainLiveHistoryReserve=false){
  // Construct the rollback image directly in the caller. Do not rely on
  // optional named-return elision: an STL move constructor can allocate
  // (notably MSVC node-container sentinels) during fault injection.
@@ -5991,7 +6017,10 @@ static void prepare_lifecycle_rollback(DFWorld& backup,const DFWorld* w){
  backup.tiles.accessChangedChunks.reserve(w->tiles.accessChangedChunks.capacity());
  backup.tiles.wakeTiles.reserve(w->tiles.wakeTiles.capacity());
  backup.structuralFrontier.reserve(w->structuralFrontier.capacity());
- backup.structuralEvents.reserve(w->structuralEvents.capacity());
+ // Only due-tick backups opt into restoring actual history records into
+ // the still-reserved live ledger. All other lifecycle backups retain the
+ // original independent reserve and can be used as mutable staged worlds.
+ if(!retainLiveHistoryReserve)backup.structuralEvents.reserve(w->structuralEvents.capacity());
  backup.corridorDigs.reserve(w->corridorDigs.capacity());
  backup.generalDigs.reserve(w->generalDigs.capacity());
  static_assert(std::is_nothrow_move_assignable<DFWorld>::value,"lifecycle rollback must not allocate");
@@ -9717,7 +9746,7 @@ int32_t DF_CALL df_step(DFWorld* w,uint32_t n){
   if(schedulerBoundary||(w->strictRepairClaims&&w->concurrentDisasterRecovery&&w->debrisImpact&&
      w->generalizedFrontierRecovery&&w->burial&&
      (w->burial->size()||w->strict_falling_impact_pending()||w->strict_structural_impact_pending()||w->strict_late_structural_impact_pending()))){
-   FE_DEMOLITION_SITE("tick_backup");DFWorld backup(*w);prepare_lifecycle_rollback(backup,w);
+   FE_DEMOLITION_SITE("tick_backup");DFWorld backup(*w);prepare_lifecycle_rollback(backup,w,schedulerBoundary);
 #ifdef FE_GLOBAL_SHARED_FAULT_TRACE
    if(schedulerBoundary&&global_shared_due_backup_probe)global_shared_due_backup_probe();
 #endif

@@ -1,3 +1,9 @@
+# Current v0.35.8d.4d.2i.66 — Due-tick history reserve rollback optimization
+
+**PARENT 92/92 WORKFLOWS PASS / LOCAL GCC 93.526% DUE-ROLLBACK TRAFFIC REDUCTION / 55.869% TOTAL TRAFFIC REDUCTION / 745 BYTE-IDENTICAL CHECKPOINTS / MAXIMUM SAVE NONREGRESSION / FULL CI PENDING.** Reuse live history capacity on nonthrowing restore while independently copying actual authoritative records; real append/near-full/full history rollback and allocation-free retry, 35 linked native and five history regressions pass. [Engineering report](ENGINEERING_V35_8D4D2I_66.md).
+
+---
+
 # Current v0.35.8d.4d.2i.65 — Single private outer save image
 
 **PARENT 92/92 WORKFLOWS PASS / LOCAL GCC 73.935% FURTHER SAVE-BODY REDUCTION / 25.841% TOTAL TRAFFIC REDUCTION / 745 EXACT RAW CHECKPOINTS / 4,194,304-CELL MAXIMUM SAVE 74.359% TRAFFIC AND PEAK REDUCTION / FULL CI PENDING.** One exact-size private checkpoint image, checked nested lengths and checksum spans, atomic publication; 41 save-allocation faults, 35 linked native tests and seven ABI consumers pass. [Engineering report](ENGINEERING_V35_8D4D2I_65.md).

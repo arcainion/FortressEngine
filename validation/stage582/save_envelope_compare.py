@@ -1,4 +1,4 @@
-"""Pinned parent/candidate save byte and allocation-traffic qualification.
+"""Pinned parent/candidate rollback traffic and checkpoint byte qualification.
 
 Both executables use the current standalone harness, their respective
 source AND headers, and the same compiler/options. The corpus is compared
@@ -15,8 +15,8 @@ import subprocess
 import sys
 import zipfile
 
-PARENT = "bb3e555cd88de31ee75131e708a27b2b9cfbd69c"
-PARENT_SOURCE = "2bed057c4fa67acdda78303b555734a5ed94ad01"
+PARENT = "5677aef05582e3f7dc48e1b87c3de181ff62eebe"
+PARENT_SOURCE = "c1b1cd8d8a099010134005992750f6da89b30622"
 MODES = ("full_two_runs", "disabled", "ample", "deferred")
 PHASES = ("other", "save_size", "save_buffer", "save", "load",
           "ordinary_tick", "due_rollback_prepare", "automatic_boundary",
@@ -51,11 +51,19 @@ def numbers(line):
 
 
 def profile(log):
-    phases, summaries = {}, {}
+    phases, summaries, history = {}, {}, {}
     scope = records = None
-    contract = 0
+    contract = history_contract = 0
     for line in log.read_text(encoding="utf-8-sig").splitlines():
-        if line.startswith("phase workload="):
+        if line.startswith("rollback history signature workload="):
+            mode = re.search(r"workload=(\w+)", line)[1]
+            require(mode not in history, "duplicate history receipt")
+            history[mode] = numbers(line)
+        elif line.startswith("PASS Stage582 due history rollback "):
+            history_contract += 1
+            require(numbers(line) == dict(real_append=1, near_full=1, full=1, indexed=1,
+                                         noalloc_restore=1, retry=1, residual_bytes=0), "history rollback contract")
+        elif line.startswith("phase workload="):
             mode, name = re.match(r"phase workload=(\w+) name=(\w+)", line).groups()
             require((mode, name) not in phases, "duplicate phase")
             phases[mode, name] = numbers(line)
@@ -73,7 +81,7 @@ def profile(log):
             contract += 1
             require(numbers(line) == dict(fixtures=26, sweeps=3, canaries=1,
                                          malformed=1, roundtrip=1), "contract receipt")
-    require(contract == 1 and scope is not None and records == 745, "missing scope/contract/corpus")
+    require(contract == 1 and history_contract == 1 and set(history) == set(MODES) and scope is not None and records == 745, "missing scope/contract/corpus")
     require(set(summaries) == set(MODES) and set(phases) == {
         (mode, p) for mode in MODES for p in PHASES}, "incomplete profile")
     require(scope["residual_bytes"] == 0 and scope["allocations"] == scope["frees"],
@@ -90,7 +98,7 @@ def profile(log):
                 == summary["requested_bytes"], "phase byte reconciliation")
         require(sum(phases[mode, p]["allocations"] for p in PHASES)
                 == summary["allocations"], "phase call reconciliation")
-    return phases, summaries, records
+    return phases, summaries, records, history
 
 
 def compare_corpus(parent, candidate, expected):
@@ -117,24 +125,39 @@ def compare_corpus(parent, candidate, expected):
 
 
 def compare(parent_log, candidate_log, parent_corpus, candidate_corpus):
-    original, old_summaries, records = profile(parent_log)
-    revised, new_summaries, new_records = profile(candidate_log)
+    original, old_summaries, records, old_history = profile(parent_log)
+    revised, new_summaries, new_records, new_history = profile(candidate_log)
     require(records == new_records, "different corpus size")
     compare_corpus(parent_corpus, candidate_corpus, records)
     for mode in MODES:
-        old = original[mode, "save"]["requested_bytes"]
-        new = revised[mode, "save"]["requested_bytes"]
+        old = original[mode, "due_rollback_prepare"]["requested_bytes"]
+        new = revised[mode, "due_rollback_prepare"]["requested_bytes"]
         before, after = old_summaries[mode], new_summaries[mode]
-        require(old > 0 and 100 * new <= 60 * old, f"{mode}: save reduction below 40%")
-        require(after["requested_bytes"] < before["requested_bytes"], f"{mode}: total traffic")
+        h, k = old_history[mode], new_history[mode]
+        require(h["expected_reserve_bytes"] == k["expected_reserve_bytes"] and
+                h["record_copy_bytes"] == k["record_copy_bytes"], f"{mode}: history trajectory")
+        due = before["due_backups"]
+        require(h["matching_allocations"] == due and h["matching_bytes"] == h["expected_reserve_bytes"]
+                and k["matching_allocations"] == k["matching_bytes"] == 0, f"{mode}: reserve signature")
+        if due:
+            require(old > 0 and 100 * new <= 20 * old, f"{mode}: rollback reduction below 80%")
+            require(after["requested_bytes"] < before["requested_bytes"], f"{mode}: total traffic")
+            require(old-new == h["matching_bytes"], f"{mode}: unexplained rollback traffic change")
+        else:
+            require(old == new == 0 and after["requested_bytes"] == before["requested_bytes"],
+                    f"{mode}: disabled workload changed")
+        for phase in PHASES:
+            if phase not in ("due_rollback_prepare", "replay_inclusive"):
+                require(revised[mode, phase] == original[mode, phase], f"{mode}: unrelated phase changed: {phase}")
         require(after["peak_increment_bytes"] <= before["peak_increment_bytes"], f"{mode}: peak increased")
         require(all(after[k] == before[k] for k in
                     ("due_backups", "automatic_boundaries", "deferred")), f"{mode}: scheduler receipt")
-        print(f"save comparison mode={mode} parent_bytes={old} candidate_bytes={new} "
-              f"reduction_percent={(1-new/old)*100:.3f} "
+        print(f"rollback comparison mode={mode} parent_bytes={old} candidate_bytes={new} "
+              f"reduction_percent={(1-new/old)*100 if old else 0:.3f} "
+              f"removed_history_reserve_bytes={h['matching_bytes']} "
               f"parent_peak={before['peak_increment_bytes']} candidate_peak={after['peak_increment_bytes']}")
-    print("PASS Stage582 nested save envelope optimization modes=4 byte_identical=745 "
-          "min_save_reduction_percent=40 peak_nonincrease=1")
+    print("PASS Stage582 due rollback optimization modes=4 byte_identical=745 "
+          "min_due_reduction_percent=80 history_reserve_removed=1 peak_nonincrease=1")
 
 
 def maximum_receipt(log):
@@ -169,14 +192,14 @@ def compare_maximum(parent_log, candidate_log, parent_image, candidate_image):
             compared += len(x)
     require(compared == size, "maximum raw save incomplete")
     old, new = before["requested_bytes"], after["requested_bytes"]
-    require(old > 0 and 100*new <= 60*old, "maximum save reduction below 40%")
+    require(old > 0 and new <= old, "maximum save traffic increased")
     require(after["peak_increment_bytes"] <= before["peak_increment_bytes"], "maximum peak increased")
     print(f"maximum exact raw checkpoint bytes={size} sha256={digest.hexdigest()} "
           f"parent_requested_bytes={old} candidate_requested_bytes={new} "
           f"reduction_percent={(1-new/old)*100:.3f} "
           f"parent_peak={before['peak_increment_bytes']} candidate_peak={after['peak_increment_bytes']}")
     print("PASS Stage582 maximum save workspace comparison byte_identical=1 "
-          "min_save_reduction_percent=40 peak_nonincrease=1")
+          "save_traffic_nonincrease=1 peak_nonincrease=1")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,36 @@
+# v0.35.8d.4d.2i.66 — Due-tick history reserve rollback optimization
+
+**PRODUCTION OPTIMIZATION CANDIDATE / PARENT 92/92 WORKFLOWS PASS / LOCAL GCC EXACT CHECKPOINTS AND 93.526% DUE-ROLLBACK TRAFFIC REDUCTION / FULL CANDIDATE CROSS-PLATFORM CI PENDING.** Parent 5677aef05582e3f7dc48e1b87c3de181ff62eebe, engine c1b1cd8d8a099010134005992750f6da89b30622. Stage582 run 50394457600 (Clang 155480710477, MSVC 155480710109), Stage593 run 50394455298 (Clang 155480703534, MSVC 155480703046) successful. Parent full rollback traffic 643544344 bytes Clang and 645641346 MSVC; parent save and maximum-workspace gates both passed. Licensed Unity player execution for this current series remains outstanding.
+
+## Implementation and invariant
+
+The live structural history ledger reserves 65536 fixed 28-byte events (1835008 bytes), ensuring append/omission hooks can publish without further allocation. The old due-tick backup copied the actual records and then reserved another full-size event buffer on every due boundary. The reserve is not needed in the immutable rollback image: the live ledger already owns the capacity.
+
+- Internal vector representation is preserved by the private StructuralHistoryEvents type. Copy construction still makes an independent copy of actual history records. Whole-world move assignment uses existing destination capacity when it exceeds incoming capacity, restoring records by bounded resize/copy of trivially nonthrowing records; otherwise it uses the original vector move assignment. This guarantees that nested moves cannot discard the live reserve on rollback or staged publication. No allocation during restoration, and no aliasing of history records.
+- Only due-tick rollback preparation skips the duplicate reserve; unrelated lifecycle transactions retain existing independent reserves. Restore other state, derived index and omission counter through the existing nonthrowing world assignment; unchanged journal, scheduler-credit, canonical checkpoint and C ABI representation.
+- This is a spare-capacity optimization, not removal of authoritative history copying. Near saturation the actual copy is still large and improvements may be much smaller than the sparse-history workload below. No process RSS or wall-clock speedup claim.
+
+## Qualification (GCC C++17 Release -O1 -DNDEBUG)
+
+Both compiler jobs now pin v2i.65 source and headers with the same harness. Exclusive due-backup meter compares the expected live-history capacity byte total with same-size allocation requests and reports actual recorded history copy bytes independently. It is an allocation-size signature, not a general stack attribution; the exact difference and unchanged unrelated phases corroborate the source-level optimization.
+
+| Mode | Parent due requested bytes | Candidate | Reduction | Removed reserve bytes |
+|---|---:|---:|---:|---:|
+| Full paired workload, two runs | 643544344 | 41661720 | 93.526% | 601882624 |
+| Disabled | 0 | 0 | unchanged | 0 |
+| Ample | 94148880 | 6068496 | 93.554% | 88080384 |
+| Deferred | 94321032 | 6240648 | 93.384% | 88080384 |
+
+328 matching-size reserve requests -> zero in the full workload; identical 33824 actual history-record copy bytes. The removed reserve traffic exactly reconciles all measured due-backup byte differences. Full scope: 1615962506 -> 713138570 bytes (55.869% lower), 140592 -> 140100 allocations/frees; peak incremental 13609020 -> 13257072 bytes; residual zero. Rollback phase: 41898 -> 41570 allocations. Replay-inclusive 400307672 -> 99366360 bytes; this inclusive phase is not further decomposed. All unrelated exclusive phase counters identical, including save body 198513518 bytes, ordinary tick 91765280 bytes and caller save buffer 188835224 bytes. Disabled workload exactly unchanged.
+
+745 raw framed checkpoints byte-identical (380959024 payload bytes, framed SHA-256 `22f1cc4102f2c2f022fa1939c9a1aded8499bff353c398e2cd101c413d70be5d`). Maximum world exact 121636536-byte checkpoint SHA-256 `816908fdb97c32e276999a4e55bcb10104c496383b6becb9b47e406ae5630dd5`; repeat, canary, short buffer, cold restoration, two-save requested bytes 251662142 and peak incremental 125830984 unchanged. Save optimization gates transition from earlier parent improvements to non-regression against the newly qualified v2i.65 baseline. Stage582 comparison requires >=80% due-rollback reduction in all enabled modes, exact expected history reserve removal, unchanged scheduler receipts and unrelated exclusive phases, exact byte corpus, nonincreased peak and nonregressing maximum save workspace. Disabled profile must not change. Comparator rejects unchanged parent as candidate and modified same-length maximum image.
+
+Separate pre-profile rollback contract on both builds: real ordinary-tick history append with a fault before selection, exact pre-tick checkpoint and warmed history index restored, no allocation after the injected failure, retained reserve, exact retry with audit. Two canonical synthetic paired-event ledgers near capacity and at capacity exercise overflow/omission rollback under the boundary hook, then retry. The fault hooks are compiled only in the standalone harness; synthetic records are not production simulation. Existing 26 save fixtures and all 41 candidate allocation-failure publication guards pass.
+
+## Local regression
+
+Fresh standalone and shared GCC compilation, source binding audit (313 signatures, 39 sequential structures, 274 managed fields), all 313 linked public ABI exports, seven linked public ABI consumers, 35 direct linked native CMake-declared executables and five direct structural-history modes (wall, dependents, malformed/saturation, bank, stairs) pass. Multiwave consumer: 377 paired ticks, 32 workers, 10 physical members, 23 reloads, exact replay, 21364736-byte process peak. All 32 selected Stage593 modes pass, including auto_maximum (4194304 cells, 4096 requests, 128 projects, 121772056-byte checkpoint, backup and boundary faults, prefix/cold/retry/replay); exception-control direct, preflight and status pass. CMake, Clang and dotnet unavailable locally; these are direct builds, not full CTest. The two long Stage593 modes auto_localized and auto_retained_maximum, Clang/MSVC, managed smoke and remaining full CI are mandatory on GitHub. No claim of complete candidate platform qualification.
+
+## Recommended next engineering target
+
+v2i.67: verify all v2i.66 CI gates and attribute allocations inside the ordinary simulation tick and replay-inclusive phase. The remaining full profile is led by checkpoint serialization (198513518 bytes, already close to the private staging requirement) and caller save buffers (188835224 bytes, harness-side); do not sacrifice atomic caller publication or introduce persistent world-sized scratch simply to reduce this benchmark. Replay-inclusive (99366360 bytes), ordinary tick (91765280 bytes / 39670 allocation calls), and remaining due preparation (41661720 bytes / 41570 calls) offer further production opportunities. Instrument exclusive tick subphases and distinguish actual engagement from empty/inactive-path allocations, then target the dominant avoidable collection or scratch churn. Retain exact checkpoint corpus, scheduler receipt, fault/retry, memory bounds and cross-platform gates. Licensed Unity execution remains a separate outstanding qualification.
