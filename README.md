@@ -1413,3 +1413,8 @@ See [engineering report](ENGINEERING_V35_8D4D2G4_52.md). Actual burial replaceme
 ## v4.53 integrated concurrent burial reconstruction
 
 See [engineering evidence](ENGINEERING_V35_8D4D2G4_53.md). Actual burial fixture recovers both original kits by tick 926; failed endpoint resumes by tick 1406. Primary-death recovery, mutual topology conflict liveness, exhaustive hazard rollback, large-world rollback memory/latency and complete platform qualification remain open. Next v4.54: close those remaining recovery/liveness defects and begin measured large-world qualification.
+
+
+## Roblox integration (RBX-001)
+
+Opt-in local native HTTP gateway and Studio feasibility probe: [integration guide](integrations/roblox/README.md). Separate from the native version series; no core or Unity changes. Local GCC HTTP/direct/replay qualification passed; MSVC CI and Studio execution pending.

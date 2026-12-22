@@ -1950,3 +1950,9 @@ if(BUILD_TESTING)
   add_test(NAME physical_bridge_sustained_peer_${mode}_tests COMMAND sustained_peer_recovery_tests "${CMAKE_CURRENT_SOURCE_DIR}/validation/stage456/fixtures/topology_control.expected" ${mode})
  endforeach()
 endif()
+
+# RBX-001: opt-in, development-only local HTTP gateway.
+option(FORTRESS_BUILD_ROBLOX_GATEWAY "Build the loopback Roblox development gateway" OFF)
+if(FORTRESS_BUILD_ROBLOX_GATEWAY)
+  add_subdirectory(integrations/roblox)
+endif()
