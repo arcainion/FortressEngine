@@ -1,0 +1,166 @@
+{
+  "schema": "fortressengine.fe001.local_qualification.v1",
+  "baseline": "61d41c256502e3b6a919ac7b2e8f4dc5fffb3274",
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "scope": "Direct fresh GCC native build and selected tests; no configured CMake/Windows/Unity/Roblox qualification.",
+  "production_library_sha256": "e147e28f7fc51253146928c38f1b5cf386bd9b04832d3e71efdbb23b643f0035",
+  "baseline_binary_sha256": "e147e28f7fc51253146928c38f1b5cf386bd9b04832d3e71efdbb23b643f0035",
+  "native_binary_identical": true,
+  "native_build_flags": "-std=c++17 -O1 -DNDEBUG -fPIC -shared -DDF_BUILD -fvisibility=hidden -fvisibility-inlines-hidden",
+  "contract_checks": 9515,
+  "order_permutations": 720,
+  "golden_bytes": 281,
+  "golden_fnv1a64": "3063d7236793839f",
+  "independent_oracle": "Python struct.pack outputs exact C++ test golden; PASS",
+  "receipt_bound": 4096,
+  "selected_native_regressions": 9,
+  "retained_fixture_count": 433,
+  "retained_fixture_exit": 0,
+  "retained_log_sha256": "d3f60cb5e75ce1a67fba002a4c5805f0d6aa2cf7ec58918b3bccff7432d535df",
+  "results": [
+    {
+      "name": "build_contract",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 1.567
+    },
+    {
+      "name": "contract",
+      "returncode": 0,
+      "output": "order_permutations=720\ngolden_snapshot_bytes=281 fnv1a64=3063d7236793839f\nreceipt_capacity=4096\nFE-001 PASS checks=9515\n",
+      "elapsed_s": 0.019
+    },
+    {
+      "name": "build_contract_ubsan",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 2.506
+    },
+    {
+      "name": "contract_ubsan",
+      "returncode": 0,
+      "output": "order_permutations=720\ngolden_snapshot_bytes=281 fnv1a64=3063d7236793839f\nreceipt_capacity=4096\nFE-001 PASS checks=9515\n",
+      "elapsed_s": 0.042
+    },
+    {
+      "name": "build_platform_native_probe",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 1.284
+    },
+    {
+      "name": "platform_native_probe",
+      "returncode": 0,
+      "output": "ALL_NATIVE_EXPORTS_PASS 313\nADDITIVE_OVERLOAD_ABI_PASS\nCONTINUOUS_SIMULATION_PASS 10000 ticks\nNATIVE_ABI_SMOKE_PASS feature=228 abi=1 x64; command replay, array buffers, 100 checkpoint cycles, 20000 simulated ticks across paired worlds, seconds=0.845196\n",
+      "elapsed_s": 0.86
+    },
+    {
+      "name": "build_persistence",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.538
+    },
+    {
+      "name": "persistence",
+      "returncode": 0,
+      "output": "Canonical save, resumed replay, malformed input, chunk parity and edge padding passed\n",
+      "elapsed_s": 0.008
+    },
+    {
+      "name": "build_replay",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.548
+    },
+    {
+      "name": "replay",
+      "returncode": 0,
+      "output": "Replay and chunk revisions passed\n",
+      "elapsed_s": 0.025
+    },
+    {
+      "name": "build_scheduling",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.569
+    },
+    {
+      "name": "scheduling",
+      "returncode": 0,
+      "output": "Reservation uniqueness, navigation budget, save continuation and mining passed\n",
+      "elapsed_s": 0.062
+    },
+    {
+      "name": "build_structural_burial_survival",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.757
+    },
+    {
+      "name": "structural_burial_survival",
+      "returncode": 0,
+      "output": "Burial survival, 250 HP loss, recovery, exactly-once death, persistence and replay PASS\n",
+      "elapsed_s": 0.076
+    },
+    {
+      "name": "build_connectivity",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.37
+    },
+    {
+      "name": "connectivity",
+      "returncode": 0,
+      "output": "Connectivity, stair invalidation, cancellation, typed job views and replay passed\n",
+      "elapsed_s": 0.01
+    },
+    {
+      "name": "build_production_recovery",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.483
+    },
+    {
+      "name": "production_recovery",
+      "returncode": 0,
+      "output": "Staged input worker death recovery, competing two-input orders, resource accounting and restored continuation passed at tick 497\n",
+      "elapsed_s": 0.005
+    },
+    {
+      "name": "build_vapor",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.581
+    },
+    {
+      "name": "vapor",
+      "returncode": 0,
+      "output": "upward vapor transport, v18 migration, 500-tick conservation, continuation and replay passed\n",
+      "elapsed_s": 0.398
+    },
+    {
+      "name": "build_item_lifecycle",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.503
+    },
+    {
+      "name": "item_lifecycle",
+      "returncode": 0,
+      "output": "legacy v10 migration, stable IDs, retired slots, duplicate ID rejection, save continuation and replay passed; reused=57 allocated=239\n",
+      "elapsed_s": 0.046
+    },
+    {
+      "name": "build_environmental_telemetry",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.774
+    },
+    {
+      "name": "environmental_telemetry",
+      "returncode": 0,
+      "output": "first tick health 9656\nthermal escape, conservation, version 24 continuation and replay passed\nSuccessful evacuation, corrupt counters, drowning casualty passed\nDynamic cached-route invalidation passed\n",
+      "elapsed_s": 0.041
+    }
+  ]
+}

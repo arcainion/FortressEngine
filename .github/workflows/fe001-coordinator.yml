@@ -1,0 +1,44 @@
+name: FE-001 canonical coordinator contract qualification
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'src/coordinator/**'
+      - 'tests/canonical_command.cpp'
+      - 'validation/fe001/**'
+      - 'CMakeLists.txt'
+      - '.github/workflows/fe001-coordinator.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Independent golden oracle
+        run: python3 validation/fe001/golden_oracle.py
+      - name: Configure GCC
+        run: cmake -S . -B build -DBUILD_TESTING=ON -DFE_COORDINATOR_QUALIFICATION=ON -DFE_PLATFORM_QUALIFICATION=ON -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG'
+      - name: Build selected targets
+        run: cmake --build build --target canonical_command_tests persistence_tests replay_tests scheduling_tests structural_burial_survival_tests fortress_platform_probe --parallel 2
+      - name: Contract and native tests
+        run: ctest --test-dir build --output-on-failure -R '^(fe001_canonical_command|persistence|replay|scheduling|structural_burial_survival)_tests$'
+      - name: Public ABI and retained historical replay fixtures
+        run: ./build/fortress_platform_probe --fixtures validation
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Independent golden oracle
+        run: python validation/fe001/golden_oracle.py
+      - name: Configure MSVC
+        run: cmake -S . -B build -G 'Visual Studio 17 2022' -A x64 -DBUILD_TESTING=ON -DFE_COORDINATOR_QUALIFICATION=ON -DFE_PLATFORM_QUALIFICATION=ON '-DCMAKE_CXX_FLAGS_RELEASE=/O1 /DNDEBUG /MD /bigobj'
+      - name: Build selected targets
+        run: cmake --build build --config Release --target canonical_command_tests persistence_tests replay_tests scheduling_tests structural_burial_survival_tests fortress_platform_probe --parallel 2
+      - name: Contract and native tests
+        run: ctest --test-dir build -C Release --output-on-failure -R '^(fe001_canonical_command|persistence|replay|scheduling|structural_burial_survival)_tests$'
+      - name: Public ABI and retained historical replay fixtures
+        run: ./build/Release/fortress_platform_probe.exe --fixtures validation
