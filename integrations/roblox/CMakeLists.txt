@@ -12,11 +12,21 @@ if(MSVC)
 else()
   target_compile_options(FortressRobloxGateway PRIVATE -Wall -Wextra -Wpedantic)
 endif()
+option(FORTRESS_RBX002_TEST_FAULTS "Enable deliberate RBX-002 process crash qualification hooks (test builds only)" OFF)
+if(FORTRESS_RBX002_TEST_FAULTS)
+  target_compile_definitions(FortressRobloxGateway PRIVATE FORTRESS_RBX002_TEST_FAULTS)
+  set(rbx2_fault_arg --crash-faults)
+endif()
 if(BUILD_TESTING)
   find_package(Python3 REQUIRED COMPONENTS Interpreter)
   add_test(NAME roblox_rbx001_http_qualification
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/qualify.py"
       --gateway "$<TARGET_FILE:FortressRobloxGateway>"
       --library "$<TARGET_FILE:FortressEngine>")
+  add_test(NAME roblox_rbx002_persistence_qualification
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/qualify_v2.py"
+      --gateway "$<TARGET_FILE:FortressRobloxGateway>"
+      --library "$<TARGET_FILE:FortressEngine>" ${rbx2_fault_arg})
   set_tests_properties(roblox_rbx001_http_qualification PROPERTIES TIMEOUT 120)
+  set_tests_properties(roblox_rbx002_persistence_qualification PROPERTIES TIMEOUT 300)
 endif()

@@ -1,5 +1,7 @@
 # RBX-001: local Roblox gateway feasibility
 
+**RBX-002:** Optional persistent protocol v2 is documented in [RBX-002](RBX-002.md). The v1 routes documented below remain volatile and compatible.
+
 **Scope:** native C++17 executable linked to the existing FortressEngine shared library, with no changes to the engine, headers, native save format, C ABI, managed bindings or Unity. This is a development adapter, not an Internet-facing multiplayer service.
 
 ## Build / run
@@ -70,7 +72,7 @@ python3 integrations/roblox/tests/qualify.py --gateway build-rbx/FortressRobloxG
 
 For Windows use `--gateway build-rbx/Release/FortressRobloxGateway.exe --library build-rbx/Release/FortressEngine.dll`. The optional gateway CMake target registers the same test when BUILD_TESTING is ON. CI workflow `rbx001-gateway.yml` builds the linked executable on GCC/Linux and MSVC/Windows.
 
-Local qualification on parent 3be42d4e8fd0c84739fc708002ed86697a429f0a, GCC 14.2, -O1 -DNDEBUG: clean gateway strict-warning compile, 116 real HTTP requests, 320 stepped ticks, six native records, 172272-byte exact canonical checkpoint equality against direct invocation and replay, all 8 chunks checked at three stages (including padded edges), malformed/unauthorized/stale requests, independent sessions and lifecycle gates. Existing linked replay and persistence executables also passed. First Linux CMake CI passed; first MSVC CI exposed the Windows SDK max macro collision. The portability correction defines NOMINMAX before Winsock2 and uses _dupenv_s for the Windows token read. Corrected CI and licensed Studio execution are separate pending gates; no full native/Unity regression is claimed.
+Local qualification on parent 3be42d4e8fd0c84739fc708002ed86697a429f0a, GCC 14.2, -O1 -DNDEBUG: clean gateway strict-warning compile, 116 real HTTP requests, 320 stepped ticks, six native records, 172272-byte exact canonical checkpoint equality against direct invocation and replay, all 8 chunks checked at three stages (including padded edges), malformed/unauthorized/stale requests, independent sessions and lifecycle gates. Existing linked replay and persistence executables also passed. First Linux CMake CI passed; first MSVC CI exposed the Windows SDK max macro collision. The portability correction defines NOMINMAX before Winsock2 and uses _dupenv_s for the Windows token read. Corrected GCC and MSVC CI passed on commit 1d83a904 (workflow 50940912328); licensed Studio execution remains pending; no full native/Unity regression is claimed.
 
 ## Next target
 

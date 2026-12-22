@@ -1,4 +1,4 @@
-name: RBX-001 loopback gateway qualification
+name: RBX-001 and RBX-002 loopback gateway qualification
 on:
   push:
     branches: [master]
@@ -20,9 +20,10 @@ jobs:
       - name: Build and qualify with GCC
         run: |
           set -euo pipefail
-          cmake -S . -B build -DBUILD_TESTING=OFF -DFORTRESS_BUILD_ROBLOX_GATEWAY=ON -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG'
+          cmake -S . -B build -DBUILD_TESTING=OFF -DFORTRESS_BUILD_ROBLOX_GATEWAY=ON -DFORTRESS_RBX002_TEST_FAULTS=ON -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG'
           cmake --build build --target FortressRobloxGateway --parallel 1
           python3 integrations/roblox/tests/qualify.py --gateway build/FortressRobloxGateway --library build/libFortressEngine.so
+          python3 integrations/roblox/tests/qualify_v2.py --gateway build/FortressRobloxGateway --library build/libFortressEngine.so --crash-faults
   windows:
     runs-on: windows-2022
     timeout-minutes: 30
@@ -32,9 +33,11 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          cmake -S . -B build -G 'Visual Studio 17 2022' -A x64 -DBUILD_TESTING=OFF -DFORTRESS_BUILD_ROBLOX_GATEWAY=ON '-DCMAKE_CXX_FLAGS_RELEASE=/O1 /DNDEBUG /MD /bigobj'
+          cmake -S . -B build -G 'Visual Studio 17 2022' -A x64 -DBUILD_TESTING=OFF -DFORTRESS_BUILD_ROBLOX_GATEWAY=ON -DFORTRESS_RBX002_TEST_FAULTS=ON '-DCMAKE_CXX_FLAGS_RELEASE=/O1 /DNDEBUG /MD /bigobj'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --build build --config Release --target FortressRobloxGateway --parallel 1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python integrations/roblox/tests/qualify.py --gateway build/Release/FortressRobloxGateway.exe --library build/Release/FortressEngine.dll
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python integrations/roblox/tests/qualify_v2.py --gateway build/Release/FortressRobloxGateway.exe --library build/Release/FortressEngine.dll --crash-faults
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

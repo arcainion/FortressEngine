@@ -9,6 +9,10 @@
 #include <cstdint>
 #include <cstdlib>
 #include <iostream>
+#include <filesystem>
+#include <fstream>
+#include <cstring>
+#include <cerrno>
 #include <limits>
 #include <map>
 #include <memory>
@@ -24,6 +28,7 @@
 #endif
 #include <winsock2.h>
 #include <ws2tcpip.h>
+#include <windows.h>
 using Socket = SOCKET;
 constexpr Socket invalid = INVALID_SOCKET;
 static void close_socket(Socket s) { closesocket(s); }
@@ -33,6 +38,9 @@ static void close_socket(Socket s) { closesocket(s); }
 #include <sys/socket.h>
 #include <sys/select.h>
 #include <unistd.h>
+#include <fcntl.h>
+#include <sys/file.h>
+#include <sys/stat.h>
 using Socket = int;
 constexpr Socket invalid = -1;
 static void close_socket(Socket s) { close(s); }
@@ -95,7 +103,7 @@ void send_response(Socket fd, const Response& r) {
         sent += static_cast<size_t>(n);
     }
 }
-struct Request { std::string method, path, body; };
+struct Request { std::string method, path, body, owner; };
 std::string lower(std::string s) {
     for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
     return s;
@@ -160,10 +168,17 @@ Request read_request(Socket fd, const std::string& auth) {
     if (!headers.count("authorization") || !authorized(headers["authorization"], auth))
         throw Error{401, "unauthorized"};
     size_t len = headers.count("content-length") ? number<size_t>(headers["content-length"]) : 0;
-    if (len > max_body) throw Error{413, "body too large"};
+    // Only protocol-v2 checkpoint import accepts binary payloads. Check
+    // authorization and the endpoint before admitting the larger body.
+    bool importing = req.method=="POST" && req.path.rfind("/v2/worlds/",0)==0 &&
+        req.path.size()==std::string("/v2/worlds/").size()+32+std::string("/import").size() &&
+        req.path.substr(req.path.size()-7)=="/import";
+    if (len > (importing ? 32u*1024u*1024u : max_body)) throw Error{413, "body too large"};
+    if (headers.count("x-fortress-owner")) req.owner=headers["x-fortress-owner"];
     if (req.method == "POST") {
         if (!headers.count("content-length") || !len) bad("missing body");
-        if (headers["content-type"] != "application/json") throw Error{415, "expected application/json"};
+        if (headers["content-type"] != (importing ? "application/octet-stream" : "application/json"))
+            throw Error{415, "unexpected content type"};
     } else if (len) bad("unexpected body");
     while (raw.size() < end + 4 + len) read_more();
     if (raw.size() != end + 4 + len) bad("unexpected trailing bytes");
@@ -274,12 +289,16 @@ int32_t apply(Session& s,const Command& c) {
     default: return -1;
     }
 }
+#include "persistent.hpp"
 class Gateway {
+    std::unique_ptr<PersistentGateway> persistent;
     std::map<uint32_t,Session> sessions;
     uint64_t next=1;
 public:
+    explicit Gateway(const std::string& path) { if(!path.empty()) persistent=std::make_unique<PersistentGateway>(path); }
     Response handle(const Request& req) {
         auto p=path_parts(req.path);
+        if(p[0]=="v2") return persistent ? persistent->handle(req,p) : error(404,"persistent mode disabled");
         if(p.size()==2&&p[0]=="v1"&&p[1]=="health"&&req.method=="GET")
             return json(200,"{\"protocol\":1,\"abi\":"+std::to_string(df_abi_version())+
                 ",\"feature\":"+std::to_string(df_feature_version())+"}");
@@ -375,8 +394,9 @@ public:
 } // namespace
 int main(int argc,char** argv) {
     try {
-        if(argc>2) throw std::runtime_error("usage: FortressRobloxGateway [port]");
-        uint32_t port=argc==2 ? number<uint32_t>(argv[1]) : 8765;
+        if(argc!=1&&argc!=2&&argc!=4) throw std::runtime_error("usage: FortressRobloxGateway [port [--store directory]]");
+        if(argc==4&&std::string_view(argv[2])!="--store") throw std::runtime_error("expected --store directory");
+        uint32_t port=argc>=2 ? number<uint32_t>(argv[1]) : 8765;
         if(port<1024||port>65535) throw std::runtime_error("port must be 1024..65535");
 #ifdef _WIN32
         char* raw_key=nullptr;
@@ -397,6 +417,7 @@ int main(int argc,char** argv) {
 #else
         std::signal(SIGPIPE,SIG_IGN);
 #endif
+        Gateway gateway(argc==4?argv[3]:"");
         SocketOwner listener(socket(AF_INET,SOCK_STREAM,IPPROTO_TCP));
         if(listener.fd==invalid) throw std::runtime_error("socket failed");
         sockaddr_in addr{}; addr.sin_family=AF_INET; addr.sin_port=htons(static_cast<uint16_t>(port));
@@ -404,7 +425,7 @@ int main(int argc,char** argv) {
         if(bind(listener.fd,reinterpret_cast<sockaddr*>(&addr),sizeof(addr))!=0||listen(listener.fd,8)!=0)
             throw std::runtime_error("loopback bind/listen failed");
         std::cout<<"RBX-001 listening on 127.0.0.1:"<<port<<std::endl;
-        Gateway gateway; const std::string auth="Bearer "+token;
+        const std::string auth="Bearer "+token;
         for(;;) {
             SocketOwner client(accept(listener.fd,nullptr,nullptr));
             if(client.fd==invalid) throw std::runtime_error("accept failed");
