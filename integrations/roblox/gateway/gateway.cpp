@@ -19,6 +19,9 @@
 #include <vector>
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <winsock2.h>
 #include <ws2tcpip.h>
 using Socket = SOCKET;
@@ -375,8 +378,17 @@ int main(int argc,char** argv) {
         if(argc>2) throw std::runtime_error("usage: FortressRobloxGateway [port]");
         uint32_t port=argc==2 ? number<uint32_t>(argv[1]) : 8765;
         if(port<1024||port>65535) throw std::runtime_error("port must be 1024..65535");
+#ifdef _WIN32
+        char* raw_key=nullptr;
+        size_t raw_key_len=0;
+        auto env_rc=_dupenv_s(&raw_key,&raw_key_len,"FORTRESS_GATEWAY_TOKEN");
+        std::unique_ptr<char,decltype(&std::free)> key(raw_key,std::free);
+        if(env_rc) throw std::runtime_error("cannot read gateway token");
+        std::string token=key?key.get():"";
+#else
         const char* key=std::getenv("FORTRESS_GATEWAY_TOKEN");
         std::string token=key?key:"";
+#endif
         if(token.size()<16||token.size()>128||std::any_of(token.begin(),token.end(),[](unsigned char c){return c<33||c>126;}))
             throw std::runtime_error("set FORTRESS_GATEWAY_TOKEN (16..128 non-space ASCII characters)");
 #ifdef _WIN32
