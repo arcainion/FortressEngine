@@ -47,10 +47,11 @@ using SettlementId=Id<EntityKind::settlement>;
 using ActorId=Id<EntityKind::actor>;
 
 // Minimal in-memory authority for this slice. Retired values cannot be rebound;
-// changing a live generation invalidates stale references. Persistence and
-// authoritative cross-domain allocation are explicitly deferred to A02.2.
+// changing a live generation invalidates stale references. FE-002 wraps
+// this authority with persistent first-generation and tombstone validation.
 class ActiveIdentities {
-    struct Binding { std::uint32_t generation; bool active; };
+    friend class CoordinatorState;
+    struct Binding { std::uint32_t first_generation; std::uint32_t generation; bool active; };
     Scope scope_;
     std::map<std::pair<EntityKind,std::uint64_t>,Binding> bindings_;
 public:
@@ -60,7 +61,7 @@ public:
     Scope scope() const noexcept { return scope_; }
     bool bind(EntityRef r) {
         if (!r.valid() || r.scope!=scope_) return false;
-        return bindings_.emplace(std::make_pair(r.kind,r.value),Binding{r.generation,true}).second;
+        return bindings_.emplace(std::make_pair(r.kind,r.value),Binding{r.generation,r.generation,true}).second;
     }
     bool current(EntityRef r) const {
         if (!r.valid() || r.scope!=scope_) return false;
@@ -234,6 +235,7 @@ struct Decision { Admission status; std::optional<Receipt> receipt; };
 // No mutation until all checks pass. Duplicate lookup precedes current identity
 // and time checks: a committed request retry always returns the original receipt.
 class ReceiptLog {
+    friend class CoordinatorState;
     struct Entry { Wire wire; Receipt receipt; };
     Scope scope_;
     std::vector<Entry> records_;
@@ -281,7 +283,7 @@ public:
         return b;
     }
     // Structural restore only. Historical refs may now be retired; callers
-    // must restore the actual identity authority separately (A02.2).
+    // must restore the actual identity authority separately (FE-002 checkpoint).
     // No checksum/authentication here; arbitrary well-formed edits are not detected.
     static std::optional<ReceiptLog> restore(const std::vector<std::uint8_t>& b) {
         if (b.size()<snapshot_header_size || b[0]!='F'||b[1]!='E'||b[2]!='L'||b[3]!='1') return std::nullopt;

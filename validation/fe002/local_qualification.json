@@ -1,0 +1,186 @@
+{
+  "schema": "fortressengine.fe002.local-qualification.v1",
+  "baseline_commit": "0a75329c8b2ab23076ee7893b1c0a97da7bc05c5",
+  "baseline_tree": "5f26667bbcda2804585d308adf61cced7de346b1",
+  "fe001_github_actions": {
+    "dedicated_run_id": 51178503078,
+    "linux": "success",
+    "windows": "success",
+    "push_workflows_success": 94,
+    "failed": 0,
+    "pending": 0
+  },
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "local_build_method": "direct compiler (CMake unavailable)",
+  "production_compile_flags": "-std=c++17 -O1 -DNDEBUG -fPIC -shared -DDF_BUILD -fvisibility=hidden -fvisibility-inlines-hidden -I include",
+  "coordinator_compile_flags": "-std=c++17 -O1 -DNDEBUG -Wall -Wextra -Wpedantic -Werror -Isrc",
+  "ubsan_additional_flags": "-g -fsanitize=undefined -fno-sanitize-recover=all",
+  "native_regression_compile_flags": "-std=c++17 -O1 -UNDEBUG; dynamically linked to rebuilt FortressEngine",
+  "production_library_sha256": "e147e28f7fc51253146928c38f1b5cf386bd9b04832d3e71efdbb23b643f0035",
+  "matches_fe001_library_sha256": true,
+  "independent_oracles": {
+    "fe001": "FE-001 independent golden bytes=281 fnv1a64=3063d7236793839f PASS",
+    "fe002": "FE-002 independent V1 bytes=471 crc32=4933e190 PASS\nFE-002 independent V2 bytes=483 crc32=e6b5f5ce PASS"
+  },
+  "results": [
+    {
+      "name": "build_fe001_contract",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 1.999
+    },
+    {
+      "name": "fe001_contract",
+      "returncode": 0,
+      "output": "order_permutations=720\ngolden_snapshot_bytes=281 fnv1a64=3063d7236793839f\nreceipt_capacity=4096\nFE-001 PASS checks=9515\n",
+      "elapsed_s": 0.031
+    },
+    {
+      "name": "build_fe002_contract",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 2.015
+    },
+    {
+      "name": "fe002_contract",
+      "returncode": 0,
+      "output": "migration golden_v1=471 golden_v2=483 crc32=e6b5f5ce\ntruncations=954 single_bit_mutations=954 semantic_rejections=32\nidentity_capacity=4096 live_references=4095 receipt_capacity=4096 checkpoint_bytes=622599\nFE-002 PASS checks=18204\n",
+      "elapsed_s": 0.097
+    },
+    {
+      "name": "build_fe002_ubsan",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 3.486
+    },
+    {
+      "name": "fe002_ubsan",
+      "returncode": 0,
+      "output": "migration golden_v1=471 golden_v2=483 crc32=e6b5f5ce\ntruncations=954 single_bit_mutations=954 semantic_rejections=32\nidentity_capacity=4096 live_references=4095 receipt_capacity=4096 checkpoint_bytes=622599\nFE-002 PASS checks=18204\n",
+      "elapsed_s": 0.12
+    },
+    {
+      "name": "build_platform_native_probe",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 1.895
+    },
+    {
+      "name": "platform_native_probe",
+      "returncode": 0,
+      "output": "ALL_NATIVE_EXPORTS_PASS 313\nADDITIVE_OVERLOAD_ABI_PASS\nCONTINUOUS_SIMULATION_PASS 10000 ticks\nNATIVE_ABI_SMOKE_PASS feature=228 abi=1 x64; command replay, array buffers, 100 checkpoint cycles, 20000 simulated ticks across paired worlds, seconds=1.17238\nRETAINED_REPLAY_PASS 433/433\n",
+      "elapsed_s": 110.355,
+      "full_log": "retained_replay.txt",
+      "full_log_sha256": "fb05c110d48950ac9a2132182801ef0b59a3d6f699fdb628d1caaec6dd10ac0e"
+    },
+    {
+      "name": "build_persistence",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.517
+    },
+    {
+      "name": "persistence",
+      "returncode": 0,
+      "output": "Canonical save, resumed replay, malformed input, chunk parity and edge padding passed\n",
+      "elapsed_s": 0.01
+    },
+    {
+      "name": "build_replay",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.506
+    },
+    {
+      "name": "replay",
+      "returncode": 0,
+      "output": "Replay and chunk revisions passed\n",
+      "elapsed_s": 0.017
+    },
+    {
+      "name": "build_scheduling",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.707
+    },
+    {
+      "name": "scheduling",
+      "returncode": 0,
+      "output": "Reservation uniqueness, navigation budget, save continuation and mining passed\n",
+      "elapsed_s": 0.063
+    },
+    {
+      "name": "build_structural_burial_survival",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.838
+    },
+    {
+      "name": "structural_burial_survival",
+      "returncode": 0,
+      "output": "Burial survival, 250 HP loss, recovery, exactly-once death, persistence and replay PASS\n",
+      "elapsed_s": 0.071
+    },
+    {
+      "name": "build_connectivity",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.562
+    },
+    {
+      "name": "connectivity",
+      "returncode": 0,
+      "output": "Connectivity, stair invalidation, cancellation, typed job views and replay passed\n",
+      "elapsed_s": 0.015
+    },
+    {
+      "name": "build_production_recovery",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.782
+    },
+    {
+      "name": "production_recovery",
+      "returncode": 0,
+      "output": "Staged input worker death recovery, competing two-input orders, resource accounting and restored continuation passed at tick 497\n",
+      "elapsed_s": 0.005
+    },
+    {
+      "name": "build_vapor",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.874
+    },
+    {
+      "name": "vapor",
+      "returncode": 0,
+      "output": "upward vapor transport, v18 migration, 500-tick conservation, continuation and replay passed\n",
+      "elapsed_s": 0.425
+    },
+    {
+      "name": "build_item_lifecycle",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.734
+    },
+    {
+      "name": "item_lifecycle",
+      "returncode": 0,
+      "output": "legacy v10 migration, stable IDs, retired slots, duplicate ID rejection, save continuation and replay passed; reused=57 allocated=239\n",
+      "elapsed_s": 0.058
+    },
+    {
+      "name": "build_environmental_telemetry",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.762
+    },
+    {
+      "name": "environmental_telemetry",
+      "returncode": 0,
+      "output": "first tick health 9656\nthermal escape, conservation, version 24 continuation and replay passed\nSuccessful evacuation, corrupt counters, drowning casualty passed\nDynamic cached-route invalidation passed\n",
+      "elapsed_s": 0.056
+    }
+  ],
+  "qualification_scope": "Local Linux GCC; new GitHub Actions cross-platform gate to be reviewed after publication"
+}
