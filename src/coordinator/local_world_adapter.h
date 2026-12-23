@@ -20,6 +20,7 @@ struct NativeInventory {
 };
 
 class LocalWorldSet {
+    friend class PhysicalExchange;
     struct Entry {
         WorldId world;
         SettlementId settlement;

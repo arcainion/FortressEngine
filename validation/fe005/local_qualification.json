@@ -1,0 +1,268 @@
+{
+  "schema": "fortressengine.fe005.local-qualification.v1",
+  "baseline_commit": "94551b6e6e7f76c744547da33633a39a825a2564",
+  "baseline_tree": "abf91f4c4d699a06700132b242b86505aa935fc5",
+  "fe004_github_actions": {
+    "dedicated_run_id": 51225898802,
+    "linux": "success",
+    "windows": "success",
+    "push_workflows_success": 96,
+    "failed": 1,
+    "pending": 0,
+    "other_failure": {
+      "workflow": "RBX-001 and RBX-002 loopback gateway qualification",
+      "run_id": 51225896558,
+      "job_id": 158227064863,
+      "platform": "Windows",
+      "observation": "Invalid Content-Type expected HTTP 415; WinError 10054 connection reset. Linux passed."
+    }
+  },
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "local_build_method": "direct compiler (CMake unavailable)",
+  "production_compile_flags": "-std=c++17 -O1 -DNDEBUG -fPIC -shared -DDF_BUILD -fvisibility=hidden -fvisibility-inlines-hidden -I include",
+  "adapter_compile_flags": "-std=c++17 -O1 -DNDEBUG -Wall -Wextra -Wpedantic -Werror -Isrc -Iinclude; linked rebuilt library",
+  "ubsan_additional_flags": "-g -fsanitize=undefined -fno-sanitize-recover=all (adapter/test translation unit; not native library)",
+  "native_regression_compile_flags": "-std=c++17 -O1 -UNDEBUG; dynamically linked to rebuilt FortressEngine",
+  "production_library_sha256": "7fdf5b4e379bb67451de2c35059b263a439bf4538427e56e9737c417ce654bbe",
+  "baseline_library_sha256": "e147e28f7fc51253146928c38f1b5cf386bd9b04832d3e71efdbb23b643f0035",
+  "abi": {
+    "version": 1,
+    "feature": 229,
+    "before": 313,
+    "after": 315,
+    "added": [
+      "df_extract_loose_material",
+      "df_import_loose_material"
+    ],
+    "removed": [],
+    "source_binding_audit": "PASS: 315 signatures, 39 sequential structures, 274 managed fields; native assertions and managed runtime checks generated."
+  },
+  "independent_oracles": {
+    "fe001": "FE-001 independent golden bytes=281 fnv1a64=3063d7236793839f PASS",
+    "fe002": "FE-002 independent V1 bytes=471 crc32=4933e190 PASS\nFE-002 independent V2 bytes=483 crc32=e6b5f5ce PASS",
+    "fe003": "FE-003 migrated.hex bytes=541 crc32=8341a164 fnv1a64=0350649d9b623c1a PASS\nFE-003 continued.hex bytes=799 crc32=7fb732ed fnv1a64=4783f61e284cc5db PASS\nFE-003 independent RNG vectors=150 PASS\nFE-003 240-command independent replay bytes=21113 fnv1a64=9ed16bad5aa3a04a PASS",
+    "fe004": "FE-004 custody.hex bytes=202 crc32=f93d9b16 PASS\nFE-004 empty_adapter.hex bytes=170 crc32=78512f36 PASS",
+    "fe005": "FE-005 empty_exchange.hex bytes=202 crc32=2144df1c PASS\nFE-005 lineage_rows.hex bytes=239 crc32=bbb5eb0e PASS"
+  },
+  "results": [
+    {
+      "name": "build_fe001_contract",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 1.986
+    },
+    {
+      "name": "fe001_contract",
+      "returncode": 0,
+      "output": "order_permutations=720\ngolden_snapshot_bytes=281 fnv1a64=3063d7236793839f\nreceipt_capacity=4096\nFE-001 PASS checks=9515\n",
+      "elapsed_s": 0.024
+    },
+    {
+      "name": "build_fe002_contract",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 2.065
+    },
+    {
+      "name": "fe002_contract",
+      "returncode": 0,
+      "output": "migration golden_v1=471 golden_v2=483 crc32=e6b5f5ce\ntruncations=954 single_bit_mutations=954 semantic_rejections=32\nidentity_capacity=4096 live_references=4095 receipt_capacity=4096 checkpoint_bytes=622599\nFE-002 PASS checks=18204\n",
+      "elapsed_s": 0.093
+    },
+    {
+      "name": "build_fe002_ubsan",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 3.978
+    },
+    {
+      "name": "fe002_ubsan",
+      "returncode": 0,
+      "output": "migration golden_v1=471 golden_v2=483 crc32=e6b5f5ce\ntruncations=954 single_bit_mutations=954 semantic_rejections=32\nidentity_capacity=4096 live_references=4095 receipt_capacity=4096 checkpoint_bytes=622599\nFE-002 PASS checks=18204\n",
+      "elapsed_s": 0.1
+    },
+    {
+      "name": "build_platform_native_probe",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 1.704
+    },
+    {
+      "name": "platform_native_probe",
+      "returncode": 0,
+      "output": "ALL_NATIVE_EXPORTS_PASS 315\nADDITIVE_OVERLOAD_ABI_PASS\nCONTINUOUS_SIMULATION_PASS 10000 ticks\nNATIVE_ABI_SMOKE_PASS feature=229 abi=1 x64; command replay, array buffers, 100 checkpoint cycles, 20000 simulated ticks across paired worlds, seconds=1.05204\nRETAINED_REPLAY_PASS 433/433\n",
+      "elapsed_s": 100.828,
+      "full_log": "retained_replay.txt",
+      "full_log_sha256": "6957ad07dca923cbc309cc689a39a3d3b85b264f22d58892681828f3d5e67aad"
+    },
+    {
+      "name": "build_fe003_contract",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 2.419
+    },
+    {
+      "name": "fe003_contract",
+      "returncode": 0,
+      "output": "independent_rng_vectors=150\nmigration_bytes=541 continuation_bytes=799 digest=4783f61e284cc5db\npaired_commands=240 reloads=35 final_digest=9ed16bad5aa3a04a\ntruncations=1340 single_bit_mutations=1340 semantic_rejections=20\nstream_capacity=4096 receipt_capacity=4096 combined_checkpoint_bytes=483478 exhausted_counter_rollback=PASS\nFE-003 PASS checks=25845\n",
+      "elapsed_s": 0.595
+    },
+    {
+      "name": "build_fe003_ubsan",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 5.188
+    },
+    {
+      "name": "fe003_ubsan",
+      "returncode": 0,
+      "output": "independent_rng_vectors=150\nmigration_bytes=541 continuation_bytes=799 digest=4783f61e284cc5db\npaired_commands=240 reloads=35 final_digest=9ed16bad5aa3a04a\ntruncations=1340 single_bit_mutations=1340 semantic_rejections=20\nstream_capacity=4096 receipt_capacity=4096 combined_checkpoint_bytes=483478 exhausted_counter_rollback=PASS\nFE-003 PASS checks=25845\n",
+      "elapsed_s": 0.653
+    },
+    {
+      "name": "build_persistence",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.5
+    },
+    {
+      "name": "persistence",
+      "returncode": 0,
+      "output": "Canonical save, resumed replay, malformed input, chunk parity and edge padding passed\n",
+      "elapsed_s": 0.01
+    },
+    {
+      "name": "build_replay",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.428
+    },
+    {
+      "name": "replay",
+      "returncode": 0,
+      "output": "Replay and chunk revisions passed\n",
+      "elapsed_s": 0.016
+    },
+    {
+      "name": "build_scheduling",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.504
+    },
+    {
+      "name": "scheduling",
+      "returncode": 0,
+      "output": "Reservation uniqueness, navigation budget, save continuation and mining passed\n",
+      "elapsed_s": 0.058
+    },
+    {
+      "name": "build_structural_burial_survival",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.743
+    },
+    {
+      "name": "structural_burial_survival",
+      "returncode": 0,
+      "output": "Burial survival, 250 HP loss, recovery, exactly-once death, persistence and replay PASS\n",
+      "elapsed_s": 0.079
+    },
+    {
+      "name": "build_connectivity",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.41
+    },
+    {
+      "name": "connectivity",
+      "returncode": 0,
+      "output": "Connectivity, stair invalidation, cancellation, typed job views and replay passed\n",
+      "elapsed_s": 0.012
+    },
+    {
+      "name": "build_production_recovery",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.855
+    },
+    {
+      "name": "production_recovery",
+      "returncode": 0,
+      "output": "Staged input worker death recovery, competing two-input orders, resource accounting and restored continuation passed at tick 497\n",
+      "elapsed_s": 0.005
+    },
+    {
+      "name": "build_vapor",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.728
+    },
+    {
+      "name": "vapor",
+      "returncode": 0,
+      "output": "upward vapor transport, v18 migration, 500-tick conservation, continuation and replay passed\n",
+      "elapsed_s": 0.529
+    },
+    {
+      "name": "build_item_lifecycle",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.668
+    },
+    {
+      "name": "item_lifecycle",
+      "returncode": 0,
+      "output": "legacy v10 migration, stable IDs, retired slots, duplicate ID rejection, save continuation and replay passed; reused=57 allocated=239\n",
+      "elapsed_s": 0.06
+    },
+    {
+      "name": "build_environmental_telemetry",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 0.733
+    },
+    {
+      "name": "environmental_telemetry",
+      "returncode": 0,
+      "output": "first tick health 9656\nthermal escape, conservation, version 24 continuation and replay passed\nSuccessful evacuation, corrupt counters, drowning casualty passed\nDynamic cached-route invalidation passed\n",
+      "elapsed_s": 0.073
+    },
+    {
+      "name": "build_fe004_contract",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 3.162
+    },
+    {
+      "name": "fe004_contract",
+      "returncode": 0,
+      "output": "lots=4096 transfers=4096 custody_max_bytes=237596\npaired_transfers=80 transit_reload_count=20 paired_native_ticks=25 final_adapter_bytes=28945\ntruncations=372 sampled_single_bit_mutations=405 semantic_rejections=26\nworld_capacity=8\nFE-004 PASS checks=12573\n",
+      "elapsed_s": 0.417
+    },
+    {
+      "name": "build_fe005_contract",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 4.323
+    },
+    {
+      "name": "fe005_contract",
+      "returncode": 0,
+      "output": "native_primitives=PASS reservation_rejection=PASS journal_rejection=PASS uid_reuse=PASS\npaired_physical_transfers=40 cold_transit_reloads=10 receipts=43 native_ticks=10 final_bytes=27859\nnative_consumption_tombstone=PASS in_place_material_change_rejection=PASS\ntruncations=202 single_bit_cases=227 semantic_rejections=19\nFE-005 PASS checks=2467\n",
+      "elapsed_s": 0.568
+    },
+    {
+      "name": "build_fe005_ubsan",
+      "returncode": 0,
+      "output": "",
+      "elapsed_s": 8.766
+    },
+    {
+      "name": "fe005_ubsan",
+      "returncode": 0,
+      "output": "native_primitives=PASS reservation_rejection=PASS journal_rejection=PASS uid_reuse=PASS\npaired_physical_transfers=40 cold_transit_reloads=10 receipts=43 native_ticks=10 final_bytes=27859\nnative_consumption_tombstone=PASS in_place_material_change_rejection=PASS\ntruncations=202 single_bit_cases=227 semantic_rejections=19\nFE-005 PASS checks=2467\n",
+      "elapsed_s": 0.648
+    }
+  ],
+  "qualification_scope": "Local Linux GCC; new GitHub Actions cross-platform gate to be reviewed after publication"
+}

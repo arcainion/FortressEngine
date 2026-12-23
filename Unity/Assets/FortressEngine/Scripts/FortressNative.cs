@@ -52,6 +52,8 @@ namespace FortressEngine {
  [StructLayout(LayoutKind.Sequential)] public struct NutritionStats { public int alive,hungry,thirsty,critical_food,critical_drink,crops,meals,drinks,nutrition_reserved,planting_orders,cooking_orders,brewing_orders; }
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_get_nutrition_stats(IntPtr world,out NutritionStats stats);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_supply_provision(IntPtr world,int type,int x,int y,int z);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_extract_loose_material(IntPtr world,int uid,int type);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_import_loose_material(IntPtr world,int type,int x,int y,int z,ref int uid);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_set_auto_production(IntPtr world,int kind,int x,int y,int z);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_enable_physical_nutrition(IntPtr world);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_physical_nutrition(IntPtr world);

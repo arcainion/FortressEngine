@@ -332,6 +332,13 @@ DF_API int32_t DF_CALL df_remove_structural_stockpile(DFWorld*,int32_t,int32_t,i
    State 13 means a physical input held by an active multi-input workshop transaction. */
 DF_API int32_t DF_CALL df_supply_structural_item(DFWorld*,int32_t type,int32_t x,int32_t y,int32_t z);
 DF_API int32_t DF_CALL df_copy_items(const DFWorld*,DFItem*,int32_t);
+/* FE-005: one ordinary loose unit (types 1,2,3,5,6,7), native v11 only.
+   Reject active native journals, unsupported worlds, reservations and wet/solid tiles.
+   Extraction validates the expected stable UID and type; import allocates a fresh UID.
+   Return 0 success; -1 invalid; -2 rejected; -3 internal failure. On failure
+   authoritative world and output UID remain unchanged. Caller owns transfer custody. */
+DF_API int32_t DF_CALL df_extract_loose_material(DFWorld*,int32_t uid,int32_t type);
+DF_API int32_t DF_CALL df_import_loose_material(DFWorld*,int32_t type,int32_t x,int32_t y,int32_t z,int32_t* uid);
 DF_API int32_t DF_CALL df_copy_stockpiles(const DFWorld*,DFStockpile*,int32_t);
 /* v0.14 autonomous stone wall: one stone or block, 30 work ticks. Item states 5/6
    construction reserved/carried; consumed items omitted from snapshots. */

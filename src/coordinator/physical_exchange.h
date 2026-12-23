@@ -1,0 +1,268 @@
+#pragma once
+// FE-005: physical exchange owns the local-world adapter and its item lineage.
+#include "local_world_adapter.h"
+
+namespace fortress::coordinator {
+struct TilePosition {
+    std::int32_t x{},y{},z{};
+    friend bool operator==(TilePosition a,TilePosition b) noexcept {return std::tie(a.x,a.y,a.z)==std::tie(b.x,b.y,b.z);}
+};
+struct PhysicalRequest {
+    RequestId request;
+    std::uint64_t item{};
+    WorldId source,destination;
+    TilePosition delivery;
+};
+struct PhysicalReceipt {
+    PhysicalRequest request;
+    std::int32_t source_uid{},result_uid{};
+    TilePosition recovery;
+    TransferStage stage{TransferStage::transit};
+};
+struct PhysicalIdentity {
+    std::uint64_t id{};
+    Material material{};
+    WorldId origin,owner;
+    std::int32_t origin_uid{},uid{};
+    std::uint64_t transit{};
+    bool retired{};
+};
+class PhysicalExchange {
+    LocalWorldSet adapter_;
+    std::map<std::uint64_t,PhysicalIdentity> items_;
+    std::map<std::uint64_t,PhysicalReceipt> receipts_;
+    using NativeKey=std::pair<std::uint64_t,std::int32_t>;
+    WorldId world(std::uint64_t value) const noexcept {return {scope(),value,1};}
+    static bool same_request(const PhysicalRequest& a,const PhysicalRequest& b) noexcept {
+        return a.request==b.request && a.item==b.item && same_world(a.source,b.source) &&
+               same_world(a.destination,b.destination) && a.delivery==b.delivery;
+    }
+    bool within(WorldId w,TilePosition p) const noexcept {
+        const auto* e=adapter_.find(w);DFConfig c{};
+        return e && df_get_config(e->native.get(),&c)==0 && p.x>=0 && p.y>=0 && p.z>=0 &&
+               p.x<c.width && p.y<c.height && p.z<c.levels;
+    }
+    static bool v11(const std::vector<std::uint8_t>& b) noexcept {
+        return b.size()>=8 && b[4]==11 && !b[5] && !b[6] && !b[7];
+    }
+    bool supported(WorldId w) const {
+        auto bytes=adapter_.native_checkpoint(w);return bytes && v11(*bytes);
+    }
+    std::optional<DFItem> observed(WorldId w,std::int32_t uid) const {
+        auto inv=adapter_.inventory(w);if(!inv || !inv->stable_item_ids)return std::nullopt;
+        auto i=std::lower_bound(inv->items.begin(),inv->items.end(),uid,[](const DFItem& a,std::int32_t b){return a.id<b;});
+        return i!=inv->items.end() && i->id==uid?std::optional<DFItem>(*i):std::nullopt;
+    }
+    bool valid_request(const PhysicalRequest& r) const noexcept {
+        return r.request.valid() && r.request.scope==scope() && r.item && adapter_.find(r.source) &&
+               adapter_.find(r.destination) && !same_world(r.source,r.destination) && within(r.destination,r.delivery);
+    }
+    static void put_position(std::vector<std::uint8_t>& b,std::size_t& p,TilePosition x) noexcept {
+        detail::put(b,p,static_cast<std::uint32_t>(x.x),4);detail::put(b,p,static_cast<std::uint32_t>(x.y),4);detail::put(b,p,static_cast<std::uint32_t>(x.z),4);
+    }
+    static std::optional<TilePosition> get_position(const std::vector<std::uint8_t>& b,std::size_t& p) noexcept {
+        auto x=detail::get(b,p,4),y=detail::get(b,p,4),z=detail::get(b,p,4);
+        if(x>INT32_MAX || y>INT32_MAX || z>INT32_MAX)return std::nullopt;
+        return TilePosition{static_cast<std::int32_t>(x),static_cast<std::int32_t>(y),static_cast<std::int32_t>(z)};
+    }
+    // Check every historical native binding, including those no longer live:
+    // no reused (world,UID), all UIDs issued by their native authority, exactly
+    // one live backing item per owned identity and no live historical shadow.
+    bool audit() const {
+        struct Binding {std::uint64_t item;Material material;};
+        std::map<NativeKey,Binding> history;
+        auto add=[&](WorldId w,std::int32_t uid,const PhysicalIdentity& i){
+            return uid>0 && adapter_.find(w) && history.emplace(NativeKey{w.value,uid},Binding{i.id,i.material}).second;
+        };
+        for(const auto& row:items_)if(!add(row.second.origin,row.second.origin_uid,row.second))return false;
+        for(const auto& row:receipts_){
+            const auto& r=row.second;
+            auto it=items_.find(r.request.item);if(it==items_.end())return false;
+            const auto old=history.find({r.request.source.value,r.source_uid});
+            if(old==history.end() || old->second.item!=it->first)return false;
+            if(r.stage!=TransferStage::transit && !add(r.stage==TransferStage::arrived?r.request.destination:r.request.source,r.result_uid,it->second))return false;
+        }
+        for(const auto& entry:adapter_.worlds_) {
+            const auto w=entry.second.world;
+            auto first=history.lower_bound({w.value,0});
+            if(first==history.end() || first->first.first!=w.value)continue;
+            auto inv=adapter_.inventory(w);DFEconomyStats e{};
+            if(!supported(w)||!inv||!inv->stable_item_ids||df_get_economy_stats(entry.second.native.get(),&e))return false;
+            for(auto h=first;h!=history.end() && h->first.first==w.value;++h){
+                const auto uid=h->first.second;const auto& i=items_.at(h->second.item);
+                if(static_cast<std::uint32_t>(uid)>e.last_id)return false;
+                auto p=std::lower_bound(inv->items.begin(),inv->items.end(),uid,[](const DFItem& a,std::int32_t b){return a.id<b;});
+                bool live=p!=inv->items.end() && p->id==uid;
+                bool expected=!i.retired && !i.transit && same_world(i.owner,w) && i.uid==uid;
+                if(live!=expected || (live && (p->type!=static_cast<int>(i.material)||p->quantity!=1)))return false;
+            }
+        }
+        return true;
+    }
+    explicit PhysicalExchange(LocalWorldSet&& a):adapter_(std::move(a)) {}
+public:
+    static constexpr std::size_t capacity=4096,header_size=28,item_size=22,receipt_size=65,crc_size=4;
+    static constexpr std::size_t checkpoint_max=header_size+LocalWorldSet::checkpoint_max+capacity*(item_size+receipt_size)+crc_size;
+    PhysicalExchange(Scope s,std::uint64_t seed):adapter_(s,seed){}
+    PhysicalExchange(const PhysicalExchange&)=delete;
+    PhysicalExchange& operator=(const PhysicalExchange&)=delete;
+    PhysicalExchange(PhysicalExchange&&) noexcept=default;
+    PhysicalExchange& operator=(PhysicalExchange&&) noexcept=default;
+    Scope scope() const noexcept {return adapter_.scope();}
+    const LocalWorldSet& adapter() const noexcept {return adapter_;}
+    std::size_t item_count() const noexcept {return items_.size();}
+    std::size_t receipt_count() const noexcept {return receipts_.size();}
+    std::optional<PhysicalIdentity> item(std::uint64_t id) const {
+        auto i=items_.find(id);return i==items_.end()?std::nullopt:std::optional<PhysicalIdentity>(i->second);
+    }
+    std::optional<PhysicalReceipt> receipt(std::uint64_t id) const {
+        auto i=receipts_.find(id);return i==receipts_.end()?std::nullopt:std::optional<PhysicalReceipt>(i->second);
+    }
+    std::optional<WorldId> import_new(const std::vector<std::uint8_t>& b){return adapter_.import_new(b);}
+    static std::optional<PhysicalExchange> migrate(const std::vector<std::uint8_t>& b){
+        auto a=LocalWorldSet::restore(b);if(!a)return std::nullopt;return PhysicalExchange(std::move(*a));
+    }
+    // Explicit adoption of an actual live native unit, not an endowment.
+    std::optional<std::uint64_t> enroll(WorldId w,std::int32_t uid){
+        auto p=observed(w,uid);if(!p || !supported(w) || p->quantity!=1 ||
+            !valid_material(static_cast<Material>(p->type)))return std::nullopt;
+        for(const auto& row:items_)if(!row.second.retired && !row.second.transit &&
+            same_world(row.second.owner,w) && row.second.uid==uid)return row.first;
+        if(items_.size()>=capacity)return std::nullopt;
+        const auto id=std::uint64_t(items_.size()+1);
+        items_.emplace(id,PhysicalIdentity{id,static_cast<Material>(p->type),w,w,uid,uid,0,false});
+        return id;
+    }
+    CustodyResult depart(const PhysicalRequest& r){
+        if(!valid_request(r))return CustodyResult::invalid;
+        auto prior=receipts_.find(r.request.value);
+        if(prior!=receipts_.end())return same_request(prior->second.request,r)?CustodyResult::duplicate:CustodyResult::conflict;
+        if(!receipts_.empty() && r.request.value<=receipts_.rbegin()->first)return CustodyResult::out_of_order;
+        auto i=items_.find(r.item);
+        if(i==items_.end() || i->second.retired || i->second.transit || !same_world(i->second.owner,r.source))return CustodyResult::unavailable;
+        if(receipts_.size()>=capacity)return CustodyResult::full;
+        if(!supported(r.destination))return CustodyResult::unavailable;
+        auto p=observed(r.source,i->second.uid);
+        if(!p || p->type!=static_cast<int>(i->second.material) || p->state!=0)return CustodyResult::unavailable;
+        auto image=adapter_.native_checkpoint(r.source);if(!image || !v11(*image))return CustodyResult::unavailable;
+        auto candidate=LocalWorldSet::native_load(*image);
+        if(!candidate || df_extract_loose_material(candidate.get(),i->second.uid,p->type)!=0 ||
+           !LocalWorldSet::native_save(candidate.get()))return CustodyResult::unavailable;
+        auto& src=adapter_.worlds_.at(r.source.value);
+        if(!adapter_.reconciled(src,candidate.get()))return CustodyResult::unavailable;
+        // All potentially throwing allocations precede the two noexcept updates.
+        receipts_.emplace(r.request.value,PhysicalReceipt{r,i->second.uid,0,{p->x,p->y,p->z},TransferStage::transit});
+        src.native=std::move(candidate);
+        i->second.owner={};i->second.uid=0;i->second.transit=r.request.value;
+        return CustodyResult::accepted;
+    }
+    CustodyResult settle(RequestId id,TransferStage stage){
+        if(!id.valid() || id.scope!=scope() || (stage!=TransferStage::arrived && stage!=TransferStage::cancelled))return CustodyResult::invalid;
+        auto t=receipts_.find(id.value);if(t==receipts_.end())return CustodyResult::unavailable;
+        auto& r=t->second;
+        if(r.stage!=TransferStage::transit)return r.stage==stage?CustodyResult::duplicate:CustodyResult::conflict;
+        auto i=items_.find(r.request.item);
+        if(i==items_.end() || i->second.transit!=id.value)return CustodyResult::unavailable;
+        const auto w=stage==TransferStage::arrived?r.request.destination:r.request.source;
+        const auto at=stage==TransferStage::arrived?r.request.delivery:r.recovery;
+        auto image=adapter_.native_checkpoint(w);if(!image||!v11(*image))return CustodyResult::unavailable;
+        auto candidate=LocalWorldSet::native_load(*image);DFEconomyStats before{};int32_t uid=0;
+        if(!candidate || df_get_economy_stats(candidate.get(),&before) ||
+           df_import_loose_material(candidate.get(),static_cast<int>(i->second.material),at.x,at.y,at.z,&uid) ||
+           uid<=0 || static_cast<std::uint32_t>(uid)<=before.last_id || !LocalWorldSet::native_save(candidate.get()))return CustodyResult::unavailable;
+        auto& dest=adapter_.worlds_.at(w.value);
+        if(!adapter_.reconciled(dest,candidate.get()))return CustodyResult::unavailable;
+        dest.native=std::move(candidate);
+        i->second.owner=w;i->second.uid=uid;i->second.transit=0;r.stage=stage;r.result_uid=uid;
+        return CustodyResult::accepted;
+    }
+    CustodyResult arrive(RequestId id){return settle(id,TransferStage::arrived);}
+    CustodyResult cancel(RequestId id){return settle(id,TransferStage::cancelled);}
+    // Only whole native steps; disappeared enrolled UIDs become tombstones,
+    // separate from escrow transfers and not counted as transfer losses.
+    bool step(WorldId w,std::uint32_t ticks){
+        auto a=LocalWorldSet::restore(adapter_.snapshot());if(!a || !a->step(w,ticks))return false;
+        PhysicalExchange candidate(std::move(*a));candidate.items_=items_;candidate.receipts_=receipts_;
+        for(auto& row:candidate.items_){
+            auto& i=row.second;
+            if(!i.retired && !i.transit && same_world(i.owner,w)){
+                auto p=candidate.observed(w,i.uid);
+                if(!p){i.retired=true;i.owner={};i.uid=0;}
+                else if(p->type!=static_cast<int>(i.material)||p->quantity!=1)return false;
+            }
+        }
+        if(!candidate.audit())return false;
+        *this=std::move(candidate);return true;
+    }
+    std::vector<std::uint8_t> snapshot() const {
+        const auto inner=adapter_.snapshot();
+        std::vector<std::uint8_t> b(header_size+inner.size()+item_size*items_.size()+receipt_size*receipts_.size()+crc_size);
+        std::size_t p=0;
+        for(auto c:std::array<std::uint8_t,4>{'F','E','I','1'})b[p++]=c;
+        detail::put(b,p,1,2);detail::put(b,p,0,2);detail::put(b,p,scope(),8);
+        detail::put(b,p,inner.size(),4);detail::put(b,p,items_.size(),4);detail::put(b,p,receipts_.size(),4);
+        std::copy(inner.begin(),inner.end(),b.begin()+static_cast<std::ptrdiff_t>(p));p+=inner.size();
+        for(const auto& row:items_){
+            const auto& i=row.second;detail::put(b,p,i.id,8);detail::put(b,p,static_cast<unsigned>(i.material),1);
+            detail::put(b,p,i.origin.value,8);detail::put(b,p,i.origin_uid,4);detail::put(b,p,i.retired?1:0,1);
+        }
+        for(const auto& row:receipts_){
+            const auto& r=row.second;detail::put(b,p,r.request.request.value,8);detail::put(b,p,r.request.item,8);
+            detail::put(b,p,r.request.source.value,8);detail::put(b,p,r.request.destination.value,8);
+            detail::put(b,p,r.source_uid,4);detail::put(b,p,r.result_uid,4);
+            put_position(b,p,r.recovery);put_position(b,p,r.request.delivery);detail::put(b,p,static_cast<unsigned>(r.stage),1);
+        }
+        detail::put(b,p,persistence_detail::crc32(b,b.size()-crc_size),4);return b;
+    }
+    static std::optional<PhysicalExchange> restore(const std::vector<std::uint8_t>& b){
+        if(b.size()<header_size+crc_size || b.size()>checkpoint_max ||
+           b[0]!='F'||b[1]!='E'||b[2]!='I'||b[3]!='1')return std::nullopt;
+        std::size_t p=4;if(detail::get(b,p,2)!=1||detail::get(b,p,2)!=0)return std::nullopt;
+        const auto s=detail::get(b,p,8),len=detail::get(b,p,4),ni=detail::get(b,p,4),nr=detail::get(b,p,4);
+        auto cp=b.size()-crc_size;
+        if(!s || len>LocalWorldSet::checkpoint_max || ni>capacity || nr>capacity ||
+           b.size()!=header_size+len+ni*item_size+nr*receipt_size+crc_size ||
+           detail::get(b,cp,4)!=persistence_detail::crc32(b,b.size()-crc_size))return std::nullopt;
+        std::vector<std::uint8_t> inner(b.begin()+static_cast<std::ptrdiff_t>(p),b.begin()+static_cast<std::ptrdiff_t>(p+len));p+=len;
+        auto a=LocalWorldSet::restore(inner);
+        if(!a || a->scope()!=s)return std::nullopt;
+        PhysicalExchange out(std::move(*a));std::set<std::uint64_t> retired;
+        for(std::uint64_t j=0;j<ni;++j){
+            const auto id=detail::get(b,p,8);const auto m=static_cast<Material>(detail::get(b,p,1));
+            const auto w=out.world(detail::get(b,p,8));const auto uid=detail::get(b,p,4),dead=detail::get(b,p,1);
+            if(id!=j+1 || !valid_material(m)||!out.adapter_.find(w)||!uid||uid>INT32_MAX||dead>1)return std::nullopt;
+            out.items_.emplace(id,PhysicalIdentity{id,m,w,w,static_cast<std::int32_t>(uid),static_cast<std::int32_t>(uid),0,false});
+            if(dead)retired.insert(id);
+        }
+        std::uint64_t prior=0;
+        for(std::uint64_t j=0;j<nr;++j){
+            const auto id=detail::get(b,p,8),item=detail::get(b,p,8);
+            const auto from=out.world(detail::get(b,p,8)),to=out.world(detail::get(b,p,8));
+            const auto source=detail::get(b,p,4),result=detail::get(b,p,4);
+            const auto recovery=get_position(b,p),delivery=get_position(b,p);
+            const auto stage=static_cast<TransferStage>(detail::get(b,p,1));
+            if(!recovery||!delivery||id<=prior||!source||source>INT32_MAX||result>INT32_MAX||
+               stage<TransferStage::transit||stage>TransferStage::cancelled||(stage==TransferStage::transit?result!=0:result==0))return std::nullopt;
+            PhysicalRequest request{{s,id},item,from,to,*delivery};
+            auto i=out.items_.find(item);
+            if(!out.valid_request(request)||!out.within(from,*recovery)||i==out.items_.end()||
+               i->second.transit||!same_world(i->second.owner,from)||i->second.uid!=static_cast<std::int32_t>(source))return std::nullopt;
+            if(stage==TransferStage::transit){i->second.owner={};i->second.uid=0;i->second.transit=id;}
+            else {
+                if(stage==TransferStage::cancelled && result<=source)return std::nullopt;
+                i->second.owner=stage==TransferStage::arrived?to:from;i->second.uid=static_cast<std::int32_t>(result);
+            }
+            out.receipts_.emplace(id,PhysicalReceipt{request,static_cast<std::int32_t>(source),static_cast<std::int32_t>(result),*recovery,stage});
+            prior=id;
+        }
+        for(auto id:retired){auto& i=out.items_.at(id);if(i.transit)return std::nullopt;i.retired=true;i.owner={};i.uid=0;}
+        if(!out.audit())return std::nullopt;
+        return out;
+    }
+    bool load_snapshot(const std::vector<std::uint8_t>& b){
+        auto candidate=restore(b);if(!candidate||candidate->scope()!=scope())return false;
+        static_assert(std::is_nothrow_move_assignable_v<PhysicalExchange>,"publication must not throw");
+        *this=std::move(*candidate);return true;
+    }
+};
+} // namespace fortress::coordinator

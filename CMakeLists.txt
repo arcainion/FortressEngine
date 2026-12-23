@@ -59,6 +59,18 @@ if(BUILD_TESTING AND FE_COORDINATOR_QUALIFICATION)
  add_test(NAME fe004_local_world_adapter_tests COMMAND local_world_adapter_tests
   "${CMAKE_CURRENT_SOURCE_DIR}/validation/fe004/custody.hex"
   "${CMAKE_CURRENT_SOURCE_DIR}/validation/fe004/empty_adapter.hex")
+ add_executable(physical_exchange_tests tests/physical_exchange.cpp)
+ target_include_directories(physical_exchange_tests PRIVATE src)
+ target_compile_features(physical_exchange_tests PRIVATE cxx_std_17)
+ target_link_libraries(physical_exchange_tests PRIVATE FortressEngine)
+ if(MSVC)
+  target_compile_options(physical_exchange_tests PRIVATE /W4 /permissive-)
+ else()
+  target_compile_options(physical_exchange_tests PRIVATE -Wall -Wextra -Wpedantic)
+ endif()
+ add_test(NAME fe005_physical_exchange_tests COMMAND physical_exchange_tests
+  "${CMAKE_CURRENT_SOURCE_DIR}/validation/fe005/empty_exchange.hex"
+  "${CMAKE_CURRENT_SOURCE_DIR}/validation/fe005/lineage_rows.hex")
 endif()
 if(BUILD_TESTING)
  add_executable(thermal_economy_stress tests/thermal_economy_stress.cpp)

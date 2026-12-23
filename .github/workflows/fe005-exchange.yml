@@ -1,0 +1,68 @@
+name: FE-005 native physical material exchange qualification
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'src/coordinator/**'
+      - 'src/engine.cpp'
+      - 'include/fortress.h'
+      - 'validation/platform/**'
+      - 'Unity/Assets/FortressEngine/Scripts/FortressNative.cs'
+      - 'tests/canonical_command.cpp'
+      - 'tests/persistent_identity.cpp'
+      - 'tests/deterministic_simulation.cpp'
+      - 'tests/local_world_adapter.cpp'
+      - 'tests/physical_exchange.cpp'
+      - 'validation/fe001/**'
+      - 'validation/fe002/**'
+      - 'validation/fe003/**'
+      - 'validation/fe004/**'
+      - 'validation/fe005/**'
+      - 'CMakeLists.txt'
+      - '.github/workflows/fe005-exchange.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Independent golden oracle
+        run: |
+          python3 validation/fe001/golden_oracle.py
+          python3 validation/fe002/golden_oracle.py
+          python3 validation/fe003/golden_oracle.py
+          python3 validation/fe004/golden_oracle.py
+          python3 validation/fe005/golden_oracle.py
+          python3 validation/platform/audit_bindings.py
+      - name: Configure GCC
+        run: cmake -S . -B build -DBUILD_TESTING=ON -DFE_COORDINATOR_QUALIFICATION=ON -DFE_PLATFORM_QUALIFICATION=ON -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG'
+      - name: Build selected targets
+        run: cmake --build build --target canonical_command_tests persistent_identity_tests deterministic_simulation_tests local_world_adapter_tests physical_exchange_tests persistence_tests replay_tests scheduling_tests structural_burial_survival_tests fortress_platform_probe --parallel 2
+      - name: Contract and native tests
+        run: ctest --test-dir build --output-on-failure -R '^(fe001_canonical_command|fe002_persistent_identity|fe003_deterministic_simulation|fe004_local_world_adapter|fe005_physical_exchange|persistence|replay|scheduling|structural_burial_survival)_tests$'
+      - name: Public ABI and retained historical replay fixtures
+        run: ./build/fortress_platform_probe --fixtures validation
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Independent golden oracle
+        run: |
+          python validation/fe001/golden_oracle.py
+          python validation/fe002/golden_oracle.py
+          python validation/fe003/golden_oracle.py
+          python validation/fe004/golden_oracle.py
+          python validation/fe005/golden_oracle.py
+          python validation/platform/audit_bindings.py
+      - name: Configure MSVC
+        run: cmake -S . -B build -G 'Visual Studio 17 2022' -A x64 -DBUILD_TESTING=ON -DFE_COORDINATOR_QUALIFICATION=ON -DFE_PLATFORM_QUALIFICATION=ON '-DCMAKE_CXX_FLAGS_RELEASE=/O1 /DNDEBUG /MD /bigobj'
+      - name: Build selected targets
+        run: cmake --build build --config Release --target canonical_command_tests persistent_identity_tests deterministic_simulation_tests local_world_adapter_tests physical_exchange_tests persistence_tests replay_tests scheduling_tests structural_burial_survival_tests fortress_platform_probe --parallel 2
+      - name: Contract and native tests
+        run: ctest --test-dir build -C Release --output-on-failure -R '^(fe001_canonical_command|fe002_persistent_identity|fe003_deterministic_simulation|fe004_local_world_adapter|fe005_physical_exchange|persistence|replay|scheduling|structural_burial_survival)_tests$'
+      - name: Public ABI and retained historical replay fixtures
+        run: ./build/Release/fortress_platform_probe.exe --fixtures validation
