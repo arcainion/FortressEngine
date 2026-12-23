@@ -102,6 +102,16 @@ public:
     std::size_t identity_count() const noexcept { return identities_.bindings_.size(); }
     std::size_t reference_count() const noexcept { return refs_.size(); }
     std::size_t receipt_count() const noexcept { return receipts_.size(); }
+    // Read-only history access for higher-level deterministic replay contracts.
+    bool issued(EntityRef r) const noexcept { return historical(r); }
+    std::optional<ClockKey> latest_receipt_clock() const noexcept {
+        if(receipts_.records_.empty()) return std::nullopt;
+        return receipts_.records_.back().receipt.clock;
+    }
+    std::optional<Envelope> receipt_envelope(std::size_t ordinal_zero_based) const noexcept {
+        if(ordinal_zero_based>=receipts_.records_.size()) return std::nullopt;
+        return decode(receipts_.records_[ordinal_zero_based].wire);
+    }
     RefStatus validate(EntityRef r,EntityKind expected) const noexcept {
         if(!r.valid() || !domain_schema(expected)) return RefStatus::invalid;
         if(r.scope!=scope()) return RefStatus::wrong_scope;

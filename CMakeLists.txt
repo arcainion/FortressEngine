@@ -33,6 +33,20 @@ if(BUILD_TESTING AND FE_COORDINATOR_QUALIFICATION)
   target_compile_options(persistent_identity_tests PRIVATE -Wall -Wextra -Wpedantic)
  endif()
  add_test(NAME fe002_persistent_identity_tests COMMAND persistent_identity_tests "${CMAKE_CURRENT_SOURCE_DIR}/validation/fe002/checkpoint_v1.hex" "${CMAKE_CURRENT_SOURCE_DIR}/validation/fe002/checkpoint_v2.hex")
+ add_executable(deterministic_simulation_tests tests/deterministic_simulation.cpp)
+ target_include_directories(deterministic_simulation_tests PRIVATE src)
+ target_compile_features(deterministic_simulation_tests PRIVATE cxx_std_17)
+ if(MSVC)
+  target_compile_options(deterministic_simulation_tests PRIVATE /W4 /permissive-)
+ else()
+  target_compile_options(deterministic_simulation_tests PRIVATE -Wall -Wextra -Wpedantic)
+ endif()
+ add_test(NAME fe003_deterministic_simulation_tests COMMAND deterministic_simulation_tests
+  "${CMAKE_CURRENT_SOURCE_DIR}/validation/fe002/checkpoint_v1.hex"
+  "${CMAKE_CURRENT_SOURCE_DIR}/validation/fe002/checkpoint_v2.hex"
+  "${CMAKE_CURRENT_SOURCE_DIR}/validation/fe003/migrated.hex"
+  "${CMAKE_CURRENT_SOURCE_DIR}/validation/fe003/continued.hex"
+  "${CMAKE_CURRENT_SOURCE_DIR}/validation/fe003/rng_vectors.txt")
 endif()
 if(BUILD_TESTING)
  add_executable(thermal_economy_stress tests/thermal_economy_stress.cpp)
