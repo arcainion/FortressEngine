@@ -13,7 +13,7 @@ endif()
 include(CTest)
 # FE-001: independent, internal coordinator contract; not linked to DFWorld.
 # Opt-in keeps the frozen default CTest inventory unchanged.
-option(FE_COORDINATOR_QUALIFICATION "Build independent coordinator contract tests" OFF)
+option(FE_COORDINATOR_QUALIFICATION "Build opt-in coordinator contract and adapter tests" OFF)
 if(BUILD_TESTING AND FE_COORDINATOR_QUALIFICATION)
  add_executable(canonical_command_tests tests/canonical_command.cpp)
  target_include_directories(canonical_command_tests PRIVATE src)
@@ -47,6 +47,18 @@ if(BUILD_TESTING AND FE_COORDINATOR_QUALIFICATION)
   "${CMAKE_CURRENT_SOURCE_DIR}/validation/fe003/migrated.hex"
   "${CMAKE_CURRENT_SOURCE_DIR}/validation/fe003/continued.hex"
   "${CMAKE_CURRENT_SOURCE_DIR}/validation/fe003/rng_vectors.txt")
+ add_executable(local_world_adapter_tests tests/local_world_adapter.cpp)
+ target_include_directories(local_world_adapter_tests PRIVATE src)
+ target_compile_features(local_world_adapter_tests PRIVATE cxx_std_17)
+ target_link_libraries(local_world_adapter_tests PRIVATE FortressEngine)
+ if(MSVC)
+  target_compile_options(local_world_adapter_tests PRIVATE /W4 /permissive-)
+ else()
+  target_compile_options(local_world_adapter_tests PRIVATE -Wall -Wextra -Wpedantic)
+ endif()
+ add_test(NAME fe004_local_world_adapter_tests COMMAND local_world_adapter_tests
+  "${CMAKE_CURRENT_SOURCE_DIR}/validation/fe004/custody.hex"
+  "${CMAKE_CURRENT_SOURCE_DIR}/validation/fe004/empty_adapter.hex")
 endif()
 if(BUILD_TESTING)
  add_executable(thermal_economy_stress tests/thermal_economy_stress.cpp)
