@@ -1,0 +1,7 @@
+framing_truncations=500 bit_mutations=500 PASS
+fresh_batch=3 outputs=3 retired=5 atomic_late_failure_and_bad_alloc=PASS archive_semantic_rejection=8
+reservation_epoch_stale_guard=PASS cancelled_inputs=2 compacted_request_duplicate_conflict_out_of_order=PASS
+overlapping_native_workshop_claims=2 completions=41,41 differential_native_bytes=PASS
+enrolled_inventory=256 fresh_outputs=64 canonical_identities=320 PASS
+command_capacity=4096 native_tick_rollover=12387 generations=2 replay_tail_ticks=100 PASS
+FE-007 PASS checks=6129

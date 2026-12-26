@@ -1,0 +1,55 @@
+order_permutations=720
+golden_snapshot_bytes=281 fnv1a64=3063d7236793839f
+receipt_capacity=4096
+FE-001 PASS checks=9515
+migration golden_v1=471 golden_v2=483 crc32=e6b5f5ce
+truncations=954 single_bit_mutations=954 semantic_rejections=32
+identity_capacity=4096 live_references=4095 receipt_capacity=4096 checkpoint_bytes=622599
+FE-002 PASS checks=18204
+independent_rng_vectors=150
+migration_bytes=541 continuation_bytes=799 digest=4783f61e284cc5db
+paired_commands=240 reloads=35 final_digest=9ed16bad5aa3a04a
+truncations=1340 single_bit_mutations=1340 semantic_rejections=20
+stream_capacity=4096 receipt_capacity=4096 combined_checkpoint_bytes=483478 exhausted_counter_rollback=PASS
+FE-003 PASS checks=25845
+lots=4096 transfers=4096 custody_max_bytes=237596
+paired_transfers=80 transit_reload_count=20 paired_native_ticks=25 final_adapter_bytes=28945
+truncations=372 sampled_single_bit_mutations=405 semantic_rejections=26
+world_capacity=8
+FE-004 PASS checks=12573
+native_primitives=PASS reservation_rejection=PASS journal_rejection=PASS uid_reuse=PASS
+paired_physical_transfers=40 cold_transit_reloads=10 receipts=43 native_ticks=10 final_bytes=27859
+native_consumption_tombstone=PASS in_place_material_change_rejection=PASS
+truncations=202 single_bit_cases=227 semantic_rejections=19
+FE-005 PASS checks=2467
+recipe=1 secondary_only=0 claims=3 production_tick=43 PASS
+recipe=3 secondary_only=1 claims=4 production_tick=119 PASS
+recipe=4 secondary_only=0 claims=4 production_tick=171 PASS
+framing_truncations=440 bit_mutations=440 resealed_semantic=12 PASS
+native_cancel_release_both_inputs=PASS
+legacy_pending_migration_and_native_wall_consumption=PASS
+unsupported_recipe_atomic_rejection=PASS
+FE-006 PASS checks=5024
+Canonical save, resumed replay, malformed input, chunk parity and edge padding passed
+Replay and chunk revisions passed
+Reservation uniqueness, navigation budget, save continuation and mining passed
+Burial survival, 250 HP loss, recovery, exactly-once death, persistence and replay PASS
+Staged input worker death recovery, competing two-input orders, resource accounting and restored continuation passed at tick 497
+legacy v10 migration, stable IDs, retired slots, duplicate ID rejection, save continuation and replay passed; reused=57 allocated=239
+FE-001 independent golden bytes=281 fnv1a64=3063d7236793839f PASS
+FE-002 independent V1 bytes=471 crc32=4933e190 PASS
+FE-002 independent V2 bytes=483 crc32=e6b5f5ce PASS
+FE-003 migrated.hex bytes=541 crc32=8341a164 fnv1a64=0350649d9b623c1a PASS
+FE-003 continued.hex bytes=799 crc32=7fb732ed fnv1a64=4783f61e284cc5db PASS
+FE-003 independent RNG vectors=150 PASS
+FE-003 240-command independent replay bytes=21113 fnv1a64=9ed16bad5aa3a04a PASS
+FE-004 custody.hex bytes=202 crc32=f93d9b16 PASS
+FE-004 empty_adapter.hex bytes=170 crc32=78512f36 PASS
+FE-005 empty_exchange.hex bytes=202 crc32=2144df1c PASS
+FE-005 lineage_rows.hex bytes=239 crc32=bbb5eb0e PASS
+FE-006 empty_production.hex bytes=440 crc32=2144df1c PASS
+FE-006 command_rows.hex bytes=180 crc32=8d2c4cc4 PASS
+FE-007 empty_session.hex bytes=500 crc32=2144df1c PASS
+FE-007 fresh_provenance.hex bytes=219 crc32=d07848cf PASS
+PASS: 315 signatures, 39 sequential structures, 274 managed fields; native assertions and managed runtime checks generated.
+REGRESSIONS_PASS

@@ -8,7 +8,10 @@ struct ProductionEvent {
     std::uint32_t tick{};
     std::int32_t recipe{}, worker{}, site{}, first_uid{}, second_uid{};
     std::int32_t first_material{}, second_material{}, output_material{};
-    std::uint64_t first{}, second{}; // output retains first's identity
+    std::uint64_t first{}, second{}; // input canonical identities
+    std::uint64_t output{}; // primary for native in-place, new identity for explicit conversion
+    std::int32_t output_uid{};
+    bool fresh{};
 };
 struct ProductionReconciliation {
     std::size_t live{}, transit{}, retired{};
@@ -22,7 +25,8 @@ struct ClaimEvent {
     bool cancelled{};
 };
 class ProductionExchange {
-    enum class Op : std::uint8_t { enroll=1, step=2, depart=3, arrive=4, cancel=5, cancel_job=6 };
+    friend class ProductionSession;
+    enum class Op : std::uint8_t { enroll=1, step=2, depart=3, arrive=4, cancel=5, cancel_job=6, transform=7 };
     struct Command {
         Op op{};
         std::uint64_t world{}, a{}, b{}, c{};
@@ -120,7 +124,7 @@ class ProductionExchange {
             f=adopt(*first,f);if(second)t=adopt(*second,t);
             if(!f||(second&&!t))return false;
             ++certified[static_cast<std::size_t>(j.kind)];
-            prod.push_back({w,s.tick+1,j.kind,j.worker,j.id,first->id,second?second->id:0,recipe.first,recipe.second,recipe.output,f,t});
+            prod.push_back({w,s.tick+1,j.kind,j.worker,j.id,first->id,second?second->id:0,recipe.first,recipe.second,recipe.output,f,t,f,first->id,false});
         }
         for(std::size_t k=0;k<certified.size();++k)
             if(end.completed[k]<econ.completed[k]||certified[k]>end.completed[k]-econ.completed[k])return false;
@@ -174,6 +178,51 @@ class ProductionExchange {
         }
         return e.audit();
     }
+    // FE-007 explicit conversion of actual loose native units. This is not
+    // an autonomous workshop tick and does not modify native job counters.
+    // The caller can stage several recipe units as one atomic batch.
+    static bool transform_native(PhysicalExchange& e,WorldId w,int kind,
+                                 std::uint64_t first,std::uint64_t second,
+                                 TilePosition delivery,std::vector<ProductionEvent>& events) {
+        if(kind!=1&&kind!=3&&kind!=4)return false;
+        DFRecipe recipe{};
+        if(df_get_recipe(kind,&recipe)||!first||first==second||
+           (bool(recipe.second)!=bool(second))||!e.within(w,delivery)||e.items_.size()>=PhysicalExchange::capacity)return false;
+        auto a=e.items_.find(first),b=e.items_.find(second);
+        if(a==e.items_.end()||!owned(a->second,w)||static_cast<int>(a->second.material)!=recipe.first||
+           (second&&(b==e.items_.end()||!owned(b->second,w)||static_cast<int>(b->second.material)!=recipe.second)))return false;
+        auto image=e.adapter_.native_checkpoint(w);
+        if(!image||!PhysicalExchange::v11(*image))return false;
+        auto raw=LocalWorldSet::native_load(*image);
+        DFStats stats{};DFEconomyStats economy{};
+        if(!raw||df_get_stats(raw.get(),&stats)||df_get_economy_stats(raw.get(),&economy))return false;
+        const int u=a->second.uid,v=second?b->second.uid:0;
+        if(df_extract_loose_material(raw.get(),u,recipe.first)||
+           (second&&df_extract_loose_material(raw.get(),v,recipe.second)))return false;
+        int uid=0;
+        if(df_import_loose_material(raw.get(),recipe.output,delivery.x,delivery.y,delivery.z,&uid)||
+           uid<=0||static_cast<std::uint32_t>(uid)<=economy.last_id)return false;
+        auto encoded=LocalWorldSet::native_save(raw.get());
+        if(!encoded||!PhysicalExchange::v11(*encoded))return false;
+        auto canonical=LocalWorldSet::native_load(*encoded);
+        auto& entry=e.adapter_.worlds_.at(w.value);
+        if(!canonical||LocalWorldSet::native_save(canonical.get())!=encoded||
+           !e.adapter_.reconciled(entry,canonical.get()))return false;
+        const auto output=std::uint64_t(e.items_.size()+1);
+        e.items_.emplace(output,PhysicalIdentity{output,static_cast<Material>(recipe.output),w,w,uid,uid,0,false});
+        auto retire=[](PhysicalIdentity& i){i.retired=true;i.owner={};i.uid=0;};
+        retire(a->second);if(second)retire(b->second);
+        entry.native=std::move(canonical);
+        events.push_back({w,stats.tick,kind,0,0,u,v,recipe.first,recipe.second,recipe.output,
+                          first,second,output,uid,true});
+        return e.audit();
+    }
+    std::optional<ProductionExchange> clone_current() const {
+        auto current=PhysicalExchange::restore(exchange_.snapshot());
+        if(!current)return std::nullopt;
+        ProductionExchange out(std::move(*current));out.baseline_=baseline_;out.journal_=journal_;
+        out.production_=production_;out.claims_=claims_;out.ticks_=ticks_;return out;
+    }
     explicit ProductionExchange(PhysicalExchange&& ex):exchange_(std::move(ex)),baseline_(exchange_.snapshot()){}
     WorldId world(std::uint64_t id) const noexcept {return {scope(),id,1};}
     static bool zero(TilePosition p) noexcept {return p==TilePosition{};}
@@ -216,6 +265,11 @@ class ProductionExchange {
             break;
         case Op::depart:
             result=candidate->depart({{scope(),c.a},c.b,w,world(c.c),c.position});break;
+        case Op::transform:
+            if(!c.world||c.a>4||!c.b)return result;
+            if(!transform_native(*candidate,w,static_cast<int>(c.a),c.b,c.c,c.position,prod))return CustodyResult::unavailable;
+            if(prod.size()+production_.size()>event_capacity)return CustodyResult::full;
+            result=CustodyResult::accepted;break;
         case Op::cancel_job:
             if(!c.world||c.a>4||!c.b||c.c)return result;
             if(!cancel_native_job(*candidate,w,static_cast<int>(c.a),c.position,claims))return CustodyResult::unavailable;
@@ -325,7 +379,7 @@ public:
         for(std::size_t k=0;k<n;++k) {
             auto op=detail::get(b,p,1),w=detail::get(b,p,8),a=detail::get(b,p,8),d=detail::get(b,p,8),c=detail::get(b,p,8);
             auto pos=PhysicalExchange::get_position(b,p);
-            if(op<1||op>6||!pos||out->execute({static_cast<Op>(op),w,a,d,c,*pos})!=CustodyResult::accepted)return std::nullopt;
+            if(op<1||op>7||!pos||out->execute({static_cast<Op>(op),w,a,d,c,*pos})!=CustodyResult::accepted)return std::nullopt;
         }
         if(out->ticks_!=ticks||out->snapshot()!=b)return std::nullopt;
         return out;

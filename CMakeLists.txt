@@ -83,6 +83,18 @@ if(BUILD_TESTING AND FE_COORDINATOR_QUALIFICATION)
  add_test(NAME fe006_production_exchange_tests COMMAND production_exchange_tests
   "${CMAKE_CURRENT_SOURCE_DIR}/validation/fe006/empty_production.hex"
   "${CMAKE_CURRENT_SOURCE_DIR}/validation/fe006/command_rows.hex")
+ add_executable(production_session_tests tests/production_session.cpp)
+ target_include_directories(production_session_tests PRIVATE src)
+ target_compile_features(production_session_tests PRIVATE cxx_std_17)
+ target_link_libraries(production_session_tests PRIVATE FortressEngine)
+ if(MSVC)
+  target_compile_options(production_session_tests PRIVATE /W4 /permissive-)
+ else()
+  target_compile_options(production_session_tests PRIVATE -Wall -Wextra -Wpedantic)
+ endif()
+ add_test(NAME fe007_production_session_tests COMMAND production_session_tests
+  "${CMAKE_CURRENT_SOURCE_DIR}/validation/fe007/empty_session.hex"
+  "${CMAKE_CURRENT_SOURCE_DIR}/validation/fe007/fresh_provenance.hex")
 endif()
 if(BUILD_TESTING)
  add_executable(thermal_economy_stress tests/thermal_economy_stress.cpp)

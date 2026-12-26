@@ -1,0 +1,61 @@
+{
+  "schema": "fortressengine.fe007.local-qualification.v1",
+  "baseline_commit": "525085a94f1d4dd54ed147c9626754ea15da0d1c",
+  "baseline_tree": "6c549c608a72a39b0afd369928301a34ecbbb6a7",
+  "fe006_github_actions": {
+    "dedicated_run_id": 51925620964,
+    "linux": "success",
+    "windows": "success",
+    "returned_push_workflows": 99,
+    "success": 99
+  },
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "native_library_sha256": "7fdf5b4e379bb67451de2c35059b263a439bf4538427e56e9737c417ce654bbe",
+  "local_build_method": "direct compiler (CMake unavailable)",
+  "native_compile_flags": "-std=c++17 -O1 -DNDEBUG -fPIC -shared -DDF_BUILD -fvisibility=hidden -fvisibility-inlines-hidden -Iinclude",
+  "coordinator_compile_flags": "-std=c++17 -O1 -DNDEBUG -Wall -Wextra -Wpedantic -Werror -Isrc -Iinclude",
+  "ubsan_flags": "-g -fsanitize=undefined -fno-sanitize-recover=all (coordinator/test TU only)",
+  "abi": {
+    "version": 1,
+    "feature": 229,
+    "exports": 315,
+    "records": 39,
+    "managed_fields": 274,
+    "source_binding_audit": "PASS"
+  },
+  "results": {
+    "optimized_checks": 6129,
+    "ubsan_checks": 6129,
+    "truncations": 500,
+    "single_bit_mutations": 500,
+    "resealed_semantic_rejections": 10,
+    "simultaneous_native_completions": 2,
+    "completion_tick": 41,
+    "enrolled_inputs": 256,
+    "atomic_batch_outputs": 64,
+    "canonical_identities": 320,
+    "command_capacity": 4096,
+    "native_ticks": 12387,
+    "anchor_generations": 2,
+    "fault_injection": "test-only bad_alloc at staged prepublication boundary (batch and compaction)",
+    "prior_contracts": "FE-001 through FE-006 PASS",
+    "native_regressions": [
+      "persistence",
+      "replay",
+      "scheduling",
+      "structural_burial_survival",
+      "production_recovery",
+      "item_lifecycle"
+    ],
+    "native_regressions_result": "PASS",
+    "retained_replay": "433/433 PASS",
+    "independent_oracles": "FE-001 through FE-007 PASS"
+  },
+  "log_sha256": {
+    "optimized.txt": "96566ae0d3a4891db6ebca48a0df8c14fca17605177d71adce62b085e446d9d6",
+    "regressions.txt": "17a28db3b11baf5184985ec7b50a139847bf235c105ea38cb96f0d47a910367a",
+    "retained_replay.txt": "1fcbf4069225c923a8e6a72bc3108eff3c62700e5e666532896d95c8c3d9f54e",
+    "ubsan.txt": "96566ae0d3a4891db6ebca48a0df8c14fca17605177d71adce62b085e446d9d6"
+  },
+  "qualification_scope": "Local Linux GCC, dedicated GCC/MSVC CMake workflow pending, no licensed Unity runtime"
+}

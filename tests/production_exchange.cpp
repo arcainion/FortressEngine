@@ -36,8 +36,8 @@ static void equal_history(const ProductionExchange& a,const ProductionExchange& 
     CHECK(a.production().size()==b.production().size()&&a.claims().size()==b.claims().size());
     for(std::size_t i=0;i<a.production().size();++i){
         const auto& x=a.production()[i];const auto& y=b.production()[i];
-        CHECK(same_world(x.world,y.world)&&std::tie(x.tick,x.recipe,x.worker,x.site,x.first_uid,x.second_uid,x.first_material,x.second_material,x.output_material,x.first,x.second)==
-            std::tie(y.tick,y.recipe,y.worker,y.site,y.first_uid,y.second_uid,y.first_material,y.second_material,y.output_material,y.first,y.second));
+        CHECK(same_world(x.world,y.world)&&std::tie(x.tick,x.recipe,x.worker,x.site,x.first_uid,x.second_uid,x.first_material,x.second_material,x.output_material,x.first,x.second,x.output,x.output_uid,x.fresh)==
+            std::tie(y.tick,y.recipe,y.worker,y.site,y.first_uid,y.second_uid,y.first_material,y.second_material,y.output_material,y.first,y.second,y.output,y.output_uid,y.fresh));
     }
     for(std::size_t i=0;i<a.claims().size();++i){
         const auto& x=a.claims()[i];const auto& y=b.claims()[i];
@@ -66,6 +66,7 @@ static void recipe(int kind,bool enroll_secondary){
     CHECK(event.recipe==kind&&event.worker>0&&(event.first_uid==1||(kind==4&&event.first_uid==2)));
     CHECK(event.first==(event.first_uid==(enroll_secondary?2:1)?1u:2u));
     CHECK(event.first_material==r.first&&event.second_material==r.second&&event.output_material==r.output);
+    CHECK(!event.fresh&&event.output==event.first&&event.output_uid==event.first_uid);
     auto output=p.exchange().item(event.first);CHECK(output&&!output->retired&&output->material==static_cast<Material>(r.output));
     if(r.second){
         CHECK(event.second_uid==3-event.first_uid&&event.second&&event.second!=event.first);
