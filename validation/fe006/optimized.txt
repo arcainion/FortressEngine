@@ -1,0 +1,8 @@
+recipe=1 secondary_only=0 claims=3 production_tick=43 PASS
+recipe=3 secondary_only=1 claims=4 production_tick=119 PASS
+recipe=4 secondary_only=0 claims=4 production_tick=171 PASS
+framing_truncations=440 bit_mutations=440 resealed_semantic=12 PASS
+native_cancel_release_both_inputs=PASS
+legacy_pending_migration_and_native_wall_consumption=PASS
+unsupported_recipe_atomic_rejection=PASS
+FE-006 PASS checks=5021

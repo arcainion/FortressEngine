@@ -28,6 +28,7 @@ struct PhysicalIdentity {
     bool retired{};
 };
 class PhysicalExchange {
+    friend class ProductionExchange;
     LocalWorldSet adapter_;
     std::map<std::uint64_t,PhysicalIdentity> items_;
     std::map<std::uint64_t,PhysicalReceipt> receipts_;

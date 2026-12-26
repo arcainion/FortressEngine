@@ -1,0 +1,50 @@
+{
+  "schema": "fortressengine.fe006.local-qualification.v1",
+  "baseline_commit": "e3307f3c89077eef81b1b2722b0ba0962cd49f84",
+  "baseline_tree": "b964fe8979aab9da529e73638803716844b6daf8",
+  "fe005_github_actions": {
+    "dedicated_run_id": 51242147124,
+    "linux": "success",
+    "windows": "success",
+    "rbx_run_id": 51242147640,
+    "rbx": "success"
+  },
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "local_build_method": "direct compiler (CMake unavailable)",
+  "native_library_sha256": "7fdf5b4e379bb67451de2c35059b263a439bf4538427e56e9737c417ce654bbe",
+  "native_compile_flags": "-std=c++17 -O1 -DNDEBUG -fPIC -shared -DDF_BUILD -fvisibility=hidden -fvisibility-inlines-hidden -Iinclude",
+  "coordinator_compile_flags": "-std=c++17 -O1 -DNDEBUG -Wall -Wextra -Wpedantic -Werror -Isrc -Iinclude",
+  "ubsan_flags": "-g -fsanitize=undefined -fno-sanitize-recover=all (coordinator/test TU only)",
+  "abi": {
+    "version": 1,
+    "feature": 229,
+    "exports": 315,
+    "managed_records": 39,
+    "managed_fields": 274,
+    "source_binding_audit": "PASS"
+  },
+  "results": {
+    "optimized_checks": 5021,
+    "ubsan_checks": 5021,
+    "prior_contracts": "FE-001 through FE-005 PASS",
+    "selected_native_tests": [
+      "persistence",
+      "replay",
+      "scheduling",
+      "structural_burial_survival",
+      "production_recovery",
+      "item_lifecycle"
+    ],
+    "selected_native_result": "PASS",
+    "retained_replay": "433/433 PASS",
+    "independent_oracles": "FE-001 through FE-006 PASS",
+    "native_library": "rebuilt; hash identical to FE-005 recorded library"
+  },
+  "log_sha256": {
+    "retained_replay.txt": "f1e26e6c411126b264dc9cbbc51d5cab6570e9c6b9336aafa40ce947e70c4c84",
+    "ubsan.txt": "948a56da530137c5f66f6e434443ea6b087f762fd41804ef8002325c1cadf028",
+    "optimized.txt": "948a56da530137c5f66f6e434443ea6b087f762fd41804ef8002325c1cadf028",
+    "regressions.txt": "6af2a0476af5ca594c4d4474d1f5c183bf176cfaf430bd70b2dde4566124bcad"
+  },
+  "qualification_scope": "Local Linux GCC; dedicated cross-platform CMake and licensed Unity execution not yet qualified"
+}
