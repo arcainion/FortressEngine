@@ -120,8 +120,9 @@ public:
     LocalWorldSet(Scope scope,std::uint64_t seed):simulation_(scope,seed),custody_(scope) {}
     LocalWorldSet(const LocalWorldSet&)=delete;
     LocalWorldSet& operator=(const LocalWorldSet&)=delete;
-    LocalWorldSet(LocalWorldSet&&) noexcept=default;
-    LocalWorldSet& operator=(LocalWorldSet&&) noexcept=default;
+    // MSVC tree containers may allocate a sentinel on move construction.
+    LocalWorldSet(LocalWorldSet&&)=default;
+    LocalWorldSet& operator=(LocalWorldSet&&)=default;
     Scope scope() const noexcept {return simulation_.scope();}
     std::size_t world_count() const noexcept {return worlds_.size();}
     const SimulationState& simulation() const noexcept {return simulation_;}
@@ -255,4 +256,5 @@ public:
         *this=std::move(*candidate);return true;
     }
 };
+static_assert(std::is_nothrow_move_assignable_v<LocalWorldSet>,"publication must not allocate or throw");
 } // namespace fortress::coordinator

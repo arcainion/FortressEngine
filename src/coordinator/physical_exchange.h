@@ -112,8 +112,9 @@ public:
     PhysicalExchange(Scope s,std::uint64_t seed):adapter_(s,seed){}
     PhysicalExchange(const PhysicalExchange&)=delete;
     PhysicalExchange& operator=(const PhysicalExchange&)=delete;
-    PhysicalExchange(PhysicalExchange&&) noexcept=default;
-    PhysicalExchange& operator=(PhysicalExchange&&) noexcept=default;
+    // MSVC tree containers may allocate a sentinel on move construction.
+    PhysicalExchange(PhysicalExchange&&)=default;
+    PhysicalExchange& operator=(PhysicalExchange&&)=default;
     Scope scope() const noexcept {return adapter_.scope();}
     const LocalWorldSet& adapter() const noexcept {return adapter_;}
     std::size_t item_count() const noexcept {return items_.size();}
@@ -274,4 +275,5 @@ public:
         *this=std::move(*candidate);return true;
     }
 };
+static_assert(std::is_nothrow_move_assignable_v<PhysicalExchange>,"publication must not allocate or throw");
 } // namespace fortress::coordinator

@@ -316,8 +316,9 @@ public:
     static constexpr std::size_t capacity=4096,event_capacity=65536,max_step=100,tick_capacity=8192;
     static constexpr std::size_t header_size=32,command_size=45,crc_size=4;
     static constexpr std::size_t checkpoint_max=header_size+2*PhysicalExchange::checkpoint_max+capacity*command_size+crc_size;
-    ProductionExchange(ProductionExchange&&) noexcept=default;
-    ProductionExchange& operator=(ProductionExchange&&) noexcept=default;
+    // MSVC tree containers may allocate a sentinel on move construction.
+    ProductionExchange(ProductionExchange&&)=default;
+    ProductionExchange& operator=(ProductionExchange&&)=default;
     static std::optional<ProductionExchange> migrate(const std::vector<std::uint8_t>& b) {
         auto ex=PhysicalExchange::restore(b);if(!ex||ex->snapshot()!=b)return std::nullopt;
         return ProductionExchange(std::move(*ex));
@@ -403,4 +404,5 @@ public:
         *this=std::move(*out);return true;
     }
 };
+static_assert(std::is_nothrow_move_assignable_v<ProductionExchange>,"publication must not allocate or throw");
 } // namespace fortress::coordinator

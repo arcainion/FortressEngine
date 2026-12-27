@@ -1,0 +1,4 @@
+native allocation sweep op=batch allocations=97 sampled=97 rejected=97 recovered=0 PASS
+native allocation sweep op=trace allocations=96 sampled=96 rejected=96 recovered=0 PASS
+multiworld allocation op=depart allocations=235 sampled=235 rejected=235 recovered=0 PASS
+multiworld allocation op=arrive allocations=229 sampled=229 rejected=229 recovered=0 PASS

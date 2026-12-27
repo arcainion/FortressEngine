@@ -1,0 +1,50 @@
+lots=4096 transfers=4096 custody_max_bytes=237596
+paired_transfers=80 transit_reload_count=20 paired_native_ticks=25 final_adapter_bytes=28945
+truncations=372 sampled_single_bit_mutations=405 semantic_rejections=26
+world_capacity=8
+FE-004 PASS checks=12573
+native_primitives=PASS reservation_rejection=PASS journal_rejection=PASS uid_reuse=PASS
+paired_physical_transfers=40 cold_transit_reloads=10 receipts=43 native_ticks=10 final_bytes=27859
+native_consumption_tombstone=PASS in_place_material_change_rejection=PASS
+truncations=202 single_bit_cases=227 semantic_rejections=19
+FE-005 PASS checks=2467
+recipe=1 secondary_only=0 claims=3 production_tick=43 PASS
+recipe=3 secondary_only=1 claims=4 production_tick=119 PASS
+recipe=4 secondary_only=0 claims=4 production_tick=171 PASS
+framing_truncations=440 bit_mutations=440 resealed_semantic=12 PASS
+native_cancel_release_both_inputs=PASS
+legacy_pending_migration_and_native_wall_consumption=PASS
+unsupported_recipe_atomic_rejection=PASS
+FE-006 PASS checks=5024
+framing_truncations=500 bit_mutations=500 PASS
+fresh_batch=3 outputs=3 retired=5 atomic_late_failure_and_bad_alloc=PASS archive_semantic_rejection=8
+reservation_epoch_stale_guard=PASS cancelled_inputs=2 compacted_request_duplicate_conflict_out_of_order=PASS
+overlapping_native_workshop_claims=2 completions=41,41 differential_native_bytes=PASS
+enrolled_inventory=256 fresh_outputs=64 canonical_identities=320 PASS
+command_capacity=4096 native_tick_rollover=12387 generations=2 replay_tail_ticks=100 PASS
+FE-007 PASS checks=6129
+same_tick_epoch=2 boundary_continuity cancellation rollback and resealed forgery PASS
+native timed smelting counterpart adoption and authoritative receipt PASS
+grouped native receipt inputs=4032 canonical=4096 transfers=8 PASS
+4096-command segment rollover and replay PASS
+FE-009 PASS checks=16435
+authenticated checkpoint, cross-seal epoch, stale guard and proof tamper PASS
+native explicit and timed kit conservation, inter-world custody and staged fault rollback PASS
+wet destination, solid destination, active journal failure closed PASS
+4096-command external compaction, continuation and bounded replay PASS
+sustained kit transfer receipts=4096 archived lineage PASS
+FE-010 PASS checks=12493
+durable CAS, confirmed-tail rejection, five seal interruption points, four generations and tamper PASS
+all three populated hydrology envelope versions PASS
+populated hydrology production, wet rejection and cancellation, dry delivery, water preservation PASS
+FE-011 PASS checks=154
+thermal timed kit production, reservation trace and energy reconciliation PASS
+thermal v21-v23 ambient custody, hot rejection, kit production, material and energy conservation, trace and archive replay PASS
+FE-012 PASS checks=246
+native thermal interruption, release, stale epoch, cross-seal reacquisition and completion PASS
+in-transit heat rejection, cooling/arrival, hydraulic commands and replay PASS
+authority request loss, acknowledgement loss, read outage, exact recovery and supersession PASS
+FE-013 PASS checks=264
+FE-012 independent authority PASS revision=5 seal_exits=5 append_exits=3 archive_CAS_winners=1 direct_authority_CAS_winners=1 stale_local_head_rejected missing_object_fail_closed thermal_material_energy_recovery=PASS
+FE-010 independent FPA1 ancestry PASS segments=2 rejected=5 head=1ba79c78218e024f12b8b82717cfbecac5ff1df0abcd814b165c540ed4db8312
+PASS: 320 signatures, 41 sequential structures, 295 managed fields; native assertions and managed runtime checks generated.

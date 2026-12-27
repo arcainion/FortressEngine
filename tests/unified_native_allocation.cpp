@@ -63,7 +63,7 @@ static void sweep(bool trace){
  CHECK(allocations>0&&expected>0);auto after=save(w.get());
  std::set<size_t> positions;
  for(size_t i=0;i<std::min(size_t(32),allocations);++i){positions.insert(i);positions.insert(allocations-1-i);}
- for(size_t i=0;i<32;++i)positions.insert(i*(allocations-1)/31);
+ for(size_t i=0;i<allocations;++i)positions.insert(i);
  size_t failed=0,success=0;
  for(auto index:positions){
   auto candidate=load(before);int output=-123;DFNativeProductionEvent rows[8]{};std::memset(rows,0xa5,sizeof(rows));unsigned char sentinel[sizeof(rows)];std::memcpy(sentinel,rows,sizeof(rows));
@@ -86,9 +86,8 @@ static void multiworld(){
  for(bool arrival:{false,true}){
   auto prior=u->snapshot();auto invoke=[&](UnifiedProductionSession& s){return arrival?s.settle({71,1},TransferStage::arrived):s.depart({{71,1},1,*source,*target,{4,4,1}});};
   auto start=fault::calls;CHECK(invoke(*u));auto n=fault::calls-start;auto expected=u->snapshot();CHECK(n>0);
-  // Retain first/last and evenly distributed allocations, including native
-  // extraction/import and coordinator reconciliation; never skip a fired fault.
-  std::set<size_t> indices;for(size_t i=0;i<std::min(size_t(12),n);++i){indices.insert(i);indices.insert(n-1-i);}for(size_t i=0;i<32;++i)indices.insert(i*(n-1)/31);
+  // Exhaust every observed allocation, including MSVC-specific tree sentinels.
+  std::set<size_t> indices;for(size_t i=0;i<n;++i)indices.insert(i);
   size_t failed=0,success=0;
   for(auto index:indices){auto candidate=UnifiedProductionSession::restore(prior);CHECK(candidate);last_op=arrival?"arrive":"depart";last_index=index;
    fault::fired=false;fault::countdown=index;bool rc=invoke(*candidate);fault::countdown=fault::off;CHECK(fault::fired);

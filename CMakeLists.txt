@@ -151,6 +151,12 @@ if(BUILD_TESTING AND FE_COORDINATOR_QUALIFICATION)
  target_compile_features(hazard_authority_tests PRIVATE cxx_std_17)
  target_link_libraries(hazard_authority_tests PRIVATE FortressEngine)
  add_test(NAME fe013_hazard_authority_tests COMMAND hazard_authority_tests "${CMAKE_CURRENT_BINARY_DIR}/fe013-authority" "${CMAKE_CURRENT_BINARY_DIR}/fe013-hazard")
+ add_executable(durable_attempt_tests tests/durable_attempt.cpp)
+ target_include_directories(durable_attempt_tests PRIVATE src)
+ target_compile_features(durable_attempt_tests PRIVATE cxx_std_17)
+ target_link_libraries(durable_attempt_tests PRIVATE FortressEngine)
+ add_test(NAME fe014_durable_attempt_tests COMMAND durable_attempt_tests)
+
 
 
 

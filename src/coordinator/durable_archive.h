@@ -36,6 +36,12 @@ public:
     // must resolve ambiguity across its own process loss.
     struct Attempt {std::optional<Head> expected,candidate;};
     enum class Resolution {confirmed,unchanged,superseded,unavailable};
+    // A sink must durably record the exact attempt or throw before the CAS.
+    class AttemptSink {
+    public:
+        virtual ~AttemptSink()=default;
+        virtual void persist(const Attempt& attempt)=0;
+    };
     // Service contract: read is linearizable; CAS must durably establish
     // exactly revision+1 or return false without modification. Operational
     // ambiguity must throw. The service is independent of the data store.
@@ -127,11 +133,30 @@ private:
         Bytes b{'F','P','H','1'};for(unsigned i=0;i<8;++i)b.push_back(std::uint8_t(h.revision>>(8*i)));
         b.insert(b.end(),h.checkpoint.begin(),h.checkpoint.end());b.insert(b.end(),h.tail.begin(),h.tail.end());return b;
     }
-    static std::optional<Head> read_head(const Path& p){if(!std::filesystem::exists(p))return std::nullopt;
-        auto b=read(p,76);require(b.size()==76&&b[0]=='F'&&b[1]=='P'&&b[2]=='H'&&b[3]=='1');
+    static Head decode_head(const Bytes& b){require(b.size()==76&&b[0]=='F'&&b[1]=='P'&&b[2]=='H'&&b[3]=='1');
         Head h;for(unsigned i=0;i<8;++i)h.revision|=std::uint64_t(b[4+i])<<(8*i);
         require(h.revision>0);std::copy_n(b.begin()+12,32,h.checkpoint.begin());std::copy_n(b.begin()+44,32,h.tail.begin());return h;
     }
+    static std::optional<Head> read_head(const Path& p){if(!std::filesystem::exists(p))return std::nullopt;return decode_head(read(p,76));}
+    static bool valid_attempt(const Attempt& a){
+        return a.candidate&&(!a.expected||(a.expected->revision&&a.expected->revision!=UINT64_MAX))&&
+            a.candidate->revision==(a.expected?a.expected->revision+1:1);
+    }
+    static Bytes encode_attempt(const Attempt& a){
+        require(valid_attempt(a));Bytes b{'F','P','R','1',std::uint8_t(bool(a.expected))};
+        if(a.expected){auto head=encode(*a.expected);b.insert(b.end(),head.begin(),head.end());}
+        auto head=encode(*a.candidate);b.insert(b.end(),head.begin(),head.end());
+        auto digest=archive_sha256(b);b.insert(b.end(),digest.begin(),digest.end());return b;
+    }
+    static Attempt decode_attempt(const Bytes& b){
+        require((b.size()==113||b.size()==189)&&b[0]=='F'&&b[1]=='P'&&b[2]=='R'&&b[3]=='1'&&
+            b[4]<=1&&b.size()==113+76*std::size_t(b[4]));
+        Bytes body(b.begin(),b.end()-32);auto digest=archive_sha256(body);
+        require(std::equal(digest.begin(),digest.end(),b.end()-32));
+        Attempt a;std::size_t p=5;if(b[4]){a.expected=decode_head(Bytes(b.begin()+5,b.begin()+81));p+=76;}
+        a.candidate=decode_head(Bytes(b.begin()+p,b.begin()+p+76));require(valid_attempt(a));return a;
+    }
+
     std::optional<Head> current()const{return external_?external_->read():read_head(authority_/"head");}
     // Both tails are canonical replay images. Compare the complete command
     // and receipt prefix, excluding the mutable final ledger and CRC.
@@ -143,8 +168,10 @@ private:
         return end<new_end&&std::equal(old.begin()+20,old.begin()+static_cast<std::ptrdiff_t>(end),next.begin()+20);
     }
     void phase(Stage s){if(hook_)hook_(s);}
-    bool publish(const std::optional<Head>& expected,const Head& h,Attempt* attempt){
-        if(attempt)*attempt={expected,h};
+    bool publish(const std::optional<Head>& expected,const Head& h,Attempt* attempt,AttemptSink* sink){
+        Attempt prepared{expected,h};
+        if(sink)sink->persist(prepared);
+        if(attempt)*attempt=prepared;
         phase(Stage::before_head);
         if(external_){if(!external_->compare_exchange(expected,h))return false;}
         else write_atomic(authority_/"head",encode(h));
@@ -169,17 +196,34 @@ public:
             write_atomic(root_/"head",encode(next));return true;
         }
     };
+    // One immutable attempt per caller-provisioned directory. Identical
+    // retries are idempotent; distinct attempts require distinct directories.
+    // Digest detects corrupt bytes, not malicious writes to trusted storage.
+    class FileAttempt final:public AttemptSink {
+        Path root_;
+    public:
+        explicit FileAttempt(Path root):root_(std::move(root)){}
+        void persist(const Attempt& attempt) override{
+            auto bytes=encode_attempt(attempt);Lock lock(root_/"lock");auto p=root_/"attempt";
+            if(std::filesystem::exists(p)){require(read(p,189)==bytes);sync_dir(root_);}
+            else write_atomic(p,bytes);
+        }
+        std::optional<Attempt> load()const{
+            try{Lock lock(root_/"lock");return decode_attempt(read(root_/"attempt",189));}
+            catch(...){return std::nullopt;}
+        }
+    };
     DurableArchive(Path data,Path authority,Hook hook=nullptr):data_(std::move(data)),authority_(std::move(authority)),hook_(hook){}
     DurableArchive(Path data,Path local_lock,Authority& external,Hook hook=nullptr):
         data_(std::move(data)),authority_(std::move(local_lock)),hook_(hook),external_(&external){}
     // Only a trusted, separately provisioned head directory may establish genesis.
-    Result initialize(const Seal& first,Attempt* attempt=nullptr){
+    Result initialize(const Seal& first,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){
         if(attempt)*attempt={};
         try{Lock lock(authority_/"lock");if(current())return Result::conflict;
             if(!ArchivedProductionSession::verify_genesis(first))return Result::rejected;
             auto s=ArchivedProductionSession::open(first.checkpoint,first.head);if(!s)return Result::rejected;
             store(first.checkpoint);phase(Stage::checkpoint);store(first.proof);phase(Stage::proof);
-            auto tail=store(s->tail());phase(Stage::tail);return publish(std::nullopt,{1,first.head,tail},attempt)?Result::committed:Result::conflict;
+            auto tail=store(s->tail());phase(Stage::tail);return publish(std::nullopt,{1,first.head,tail},attempt,sink)?Result::committed:Result::conflict;
         }catch(...){return Result::indeterminate;}
     }
     std::optional<Head> head()const{try{Lock lock(authority_/"lock");return current();}catch(...){return std::nullopt;}}
@@ -193,8 +237,7 @@ public:
     // read, not that a delayed remote request is guaranteed never to commit.
     Resolution resolve(const Attempt& attempt)const{
         try{
-            if(!attempt.candidate||(attempt.expected&&attempt.expected->revision==UINT64_MAX)||
-               attempt.candidate->revision!=(attempt.expected?attempt.expected->revision+1:1))return Resolution::unavailable;
+            if(!valid_attempt(attempt))return Resolution::unavailable;
             Lock lock(authority_/"lock");auto h=current();
             if(h==attempt.candidate)return restore_head(*h)?Resolution::confirmed:Resolution::unavailable;
             if(h==attempt.expected)return !h||restore_head(*h)?Resolution::unchanged:Resolution::unavailable;
@@ -205,17 +248,17 @@ public:
     // Mutate exclusively by replaying the current durable tail, applying one
     // caller command, and publishing the authenticated successor. No arbitrary
     // user-supplied tail can rewind confirmed commands.
-    template<class Command> Result append(Head expected,Command&& command,Attempt* attempt=nullptr){
+    template<class Command> Result append(Head expected,Command&& command,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){
         if(attempt)*attempt={};
         try{Lock lock(authority_/"lock");auto h=current();if(!h||!(*h==expected))return Result::conflict;
             if(h->revision==UINT64_MAX)return Result::rejected;
             auto s=restore_head(*h);if(!s)return Result::rejected;
             auto before=s->tail();if(!command(*s))return Result::rejected;
             auto candidate=s->tail();if(!extends(before,candidate)||!ArchivedProductionSession::restore(get(h->checkpoint),h->checkpoint,candidate))return Result::rejected;
-            auto tail=store(candidate);phase(Stage::tail);return publish(h,{h->revision+1,h->checkpoint,tail},attempt)?Result::committed:Result::conflict;
+            auto tail=store(candidate);phase(Stage::tail);return publish(h,{h->revision+1,h->checkpoint,tail},attempt,sink)?Result::committed:Result::conflict;
         }catch(...){return Result::indeterminate;}
     }
-    Result seal(Head expected,Attempt* attempt=nullptr){
+    Result seal(Head expected,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){
         if(attempt)*attempt={};
         try{Lock lock(authority_/"lock");auto h=current();if(!h||!(*h==expected))return Result::conflict;
             if(h->revision==UINT64_MAX)return Result::rejected;
@@ -223,7 +266,7 @@ public:
             if(!next||!ArchivedProductionSession::verify_link(get(h->checkpoint),h->checkpoint,*next))return Result::rejected;
             auto cold=ArchivedProductionSession::open(next->checkpoint,next->head);if(!cold)return Result::rejected;
             store(next->checkpoint);phase(Stage::checkpoint);store(next->proof);phase(Stage::proof);
-            auto tail=store(cold->tail());phase(Stage::tail);return publish(h,{h->revision+1,next->head,tail},attempt)?Result::committed:Result::conflict;
+            auto tail=store(cold->tail());phase(Stage::tail);return publish(h,{h->revision+1,next->head,tail},attempt,sink)?Result::committed:Result::conflict;
         }catch(...){return Result::indeterminate;}
     }
 };

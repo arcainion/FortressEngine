@@ -1,0 +1,51 @@
+#define FE012_FIXTURE_ONLY
+#include "environmental_archive.cpp"
+using Env=Session::Environment;
+using Resolution=Store::Resolution;
+static WorldId source(){return {95,1,1};}
+static void magma(){
+ auto a=thermal(23),b=thermal(23);CHECK(add(a.get(),3)==1);
+ PhysicalExchange ex(96,42);auto x=ex.import_new(save(a.get())),y=ex.import_new(save(b.get()));CHECK(x&&y&&ex.enroll(*x,1)==1);
+ auto s=migrate(ex);auto g=Archive::genesis(s.snapshot());CHECK(g);auto u=Archive::open(g->checkpoint,g->head);CHECK(u);
+ TilePosition at{4,4,1};CHECK(u->depart({{96,1},1,*x,*y,at}));
+ auto original=energy(*u,*y);CHECK(u->change_environment(*y,Env::magma,at));auto hot=energy(*u,*y);
+ CHECK(hot.magma_volume==original.magma_volume+1&&hot.magma_added==original.magma_added+1&&hot.energy_added>original.energy_added);
+ auto tail=u->tail();CHECK(!u->settle({96,1},TransferStage::arrived)&&u->tail()==tail);
+ CHECK(u->change_environment(*y,Env::drain_magma,at));auto cooled=energy(*u,*y);
+ CHECK(cooled.magma_volume==original.magma_volume&&cooled.magma_removed==original.magma_removed+1);
+ CHECK(u->settle({96,1},TransferStage::cancelled)&&u->reconcile()->live_by_material[3]==1&&same_world(u->exchange().item(1)->owner,*x));
+ auto next=u->seal();CHECK(next&&Archive::verify_link(g->checkpoint,g->head,*next));
+ std::cout<<"FE-014 magma intervention, blocked arrival, cancellation and replay PASS\n";
+}
+static void setup(const fs::path& p){
+ CHECK(!fs::exists(p));for(auto path:{"data","local","authority","genesis","attempt","seal","blocked"})fs::create_directories(p/path);
+ auto w=thermal(23);CHECK(add(w.get(),3)==1);PhysicalExchange ex(95,42);auto a=ex.import_new(save(w.get()));CHECK(a&&same_world(*a,source())&&ex.enroll(*a,1)==1);
+ auto s=migrate(ex);auto g=Archive::genesis(s.snapshot());CHECK(g);
+ Store::FileAuthority service(p/"authority");Store store(p/"data",p/"local",service);Store::FileAttempt genesis(p/"genesis");
+ CHECK(store.initialize(*g,nullptr,&genesis)==Result::committed);auto receipt=genesis.load();CHECK(receipt&&store.resolve(*receipt)==Resolution::confirmed);
+ // Missing receipt directory refuses publication, without advancing the head.
+ auto h=store.head();Store::FileAttempt missing(p/"absent"/"record");CHECK(h&&store.append(*h,[](Archive& a){return a.step(source());},nullptr,&missing)==Result::indeterminate&&store.head()==h);
+}
+static int action(const fs::path& p,const std::string& op,int stage){
+ Store::FileAuthority service(p/"authority");stop_at=static_cast<Store::Stage>(stage);
+ Store store(p/"data",p/"local",service,stage<0?nullptr:stop);
+ Store::FileAttempt receipt(p/(op=="seal"?"seal":"attempt"));auto h=store.head();CHECK(h);
+ auto r=op=="seal"?store.seal(*h,nullptr,&receipt):store.append(*h,[](Archive& a){return a.change_environment(source(),Env::heat,{4,4,1});},nullptr,&receipt);
+ return r==Result::committed?0:3;
+}
+static int inspect(const fs::path& p,const std::string& op,int status){
+ Store::FileAuthority service(p/"authority");Store store(p/"data",p/"local",service);Store::FileAttempt receipt(p/op);
+ auto r=receipt.load();CHECK(r&&r->candidate);auto verdict=store.resolve(*r);CHECK(verdict==static_cast<Resolution>(status));
+ auto h=store.head();CHECK(h&&store.recover(*h));return 0;
+}
+int main(int argc,char** argv){
+ if(argc==1){magma();return 0;}CHECK(argc>=3);fs::path p=argv[2];std::string op=argv[1];
+ if(op=="init"){setup(p);return 0;}
+ if(op=="inspect"){CHECK(argc==5);return inspect(p,argv[3],std::stoi(argv[4]));}
+ if(op=="corrupt"){Store::FileAttempt receipt(p/"attempt");CHECK(!receipt.load());return 0;}
+ if(op=="conflict"){
+  Store::FileAuthority service(p/"authority");Store store(p/"data",p/"local",service);Store::FileAttempt receipt(p/"attempt");auto h=store.head();CHECK(h);
+  CHECK(store.append(*h,[](Archive& a){return a.step(source());},nullptr,&receipt)==Result::indeterminate&&store.head()==h);return 0;
+ }
+ CHECK(argc==4);return action(p,op,std::stoi(argv[3]));
+}

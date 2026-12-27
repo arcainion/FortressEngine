@@ -198,8 +198,9 @@ public:
     static constexpr std::size_t header_size=56,production_size=73,claim_size=49,cancel_size=32,crc_size=4;
     static constexpr std::size_t checkpoint_max=header_size+archive_capacity*(production_size+claim_size)+cancel_capacity*cancel_size+
         ProductionExchange::checkpoint_max+crc_size;
-    ProductionSession(ProductionSession&&) noexcept=default;
-    ProductionSession& operator=(ProductionSession&&) noexcept=default;
+    // MSVC tree containers may allocate a sentinel on move construction.
+    ProductionSession(ProductionSession&&)=default;
+    ProductionSession& operator=(ProductionSession&&)=default;
 #ifdef FE007_TEST_FAULT_INJECTION
     static void fail_before_publication(bool yes) noexcept {fail_publication_=yes;}
 #endif
@@ -361,4 +362,5 @@ public:
         *this=std::move(*candidate);return true;
     }
 };
+static_assert(std::is_nothrow_move_assignable_v<ProductionSession>,"publication must not allocate or throw");
 } // namespace fortress::coordinator

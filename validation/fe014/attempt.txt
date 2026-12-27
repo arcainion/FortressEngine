@@ -1,0 +1,2 @@
+FE-014 magma intervention, blocked arrival, cancellation and replay PASS
+FE-014 persistent client receipt PASS append/seal exits=4 immutable conflict/retry and digest corruption PASS
