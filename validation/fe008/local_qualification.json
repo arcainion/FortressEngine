@@ -1,0 +1,42 @@
+{
+  "schema": "fortressengine.fe008.local-qualification.v1",
+  "baseline_commit": "9a7e3c68e92df8dc0796cd8c659483141ae0f169",
+  "baseline_tree": "da6ddb8e3fd7b919d678ed60e03c34b3ac075118",
+  "fe007_github_actions": {
+    "dedicated_run_id": 51932780741,
+    "linux": "success",
+    "windows": "success",
+    "returned_push_workflows": 100,
+    "success": 100
+  },
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "native_library_sha256": "2ad162f08fb13229781a88df4e202548d35b3d9bc3c963e8a7934d1143e34c9c",
+  "local_build_method": "direct compiler; CMake unavailable",
+  "native_compile_flags": "-std=c++17 -O1 -DNDEBUG -fPIC -shared -DDF_BUILD -fvisibility=hidden -fvisibility-inlines-hidden -Iinclude",
+  "coordinator_compile_flags": "-std=c++17 -O1 -DNDEBUG -Wall -Wextra -Wpedantic -Werror -Isrc -Iinclude",
+  "ubsan_flags": "-g -fsanitize=undefined -fno-sanitize-recover=all (coordinator/test TU only)",
+  "abi": {"version":1,"feature":230,"exports":320,"records":41,"managed_fields":295,"source_binding_audit":"PASS"},
+  "results": {
+    "optimized_checks":5592,
+    "ubsan_checks":5591,
+    "optimized_archive_output_check_extra":1,
+    "native_batch_capacity":64,
+    "native_batch_input_units":128,
+    "geological_profile_transfer_and_fep2_conversion":"PASS",
+    "smelt_completion_tick":119,
+    "same_uid_same_tick_claim_phase":"PASS",
+    "stale_token_and_restored_token":"PASS",
+    "trace_command_capacity":4096,
+    "archive_segments":2,
+    "archive_rejections":5,
+    "archive_head":"86f7cb71a5a9e211e94675b3bf3682a356a773fd2d8f12a6d31cce513de07321",
+    "prior_contracts":"FE-001 through FE-007 PASS",
+    "selected_native_regressions":["persistence","replay","scheduling","structural_burial_survival","production_recovery","item_lifecycle"],
+    "native_regressions_result":"PASS",
+    "historical_replays_passed":433,
+    "historical_replays_total":433,
+    "native_fault_injection":"not exhaustive; coordinator prepublication bad_alloc hook only",
+    "unity_runtime":"not executed locally",
+    "cross_platform_actions":"pending push and review"
+  }
+}

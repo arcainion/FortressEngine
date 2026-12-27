@@ -1,0 +1,9 @@
+atomic_mixed_batch profile=0 PASS
+atomic_mixed_batch profile=1 PASS
+64-unit native batch capacity PASS
+authoritative smelt trace commands=119 epochs=4,3 PASS
+authoritative cancel releases PASS
+same-UID same-tick transition and injected publication rollback PASS
+4096 command boundary replay PASS
+FE-008 PASS checks=5592
+FET1 external archive chain PASS segments=2 rejected=5 head=86f7cb71a5a9e211e94675b3bf3682a356a773fd2d8f12a6d31cce513de07321

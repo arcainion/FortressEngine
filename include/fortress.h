@@ -339,6 +339,20 @@ DF_API int32_t DF_CALL df_copy_items(const DFWorld*,DFItem*,int32_t);
    authoritative world and output UID remain unchanged. Caller owns transfer custody. */
 DF_API int32_t DF_CALL df_extract_loose_material(DFWorld*,int32_t uid,int32_t type);
 DF_API int32_t DF_CALL df_import_loose_material(DFWorld*,int32_t type,int32_t x,int32_t y,int32_t z,int32_t* uid);
+/* FE-008 opt-in: base v11 and geological v12 wrapping v11 only.
+   Atomic failure leaves the world and output buffers unchanged. */
+typedef struct {int32_t recipe,first_uid,second_uid,x,y,z;} DFMaterialConversion;
+typedef struct {uint32_t tick,sequence;int32_t kind,recipe,site,uid,before_type,after_type,before_state,after_state,before_worker,after_worker,before_destination,after_destination,secondary_uid;} DFNativeProductionEvent;
+DF_API int32_t DF_CALL df_extract_profile_material(DFWorld*,int32_t uid,int32_t type);
+DF_API int32_t DF_CALL df_import_profile_material(DFWorld*,int32_t type,int32_t x,int32_t y,int32_t z,int32_t* uid);
+/* Recipes 1,3,4; 1..64 independent units. Fresh output UID per unit. */
+DF_API int32_t DF_CALL df_convert_material_batch(DFWorld*,const DFMaterialConversion* units,int32_t count,int32_t* outputs,int32_t capacity);
+/* Kind 1 claim, 2 phase, 3 release, 4 completion, 5 consumption.
+   One native tick; -2 on insufficient capacity, no partial advancement. */
+DF_API int32_t DF_CALL df_step_production_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
+/* Cancel an exact recipe at the specified site, with release events. */
+DF_API int32_t DF_CALL df_cancel_production_trace(DFWorld*,int32_t recipe,int32_t x,int32_t y,int32_t z,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
+
 DF_API int32_t DF_CALL df_copy_stockpiles(const DFWorld*,DFStockpile*,int32_t);
 /* v0.14 autonomous stone wall: one stone or block, 30 work ticks. Item states 5/6
    construction reserved/carried; consumed items omitted from snapshots. */

@@ -69,7 +69,7 @@ class ProductionExchange {
     static bool tick(PhysicalExchange& e,WorldId w,std::vector<ProductionEvent>& prod,
                      std::vector<ClaimEvent>& claims) {
         auto image=e.adapter_.native_checkpoint(w);auto before=e.adapter_.inventory(w);
-        if(!image||!PhysicalExchange::v11(*image)||!before||!before->stable_item_ids)return false;
+        if(!image||!PhysicalExchange::material_envelope(*image)||!before||!before->stable_item_ids)return false;
         NativeWorld raw(df_load(image->data(),static_cast<std::uint32_t>(image->size())));
         DFStats s{};DFEconomyStats econ{};
         if(!raw||df_get_stats(raw.get(),&s)||df_get_economy_stats(raw.get(),&econ))return false;
@@ -79,7 +79,7 @@ class ProductionExchange {
         if(df_copy_construction(raw.get(),jobs.data(),count)!=count)return false;
         if(!e.adapter_.step(w,1))return false;
         auto after=e.adapter_.inventory(w);auto next=e.adapter_.native_checkpoint(w);
-        if(!after||!next||!PhysicalExchange::v11(*next)||!after->stable_item_ids)return false;
+        if(!after||!next||!PhysicalExchange::material_envelope(*next)||!after->stable_item_ids)return false;
         NativeWorld post(df_load(next->data(),static_cast<std::uint32_t>(next->size())));
         DFEconomyStats end{};
         if(!post||df_get_economy_stats(post.get(),&end))return false;
@@ -150,7 +150,7 @@ class ProductionExchange {
                                   std::vector<ClaimEvent>& claims) {
         if(kind!=0&&kind!=1&&kind!=3&&kind!=4)return false;
         auto image=e.adapter_.native_checkpoint(w);auto before=e.adapter_.inventory(w);
-        if(!image||!PhysicalExchange::v11(*image)||!before||!before->stable_item_ids)return false;
+        if(!image||!PhysicalExchange::material_envelope(*image)||!before||!before->stable_item_ids)return false;
         auto raw=LocalWorldSet::native_load(*image);DFStats stats{};
         if(!raw||df_get_stats(raw.get(),&stats))return false;
         int n=df_copy_construction(raw.get(),nullptr,0);
@@ -162,7 +162,7 @@ class ProductionExchange {
         });
         if(j==jobs.end()||df_cancel_wall(raw.get(),at.x,at.y,at.z))return false;
         auto encoded=LocalWorldSet::native_save(raw.get());
-        if(!encoded||!PhysicalExchange::v11(*encoded))return false;
+        if(!encoded||!PhysicalExchange::material_envelope(*encoded))return false;
         auto canonical=LocalWorldSet::native_load(*encoded);
         auto& entry=e.adapter_.worlds_.at(w.value);
         if(!canonical||LocalWorldSet::native_save(canonical.get())!=encoded||
@@ -192,18 +192,18 @@ class ProductionExchange {
         if(a==e.items_.end()||!owned(a->second,w)||static_cast<int>(a->second.material)!=recipe.first||
            (second&&(b==e.items_.end()||!owned(b->second,w)||static_cast<int>(b->second.material)!=recipe.second)))return false;
         auto image=e.adapter_.native_checkpoint(w);
-        if(!image||!PhysicalExchange::v11(*image))return false;
+        if(!image||!PhysicalExchange::material_envelope(*image))return false;
         auto raw=LocalWorldSet::native_load(*image);
         DFStats stats{};DFEconomyStats economy{};
         if(!raw||df_get_stats(raw.get(),&stats)||df_get_economy_stats(raw.get(),&economy))return false;
         const int u=a->second.uid,v=second?b->second.uid:0;
-        if(df_extract_loose_material(raw.get(),u,recipe.first)||
-           (second&&df_extract_loose_material(raw.get(),v,recipe.second)))return false;
+        if(df_extract_profile_material(raw.get(),u,recipe.first)||
+           (second&&df_extract_profile_material(raw.get(),v,recipe.second)))return false;
         int uid=0;
-        if(df_import_loose_material(raw.get(),recipe.output,delivery.x,delivery.y,delivery.z,&uid)||
+        if(df_import_profile_material(raw.get(),recipe.output,delivery.x,delivery.y,delivery.z,&uid)||
            uid<=0||static_cast<std::uint32_t>(uid)<=economy.last_id)return false;
         auto encoded=LocalWorldSet::native_save(raw.get());
-        if(!encoded||!PhysicalExchange::v11(*encoded))return false;
+        if(!encoded||!PhysicalExchange::material_envelope(*encoded))return false;
         auto canonical=LocalWorldSet::native_load(*encoded);
         auto& entry=e.adapter_.worlds_.at(w.value);
         if(!canonical||LocalWorldSet::native_save(canonical.get())!=encoded||

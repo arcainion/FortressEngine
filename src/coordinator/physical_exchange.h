@@ -44,11 +44,13 @@ class PhysicalExchange {
         return e && df_get_config(e->native.get(),&c)==0 && p.x>=0 && p.y>=0 && p.z>=0 &&
                p.x<c.width && p.y<c.height && p.z<c.levels;
     }
-    static bool v11(const std::vector<std::uint8_t>& b) noexcept {
-        return b.size()>=8 && b[4]==11 && !b[5] && !b[6] && !b[7];
+    static bool material_envelope(const std::vector<std::uint8_t>& b) noexcept {
+        auto word=[&](std::size_t p){return std::uint32_t(b[p])|(std::uint32_t(b[p+1])<<8)|(std::uint32_t(b[p+2])<<16)|(std::uint32_t(b[p+3])<<24);};
+        return b.size()>=8&&word(0)==0x46534644&&(word(4)==11||
+            (b.size()>=28&&word(4)==12&&word(8)==1&&word(12)==b.size()-20&&word(16)==0x46534644&&word(20)==11));
     }
     bool supported(WorldId w) const {
-        auto bytes=adapter_.native_checkpoint(w);return bytes && v11(*bytes);
+        auto bytes=adapter_.native_checkpoint(w);return bytes && material_envelope(*bytes);
     }
     std::optional<DFItem> observed(WorldId w,std::int32_t uid) const {
         auto inv=adapter_.inventory(w);if(!inv || !inv->stable_item_ids)return std::nullopt;
@@ -146,9 +148,9 @@ public:
         if(!supported(r.destination))return CustodyResult::unavailable;
         auto p=observed(r.source,i->second.uid);
         if(!p || p->type!=static_cast<int>(i->second.material) || p->state!=0)return CustodyResult::unavailable;
-        auto image=adapter_.native_checkpoint(r.source);if(!image || !v11(*image))return CustodyResult::unavailable;
+        auto image=adapter_.native_checkpoint(r.source);if(!image || !material_envelope(*image))return CustodyResult::unavailable;
         auto candidate=LocalWorldSet::native_load(*image);
-        if(!candidate || df_extract_loose_material(candidate.get(),i->second.uid,p->type)!=0 ||
+        if(!candidate || df_extract_profile_material(candidate.get(),i->second.uid,p->type)!=0 ||
            !LocalWorldSet::native_save(candidate.get()))return CustodyResult::unavailable;
         auto& src=adapter_.worlds_.at(r.source.value);
         if(!adapter_.reconciled(src,candidate.get()))return CustodyResult::unavailable;
@@ -167,10 +169,10 @@ public:
         if(i==items_.end() || i->second.transit!=id.value)return CustodyResult::unavailable;
         const auto w=stage==TransferStage::arrived?r.request.destination:r.request.source;
         const auto at=stage==TransferStage::arrived?r.request.delivery:r.recovery;
-        auto image=adapter_.native_checkpoint(w);if(!image||!v11(*image))return CustodyResult::unavailable;
+        auto image=adapter_.native_checkpoint(w);if(!image||!material_envelope(*image))return CustodyResult::unavailable;
         auto candidate=LocalWorldSet::native_load(*image);DFEconomyStats before{};int32_t uid=0;
         if(!candidate || df_get_economy_stats(candidate.get(),&before) ||
-           df_import_loose_material(candidate.get(),static_cast<int>(i->second.material),at.x,at.y,at.z,&uid) ||
+           df_import_profile_material(candidate.get(),static_cast<int>(i->second.material),at.x,at.y,at.z,&uid) ||
            uid<=0 || static_cast<std::uint32_t>(uid)<=before.last_id || !LocalWorldSet::native_save(candidate.get()))return CustodyResult::unavailable;
         auto& dest=adapter_.worlds_.at(w.value);
         if(!adapter_.reconciled(dest,candidate.get()))return CustodyResult::unavailable;

@@ -11,6 +11,7 @@
     "df_audit_logistics",
     "df_cancel_construction_project",
     "df_cancel_mine",
+    "df_cancel_production_trace",
     "df_cancel_shared_group",
     "df_cancel_structural_demolition",
     "df_cancel_terrain_access_project",
@@ -20,6 +21,7 @@
     "df_configure_automatic_shared_lifecycle",
     "df_configure_automatic_shared_scheduler",
     "df_connected",
+    "df_convert_material_batch",
     "df_copy_automatic_shared_policy",
     "df_copy_basalt_transfers",
     "df_copy_chunk",
@@ -213,6 +215,7 @@
     "df_enable_vertical_access",
     "df_enqueue_shared_group",
     "df_extract_loose_material",
+    "df_extract_profile_material",
     "df_feature_version",
     "df_fluid_excavate",
     "df_get_automatic_overload",
@@ -269,6 +272,7 @@
     "df_guarded_structural_deconstruction",
     "df_harvest_partial_basalt",
     "df_import_loose_material",
+    "df_import_profile_material",
     "df_journal_begin",
     "df_journal_copy",
     "df_journal_count",
@@ -312,6 +316,7 @@
     "df_set_stairs",
     "df_set_structural_inventory_target",
     "df_step",
+    "df_step_production_trace",
     "df_supply_provision",
     "df_supply_seed",
     "df_supply_structural_item"
@@ -1268,6 +1273,127 @@
       ]
     },
     {
+      "native": "DFMaterialConversion",
+      "managed": "MaterialConversion",
+      "size": 24,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "recipe",
+          "offset": 0,
+          "type": "int"
+        },
+        {
+          "field": "first_uid",
+          "offset": 4,
+          "type": "int"
+        },
+        {
+          "field": "second_uid",
+          "offset": 8,
+          "type": "int"
+        },
+        {
+          "field": "x",
+          "offset": 12,
+          "type": "int"
+        },
+        {
+          "field": "y",
+          "offset": 16,
+          "type": "int"
+        },
+        {
+          "field": "z",
+          "offset": 20,
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "native": "DFNativeProductionEvent",
+      "managed": "NativeProductionEvent",
+      "size": 60,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "tick",
+          "offset": 0,
+          "type": "uint"
+        },
+        {
+          "field": "sequence",
+          "offset": 4,
+          "type": "uint"
+        },
+        {
+          "field": "kind",
+          "offset": 8,
+          "type": "int"
+        },
+        {
+          "field": "recipe",
+          "offset": 12,
+          "type": "int"
+        },
+        {
+          "field": "site",
+          "offset": 16,
+          "type": "int"
+        },
+        {
+          "field": "uid",
+          "offset": 20,
+          "type": "int"
+        },
+        {
+          "field": "before_type",
+          "offset": 24,
+          "type": "int"
+        },
+        {
+          "field": "after_type",
+          "offset": 28,
+          "type": "int"
+        },
+        {
+          "field": "before_state",
+          "offset": 32,
+          "type": "int"
+        },
+        {
+          "field": "after_state",
+          "offset": 36,
+          "type": "int"
+        },
+        {
+          "field": "before_worker",
+          "offset": 40,
+          "type": "int"
+        },
+        {
+          "field": "after_worker",
+          "offset": 44,
+          "type": "int"
+        },
+        {
+          "field": "before_destination",
+          "offset": 48,
+          "type": "int"
+        },
+        {
+          "field": "after_destination",
+          "offset": 52,
+          "type": "int"
+        },
+        {
+          "field": "secondary_uid",
+          "offset": 56,
+          "type": "int"
+        }
+      ]
+    },
+    {
       "native": "DFNavStats",
       "managed": "NavStats",
       "size": 12,
@@ -2000,7 +2126,7 @@
       ]
     }
   ],
-  "signature_count": 315,
-  "record_count": 39,
-  "field_count": 274
+  "signature_count": 320,
+  "record_count": 41,
+  "field_count": 295
 }
