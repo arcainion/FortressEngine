@@ -16,6 +16,9 @@ public:
                 std::tie(t.item,t.epoch,t.uid,t.recipe,t.site,t.state,t.worker,t.destination);
         }
     };
+    // Replayable environmental interventions; the subsequent native tick owns
+    // any reservation release/reacquisition and emits authoritative receipts.
+    enum class Environment : unsigned {heat=1,cool=2,water=3,drain=4,magma=5,drain_magma=6};
     struct Record {
         unsigned op{};std::uint64_t world{},a{},b{},c{};TilePosition at{};
         std::vector<ConversionUnit> units;
@@ -85,6 +88,34 @@ private:
         }
         entry.native=std::move(raw);return ex.audit();
     }
+    static bool environment(PhysicalExchange& ex,WorldId w,Environment action,TilePosition at){
+        if(!ex.within(w,at))return false;
+        auto image=ex.adapter_.native_checkpoint(w);auto before=ex.adapter_.inventory(w);
+        if(!image||!PhysicalExchange::material_envelope(*image)||!before||!before->stable_item_ids)return false;
+        auto raw=LocalWorldSet::native_load(*image);DFStats tick{};
+        if(!raw||df_get_stats(raw.get(),&tick))return false;
+        int rc=-1;
+        switch(action){
+        case Environment::heat: rc=df_add_heat(raw.get(),at.x,at.y,at.z);break;
+        case Environment::cool: rc=df_remove_heat(raw.get(),at.x,at.y,at.z);break;
+        case Environment::water: rc=df_add_water(raw.get(),at.x,at.y,at.z);break;
+        case Environment::drain: rc=df_drain_water(raw.get(),at.x,at.y,at.z);break;
+        case Environment::magma: rc=df_add_magma(raw.get(),at.x,at.y,at.z);break;
+        case Environment::drain_magma: rc=df_drain_magma(raw.get(),at.x,at.y,at.z);break;
+        default:return false;
+        }
+        if(rc)return false;
+        auto encoded=LocalWorldSet::native_save(raw.get());if(!encoded||!PhysicalExchange::material_envelope(*encoded))return false;
+        auto canonical=LocalWorldSet::native_load(*encoded);auto& entry=ex.adapter_.worlds_.at(w.value);DFStats after_tick{};
+        if(!canonical||LocalWorldSet::native_save(canonical.get())!=encoded||!ex.adapter_.reconciled(entry,canonical.get())||
+           df_get_stats(canonical.get(),&after_tick)||after_tick.tick!=tick.tick)return false;
+        entry.native=std::move(canonical);
+        auto after=ex.adapter_.inventory(w);
+        if(!after||!after->stable_item_ids||after->items.size()!=before->items.size())return false;
+        auto row=[](const DFItem& i){return std::tie(i.id,i.type,i.quantity,i.x,i.y,i.z,i.state,i.worker,i.destination);};
+        for(std::size_t i=0;i<before->items.size();++i)if(row(before->items[i])!=row(after->items[i]))return false;
+        return ex.audit();
+    }
     bool append(Record r){
         if(journal_.size()>=history_capacity||(r.op!=8&&segment_>=segment_capacity))return false;
         auto next=PhysicalExchange::restore(state_.snapshot());if(!next)return false;
@@ -121,6 +152,9 @@ private:
             break;
         case 8: // explicit archival segment boundary, retain certified prefix
             if(r.world||r.a||r.b||r.c||!empty_at||!segment_||generation_==UINT64_MAX)return false;
+            break;
+        case 9: // native environmental change, no elapsed tick or synthetic claim
+            if(!r.world||r.a<1||r.a>6||r.b||r.c||!environment(*next,w,static_cast<Environment>(r.a),r.at))return false;
             break;
         default:return false;
         }
@@ -172,6 +206,7 @@ public:
     bool settle(RequestId r,TransferStage status){return r.scope==state_.scope()&&(status==TransferStage::arrived||status==TransferStage::cancelled)&&apply({status==TransferStage::arrived?4u:5u,0,r.value,0,0,{},{},{},{}});}
     bool cancel_claim(const Token& t){try{auto live=claim(t.item);return live&&*live==t&&apply({6,t.world.value,t.item,t.epoch,0,{},{},{},{}});}catch(...){return false;}}
     bool convert(WorldId w,const std::vector<ConversionUnit>& units){try{return same_world(w,world(w.value))&&apply({7,w.value,0,0,0,{},units,{},{}});}catch(...){return false;}}
+    bool change_environment(WorldId w,Environment action,TilePosition at){return same_world(w,world(w.value))&&apply({9,w.value,static_cast<unsigned>(action),0,0,at,{},{},{}});}
     bool rotate(){return apply({8,0,0,0,0,{},{},{},{}});}
     std::optional<ProductionReconciliation> reconcile()const{
         auto p=ProductionExchange::migrate(state_.snapshot());return p?p->reconcile():std::nullopt;

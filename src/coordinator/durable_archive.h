@@ -31,6 +31,11 @@ public:
         bool operator!=(const Head& h)const{return !(*this==h);}
     };
     enum class Result {committed,conflict,rejected,indeterminate};
+    // An attempt is populated only after all referenced objects are durable,
+    // immediately before publication. Persist it independently if the caller
+    // must resolve ambiguity across its own process loss.
+    struct Attempt {std::optional<Head> expected,candidate;};
+    enum class Resolution {confirmed,unchanged,superseded,unavailable};
     // Service contract: read is linearizable; CAS must durably establish
     // exactly revision+1 or return false without modification. Operational
     // ambiguity must throw. The service is independent of the data store.
@@ -138,7 +143,8 @@ private:
         return end<new_end&&std::equal(old.begin()+20,old.begin()+static_cast<std::ptrdiff_t>(end),next.begin()+20);
     }
     void phase(Stage s){if(hook_)hook_(s);}
-    bool publish(const std::optional<Head>& expected,const Head& h){
+    bool publish(const std::optional<Head>& expected,const Head& h,Attempt* attempt){
+        if(attempt)*attempt={expected,h};
         phase(Stage::before_head);
         if(external_){if(!external_->compare_exchange(expected,h))return false;}
         else write_atomic(authority_/"head",encode(h));
@@ -167,38 +173,57 @@ public:
     DurableArchive(Path data,Path local_lock,Authority& external,Hook hook=nullptr):
         data_(std::move(data)),authority_(std::move(local_lock)),hook_(hook),external_(&external){}
     // Only a trusted, separately provisioned head directory may establish genesis.
-    Result initialize(const Seal& first){
+    Result initialize(const Seal& first,Attempt* attempt=nullptr){
+        if(attempt)*attempt={};
         try{Lock lock(authority_/"lock");if(current())return Result::conflict;
             if(!ArchivedProductionSession::verify_genesis(first))return Result::rejected;
             auto s=ArchivedProductionSession::open(first.checkpoint,first.head);if(!s)return Result::rejected;
             store(first.checkpoint);phase(Stage::checkpoint);store(first.proof);phase(Stage::proof);
-            auto tail=store(s->tail());phase(Stage::tail);return publish(std::nullopt,{1,first.head,tail})?Result::committed:Result::conflict;
+            auto tail=store(s->tail());phase(Stage::tail);return publish(std::nullopt,{1,first.head,tail},attempt)?Result::committed:Result::conflict;
         }catch(...){return Result::indeterminate;}
     }
     std::optional<Head> head()const{try{Lock lock(authority_/"lock");return current();}catch(...){return std::nullopt;}}
     std::optional<ArchivedProductionSession> recover(const Head& expected)const{
         try{Lock lock(authority_/"lock");auto h=current();if(!h||!(*h==expected))return std::nullopt;return restore_head(*h);}catch(...){return std::nullopt;}
     }
+    // Resolution is an observation, not a second write. Never retry a command
+    // on a later head solely because the original acknowledgement was lost.
+    // A superseding revision cannot establish historical attribution.
+    // Unchanged means only that the head was unchanged at the linearizable
+    // read, not that a delayed remote request is guaranteed never to commit.
+    Resolution resolve(const Attempt& attempt)const{
+        try{
+            if(!attempt.candidate||(attempt.expected&&attempt.expected->revision==UINT64_MAX)||
+               attempt.candidate->revision!=(attempt.expected?attempt.expected->revision+1:1))return Resolution::unavailable;
+            Lock lock(authority_/"lock");auto h=current();
+            if(h==attempt.candidate)return restore_head(*h)?Resolution::confirmed:Resolution::unavailable;
+            if(h==attempt.expected)return !h||restore_head(*h)?Resolution::unchanged:Resolution::unavailable;
+            if(!h||h->revision<attempt.candidate->revision||!restore_head(*h))return Resolution::unavailable;
+            return Resolution::superseded;
+        }catch(...){return Resolution::unavailable;}
+    }
     // Mutate exclusively by replaying the current durable tail, applying one
     // caller command, and publishing the authenticated successor. No arbitrary
     // user-supplied tail can rewind confirmed commands.
-    template<class Command> Result append(const Head& expected,Command&& command){
+    template<class Command> Result append(Head expected,Command&& command,Attempt* attempt=nullptr){
+        if(attempt)*attempt={};
         try{Lock lock(authority_/"lock");auto h=current();if(!h||!(*h==expected))return Result::conflict;
             if(h->revision==UINT64_MAX)return Result::rejected;
             auto s=restore_head(*h);if(!s)return Result::rejected;
             auto before=s->tail();if(!command(*s))return Result::rejected;
             auto candidate=s->tail();if(!extends(before,candidate)||!ArchivedProductionSession::restore(get(h->checkpoint),h->checkpoint,candidate))return Result::rejected;
-            auto tail=store(candidate);phase(Stage::tail);return publish(h,{h->revision+1,h->checkpoint,tail})?Result::committed:Result::conflict;
+            auto tail=store(candidate);phase(Stage::tail);return publish(h,{h->revision+1,h->checkpoint,tail},attempt)?Result::committed:Result::conflict;
         }catch(...){return Result::indeterminate;}
     }
-    Result seal(const Head& expected){
+    Result seal(Head expected,Attempt* attempt=nullptr){
+        if(attempt)*attempt={};
         try{Lock lock(authority_/"lock");auto h=current();if(!h||!(*h==expected))return Result::conflict;
             if(h->revision==UINT64_MAX)return Result::rejected;
             auto s=restore_head(*h);if(!s)return Result::rejected;auto next=s->seal();
             if(!next||!ArchivedProductionSession::verify_link(get(h->checkpoint),h->checkpoint,*next))return Result::rejected;
             auto cold=ArchivedProductionSession::open(next->checkpoint,next->head);if(!cold)return Result::rejected;
             store(next->checkpoint);phase(Stage::checkpoint);store(next->proof);phase(Stage::proof);
-            auto tail=store(cold->tail());phase(Stage::tail);return publish(h,{h->revision+1,next->head,tail})?Result::committed:Result::conflict;
+            auto tail=store(cold->tail());phase(Stage::tail);return publish(h,{h->revision+1,next->head,tail},attempt)?Result::committed:Result::conflict;
         }catch(...){return Result::indeterminate;}
     }
 };

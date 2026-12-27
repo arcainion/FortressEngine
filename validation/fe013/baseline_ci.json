@@ -1,0 +1,15 @@
+{
+  "commit": "16b7fdd9cd16131717bb61b865c6dc307a7bba15",
+  "reviewed_push_runs": 100,
+  "successful": 95,
+  "failed": 5,
+  "runs": [
+    {"iteration":"FE-012","run":52057866691,"linux":160963775710,"windows":160963775443},
+    {"iteration":"FE-011","run":52057866525,"linux":160963775024,"windows":160963774757},
+    {"iteration":"FE-010","run":52057866644,"linux":160963775355,"windows":160963774926},
+    {"iteration":"FE-009","run":52057866676,"linux":160963775674,"windows":160963775938}
+  ],
+  "four_runs_result":"Linux success; Windows build failure in unified_native_allocation_tests, first C2059 at engine.cpp:1012; Windows SDK far macro collision inferred from include order",
+  "other_failure":{"run":52057866733,"windows":160963775619,"error":"RBX Windows gateway test ConnectionResetError WinError 10054 on unsupported media type request; out of FE-013 scope"},
+  "stage582":{"run":52057868517,"result":"success"}
+}

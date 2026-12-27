@@ -4,6 +4,8 @@
 #include <limits>
 #include <cstdio>
 #include <exception>
+// Parse the native implementation before Windows SDK legacy macros (far/near).
+#include "../src/engine.cpp"
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -35,7 +37,6 @@ static void termination(){std::fprintf(stderr,"TERMINATE operation=%s injection=
  if(symbols)SymCleanup(process);
 #endif
  std::fflush(stderr);std::abort();}
-#include "../src/engine.cpp"
 #include "../src/coordinator/unified_production_session.h"
 #define CHECK(x) do{if(!(x)){std::fprintf(stderr,"FAIL %d %s\n",__LINE__,#x);std::abort();}}while(false)
 using Bytes=std::vector<uint8_t>;

@@ -1,0 +1,6 @@
+ALL_NATIVE_EXPORTS_PASS 320
+ADDITIVE_OVERLOAD_ABI_PASS
+CONTINUOUS_SIMULATION_PASS 10000 ticks
+NATIVE_ABI_SMOKE_PASS feature=233 abi=1 x64; command replay, array buffers, 100 checkpoint cycles, 20000 simulated ticks across paired worlds, seconds=2.34367
+Native library SHA256: 1286b08aeb93d2252f11027c8cc072e741cb7cb3d52e2ba5a3f69ab04396935a
+Identical to FE-012 locally qualified native binary; no engine.cpp or fortress.h changes.

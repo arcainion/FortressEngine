@@ -146,6 +146,12 @@ if(BUILD_TESTING AND FE_COORDINATOR_QUALIFICATION)
  target_compile_features(environmental_archive_tests PRIVATE cxx_std_17)
  target_link_libraries(environmental_archive_tests PRIVATE FortressEngine)
  add_test(NAME fe012_environmental_archive_tests COMMAND environmental_archive_tests)
+ add_executable(hazard_authority_tests tests/hazard_authority.cpp)
+ target_include_directories(hazard_authority_tests PRIVATE src)
+ target_compile_features(hazard_authority_tests PRIVATE cxx_std_17)
+ target_link_libraries(hazard_authority_tests PRIVATE FortressEngine)
+ add_test(NAME fe013_hazard_authority_tests COMMAND hazard_authority_tests "${CMAKE_CURRENT_BINARY_DIR}/fe013-authority" "${CMAKE_CURRENT_BINARY_DIR}/fe013-hazard")
+
 
 
 

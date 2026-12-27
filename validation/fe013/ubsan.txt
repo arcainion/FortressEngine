@@ -1,0 +1,7 @@
+GCC -O1 -DNDEBUG -fsanitize=undefined -fno-sanitize-recover=undefined
+Coordinator/test translation unit only; shared native library not instrumented.
+native thermal interruption, release, stale epoch, cross-seal reacquisition and completion PASS
+in-transit heat rejection, cooling/arrival, hydraulic commands and replay PASS
+authority request loss, acknowledgement loss, read outage, exact recovery and supersession PASS
+FE-013 PASS checks=264
+FE-010 independent FPA1 ancestry PASS segments=2 rejected=5 head=1ba79c78218e024f12b8b82717cfbecac5ff1df0abcd814b165c540ed4db8312

@@ -1,0 +1,35 @@
+thermal timed kit production, reservation trace and energy reconciliation PASS
+thermal v21-v23 ambient custody, hot rejection, kit production, material and energy conservation, trace and archive replay PASS
+FE-012 PASS checks=246
+durable CAS, confirmed-tail rejection, five seal interruption points, four generations and tamper PASS
+all three populated hydrology envelope versions PASS
+populated hydrology production, wet rejection and cancellation, dry delivery, water preservation PASS
+FE-011 PASS checks=154
+authenticated checkpoint, cross-seal epoch, stale guard and proof tamper PASS
+native explicit and timed kit conservation, inter-world custody and staged fault rollback PASS
+wet destination, solid destination, active journal failure closed PASS
+4096-command external compaction, continuation and bounded replay PASS
+sustained kit transfer receipts=128 archived lineage PASS
+FE-010 PASS checks=4556
+same_tick_epoch=2 boundary_continuity cancellation rollback and resealed forgery PASS
+native timed smelting counterpart adoption and authoritative receipt PASS
+grouped native receipt inputs=4032 canonical=4096 transfers=8 PASS
+4096-command segment rollover and replay PASS
+FE-009 PASS checks=16435
+atomic_mixed_batch profile=0 PASS
+atomic_mixed_batch profile=1 PASS
+64-unit native batch capacity PASS
+authoritative smelt trace commands=119 epochs=4,3 PASS
+authoritative cancel releases PASS
+same-UID same-tick transition and injected publication rollback PASS
+4096 command boundary replay PASS
+FE-008 PASS checks=5592
+FE-012 independent authority PASS revision=5 seal_exits=5 append_exits=3 archive_CAS_winners=1 direct_authority_CAS_winners=1 stale_local_head_rejected missing_object_fail_closed thermal_material_energy_recovery=PASS
+durable CAS, confirmed-tail rejection, five seal interruption points, four generations and tamper PASS
+all three populated hydrology envelope versions PASS
+populated hydrology production, wet rejection and cancellation, dry delivery, water preservation PASS
+FE-011 PASS checks=154
+FE-011 independent FPH1 ancestry PASS revision=12 checkpoints=5 tail_commands=2
+FE-010 independent FPA1 ancestry PASS segments=2 rejected=5 head=673cadadb571fcb18e58bbd875adb864e34c395441f6cafe63fda720c73f4e78
+FET1 external archive chain PASS segments=2 rejected=5 head=86f7cb71a5a9e211e94675b3bf3682a356a773fd2d8f12a6d31cce513de07321
+PASS: 320 signatures, 41 sequential structures, 295 managed fields; native assertions and managed runtime checks generated.

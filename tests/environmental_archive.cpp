@@ -81,9 +81,12 @@ static int operation(const fs::path& root,const std::string& op,std::uint64_t re
  auto result=op=="seal"?store.seal(*h):store.append(*h,[](Archive& u){return u.step(world());});
  return result==Result::committed?81:result==Result::conflict?82:83;
 }
+#ifndef FE012_FIXTURE_ONLY
 int main(int argc,char** argv){
  if(argc==1){environment();std::cout<<"FE-012 PASS checks="<<checks<<"\n";return 0;}
  CHECK(argc>=3);fs::path root=argv[2];std::string op=argv[1];
  if(op=="init"){init(root);return 0;}
  CHECK(argc==5);return operation(root,op,std::stoull(argv[3]),std::stoi(argv[4]));
 }
+
+#endif

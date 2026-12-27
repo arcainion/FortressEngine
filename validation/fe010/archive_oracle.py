@@ -44,13 +44,18 @@ def proof(data):
         require(p+56<=limit,"short command")
         op=struct.unpack_from("<I",data,p)[0]
         units=struct.unpack_from("<I",data,p+48)[0]
+        if op == 9:
+            world, action, b, c = struct.unpack_from("<4Q", data, p+4)
+            require(world and 1<=action<=6 and not b and not c and not units, "environmental command")
         p+=52+32*units
-        require(1<=op<=8 and units<=64 and p+4<=limit,"command")
+        require(1<=op<=9 and units<=64 and p+4<=limit,"command")
         n=struct.unpack_from("<I",data,p)[0]
         p+=4
         require(n>=8 and p+n<=limit,"receipt")
         trace, production=struct.unpack_from("<II",data,p)
         require(n==8+60*trace+73*production,"receipt row sizes")
+        if op == 9:
+            require(not trace and not production, "environmental command receipt")
         events+=trace+production
         rotations+=op==8
         p+=n

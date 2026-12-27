@@ -1,0 +1,7 @@
+{
+  "iteration":"FE-013 / A03.10",
+  "parent":"16b7fdd9cd16131717bb61b865c6dc307a7bba15",
+  "native_build":{"compiler":"GCC 14.2","flags":"-std=c++17 -O1 -DNDEBUG","method":"direct shared build","sha256":"1286b08aeb93d2252f11027c8cc072e741cb7cb3d52e2ba5a3f69ab04396935a","identical_to_FE012":true,"native_feature":233,"abi":1},
+  "local":{"fe013_checks":264,"ubsan_checks":264,"fe001_through_fe012":"pass","retained_replay_passed":433,"retained_replay_total":433,"allocation_sampled":252,"allocation_rejected":252,"abi_exports":320,"abi_structures":41,"managed_fields":295,"native_continuous_ticks":10000,"checkpoint_cycles":100,"process_exits_seal":5,"process_exits_append":3,"archive_CAS_winners":1,"authority_CAS_winners":1,"independent_archive_oracle":"pass"},
+  "scope":{"compiler_recovery":"candidate Windows SDK include-order fix; optimized MSVC not locally available","ubsan":"coordinator/test translation unit only","hazard_commands":"heat/cool and water/drain exercised; magma dispatch not independently exercised","authority":"local adapter and simulated request/ack/read failure; no deployed remote service or persistent caller receipt","thermal":"ordinary material custody, not coupled enthalpy","windows":"pending CI","unity":"not executed","power_loss":"not qualified"}
+}
