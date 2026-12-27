@@ -1,0 +1,26 @@
+FE-017 / A03.14 local GCC Release -O1 -DNDEBUG
+Baseline FE-016 run 52173774719 Linux + Windows successful.
+Native shared library build PASS; feature=236 ABI=1.
+C/C# signature audit PASS 324 signatures, 41 structures, 295 fields.
+Native export probe PASS 324; ABI smoke, 100 checkpoint cycles,
+20,000 paired ticks and 10,000 continuous ticks PASS.
+Historical native replay PASS 433/433.
+Independent FE-001–007 and FE-009 golden oracles PASS.
+FE-009 unified session PASS checks=16435 (capacity).
+FE-010 archived production session PASS checks=12493 (capacity).
+FE-012 environmental archive PASS checks=246.
+FE-013 hazard authority PASS checks=260.
+FE-014 durable attempt PASS; process exit/CAS and persistent
+client receipt independent oracles PASS.
+FE-010 and FE-013 independent archive ancestry PASS.
+Optimized existing allocation sweep PASS (batch 97, trace 96,
+depart 235, arrive 229 allocation positions).
+Structural enthalpy activation, industry, disaster, basalt,
+transport and FE-016 authority modes PASS.
+FE-017 epochs mode PASS: structural recipes 3, 4, 5;
+guarded cancellation, stale epoch, hazard release, direct native
+checkpoint differential, publication fault, fresh output and energy.
+Independent structural archive ancestry and event-time enthalpy
+oracle PASS, three 3-segment chains, five invalid chains rejected
+per recipe.
+Feature-specific cross-platform CI pending publication.

@@ -44,18 +44,43 @@ def proof(data):
         require(p+56<=limit,"short command")
         op=struct.unpack_from("<I",data,p)[0]
         units=struct.unpack_from("<I",data,p+48)[0]
+        if op in (10,11):
+            world, a, b, c = struct.unpack_from("<4Q", data, p+4)
+            require(world and not c and not units and ((op==10 and not a and not b) or (op==11 and a and b)), "structural command")
         if op == 9:
             world, action, b, c = struct.unpack_from("<4Q", data, p+4)
             require(world and 1<=action<=6 and not b and not c and not units, "environmental command")
         p+=52+32*units
-        require(1<=op<=9 and units<=64 and p+4<=limit,"command")
+        require(1<=op<=11 and units<=64 and p+4<=limit,"command")
         n=struct.unpack_from("<I",data,p)[0]
         p+=4
         require(n>=8 and p+n<=limit,"receipt")
         trace, production=struct.unpack_from("<II",data,p)
         require(n==8+60*trace+73*production,"receipt row sizes")
-        if op == 9:
-            require(not trace and not production, "environmental command receipt")
+        if op == 10:
+            rows=[struct.unpack_from("<2I13i",data,p+8+60*i) for i in range(trace)]
+            recipes={3:([1],3),4:([2,5],6),5:([5,6],7)}
+            i=0
+            while i<len(rows):
+                out=rows[i];i+=1
+                if out[2]==8:
+                    continue
+                require(out[2]==6 and out[3] in recipes,"structural completion")
+                materials,product=recipes[out[3]]
+                count_inputs=out[14]
+                require(count_inputs==len(materials) and out[7]==product and i+count_inputs<=len(rows),"recipe cardinality")
+                inputs=rows[i:i+count_inputs];i+=count_inputs
+                require(all(r[2]==7 and r[3]==out[3] and r[4]==out[4] and r[0]==out[0] and r[14]==out[5] and r[13]>=0 for r in inputs),"input/output links")
+                require(sorted(r[6] for r in inputs)==materials and len({r[5] for r in inputs})==count_inputs and all(r[5]!=out[5] for r in inputs),"recipe materials/UIDs")
+                require(out[13]==sum(r[13] for r in inputs)//count_inputs,"event enthalpy")
+        if op in (9,11):
+            require(not production, "release command production")
+            for i in range(trace):
+                row=struct.unpack_from("<2I13i",data,p+8+60*i)
+                require(row[2]==8 and row[8] in (1,2,9,13) and row[9] in (0,3) and row[11]==0 and row[13]==-1,"release endpoint")
+            if op==11:
+                require(trace,"empty cancellation")
+
         events+=trace+production
         rotations+=op==8
         p+=n
@@ -83,6 +108,11 @@ def main(prefix):
     first, head=digest(a),digest(b)
     verify(None,x,a,None,first)
     verify(a,y,b,first,head)
+    last=Path(prefix+"-final.fpa")
+    if last.exists():
+        c=last.read_bytes();z=Path(prefix+"-final.fpt").read_bytes()
+        verify(b,z,c,head,digest(c))
+        print("FE-017 independent structural epoch and production ancestry PASS segments=3")
     rejected=0
     for prev,segment,current,trust,expected in [
         (a,y,b,bytes(32),head),(a,x,b,first,head),(a,y,b[:-1],first,head),

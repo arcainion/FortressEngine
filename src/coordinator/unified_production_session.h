@@ -91,7 +91,7 @@ private:
     }
     // Coupled structural completions use fresh UIDs. The native completion
     // trace binds each input to its exact output and event-time enthalpy.
-    static bool coupled_tick(PhysicalExchange& ex,WorldId w,std::vector<ProductionEvent>& prod,std::vector<Event>& trace){
+    static bool coupled_tick(PhysicalExchange& ex,WorldId w,std::vector<ProductionEvent>& prod,std::vector<Event>& trace,bool extended=false){
         auto image=ex.adapter_.native_checkpoint(w);auto before=ex.adapter_.inventory(w);
         if(!image||!coupled_material_envelope(*image)||!before||!before->stable_item_ids)return false;
         auto raw=LocalWorldSet::native_load(*image);DFStats start{},end{};DFEconomyStats econ{};
@@ -115,8 +115,11 @@ private:
         };
         for(std::size_t n=0;n<trace.size();){
             const auto& out=trace[n++];
-            int recipe=out.recipe==4?3:0;DFRecipe spec{};
-            if(out.kind!=6||!recipe||df_get_recipe(recipe,&spec)||out.after_type!=spec.output||
+            int recipe=out.recipe==4?3:extended&&out.recipe==3?1:extended&&out.recipe==5?4:0;DFRecipe spec{};
+            if(!recipe||df_get_recipe(recipe,&spec))return false;
+            // Structural forging consumes coal, unlike ordinary two-iron forging.
+            if(out.recipe==5)spec.second=5;
+            if(out.kind!=6||out.after_type!=spec.output||
                out.uid<=0||std::uint32_t(out.uid)<=econ.last_id||out.secondary_uid!=(spec.second?2:1)||
                out.after_destination<0||out.after_destination>int(coupled_enthalpy_max)||
                !minted.insert(out.uid).second||n+std::size_t(out.secondary_uid)>trace.size())return false;
@@ -151,7 +154,7 @@ private:
             if(!b){if(!consumed.count(a.id))return false;}
             else {
                 if(a.type!=b->type||a.quantity!=b->quantity)return false;
-                if(!ProductionExchange::claim_equal(a,*b)){
+                if(!ProductionExchange::claim_equal(a,*b)||(extended&&(b->state==1||b->state==2)&&b->worker>0)){
                     if(trace.size()>=8192)return false;
                     trace.push_back({end.tick,std::uint32_t(trace.size()),8,0,a.destination,a.id,a.type,b->type,a.state,b->state,a.worker,b->worker,a.destination,b->destination,0});
                 }
@@ -209,19 +212,47 @@ private:
         }
         return ex.audit();
     }
+    static bool cancel_structural(PhysicalExchange& ex,const Token& t,std::vector<Event>& trace){
+        auto image=ex.adapter_.native_checkpoint(t.world);auto before=ex.adapter_.inventory(t.world);
+        if(!image||!coupled_material_envelope(*image)||!before)return false;
+        auto raw=LocalWorldSet::native_load(*image);DFStats tick{},end{};
+        if(!raw||df_get_stats(raw.get(),&tick))return false;
+        auto q=observe_coupled_energy(raw.get());
+        if(!q||df_cancel_coupled_reservation(raw.get(),t.uid,t.worker,t.destination))return false;
+        auto a=observe_coupled_energy(raw.get());auto encoded=LocalWorldSet::native_save(raw.get());
+        auto& entry=ex.adapter_.worlds_.at(t.world.value);
+        if(!a||a->total!=q->total||!encoded||!coupled_material_envelope(*encoded)||
+           df_get_stats(raw.get(),&end)||end.tick!=tick.tick||!ex.adapter_.reconciled(entry,raw.get()))return false;
+        entry.native=std::move(raw);auto after=ex.adapter_.inventory(t.world);
+        if(!after||before->items.size()!=after->items.size())return false;
+        bool released=false;
+        for(const auto& b:before->items){
+            auto* c=ProductionExchange::lookup(*after,b.id);
+            if(!c||b.type!=c->type||b.quantity!=c->quantity)return false;
+            if(ProductionExchange::claim_equal(b,*c))continue;
+            if((b.state!=1&&b.state!=2&&b.state!=13)||(c->state!=0&&c->state!=3)||
+               c->worker||c->destination!=-1||trace.size()>=8192)return false;
+            released|=b.id==t.uid;
+            trace.push_back({tick.tick,std::uint32_t(trace.size()),8,0,b.destination,b.id,b.type,c->type,b.state,c->state,b.worker,c->worker,b.destination,c->destination,0});
+        }
+        return released&&ex.audit();
+    }
     bool append(Record r){
         if(journal_.size()>=history_capacity||(r.op!=8&&segment_>=segment_capacity))return false;
         auto next=PhysicalExchange::restore(state_.snapshot());if(!next)return false;
         auto w=world(r.world);std::vector<ClaimEvent> endpoints;
         const bool empty_at=r.at==TilePosition{};
         if(r.op!=7&&!r.units.empty())return false;
+        auto first_epoch=epochs_.lower_bound({r.world,0});
+        bool structural_epochs=false;
+        for(auto it=first_epoch;it!=epochs_.end()&&it->first.first==r.world;++it)if(it->second.event.kind==8){structural_epochs=true;break;}
         switch(r.op){
         case 1: // enroll
             if(!r.world||!r.a||r.a>INT32_MAX||r.b||r.c||!empty_at||
                 ProductionExchange::tracked(*next,w,int(r.a))||!next->enroll(w,int(r.a)))return false;
             break;
-        case 2: // one authoritative native tick
-            if(!r.world||r.a||r.b||r.c||!empty_at||
+        case 2: // legacy authoritative native tick
+            if(structural_epochs||!r.world||r.a||r.b||r.c||!empty_at||
                 !([&]{const auto* entry=next->adapter_.find(w);std::uint64_t q=0,a=0,d=0;return entry&&!df_get_item_energy_stats(entry->native.get(),&q,&a,&d)?
                     coupled_tick(*next,w,r.production,r.trace):ProductionExchange::tick(*next,w,r.production,endpoints,&r.trace);}()))return false;
             break;
@@ -233,7 +264,7 @@ private:
             break;
         case 6: { // guard exact canonical item + native epoch
             if(!r.world||!r.a||!r.b||r.c||!empty_at)return false;
-            auto t=claim(r.a);if(!t||!same_world(t->world,w)||t->epoch!=r.b)return false;
+            auto t=claim(r.a);if(!t||!same_world(t->world,w)||t->epoch!=r.b||t->state<5||t->state>7)return false;
             auto img=next->adapter_.native_checkpoint(w);if(!img)return false;
             auto raw=LocalWorldSet::native_load(*img);DFConfig c{};
             if(!raw||df_get_config(raw.get(),&c)||t->site<0||c.width<=0||c.height<=0)return false;
@@ -250,14 +281,23 @@ private:
         case 9: // native environmental change, no elapsed tick or synthetic claim
             if(!r.world||r.a<1||r.a>6||r.b||r.c||!environment(*next,w,static_cast<Environment>(r.a),r.at,r.trace))return false;
             break;
+        case 10: // extended tick: refresh every active structural token, even unchanged endpoints
+            if(!r.world||r.a||r.b||r.c||!empty_at||!coupled_tick(*next,w,r.production,r.trace,true))return false;
+            break;
+        case 11: {
+            if(!r.world||!r.a||!r.b||r.c||!empty_at)return false;
+            auto t=claim(r.a);if(!t||!same_world(t->world,w)||t->epoch!=r.b||(t->state!=1&&t->state!=2)||
+                !cancel_structural(*next,*t,r.trace))return false;
+            break;
+        }
         default:return false;
         }
         if(!next->audit()||r.trace.size()+r.production.size()>event_capacity-events_)return false;
         auto epochs=epochs_;
         for(const auto& e:r.trace){
-            // Coupled receipts certify native endpoints/completions, not ordinary
-            // construction claim tokens. They remain in the authenticated proof.
-            if(e.kind>=6)continue;
+            // FE-016 completions remain proof-only; FE-017 endpoints become
+            // epochs only after explicit structural authority is selected.
+            if(e.kind>=6&&(e.kind!=8||(r.op!=10&&!structural_epochs)))continue;
             auto& entry=epochs[{r.world,e.uid}];if(entry.value==UINT64_MAX)return false;
             ++entry.value;entry.event=e;entry.observed=true;
         }
@@ -292,16 +332,18 @@ public:
         auto e=epochs_.find({i->owner.value,i->uid});
         if(e==epochs_.end()||!e->second.observed)return std::nullopt;
         const auto& r=e->second.event;
-        if(r.after_state<5||r.after_state>7||r.after_worker<=0)return std::nullopt;
+        const bool structural=r.kind==8;
+        if((structural?(r.after_state!=1&&r.after_state!=2):(r.after_state<5||r.after_state>7))||r.after_worker<=0||r.after_destination<0)return std::nullopt;
         auto p=state_.observed(i->owner,i->uid);
         if(!p||p->state!=r.after_state||p->worker!=r.after_worker||p->destination!=r.after_destination)return std::nullopt;
-        return Token{i->owner,id,e->second.value,i->uid,r.recipe,r.site,r.after_state,r.after_worker,r.after_destination};
+        return Token{i->owner,id,e->second.value,i->uid,r.recipe,structural?r.after_destination:r.site,r.after_state,r.after_worker,r.after_destination};
     }
     bool enroll(WorldId w,int uid){return same_world(w,world(w.value))&&uid>0&&apply({1,w.value,std::uint64_t(uid),0,0,{},{},{},{}});}
     bool step(WorldId w){return same_world(w,world(w.value))&&apply({2,w.value,0,0,0,{},{},{},{}});}
+    bool step_structural(WorldId w){return same_world(w,world(w.value))&&apply({10,w.value,0,0,0,{},{},{},{}});}
     bool depart(const PhysicalRequest& r){return r.request.scope==state_.scope()&&same_world(r.source,world(r.source.value))&&same_world(r.destination,world(r.destination.value))&&apply({3,r.source.value,r.request.value,r.item,r.destination.value,r.delivery,{},{},{}});}
     bool settle(RequestId r,TransferStage status){return r.scope==state_.scope()&&(status==TransferStage::arrived||status==TransferStage::cancelled)&&apply({status==TransferStage::arrived?4u:5u,0,r.value,0,0,{},{},{},{}});}
-    bool cancel_claim(const Token& t){try{auto live=claim(t.item);return live&&*live==t&&apply({6,t.world.value,t.item,t.epoch,0,{},{},{},{}});}catch(...){return false;}}
+    bool cancel_claim(const Token& t){try{auto live=claim(t.item);return live&&*live==t&&apply({(t.state==1||t.state==2)?11u:6u,t.world.value,t.item,t.epoch,0,{},{},{},{}});}catch(...){return false;}}
     bool convert(WorldId w,const std::vector<ConversionUnit>& units){try{return same_world(w,world(w.value))&&apply({7,w.value,0,0,0,{},units,{},{}});}catch(...){return false;}}
     bool change_environment(WorldId w,Environment action,TilePosition at){return same_world(w,world(w.value))&&apply({9,w.value,static_cast<unsigned>(action),0,0,at,{},{},{}});}
     bool rotate(){return apply({8,0,0,0,0,{},{},{},{}});}

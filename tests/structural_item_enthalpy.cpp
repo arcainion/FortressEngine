@@ -132,7 +132,72 @@ static int item_authority(){
  CHECK(!Archive::verify_link(gg->checkpoint,gg->head,forged));
  std::cout<<"FE-016 coupled magma escrow, heat release, smelting fresh UID, energy conservation and sealed replay PASS tick="<<production_tick<<"\n";return 0;
 }
+static int item_epochs(){
+ using namespace fortress::coordinator;
+ using Archive=ArchivedProductionSession;
+ DFConfig c{16,16,8,2,42};
+ for(int recipe:{3,4,5}){
+   const int first=recipe==3?1:recipe==4?2:6,output=recipe==3?3:recipe==4?6:7;
+   World w(df_create(&c),df_destroy);CHECK(w&&item_modes(w.get()));auto n=w.get();
+   CHECK(!df_designate_structural_workshop(n,recipe,5,5,4)&&!df_queue_structural_recipe(n,5,5,4,1));
+   int uid=0;CHECK(!df_import_enthalpy_material(n,first,10,5,4,293,&uid)&&uid==1);
+   if(recipe!=3)CHECK(!df_import_enthalpy_material(n,5,11,5,4,311,&uid)&&uid==2);
+   PhysicalExchange ex(108+recipe,42);auto world=ex.import_new(snap(n));CHECK(world&&ex.enroll(*world,1)==1);
+   if(recipe!=3)CHECK(ex.enroll(*world,2)==2);
+   auto p=ProductionExchange::migrate(ex.snapshot());CHECK(p);auto ps=ProductionSession::migrate(p->snapshot());CHECK(ps);
+   auto us=UnifiedProductionSession::migrate(ps->snapshot());CHECK(us);auto g=Archive::genesis(us->snapshot());CHECK(g);
+   auto ar=Archive::open(g->checkpoint,g->head);CHECK(ar);
+   auto energy=total_heat(n);bool cancelled=false,complete=false,refreshed=false,hazard=false;
+   std::optional<UnifiedProductionSession::Token> stale;
+   auto base=*g;
+   auto prefix=std::string("fe017-r")+std::to_string(recipe);
+   auto write=[&](const std::string& suffix,const std::vector<uint8_t>& bytes){
+     std::ofstream f(prefix+suffix,std::ios::binary);f.write(reinterpret_cast<const char*>(bytes.data()),bytes.size());return bool(f);
+   };
+   CHECK(write("-genesis.fpa",g->checkpoint)&&write("-genesis.fep",g->proof));
+   for(int k=0;k<300&&!complete;++k){
+     CHECK(itick(n)&&ar->step_structural(*world)&&ar->exchange().adapter().native_checkpoint(*world)==std::optional<std::vector<uint8_t>>(snap(n)));
+     auto token=ar->claim(1);if(!token&&recipe!=3)token=ar->claim(2);
+     if(token&&!cancelled){
+       CHECK(token->recipe==0&&token->site==token->destination);
+       auto sealed=ar->seal();CHECK(sealed&&Archive::verify_link(base.checkpoint,base.head,*sealed));
+       auto reload=Archive::open(sealed->checkpoint,sealed->head);CHECK(reload&&reload->claim(token->item)==token);
+       CHECK(write("-next.fpa",sealed->checkpoint)&&write("-next.fpt",sealed->proof));
+       ar=std::move(reload);base=*sealed;
+       auto tail=ar->tail();CHECK(!ar->step(*world)&&ar->tail()==tail);
+       auto bad=*token;++bad.epoch;CHECK(!ar->cancel_claim(bad)&&ar->tail()==tail);
+       auto pre=snap(n);CHECK(df_cancel_coupled_reservation(n,token->uid,token->worker,token->destination+1)==-2&&snap(n)==pre);
+       UnifiedProductionSession::fail_publication(true);CHECK(!ar->cancel_claim(*token)&&ar->tail()==tail);UnifiedProductionSession::fail_publication(false);
+       CHECK(!df_cancel_coupled_reservation(n,token->uid,token->worker,token->destination)&&ar->cancel_claim(*token));
+       CHECK(ar->exchange().adapter().native_checkpoint(*world)==std::optional<std::vector<uint8_t>>(snap(n))&&n->smeltHeld.empty());
+       CHECK(!ar->claim(token->item));stale=token;cancelled=true;
+     }else if(token&&stale&&token->item==stale->item){
+       CHECK(token->epoch>stale->epoch);auto tail=ar->tail();CHECK(!ar->cancel_claim(*stale)&&ar->tail()==tail);refreshed=true;
+       if(!hazard){
+         using Env=UnifiedProductionSession::Environment;
+         auto at=n->pos(token->destination);TilePosition loc{at[0],at[1],at[2]};
+         CHECK(!df_add_heat(n,loc.x,loc.y,loc.z)&&ar->change_environment(*world,Env::heat,loc)&&!ar->claim(token->item));
+         auto hot=ar->tail();CHECK(!ar->cancel_claim(*token)&&ar->tail()==hot);
+         CHECK(!df_remove_heat(n,loc.x,loc.y,loc.z)&&ar->change_environment(*world,Env::cool,loc));
+         CHECK(ar->exchange().adapter().native_checkpoint(*world)==std::optional<std::vector<uint8_t>>(snap(n)));hazard=true;
+       }
+     }
+     const auto& events=ar->records().back().production;
+     if(!events.empty()){
+       const auto& e=events.front();CHECK(events.size()==1&&e.fresh&&e.first_material==first&&e.output_material==output&&e.second_material==(recipe==3?0:5)&&e.output_uid==(recipe==3?2:3));
+       const auto& trace=ar->records().back().trace;CHECK(trace[0].kind==6&&trace[1].kind==7&&trace[0].after_destination==(trace[1].after_destination+(recipe==3?0:trace[2].after_destination))/(recipe==3?1:2));
+       complete=true;
+     }
+   }
+   CHECK(cancelled&&refreshed&&hazard&&complete&&total_heat(n)==energy&&ar->reconcile()->live_by_material[output]==1&&ar->reconcile()->retired==(recipe==3?1:2));
+   auto seal=ar->seal();CHECK(seal&&Archive::verify_link(base.checkpoint,base.head,*seal));auto reload=Archive::open(seal->checkpoint,seal->head);
+   CHECK(reload&&reload->exchange().snapshot()==ar->exchange().snapshot()&&!reload->claim(stale->item));
+   CHECK(write("-final.fpa",seal->checkpoint)&&write("-final.fpt",seal->proof));
+   std::cout<<"FE-017 structural recipe="<<recipe<<" cancellation, stale epoch, fresh output and energy replay PASS\n";
+ }
+ return 0;
+}
 #ifndef FE_STRUCTURAL_ITEM_NO_MAIN
-int main(int argc,char** argv){using fortress::coordinator::energy_balance;CHECK(energy_balance(UINT64_MAX,5,5,UINT64_MAX)&&!energy_balance(UINT64_MAX,6,5,0)&&!energy_balance(0,0,1,UINT64_MAX)&&energy_balance(6,0,5,1)&&!fortress::coordinator::observe_coupled_energy(nullptr));std::string m=argc>1?argv[1]:"activation";return m=="activation"?item_activation():m=="industry"?item_industry():m=="disaster"?item_disaster():m=="basalt"?item_basalt():m=="transport"?item_transport():m=="authority"?item_authority():1;}
+int main(int argc,char** argv){using fortress::coordinator::energy_balance;CHECK(energy_balance(UINT64_MAX,5,5,UINT64_MAX)&&!energy_balance(UINT64_MAX,6,5,0)&&!energy_balance(0,0,1,UINT64_MAX)&&energy_balance(6,0,5,1)&&!fortress::coordinator::observe_coupled_energy(nullptr));std::string m=argc>1?argv[1]:"activation";return m=="activation"?item_activation():m=="industry"?item_industry():m=="disaster"?item_disaster():m=="basalt"?item_basalt():m=="transport"?item_transport():m=="authority"?item_authority():m=="epochs"?item_epochs():1;}
 
 #endif

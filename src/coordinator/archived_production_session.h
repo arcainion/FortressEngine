@@ -55,22 +55,23 @@ public:
             if(!state)return std::nullopt;
             UnifiedProductionSession s(Bytes(trusted.begin(),trusted.end()),std::move(*state));s.generation_=generation;p+=std::size_t(n);
             UnifiedProductionSession::Key prev{};
-            DFEconomyStats economy{};DFStats stats{};
+            DFEconomyStats economy{};DFStats stats{};bool coupled=false;
             for(std::size_t i=0;i<count;++i){
                 auto world=get(8),uid=get(),epoch=get(8),observed=get(1);
                 if(!world||!uid||uid>INT32_MAX||!epoch||observed>1)return std::nullopt;
                 UnifiedProductionSession::Key key{world,int(uid)};if(i&&!(prev<key))return std::nullopt;
                 if(!i||prev.first!=world){
                     auto image=s.state_.adapter().native_checkpoint(s.world(world));if(!image)return std::nullopt;
+                    coupled=coupled_material_envelope(*image);
                     NativeWorld raw(df_load(image->data(),static_cast<std::uint32_t>(image->size())));
-                    if(!raw||df_get_economy_stats(raw.get(),&economy)||df_get_stats(raw.get(),&stats)||!economy.enabled)return std::nullopt;
+                    if(!raw||df_get_economy_stats(raw.get(),&economy)||df_get_stats(raw.get(),&stats)||(!economy.enabled&&!coupled))return std::nullopt;
                 }
                 if(uid>economy.last_id)return std::nullopt;
                 prev=key;
                 DFNativeProductionEvent e{};e.tick=std::uint32_t(get());e.sequence=std::uint32_t(get());
                 for(auto v:{&e.kind,&e.recipe,&e.site,&e.uid,&e.before_type,&e.after_type,&e.before_state,&e.after_state,
                     &e.before_worker,&e.after_worker,&e.before_destination,&e.after_destination,&e.secondary_uid})*v=UnifiedProductionSession::si(get());
-                if(observed&&(e.uid!=int(uid)||e.kind<1||e.kind>5||e.sequence>=8192||e.tick>stats.tick))return std::nullopt;
+                if(observed&&(e.uid!=int(uid)||(coupled?e.kind!=8:(e.kind<1||e.kind>5))||e.sequence>=8192||e.tick>stats.tick))return std::nullopt;
                 if(!observed){Bytes row,zero;event(row,e);event(zero,DFNativeProductionEvent{});if(row!=zero)return std::nullopt;}
                 s.epochs_.emplace(key,UnifiedProductionSession::Epoch{epoch,e,bool(observed)});
             }
@@ -106,6 +107,7 @@ public:
     std::optional<ProductionReconciliation> reconcile()const{return session_.reconcile();}
     bool enroll(WorldId w,int uid){return session_.enroll(w,uid);}
     bool step(WorldId w){return session_.step(w);}
+    bool step_structural(WorldId w){return session_.step_structural(w);}
     bool depart(const PhysicalRequest& r){return session_.depart(r);}
     bool settle(RequestId r,TransferStage stage){return session_.settle(r,stage);}
     bool cancel_claim(const Token& t){return session_.cancel_claim(t);}
