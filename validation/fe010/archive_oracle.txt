@@ -1,0 +1,1 @@
+FE-010 independent FPA1 ancestry PASS segments=2 rejected=5 head=673cadadb571fcb18e58bbd875adb864e34c395441f6cafe63fda720c73f4e78

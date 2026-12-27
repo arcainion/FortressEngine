@@ -1,0 +1,8 @@
+{
+  "iteration": "FE-010 / A03.7",
+  "parent": "06eb85ea64162182f5397f60d79c044a881ec454",
+  "native_build": {"compiler": "GCC 14.2", "flags": "-std=c++17 -O1 -DNDEBUG", "sha256": "d72a9c9999eaf46ed46f71ebfde3d0156d086b81d24eba543ac83b04501c18fd", "method": "direct shared build"},
+  "local": {"fe010_capacity_checks": 12492, "fe010_ubsan_checks": 4551, "retained_native_replay_passed": 433, "retained_native_replay_total": 433, "fe009_capacity_checks": 16435, "native_sampled_allocation_rejections": 148, "abi_signatures": 320, "abi_structures": 41, "abi_managed_fields": 295, "archive_oracle_segments": 2, "archive_oracle_rejections": 5, "fe001_through_fe009": "pass", "selected_native_regressions": 6},
+  "scopes": {"ubsan": "coordinator/test translation unit", "cmake": "unavailable locally", "windows": "remote CI required", "unity": "not executed locally", "multiworld_allocation": "prepublication injection, not exhaustive native allocator sweep"},
+  "remote": "not yet qualified at evidence creation"
+}

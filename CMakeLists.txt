@@ -121,6 +121,17 @@ if(BUILD_TESTING AND FE_COORDINATOR_QUALIFICATION)
  target_compile_definitions(unified_native_allocation_tests PRIVATE DF_BUILD)
  target_include_directories(unified_native_allocation_tests PRIVATE include)
  add_test(NAME fe009_unified_native_allocation_tests COMMAND unified_native_allocation_tests)
+ add_executable(archived_production_session_tests tests/archived_production_session.cpp)
+ target_include_directories(archived_production_session_tests PRIVATE src)
+ target_compile_features(archived_production_session_tests PRIVATE cxx_std_17)
+ target_link_libraries(archived_production_session_tests PRIVATE FortressEngine)
+ if(MSVC)
+  target_compile_options(archived_production_session_tests PRIVATE /W4 /permissive-)
+ else()
+  target_compile_options(archived_production_session_tests PRIVATE -Wall -Wextra -Wpedantic)
+ endif()
+ add_test(NAME fe010_archived_production_session_tests COMMAND archived_production_session_tests "${CMAKE_CURRENT_BINARY_DIR}/fe010-chain" --capacity)
+
 
 
 endif()

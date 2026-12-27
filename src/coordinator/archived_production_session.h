@@ -1,0 +1,115 @@
+#pragma once
+// FE-010: authenticated external checkpoint + bounded deterministic native tail.
+#include "unified_production_session.h"
+#include "archive_sha256.h"
+namespace fortress::coordinator {
+class ArchivedProductionSession {
+public:
+    using Bytes=UnifiedProductionSession::Bytes;
+    using Token=UnifiedProductionSession::Token;
+    using Record=UnifiedProductionSession::Record;
+    struct Seal {Bytes checkpoint,proof;ArchiveDigest head;};
+    static constexpr std::size_t epoch_capacity=65536,header_size=104,epoch_size=81;
+private:
+    UnifiedProductionSession session_;
+    ArchiveDigest head_{};
+    std::uint64_t commands_{},events_{};
+    ArchivedProductionSession(UnifiedProductionSession&& s,ArchiveDigest head,std::uint64_t commands,std::uint64_t events):
+        session_(std::move(s)),head_(head),commands_(commands),events_(events){}
+    static void put(Bytes& b,std::uint64_t v,unsigned n=4){UnifiedProductionSession::put(b,v,n);}
+    static void event(Bytes& b,const DFNativeProductionEvent& e){
+        put(b,e.tick);put(b,e.sequence);
+        for(int v:{e.kind,e.recipe,e.site,e.uid,e.before_type,e.after_type,e.before_state,e.after_state,
+            e.before_worker,e.after_worker,e.before_destination,e.after_destination,e.secondary_uid})put(b,std::uint32_t(v));
+    }
+    static std::optional<Seal> make_seal(const UnifiedProductionSession& s,ArchiveDigest parent,std::uint64_t commands,std::uint64_t events,bool genesis){
+        if(s.epochs_.size()>epoch_capacity||s.generation_==UINT64_MAX||
+            s.journal_.size()>UINT64_MAX-commands||s.events_>UINT64_MAX-events)return std::nullopt;
+        auto proof=s.encode(!genesis);auto proof_digest=archive_sha256(proof);auto state=s.state_.snapshot();
+        Bytes b{'F','P','A','1'};put(b,1);put(b,s.generation_+1,8);put(b,commands+s.journal_.size(),8);put(b,events+s.events_,8);
+        b.insert(b.end(),parent.begin(),parent.end());b.insert(b.end(),proof_digest.begin(),proof_digest.end());
+        put(b,state.size());put(b,s.epochs_.size());
+        // Header is 104 bytes: magic/version, three counters, two digests, two lengths.
+        b.insert(b.end(),state.begin(),state.end());
+        for(const auto& row:s.epochs_){
+            put(b,row.first.first,8);put(b,std::uint32_t(row.first.second));put(b,row.second.value,8);put(b,row.second.observed,1);event(b,row.second.event);
+        }
+        put(b,persistence_detail::crc32(b,b.size()));auto head=archive_sha256(b);return Seal{std::move(b),std::move(proof),head};
+    }
+public:
+    // The caller must retain the returned head outside the untrusted archive.
+    static std::optional<Seal> genesis(const Bytes& legacy){
+        try{auto s=UnifiedProductionSession::restore(legacy);return s?make_seal(*s,{},0,0,true):std::nullopt;}catch(...){return std::nullopt;}
+    }
+    static std::optional<ArchivedProductionSession> open(const Bytes& checkpoint,const ArchiveDigest& trusted){
+        try{
+            if(checkpoint.size()<108||checkpoint.size()>108+PhysicalExchange::checkpoint_max+epoch_capacity*epoch_size||
+                archive_sha256(checkpoint)!=trusted||checkpoint[0]!='F'||checkpoint[1]!='P'||checkpoint[2]!='A'||checkpoint[3]!='1')return std::nullopt;
+            std::size_t p=4;auto get=[&](unsigned n=4){if(p>checkpoint.size()||n>checkpoint.size()-p)throw std::runtime_error("short FPA1");return detail::get(checkpoint,p,n);};
+            if(get()!=1)return std::nullopt;
+            auto generation=get(8),commands=get(8),events=get(8);if(!generation)return std::nullopt;
+            p+=64;auto n=get(),count=get();
+            if(n>PhysicalExchange::checkpoint_max||count>epoch_capacity||checkpoint.size()!=108+n+count*epoch_size)return std::nullopt;
+            auto cp=checkpoint.size()-4;if(detail::get(checkpoint,cp,4)!=persistence_detail::crc32(checkpoint,checkpoint.size()-4))return std::nullopt;
+            auto state=PhysicalExchange::restore(Bytes(checkpoint.begin()+static_cast<std::ptrdiff_t>(p),checkpoint.begin()+static_cast<std::ptrdiff_t>(p+n)));
+            if(!state)return std::nullopt;
+            UnifiedProductionSession s(Bytes(trusted.begin(),trusted.end()),std::move(*state));s.generation_=generation;p+=std::size_t(n);
+            UnifiedProductionSession::Key prev{};
+            DFEconomyStats economy{};DFStats stats{};
+            for(std::size_t i=0;i<count;++i){
+                auto world=get(8),uid=get(),epoch=get(8),observed=get(1);
+                if(!world||!uid||uid>INT32_MAX||!epoch||observed>1)return std::nullopt;
+                UnifiedProductionSession::Key key{world,int(uid)};if(i&&!(prev<key))return std::nullopt;
+                if(!i||prev.first!=world){
+                    auto image=s.state_.adapter().native_checkpoint(s.world(world));if(!image)return std::nullopt;
+                    NativeWorld raw(df_load(image->data(),static_cast<std::uint32_t>(image->size())));
+                    if(!raw||df_get_economy_stats(raw.get(),&economy)||df_get_stats(raw.get(),&stats)||!economy.enabled)return std::nullopt;
+                }
+                if(uid>economy.last_id)return std::nullopt;
+                prev=key;
+                DFNativeProductionEvent e{};e.tick=std::uint32_t(get());e.sequence=std::uint32_t(get());
+                for(auto v:{&e.kind,&e.recipe,&e.site,&e.uid,&e.before_type,&e.after_type,&e.before_state,&e.after_state,
+                    &e.before_worker,&e.after_worker,&e.before_destination,&e.after_destination,&e.secondary_uid})*v=UnifiedProductionSession::si(get());
+                if(observed&&(e.uid!=int(uid)||e.kind<1||e.kind>5||e.sequence>=8192||e.tick>stats.tick))return std::nullopt;
+                if(!observed){Bytes row,zero;event(row,e);event(zero,DFNativeProductionEvent{});if(row!=zero)return std::nullopt;}
+                s.epochs_.emplace(key,UnifiedProductionSession::Epoch{epoch,e,bool(observed)});
+            }
+            return ArchivedProductionSession(std::move(s),trusted,commands,events);
+        }catch(...){return std::nullopt;}
+    }
+    // Old checkpoint is not embedded in the active tail. Replay starts from
+    // the independently authenticated checkpoint and verifies every receipt.
+    static std::optional<ArchivedProductionSession> restore(const Bytes& checkpoint,const ArchiveDigest& trusted,const Bytes& tail){
+        try{
+            auto base=open(checkpoint,trusted);if(!base)return std::nullopt;
+            auto replay=UnifiedProductionSession::replay(tail,std::move(base->session_));if(!replay||replay->epochs_.size()>epoch_capacity)return std::nullopt;
+            return ArchivedProductionSession(std::move(*replay),trusted,base->commands_,base->events_);
+        }catch(...){return std::nullopt;}
+    }
+    // Sealing is non-mutating. Persist proof/checkpoint and independently
+    // publish new head before replacing the caller's active session via open.
+    std::optional<Seal> seal()const{
+        try{if(session_.journal_.empty())return std::nullopt;return make_seal(session_,head_,commands_,events_,false);}catch(...){return std::nullopt;}
+    }
+    static bool verify_link(const Bytes& previous,const ArchiveDigest& trusted,const Seal& next){
+        auto s=restore(previous,trusted,next.proof);if(!s)return false;
+        auto expected=s->seal();return expected&&expected->checkpoint==next.checkpoint&&expected->head==next.head;
+    }
+    static bool verify_genesis(const Seal& first){
+        auto expected=genesis(first.proof);return expected&&expected->checkpoint==first.checkpoint&&expected->head==first.head;
+    }
+    Bytes tail()const{return session_.encode(true);}
+    const PhysicalExchange& exchange()const noexcept{return session_.exchange();}
+    const std::vector<Record>& records()const noexcept{return session_.records();}
+    std::uint64_t generation()const noexcept{return session_.generation();}
+    std::optional<Token> claim(std::uint64_t id)const{return session_.claim(id);}
+    std::optional<ProductionReconciliation> reconcile()const{return session_.reconcile();}
+    bool enroll(WorldId w,int uid){return session_.enroll(w,uid);}
+    bool step(WorldId w){return session_.step(w);}
+    bool depart(const PhysicalRequest& r){return session_.depart(r);}
+    bool settle(RequestId r,TransferStage stage){return session_.settle(r,stage);}
+    bool cancel_claim(const Token& t){return session_.cancel_claim(t);}
+    bool convert(WorldId w,const std::vector<ConversionUnit>& units){return session_.convert(w,units);}
+    bool rotate(){return session_.rotate();}
+};
+}

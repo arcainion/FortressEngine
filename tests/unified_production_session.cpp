@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <fstream>
+#include <string>
 using namespace fortress::coordinator;
 using Session=UnifiedProductionSession;
 using Bytes=Session::Bytes;

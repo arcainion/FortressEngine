@@ -1,0 +1,6 @@
+authenticated checkpoint, cross-seal epoch, stale guard and proof tamper PASS
+native explicit and timed kit conservation, inter-world custody and staged fault rollback PASS
+unsupported hydrology, solid destination, active journal failure closed PASS
+4096-command external compaction, continuation and bounded replay PASS
+sustained kit transfer receipts=4096 archived lineage PASS
+FE-010 PASS checks=12492

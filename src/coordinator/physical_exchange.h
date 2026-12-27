@@ -3,6 +3,8 @@
 #include "local_world_adapter.h"
 
 namespace fortress::coordinator {
+// Native kit custody is an FE-010 extension; detached FCL1 material rules stay frozen.
+inline constexpr bool valid_physical_material(Material m) noexcept {return valid_material(m)||m==Material::kit;}
 struct TilePosition {
     std::int32_t x{},y{},z{};
     friend bool operator==(TilePosition a,TilePosition b) noexcept {return std::tie(a.x,a.y,a.z)==std::tie(b.x,b.y,b.z);}
@@ -130,7 +132,7 @@ public:
     // Explicit adoption of an actual live native unit, not an endowment.
     std::optional<std::uint64_t> enroll(WorldId w,std::int32_t uid){
         auto p=observed(w,uid);if(!p || !supported(w) || p->quantity!=1 ||
-            !valid_material(static_cast<Material>(p->type)))return std::nullopt;
+            !valid_physical_material(static_cast<Material>(p->type)))return std::nullopt;
         for(const auto& row:items_)if(!row.second.retired && !row.second.transit &&
             same_world(row.second.owner,w) && row.second.uid==uid)return row.first;
         if(items_.size()>=capacity)return std::nullopt;
@@ -204,7 +206,8 @@ public:
         std::vector<std::uint8_t> b(header_size+inner.size()+item_size*items_.size()+receipt_size*receipts_.size()+crc_size);
         std::size_t p=0;
         for(auto c:std::array<std::uint8_t,4>{'F','E','I','1'})b[p++]=c;
-        detail::put(b,p,1,2);detail::put(b,p,0,2);detail::put(b,p,scope(),8);
+        const bool kit=std::any_of(items_.begin(),items_.end(),[](const auto& r){return r.second.material==Material::kit;});
+        detail::put(b,p,kit?2:1,2);detail::put(b,p,0,2);detail::put(b,p,scope(),8);
         detail::put(b,p,inner.size(),4);detail::put(b,p,items_.size(),4);detail::put(b,p,receipts_.size(),4);
         std::copy(inner.begin(),inner.end(),b.begin()+static_cast<std::ptrdiff_t>(p));p+=inner.size();
         for(const auto& row:items_){
@@ -222,7 +225,7 @@ public:
     static std::optional<PhysicalExchange> restore(const std::vector<std::uint8_t>& b){
         if(b.size()<header_size+crc_size || b.size()>checkpoint_max ||
            b[0]!='F'||b[1]!='E'||b[2]!='I'||b[3]!='1')return std::nullopt;
-        std::size_t p=4;if(detail::get(b,p,2)!=1||detail::get(b,p,2)!=0)return std::nullopt;
+        std::size_t p=4;const auto version=detail::get(b,p,2);if((version!=1&&version!=2)||detail::get(b,p,2)!=0)return std::nullopt;
         const auto s=detail::get(b,p,8),len=detail::get(b,p,4),ni=detail::get(b,p,4),nr=detail::get(b,p,4);
         auto cp=b.size()-crc_size;
         if(!s || len>LocalWorldSet::checkpoint_max || ni>capacity || nr>capacity ||
@@ -231,14 +234,16 @@ public:
         std::vector<std::uint8_t> inner(b.begin()+static_cast<std::ptrdiff_t>(p),b.begin()+static_cast<std::ptrdiff_t>(p+len));p+=len;
         auto a=LocalWorldSet::restore(inner);
         if(!a || a->scope()!=s)return std::nullopt;
-        PhysicalExchange out(std::move(*a));std::set<std::uint64_t> retired;
+        PhysicalExchange out(std::move(*a));std::set<std::uint64_t> retired;bool kit=false;
         for(std::uint64_t j=0;j<ni;++j){
             const auto id=detail::get(b,p,8);const auto m=static_cast<Material>(detail::get(b,p,1));
             const auto w=out.world(detail::get(b,p,8));const auto uid=detail::get(b,p,4),dead=detail::get(b,p,1);
-            if(id!=j+1 || !valid_material(m)||!out.adapter_.find(w)||!uid||uid>INT32_MAX||dead>1)return std::nullopt;
+            if(id!=j+1 || !(version==1?valid_material(m):valid_physical_material(m))||!out.adapter_.find(w)||!uid||uid>INT32_MAX||dead>1)return std::nullopt;
+            kit|=m==Material::kit;
             out.items_.emplace(id,PhysicalIdentity{id,m,w,w,static_cast<std::int32_t>(uid),static_cast<std::int32_t>(uid),0,false});
             if(dead)retired.insert(id);
         }
+        if(kit!=(version==2))return std::nullopt;
         std::uint64_t prior=0;
         for(std::uint64_t j=0;j<nr;++j){
             const auto id=detail::get(b,p,8),item=detail::get(b,p,8);

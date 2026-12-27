@@ -4,7 +4,7 @@
 
 namespace fortress::coordinator {
 
-enum class Material : std::uint8_t { stone=1, ore=2, block=3, coal=5, iron_bar=6, pickaxe=7 };
+enum class Material : std::uint8_t { stone=1, ore=2, block=3, kit=4, coal=5, iron_bar=6, pickaxe=7 };
 constexpr bool valid_material(Material m) noexcept {
     return m==Material::stone || m==Material::ore || m==Material::block ||
            m==Material::coal || m==Material::iron_bar || m==Material::pickaxe;

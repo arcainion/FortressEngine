@@ -5,6 +5,7 @@
 
 namespace fortress::coordinator {
 class UnifiedProductionSession {
+    friend class ArchivedProductionSession;
 public:
     using Bytes=std::vector<std::uint8_t>;
     using Event=DFNativeProductionEvent;
@@ -61,7 +62,7 @@ private:
         if(!raw||df_get_stats(raw.get(),&stats)||df_get_economy_stats(raw.get(),&econ))return false;
         std::set<std::uint64_t> used;std::vector<DFMaterialConversion> native;
         for(const auto& u:units){
-            DFRecipe r{};if((u.recipe!=1&&u.recipe!=3&&u.recipe!=4)||df_get_recipe(u.recipe,&r)||
+            DFRecipe r{};if((u.recipe!=1&&u.recipe!=2&&u.recipe!=3&&u.recipe!=4)||df_get_recipe(u.recipe,&r)||
                 !u.first||bool(u.second)!=bool(r.second)||!used.insert(u.first).second||
                 (u.second&&!used.insert(u.second).second)||!ex.within(w,u.delivery))return false;
             auto a=ex.item(u.first),b=ex.item(u.second);
@@ -119,7 +120,7 @@ private:
             if(!r.world||r.a||r.b||r.c||!empty_at||!batch(*next,w,r.units,r.production))return false;
             break;
         case 8: // explicit archival segment boundary, retain certified prefix
-            if(r.world||r.a||r.b||r.c||!empty_at||!segment_)return false;
+            if(r.world||r.a||r.b||r.c||!empty_at||!segment_||generation_==UINT64_MAX)return false;
             break;
         default:return false;
         }
@@ -129,6 +130,7 @@ private:
             auto& entry=epochs[{r.world,e.uid}];if(entry.value==UINT64_MAX)return false;
             ++entry.value;entry.event=e;entry.observed=true;
         }
+        if(anchor_.size()==32&&epochs.size()>65536)return false;
         if(journal_.size()==journal_.capacity())journal_.reserve(std::min(history_capacity,std::max(std::size_t(1),journal_.capacity()*2)));
 #ifdef FE009_TEST_FAULT_INJECTION
         if(fail_)throw std::bad_alloc();
@@ -174,9 +176,11 @@ public:
     std::optional<ProductionReconciliation> reconcile()const{
         auto p=ProductionExchange::migrate(state_.snapshot());return p?p->reconcile():std::nullopt;
     }
-    Bytes snapshot()const{
+    Bytes snapshot()const{return encode(false);}
+private:
+    Bytes encode(bool archived)const{
         auto final=state_.snapshot();
-        Bytes b{'F','E','P','3'};put(b,1);put(b,anchor_.size());put(b,final.size());put(b,journal_.size());
+        Bytes b=archived?Bytes{'F','P','T','1'}:Bytes{'F','E','P','3'};put(b,1);put(b,anchor_.size());put(b,final.size());put(b,journal_.size());
         b.insert(b.end(),anchor_.begin(),anchor_.end());
         for(const auto& r:journal_){
             put(b,r.op);for(auto v:{r.world,r.a,r.b,r.c})put(b,v,8);pos(b,r.at);put(b,r.units.size());
@@ -185,16 +189,19 @@ public:
         }
         b.insert(b.end(),final.begin(),final.end());put(b,persistence_detail::crc32(b,b.size()));return b;
     }
-    static std::optional<UnifiedProductionSession> restore(const Bytes& b){
+    static std::optional<UnifiedProductionSession> replay(const Bytes& b,std::optional<UnifiedProductionSession> seed){
         try{
             if(b.size()<24||b.size()>24+ProductionSession::checkpoint_max+PhysicalExchange::checkpoint_max+history_capacity*(64+32*batch_capacity)+event_capacity*73||
-                b[0]!='F'||b[1]!='E'||b[2]!='P'||b[3]!='3')return std::nullopt;
+                b[0]!='F'||(seed?(b[1]!='P'||b[2]!='T'||b[3]!='1'):(b[1]!='E'||b[2]!='P'||b[3]!='3')))return std::nullopt;
             std::size_t p=4;auto get=[&](unsigned n=4){if(p>b.size()||n>b.size()-p)throw std::runtime_error("short FEP3");return detail::get(b,p,n);};
             if(get()!=1)return std::nullopt;
             auto base=get(),end=get(),count=get();if(base>ProductionSession::checkpoint_max||end>PhysicalExchange::checkpoint_max||count>history_capacity||base+end>b.size()-24)return std::nullopt;
             std::size_t limit=b.size()-4-static_cast<std::size_t>(end),cp=b.size()-4;
             if(detail::get(b,cp,4)!=persistence_detail::crc32(b,b.size()-4))return std::nullopt;
-            auto s=migrate(Bytes(b.begin()+20,b.begin()+static_cast<std::ptrdiff_t>(20+base)));if(!s)return std::nullopt;
+            Bytes anchor(b.begin()+20,b.begin()+static_cast<std::ptrdiff_t>(20+base));
+            const bool archived=bool(seed);
+            if(seed&&seed->anchor_!=anchor)return std::nullopt;
+            auto s=seed?std::move(seed):migrate(anchor);if(!s)return std::nullopt;
             p+=static_cast<std::size_t>(base);
             auto position=[&](){return TilePosition{si(get()),si(get()),si(get())};};
             for(std::size_t i=0;i<count;++i){
@@ -207,9 +214,11 @@ public:
                 auto expected=receipt(s->journal_.back());if(len!=expected.size()||!std::equal(expected.begin(),expected.end(),b.begin()+static_cast<std::ptrdiff_t>(p)))return std::nullopt;
                 p+=static_cast<std::size_t>(len);
             }
-            if(p!=limit||s->snapshot()!=b)return std::nullopt;
+            if(p!=limit||s->encode(archived)!=b)return std::nullopt;
             return s;
         }catch(...){return std::nullopt;}
     }
+public:
+    static std::optional<UnifiedProductionSession> restore(const Bytes& b){return replay(b,std::nullopt);}
 };
 }

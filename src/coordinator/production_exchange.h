@@ -116,7 +116,7 @@ class ProductionExchange {
                 if(!output||(second&&!lookup(*after,second->id)))return false;
                 continue;
             }
-            if(j.kind==2||(second&&lookup(*after,second->id)))return false;
+            if((j.kind==2&&!trace)||(second&&lookup(*after,second->id)))return false;
             if(j.progress+1!=j.total||j.total!=recipe.ticks||output->quantity!=1||
                output->state!=0||output->worker||output->destination!=-1||
                !transformed.insert(first->id).second||
@@ -146,7 +146,7 @@ class ProductionExchange {
             else {
                 if(b->quantity!=1)return false;
                 if(b->type!=a->type) {
-                    if(!transformed.count(a->id)||!valid_material(static_cast<Material>(b->type)))return false;
+                    if(!transformed.count(a->id)||!valid_physical_material(static_cast<Material>(b->type)))return false;
                     i.material=static_cast<Material>(b->type);
                 }
             }
@@ -157,7 +157,7 @@ class ProductionExchange {
     // cancellation releases real native worker claims without extracting stock.
     static bool cancel_native_job(PhysicalExchange& e,WorldId w,int kind,TilePosition at,
                                   std::vector<ClaimEvent>& claims,std::vector<DFNativeProductionEvent>* trace=nullptr) {
-        if(kind!=0&&kind!=1&&kind!=3&&kind!=4)return false;
+        if(kind!=0&&kind!=1&&kind!=3&&kind!=4&&!(trace&&kind==2))return false;
         auto image=e.adapter_.native_checkpoint(w);auto before=e.adapter_.inventory(w);
         if(!image||!PhysicalExchange::material_envelope(*image)||!before||!before->stable_item_ids)return false;
         auto raw=LocalWorldSet::native_load(*image);DFStats stats{};

@@ -345,7 +345,8 @@ typedef struct {int32_t recipe,first_uid,second_uid,x,y,z;} DFMaterialConversion
 typedef struct {uint32_t tick,sequence;int32_t kind,recipe,site,uid,before_type,after_type,before_state,after_state,before_worker,after_worker,before_destination,after_destination,secondary_uid;} DFNativeProductionEvent;
 DF_API int32_t DF_CALL df_extract_profile_material(DFWorld*,int32_t uid,int32_t type);
 DF_API int32_t DF_CALL df_import_profile_material(DFWorld*,int32_t type,int32_t x,int32_t y,int32_t z,int32_t* uid);
-/* Recipes 1,3,4; 1..64 independent units. Fresh output UID per unit. */
+/* Recipes 1,2,3,4; 1..64 independent units. Fresh output UID per unit.
+   Profile material import/extract additionally support construction kit type 4. */
 DF_API int32_t DF_CALL df_convert_material_batch(DFWorld*,const DFMaterialConversion* units,int32_t count,int32_t* outputs,int32_t capacity);
 /* Kind 1 claim, 2 phase, 3 release, 4 completion, 5 consumption.
    One native tick; -2 on insufficient capacity, no partial advancement. */
