@@ -1,0 +1,215 @@
+#pragma once
+// FE-009: FEP3 replay-certified successor; legacy FEP2 is an immutable anchor.
+#include "production_session.h"
+#include "native_production_trace.h"
+
+namespace fortress::coordinator {
+class UnifiedProductionSession {
+public:
+    using Bytes=std::vector<std::uint8_t>;
+    using Event=DFNativeProductionEvent;
+    struct Token {
+        WorldId world;std::uint64_t item{},epoch{};int uid{},recipe{},site{},state{},worker{},destination{};
+        bool operator==(const Token& t)const noexcept{
+            return same_world(world,t.world)&&std::tie(item,epoch,uid,recipe,site,state,worker,destination)==
+                std::tie(t.item,t.epoch,t.uid,t.recipe,t.site,t.state,t.worker,t.destination);
+        }
+    };
+    struct Record {
+        unsigned op{};std::uint64_t world{},a{},b{},c{};TilePosition at{};
+        std::vector<ConversionUnit> units;
+        std::vector<Event> trace;
+        std::vector<ProductionEvent> production;
+    };
+    static constexpr std::size_t segment_capacity=4096,history_capacity=8192,event_capacity=65536,batch_capacity=64;
+private:
+    Bytes anchor_;
+    PhysicalExchange state_;
+    std::vector<Record> journal_;
+    using Key=std::pair<std::uint64_t,int>;
+    struct Epoch {std::uint64_t value{};Event event{};bool observed{};};
+    std::map<Key,Epoch> epochs_;
+    std::size_t segment_{},events_{};
+    std::uint64_t generation_{};
+#ifdef FE009_TEST_FAULT_INJECTION
+    static inline bool fail_=false;
+#endif
+    UnifiedProductionSession(Bytes anchor,PhysicalExchange&& state):anchor_(std::move(anchor)),state_(std::move(state)){}
+    WorldId world(std::uint64_t id)const noexcept{return {state_.scope(),id,1};}
+    static void put(Bytes& b,std::uint64_t v,unsigned n=4){for(unsigned i=0;i<n;++i)b.push_back(std::uint8_t(v>>(8*i)));}
+    static void pos(Bytes& b,TilePosition p){for(int v:{p.x,p.y,p.z})put(b,std::uint32_t(v));}
+    static std::int32_t si(std::uint64_t v){return static_cast<std::int32_t>(v<=INT32_MAX?std::int64_t(v):std::int64_t(v)-INT64_C(4294967296));}
+    static Bytes receipt(const Record& r){
+        Bytes b;put(b,r.trace.size());put(b,r.production.size());
+        for(const auto& e:r.trace){
+            put(b,e.tick);put(b,e.sequence);
+            for(int v:{e.kind,e.recipe,e.site,e.uid,e.before_type,e.after_type,e.before_state,e.after_state,
+                e.before_worker,e.after_worker,e.before_destination,e.after_destination,e.secondary_uid})put(b,std::uint32_t(v));
+        }
+        for(const auto& e:r.production){
+            put(b,e.world.value,8);put(b,e.tick);
+            for(int v:{e.recipe,e.worker,e.site,e.first_uid,e.second_uid,e.first_material,e.second_material,e.output_material})put(b,std::uint32_t(v));
+            for(auto v:{e.first,e.second,e.output})put(b,v,8);
+            put(b,std::uint32_t(e.output_uid));put(b,e.fresh,1);
+        }
+        return b;
+    }
+    static bool batch(PhysicalExchange& ex,WorldId w,const std::vector<ConversionUnit>& units,std::vector<ProductionEvent>& prod){
+        if(units.empty()||units.size()>batch_capacity||units.size()>PhysicalExchange::capacity-ex.items_.size())return false;
+        auto image=ex.adapter_.native_checkpoint(w);if(!image||!PhysicalExchange::material_envelope(*image))return false;
+        auto raw=LocalWorldSet::native_load(*image);DFStats stats{};DFEconomyStats econ{};
+        if(!raw||df_get_stats(raw.get(),&stats)||df_get_economy_stats(raw.get(),&econ))return false;
+        std::set<std::uint64_t> used;std::vector<DFMaterialConversion> native;
+        for(const auto& u:units){
+            DFRecipe r{};if((u.recipe!=1&&u.recipe!=3&&u.recipe!=4)||df_get_recipe(u.recipe,&r)||
+                !u.first||bool(u.second)!=bool(r.second)||!used.insert(u.first).second||
+                (u.second&&!used.insert(u.second).second)||!ex.within(w,u.delivery))return false;
+            auto a=ex.item(u.first),b=ex.item(u.second);
+            if(!a||!ProductionExchange::owned(*a,w)||int(a->material)!=r.first||
+                (u.second&&(!b||!ProductionExchange::owned(*b,w)||int(b->material)!=r.second)))return false;
+            native.push_back({u.recipe,a->uid,b?b->uid:0,u.delivery.x,u.delivery.y,u.delivery.z});
+        }
+        std::vector<int32_t> out(units.size());
+        if(df_convert_material_batch(raw.get(),native.data(),int(native.size()),out.data(),int(out.size())))return false;
+        auto& entry=ex.adapter_.worlds_.at(w.value);
+        if(!ex.adapter_.reconciled(entry,raw.get()))return false;
+        auto retire=[](PhysicalIdentity& i){i.retired=true;i.owner={};i.uid=0;};
+        for(std::size_t n=0;n<units.size();++n){
+            const auto& u=units[n];const auto& v=native[n];DFRecipe r{};if(df_get_recipe(u.recipe,&r))return false;
+            if(out[n]<=0||std::uint32_t(out[n])<=econ.last_id||(n&&out[n]<=out[n-1]))return false;
+            std::uint64_t id=ex.items_.size()+1;
+            retire(ex.items_.at(u.first));if(u.second)retire(ex.items_.at(u.second));
+            ex.items_.emplace(id,PhysicalIdentity{id,static_cast<Material>(r.output),w,w,out[n],out[n],0,false});
+            prod.push_back({w,stats.tick,u.recipe,0,0,v.first_uid,v.second_uid,r.first,r.second,r.output,u.first,u.second,id,out[n],true});
+        }
+        entry.native=std::move(raw);return ex.audit();
+    }
+    bool append(Record r){
+        if(journal_.size()>=history_capacity||(r.op!=8&&segment_>=segment_capacity))return false;
+        auto next=PhysicalExchange::restore(state_.snapshot());if(!next)return false;
+        auto w=world(r.world);std::vector<ClaimEvent> endpoints;
+        const bool empty_at=r.at==TilePosition{};
+        if(r.op!=7&&!r.units.empty())return false;
+        switch(r.op){
+        case 1: // enroll
+            if(!r.world||!r.a||r.a>INT32_MAX||r.b||r.c||!empty_at||
+                ProductionExchange::tracked(*next,w,int(r.a))||!next->enroll(w,int(r.a)))return false;
+            break;
+        case 2: // one authoritative native tick
+            if(!r.world||r.a||r.b||r.c||!empty_at||
+                !ProductionExchange::tick(*next,w,r.production,endpoints,&r.trace))return false;
+            break;
+        case 3: // depart
+            if(next->depart({{state_.scope(),r.a},r.b,w,world(r.c),r.at})!=CustodyResult::accepted)return false;
+            break;
+        case 4: case 5:
+            if(r.world||r.b||r.c||!empty_at||next->settle({state_.scope(),r.a},r.op==4?TransferStage::arrived:TransferStage::cancelled)!=CustodyResult::accepted)return false;
+            break;
+        case 6: { // guard exact canonical item + native epoch
+            if(!r.world||!r.a||!r.b||r.c||!empty_at)return false;
+            auto t=claim(r.a);if(!t||!same_world(t->world,w)||t->epoch!=r.b)return false;
+            auto img=next->adapter_.native_checkpoint(w);if(!img)return false;
+            auto raw=LocalWorldSet::native_load(*img);DFConfig c{};
+            if(!raw||df_get_config(raw.get(),&c)||t->site<0||c.width<=0||c.height<=0)return false;
+            TilePosition at{t->site%c.width,(t->site/c.width)%c.height,t->site/(c.width*c.height)};
+            if(!ProductionExchange::cancel_native_job(*next,w,t->recipe,at,endpoints,&r.trace))return false;
+            break;
+        }
+        case 7:
+            if(!r.world||r.a||r.b||r.c||!empty_at||!batch(*next,w,r.units,r.production))return false;
+            break;
+        case 8: // explicit archival segment boundary, retain certified prefix
+            if(r.world||r.a||r.b||r.c||!empty_at||!segment_)return false;
+            break;
+        default:return false;
+        }
+        if(!next->audit()||r.trace.size()+r.production.size()>event_capacity-events_)return false;
+        auto epochs=epochs_;
+        for(const auto& e:r.trace){
+            auto& entry=epochs[{r.world,e.uid}];if(entry.value==UINT64_MAX)return false;
+            ++entry.value;entry.event=e;entry.observed=true;
+        }
+        if(journal_.size()==journal_.capacity())journal_.reserve(std::min(history_capacity,std::max(std::size_t(1),journal_.capacity()*2)));
+#ifdef FE009_TEST_FAULT_INJECTION
+        if(fail_)throw std::bad_alloc();
+#endif
+        events_+=r.trace.size()+r.production.size();
+        if(r.op==8){++generation_;segment_=0;}else ++segment_;
+        journal_.push_back(std::move(r));epochs_.swap(epochs);state_=std::move(*next);return true;
+    }
+    bool apply(Record r){try{return append(std::move(r));}catch(...){return false;}}
+public:
+#ifdef FE009_TEST_FAULT_INJECTION
+    static void fail_publication(bool v)noexcept{fail_=v;}
+#endif
+    static std::optional<UnifiedProductionSession> migrate(const Bytes& fep2){
+        try{
+            auto old=ProductionSession::restore(fep2);if(!old||old->snapshot()!=fep2)return std::nullopt;
+            auto ex=PhysicalExchange::restore(old->segment().exchange().snapshot());if(!ex)return std::nullopt;
+            UnifiedProductionSession result(fep2,std::move(*ex));
+            for(const auto& e:old->claims())++result.epochs_[{e.world.value,e.uid}].value;
+            return result;
+        }catch(...){return std::nullopt;}
+    }
+    const PhysicalExchange& exchange()const noexcept{return state_;}
+    const std::vector<Record>& records()const noexcept{return journal_;}
+    std::uint64_t generation()const noexcept{return generation_;}
+    std::optional<Token> claim(std::uint64_t id)const{
+        auto i=state_.item(id);if(!i||i->retired||i->transit)return std::nullopt;
+        auto e=epochs_.find({i->owner.value,i->uid});
+        if(e==epochs_.end()||!e->second.observed)return std::nullopt;
+        const auto& r=e->second.event;
+        if(r.after_state<5||r.after_state>7||r.after_worker<=0)return std::nullopt;
+        auto p=state_.observed(i->owner,i->uid);
+        if(!p||p->state!=r.after_state||p->worker!=r.after_worker||p->destination!=r.after_destination)return std::nullopt;
+        return Token{i->owner,id,e->second.value,i->uid,r.recipe,r.site,r.after_state,r.after_worker,r.after_destination};
+    }
+    bool enroll(WorldId w,int uid){return same_world(w,world(w.value))&&uid>0&&apply({1,w.value,std::uint64_t(uid),0,0,{},{},{},{}});}
+    bool step(WorldId w){return same_world(w,world(w.value))&&apply({2,w.value,0,0,0,{},{},{},{}});}
+    bool depart(const PhysicalRequest& r){return r.request.scope==state_.scope()&&same_world(r.source,world(r.source.value))&&same_world(r.destination,world(r.destination.value))&&apply({3,r.source.value,r.request.value,r.item,r.destination.value,r.delivery,{},{},{}});}
+    bool settle(RequestId r,TransferStage status){return r.scope==state_.scope()&&(status==TransferStage::arrived||status==TransferStage::cancelled)&&apply({status==TransferStage::arrived?4u:5u,0,r.value,0,0,{},{},{},{}});}
+    bool cancel_claim(const Token& t){try{auto live=claim(t.item);return live&&*live==t&&apply({6,t.world.value,t.item,t.epoch,0,{},{},{},{}});}catch(...){return false;}}
+    bool convert(WorldId w,const std::vector<ConversionUnit>& units){try{return same_world(w,world(w.value))&&apply({7,w.value,0,0,0,{},units,{},{}});}catch(...){return false;}}
+    bool rotate(){return apply({8,0,0,0,0,{},{},{},{}});}
+    std::optional<ProductionReconciliation> reconcile()const{
+        auto p=ProductionExchange::migrate(state_.snapshot());return p?p->reconcile():std::nullopt;
+    }
+    Bytes snapshot()const{
+        auto final=state_.snapshot();
+        Bytes b{'F','E','P','3'};put(b,1);put(b,anchor_.size());put(b,final.size());put(b,journal_.size());
+        b.insert(b.end(),anchor_.begin(),anchor_.end());
+        for(const auto& r:journal_){
+            put(b,r.op);for(auto v:{r.world,r.a,r.b,r.c})put(b,v,8);pos(b,r.at);put(b,r.units.size());
+            for(const auto& u:r.units){put(b,std::uint32_t(u.recipe));put(b,u.first,8);put(b,u.second,8);pos(b,u.delivery);}
+            auto rows=receipt(r);put(b,rows.size());b.insert(b.end(),rows.begin(),rows.end());
+        }
+        b.insert(b.end(),final.begin(),final.end());put(b,persistence_detail::crc32(b,b.size()));return b;
+    }
+    static std::optional<UnifiedProductionSession> restore(const Bytes& b){
+        try{
+            if(b.size()<24||b.size()>24+ProductionSession::checkpoint_max+PhysicalExchange::checkpoint_max+history_capacity*(64+32*batch_capacity)+event_capacity*73||
+                b[0]!='F'||b[1]!='E'||b[2]!='P'||b[3]!='3')return std::nullopt;
+            std::size_t p=4;auto get=[&](unsigned n=4){if(p>b.size()||n>b.size()-p)throw std::runtime_error("short FEP3");return detail::get(b,p,n);};
+            if(get()!=1)return std::nullopt;
+            auto base=get(),end=get(),count=get();if(base>ProductionSession::checkpoint_max||end>PhysicalExchange::checkpoint_max||count>history_capacity||base+end>b.size()-24)return std::nullopt;
+            std::size_t limit=b.size()-4-static_cast<std::size_t>(end),cp=b.size()-4;
+            if(detail::get(b,cp,4)!=persistence_detail::crc32(b,b.size()-4))return std::nullopt;
+            auto s=migrate(Bytes(b.begin()+20,b.begin()+static_cast<std::ptrdiff_t>(20+base)));if(!s)return std::nullopt;
+            p+=static_cast<std::size_t>(base);
+            auto position=[&](){return TilePosition{si(get()),si(get()),si(get())};};
+            for(std::size_t i=0;i<count;++i){
+                if(p>limit||limit-p<56)return std::nullopt;
+                Record r;r.op=static_cast<unsigned>(get());r.world=get(8);r.a=get(8);r.b=get(8);r.c=get(8);r.at=position();
+                auto n=get();if(n>batch_capacity||p>limit||n>(limit-p)/32)return std::nullopt;
+                for(std::size_t j=0;j<n;++j){ConversionUnit u;u.recipe=si(get());u.first=get(8);u.second=get(8);u.delivery=position();r.units.push_back(u);}
+                if(p>limit||limit-p<4)return std::nullopt;
+                auto len=get();if(p>limit||len>limit-p||!s->append(std::move(r)))return std::nullopt;
+                auto expected=receipt(s->journal_.back());if(len!=expected.size()||!std::equal(expected.begin(),expected.end(),b.begin()+static_cast<std::ptrdiff_t>(p)))return std::nullopt;
+                p+=static_cast<std::size_t>(len);
+            }
+            if(p!=limit||s->snapshot()!=b)return std::nullopt;
+            return s;
+        }catch(...){return std::nullopt;}
+    }
+};
+}

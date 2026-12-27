@@ -1593,9 +1593,12 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   for(auto& item:items)if(item.state!=4&&item.tile==a)return false;
   return true;}
  // A transient observer is installed only on a staged FE-008 candidate.
- std::vector<DFNativeProductionEvent>* productionTrace=nullptr;
+ // Thread-local observer avoids changing the size or allocation profiles of
+ // ordinary DFWorld instances. Only the exact candidate emits events.
+ inline static thread_local const DFWorld* productionTraceWorld=nullptr;
+ inline static thread_local std::vector<DFNativeProductionEvent>* productionTrace=nullptr;
  void trace_production(int id,int kind,int recipe,int site,int type,int state,int worker,int destination,int secondary=0){
-  if(!productionTrace)return;
+  if(productionTraceWorld!=this||!productionTrace)return;
   const auto& v=items[id];
   if(productionTrace->size()>=8192)throw std::length_error("production trace capacity");
   productionTrace->push_back({s.tick,uint32_t(productionTrace->size()),kind,recipe,site,public_id(id),v.type,type,v.state,state,v.worker,worker,v.destination,destination,secondary});
@@ -8763,13 +8766,18 @@ static int32_t trace_transaction(DFWorld* w,DFNativeProductionEvent* events,int3
  if(!w||!written||capacity<0||capacity>8192||(!events&&capacity))return -1;
  try{
   std::unique_ptr<DFWorld> c;int rc=exchange_candidate(w,c,true);if(rc)return rc;
-  std::vector<DFNativeProductionEvent> rows;rows.reserve(size_t(capacity));c->productionTrace=&rows;
+  std::vector<DFNativeProductionEvent> rows;rows.reserve(size_t(capacity));
+  if(DFWorld::productionTraceWorld)return -3;
+  struct TraceScope{
+   TraceScope(const DFWorld* w,std::vector<DFNativeProductionEvent>* r){DFWorld::productionTraceWorld=w;DFWorld::productionTrace=r;}
+   ~TraceScope(){DFWorld::productionTraceWorld=nullptr;DFWorld::productionTrace=nullptr;}
+  } observer(c.get(),&rows);
   if(cancel){
    int a=c->index(x,y,z);if(a<0)return -1;
    auto it=c->builds.find(a);if(it==c->builds.end()||it->second.kind!=recipe)return -2;
    rc=df_cancel_wall(c.get(),x,y,z);
   }else rc=df_step(c.get(),1);
-  c->productionTrace=nullptr;if(rc)return rc;
+  if(rc)return rc;
   if(rows.size()>size_t(capacity))return -2;
   rc=exchange_publish(w,c.get(),true);if(rc)return rc;
   if(!rows.empty())std::copy(rows.begin(),rows.end(),events);

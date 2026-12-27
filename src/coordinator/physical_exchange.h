@@ -29,6 +29,7 @@ struct PhysicalIdentity {
 };
 class PhysicalExchange {
     friend class ProductionExchange;
+    friend class UnifiedProductionSession;
     friend class ProductionSession;
     LocalWorldSet adapter_;
     std::map<std::uint64_t,PhysicalIdentity> items_;

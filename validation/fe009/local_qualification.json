@@ -1,0 +1,19 @@
+{
+  "schema":"fortressengine.fe009.local-qualification.v1",
+  "baseline_commit":"baa53cede94b1045f76f13e5a6bd2f950401c954",
+  "baseline_tree":"1e9146fe2f79e7abc9d70baacd6925e9ac04ae64",
+  "fe008_github_actions":{"dedicated_run":52032006033,"linux":"success","windows":"success","returned":100,"success":99,"failure":1,"failed_run":52032006361,"failure_reason":"full_two_runs: total or peak increased"},
+  "compiler":"GCC 14.2 C++17 O1 direct native shared build; CMake unavailable",
+  "native_library_sha256":"2e23e718ff1b2e724d4ee5f48dc61bc470b95efc9bd32320bc898ec191b91a8d",
+  "abi":{"version":1,"feature":230,"exports":320,"records":41,"managed_fields":295},
+  "optimized_capacity_checks":16435,
+  "ubsan_coordinator_checks":5874,
+  "native_allocation_faults":{"batch_sampled":74,"batch_positions":97,"trace_sampled":74,"trace_positions":96,"atomic_rejections":148,"exact_retries":148},
+  "identity_workload":{"input_identities":4032,"fresh_outputs":64,"canonical_identities":4096,"settled_transfers":8},
+  "segment_commands":4096,
+  "previous_contracts":"FE-001 through FE-008 PASS",
+  "selected_native_regressions":["persistence","replay","scheduling","structural_burial_survival","production_recovery","item_lifecycle"],
+  "retained_replays":{"passed":433,"total":433},
+  "stage582_ordinary_comparator":{"result":"PASS","modes":4,"records":745,"payload_bytes":380959024,"parent_requested_bytes":713138570,"candidate_requested_bytes":583725386,"parent_peak_bytes":13257072,"candidate_peak_bytes":13257072,"framed_sha256":"22f1cc4102f2c2f022fa1939c9a1aded8499bff353c398e2cd101c413d70be5d"},
+  "limitations":["UBSan coordinator/test TU only","sampled native ordinary allocator faults","no licensed Unity execution","FEP3 retains entire replay prefix; no authenticated compaction","no newly supported material recipe or native envelope","full cross-platform Stage582 and FE-009 CI pending"]
+}

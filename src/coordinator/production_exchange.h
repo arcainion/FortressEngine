@@ -26,6 +26,7 @@ struct ClaimEvent {
 };
 class ProductionExchange {
     friend class ProductionSession;
+    friend class UnifiedProductionSession;
     enum class Op : std::uint8_t { enroll=1, step=2, depart=3, arrive=4, cancel=5, cancel_job=6, transform=7 };
     struct Command {
         Op op{};
@@ -67,7 +68,7 @@ class ProductionExchange {
     // states 5/6 sharing that worker and destination. Verify the recipe and
     // completion-counter delta, then reconcile all tracked units.
     static bool tick(PhysicalExchange& e,WorldId w,std::vector<ProductionEvent>& prod,
-                     std::vector<ClaimEvent>& claims) {
+                     std::vector<ClaimEvent>& claims,std::vector<DFNativeProductionEvent>* trace=nullptr) {
         auto image=e.adapter_.native_checkpoint(w);auto before=e.adapter_.inventory(w);
         if(!image||!PhysicalExchange::material_envelope(*image)||!before||!before->stable_item_ids)return false;
         NativeWorld raw(df_load(image->data(),static_cast<std::uint32_t>(image->size())));
@@ -77,7 +78,15 @@ class ProductionExchange {
         if(count<0||count>262144)return false;
         std::vector<DFConstruction> jobs(static_cast<std::size_t>(count));
         if(df_copy_construction(raw.get(),jobs.data(),count)!=count)return false;
-        if(!e.adapter_.step(w,1))return false;
+        if(trace){
+            std::vector<DFNativeProductionEvent> rows(8192);int n=-1;
+            if(df_step_production_trace(raw.get(),rows.data(),8192,&n)||n<0||n>8192)return false;
+            auto& entry=e.adapter_.worlds_.at(w.value);
+            DFStats advanced{};
+            if(!e.adapter_.reconciled(entry,raw.get())||df_get_stats(raw.get(),&advanced)||advanced.tick!=s.tick+1)return false;
+            trace->insert(trace->end(),rows.begin(),rows.begin()+n);
+            entry.native=std::move(raw);
+        }else if(!e.adapter_.step(w,1))return false;
         auto after=e.adapter_.inventory(w);auto next=e.adapter_.native_checkpoint(w);
         if(!after||!next||!PhysicalExchange::material_envelope(*next)||!after->stable_item_ids)return false;
         NativeWorld post(df_load(next->data(),static_cast<std::uint32_t>(next->size())));
@@ -147,7 +156,7 @@ class ProductionExchange {
     // Reuse the authoritative v11 cancellation path. Unlike transfer escrow,
     // cancellation releases real native worker claims without extracting stock.
     static bool cancel_native_job(PhysicalExchange& e,WorldId w,int kind,TilePosition at,
-                                  std::vector<ClaimEvent>& claims) {
+                                  std::vector<ClaimEvent>& claims,std::vector<DFNativeProductionEvent>* trace=nullptr) {
         if(kind!=0&&kind!=1&&kind!=3&&kind!=4)return false;
         auto image=e.adapter_.native_checkpoint(w);auto before=e.adapter_.inventory(w);
         if(!image||!PhysicalExchange::material_envelope(*image)||!before||!before->stable_item_ids)return false;
@@ -160,7 +169,12 @@ class ProductionExchange {
         auto j=std::find_if(jobs.begin(),jobs.end(),[&](const DFConstruction& x){
             return x.x==at.x&&x.y==at.y&&x.z==at.z&&x.kind==kind;
         });
-        if(j==jobs.end()||df_cancel_wall(raw.get(),at.x,at.y,at.z))return false;
+        if(j==jobs.end())return false;
+        if(trace){
+            std::vector<DFNativeProductionEvent> rows(8192);int written=-1;
+            if(df_cancel_production_trace(raw.get(),kind,at.x,at.y,at.z,rows.data(),8192,&written)||written<0||written>8192)return false;
+            trace->insert(trace->end(),rows.begin(),rows.begin()+written);
+        }else if(df_cancel_wall(raw.get(),at.x,at.y,at.z))return false;
         auto encoded=LocalWorldSet::native_save(raw.get());
         if(!encoded||!PhysicalExchange::material_envelope(*encoded))return false;
         auto canonical=LocalWorldSet::native_load(*encoded);

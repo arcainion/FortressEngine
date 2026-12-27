@@ -1,0 +1,146 @@
+history allocation calibration payload_bytes=1835008 requested_bytes=1835008 overhead_bytes=0 allocations=1
+save allocation failure sweep allocations=17 unchanged=1
+save allocation failure sweep allocations=13 unchanged=1
+save allocation failure sweep allocations=11 unchanged=1
+PASS Stage582 save envelope contract fixtures=26 sweeps=3 canaries=1 malformed=1 roundtrip=1
+PASS Stage582 due history rollback real_append=1 near_full=1 full=1 indexed=1 noalloc_restore=1 retry=1 residual_bytes=0
+native allocation workload tick=82 reloads=5 journal=71
+native allocation workload tick=82 reloads=5 journal=71
+native allocation workload tick=82 reloads=5 journal=71
+PASS Stage582 native ordinary allocation scope runs=2 baseline_bytes=0 peak_increment_bytes=13257072 limit_bytes=67108864 residual_bytes=0 allocations=140100 frees=140100 total_requested_bytes=713138570 scope=ordinary_cpp_new_delete
+rollback history signature workload=full_two_runs expected_reserve_bytes=601882624 matching_allocations=0 matching_bytes=0 record_copy_bytes=33824
+tick chunk receipt workload=full_two_runs unchanged_detaches=752 changed_detaches=12
+tick subphase workload=full_two_runs scope=ordinary name=outside_tick allocations=0 requested_bytes=0
+tick subphase workload=full_two_runs scope=ordinary name=setup allocations=342 requested_bytes=271360
+tick subphase workload=full_two_runs scope=ordinary name=structural allocations=10176 requested_bytes=1739848
+tick subphase workload=full_two_runs scope=ordinary name=rescue allocations=22092 requested_bytes=872736
+tick subphase workload=full_two_runs scope=ordinary name=fluid allocations=0 requested_bytes=0
+tick subphase workload=full_two_runs scope=ordinary name=thermal allocations=0 requested_bytes=0
+tick subphase workload=full_two_runs scope=ordinary name=growth_planning allocations=540 requested_bytes=25241216
+tick subphase workload=full_two_runs scope=ordinary name=worker_preparation allocations=0 requested_bytes=0
+tick subphase workload=full_two_runs scope=ordinary name=worker_update allocations=6520 requested_bytes=63640120
+tick subphase workload=full_two_runs scope=ordinary name=final_reconciliation allocations=0 requested_bytes=0
+tick subphase workload=full_two_runs scope=replay name=outside_tick allocations=24864 requested_bytes=54162600
+tick subphase workload=full_two_runs scope=replay name=setup allocations=166 requested_bytes=53760
+tick subphase workload=full_two_runs scope=replay name=structural allocations=4338 requested_bytes=274224
+tick subphase workload=full_two_runs scope=replay name=rescue allocations=11046 requested_bytes=436368
+tick subphase workload=full_two_runs scope=replay name=fluid allocations=0 requested_bytes=0
+tick subphase workload=full_two_runs scope=replay name=thermal allocations=0 requested_bytes=0
+tick subphase workload=full_two_runs scope=replay name=growth_planning allocations=270 requested_bytes=12620608
+tick subphase workload=full_two_runs scope=replay name=worker_preparation allocations=0 requested_bytes=0
+tick subphase workload=full_two_runs scope=replay name=worker_update allocations=3238 requested_bytes=31818800
+tick subphase workload=full_two_runs scope=replay name=final_reconciliation allocations=0 requested_bytes=0
+phase workload=full_two_runs name=other allocations=1686 requested_bytes=22069372
+phase workload=full_two_runs name=save_size allocations=0 requested_bytes=0
+phase workload=full_two_runs name=save_buffer allocations=348 requested_bytes=188835224
+phase workload=full_two_runs name=save allocations=5598 requested_bytes=198513518
+phase workload=full_two_runs name=load allocations=5690 requested_bytes=39273880
+phase workload=full_two_runs name=ordinary_tick allocations=39670 requested_bytes=91765280
+phase workload=full_two_runs name=due_rollback_prepare allocations=41570 requested_bytes=41661720
+phase workload=full_two_runs name=automatic_boundary allocations=152 requested_bytes=31594656
+phase workload=full_two_runs name=audit allocations=1464 requested_bytes=58560
+phase workload=full_two_runs name=replay_inclusive allocations=43922 requested_bytes=99366360
+PASS Stage582 native allocation phase profile workload=full_two_runs allocations=140100 requested_bytes=713138570 due_backups=328 automatic_boundaries=328 deferred=76 residual_bytes=0
+native allocation matched credit=0 ticks=24 reloads=3 request_state=0 journal=64 exact_replay=1
+phase workload=disabled name=other allocations=444 requested_bytes=5156536
+phase workload=disabled name=save_size allocations=0 requested_bytes=0
+phase workload=disabled name=save_buffer allocations=56 requested_bytes=30357548
+phase workload=disabled name=save allocations=836 requested_bytes=31910473
+phase workload=disabled name=load allocations=1554 requested_bytes=13112856
+phase workload=disabled name=ordinary_tick allocations=4758 requested_bytes=293104
+phase workload=disabled name=due_rollback_prepare allocations=0 requested_bytes=0
+phase workload=disabled name=automatic_boundary allocations=0 requested_bytes=0
+phase workload=disabled name=audit allocations=0 requested_bytes=0
+phase workload=disabled name=replay_inclusive allocations=2813 requested_bytes=5281704
+rollback history signature workload=disabled expected_reserve_bytes=0 matching_allocations=0 matching_bytes=0 record_copy_bytes=0
+tick chunk receipt workload=disabled unchanged_detaches=0 changed_detaches=0
+tick subphase workload=disabled scope=ordinary name=outside_tick allocations=0 requested_bytes=0
+tick subphase workload=disabled scope=ordinary name=setup allocations=52 requested_bytes=71680
+tick subphase workload=disabled scope=ordinary name=structural allocations=1504 requested_bytes=95488
+tick subphase workload=disabled scope=ordinary name=rescue allocations=3202 requested_bytes=125936
+tick subphase workload=disabled scope=ordinary name=fluid allocations=0 requested_bytes=0
+tick subphase workload=disabled scope=ordinary name=thermal allocations=0 requested_bytes=0
+tick subphase workload=disabled scope=ordinary name=growth_planning allocations=0 requested_bytes=0
+tick subphase workload=disabled scope=ordinary name=worker_preparation allocations=0 requested_bytes=0
+tick subphase workload=disabled scope=ordinary name=worker_update allocations=0 requested_bytes=0
+tick subphase workload=disabled scope=ordinary name=final_reconciliation allocations=0 requested_bytes=0
+tick subphase workload=disabled scope=replay name=outside_tick allocations=435 requested_bytes=5151536
+tick subphase workload=disabled scope=replay name=setup allocations=25 requested_bytes=19456
+tick subphase workload=disabled scope=replay name=structural allocations=752 requested_bytes=47744
+tick subphase workload=disabled scope=replay name=rescue allocations=1601 requested_bytes=62968
+tick subphase workload=disabled scope=replay name=fluid allocations=0 requested_bytes=0
+tick subphase workload=disabled scope=replay name=thermal allocations=0 requested_bytes=0
+tick subphase workload=disabled scope=replay name=growth_planning allocations=0 requested_bytes=0
+tick subphase workload=disabled scope=replay name=worker_preparation allocations=0 requested_bytes=0
+tick subphase workload=disabled scope=replay name=worker_update allocations=0 requested_bytes=0
+tick subphase workload=disabled scope=replay name=final_reconciliation allocations=0 requested_bytes=0
+PASS Stage582 native allocation phase profile workload=disabled allocations=10461 requested_bytes=86112221 peak_increment_bytes=12861868 due_backups=0 automatic_boundaries=0 deferred=0 residual_bytes=0
+native allocation matched credit=65536 ticks=24 reloads=3 request_state=1 journal=66 exact_replay=1
+phase workload=ample name=other allocations=446 requested_bytes=5159196
+phase workload=ample name=save_size allocations=0 requested_bytes=0
+phase workload=ample name=save_buffer allocations=56 requested_bytes=30405748
+phase workload=ample name=save allocations=838 requested_bytes=32069553
+phase workload=ample name=load allocations=1755 requested_bytes=13173644
+phase workload=ample name=ordinary_tick allocations=7159 requested_bytes=12774544
+phase workload=ample name=due_rollback_prepare allocations=5542 requested_bytes=6068496
+phase workload=ample name=automatic_boundary allocations=18 requested_bytes=687488
+phase workload=ample name=audit allocations=188 requested_bytes=7520
+phase workload=ample name=replay_inclusive allocations=6923 requested_bytes=14795868
+rollback history signature workload=ample expected_reserve_bytes=88080384 matching_allocations=0 matching_bytes=0 record_copy_bytes=2576
+tick chunk receipt workload=ample unchanged_detaches=104 changed_detaches=0
+tick subphase workload=ample scope=ordinary name=outside_tick allocations=0 requested_bytes=0
+tick subphase workload=ample scope=ordinary name=setup allocations=52 requested_bytes=71680
+tick subphase workload=ample scope=ordinary name=structural allocations=1952 requested_bytes=343720
+tick subphase workload=ample scope=ordinary name=rescue allocations=3210 requested_bytes=126384
+tick subphase workload=ample scope=ordinary name=fluid allocations=0 requested_bytes=0
+tick subphase workload=ample scope=ordinary name=thermal allocations=0 requested_bytes=0
+tick subphase workload=ample scope=ordinary name=growth_planning allocations=24 requested_bytes=459136
+tick subphase workload=ample scope=ordinary name=worker_preparation allocations=0 requested_bytes=0
+tick subphase workload=ample scope=ordinary name=worker_update allocations=1921 requested_bytes=11773624
+tick subphase workload=ample scope=ordinary name=final_reconciliation allocations=0 requested_bytes=0
+tick subphase workload=ample scope=replay name=outside_tick allocations=3507 requested_bytes=8544724
+tick subphase workload=ample scope=replay name=setup allocations=25 requested_bytes=19456
+tick subphase workload=ample scope=replay name=structural allocations=826 requested_bytes=52720
+tick subphase workload=ample scope=replay name=rescue allocations=1605 requested_bytes=63192
+tick subphase workload=ample scope=replay name=fluid allocations=0 requested_bytes=0
+tick subphase workload=ample scope=replay name=thermal allocations=0 requested_bytes=0
+tick subphase workload=ample scope=replay name=growth_planning allocations=12 requested_bytes=229568
+tick subphase workload=ample scope=replay name=worker_preparation allocations=0 requested_bytes=0
+tick subphase workload=ample scope=replay name=worker_update allocations=948 requested_bytes=5886208
+tick subphase workload=ample scope=replay name=final_reconciliation allocations=0 requested_bytes=0
+PASS Stage582 native allocation phase profile workload=ample allocations=22925 requested_bytes=115142057 peak_increment_bytes=12843952 due_backups=48 automatic_boundaries=48 deferred=0 residual_bytes=0
+native allocation matched credit=1 ticks=24 reloads=3 request_state=0 journal=66 exact_replay=1
+phase workload=deferred name=other allocations=446 requested_bytes=5159196
+phase workload=deferred name=save_size allocations=0 requested_bytes=0
+phase workload=deferred name=save_buffer allocations=56 requested_bytes=30358648
+phase workload=deferred name=save allocations=836 requested_bytes=31911573
+phase workload=deferred name=load allocations=1554 requested_bytes=13112856
+phase workload=deferred name=ordinary_tick allocations=4950 requested_bytes=11306992
+phase workload=deferred name=due_rollback_prepare allocations=5371 requested_bytes=6240648
+phase workload=deferred name=automatic_boundary allocations=4 requested_bytes=1373568
+phase workload=deferred name=audit allocations=0 requested_bytes=0
+phase workload=deferred name=replay_inclusive allocations=6009 requested_bytes=14276556
+rollback history signature workload=deferred expected_reserve_bytes=88080384 matching_allocations=0 matching_bytes=0 record_copy_bytes=0
+tick chunk receipt workload=deferred unchanged_detaches=96 changed_detaches=0
+tick subphase workload=deferred scope=ordinary name=outside_tick allocations=0 requested_bytes=0
+tick subphase workload=deferred scope=ordinary name=setup allocations=52 requested_bytes=71680
+tick subphase workload=deferred scope=ordinary name=structural allocations=1504 requested_bytes=95488
+tick subphase workload=deferred scope=ordinary name=rescue allocations=3202 requested_bytes=125936
+tick subphase workload=deferred scope=ordinary name=fluid allocations=0 requested_bytes=0
+tick subphase workload=deferred scope=ordinary name=thermal allocations=0 requested_bytes=0
+tick subphase workload=deferred scope=ordinary name=growth_planning allocations=0 requested_bytes=0
+tick subphase workload=deferred scope=ordinary name=worker_preparation allocations=0 requested_bytes=0
+tick subphase workload=deferred scope=ordinary name=worker_update allocations=192 requested_bytes=11013888
+tick subphase workload=deferred scope=ordinary name=final_reconciliation allocations=0 requested_bytes=0
+tick subphase workload=deferred scope=replay name=outside_tick allocations=3535 requested_bytes=8639444
+tick subphase workload=deferred scope=replay name=setup allocations=25 requested_bytes=19456
+tick subphase workload=deferred scope=replay name=structural allocations=752 requested_bytes=47744
+tick subphase workload=deferred scope=replay name=rescue allocations=1601 requested_bytes=62968
+tick subphase workload=deferred scope=replay name=fluid allocations=0 requested_bytes=0
+tick subphase workload=deferred scope=replay name=thermal allocations=0 requested_bytes=0
+tick subphase workload=deferred scope=replay name=growth_planning allocations=0 requested_bytes=0
+tick subphase workload=deferred scope=replay name=worker_preparation allocations=0 requested_bytes=0
+tick subphase workload=deferred scope=replay name=worker_update allocations=96 requested_bytes=5506944
+tick subphase workload=deferred scope=replay name=final_reconciliation allocations=0 requested_bytes=0
+PASS Stage582 native allocation phase profile workload=deferred allocations=19226 requested_bytes=113740037 peak_increment_bytes=13205380 due_backups=48 automatic_boundaries=48 deferred=48 residual_bytes=0
+PASS Stage582 save envelope corpus records=745

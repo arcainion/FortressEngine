@@ -1,0 +1,2 @@
+native allocation sweep op=batch allocations=97 sampled=74 rejected=74 recovered=0 PASS
+native allocation sweep op=trace allocations=96 sampled=74 rejected=74 recovered=0 PASS
