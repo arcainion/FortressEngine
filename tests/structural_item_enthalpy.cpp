@@ -16,6 +16,7 @@ static int item_disaster(){DFConfig c{16,16,8,2,42};World w(df_create(&c),df_des
  // introduces heat, then an externally commanded drain/cooling allows recovery.
  auto pos=n->pos(heldLanding);for(int k=0;k<20;++k)CHECK(!df_add_heat(n,pos[0],pos[1],pos[2]));CHECK(!df_add_magma(n,pos[0],pos[1],pos[2]));CHECK(itick(n)&&n->magma[heldLanding]==1&&!n->rock[heldLanding]);uint32_t heated=n->items[held].enthalpy;CHECK(heated>heldHeat&&n->items[held].uid==held+1);for(int tile:{landed,heldLanding}){auto q=n->pos(tile);while(n->magma[tile])CHECK(!df_drain_magma(n,q[0],q[1],q[2]));CHECK(cool(n,tile));}auto cp=snap(n);World r(df_load(cp.data(),cp.size()),df_destroy);CHECK(r);energy=total_heat(n);int bankTick=-1,bridgeTick=-1,done=-1;for(int t=0;t<650;++t){if(bankTick<0&&live(n,bank))bankTick=n->s.tick;if(bridgeTick<0&&infra_live(n,a,3))bridgeTick=n->s.tick;if(done<0&&n->items.size()==5)done=n->s.tick;if(bankTick>0&&bridgeTick>0&&done>0)break;CHECK(itick(n)&&itick(r.get())&&snap(n)==snap(r.get())&&total_heat(n)==energy);}for(auto& v:n->items)std::cout<<"uid="<<v.uid<<" state="<<v.state<<" type="<<v.type<<" tile="<<v.tile<<" heat="<<v.enthalpy<<"\n";std::cout<<"bank rock="<<int(n->rock[bank])<<" bank magma="<<int(n->magma[bank])<<" bank water="<<n->tiles[bank].water<<"\n";std::cout<<"fall="<<at+1<<" magma-exposed input heat="<<heated<<" bank="<<bankTick<<" bridge="<<bridgeTick<<" smelt="<<done<<" items="<<n->items.size()<<std::endl;CHECK(bankTick>at&&bridgeTick>bankTick&&done>at&&n->items.size()==5&&n->items[2].uid==3&&n->items[3].uid==4&&n->items[2].state==4&&n->items[3].state==4&&n->items[4].type==6&&n->items[4].uid==5&&checkpoint(n)&&replay(n,initial)&&write_extended_fixture(n,initial,"item_magma_industrial_disaster"));return 0;}
 static int item_basalt(){DFConfig c{16,16,8,2,42};World w(df_create(&c),df_destroy);CHECK(w);auto n=w.get();CHECK(item_modes(n));int x=10,y=10,z=4,a=n->index(x,y,z);CHECK(basin(n,x,y,z));auto initial=snap(n);CHECK(!df_journal_begin(n));for(int k=0;k<7;++k)CHECK(!df_add_magma(n,x,y,z));for(int t=0;t<200&&!n->solid(a);++t)CHECK(itick(n));CHECK(n->solid(a)&&n->rock[a]==7&&n->items.empty());uint64_t energy=total_heat(n);uint32_t t=n->temperature(a);CHECK(!df_fluid_excavate(n,x,y,z)&&!n->solid(a)&&!n->rock[a]&&!n->rockVolume&&n->items.size()==1&&n->items[0].type==1&&n->items[0].uid==1&&n->items[0].enthalpy==t&&total_heat(n)==energy&&item_audit(n)&&checkpoint(n));CHECK(replay(n,initial)&&write_extended_fixture(n,initial,"item_basalt_harvest"));std::cout<<"basalt harvested tick="<<n->s.tick<<" rock units=7 raw stone UID=1 enthalpy="<<t<<" total energy conserved\n";return 0;}
+#define FE009_TEST_FAULT_INJECTION
 #include "../src/coordinator/archived_production_session.h"
 static int item_transport(){
  using namespace fortress::coordinator;
@@ -69,7 +70,69 @@ static int item_transport(){
  CHECK(reload&&reload->exchange().snapshot()==u->exchange().snapshot());
  std::cout<<"FE-015 v117 enthalpy=777 exact escrow, reserved destination rejection, stale UID, cancellation, arrival and archive replay PASS\n";return 0;
 }
+static int item_authority(){
+ using namespace fortress::coordinator;
+ using Archive=ArchivedProductionSession;
+ DFConfig c{16,16,8,2,42};World src(df_create(&c),df_destroy),dst(df_create(&c),df_destroy);
+ CHECK(src&&dst&&item_modes(src.get())&&item_modes(dst.get()));
+ auto a=src.get(),b=dst.get();
+ CHECK(!df_designate_structural_workshop(a,4,5,5,4)&&!df_designate_structural_workshop(b,4,5,5,4));
+ int uid=-1;CHECK(!df_import_enthalpy_material(a,2,10,10,4,777,&uid)&&uid==1);
+ PhysicalExchange ex(106,42);auto x=ex.import_new(snap(a)),y=ex.import_new(snap(b));CHECK(x&&y&&ex.enroll(*x,1)==1);
+ auto p=ProductionExchange::migrate(ex.snapshot());CHECK(p);auto ps=ProductionSession::migrate(p->snapshot());CHECK(ps);
+ auto us=UnifiedProductionSession::migrate(ps->snapshot());CHECK(us);auto g=Archive::genesis(us->snapshot());CHECK(g);
+ auto u=Archive::open(g->checkpoint,g->head);CHECK(u);
+ auto energy=[&](WorldId id){auto cp=u->exchange().adapter().native_checkpoint(id);if(!cp)return UINT64_MAX;World n(df_load(cp->data(),uint32_t(cp->size())),df_destroy);return n&&item_audit(n.get())?total_heat(n.get()):UINT64_MAX;};
+ auto total=energy(*x)+energy(*y);TilePosition site{10,10,4};using Env=UnifiedProductionSession::Environment;
+ CHECK(u->depart({{106,1},1,*x,*y,site}));
+ // Water carries sensible heat: injection adds 293, drain removes
+ // the native tile temperature. At ambient the round trip is neutral.
+ CHECK(u->change_environment(*y,Env::water,site)&&energy(*x)+energy(*y)+u->reconcile()->transit_enthalpy==total+293);
+ CHECK(u->change_environment(*y,Env::drain,site)&&energy(*x)+energy(*y)+u->reconcile()->transit_enthalpy==total);
+ auto empty=u->tail();CHECK(!u->change_environment(*y,Env::drain,site)&&u->tail()==empty);
+ auto rollback=u->tail();UnifiedProductionSession::fail_publication(true);
+ CHECK(!u->change_environment(*y,Env::magma,site)&&u->tail()==rollback);
+ UnifiedProductionSession::fail_publication(false);
+ CHECK(u->change_environment(*y,Env::magma,site));
+ CHECK(energy(*x)+energy(*y)+u->reconcile()->transit_enthalpy==total+1800);
+ auto tail=u->tail();CHECK(!u->settle({106,1},TransferStage::arrived)&&u->tail()==tail);
+ CHECK(u->change_environment(*y,Env::drain_magma,site)&&u->settle({106,1},TransferStage::cancelled));
+ CHECK(u->reconcile()->transit_enthalpy==0);
+ auto sealed=u->seal();CHECK(sealed&&Archive::verify_link(g->checkpoint,g->head,*sealed));
+ // Independent structural smelting fixture and direct native differential.
+ World w(df_create(&c),df_destroy);CHECK(w&&item_modes(w.get()));auto n=w.get();
+ CHECK(!df_designate_structural_workshop(n,4,5,5,4)&&!df_queue_structural_recipe(n,5,5,4,1)&&
+       !df_supply_structural_item(n,2,10,5,4)&&!df_supply_structural_item(n,5,11,5,4));
+ PhysicalExchange exp(107,42);auto world=exp.import_new(snap(n));CHECK(world&&exp.enroll(*world,1)==1);
+ auto pp=ProductionExchange::migrate(exp.snapshot());CHECK(pp);auto ss=ProductionSession::migrate(pp->snapshot());CHECK(ss);
+ auto uu=UnifiedProductionSession::migrate(ss->snapshot());CHECK(uu);auto gg=Archive::genesis(uu->snapshot());CHECK(gg);auto ar=Archive::open(gg->checkpoint,gg->head);CHECK(ar);
+ bool released=false,complete=false;int production_tick=0;auto initial_energy=total_heat(n);
+ for(int k=0;k<300&&!complete;++k){
+   auto pre=snap(n);CHECK(itick(n)&&ar->step(*world)&&ar->exchange().adapter().native_checkpoint(*world)==std::optional<std::vector<uint8_t>>(snap(n)));
+   if(!released&&!n->smeltHeld.empty()){
+     int held=n->smeltHeld.begin()->second;auto loc=n->pos(n->items[held].tile);TilePosition at{loc[0],loc[1],loc[2]};
+     CHECK(!df_add_heat(n,at.x,at.y,at.z)&&ar->change_environment(*world,Env::heat,at));
+     CHECK(n->smeltHeld.empty()&&ar->exchange().adapter().native_checkpoint(*world)==std::optional<std::vector<uint8_t>>(snap(n)));
+     CHECK(!ar->records().back().trace.empty()&&ar->records().back().trace[0].kind==8);
+     CHECK(!df_remove_heat(n,at.x,at.y,at.z)&&ar->change_environment(*world,Env::cool,at));released=true;
+   }
+   const auto& events=ar->records().back().production;
+   if(!events.empty()){
+     World probe(df_load(pre.data(),uint32_t(pre.size())),df_destroy);CHECK(probe);int written=99;
+     CHECK(df_step_coupled_production_trace(probe.get(),nullptr,0,&written)==-2&&written==99&&snap(probe.get())==pre);
+     DFNativeProductionEvent native[3]{};CHECK(!df_step_coupled_production_trace(probe.get(),native,3,&written)&&written==3&&snap(probe.get())==snap(n));
+     CHECK(native[0].kind==6&&native[1].kind==7&&native[2].kind==7&&native[0].after_destination==(native[1].after_destination+native[2].after_destination)/2);
+     const auto& e=events.front();CHECK(events.size()==1&&e.fresh&&e.recipe==3&&e.first==1&&e.second==2&&e.output==3&&e.output_uid==3);complete=true;production_tick=e.tick;}
+ }
+ CHECK(released&&complete&&total_heat(n)==initial_energy&&ar->reconcile()->retired==2&&ar->reconcile()->live_by_material[6]==1);
+ auto seal=ar->seal();CHECK(seal&&Archive::verify_link(gg->checkpoint,gg->head,*seal));
+ auto reload=Archive::open(seal->checkpoint,seal->head);CHECK(reload&&reload->exchange().snapshot()==ar->exchange().snapshot());
+ auto forged=*seal;forged.proof[forged.proof.size()-5]^=1;size_t crc=forged.proof.size()-4;
+ detail::put(forged.proof,crc,persistence_detail::crc32(forged.proof,crc),4);
+ CHECK(!Archive::verify_link(gg->checkpoint,gg->head,forged));
+ std::cout<<"FE-016 coupled magma escrow, heat release, smelting fresh UID, energy conservation and sealed replay PASS tick="<<production_tick<<"\n";return 0;
+}
 #ifndef FE_STRUCTURAL_ITEM_NO_MAIN
-int main(int argc,char** argv){using fortress::coordinator::energy_balance;CHECK(energy_balance(UINT64_MAX,5,5,UINT64_MAX)&&!energy_balance(UINT64_MAX,6,5,0)&&!energy_balance(0,0,1,UINT64_MAX)&&energy_balance(6,0,5,1)&&!fortress::coordinator::observe_coupled_energy(nullptr));std::string m=argc>1?argv[1]:"activation";return m=="activation"?item_activation():m=="industry"?item_industry():m=="disaster"?item_disaster():m=="basalt"?item_basalt():m=="transport"?item_transport():1;}
+int main(int argc,char** argv){using fortress::coordinator::energy_balance;CHECK(energy_balance(UINT64_MAX,5,5,UINT64_MAX)&&!energy_balance(UINT64_MAX,6,5,0)&&!energy_balance(0,0,1,UINT64_MAX)&&energy_balance(6,0,5,1)&&!fortress::coordinator::observe_coupled_energy(nullptr));std::string m=argc>1?argv[1]:"activation";return m=="activation"?item_activation():m=="industry"?item_industry():m=="disaster"?item_disaster():m=="basalt"?item_basalt():m=="transport"?item_transport():m=="authority"?item_authority():1;}
 
 #endif

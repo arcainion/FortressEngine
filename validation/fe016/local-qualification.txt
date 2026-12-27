@@ -1,0 +1,36 @@
+Baseline 925ef9f8b3a1ca25359c5da4345bda6b862b1853; FE-015 run 52088838992 Linux/Windows each 26/26 and 433/433.
+GCC 14.2 C++17 -O1 -DNDEBUG direct Linux build; ABI unchanged (1), feature 235.
+Shared library SHA256: 66fbf10fbb3d07393a6acc441033fd0150e9d58166dce3d63163424a080a7abe
+native_primitives=PASS reservation_rejection=PASS journal_rejection=PASS uid_reuse=PASS
+paired_physical_transfers=40 cold_transit_reloads=10 receipts=43 native_ticks=10 final_bytes=27859
+native_consumption_tombstone=PASS in_place_material_change_rejection=PASS
+truncations=202 single_bit_cases=227 semantic_rejections=19
+FE-005 PASS checks=2467
+same_tick_epoch=2 boundary_continuity cancellation rollback and resealed forgery PASS
+native timed smelting counterpart adoption and authoritative receipt PASS
+grouped native receipt inputs=4032 canonical=4096 transfers=8 PASS
+4096-command segment rollover and replay PASS
+FE-009 PASS checks=16435
+authenticated checkpoint, cross-seal epoch, stale guard and proof tamper PASS
+native explicit and timed kit conservation, inter-world custody and staged fault rollback PASS
+wet destination, solid destination, active journal failure closed PASS
+4096-command external compaction, continuation and bounded replay PASS
+sustained kit transfer receipts=4096 archived lineage PASS
+FE-010 PASS checks=12493
+thermal timed kit production, reservation trace and energy reconciliation PASS
+thermal v21-v23 ambient custody, hot rejection, kit production, material and energy conservation, trace and archive replay PASS
+FE-012 PASS checks=246
+native thermal interruption, release, stale epoch, cross-seal reacquisition and completion PASS
+in-transit heat rejection, cooling/arrival, hydraulic commands and replay PASS
+authority request loss, acknowledgement loss, read outage, exact recovery and supersession PASS
+FE-013 PASS checks=264
+FE-014 magma intervention, blocked arrival, cancellation and replay PASS
+ALL_NATIVE_EXPORTS_PASS 323
+ADDITIVE_OVERLOAD_ABI_PASS
+CONTINUOUS_SIMULATION_PASS 10000 ticks
+NATIVE_ABI_SMOKE_PASS feature=235 abi=1 x64; command replay, array buffers, 100 checkpoint cycles, 20000 simulated ticks across paired worlds, seconds=0.753734
+RETAINED_REPLAY_PASS 433/433
+Native allocation sweep: prior ordinary batch/trace, depart/arrive, 657 sampled failure points, all rejected.
+Supplemental coupled water/drain probe on retained v116 fixture activated to v117: injected 293, ambient drain 293, empty-drain rejection and seal/reopen PASS.
+Coupled-specific exhaustive allocation and Windows/MSVC remain pending; CI workflow includes sixth structural test.
+Final structural authority/transport/activation/industry/disaster/basalt: 6/6, exit 0 (structural.txt). Native byte-differential smelting completed tick 78.

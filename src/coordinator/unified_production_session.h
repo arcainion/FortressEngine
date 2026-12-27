@@ -2,6 +2,7 @@
 // FE-009: FEP3 replay-certified successor; legacy FEP2 is an immutable anchor.
 #include "production_session.h"
 #include "native_production_trace.h"
+#include "coupled_energy.h"
 
 namespace fortress::coordinator {
 class UnifiedProductionSession {
@@ -88,12 +89,87 @@ private:
         }
         entry.native=std::move(raw);return ex.audit();
     }
-    static bool environment(PhysicalExchange& ex,WorldId w,Environment action,TilePosition at){
+    // Coupled structural completions use fresh UIDs. The native completion
+    // trace binds each input to its exact output and event-time enthalpy.
+    static bool coupled_tick(PhysicalExchange& ex,WorldId w,std::vector<ProductionEvent>& prod,std::vector<Event>& trace){
+        auto image=ex.adapter_.native_checkpoint(w);auto before=ex.adapter_.inventory(w);
+        if(!image||!coupled_material_envelope(*image)||!before||!before->stable_item_ids)return false;
+        auto raw=LocalWorldSet::native_load(*image);DFStats start{},end{};DFEconomyStats econ{};
+        if(!raw||df_get_stats(raw.get(),&start)||df_get_economy_stats(raw.get(),&econ)||start.tick==UINT32_MAX)return false;
+        auto energy=observe_coupled_energy(raw.get());if(!energy)return false;
+        trace.resize(8192);int count=-1;
+        if(df_step_coupled_production_trace(raw.get(),trace.data(),8192,&count)||count<0||count>8192)return false;
+        trace.resize(std::size_t(count));
+        auto final_energy=observe_coupled_energy(raw.get());
+        auto encoded=LocalWorldSet::native_save(raw.get());auto& entry=ex.adapter_.worlds_.at(w.value);
+        if(!final_energy||final_energy->total!=energy->total||!encoded||!coupled_material_envelope(*encoded)||
+           df_audit_logistics(raw.get())||!ex.adapter_.reconciled(entry,raw.get())||
+           df_get_stats(raw.get(),&end)||end.tick!=start.tick+1)return false;
+        entry.native=std::move(raw);
+        auto after=ex.adapter_.inventory(w);if(!after||!after->stable_item_ids)return false;
+        std::set<int> consumed,minted;
+        auto adopt=[&](const DFItem& a){
+            auto id=ProductionExchange::tracked(ex,w,a.id);if(id)return id;
+            if(ex.items_.size()>=PhysicalExchange::capacity)return std::uint64_t(0);
+            id=ex.items_.size()+1;ex.items_.emplace(id,PhysicalIdentity{id,static_cast<Material>(a.type),w,w,a.id,a.id,0,false});return id;
+        };
+        for(std::size_t n=0;n<trace.size();){
+            const auto& out=trace[n++];
+            int recipe=out.recipe==4?3:0;DFRecipe spec{};
+            if(out.kind!=6||!recipe||df_get_recipe(recipe,&spec)||out.after_type!=spec.output||
+               out.uid<=0||std::uint32_t(out.uid)<=econ.last_id||out.secondary_uid!=(spec.second?2:1)||
+               out.after_destination<0||out.after_destination>int(coupled_enthalpy_max)||
+               !minted.insert(out.uid).second||n+std::size_t(out.secondary_uid)>trace.size())return false;
+            const auto* output=ProductionExchange::lookup(*after,out.uid);
+            if(!output||output->type!=spec.output||output->quantity!=1)return false;
+            const DFItem* first=nullptr;const DFItem* second=nullptr;std::uint64_t q=0;int worker=0;
+            for(int j=0;j<out.secondary_uid;++j){
+                const auto& in=trace[n++];
+                auto* a=ProductionExchange::lookup(*before,in.uid);
+                if(in.kind!=7||in.recipe!=out.recipe||in.site!=out.site||in.tick!=out.tick||in.secondary_uid!=out.uid||
+                   in.after_destination<0||in.after_destination>int(coupled_enthalpy_max)||!a||a->quantity!=1||
+                   a->type!=in.before_type||ProductionExchange::lookup(*after,in.uid)||!consumed.insert(in.uid).second)return false;
+                if(a->type==spec.first&&!first)first=a;
+                else if(spec.second&&a->type==spec.second&&!second)second=a;
+                else return false;
+                q+=std::uint32_t(in.after_destination);
+                if(in.before_worker){if(worker&&worker!=in.before_worker)return false;worker=in.before_worker;}
+            }
+            if(!first||bool(second)!=bool(spec.second)||!worker||q/std::uint64_t(out.secondary_uid)!=std::uint64_t(out.after_destination))return false;
+            // Adopt the counterpart only when production involves enrolled stock.
+            if(!ProductionExchange::tracked(ex,w,first->id)&&(!second||!ProductionExchange::tracked(ex,w,second->id)))continue;
+            auto f=adopt(*first),t=second?adopt(*second):0;
+            if(!f||(second&&!t)||ex.items_.size()>=PhysicalExchange::capacity)return false;
+            for(auto id:{f,t})if(id){auto& i=ex.items_.at(id);i.retired=true;i.owner={};i.uid=0;}
+            auto id=ex.items_.size()+1;ex.items_.emplace(id,PhysicalIdentity{id,static_cast<Material>(spec.output),w,w,out.uid,out.uid,0,false});
+            prod.push_back({w,end.tick,recipe,worker,out.site,first->id,second?second->id:0,spec.first,spec.second,spec.output,f,t,id,out.uid,true});
+        }
+        // Fail closed on unexplained creation/consumption, including construction,
+        // nutrition, unsupported structural recipes and material mutation.
+        for(const auto& a:before->items){
+            auto* b=ProductionExchange::lookup(*after,a.id);
+            if(!b){if(!consumed.count(a.id))return false;}
+            else {
+                if(a.type!=b->type||a.quantity!=b->quantity)return false;
+                if(!ProductionExchange::claim_equal(a,*b)){
+                    if(trace.size()>=8192)return false;
+                    trace.push_back({end.tick,std::uint32_t(trace.size()),8,0,a.destination,a.id,a.type,b->type,a.state,b->state,a.worker,b->worker,a.destination,b->destination,0});
+                }
+            }
+        }
+        for(const auto& b:after->items)if(!ProductionExchange::lookup(*before,b.id)&&!minted.count(b.id))return false;
+        return ex.audit();
+    }
+    static bool environment(PhysicalExchange& ex,WorldId w,Environment action,TilePosition at,std::vector<Event>& trace){
         if(!ex.within(w,at))return false;
         auto image=ex.adapter_.native_checkpoint(w);auto before=ex.adapter_.inventory(w);
-        if(!image||!PhysicalExchange::material_envelope(*image)||!before||!before->stable_item_ids)return false;
+        if(!image||!before||!before->stable_item_ids)return false;
+        const bool coupled=coupled_material_envelope(*image);
+        if(!coupled&&!PhysicalExchange::material_envelope(*image))return false;
         auto raw=LocalWorldSet::native_load(*image);DFStats tick{};
         if(!raw||df_get_stats(raw.get(),&tick))return false;
+        std::optional<CoupledEnergy> initial;DFThermalTile tile{};
+        if(coupled){initial=observe_coupled_energy(raw.get());if(!initial||df_get_thermal_tile(raw.get(),at.x,at.y,at.z,&tile))return false;}
         int rc=-1;
         switch(action){
         case Environment::heat: rc=df_add_heat(raw.get(),at.x,at.y,at.z);break;
@@ -105,7 +181,17 @@ private:
         default:return false;
         }
         if(rc)return false;
-        auto encoded=LocalWorldSet::native_save(raw.get());if(!encoded||!PhysicalExchange::material_envelope(*encoded))return false;
+        auto encoded=LocalWorldSet::native_save(raw.get());
+        if(!encoded||(coupled?!coupled_material_envelope(*encoded):!PhysicalExchange::material_envelope(*encoded)))return false;
+        if(coupled){
+            auto e=observe_coupled_energy(raw.get());
+            const std::uint64_t added=action==Environment::heat?800:action==Environment::magma?1800:action==Environment::water?293:0;
+            const std::uint64_t removed=action==Environment::cool?800:action==Environment::drain_magma?std::uint64_t(tile.temperature)+400:action==Environment::drain?tile.temperature:0;
+            if(!e||df_audit_logistics(raw.get())||e->item_added!=initial->item_added||e->item_removed!=initial->item_removed||
+               !energy_balance(initial->total,added,removed,e->total)||
+               !energy_balance(initial->lattice_added,added,0,e->lattice_added)||
+               !energy_balance(initial->lattice_removed,removed,0,e->lattice_removed))return false;
+        }
         auto canonical=LocalWorldSet::native_load(*encoded);auto& entry=ex.adapter_.worlds_.at(w.value);DFStats after_tick{};
         if(!canonical||LocalWorldSet::native_save(canonical.get())!=encoded||!ex.adapter_.reconciled(entry,canonical.get())||
            df_get_stats(canonical.get(),&after_tick)||after_tick.tick!=tick.tick)return false;
@@ -113,7 +199,14 @@ private:
         auto after=ex.adapter_.inventory(w);
         if(!after||!after->stable_item_ids||after->items.size()!=before->items.size())return false;
         auto row=[](const DFItem& i){return std::tie(i.id,i.type,i.quantity,i.x,i.y,i.z,i.state,i.worker,i.destination);};
-        for(std::size_t i=0;i<before->items.size();++i)if(row(before->items[i])!=row(after->items[i]))return false;
+        for(std::size_t i=0;i<before->items.size();++i){
+            const auto& a=before->items[i];const auto& b=after->items[i];if(row(a)==row(b))continue;
+            // Immediate native thermal release (not a fabricated claim).
+            if(!coupled||a.id!=b.id||a.type!=b.type||a.quantity!=b.quantity||
+               (a.state!=1&&a.state!=2&&a.state!=9&&a.state!=13)||(b.state!=0&&b.state!=3)||b.worker||b.destination!=-1||
+               trace.size()>=8192)return false;
+            trace.push_back({tick.tick,std::uint32_t(trace.size()),8,0,a.destination,a.id,a.type,b.type,a.state,b.state,a.worker,b.worker,a.destination,b.destination,0});
+        }
         return ex.audit();
     }
     bool append(Record r){
@@ -129,7 +222,8 @@ private:
             break;
         case 2: // one authoritative native tick
             if(!r.world||r.a||r.b||r.c||!empty_at||
-                !ProductionExchange::tick(*next,w,r.production,endpoints,&r.trace))return false;
+                !([&]{const auto* entry=next->adapter_.find(w);std::uint64_t q=0,a=0,d=0;return entry&&!df_get_item_energy_stats(entry->native.get(),&q,&a,&d)?
+                    coupled_tick(*next,w,r.production,r.trace):ProductionExchange::tick(*next,w,r.production,endpoints,&r.trace);}()))return false;
             break;
         case 3: // depart
             if(next->depart({{state_.scope(),r.a},r.b,w,world(r.c),r.at})!=CustodyResult::accepted)return false;
@@ -154,13 +248,16 @@ private:
             if(r.world||r.a||r.b||r.c||!empty_at||!segment_||generation_==UINT64_MAX)return false;
             break;
         case 9: // native environmental change, no elapsed tick or synthetic claim
-            if(!r.world||r.a<1||r.a>6||r.b||r.c||!environment(*next,w,static_cast<Environment>(r.a),r.at))return false;
+            if(!r.world||r.a<1||r.a>6||r.b||r.c||!environment(*next,w,static_cast<Environment>(r.a),r.at,r.trace))return false;
             break;
         default:return false;
         }
         if(!next->audit()||r.trace.size()+r.production.size()>event_capacity-events_)return false;
         auto epochs=epochs_;
         for(const auto& e:r.trace){
+            // Coupled receipts certify native endpoints/completions, not ordinary
+            // construction claim tokens. They remain in the authenticated proof.
+            if(e.kind>=6)continue;
             auto& entry=epochs[{r.world,e.uid}];if(entry.value==UINT64_MAX)return false;
             ++entry.value;entry.event=e;entry.observed=true;
         }

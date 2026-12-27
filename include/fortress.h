@@ -355,6 +355,9 @@ DF_API int32_t DF_CALL df_convert_material_batch(DFWorld*,const DFMaterialConver
 /* Kind 1 claim, 2 phase, 3 release, 4 completion, 5 consumption.
    One native tick; -2 on insufficient capacity, no partial advancement. */
 DF_API int32_t DF_CALL df_step_production_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
+// FE-016: v117 completion trace. Kind 6: output/count; kind 7: input/output UID.
+// Both encode event-time item enthalpy in after_destination, not a tile.
+DF_API int32_t DF_CALL df_step_coupled_production_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 /* Cancel an exact recipe at the specified site, with release events. */
 DF_API int32_t DF_CALL df_cancel_production_trace(DFWorld*,int32_t recipe,int32_t x,int32_t y,int32_t z,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 

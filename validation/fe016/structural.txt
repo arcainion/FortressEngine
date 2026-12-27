@@ -1,0 +1,12 @@
+FE-016 coupled magma escrow, heat release, smelting fresh UID, energy conservation and sealed replay PASS tick=78
+FE-015 v117 enthalpy=777 exact escrow, reserved destination rejection, stale UID, cancellation, arrival and archive replay PASS
+initial energy=586 heated item=623 cooled=301 four malformed saves rejected
+held item UID=2 enthalpy=623 interrupted tick=4 original inputs consumed, iron UID=3 tick=83 product enthalpy=294
+uid=1 state=4 type=4 tile=1145 heat=300
+uid=2 state=4 type=4 tile=1398 heat=295
+uid=3 state=4 type=2 tile=1140 heat=0
+uid=4 state=4 type=5 tile=1140 heat=0
+uid=5 state=3 type=6 tile=1159 heat=298
+bank rock=0 bank magma=0 bank water=0
+fall=94 magma-exposed input heat=1051 bank=148 bridge=187 smelt=168 items=5
+basalt harvested tick=7 rock units=7 raw stone UID=1 enthalpy=573 total energy conserved
