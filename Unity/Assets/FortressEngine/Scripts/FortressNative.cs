@@ -58,6 +58,8 @@ namespace FortressEngine {
  [StructLayout(LayoutKind.Sequential)] public struct NativeProductionEvent {public uint tick,sequence;public int kind,recipe,site,uid,before_type,after_type,before_state,after_state,before_worker,after_worker,before_destination,after_destination,secondary_uid;}
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_extract_profile_material(IntPtr world,int uid,int type);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_import_profile_material(IntPtr world,int type,int x,int y,int z,ref int uid);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_extract_enthalpy_material(IntPtr world,int uid,int type,ref uint enthalpy);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_import_enthalpy_material(IntPtr world,int type,int x,int y,int z,uint enthalpy,ref int uid);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_convert_material_batch(IntPtr world,MaterialConversion[] units,int count,[Out] int[] outputs,int capacity);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_step_production_trace(IntPtr world,[Out] NativeProductionEvent[] events,int capacity,ref int written);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_cancel_production_trace(IntPtr world,int recipe,int x,int y,int z,[Out] NativeProductionEvent[] events,int capacity,ref int written);

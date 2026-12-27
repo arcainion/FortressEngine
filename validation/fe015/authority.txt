@@ -1,0 +1,8 @@
+thermal timed kit production, reservation trace and energy reconciliation PASS
+thermal v21-v23 ambient custody, hot rejection, kit production, material and energy conservation, trace and archive replay PASS
+FE-012 PASS checks=246
+native thermal interruption, release, stale epoch, cross-seal reacquisition and completion PASS
+in-transit heat rejection, cooling/arrival, hydraulic commands and replay PASS
+authority request loss, acknowledgement loss, read outage, exact recovery and supersession PASS
+FE-013 PASS checks=264
+FE-014 magma intervention, blocked arrival, cancellation and replay PASS

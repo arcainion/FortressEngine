@@ -16,7 +16,60 @@ static int item_disaster(){DFConfig c{16,16,8,2,42};World w(df_create(&c),df_des
  // introduces heat, then an externally commanded drain/cooling allows recovery.
  auto pos=n->pos(heldLanding);for(int k=0;k<20;++k)CHECK(!df_add_heat(n,pos[0],pos[1],pos[2]));CHECK(!df_add_magma(n,pos[0],pos[1],pos[2]));CHECK(itick(n)&&n->magma[heldLanding]==1&&!n->rock[heldLanding]);uint32_t heated=n->items[held].enthalpy;CHECK(heated>heldHeat&&n->items[held].uid==held+1);for(int tile:{landed,heldLanding}){auto q=n->pos(tile);while(n->magma[tile])CHECK(!df_drain_magma(n,q[0],q[1],q[2]));CHECK(cool(n,tile));}auto cp=snap(n);World r(df_load(cp.data(),cp.size()),df_destroy);CHECK(r);energy=total_heat(n);int bankTick=-1,bridgeTick=-1,done=-1;for(int t=0;t<650;++t){if(bankTick<0&&live(n,bank))bankTick=n->s.tick;if(bridgeTick<0&&infra_live(n,a,3))bridgeTick=n->s.tick;if(done<0&&n->items.size()==5)done=n->s.tick;if(bankTick>0&&bridgeTick>0&&done>0)break;CHECK(itick(n)&&itick(r.get())&&snap(n)==snap(r.get())&&total_heat(n)==energy);}for(auto& v:n->items)std::cout<<"uid="<<v.uid<<" state="<<v.state<<" type="<<v.type<<" tile="<<v.tile<<" heat="<<v.enthalpy<<"\n";std::cout<<"bank rock="<<int(n->rock[bank])<<" bank magma="<<int(n->magma[bank])<<" bank water="<<n->tiles[bank].water<<"\n";std::cout<<"fall="<<at+1<<" magma-exposed input heat="<<heated<<" bank="<<bankTick<<" bridge="<<bridgeTick<<" smelt="<<done<<" items="<<n->items.size()<<std::endl;CHECK(bankTick>at&&bridgeTick>bankTick&&done>at&&n->items.size()==5&&n->items[2].uid==3&&n->items[3].uid==4&&n->items[2].state==4&&n->items[3].state==4&&n->items[4].type==6&&n->items[4].uid==5&&checkpoint(n)&&replay(n,initial)&&write_extended_fixture(n,initial,"item_magma_industrial_disaster"));return 0;}
 static int item_basalt(){DFConfig c{16,16,8,2,42};World w(df_create(&c),df_destroy);CHECK(w);auto n=w.get();CHECK(item_modes(n));int x=10,y=10,z=4,a=n->index(x,y,z);CHECK(basin(n,x,y,z));auto initial=snap(n);CHECK(!df_journal_begin(n));for(int k=0;k<7;++k)CHECK(!df_add_magma(n,x,y,z));for(int t=0;t<200&&!n->solid(a);++t)CHECK(itick(n));CHECK(n->solid(a)&&n->rock[a]==7&&n->items.empty());uint64_t energy=total_heat(n);uint32_t t=n->temperature(a);CHECK(!df_fluid_excavate(n,x,y,z)&&!n->solid(a)&&!n->rock[a]&&!n->rockVolume&&n->items.size()==1&&n->items[0].type==1&&n->items[0].uid==1&&n->items[0].enthalpy==t&&total_heat(n)==energy&&item_audit(n)&&checkpoint(n));CHECK(replay(n,initial)&&write_extended_fixture(n,initial,"item_basalt_harvest"));std::cout<<"basalt harvested tick="<<n->s.tick<<" rock units=7 raw stone UID=1 enthalpy="<<t<<" total energy conserved\n";return 0;}
+#include "../src/coordinator/archived_production_session.h"
+static int item_transport(){
+ using namespace fortress::coordinator;
+ DFConfig c{16,16,8,2,42};World src(df_create(&c),df_destroy),dst(df_create(&c),df_destroy);
+ CHECK(src&&dst&&item_modes(src.get())&&item_modes(dst.get()));
+ auto a=src.get(),b=dst.get();
+ int uid=-99;uint32_t q=999;
+ CHECK(df_import_enthalpy_material(a,2,10,10,4,777,&uid)==-2&&uid==-99);
+ CHECK(!df_designate_structural_workshop(a,4,5,5,4)&&!df_designate_structural_workshop(b,4,5,5,4));
+ CHECK(!df_import_enthalpy_material(a,2,10,10,4,777,&uid)&&uid==1&&item_audit(a));
+ auto original=snap(a);
+ CHECK(df_extract_profile_material(a,1,2)==-2&&snap(a)==original);
+ CHECK(df_import_enthalpy_material(a,2,10,10,4,coupled_enthalpy_max+1,&uid)==-1&&uid==1&&snap(a)==original);
+ CHECK(!df_journal_begin(a)&&df_extract_enthalpy_material(a,1,2,&q)==-2&&q==999);
+ // Use the original non-recording checkpoint as authority.
+ src.reset(df_load(original.data(),uint32_t(original.size())));a=src.get();CHECK(a);
+ CHECK(!df_designate_structural_stockpile(b,4,4,4));
+ auto initial_b=snap(b);auto total=total_heat(a)+total_heat(b);
+ PhysicalExchange ex(105,42);auto x=ex.import_new(original),y=ex.import_new(initial_b);
+ CHECK(x&&y&&ex.enroll(*x,1)==1);
+ auto p=ProductionExchange::migrate(ex.snapshot());CHECK(p);
+ auto ps=ProductionSession::migrate(p->snapshot());CHECK(ps);
+ auto us=UnifiedProductionSession::migrate(ps->snapshot());CHECK(us);
+ auto g=ArchivedProductionSession::genesis(us->snapshot());CHECK(g);
+ auto u=ArchivedProductionSession::open(g->checkpoint,g->head);CHECK(u);
+ auto energy=[&](WorldId w){auto cp=u->exchange().adapter().native_checkpoint(w);if(!cp)return UINT64_MAX;World n(df_load(cp->data(),uint32_t(cp->size())),df_destroy);return n&&item_audit(n.get())?total_heat(n.get()):UINT64_MAX;};
+ CHECK(u->depart({{105,1},1,*x,*y,{4,4,4}}));
+ auto r=u->exchange().receipt(1);CHECK(r&&r->coupled&&r->enthalpy==777&&energy(*x)+energy(*y)+r->enthalpy==total);
+ auto transit=u->tail();auto image=u->exchange().snapshot();CHECK(image[4]==3);
+ auto restored=PhysicalExchange::restore(image);CHECK(restored&&restored->snapshot()==image);
+ CHECK(u->reconcile()&&u->reconcile()->transit_enthalpy==777);
+ // CRC-repaired malformed mode and out-of-range energy must fail decoding.
+ for(int mutation=0;mutation<2;++mutation){
+  auto bad=image;size_t pos=bad.size()-9;
+  if(!mutation)bad[pos]=2;else{++pos;detail::put(bad,pos,coupled_enthalpy_max+1,4);}
+  pos=bad.size()-4;detail::put(bad,pos,persistence_detail::crc32(bad,pos),4);
+  CHECK(!PhysicalExchange::restore(bad));
+ }
+ CHECK(!u->settle({105,1},TransferStage::arrived)&&u->tail()==transit);
+ CHECK(u->settle({105,1},TransferStage::cancelled)&&energy(*x)+energy(*y)==total);
+ CHECK(u->exchange().item(1)->uid==2&&u->reconcile()->transit_enthalpy==0);
+ CHECK(u->depart({{105,2},1,*x,*y,{10,10,4}})&&u->settle({105,2},TransferStage::arrived));
+ CHECK(energy(*x)+energy(*y)==total&&u->exchange().item(1)->uid==1&&u->reconcile()->transit_enthalpy==0);
+ auto copy=u->exchange().adapter().native_checkpoint(*y);CHECK(copy);
+ World arrived(df_load(copy->data(),uint32_t(copy->size())),df_destroy);CHECK(arrived&&item_audit(arrived.get()));
+ CHECK(!df_get_item_enthalpy(arrived.get(),1,&q)&&q==777);
+ auto before=snap(arrived.get());q=999;
+ CHECK(df_extract_enthalpy_material(arrived.get(),2,2,&q)==-2&&q==999&&snap(arrived.get())==before);
+ auto seal=u->seal();CHECK(seal&&ArchivedProductionSession::verify_link(g->checkpoint,g->head,*seal));
+ auto reload=ArchivedProductionSession::open(seal->checkpoint,seal->head);
+ CHECK(reload&&reload->exchange().snapshot()==u->exchange().snapshot());
+ std::cout<<"FE-015 v117 enthalpy=777 exact escrow, reserved destination rejection, stale UID, cancellation, arrival and archive replay PASS\n";return 0;
+}
 #ifndef FE_STRUCTURAL_ITEM_NO_MAIN
-int main(int argc,char** argv){using fortress::coordinator::energy_balance;CHECK(energy_balance(UINT64_MAX,5,5,UINT64_MAX)&&!energy_balance(UINT64_MAX,6,5,0)&&!energy_balance(0,0,1,UINT64_MAX)&&energy_balance(6,0,5,1)&&!fortress::coordinator::observe_coupled_energy(nullptr));std::string m=argc>1?argv[1]:"activation";return m=="activation"?item_activation():m=="industry"?item_industry():m=="disaster"?item_disaster():m=="basalt"?item_basalt():1;}
+int main(int argc,char** argv){using fortress::coordinator::energy_balance;CHECK(energy_balance(UINT64_MAX,5,5,UINT64_MAX)&&!energy_balance(UINT64_MAX,6,5,0)&&!energy_balance(0,0,1,UINT64_MAX)&&energy_balance(6,0,5,1)&&!fortress::coordinator::observe_coupled_energy(nullptr));std::string m=argc>1?argv[1]:"activation";return m=="activation"?item_activation():m=="industry"?item_industry():m=="disaster"?item_disaster():m=="basalt"?item_basalt():m=="transport"?item_transport():1;}
 
 #endif

@@ -26,5 +26,10 @@ inline bool material_envelope_bytes(const std::uint8_t* b,std::size_t size,bool 
     std::size_t offset=44+8*std::size_t(count);
     return offset+84+4<=size&&word(12)==size-offset-4&&word(offset)==magic&&word(offset+4)==11;
 }
+// Exact coupled structural profile; canonical native load validates the complete payload.
+inline constexpr std::uint32_t coupled_enthalpy_max=125000;
+inline bool coupled_material_envelope(const std::vector<std::uint8_t>& b) noexcept {
+    return b.size()>=224 && b[0]==0x44 && b[1]==0x46 && b[2]==0x53 && b[3]==0x46 && b[4]==117 && !b[5] && !b[6] && !b[7];
+}
 inline bool material_envelope(const std::vector<std::uint8_t>& b,bool extended=true) noexcept {return material_envelope_bytes(b.data(),b.size(),extended);}
 }

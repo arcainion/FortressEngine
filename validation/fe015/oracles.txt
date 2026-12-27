@@ -1,0 +1,18 @@
+FE-001 independent golden bytes=281 fnv1a64=3063d7236793839f PASS
+FE-002 independent V1 bytes=471 crc32=4933e190 PASS
+FE-002 independent V2 bytes=483 crc32=e6b5f5ce PASS
+FE-003 migrated.hex bytes=541 crc32=8341a164 fnv1a64=0350649d9b623c1a PASS
+FE-003 continued.hex bytes=799 crc32=7fb732ed fnv1a64=4783f61e284cc5db PASS
+FE-003 independent RNG vectors=150 PASS
+FE-003 240-command independent replay bytes=21113 fnv1a64=9ed16bad5aa3a04a PASS
+FE-004 custody.hex bytes=202 crc32=f93d9b16 PASS
+FE-004 empty_adapter.hex bytes=170 crc32=78512f36 PASS
+FE-005 empty_exchange.hex bytes=202 crc32=2144df1c PASS
+FE-005 lineage_rows.hex bytes=239 crc32=bbb5eb0e PASS
+FE-006 empty_production.hex bytes=440 crc32=2144df1c PASS
+FE-006 command_rows.hex bytes=180 crc32=8d2c4cc4 PASS
+FE-007 empty_session.hex bytes=500 crc32=2144df1c PASS
+FE-007 fresh_provenance.hex bytes=219 crc32=d07848cf PASS
+FE-009 independent FEP3 bytes=726 crc32=2144df1c PASS
+FE-010 independent FPA1 ancestry PASS segments=2 rejected=5 head=673cadadb571fcb18e58bbd875adb864e34c395441f6cafe63fda720c73f4e78
+PASS: 322 signatures, 41 sequential structures, 295 managed fields; native assertions and managed runtime checks generated.

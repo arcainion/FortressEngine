@@ -1,6 +1,7 @@
 #pragma once
 // FE-004: opt-in boundary using only the existing public native C ABI.
 #include "resource_custody.h"
+#include "material_envelope.h"
 #include "fortress.h"
 #include <memory>
 #include <set>
@@ -152,6 +153,7 @@ public:
         NativeInventory n{};n.world=w;DFEconomyStats economy{};
         if(df_get_stats(e->native.get(),&n.aggregate)!=0 || df_get_economy_stats(e->native.get(),&economy)!=0)return std::nullopt;
         n.stable_item_ids=economy.enabled!=0;
+        if(!n.stable_item_ids){std::uint64_t q=0,added=0,removed=0;if(!df_get_item_energy_stats(e->native.get(),&q,&added,&removed)){auto bytes=native_save(e->native.get());n.stable_item_ids=bytes&&coupled_material_envelope(*bytes);}}
         auto count=df_copy_items(e->native.get(),nullptr,0);
         if(count<0 || static_cast<std::size_t>(count)>native_item_capacity)return std::nullopt;
         n.items.resize(static_cast<std::size_t>(count));

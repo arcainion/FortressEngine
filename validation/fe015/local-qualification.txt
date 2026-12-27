@@ -1,0 +1,45 @@
+Compiler: GCC 14.2.0, C++17 -O1 -DNDEBUG (direct native Linux build)
+Shared library SHA256: 47575e33b6bbc401a1825de6e5871e2f02237f4a1d0b197874e72fa62898e88c
+Structural item enthalpy optimized executable: transport + activation + industry + disaster + basalt, exit 0 (see transport.txt).
+native_primitives=PASS reservation_rejection=PASS journal_rejection=PASS uid_reuse=PASS
+paired_physical_transfers=40 cold_transit_reloads=10 receipts=43 native_ticks=10 final_bytes=27859
+native_consumption_tombstone=PASS in_place_material_change_rejection=PASS
+truncations=202 single_bit_cases=227 semantic_rejections=19
+FE-005 PASS checks=2467
+recipe=1 secondary_only=0 claims=3 production_tick=43 PASS
+recipe=3 secondary_only=1 claims=4 production_tick=119 PASS
+recipe=4 secondary_only=0 claims=4 production_tick=171 PASS
+framing_truncations=440 bit_mutations=440 resealed_semantic=12 PASS
+native_cancel_release_both_inputs=PASS
+legacy_pending_migration_and_native_wall_consumption=PASS
+unsupported_recipe_atomic_rejection=PASS
+FE-006 PASS checks=5024
+framing_truncations=500 bit_mutations=500 PASS
+fresh_batch=3 outputs=3 retired=5 atomic_late_failure_and_bad_alloc=PASS archive_semantic_rejection=8
+reservation_epoch_stale_guard=PASS cancelled_inputs=2 compacted_request_duplicate_conflict_out_of_order=PASS
+overlapping_native_workshop_claims=2 completions=41,41 differential_native_bytes=PASS
+enrolled_inventory=256 fresh_outputs=64 canonical_identities=320 PASS
+command_capacity=4096 native_tick_rollover=12387 generations=2 replay_tail_ticks=100 PASS
+FE-007 PASS checks=6129
+same_tick_epoch=2 boundary_continuity cancellation rollback and resealed forgery PASS
+native timed smelting counterpart adoption and authoritative receipt PASS
+grouped native receipt inputs=4032 canonical=4096 transfers=8 PASS
+4096-command segment rollover and replay PASS
+FE-009 PASS checks=16435
+authenticated checkpoint, cross-seal epoch, stale guard and proof tamper PASS
+native explicit and timed kit conservation, inter-world custody and staged fault rollback PASS
+wet destination, solid destination, active journal failure closed PASS
+4096-command external compaction, continuation and bounded replay PASS
+sustained kit transfer receipts=4096 archived lineage PASS
+FE-010 PASS checks=12493
+ALL_NATIVE_EXPORTS_PASS 322
+ADDITIVE_OVERLOAD_ABI_PASS
+CONTINUOUS_SIMULATION_PASS 10000 ticks
+NATIVE_ABI_SMOKE_PASS feature=234 abi=1 x64; command replay, array buffers, 100 checkpoint cycles, 20000 simulated ticks across paired worlds, seconds=0.842331
+Historical replay probe completed successfully: 433 retained fixtures (exit 0).
+CI: Linux/Windows full retained corpus, allocation recovery, actual process interruption and new transport mode pending remote qualification.
+PASS stage461/fixtures/hazard_primary.initial
+PASS stage461/fixtures/hazard_primary_hold.initial
+PASS stage461/fixtures/hazard_secondary.initial
+PASS stage461/fixtures/hazard_secondary_hold.initial
+RETAINED_REPLAY_PASS 433/433

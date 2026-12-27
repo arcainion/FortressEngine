@@ -1,4 +1,4 @@
-name: FE-014 allocation recovery and persistent authority receipt qualification
+name: FE-014/015 allocation recovery, authority receipts and coupled transport qualification
 on:
   push:
     branches: [master]
@@ -67,7 +67,7 @@ jobs:
         id: build
         run: cmake --build build --target canonical_command_tests persistent_identity_tests deterministic_simulation_tests local_world_adapter_tests physical_exchange_tests production_exchange_tests production_session_tests native_production_trace_tests unified_production_session_tests unified_native_allocation_tests archived_production_session_tests durable_archive_tests environmental_archive_tests hazard_authority_tests durable_attempt_tests structural_item_enthalpy_tests production_recovery_tests item_lifecycle_tests persistence_tests replay_tests scheduling_tests structural_burial_survival_tests fortress_platform_probe --parallel 2
       - name: Contract and native tests
-        run: ctest --test-dir build --output-on-failure -R '^(fe001_canonical_command|fe002_persistent_identity|fe003_deterministic_simulation|fe004_local_world_adapter|fe005_physical_exchange|fe006_production_exchange|fe007_production_session|fe008_native_production_trace|fe009_unified_production_session|fe009_unified_native_allocation|fe010_archived_production_session|fe011_durable_archive|fe012_environmental_archive|fe013_hazard_authority|fe014_durable_attempt|structural_item_enthalpy_(activation|industry|disaster|basalt)|production_recovery|item_lifecycle|persistence|replay|scheduling|structural_burial_survival)_tests$'
+        run: ctest --test-dir build --output-on-failure -R '^(fe001_canonical_command|fe002_persistent_identity|fe003_deterministic_simulation|fe004_local_world_adapter|fe005_physical_exchange|fe006_production_exchange|fe007_production_session|fe008_native_production_trace|fe009_unified_production_session|fe009_unified_native_allocation|fe010_archived_production_session|fe011_durable_archive|fe012_environmental_archive|fe013_hazard_authority|fe014_durable_attempt|structural_item_enthalpy_(activation|industry|disaster|basalt|transport)|production_recovery|item_lifecycle|persistence|replay|scheduling|structural_burial_survival)_tests$'
       - name: External archive chain
         run: python3 validation/fe008/archive_chain.py self-test build/fe008-segment-1.fet build/fe008-segment-2.fet
       - name: Independent authenticated archive proof
@@ -106,7 +106,7 @@ jobs:
         id: build
         run: cmake --build build --config Release --target canonical_command_tests persistent_identity_tests deterministic_simulation_tests local_world_adapter_tests physical_exchange_tests production_exchange_tests production_session_tests native_production_trace_tests unified_production_session_tests unified_native_allocation_tests archived_production_session_tests durable_archive_tests environmental_archive_tests hazard_authority_tests durable_attempt_tests structural_item_enthalpy_tests production_recovery_tests item_lifecycle_tests persistence_tests replay_tests scheduling_tests structural_burial_survival_tests fortress_platform_probe --parallel 2
       - name: Contract and native tests
-        run: ctest --test-dir build -C Release --output-on-failure -R '^(fe001_canonical_command|fe002_persistent_identity|fe003_deterministic_simulation|fe004_local_world_adapter|fe005_physical_exchange|fe006_production_exchange|fe007_production_session|fe008_native_production_trace|fe009_unified_production_session|fe009_unified_native_allocation|fe010_archived_production_session|fe011_durable_archive|fe012_environmental_archive|fe013_hazard_authority|fe014_durable_attempt|structural_item_enthalpy_(activation|industry|disaster|basalt)|production_recovery|item_lifecycle|persistence|replay|scheduling|structural_burial_survival)_tests$'
+        run: ctest --test-dir build -C Release --output-on-failure -R '^(fe001_canonical_command|fe002_persistent_identity|fe003_deterministic_simulation|fe004_local_world_adapter|fe005_physical_exchange|fe006_production_exchange|fe007_production_session|fe008_native_production_trace|fe009_unified_production_session|fe009_unified_native_allocation|fe010_archived_production_session|fe011_durable_archive|fe012_environmental_archive|fe013_hazard_authority|fe014_durable_attempt|structural_item_enthalpy_(activation|industry|disaster|basalt|transport)|production_recovery|item_lifecycle|persistence|replay|scheduling|structural_burial_survival)_tests$'
       - name: External archive chain
         run: python validation/fe008/archive_chain.py self-test build/fe008-segment-1.fet build/fe008-segment-2.fet
       - name: Independent authenticated archive proof
