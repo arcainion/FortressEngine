@@ -95,7 +95,7 @@ static void wet(){
  DFTile tile{};CHECK(!df_get_tile(restored.get(),4,4,1,&tile)&&tile.water==1);
  CHECK(Archive::restore(first->checkpoint,first->head,u->tail()));auto seal=u->seal();CHECK(seal&&Archive::verify_link(first->checkpoint,first->head,*seal));
  NativeWorld thermal(df_create(&cfg));CHECK(thermal);CHECK(!df_enable_unrestricted_hydrology(thermal.get())&&!df_enable_populated_thermal(thermal.get())&&!df_designate_stockpile(thermal.get(),1,1,1)&&!df_enable_physical_nutrition(thermal.get())&&!df_enable_long_horizon(thermal.get()));
- auto hot=save(thermal.get());sentinel=-8;CHECK(df_import_profile_material(thermal.get(),4,5,5,1,&sentinel)==-2&&sentinel==-8&&save(thermal.get())==hot);
+ CHECK(!df_add_heat(thermal.get(),5,5,1));auto hot=save(thermal.get());sentinel=-8;CHECK(df_import_profile_material(thermal.get(),4,5,5,1,&sentinel)==-2&&sentinel==-8&&save(thermal.get())==hot);
  std::cout<<"populated hydrology production, wet rejection and cancellation, dry delivery, water preservation PASS\n";
 }
 int main(int argc,char** argv){

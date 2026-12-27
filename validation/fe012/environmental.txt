@@ -1,0 +1,3 @@
+thermal timed kit production, reservation trace and energy reconciliation PASS
+thermal v21-v23 ambient custody, hot rejection, kit production, material and energy conservation, trace and archive replay PASS
+FE-012 PASS checks=246

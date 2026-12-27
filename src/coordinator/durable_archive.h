@@ -28,14 +28,25 @@ public:
         std::uint64_t revision{};
         Digest checkpoint{},tail{};
         bool operator==(const Head& h)const{return revision==h.revision&&checkpoint==h.checkpoint&&tail==h.tail;}
+        bool operator!=(const Head& h)const{return !(*this==h);}
     };
     enum class Result {committed,conflict,rejected,indeterminate};
+    // Service contract: read is linearizable; CAS must durably establish
+    // exactly revision+1 or return false without modification. Operational
+    // ambiguity must throw. The service is independent of the data store.
+    class Authority {
+    public:
+        virtual ~Authority()=default;
+        virtual std::optional<Head> read()const=0;
+        virtual bool compare_exchange(const std::optional<Head>& expected,const Head& next)=0;
+    };
     // Hook models interruption immediately following a durable object publication.
     enum class Stage {checkpoint,proof,tail,before_head,after_head};
     using Hook=void(*)(Stage);
 private:
     Path data_,authority_;
     Hook hook_{};
+    Authority* external_{};
     static constexpr std::size_t max_object=256u*1024u*1024u;
     static void require(bool ok){if(!ok)throw std::runtime_error("archive storage failure");}
     static std::string hex(const Digest& d){
@@ -111,12 +122,12 @@ private:
         Bytes b{'F','P','H','1'};for(unsigned i=0;i<8;++i)b.push_back(std::uint8_t(h.revision>>(8*i)));
         b.insert(b.end(),h.checkpoint.begin(),h.checkpoint.end());b.insert(b.end(),h.tail.begin(),h.tail.end());return b;
     }
-    std::optional<Head> current()const{
-        auto p=authority_/"head";if(!std::filesystem::exists(p))return std::nullopt;
+    static std::optional<Head> read_head(const Path& p){if(!std::filesystem::exists(p))return std::nullopt;
         auto b=read(p,76);require(b.size()==76&&b[0]=='F'&&b[1]=='P'&&b[2]=='H'&&b[3]=='1');
         Head h;for(unsigned i=0;i<8;++i)h.revision|=std::uint64_t(b[4+i])<<(8*i);
         require(h.revision>0);std::copy_n(b.begin()+12,32,h.checkpoint.begin());std::copy_n(b.begin()+44,32,h.tail.begin());return h;
     }
+    std::optional<Head> current()const{return external_?external_->read():read_head(authority_/"head");}
     // Both tails are canonical replay images. Compare the complete command
     // and receipt prefix, excluding the mutable final ledger and CRC.
     static bool extends(const Bytes& old,const Bytes& next){
@@ -127,19 +138,41 @@ private:
         return end<new_end&&std::equal(old.begin()+20,old.begin()+static_cast<std::ptrdiff_t>(end),next.begin()+20);
     }
     void phase(Stage s){if(hook_)hook_(s);}
-    void publish(const Head& h){phase(Stage::before_head);write_atomic(authority_/"head",encode(h));phase(Stage::after_head);}
+    bool publish(const std::optional<Head>& expected,const Head& h){
+        phase(Stage::before_head);
+        if(external_){if(!external_->compare_exchange(expected,h))return false;}
+        else write_atomic(authority_/"head",encode(h));
+        phase(Stage::after_head);return true;
+    }
     std::optional<ArchivedProductionSession> restore_head(const Head& h)const{
         return ArchivedProductionSession::restore(get(h.checkpoint),h.checkpoint,get(h.tail));
     }
 public:
+    // Local independent service adapter. Place this directory on separately
+    // protected storage; rolling it back defeats its trust, just as rolling
+    // back a remote monotonic service would. No data/local-head fallback.
+    class FileAuthority final:public Authority {
+        Path root_;
+    public:
+        explicit FileAuthority(Path root):root_(std::move(root)){}
+        std::optional<Head> read()const override{Lock lock(root_/"lock");return read_head(root_/"head");}
+        bool compare_exchange(const std::optional<Head>& expected,const Head& next) override{
+            Lock lock(root_/"lock");auto h=read_head(root_/"head");
+            if(h!=expected)return false;
+            if((h&&h->revision==UINT64_MAX)||next.revision!=(h?h->revision+1:1))return false;
+            write_atomic(root_/"head",encode(next));return true;
+        }
+    };
     DurableArchive(Path data,Path authority,Hook hook=nullptr):data_(std::move(data)),authority_(std::move(authority)),hook_(hook){}
+    DurableArchive(Path data,Path local_lock,Authority& external,Hook hook=nullptr):
+        data_(std::move(data)),authority_(std::move(local_lock)),hook_(hook),external_(&external){}
     // Only a trusted, separately provisioned head directory may establish genesis.
     Result initialize(const Seal& first){
         try{Lock lock(authority_/"lock");if(current())return Result::conflict;
             if(!ArchivedProductionSession::verify_genesis(first))return Result::rejected;
             auto s=ArchivedProductionSession::open(first.checkpoint,first.head);if(!s)return Result::rejected;
             store(first.checkpoint);phase(Stage::checkpoint);store(first.proof);phase(Stage::proof);
-            auto tail=store(s->tail());phase(Stage::tail);publish({1,first.head,tail});return Result::committed;
+            auto tail=store(s->tail());phase(Stage::tail);return publish(std::nullopt,{1,first.head,tail})?Result::committed:Result::conflict;
         }catch(...){return Result::indeterminate;}
     }
     std::optional<Head> head()const{try{Lock lock(authority_/"lock");return current();}catch(...){return std::nullopt;}}
@@ -155,7 +188,7 @@ public:
             auto s=restore_head(*h);if(!s)return Result::rejected;
             auto before=s->tail();if(!command(*s))return Result::rejected;
             auto candidate=s->tail();if(!extends(before,candidate)||!ArchivedProductionSession::restore(get(h->checkpoint),h->checkpoint,candidate))return Result::rejected;
-            auto tail=store(candidate);phase(Stage::tail);publish({h->revision+1,h->checkpoint,tail});return Result::committed;
+            auto tail=store(candidate);phase(Stage::tail);return publish(h,{h->revision+1,h->checkpoint,tail})?Result::committed:Result::conflict;
         }catch(...){return Result::indeterminate;}
     }
     Result seal(const Head& expected){
@@ -165,7 +198,7 @@ public:
             if(!next||!ArchivedProductionSession::verify_link(get(h->checkpoint),h->checkpoint,*next))return Result::rejected;
             auto cold=ArchivedProductionSession::open(next->checkpoint,next->head);if(!cold)return Result::rejected;
             store(next->checkpoint);phase(Stage::checkpoint);store(next->proof);phase(Stage::proof);
-            auto tail=store(cold->tail());phase(Stage::tail);publish({h->revision+1,next->head,tail});return Result::committed;
+            auto tail=store(cold->tail());phase(Stage::tail);return publish(h,{h->revision+1,next->head,tail})?Result::committed:Result::conflict;
         }catch(...){return Result::indeterminate;}
     }
 };

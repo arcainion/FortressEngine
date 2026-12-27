@@ -1,0 +1,1 @@
+FE-012 independent authority PASS revision=5 seal_exits=5 append_exits=3 archive_CAS_winners=1 direct_authority_CAS_winners=1 stale_local_head_rejected missing_object_fail_closed thermal_material_energy_recovery=PASS

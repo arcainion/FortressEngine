@@ -4,14 +4,37 @@
 #include <limits>
 #include <cstdio>
 #include <exception>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <dbghelp.h>
+#endif
 namespace fault {
  constexpr size_t off=std::numeric_limits<size_t>::max();
  extern size_t countdown,calls;
  extern bool fired;
+#ifdef _WIN32
+ extern void* frames[48];extern unsigned frame_count;
+#endif
 }
 static size_t last_index=0;
 static const char* last_op="startup";
-static void termination(){std::fprintf(stderr,"TERMINATE operation=%s injection=%zu fired=%d\n",last_op,last_index,int(fault::fired));std::fflush(stderr);std::abort();}
+static void termination(){std::fprintf(stderr,"TERMINATE operation=%s injection=%zu fired=%d\n",last_op,last_index,int(fault::fired));std::fflush(stderr);
+#ifdef _WIN32
+ fault::countdown=fault::off;HANDLE process=GetCurrentProcess();
+ SymSetOptions(SYMOPT_LOAD_LINES|SYMOPT_UNDNAME|SYMOPT_DEFERRED_LOADS);
+ const bool symbols=SymInitialize(process,nullptr,TRUE)!=FALSE;
+ for(unsigned i=0;i<fault::frame_count;++i){
+  alignas(SYMBOL_INFO) unsigned char buffer[sizeof(SYMBOL_INFO)+MAX_SYM_NAME]{};auto info=reinterpret_cast<SYMBOL_INFO*>(buffer);info->SizeOfStruct=sizeof(SYMBOL_INFO);info->MaxNameLen=MAX_SYM_NAME;
+  DWORD64 address=reinterpret_cast<DWORD64>(fault::frames[i]),displacement=0;IMAGEHLP_LINE64 line{};line.SizeOfStruct=sizeof(line);DWORD offset=0;
+  bool named=symbols&&SymFromAddr(process,address,&displacement,info);bool located=symbols&&SymGetLineFromAddr64(process,address,&offset,&line);
+  std::fprintf(stderr,"ALLOCATION_FRAME %u %p %s %s:%lu\n",i,fault::frames[i],named?info->Name:"?",located?line.FileName:"?",located?line.LineNumber:0);
+ }
+ if(symbols)SymCleanup(process);
+#endif
+ std::fflush(stderr);std::abort();}
 #include "../src/engine.cpp"
 #include "../src/coordinator/unified_production_session.h"
 #define CHECK(x) do{if(!(x)){std::fprintf(stderr,"FAIL %d %s\n",__LINE__,#x);std::abort();}}while(false)

@@ -339,7 +339,8 @@ DF_API int32_t DF_CALL df_copy_items(const DFWorld*,DFItem*,int32_t);
    authoritative world and output UID remain unchanged. Caller owns transfer custody. */
 DF_API int32_t DF_CALL df_extract_loose_material(DFWorld*,int32_t uid,int32_t type);
 DF_API int32_t DF_CALL df_import_loose_material(DFWorld*,int32_t type,int32_t x,int32_t y,int32_t z,int32_t* uid);
-/* FE-011 opt-in: base v11, geological v12 and populated hydrology v14-v16 wrapping v11.
+/* FE-012 opt-in: base v11, geological v12, populated hydrology v14-v16 and thermal v21-v23 wrapping v16/v11.
+   Profile material exchange and explicit batches require dry ambient sites.
    Atomic failure leaves the world and output buffers unchanged. */
 typedef struct {int32_t recipe,first_uid,second_uid,x,y,z;} DFMaterialConversion;
 typedef struct {uint32_t tick,sequence;int32_t kind,recipe,site,uid,before_type,after_type,before_state,after_state,before_worker,after_worker,before_destination,after_destination,secondary_uid;} DFNativeProductionEvent;
