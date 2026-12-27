@@ -1,4 +1,5 @@
 #pragma once
+#include "material_envelope.h"
 // FE-008: independently replayed native construction trace segments.
 #include "local_world_adapter.h"
 #include <array>
@@ -35,8 +36,7 @@ private:
         return static_cast<std::int32_t>(v<=INT32_MAX?std::int64_t(v):std::int64_t(v)-INT64_C(4294967296));
     }
     static bool envelope(const Bytes& b) {
-        return b.size()>=28&&b.size()<=max_image&&word(b,0)==0x46534644&&
-            (word(b,4)==11||(word(b,4)==12&&word(b,8)==1&&word(b,12)==b.size()-20&&word(b,16)==0x46534644&&word(b,20)==11));
+        return b.size()<=max_image&&material_envelope(b);
     }
     static std::optional<Bytes> save(const DFWorld* w) {
         std::uint32_t n=0;if(!w||df_save_size(w,&n)||n>max_image)return std::nullopt;

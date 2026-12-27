@@ -92,10 +92,10 @@ static void transfers(unsigned count){
 static void hazards(){
  DFConfig c{12,12,3,0,42};NativeWorld wet(df_create(&c));CHECK(wet);
  CHECK(!df_enable_populated_hydrology(wet.get())&&!df_designate_stockpile(wet.get(),1,1,1)&&!df_enable_physical_nutrition(wet.get())&&!df_enable_long_horizon(wet.get()));
- auto before=save(wet.get());int uid=-7;CHECK(df_import_profile_material(wet.get(),4,3,3,1,&uid)==-2&&uid==-7&&save(wet.get())==before);
+ CHECK(!df_add_water(wet.get(),3,3,1));auto before=save(wet.get());int uid=-7;CHECK(df_import_profile_material(wet.get(),4,3,3,1,&uid)==-2&&uid==-7&&save(wet.get())==before);
  auto dry=fixture();CHECK(add(dry.get(),3)==1&&add(dry.get(),3)==2);before=save(dry.get());
  DFMaterialConversion bad{2,1,2,3,3,0};int out=-9;CHECK(df_convert_material_batch(dry.get(),&bad,1,&out,1)==-2&&out==-9&&save(dry.get())==before);
  CHECK(!df_journal_begin(dry.get()));bad.z=1;CHECK(df_convert_material_batch(dry.get(),&bad,1,&out,1)==-2&&out==-9&&save(dry.get())==before);
- std::cout<<"unsupported hydrology, solid destination, active journal failure closed PASS\n";
+ std::cout<<"wet destination, solid destination, active journal failure closed PASS\n";
 }
-int main(int argc,char** argv){sha();epochs(argc>1?argv[1]:nullptr);kit();hazards();bounded();transfers(argc>2&&std::string(argv[2])=="--capacity"?4096:128);std::cout<<"FE-010 PASS checks="<<checks<<"\n";}
+int main(int argc,char** argv){sha();epochs(argc>1?argv[1]:nullptr);kit();hazards();bounded();transfers(argc>2&&std::string(argv[2])=="--capacity"?4096:128);std::cout<<"FE-010 PASS checks="<<checks<<"\n";return 0;}

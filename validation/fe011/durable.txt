@@ -1,0 +1,5 @@
+durable CAS, confirmed-tail rejection, five seal interruption points, four generations and tamper PASS
+all three populated hydrology envelope versions PASS
+populated hydrology production, wet rejection and cancellation, dry delivery, water preservation PASS
+FE-011 PASS checks=153
+FE-011 independent FPH1 ancestry PASS revision=12 checkpoints=5 tail_commands=2

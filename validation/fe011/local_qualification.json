@@ -1,0 +1,7 @@
+{
+  "iteration":"FE-011 / A03.8",
+  "parent":"41f9f7d5ae3d2753ac4f808d418daf2cb9aa8b80",
+  "native_build":{"compiler":"GCC 14.2","flags":"-std=c++17 -O1 -DNDEBUG","method":"direct shared build","sha256":"57c78df4ce06108bb2890fc7bf1455b7cf2fffe1b817e8d36b22e26d4181a7db"},
+  "local":{"durable_checks":153,"ubsan_checks":153,"retained_native_replays":433,"retained_native_replay_total":433,"allocation_sampled":252,"allocation_rejections":252,"native_batch_trace_rejections":148,"multiworld_rejections":104,"archive_checkpoints":5,"archive_revision":12,"process_exit_points":5,"concurrent_writers":2,"winning_writers":1,"hydrology_envelopes":[14,15,16],"fe001_through_fe010":"pass","fe009_checks":16435,"fe010_checks":12493,"selected_native_regressions":6,"abi_exports":320,"abi_structures":41,"abi_managed_fields":295},
+  "scope":{"ubsan":"coordinator and test translation unit","windows":"pending optimized CI","unity":"not executed locally","power_loss":"not qualified","thermal_structural_wrappers":"rejected"}
+}

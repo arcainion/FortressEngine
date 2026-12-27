@@ -1,4 +1,5 @@
 #pragma once
+#include "material_envelope.h"
 // FE-005: physical exchange owns the local-world adapter and its item lineage.
 #include "local_world_adapter.h"
 
@@ -48,9 +49,7 @@ class PhysicalExchange {
                p.x<c.width && p.y<c.height && p.z<c.levels;
     }
     static bool material_envelope(const std::vector<std::uint8_t>& b) noexcept {
-        auto word=[&](std::size_t p){return std::uint32_t(b[p])|(std::uint32_t(b[p+1])<<8)|(std::uint32_t(b[p+2])<<16)|(std::uint32_t(b[p+3])<<24);};
-        return b.size()>=8&&word(0)==0x46534644&&(word(4)==11||
-            (b.size()>=28&&word(4)==12&&word(8)==1&&word(12)==b.size()-20&&word(16)==0x46534644&&word(20)==11));
+        return fortress::coordinator::material_envelope(b);
     }
     bool supported(WorldId w) const {
         auto bytes=adapter_.native_checkpoint(w);return bytes && material_envelope(*bytes);

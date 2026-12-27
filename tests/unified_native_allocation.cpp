@@ -3,26 +3,17 @@
 #include <new>
 #include <limits>
 #include <cstdio>
+#include <exception>
 namespace fault {
  constexpr size_t off=std::numeric_limits<size_t>::max();
- static size_t countdown=off,calls=0;
- static bool fired=false;
- void* allocate(size_t n){
-  ++calls;if(countdown!=off){if(!countdown){countdown=off;fired=true;throw std::bad_alloc();}--countdown;}
-  if(auto p=std::malloc(n?n:1))return p;throw std::bad_alloc();
- }
+ extern size_t countdown,calls;
+ extern bool fired;
 }
-void* operator new(size_t n){return fault::allocate(n);}
-void* operator new[](size_t n){return fault::allocate(n);}
-void operator delete(void* p)noexcept{std::free(p);}
-void operator delete[](void* p)noexcept{std::free(p);}
-void operator delete(void* p,size_t)noexcept{std::free(p);}
-void operator delete[](void* p,size_t)noexcept{std::free(p);}
-void* operator new(size_t n,const std::nothrow_t&)noexcept{try{return fault::allocate(n);}catch(...){return nullptr;}}
-void* operator new[](size_t n,const std::nothrow_t&)noexcept{try{return fault::allocate(n);}catch(...){return nullptr;}}
-void operator delete(void* p,const std::nothrow_t&)noexcept{std::free(p);}
-void operator delete[](void* p,const std::nothrow_t&)noexcept{std::free(p);}
+static size_t last_index=0;
+static const char* last_op="startup";
+static void termination(){std::fprintf(stderr,"TERMINATE operation=%s injection=%zu fired=%d\n",last_op,last_index,int(fault::fired));std::fflush(stderr);std::abort();}
 #include "../src/engine.cpp"
+#include "../src/coordinator/unified_production_session.h"
 #define CHECK(x) do{if(!(x)){std::fprintf(stderr,"FAIL %d %s\n",__LINE__,#x);std::abort();}}while(false)
 using Bytes=std::vector<uint8_t>;
 static Bytes save(DFWorld* w){uint32_t n=0;CHECK(!df_save_size(w,&n));Bytes b(n);CHECK(!df_save(w,b.data(),n));return b;}
@@ -52,7 +43,7 @@ static void sweep(bool trace){
  size_t failed=0,success=0;
  for(auto index:positions){
   auto candidate=load(before);int output=-123;DFNativeProductionEvent rows[8]{};std::memset(rows,0xa5,sizeof(rows));unsigned char sentinel[sizeof(rows)];std::memcpy(sentinel,rows,sizeof(rows));
-  fault::fired=false;fault::countdown=index;int rc=invoke(candidate.get(),output,rows);fault::countdown=fault::off;
+  last_op=trace?"trace":"batch";last_index=index;fault::fired=false;fault::countdown=index;int rc=invoke(candidate.get(),output,rows);fault::countdown=fault::off;
   CHECK(fault::fired);
   if(rc){++failed;CHECK(output==-123&&std::memcmp(rows,sentinel,sizeof(rows))==0&&save(candidate.get())==before);
    CHECK(!invoke(candidate.get(),output,rows)&&output==expected&&save(candidate.get())==after);
@@ -61,4 +52,26 @@ static void sweep(bool trace){
  }
  CHECK(failed>0);std::printf("native allocation sweep op=%s allocations=%zu sampled=%zu rejected=%zu recovered=%zu PASS\n",trace?"trace":"batch",allocations,positions.size(),failed,success);
 }
-int main(){sweep(false);sweep(true);}
+static void multiworld(){
+ using namespace fortress::coordinator;
+ DFConfig cfg{12,12,3,0,42};NativeWorld a(df_create(&cfg)),b(df_create(&cfg));CHECK(a&&b);
+ for(auto* w:{a.get(),b.get()})CHECK(!df_designate_stockpile(w,1,1,1)&&!df_enable_physical_nutrition(w)&&!df_enable_long_horizon(w));
+ int uid=-1;CHECK(!df_import_profile_material(a.get(),4,3,3,1,&uid)&&uid==1);
+ PhysicalExchange e(71,42);auto source=e.import_new(save(a.get())),target=e.import_new(save(b.get()));CHECK(source&&target&&e.enroll(*source,uid)==1);
+ auto p=ProductionExchange::migrate(e.snapshot());CHECK(p);auto l=ProductionSession::migrate(p->snapshot());CHECK(l);auto u=UnifiedProductionSession::migrate(l->snapshot());CHECK(u);
+ for(bool arrival:{false,true}){
+  auto prior=u->snapshot();auto invoke=[&](UnifiedProductionSession& s){return arrival?s.settle({71,1},TransferStage::arrived):s.depart({{71,1},1,*source,*target,{4,4,1}});};
+  auto start=fault::calls;CHECK(invoke(*u));auto n=fault::calls-start;auto expected=u->snapshot();CHECK(n>0);
+  // Retain first/last and evenly distributed allocations, including native
+  // extraction/import and coordinator reconciliation; never skip a fired fault.
+  std::set<size_t> indices;for(size_t i=0;i<std::min(size_t(12),n);++i){indices.insert(i);indices.insert(n-1-i);}for(size_t i=0;i<32;++i)indices.insert(i*(n-1)/31);
+  size_t failed=0,success=0;
+  for(auto index:indices){auto candidate=UnifiedProductionSession::restore(prior);CHECK(candidate);last_op=arrival?"arrive":"depart";last_index=index;
+   fault::fired=false;fault::countdown=index;bool rc=invoke(*candidate);fault::countdown=fault::off;CHECK(fault::fired);
+   if(!rc){++failed;CHECK(candidate->snapshot()==prior);CHECK(invoke(*candidate));}else ++success;
+   CHECK(candidate->snapshot()==expected);
+  }
+  CHECK(failed>0);std::printf("multiworld allocation op=%s allocations=%zu sampled=%zu rejected=%zu recovered=%zu PASS\n",arrival?"arrive":"depart",n,indices.size(),failed,success);
+ }
+}
+int main(){std::set_terminate(termination);sweep(false);sweep(true);multiworld();return 0;}

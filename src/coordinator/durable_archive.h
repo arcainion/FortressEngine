@@ -1,0 +1,172 @@
+#pragma once
+// FE-011: content-addressed immutable objects, separate trusted CAS head.
+// Directory paths must be provisioned by the caller on trusted local storage.
+#include "archived_production_session.h"
+#include <filesystem>
+#include <fstream>
+#include <system_error>
+#include <cerrno>
+#include <cstdio>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#else
+#include <fcntl.h>
+#include <unistd.h>
+#include <sys/file.h>
+#endif
+namespace fortress::coordinator {
+class DurableArchive {
+public:
+    using Bytes=ArchivedProductionSession::Bytes;
+    using Seal=ArchivedProductionSession::Seal;
+    using Path=std::filesystem::path;
+    using Digest=ArchiveDigest;
+    struct Head {
+        std::uint64_t revision{};
+        Digest checkpoint{},tail{};
+        bool operator==(const Head& h)const{return revision==h.revision&&checkpoint==h.checkpoint&&tail==h.tail;}
+    };
+    enum class Result {committed,conflict,rejected,indeterminate};
+    // Hook models interruption immediately following a durable object publication.
+    enum class Stage {checkpoint,proof,tail,before_head,after_head};
+    using Hook=void(*)(Stage);
+private:
+    Path data_,authority_;
+    Hook hook_{};
+    static constexpr std::size_t max_object=256u*1024u*1024u;
+    static void require(bool ok){if(!ok)throw std::runtime_error("archive storage failure");}
+    static std::string hex(const Digest& d){
+        static constexpr char chars[]="0123456789abcdef";std::string s;
+        for(auto b:d){s+=chars[b>>4];s+=chars[b&15];}return s;
+    }
+    struct Lock {
+#ifdef _WIN32
+        HANDLE h=INVALID_HANDLE_VALUE;OVERLAPPED o{};
+        explicit Lock(const Path& p){
+            h=CreateFileW(p.c_str(),GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,nullptr,OPEN_ALWAYS,FILE_ATTRIBUTE_NORMAL,nullptr);
+            if(h==INVALID_HANDLE_VALUE)throw std::runtime_error("lock open");
+            if(!LockFileEx(h,LOCKFILE_EXCLUSIVE_LOCK,0,1,0,&o)){CloseHandle(h);throw std::runtime_error("lock acquire");}
+        }
+        ~Lock(){UnlockFileEx(h,0,1,0,&o);CloseHandle(h);}
+#else
+        int fd=-1;
+        explicit Lock(const Path& p){
+            fd=::open(p.c_str(),O_CREAT|O_RDWR,0600);
+            if(fd<0)throw std::runtime_error("lock open");
+            if(::flock(fd,LOCK_EX)){::close(fd);throw std::runtime_error("lock acquire");}
+        }
+        ~Lock(){::close(fd);}
+#endif
+        Lock(const Lock&)=delete;Lock& operator=(const Lock&)=delete;
+    };
+    static void sync_dir(const Path& p){
+#ifndef _WIN32
+        int fd=::open(p.c_str(),O_RDONLY|O_DIRECTORY);require(fd>=0);
+        int rc=::fsync(fd);::close(fd);require(rc==0);
+#else
+        // MoveFileExW WRITE_THROUGH is the Windows publication barrier.
+        (void)p;
+#endif
+    }
+    static void write_atomic(const Path& p,const Bytes& bytes){
+        // Caller holds the authority lock; orphan temporaries are never read.
+        Path temp=p;temp+=".pending";
+#ifdef _WIN32
+        HANDLE h=CreateFileW(temp.c_str(),GENERIC_WRITE,0,nullptr,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,nullptr);
+        require(h!=INVALID_HANDLE_VALUE);
+        bool ok=true;std::size_t pos=0;
+        while(pos<bytes.size()){DWORD n=0,want=DWORD(std::min<std::size_t>(bytes.size()-pos,1u<<20));
+            if(!WriteFile(h,bytes.data()+pos,want,&n,nullptr)||!n){ok=false;break;}pos+=n;}
+        if(ok)ok=FlushFileBuffers(h)!=0;
+        if(!CloseHandle(h))ok=false;require(ok);
+        require(MoveFileExW(temp.c_str(),p.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)!=0);
+#else
+        int fd=::open(temp.c_str(),O_WRONLY|O_CREAT|O_TRUNC,0600);require(fd>=0);
+        bool ok=true;std::size_t pos=0;
+        while(pos<bytes.size()){auto n=::write(fd,bytes.data()+pos,std::min<std::size_t>(bytes.size()-pos,1u<<20));
+            if(n<0&&errno==EINTR)continue;if(n<=0){ok=false;break;}pos+=std::size_t(n);}
+        if(ok)ok=::fsync(fd)==0;
+        if(::close(fd))ok=false;require(ok);
+        require(::rename(temp.c_str(),p.c_str())==0);sync_dir(p.parent_path());
+#endif
+    }
+    static Bytes read(const Path& p,std::size_t limit=max_object){
+        auto n=std::filesystem::file_size(p);require(n<=limit);
+        Bytes bytes(static_cast<std::size_t>(n));std::ifstream f(p,std::ios::binary);
+        require(bool(f));if(n)require(bool(f.read(reinterpret_cast<char*>(bytes.data()),static_cast<std::streamsize>(n))));
+        require(f.peek()==std::char_traits<char>::eof()&&!f.bad());return bytes;
+    }
+    Path object(const Digest& d)const{return data_/hex(d);}
+    Bytes get(const Digest& d)const{auto b=read(object(d));require(archive_sha256(b)==d);return b;}
+    Digest store(const Bytes& b){
+        require(b.size()<=max_object);auto d=archive_sha256(b);auto p=object(d);
+        if(std::filesystem::exists(p)){require(get(d)==b);sync_dir(data_);}
+        else write_atomic(p,b);
+        return d;
+    }
+    static Bytes encode(const Head& h){
+        Bytes b{'F','P','H','1'};for(unsigned i=0;i<8;++i)b.push_back(std::uint8_t(h.revision>>(8*i)));
+        b.insert(b.end(),h.checkpoint.begin(),h.checkpoint.end());b.insert(b.end(),h.tail.begin(),h.tail.end());return b;
+    }
+    std::optional<Head> current()const{
+        auto p=authority_/"head";if(!std::filesystem::exists(p))return std::nullopt;
+        auto b=read(p,76);require(b.size()==76&&b[0]=='F'&&b[1]=='P'&&b[2]=='H'&&b[3]=='1');
+        Head h;for(unsigned i=0;i<8;++i)h.revision|=std::uint64_t(b[4+i])<<(8*i);
+        require(h.revision>0);std::copy_n(b.begin()+12,32,h.checkpoint.begin());std::copy_n(b.begin()+44,32,h.tail.begin());return h;
+    }
+    // Both tails are canonical replay images. Compare the complete command
+    // and receipt prefix, excluding the mutable final ledger and CRC.
+    static bool extends(const Bytes& old,const Bytes& next){
+        auto word=[](const Bytes& b,std::size_t p){std::size_t at=p;return detail::get(b,at,4);};
+        if(old.size()<56||next.size()<56||word(old,8)!=32||word(next,8)!=32||
+            word(next,16)!=word(old,16)+1||word(old,12)>old.size()-56||word(next,12)>next.size()-56)return false;
+        auto end=old.size()-4-word(old,12),new_end=next.size()-4-word(next,12);
+        return end<new_end&&std::equal(old.begin()+20,old.begin()+static_cast<std::ptrdiff_t>(end),next.begin()+20);
+    }
+    void phase(Stage s){if(hook_)hook_(s);}
+    void publish(const Head& h){phase(Stage::before_head);write_atomic(authority_/"head",encode(h));phase(Stage::after_head);}
+    std::optional<ArchivedProductionSession> restore_head(const Head& h)const{
+        return ArchivedProductionSession::restore(get(h.checkpoint),h.checkpoint,get(h.tail));
+    }
+public:
+    DurableArchive(Path data,Path authority,Hook hook=nullptr):data_(std::move(data)),authority_(std::move(authority)),hook_(hook){}
+    // Only a trusted, separately provisioned head directory may establish genesis.
+    Result initialize(const Seal& first){
+        try{Lock lock(authority_/"lock");if(current())return Result::conflict;
+            if(!ArchivedProductionSession::verify_genesis(first))return Result::rejected;
+            auto s=ArchivedProductionSession::open(first.checkpoint,first.head);if(!s)return Result::rejected;
+            store(first.checkpoint);phase(Stage::checkpoint);store(first.proof);phase(Stage::proof);
+            auto tail=store(s->tail());phase(Stage::tail);publish({1,first.head,tail});return Result::committed;
+        }catch(...){return Result::indeterminate;}
+    }
+    std::optional<Head> head()const{try{Lock lock(authority_/"lock");return current();}catch(...){return std::nullopt;}}
+    std::optional<ArchivedProductionSession> recover(const Head& expected)const{
+        try{Lock lock(authority_/"lock");auto h=current();if(!h||!(*h==expected))return std::nullopt;return restore_head(*h);}catch(...){return std::nullopt;}
+    }
+    // Mutate exclusively by replaying the current durable tail, applying one
+    // caller command, and publishing the authenticated successor. No arbitrary
+    // user-supplied tail can rewind confirmed commands.
+    template<class Command> Result append(const Head& expected,Command&& command){
+        try{Lock lock(authority_/"lock");auto h=current();if(!h||!(*h==expected))return Result::conflict;
+            if(h->revision==UINT64_MAX)return Result::rejected;
+            auto s=restore_head(*h);if(!s)return Result::rejected;
+            auto before=s->tail();if(!command(*s))return Result::rejected;
+            auto candidate=s->tail();if(!extends(before,candidate)||!ArchivedProductionSession::restore(get(h->checkpoint),h->checkpoint,candidate))return Result::rejected;
+            auto tail=store(candidate);phase(Stage::tail);publish({h->revision+1,h->checkpoint,tail});return Result::committed;
+        }catch(...){return Result::indeterminate;}
+    }
+    Result seal(const Head& expected){
+        try{Lock lock(authority_/"lock");auto h=current();if(!h||!(*h==expected))return Result::conflict;
+            if(h->revision==UINT64_MAX)return Result::rejected;
+            auto s=restore_head(*h);if(!s)return Result::rejected;auto next=s->seal();
+            if(!next||!ArchivedProductionSession::verify_link(get(h->checkpoint),h->checkpoint,*next))return Result::rejected;
+            auto cold=ArchivedProductionSession::open(next->checkpoint,next->head);if(!cold)return Result::rejected;
+            store(next->checkpoint);phase(Stage::checkpoint);store(next->proof);phase(Stage::proof);
+            auto tail=store(cold->tail());phase(Stage::tail);publish({h->revision+1,next->head,tail});return Result::committed;
+        }catch(...){return Result::indeterminate;}
+    }
+};
+}

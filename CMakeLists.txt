@@ -116,7 +116,7 @@ if(BUILD_TESTING AND FE_COORDINATOR_QUALIFICATION)
   target_compile_options(unified_production_session_tests PRIVATE -Wall -Wextra -Wpedantic)
  endif()
  add_test(NAME fe009_unified_production_session_tests COMMAND unified_production_session_tests "${CMAKE_CURRENT_SOURCE_DIR}/validation/fe009/empty_unified.hex" --capacity)
- add_executable(unified_native_allocation_tests tests/unified_native_allocation.cpp)
+ add_executable(unified_native_allocation_tests tests/unified_native_allocation.cpp tests/fe011_allocation_injector.cpp)
  target_compile_features(unified_native_allocation_tests PRIVATE cxx_std_17)
  target_compile_definitions(unified_native_allocation_tests PRIVATE DF_BUILD)
  target_include_directories(unified_native_allocation_tests PRIVATE include)
@@ -131,6 +131,12 @@ if(BUILD_TESTING AND FE_COORDINATOR_QUALIFICATION)
   target_compile_options(archived_production_session_tests PRIVATE -Wall -Wextra -Wpedantic)
  endif()
  add_test(NAME fe010_archived_production_session_tests COMMAND archived_production_session_tests "${CMAKE_CURRENT_BINARY_DIR}/fe010-chain" --capacity)
+ add_executable(durable_archive_tests tests/durable_archive.cpp)
+ target_include_directories(durable_archive_tests PRIVATE src)
+ target_compile_features(durable_archive_tests PRIVATE cxx_std_17)
+ target_link_libraries(durable_archive_tests PRIVATE FortressEngine)
+ add_test(NAME fe011_durable_archive_tests COMMAND durable_archive_tests "${CMAKE_CURRENT_BINARY_DIR}/fe011-store")
+
 
 
 

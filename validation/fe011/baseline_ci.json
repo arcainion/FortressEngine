@@ -1,0 +1,15 @@
+{
+ "parent":"41f9f7d5ae3d2753ac4f808d418daf2cb9aa8b80",
+ "retrieved_push_runs":100,
+ "success":98,
+ "failure":2,
+ "runs":[
+  {"run":52045072670,"linux_job":160922626186,"linux":"success","windows_job":160922625963,"windows":"failure","windows_ctest_passed":16,"windows_ctest_total":17},
+  {"run":52045072643,"linux_job":160922625779,"linux":"success","windows_job":160922626166,"windows":"failure","windows_ctest_passed":15,"windows_ctest_total":16}
+ ],
+ "failing_test":"fe009_unified_native_allocation_tests",
+ "windows_exit":"0xc0000409",
+ "windows_compilation":"success",
+ "fe010_windows_archive_test":"pass",
+ "diagnosis":"termination origin not localized; optimized allocator harness isolation and receipt candidate"
+}
