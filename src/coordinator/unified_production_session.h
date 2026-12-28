@@ -65,7 +65,7 @@ private:
             put(b,std::uint32_t(e.output_uid));put(b,e.fresh,1);
         }
         // Op12 alone extends receipt framing; legacy proofs remain byte-identical.
-        if(r.op==12||r.op==13||r.op==14){
+        if(r.op==12||r.op==13||r.op==14||r.op==16){
             put(b,r.variable.size());
             for(const auto& e:r.variable){
                 put(b,e.world.value,8);put(b,e.tick);
@@ -296,7 +296,7 @@ private:
     }
     // FE-022 op13: process geological and production rows at event time.
     // The native ring is an independent exact receipt for each merge.
-    static bool chronological_tick(PhysicalExchange& ex,WorldId w,std::vector<Event>& proof,std::vector<VariableProduction>& variable,bool continuous=false){
+    static bool chronological_tick(PhysicalExchange& ex,WorldId w,std::vector<Event>& proof,std::vector<VariableProduction>& variable,bool continuous=false,bool local=false){
         auto image=ex.adapter_.native_checkpoint(w);auto before=ex.adapter_.inventory(w);
         if(!image||!basalt_provenance_envelope(*image)||!before||!before->stable_item_ids)return false;
         auto raw=LocalWorldSet::native_load(*image);DFStats start{},end{};DFEconomyStats econ{};DFConfig cfg{};
@@ -311,7 +311,7 @@ private:
         std::map<int,DFItem> live;std::map<int,std::uint32_t> mass;
         for(const auto& a:before->items){std::uint32_t m=0;if(df_get_basalt_units(raw.get(),a.id,&m))return false;live.emplace(a.id,a);mass.emplace(a.id,m);}
         std::vector<Event> rows(8192);int n=-1;
-        if((continuous?df_step_continuous_production_trace(raw.get(),rows.data(),8192,&n):df_step_coupled_production_trace(raw.get(),rows.data(),8192,&n))||n<0||n>8192)return false;
+        if((local?df_step_consolidation_production_trace(raw.get(),rows.data(),8192,&n):continuous?df_step_continuous_production_trace(raw.get(),rows.data(),8192,&n):df_step_coupled_production_trace(raw.get(),rows.data(),8192,&n))||n<0||n>8192)return false;
         rows.resize(std::size_t(n));
         auto final=observe_coupled_energy(raw.get());auto now=PhysicalExchange::basalt_window(raw.get());
         std::uint64_t h=0,a=0,i=0,e=0;
@@ -586,6 +586,9 @@ private:
         case 14: // opt-in exact structural custody transitions
             if(!r.world||r.a||r.b||r.c||!empty_at||!chronological_tick(*next,w,r.trace,r.variable,true))return false;
             break;
+        case 16: // local consolidation with exact continuous custody
+            if(!r.world||r.a||r.b||r.c||!empty_at||!chronological_tick(*next,w,r.trace,r.variable,true,true))return false;
+            break;
         case 15: { // Explicitly certify complete native geological history before truncation.
             if(!r.world||r.a||r.b||r.c||!empty_at||next->basalt_frontiers_.count(r.world))return false;
             auto image=next->adapter_.native_checkpoint(w);
@@ -611,8 +614,8 @@ private:
         for(const auto& e:r.trace){
             // FE-016 completions remain proof-only; FE-017 endpoints become
             // epochs only after explicit structural authority is selected.
-            if(e.kind>=6&&!(e.kind==12&&r.op==14)&&
-               (e.kind!=8||(r.op!=10&&r.op!=12&&r.op!=13&&r.op!=14&&!structural_epochs)))continue;
+            if(e.kind>=6&&!(e.kind==12&&(r.op==14||r.op==16))&&
+               (e.kind!=8||(r.op!=10&&r.op!=12&&r.op!=13&&r.op!=14&&r.op!=16&&!structural_epochs)))continue;
             auto& entry=epochs[{r.world,e.uid}];if(entry.value==UINT64_MAX)return false;
             ++entry.value;entry.event=e;entry.observed=true;
         }
@@ -658,6 +661,7 @@ public:
     bool step_structural(WorldId w){return same_world(w,world(w.value))&&apply({10,w.value,0,0,0,{},{},{},{}});}
     bool step_variable(WorldId w){return same_world(w,world(w.value))&&apply({12,w.value,0,0,0,{},{},{},{},{}});}
     bool step_chronological(WorldId w){return same_world(w,world(w.value))&&apply({13,w.value,0,0,0,{},{},{},{}});}
+    bool step_consolidation(WorldId w){return same_world(w,world(w.value))&&apply({16,w.value,0,0,0,{},{},{},{}});}
     bool step_continuous(WorldId w){return same_world(w,world(w.value))&&apply({14,w.value,0,0,0,{},{},{},{}});}
     bool certify_geological_frontier(WorldId w){return same_world(w,world(w.value))&&apply({15,w.value,0,0,0,{},{},{},{}});}
     bool depart(const PhysicalRequest& r){return r.request.scope==state_.scope()&&same_world(r.source,world(r.source.value))&&same_world(r.destination,world(r.destination.value))&&apply({3,r.source.value,r.request.value,r.item,r.destination.value,r.delivery,{},{},{}});}

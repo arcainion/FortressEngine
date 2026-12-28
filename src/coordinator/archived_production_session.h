@@ -120,6 +120,7 @@ public:
     bool step_structural(WorldId w){return session_.step_structural(w);}
     bool step_variable(WorldId w){return session_.step_variable(w);}
     bool step_chronological(WorldId w){return session_.step_chronological(w);}
+    bool step_consolidation(WorldId w){return session_.step_consolidation(w);}
     bool step_continuous(WorldId w){return session_.step_continuous(w);}
     bool certify_geological_frontier(WorldId w){return session_.certify_geological_frontier(w);}
     bool depart(const PhysicalRequest& r){return session_.depart(r);}

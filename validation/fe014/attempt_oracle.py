@@ -49,7 +49,7 @@ def main(exe):
 
 def chronological(exe, prefix):
     with tempfile.TemporaryDirectory() as tmp:
-        for op in ("chronological", "continuous", "certificate"):
+        for op in ("chronological", "continuous", "certificate", "consolidation"):
             for stage in (3, 4):
                 p = pathlib.Path(tmp)/f"{op}-{stage}"
                 call(exe, "init-chronological", p, prefix)
@@ -67,7 +67,7 @@ def chronological(exe, prefix):
                 current=(p/"authority"/"head").read_bytes()
                 call(exe,op,p,-1,expected=3)
                 assert (p/"authority"/"head").read_bytes()==current==new[1]
-    print("FE-024 operation 13/14/15 actual process exits=6 pre/post CAS, exact attempt retry and immutable conflict PASS")
+    print("FE-026 operation 13/14/15/16 actual process exits=8 pre/post CAS, exact attempt retry and immutable conflict PASS")
 
 def concurrent(exe, prefix):
     with tempfile.TemporaryDirectory() as tmp:

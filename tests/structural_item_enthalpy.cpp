@@ -712,6 +712,63 @@ static int item_hazard_reacquire(){
  std::cout<<"FE-025 same tick thermal release, different worker acquisition/pickup, exact epoch=3, stale guard and replay PASS"<<std::endl;return 0;
 }
 
+// FE-026: initial physical fragments are staged, but all post-certificate
+// merges are native scheduler ticks under the coordinator's new dialect.
+static int item_multi_turnover(){
+ using namespace fortress::coordinator;using Archive=ArchivedProductionSession;
+ DFConfig small{16,16,8,1,42},large{16,16,8,1000,42};
+ World src(df_create(&small),df_destroy),dst(df_create(&large),df_destroy);
+ CHECK(src&&dst&&item_modes(src.get())&&item_modes(dst.get()));
+ auto a=src.get(),b=dst.get();for(auto n:{a,b})CHECK(!df_enable_basalt_recovery(n)&&!df_enable_basalt_logistics(n)&&!df_enable_basalt_provenance(n));
+ CHECK(basin(a,10,10,4));stage(a,0,2,2,4);int rock=a->index(10,10,4);
+ for(int k=0;k<3;++k)CHECK(!df_add_magma(a,10,10,4));
+ for(int t=0;t<150&&a->rock[rock]!=3;++t)CHECK(itick(a));
+ CHECK(a->rock[rock]==3&&!df_fluid_excavate(a,9,10,4)&&cool(a,rock)&&cool(a,a->index(9,10,4))&&!df_harvest_partial_basalt(a,10,10,4));
+ const std::array<std::pair<int,int>,4> hubs{{{5,5},{7,5},{5,7},{7,7}}};
+ for(size_t j=0;j<b->dwarves.size();++j)stage(b,j,hubs[j%4].first,hubs[j%4].second,4);
+ b->structural_index();
+ for(auto xy:hubs){
+  CHECK(!df_designate_structural_stockpile(b,xy.first,xy.second,4));int site=b->index(xy.first,xy.second,4);
+  for(unsigned k=0;k<2750;++k){b->create_loose(1,site,40,1);++b->magmaAdded;++b->magmaRemoved;++b->basaltHarvested;}
+ }
+ CHECK(!df_designate_structural_workshop(a,4,5,5,4)&&!df_designate_structural_workshop(b,4,9,5,4));
+ CHECK(b->basaltTransferTotal==0&&b->audit_basalt()&&checkpoint(b));
+ PhysicalExchange ex(149,42);auto wa=ex.import_new(snap(a)),wb=ex.import_new(snap(b));CHECK(wa&&wb&&ex.enroll(*wa,1)==1);
+ auto p=ProductionExchange::migrate(ex.snapshot());CHECK(p);auto ps=ProductionSession::migrate(p->snapshot());CHECK(ps);auto us=UnifiedProductionSession::migrate(ps->snapshot());CHECK(us);
+ auto g=Archive::genesis(us->snapshot());CHECK(g);auto ar=Archive::open(g->checkpoint,g->head);CHECK(ar);
+ CHECK(ar->depart({{149,1},1,*wa,*wb,{11,10,4}})&&ar->settle({149,1},TransferStage::arrived)&&ar->certify_geological_frontier(*wb));
+ auto binding=ar->exchange().item(1);CHECK(binding&&binding->uid==11001&&ar->exchange().snapshot()[4]==5);
+ auto first=ar->seal();CHECK(first&&Archive::verify_link(g->checkpoint,g->head,*first));ar=Archive::open(first->checkpoint,first->head);CHECK(ar);
+ auto image=ar->exchange().adapter().native_checkpoint(*wb);CHECK(image);
+ World probe(df_load(image->data(),image->size()),df_destroy);CHECK(probe);
+ DFNativeProductionEvent sentinel{};sentinel.uid=123;int written=456;
+ CHECK(df_step_consolidation_production_trace(probe.get(),&sentinel,1,&written)==-2&&sentinel.uid==123&&written==456&&snap(probe.get())==*image);
+ auto write=[](const char* path,const std::vector<uint8_t>& data){std::ofstream f(path,std::ios::binary);f.write(reinterpret_cast<const char*>(data.data()),data.size());return bool(f);};
+ CHECK(write("fe026-scale-genesis.fpa",g->checkpoint)&&write("fe026-scale-genesis.fep",g->proof)&&write("fe026-scale-next.fpa",first->checkpoint)&&write("fe026-scale-next.fpt",first->proof));
+ unsigned merges=0;std::optional<Archive::Seal> middle;
+ for(int tick=0;tick<9;++tick){
+  CHECK(ar->step_consolidation(*wb));
+  unsigned n=0;std::set<int> workers;
+  for(const auto& r:ar->records().back().trace){if(r.kind==9)++n;if(r.kind==12&&r.before_state==0&&r.after_state==1)CHECK(workers.insert(r.after_worker).second);}
+  merges+=n;std::cout<<"FE-026 coordinator tick="<<tick+1<<" merged="<<n<<" total="<<merges<<" workers="<<workers.size()<<std::endl;
+  CHECK(n==1000&&workers.size()==1000&&ar->exchange().item(1)->uid==binding->uid);
+  if(tick==4){
+   middle=ar->seal();CHECK(middle&&Archive::verify_link(first->checkpoint,first->head,*middle));ar=Archive::open(middle->checkpoint,middle->head);CHECK(ar);
+   CHECK(write("fe026-scale-final.fpa",middle->checkpoint)&&write("fe026-scale-final.fpt",middle->proof));
+  }
+ }
+ CHECK(merges==9000&&middle);
+ auto cp=ar->exchange().adapter().native_checkpoint(*wb);CHECK(cp);World finalNative(df_load(cp->data(),cp->size()),df_destroy);CHECK(finalNative);
+ uint64_t total=0;uint32_t mass=0;CHECK(df_copy_basalt_transfers(finalNative.get(),nullptr,0,&total)==4096&&total==9000&&!df_get_basalt_units(finalNative.get(),binding->uid,&mass)&&mass==3);
+ CHECK(finalNative->audit_basalt()&&total_heat(finalNative.get())==total_heat(probe.get()));
+ auto last=ar->seal();CHECK(last&&Archive::verify_link(middle->checkpoint,middle->head,*last));ar=Archive::open(last->checkpoint,last->head);CHECK(ar);
+ CHECK(write("fe026-scale-export.fpa",last->checkpoint)&&write("fe026-scale-export.fpt",last->proof));
+ CHECK(ar->depart({{149,2},1,*wb,*wa,{8,10,4}})&&ar->settle({149,2},TransferStage::arrived)&&ar->exchange().item(1)->owner.value==wa->value&&ar->reconcile()->transit_basalt_units==0);
+ auto returned=ar->seal();CHECK(returned&&Archive::verify_link(last->checkpoint,last->head,*returned));
+ CHECK(write("fe026-scale-return.fpa",returned->checkpoint)&&write("fe026-scale-return.fpt",returned->proof));
+ std::cout<<"FE-026 9000 coordinator-authorized native merges, two complete overwrites, retained imported UID, re-export PASS"<<std::endl;return 0;
+}
+
 static int item_continuous_ring(){
  using namespace fortress::coordinator;
  DFConfig cfg{16,16,8,1,42};World w(df_create(&cfg),df_destroy);CHECK(w&&item_modes(w.get()));auto n=w.get();
@@ -805,6 +862,6 @@ static int item_environment_fault(){
  std::cout<<"FE-020 coupled environmental release PASS\n";return 0;
 }
 #ifndef FE_STRUCTURAL_ITEM_NO_MAIN
-int main(int argc,char** argv){using fortress::coordinator::energy_balance;CHECK(energy_balance(UINT64_MAX,5,5,UINT64_MAX)&&!energy_balance(UINT64_MAX,6,5,0)&&!energy_balance(0,0,1,UINT64_MAX)&&energy_balance(6,0,5,1)&&!fortress::coordinator::observe_coupled_energy(nullptr));std::string m=argc>1?argv[1]:"activation";return m=="activation"?item_activation():m=="industry"?item_industry():m=="disaster"?item_disaster():m=="basalt"?item_basalt():m=="transport"?item_transport():m=="authority"?item_authority():m=="epochs"?item_epochs():m=="variable"?item_variable():m=="custody"?item_basalt_custody():m=="provenance"?item_basalt_production():m=="environment_fault"?item_environment_fault():m=="geology"?item_geological(false,argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1):m=="geology_split"?item_geological(true):m=="history_rollover"?item_history_rollover():m=="chronological_production"?item_basalt_production(true):m=="chronological_split"?item_geological(true,0,1,true):m=="chronological_rollover"?item_history_rollover(true):m=="chronological_geology"?item_geological(false,argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1,true):m=="chronological_combined"?item_chronological_combined():m=="continuous_production"?item_basalt_production(2):m=="continuous_split"?item_geological(true,0,1,2):m=="continuous_rollover"?item_history_rollover(2):m=="continuous_claim"?item_continuous_claim():m=="continuous_harvest"?item_continuous_harvest():m=="continuous_variable"?item_variable(true):m=="continuous_ring"?item_continuous_ring():m=="certified_rollover"?item_history_rollover(3):m=="hazard_reacquire"?item_hazard_reacquire():m=="certified_production"?item_basalt_production(3,argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1):1;}
+int main(int argc,char** argv){using fortress::coordinator::energy_balance;CHECK(energy_balance(UINT64_MAX,5,5,UINT64_MAX)&&!energy_balance(UINT64_MAX,6,5,0)&&!energy_balance(0,0,1,UINT64_MAX)&&energy_balance(6,0,5,1)&&!fortress::coordinator::observe_coupled_energy(nullptr));std::string m=argc>1?argv[1]:"activation";return m=="activation"?item_activation():m=="industry"?item_industry():m=="disaster"?item_disaster():m=="basalt"?item_basalt():m=="transport"?item_transport():m=="authority"?item_authority():m=="epochs"?item_epochs():m=="variable"?item_variable():m=="custody"?item_basalt_custody():m=="provenance"?item_basalt_production():m=="environment_fault"?item_environment_fault():m=="geology"?item_geological(false,argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1):m=="geology_split"?item_geological(true):m=="history_rollover"?item_history_rollover():m=="chronological_production"?item_basalt_production(true):m=="chronological_split"?item_geological(true,0,1,true):m=="chronological_rollover"?item_history_rollover(true):m=="chronological_geology"?item_geological(false,argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1,true):m=="chronological_combined"?item_chronological_combined():m=="continuous_production"?item_basalt_production(2):m=="continuous_split"?item_geological(true,0,1,2):m=="continuous_rollover"?item_history_rollover(2):m=="continuous_claim"?item_continuous_claim():m=="continuous_harvest"?item_continuous_harvest():m=="continuous_variable"?item_variable(true):m=="continuous_ring"?item_continuous_ring():m=="certified_rollover"?item_history_rollover(3):m=="hazard_reacquire"?item_hazard_reacquire():m=="certified_production"?item_basalt_production(3,argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1):m=="multi_turnover"?item_multi_turnover():1;}
 
 #endif
