@@ -115,14 +115,32 @@ class PhysicalExchange {
         if(existing!=basalt_frontiers_.end())return existing->second==window.total;
         if(window.total!=window.rows.size())return false;
         // Include departed bindings, whose historical mass must remain frozen.
+        // Build the import binding index once, then replay the already decoded
+        // complete ring once. The previous per-binding native ring copy/scan
+        // was quadratic in the number of imported receipts and merge rows.
+        if(!raw)return false;
+        std::map<NativeKey,std::uint32_t> certified;
         for(const auto& row:receipts_){
             const auto& r=row.second;
             if(!r.basalt_units||r.stage==TransferStage::transit)continue;
             auto owner=r.stage==TransferStage::arrived?r.request.destination:r.request.source;
             if(!same_world(owner,w))continue;
-            auto mass=merged_mass(raw,r.result_uid,r.basalt_units);if(!mass)return false;
-            basalt_certificates_.emplace(NativeKey{w.value,r.result_uid},*mass);
+            if(!certified.emplace(NativeKey{w.value,r.result_uid},r.basalt_units).second)return false;
         }
+        for(const auto& row:window.rows){
+            auto donor=certified.find({w.value,int(row[1])});
+            if(donor!=certified.end()){
+                if(donor->second!=row[6]||row[4]>donor->second)return false;
+                donor->second-=row[4];
+            }
+            auto receiver=certified.find({w.value,int(row[2])});
+            if(receiver!=certified.end()){
+                if(receiver->second!=row[7]||row[4]>7-receiver->second)return false;
+                receiver->second+=row[4];
+            }
+        }
+        basalt_certificates_.merge(certified);
+        if(!certified.empty())return false;
         basalt_frontiers_.emplace(w.value,window.total);return true;
     }
     // Check every historical native binding, including those no longer live:

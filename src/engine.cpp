@@ -8652,7 +8652,12 @@ int32_t DF_CALL df_harvest_partial_basalt(DFWorld* w,int32_t x,int32_t y,int32_t
  try{if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}auto ns=w->neighbors(a);for(int k=0;k<4;++k)if(w->basalt_face(ns[k])&&w->harvest_basalt(a,ns[k])){if(w->recording)w->journal.push_back({w->s.tick,150,x,y,z});return 0;}return -2;}catch(...){return -3;}
 }
 int32_t DF_CALL df_get_basalt_units(const DFWorld* w,int32_t uid,uint32_t* out){
- if(!w||!out||uid<=0)return -1;if(!w->basaltRecovery)return -2;for(size_t i=0;i<w->items.size();++i)if(w->public_id(int(i))==uid){*out=w->items[i].basaltUnits;return 0;}return -2;
+ if(!w||!out||uid<=0)return -1;if(!w->basaltRecovery)return -2;
+ // Normal monotonic slots can be resolved without a full inventory scan.
+ // Always verify the public UID: recycled long-horizon slots may differ.
+ const size_t hint=size_t(uid-1);
+ if(hint<w->items.size()&&w->public_id(int(hint))==uid){*out=w->items[hint].basaltUnits;return 0;}
+ for(size_t i=0;i<w->items.size();++i)if(w->public_id(int(i))==uid){*out=w->items[i].basaltUnits;return 0;}return -2;
 }
 int32_t DF_CALL df_get_basalt_recovery_stats(const DFWorld* w,uint64_t* harvested,uint64_t* active){
  if(!w||!harvested||!active)return -1;if(!w->basaltRecovery)return -2;*harvested=w->basaltHarvested;*active=0;for(const auto& v:w->items)if(v.state!=4)*active+=v.basaltUnits;return 0;

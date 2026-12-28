@@ -263,6 +263,13 @@ def verify(previous, segment, current, trusted_previous, expected_head):
                 if kind>=6 and not (kind==12 and op==14) and (kind!=8 or (op not in (10,12,13,14) and not structural)):
                     continue
                 key=(world,row[5])
+                prior=expected.get(key)
+                # A native custody transition or explicit release must start
+                # at the last certified structural tuple, not merely end at
+                # a valid tuple with a correctly incremented counter.
+                if prior and prior[1] and prior[2][2] in (8,12) and (kind==12 or (kind==8 and op in (9,11))):
+                    old=prior[2]
+                    require((old[9],old[11],old[13])==(row[8],row[10],row[12]),"cross-command custody predecessor")
                 expected[key]=(expected.get(key,(0,0,()))[0]+1,1,row)
         require(expected==epoch_rows(current),"reservation epoch continuity")
         current_masses={}
@@ -286,11 +293,30 @@ def main(prefix):
         c=last.read_bytes();z=Path(prefix+"-final.fpt").read_bytes()
         verify(b,z,c,head,digest(c))
         print("FE-017 independent structural epoch and production ancestry PASS segments=3")
+        if prefix.endswith("fe025-hazard"):
+            # The linked final cancellation's old worker can be forged while
+            # preserving the row grammar, epoch count, state and hashes.
+            forged_proof=bytearray(z)
+            base=struct.unpack_from("<I",z,8)[0]
+            row_offset=20+base+52+4+8
+            struct.pack_into("<i",forged_proof,row_offset+40,1)
+            struct.pack_into("<I",forged_proof,len(z)-4,zlib.crc32(forged_proof[:-4]))
+            forged=bytearray(c)
+            state_size,epoch_count=struct.unpack_from("<II",forged,96)
+            require(epoch_count==1,"hazard epoch fixture")
+            struct.pack_into("<i",forged,104+state_size+21+40,1)
+            forged[64:96]=digest(forged_proof)
+            struct.pack_into("<I",forged,len(forged)-4,zlib.crc32(forged[:-4]))
+            try: verify(b,forged_proof,forged,head,digest(forged))
+            except ValueError as e: require(str(e)=="cross-command custody predecessor","wrong predecessor rejection")
+            else: raise AssertionError("accepted forged cross-command predecessor")
+            print("FE-025 forged cross-seal custody predecessor rejected")
         export=Path(prefix+"-export.fpa")
         if export.exists():
             d=export.read_bytes();q=Path(prefix+"-export.fpt").read_bytes()
             verify(c,q,d,digest(c),digest(d))
-            print("FE-024 independent certification, rollover and re-export PASS segments=4")
+            print("Independent four-segment geological authority PASS")
+        if export.exists() and prefix.endswith("fe024-rollover"):
             # Forge only a certified frontier, preserving all framing,
             # inner/outer CRCs, proof endpoint and proof/checkpoint hashes.
             state=bytearray(checkpoint(c)[-1])
