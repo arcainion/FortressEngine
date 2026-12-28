@@ -73,6 +73,27 @@ class PhysicalExchange {
         if(x>INT32_MAX || y>INT32_MAX || z>INT32_MAX)return std::nullopt;
         return TilePosition{static_cast<std::int32_t>(x),static_cast<std::int32_t>(y),static_cast<std::int32_t>(z)};
     }
+    using BasaltMerge=std::array<std::uint32_t,8>;
+    // Coordinator requires the entire merge lineage, not only the native ring suffix.
+    static std::optional<std::vector<BasaltMerge>> basalt_history(const DFWorld* raw) {
+        std::uint64_t total=0;
+        int n=df_copy_basalt_transfers(raw,nullptr,0,&total);
+        if(n==-2)return std::vector<BasaltMerge>{};
+        if(n<0||std::uint64_t(n)!=total||n>4096)return std::nullopt;
+        std::vector<std::uint32_t> words(std::size_t(n)*8);
+        if(n&&df_copy_basalt_transfers(raw,words.data(),int(words.size()),&total)!=n)return std::nullopt;
+        std::vector<BasaltMerge> history(std::size_t(n),BasaltMerge{});
+        for(int i=0;i<n;++i)std::copy_n(words.data()+i*8,8,history[i].begin());
+        return history;
+    }
+    static std::optional<std::uint32_t> merged_mass(const DFWorld* raw,int uid,std::uint32_t mass) {
+        auto history=basalt_history(raw);if(!history)return std::nullopt;
+        for(const auto& r:*history){
+            if(r[1]==std::uint32_t(uid)){if(mass!=r[6])return std::nullopt;mass-=r[4];}
+            if(r[2]==std::uint32_t(uid)){if(mass!=r[7])return std::nullopt;mass+=r[4];}
+        }
+        return mass;
+    }
     // Check every historical native binding, including those no longer live:
     // no reused (world,UID), all UIDs issued by their native authority, exactly
     // one live backing item per owned identity and no live historical shadow.
@@ -92,7 +113,11 @@ class PhysicalExchange {
                (r.coupled?r.enthalpy>coupled_enthalpy_max:r.enthalpy!=0))return false;
             auto it=items_.find(r.request.item);if(it==items_.end())return false;
             auto prior_tag=basalt_bindings.find({r.request.source.value,r.source_uid});
-            if(prior_tag!=basalt_bindings.end()&&prior_tag->second!=r.basalt_units)return false;
+            if(prior_tag!=basalt_bindings.end()){
+                const auto* e=adapter_.find(r.request.source);if(!e)return false;
+                auto mass=merged_mass(e->native.get(),r.source_uid,prior_tag->second);
+                if(!mass||*mass!=r.basalt_units)return false;
+            }
             if(r.basalt_units){
                 if(!r.coupled||r.basalt_units>7||it->second.material!=Material::stone||uint64_t(r.enthalpy)*7>330ull*r.basalt_units)return false;
                 auto a=adapter_.native_checkpoint(r.request.source),b=adapter_.native_checkpoint(r.request.destination);
@@ -128,7 +153,8 @@ class PhysicalExchange {
                 bool expected=!i.retired && !i.transit && same_world(i.owner,w) && i.uid==uid;
                 if(live!=expected || (live && (p->type!=static_cast<int>(i.material)||p->quantity!=1)))return false;
                 auto tag=basalt_bindings.find(h->first);if(live&&tag!=basalt_bindings.end()){
-                    uint32_t units=0;if(df_get_basalt_units(entry.second.native.get(),uid,&units)||units!=tag->second)return false;
+                    auto mass=merged_mass(entry.second.native.get(),uid,tag->second);
+                    uint32_t units=0;if(!mass||df_get_basalt_units(entry.second.native.get(),uid,&units)||units!=*mass)return false;
                 }
             }
         }
@@ -156,7 +182,7 @@ public:
     }
     std::optional<WorldId> import_new(const std::vector<std::uint8_t>& b){
         // A native custody history must enter through its authenticated FEI1 chain.
-        if(basalt_material_envelope(b)&&b[4]==177)return std::nullopt;
+        if(basalt_material_envelope(b)&&b[4]>=177)return std::nullopt;
         return adapter_.import_new(b);
     }
     static std::optional<PhysicalExchange> migrate(const std::vector<std::uint8_t>& b){

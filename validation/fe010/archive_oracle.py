@@ -65,10 +65,21 @@ def proof(data):
             if op==12:
                 recipes[6]=([3,3,6],4)
             completion={}
+            basalt_used=set()
             i=0
             while i<len(rows):
                 out=rows[i];i+=1
                 if out[2]==8:
+                    continue
+                if out[2]==9:
+                    require(op==12 and out[3]==0 and out[5]>0 and out[14]>0 and out[5]!=out[14] and out[6:8]==(1,1), "basalt merge binding")
+                    require(1<=out[8]<=6 and 1<=out[9]<=6 and out[12]==min(out[8],7-out[9]) and 0<=7*out[13]<=330*out[12], "basalt merge mass/energy")
+                    continue
+                if out[2]==10:
+                    require(op==12 and out[14] in completion and out[5] not in basalt_used and out[8]==7 and out[12]==7 and out[6]==1, "basalt production mass")
+                    product,ins=completion[out[14]]
+                    require(out[3:5]==product[3:5] and out[7]==product[7] and any(r[5]==out[5] and r[6]==1 and r[13]==out[13] for r in ins), "basalt production UID/energy")
+                    basalt_used.add(out[5])
                     continue
                 require(out[2]==6 and out[3] in recipes,"structural completion")
                 materials,product=recipes[out[3]]

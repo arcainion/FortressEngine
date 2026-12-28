@@ -197,6 +197,32 @@ static int item_epochs(){
  }
  return 0;
 }
+#ifdef FE019_BASALT_FAULT_SWEEP
+namespace fault {extern size_t calls,countdown;extern bool fired;}
+static bool sweep_variable_completion(const std::vector<uint8_t>& before){
+ auto fresh=[&](){return World(df_load(before.data(),uint32_t(before.size())),df_destroy);};
+ auto canonical=fresh();if(!canonical)return false;
+ std::array<DFNativeProductionEvent,16> expected{},rows{};int expected_n=-99;
+ auto start=fault::calls;
+ if(df_step_coupled_production_trace(canonical.get(),expected.data(),int(expected.size()),&expected_n)||expected_n!=4)return false;
+ auto count=fault::calls-start;auto after=snap(canonical.get());size_t rejected=0,recovered=0;
+ for(size_t j=0;j<count;++j){
+  auto candidate=fresh();if(!candidate)return false;
+  std::memset(rows.data(),0xa5,sizeof(rows));auto sentinel=rows;int n=-99;
+  fault::fired=false;fault::countdown=j;int rc=df_step_coupled_production_trace(candidate.get(),rows.data(),int(rows.size()),&n);fault::countdown=SIZE_MAX;
+  if(!fault::fired)return false;
+  if(rc){
+   ++rejected;if(n!=-99||std::memcmp(rows.data(),sentinel.data(),sizeof(rows))||snap(candidate.get())!=before||
+    df_step_coupled_production_trace(candidate.get(),rows.data(),int(rows.size()),&n))return false;
+  }else ++recovered;
+  if(n!=expected_n||std::memcmp(rows.data(),expected.data(),size_t(n)*sizeof(rows[0]))||snap(candidate.get())!=after){
+   std::cerr<<"FE-020 variable injection divergent success index="<<j<<" rc="<<rc<<" written="<<n<<"\n";return false;
+  }
+ }
+ std::cout<<"FE-020 native variable completion allocations="<<count<<" rejected="<<rejected<<" recovered="<<recovered<<" PASS"<<std::endl;
+ return rejected>0;
+}
+#endif
 static int item_variable(){
  using namespace fortress::coordinator;using Archive=ArchivedProductionSession;
  DFConfig c{16,16,8,2,42};World w(df_create(&c),df_destroy);CHECK(w&&item_modes(w.get()));auto n=w.get();
@@ -212,6 +238,9 @@ static int item_variable(){
  for(int k=0;k<400&&!done;++k){
    auto pre=snap(n);auto tail=ar->tail();CHECK(itick(n));
    if(n->items.size()==4){
+#ifdef FE019_BASALT_FAULT_SWEEP
+     CHECK(sweep_variable_completion(pre));
+#endif
      CHECK(!ar->step_structural(*world)&&ar->tail()==tail);
      UnifiedProductionSession::fail_publication(true);CHECK(!ar->step_variable(*world)&&ar->tail()==tail);UnifiedProductionSession::fail_publication(false);
      ++rejected;
@@ -234,9 +263,6 @@ static int item_variable(){
  CHECK(write("fe018-kit-genesis.fpa",g->checkpoint)&&write("fe018-kit-genesis.fep",g->proof)&&write("fe018-kit-next.fpa",sealed->checkpoint)&&write("fe018-kit-next.fpt",sealed->proof));
  std::cout<<"FE-018 variable kit: three exact input UIDs, counterpart adoption, energy conservation, rollback and archive replay PASS\n";return 0;
 }
-#ifdef FE019_BASALT_FAULT_SWEEP
-namespace fault {extern size_t calls,countdown;extern bool fired;}
-#endif
 static int item_basalt_custody(){
  using namespace fortress::coordinator;using Archive=ArchivedProductionSession;
  DFConfig cfg{16,16,8,2,42};World src(df_create(&cfg),df_destroy),dst(df_create(&cfg),df_destroy);
@@ -295,7 +321,11 @@ static int item_basalt_custody(){
  CHECK(!df_get_basalt_units(db.get(),1,&units)&&units==3&&!df_get_item_enthalpy(db.get(),1,&units)&&units==q);
  auto final=ar->seal();CHECK(final&&Archive::verify_link(sealed->checkpoint,sealed->head,*final));
  auto bad=ar->exchange().snapshot();CHECK(bad[4]==4);bad[bad.size()-5]=4;size_t crc=bad.size()-4;detail::put(bad,crc,persistence_detail::crc32(bad,crc),4);CHECK(!PhysicalExchange::restore(bad));
- CHECK(!ar->step_variable(*wb));auto raw=snap(db.get());CHECK(df_enable_basalt_logistics(db.get())==-2&&snap(db.get())==raw);
+ CHECK(!ar->step_variable(*wb));auto raw=snap(db.get());CHECK(!df_enable_basalt_logistics(db.get())&&snap(db.get())[4]==178&&checkpoint(db.get()));
+ CHECK(!df_enable_basalt_provenance(db.get())&&snap(db.get())[4]==179&&checkpoint(db.get()));
+ CHECK(!df_enable_fair_thermal_egress(db.get())&&snap(db.get())[4]==180&&checkpoint(db.get()));
+ CHECK(!df_enable_shared_thermal_egress(db.get())&&snap(db.get())[4]==181&&checkpoint(db.get()));
+ CHECK(!df_enable_resumable_thermal_egress(db.get())&&snap(db.get())[4]==182&&checkpoint(db.get()));
  PhysicalExchange independent(131,42);CHECK(!independent.import_new(raw));
  auto write=[](const char* path,const std::vector<uint8_t>& bytes){std::ofstream f(path,std::ios::binary);f.write(reinterpret_cast<const char*>(bytes.data()),bytes.size());return bool(f);};
  CHECK(write("fe019-basalt-genesis.fpa",g->checkpoint)&&write("fe019-basalt-genesis.fep",g->proof)&&
@@ -304,7 +334,87 @@ static int item_basalt_custody(){
 
  std::cout<<"FE-019 tagged basalt: native harvest, cancel/re-depart/arrival, v177 persistence, exact mass and energy, forged escrow rejection PASS\n";return 0;
 }
+static int item_basalt_production(){
+ using namespace fortress::coordinator;using Archive=ArchivedProductionSession;using Env=UnifiedProductionSession::Environment;
+ DFConfig cfg{16,16,8,2,42};World src(df_create(&cfg),df_destroy),dst(df_create(&cfg),df_destroy);
+ CHECK(src&&dst&&item_modes(src.get())&&item_modes(dst.get()));
+ auto harvest=[](DFWorld* n,int x,int y,int count){
+  int z=4,a=n->index(x,y,z);if(df_enable_basalt_recovery(n)||!basin(n,x,y,z))return false;
+  stage(n,0,2,2,z);stage(n,1,3,2,z);
+  for(int k=0;k<count;++k)if(df_add_magma(n,x,y,z))return false;
+  for(int k=0;k<100&&n->rock[a]!=count;++k)if(!itick(n))return false;
+  return n->rock[a]==count&&!df_fluid_excavate(n,x-1,y,z)&&cool(n,a)&&cool(n,n->index(x-1,y,z))&&!df_harvest_partial_basalt(n,x,y,z)&&n->items.size()==1&&n->items[0].basaltUnits==count;
+ };
+ auto a=src.get(),b=dst.get();CHECK(harvest(a,10,10,3)&&harvest(b,5,10,4));
+ CHECK(!df_designate_structural_workshop(a,4,5,5,4)&&!df_designate_structural_workshop(b,3,4,5,4)&&!df_queue_structural_recipe(b,4,5,4,1));
+ CHECK(!df_designate_structural_stockpile(b,7,5,4));
+ for(auto n:{a,b})CHECK(!df_enable_basalt_logistics(n)&&!df_enable_basalt_provenance(n)&&snap(n)[4]==120);
+ PhysicalExchange ex(140,42);auto wa=ex.import_new(snap(a)),wb=ex.import_new(snap(b));CHECK(wa&&wb&&ex.enroll(*wa,1)==1&&ex.enroll(*wb,1)==2);
+ auto p=ProductionExchange::migrate(ex.snapshot());CHECK(p);auto ps=ProductionSession::migrate(p->snapshot());CHECK(ps);auto us=UnifiedProductionSession::migrate(ps->snapshot());CHECK(us);
+ auto g=Archive::genesis(us->snapshot());CHECK(g);auto ar=Archive::open(g->checkpoint,g->head);CHECK(ar);
+ const auto energy=total_heat(a)+total_heat(b);
+ uint32_t q=0;CHECK(!df_get_item_enthalpy(a,1,&q));CHECK(ar->depart({{140,1},1,*wa,*wb,{9,5,4}})&&ar->settle({140,1},TransferStage::arrived));
+ auto cp=ar->exchange().adapter().native_checkpoint(*wb);CHECK(cp&&(*cp)[4]==179);
+ dst.reset(df_load(cp->data(),cp->size()));b=dst.get();CHECK(b&&b->items.size()==2&&b->items[1].basaltUnits==3);
+ bool merged=false,produced=false,heated=false,mass_proof=false;int tick=0;
+ for(;tick<250&&!produced;++tick){
+  auto tail=ar->tail();CHECK(itick(b));
+  CHECK(ar->step_variable(*wb)&&ar->exchange().adapter().native_checkpoint(*wb)==std::optional<std::vector<uint8_t>>(snap(b)));
+  const auto& r=ar->records().back();
+  for(const auto& e:r.trace)if(e.kind==9){CHECK(!merged);merged=true;CHECK(e.before_destination==e.before_state&&e.before_state+e.after_state==7);}
+  for(const auto& e:r.trace)if(e.kind==10){CHECK(e.before_destination==7&&e.before_state==7);mass_proof=true;}
+  if(!r.variable.empty()){CHECK(merged&&r.variable.size()==1&&r.variable[0].recipe==3&&r.variable[0].inputs.size()==1&&r.variable[0].material==3);produced=true;}
+  auto token=ar->claim(1);if(!token)token=ar->claim(2);
+  if(merged&&!heated&&!produced&&token){
+   auto pos=b->pos(token->destination);auto loc=TilePosition{pos[0],pos[1],pos[2]};
+   CHECK(!df_add_heat(b,loc.x,loc.y,loc.z)&&ar->change_environment(*wb,Env::heat,loc)&&!ar->claim(token->item));
+   auto hot=ar->tail();CHECK(!ar->cancel_claim(*token)&&ar->tail()==hot);
+   CHECK(!df_remove_heat(b,loc.x,loc.y,loc.z)&&ar->change_environment(*wb,Env::cool,loc));
+   CHECK(ar->exchange().adapter().native_checkpoint(*wb)==std::optional<std::vector<uint8_t>>(snap(b)));heated=true;
+  }
+ }
+ CHECK(merged&&produced&&heated&&mass_proof&&ar->reconcile()->retired==2&&ar->reconcile()->live_by_material[3]==1&&ar->reconcile()->transit_basalt_units==0);
+ uint64_t im=0,exp=0,h=0,active=0;CHECK(!df_get_basalt_custody_stats(b,&im,&exp)&&im==3&&!exp&&!df_get_basalt_recovery_stats(b,&h,&active)&&h==4&&!active&&b->basaltTransferTotal==1&&b->audit_basalt());
+ auto sp=ar->exchange().adapter().native_checkpoint(*wa);CHECK(sp);World source(df_load(sp->data(),sp->size()),df_destroy);CHECK(source&&total_heat(source.get())+total_heat(b)==energy);
+ auto final=ar->seal();CHECK(final&&Archive::verify_link(g->checkpoint,g->head,*final));auto reload=Archive::open(final->checkpoint,final->head);CHECK(reload&&reload->exchange().snapshot()==ar->exchange().snapshot());
+ auto write=[](const char* path,const std::vector<uint8_t>& bytes){std::ofstream f(path,std::ios::binary);f.write(reinterpret_cast<const char*>(bytes.data()),bytes.size());return bool(f);};
+ CHECK(write("fe020-basalt-genesis.fpa",g->checkpoint)&&write("fe020-basalt-genesis.fep",g->proof)&&write("fe020-basalt-next.fpa",final->checkpoint)&&write("fe020-basalt-next.fpt",final->proof));
+ std::cout<<"FE-020 provenance: imported 3 + harvested 4, native merge, heat interruption, production, exact energy, authenticated replay PASS ticks="<<tick<<"\n";return 0;
+}
+static int item_environment_fault(){
+ using namespace fortress::coordinator;using Archive=ArchivedProductionSession;
+ DFConfig cfg{16,16,8,1,42};World w(df_create(&cfg),df_destroy);CHECK(w&&item_modes(w.get()));
+ auto n=w.get();CHECK(!df_designate_structural_workshop(n,3,5,5,4)&&!df_queue_structural_recipe(n,5,5,4,1));
+ int uid=0;CHECK(!df_import_enthalpy_material(n,1,10,5,4,293,&uid)&&uid==1);
+ PhysicalExchange ex(141,42);auto world=ex.import_new(snap(n));CHECK(world&&ex.enroll(*world,1)==1);
+ auto p=ProductionExchange::migrate(ex.snapshot());CHECK(p);auto ps=ProductionSession::migrate(p->snapshot());CHECK(ps);auto u=UnifiedProductionSession::migrate(ps->snapshot());CHECK(u);auto g=Archive::genesis(u->snapshot());CHECK(g);auto ar=Archive::open(g->checkpoint,g->head);CHECK(ar);
+ // Acquire the real structural claim first; heat the reserved destination.
+ std::optional<UnifiedProductionSession::Token> token;
+ for(int k=0;k<30&&!token;++k){CHECK(ar->step_variable(*world));token=ar->claim(1);}
+ CHECK(token);auto sealed=ar->seal();CHECK(sealed&&Archive::verify_link(g->checkpoint,g->head,*sealed));
+ ar=Archive::open(sealed->checkpoint,sealed->head);CHECK(ar&&ar->claim(1)==token);
+ auto before=ar->tail();
+ auto invoke=[&](Archive& target){return target.change_environment(*world,UnifiedProductionSession::Environment::heat,{5,5,4});};
+#ifdef FE019_BASALT_FAULT_SWEEP
+ auto start=fault::calls;
+#endif
+ CHECK(invoke(*ar));
+#ifdef FE019_BASALT_FAULT_SWEEP
+ // Count only the staged transaction.
+ auto count=fault::calls-start;auto after=ar->tail();size_t rejected=0,recovered=0;
+ for(size_t j=0;j<count;++j){
+  auto c=Archive::open(sealed->checkpoint,sealed->head);CHECK(c);
+  fault::fired=false;fault::countdown=j;bool rc=invoke(*c);fault::countdown=SIZE_MAX;
+  CHECK(fault::fired);
+  if(!rc){++rejected;CHECK(c->tail()==before&&c->claim(1)==token&&invoke(*c));}else ++recovered;
+  CHECK(c->tail()==after&&!c->claim(1));
+ }
+ CHECK(rejected>0);std::cout<<"FE-020 coupled environment allocations="<<count<<" rejected="<<rejected<<" recovered="<<recovered<<" PASS"<<std::endl;
+#endif
+ CHECK(!ar->claim(1));
+ std::cout<<"FE-020 coupled environmental release PASS\n";return 0;
+}
 #ifndef FE_STRUCTURAL_ITEM_NO_MAIN
-int main(int argc,char** argv){using fortress::coordinator::energy_balance;CHECK(energy_balance(UINT64_MAX,5,5,UINT64_MAX)&&!energy_balance(UINT64_MAX,6,5,0)&&!energy_balance(0,0,1,UINT64_MAX)&&energy_balance(6,0,5,1)&&!fortress::coordinator::observe_coupled_energy(nullptr));std::string m=argc>1?argv[1]:"activation";return m=="activation"?item_activation():m=="industry"?item_industry():m=="disaster"?item_disaster():m=="basalt"?item_basalt():m=="transport"?item_transport():m=="authority"?item_authority():m=="epochs"?item_epochs():m=="variable"?item_variable():m=="custody"?item_basalt_custody():1;}
+int main(int argc,char** argv){using fortress::coordinator::energy_balance;CHECK(energy_balance(UINT64_MAX,5,5,UINT64_MAX)&&!energy_balance(UINT64_MAX,6,5,0)&&!energy_balance(0,0,1,UINT64_MAX)&&energy_balance(6,0,5,1)&&!fortress::coordinator::observe_coupled_energy(nullptr));std::string m=argc>1?argv[1]:"activation";return m=="activation"?item_activation():m=="industry"?item_industry():m=="disaster"?item_disaster():m=="basalt"?item_basalt():m=="transport"?item_transport():m=="authority"?item_authority():m=="epochs"?item_epochs():m=="variable"?item_variable():m=="custody"?item_basalt_custody():m=="provenance"?item_basalt_production():m=="environment_fault"?item_environment_fault():1;}
 
 #endif
