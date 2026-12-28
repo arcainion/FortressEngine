@@ -1,0 +1,25 @@
+FE-022 / A03.19, GCC C++17 Release -O1 -DNDEBUG
+Parent ec8b7989c511f8a0563f1f1681e1a7bc0c7849ef, exact FE021
+qualified tree 0b388a669dc675bc09902db9766eaa632d0d789e.
+FE021 run 52240426440 and Stage582 52240426474 pending at start.
+Native shared library compiled; ALL_NATIVE_EXPORTS_PASS 327,
+NATIVE_ABI_SMOKE_PASS feature=238 abi=1, 100 checkpoint cycles,
+20000 paired ticks, RETAINED_REPLAY_PASS 433/433.
+Binding audit 327 signatures, 41 structures, 295 fields.
+Pinned GCC Stage582 comparison source 27997752752890d04e1a23e2bb823946ca410bad:
+PASS modes=4 byte_identical=745 min_full_tick_reduction_percent=30
+chunk_nonmutating_reduction=1 peak_nonincrease=1.
+Op13 chronological production (58 ticks), geology, split, rollover,
+two-worker actual native merge then harvest PASS.
+Combined native 619 allocations: 618 rejected and exact retry,
+one recovered with identical output and checkpoint; no divergence.
+Insufficient trace capacity exact output count/world rollback PASS.
+Chronological coordinator geological sweep all six shards PASS:
+1633 allocation points, 1632 rejected with exact retry, one identical
+successful recovery, no divergence. Range [0,1633) partitioned
+272+272+272+272+272+273, measured transaction only.
+Five independent FE022 proof chains PASS, five malformed variants each.
+Stage476 manifest 604 names, all unique.
+CMake/MSVC/Clang not available locally; cross-platform CI pending.
+
+Retained structural modes: 14/14 passed without allocator injection. FE-009 capacity: 16435. Resealed reordered chronological proof rejected by C++ replay; native combined trace and exact replay passed.

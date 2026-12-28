@@ -80,43 +80,55 @@ def proof(data):
         require(p+56<=limit,"short command")
         op=struct.unpack_from("<I",data,p)[0]
         units=struct.unpack_from("<I",data,p+48)[0]
-        if op in (10,11,12):
+        if op in (10,11,12,13):
             world, a, b, c = struct.unpack_from("<4Q", data, p+4)
-            require(world and not c and not units and ((op in (10,12) and not a and not b) or (op==11 and a and b)), "structural command")
+            require(world and not c and not units and ((op in (10,12,13) and not a and not b) or (op==11 and a and b)), "structural command")
         if op == 9:
             world, action, b, c = struct.unpack_from("<4Q", data, p+4)
             require(world and 1<=action<=6 and not b and not c and not units, "environmental command")
         p+=52+32*units
-        require(1<=op<=12 and units<=64 and p+4<=limit,"command")
+        require(1<=op<=13 and units<=64 and p+4<=limit,"command")
         n=struct.unpack_from("<I",data,p)[0]
         p+=4
         require(n>=8 and p+n<=limit,"receipt")
         trace, production=struct.unpack_from("<II",data,p)
         fixed=8+60*trace+73*production
-        require(n>=fixed and (op==12 or n==fixed),"receipt row sizes")
+        require(n>=fixed and (op in (12,13) or n==fixed),"receipt row sizes")
         variable_events=0
-        if op in (10,12):
+        if op in (10,12,13):
             rows=[struct.unpack_from("<2I13i",data,p+8+60*i) for i in range(trace)]
             recipes={3:([1],3),4:([2,5],6),5:([5,6],7)}
-            if op==12:
+            if op in (12,13):
                 recipes[6]=([3,3,6],4)
             completion={}
             basalt_used=set()
+            known_mass={}; retired=set()
+            if op==13:
+                require(all(r[1]==j for j,r in enumerate(rows)), "chronological sequence")
             i=0
             while i<len(rows):
                 out=rows[i];i+=1
                 if out[2]==8:
                     continue
                 if out[2]==9:
-                    require(op==12 and out[3]==0 and out[5]>0 and out[14]>0 and out[5]!=out[14] and out[6:8]==(1,1), "basalt merge binding")
+                    require(op in (12,13) and out[3]==0 and out[5]>0 and out[14]>0 and out[5]!=out[14] and out[6:8]==(1,1), "basalt merge binding")
                     require(1<=out[8]<=6 and 1<=out[9]<=6 and out[12]==min(out[8],7-out[9]) and 0<=7*out[13]<=330*out[12], "basalt merge mass/energy")
+                    if op==13:
+                        donor,receiver=out[5],out[14]
+                        require(donor not in retired and receiver not in retired and known_mass.get(donor,out[8])==out[8] and known_mass.get(receiver,out[9])==out[9],"chronological merge state")
+                        known_mass[donor]=out[8]-out[12];known_mass[receiver]=out[9]+out[12]
+                        if not known_mass[donor]: retired.add(donor)
                     continue
                 if out[2]==11:
-                    require(op==12 and out[3]==0 and out[4]>=0 and out[5]>0 and out[14]>=0 and out[7]==1 and out[6]==int(out[8]>0), "geological UID/site")
+                    require(op in (12,13) and out[3]==0 and out[4]>=0 and out[5]>0 and out[14]>=0 and out[7]==1 and out[6]==int(out[8]>0), "geological UID/site")
                     require(0<=out[8]<out[9]<=7 and out[12]==out[9]-out[8] and 0<=out[13]<=125000 and out[10:12]==(0,0), "geological mass/energy")
+                    if op==13:
+                        uid=out[5]
+                        require(uid not in retired and (out[8]!=0 or uid not in known_mass) and known_mass.get(uid,out[8])==out[8],"chronological harvest state")
+                        known_mass[uid]=out[9]
                     continue
                 if out[2]==10:
-                    require(op==12 and out[14] in completion and out[5] not in basalt_used and out[8]==7 and out[12]==7 and out[6]==1, "basalt production mass")
+                    require(op in (12,13) and out[14] in completion and out[5] not in basalt_used and out[8]==7 and out[12]==7 and out[6]==1, "basalt production mass")
                     product,ins=completion[out[14]]
                     require(out[3:5]==product[3:5] and out[7]==product[7] and any(r[5]==out[5] and r[6]==1 and r[13]==out[13] for r in ins), "basalt production UID/energy")
                     basalt_used.add(out[5])
@@ -129,8 +141,14 @@ def proof(data):
                 require(all(r[2]==7 and r[3]==out[3] and r[4]==out[4] and r[0]==out[0] and r[14]==out[5] and r[13]>=0 for r in inputs),"input/output links")
                 require(sorted(r[6] for r in inputs)==materials and len({r[5] for r in inputs})==count_inputs and all(r[5]!=out[5] for r in inputs),"recipe materials/UIDs")
                 require(out[13]==sum(r[13] for r in inputs)//count_inputs,"event enthalpy")
+                if op==13:
+                    require(out[5] not in known_mass and out[5] not in retired and out[5] not in completion,"chronological fresh output")
+                    known_mass[out[5]]=0
+                    for row in inputs:
+                        require(row[5] not in retired and known_mass.get(row[5],0) in (0,7),"chronological consumption")
+                        retired.add(row[5])
                 completion[out[5]]=(out,inputs)
-            if op==12:
+            if op in (12,13):
                 require(not production and n>=fixed+4,"variable receipt header")
                 cursor=p+fixed
                 count_var=struct.unpack_from("<I",data,cursor)[0];cursor+=4

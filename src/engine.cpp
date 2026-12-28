@@ -4837,6 +4837,8 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   bool leftover=moved<donor.basaltUnits;
   bool record=basaltProvenance&&moved;
   if(record&&basaltTransferTotal==UINT64_MAX)return;
+  const bool observing=record&&productionTraceWorld==this&&productionTrace;
+  if(observing&&productionTrace->size()>=8192)throw std::length_error("basalt merge trace capacity");
   BasaltTransfer transfer{};
   if(record)transfer={s.tick,uint32_t(public_id(id)),uint32_t(public_id(receiver)),uint32_t(a),moved,q,donor.basaltUnits,items[receiver].basaltUnits};
   try{if(record&&basaltTransfers.size()<basaltTransferLimit&&basaltTransfers.size()==basaltTransfers.capacity())basaltTransfers.reserve(std::min(basaltTransferLimit,std::max<size_t>(1,basaltTransfers.size()*2)));if(leftover)looseItems.insert(id);if(promote)material_insert(1,receiver,a);free_destination_insert(a);}
@@ -4844,6 +4846,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   if(receiver>=0){auto& v=items[receiver];v.basaltUnits+=uint8_t(moved);v.enthalpy+=q;donor.basaltUnits-=uint8_t(moved);donor.enthalpy-=q;}
   donor.state=leftover?0:4;donor.worker=0;donor.destination=-1;donor.storedInput=false;if(!leftover){extendedCrafting=true;spatial_erase(a,id);}
   if(record)append_basalt_transfer(transfer);
+  if(observing)productionTrace->push_back({s.tick,uint32_t(productionTrace->size()),9,0,a,int(transfer[1]),1,1,int(transfer[6]),int(transfer[7]),0,0,int(moved),int(q),int(transfer[2])});
   log_phase(i,3);hauling[i]=-1;
  }
  bool demolition_kit_hot(int uid)const{if(!basaltRecovery)return false;for(size_t i=0;i<items.size();++i)if(public_id(int(i))==uid)return unsafe_item(int(i));return true;}

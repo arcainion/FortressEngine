@@ -109,6 +109,7 @@ public:
     bool step(WorldId w){return session_.step(w);}
     bool step_structural(WorldId w){return session_.step_structural(w);}
     bool step_variable(WorldId w){return session_.step_variable(w);}
+    bool step_chronological(WorldId w){return session_.step_chronological(w);}
     bool depart(const PhysicalRequest& r){return session_.depart(r);}
     bool settle(RequestId r,TransferStage stage){return session_.settle(r,stage);}
     bool cancel_claim(const Token& t){return session_.cancel_claim(t);}

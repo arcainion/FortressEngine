@@ -363,7 +363,9 @@ DF_API int32_t DF_CALL df_step_production_trace(DFWorld*,DFNativeProductionEvent
 // Both encode event-time item enthalpy in after_destination, not a tile.
 /* Compare and release one coupled structural haul, including held inputs. */
 DF_API int32_t DF_CALL df_cancel_coupled_reservation(DFWorld*,int32_t uid,int32_t worker,int32_t destination);
-/* Kind 11: geological harvest; site=source cell, uid=receiver, before/after_state=tag mass,
+/* Kind 9: chronological fragment merge; uid=donor, secondary_uid=receiver,
+   before/after_state=prior donor/receiver mass, before/after_destination=mass/enthalpy moved.
+   Kind 11: geological harvest; site=source cell, uid=receiver, before/after_state=tag mass,
    before_destination=portion mass, after_destination=portion enthalpy, secondary_uid=delivery cell. */
 DF_API int32_t DF_CALL df_step_coupled_production_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 /* Cancel an exact recipe at the specified site, with release events. */
