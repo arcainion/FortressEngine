@@ -347,6 +347,10 @@ typedef struct {uint32_t tick,sequence;int32_t kind,recipe,site,uid,before_type,
 DF_API int32_t DF_CALL df_extract_profile_material(DFWorld*,int32_t uid,int32_t type);
 DF_API int32_t DF_CALL df_import_profile_material(DFWorld*,int32_t type,int32_t x,int32_t y,int32_t z,int32_t* uid);
 // FE-015: exact v117 coupled structural profile; outputs unchanged on failure.
+/* Tagged basalt custody, exact mass in seventh-stone units. */
+DF_API int32_t DF_CALL df_get_basalt_custody_stats(const DFWorld*,uint64_t* imported,uint64_t* exported);
+DF_API int32_t DF_CALL df_extract_basalt_material(DFWorld*,int32_t uid,uint32_t* units,uint32_t* enthalpy);
+DF_API int32_t DF_CALL df_import_basalt_material(DFWorld*,int32_t x,int32_t y,int32_t z,uint32_t units,uint32_t enthalpy,int32_t* uid);
 DF_API int32_t DF_CALL df_extract_enthalpy_material(DFWorld*,int32_t uid,int32_t type,uint32_t* enthalpy);
 DF_API int32_t DF_CALL df_import_enthalpy_material(DFWorld*,int32_t type,int32_t x,int32_t y,int32_t z,uint32_t enthalpy,int32_t* uid);
 /* Recipes 1,2,3,4; 1..64 independent units. Fresh output UID per unit.

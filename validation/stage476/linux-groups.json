@@ -782,6 +782,7 @@
       "structural_item_enthalpy_authority_tests",
       "structural_item_enthalpy_epochs_tests",
       "structural_item_enthalpy_variable_tests",
+      "structural_item_enthalpy_custody_tests",
       "structural_emergency_closure_fatal_tests",
       "structural_emergency_closure_dependent_tests",
       "structural_emergency_closure_activation_tests",

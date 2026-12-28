@@ -177,11 +177,13 @@ Request read_request(Socket fd, const std::string& auth) {
     if (headers.count("x-fortress-owner")) req.owner=headers["x-fortress-owner"];
     if (req.method == "POST") {
         if (!headers.count("content-length") || !len) bad("missing body");
-        if (headers["content-type"] != (importing ? "application/octet-stream" : "application/json"))
-            throw Error{415, "unexpected content type"};
     } else if (len) bad("unexpected body");
     while (raw.size() < end + 4 + len) read_more();
     if (raw.size() != end + 4 + len) bad("unexpected trailing bytes");
+    // Consume bounded authenticated body before rejecting media type: Windows
+    // can reset the connection on close with unread body bytes.
+    if (req.method == "POST" && headers["content-type"] != (importing ? "application/octet-stream" : "application/json"))
+        throw Error{415, "unexpected content type"};
     req.body = raw.substr(end + 4, len);
     return req;
 }

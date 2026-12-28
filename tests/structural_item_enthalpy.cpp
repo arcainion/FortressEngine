@@ -234,7 +234,77 @@ static int item_variable(){
  CHECK(write("fe018-kit-genesis.fpa",g->checkpoint)&&write("fe018-kit-genesis.fep",g->proof)&&write("fe018-kit-next.fpa",sealed->checkpoint)&&write("fe018-kit-next.fpt",sealed->proof));
  std::cout<<"FE-018 variable kit: three exact input UIDs, counterpart adoption, energy conservation, rollback and archive replay PASS\n";return 0;
 }
+#ifdef FE019_BASALT_FAULT_SWEEP
+namespace fault {extern size_t calls,countdown;extern bool fired;}
+#endif
+static int item_basalt_custody(){
+ using namespace fortress::coordinator;using Archive=ArchivedProductionSession;
+ DFConfig cfg{16,16,8,2,42};World src(df_create(&cfg),df_destroy),dst(df_create(&cfg),df_destroy);
+ CHECK(src&&dst&&item_modes(src.get())&&item_modes(dst.get()));
+ auto a=src.get(),b=dst.get();CHECK(!df_enable_basalt_recovery(a)&&!df_enable_basalt_recovery(b));
+ CHECK(!df_designate_structural_workshop(a,4,5,5,4)&&!df_designate_structural_workshop(b,4,5,5,4));
+ // Harvest an actual three-unit geological fragment, not a fabricated stone.
+ int x=10,y=10,z=4,cell=a->index(x,y,z);CHECK(basin(a,x,y,z));
+ stage(a,0,2,2,z);stage(a,1,3,2,z);
+ for(int k=0;k<3;++k)CHECK(!df_add_magma(a,x,y,z));
+ for(int k=0;k<100&&a->rock[cell]!=3;++k)CHECK(itick(a));
+ CHECK(a->rock[cell]==3&&!df_fluid_excavate(a,x-1,y,z));
+ CHECK(cool(a,cell)&&cool(a,a->index(x-1,y,z)));
+ CHECK(!df_harvest_partial_basalt(a,x,y,z)&&a->items.size()==1&&a->items[0].basaltUnits==3);
+ auto loc=a->pos(a->items[0].tile);TilePosition recovery{loc[0],loc[1],loc[2]},delivery{10,10,4};
+ uint32_t q=0,units=0;CHECK(!df_get_item_enthalpy(a,1,&q)&&!df_get_basalt_units(a,1,&units)&&units==3);
+ CHECK(!a->unsafe_item(0));auto total=total_heat(a)+total_heat(b);
+ auto prior=snap(a);uint32_t sentinel=99;CHECK(df_extract_enthalpy_material(a,1,1,&sentinel)==-2&&sentinel==99&&snap(a)==prior);
+
+#ifdef FE019_BASALT_FAULT_SWEEP
+ for(bool importing:{false,true}){
+  const auto before=importing?snap(b):prior;
+  auto fresh=[&](){return World(df_load(before.data(),uint32_t(before.size())),df_destroy);};
+  auto invoke=[&](DFWorld* w,uint32_t& mass,uint32_t& heat,int32_t& uid){
+   return importing?df_import_basalt_material(w,10,10,4,3,q,&uid):df_extract_basalt_material(w,1,&mass,&heat);
+  };
+  auto canonical=fresh();CHECK(canonical);uint32_t mass=999,heat=999;int32_t uid=-99;
+  auto start=fault::calls;CHECK(!invoke(canonical.get(),mass,heat,uid));auto count=fault::calls-start;
+  auto after=snap(canonical.get());size_t rejected=0;
+  for(size_t j=0;j<count;++j){
+   auto candidate=fresh();CHECK(candidate);uint32_t m=999,h=999;int32_t u=-99;
+   fault::fired=false;fault::countdown=j;int rc=invoke(candidate.get(),m,h,u);fault::countdown=SIZE_MAX;
+   CHECK(fault::fired);
+   if(rc){++rejected;CHECK(m==999&&h==999&&u==-99&&snap(candidate.get())==before);CHECK(!invoke(candidate.get(),m,h,u));}
+   CHECK(m==mass&&h==heat&&u==uid&&snap(candidate.get())==after);
+  }
+  CHECK(rejected>0);std::cout<<"FE-019 native "<<(importing?"import":"extract")<<" allocations="<<count<<" rejected="<<rejected<<" PASS"<<std::endl;
+ }
+#endif
+ PhysicalExchange ex(130,42);auto wa=ex.import_new(snap(a)),wb=ex.import_new(snap(b));CHECK(wa&&wb&&ex.enroll(*wa,1)==1);
+ auto p=ProductionExchange::migrate(ex.snapshot());CHECK(p);auto ps=ProductionSession::migrate(p->snapshot());CHECK(ps);
+ auto us=UnifiedProductionSession::migrate(ps->snapshot());CHECK(us);auto g=Archive::genesis(us->snapshot());CHECK(g);
+ auto ar=Archive::open(g->checkpoint,g->head);CHECK(ar);
+ auto tail=ar->tail();UnifiedProductionSession::fail_publication(true);CHECK(!ar->depart({{130,1},1,*wa,*wb,delivery})&&ar->tail()==tail);UnifiedProductionSession::fail_publication(false);
+ CHECK(ar->depart({{130,1},1,*wa,*wb,delivery})&&ar->reconcile()->transit_basalt_units==3&&ar->reconcile()->transit_enthalpy==q);
+ auto sealed=ar->seal();CHECK(sealed&&Archive::verify_link(g->checkpoint,g->head,*sealed));auto reopened=Archive::open(sealed->checkpoint,sealed->head);CHECK(reopened&&reopened->reconcile()->transit_basalt_units==3);ar=std::move(reopened);
+ CHECK(ar->settle({130,1},TransferStage::cancelled)&&ar->reconcile()->transit_basalt_units==0&&ar->exchange().item(1)->uid==2);
+ CHECK(ar->depart({{130,2},1,*wa,*wb,delivery})&&ar->reconcile()->transit_basalt_units==3);
+ CHECK(ar->settle({130,2},TransferStage::arrived)&&ar->reconcile()->transit_basalt_units==0);
+ auto cp=ar->exchange().adapter().native_checkpoint(*wa),dp=ar->exchange().adapter().native_checkpoint(*wb);CHECK(cp&&dp&&(*cp)[4]==177&&(*dp)[4]==177);
+ World sa(df_load(cp->data(),uint32_t(cp->size())),df_destroy),db(df_load(dp->data(),uint32_t(dp->size())),df_destroy);
+ CHECK(sa&&db&&item_audit(sa.get())&&item_audit(db.get())&&total_heat(sa.get())+total_heat(db.get())==total);
+ uint64_t im=0,exp=0,harvest=0,active=0;
+ CHECK(!df_get_basalt_custody_stats(sa.get(),&im,&exp)&&im==3&&exp==6&&!df_get_basalt_recovery_stats(sa.get(),&harvest,&active)&&harvest==3&&active==0);
+ CHECK(!df_get_basalt_custody_stats(db.get(),&im,&exp)&&im==3&&exp==0&&!df_get_basalt_recovery_stats(db.get(),&harvest,&active)&&harvest==0&&active==3);
+ CHECK(!df_get_basalt_units(db.get(),1,&units)&&units==3&&!df_get_item_enthalpy(db.get(),1,&units)&&units==q);
+ auto final=ar->seal();CHECK(final&&Archive::verify_link(sealed->checkpoint,sealed->head,*final));
+ auto bad=ar->exchange().snapshot();CHECK(bad[4]==4);bad[bad.size()-5]=4;size_t crc=bad.size()-4;detail::put(bad,crc,persistence_detail::crc32(bad,crc),4);CHECK(!PhysicalExchange::restore(bad));
+ CHECK(!ar->step_variable(*wb));auto raw=snap(db.get());CHECK(df_enable_basalt_logistics(db.get())==-2&&snap(db.get())==raw);
+ PhysicalExchange independent(131,42);CHECK(!independent.import_new(raw));
+ auto write=[](const char* path,const std::vector<uint8_t>& bytes){std::ofstream f(path,std::ios::binary);f.write(reinterpret_cast<const char*>(bytes.data()),bytes.size());return bool(f);};
+ CHECK(write("fe019-basalt-genesis.fpa",g->checkpoint)&&write("fe019-basalt-genesis.fep",g->proof)&&
+       write("fe019-basalt-next.fpa",sealed->checkpoint)&&write("fe019-basalt-next.fpt",sealed->proof)&&
+       write("fe019-basalt-final.fpa",final->checkpoint)&&write("fe019-basalt-final.fpt",final->proof));
+
+ std::cout<<"FE-019 tagged basalt: native harvest, cancel/re-depart/arrival, v177 persistence, exact mass and energy, forged escrow rejection PASS\n";return 0;
+}
 #ifndef FE_STRUCTURAL_ITEM_NO_MAIN
-int main(int argc,char** argv){using fortress::coordinator::energy_balance;CHECK(energy_balance(UINT64_MAX,5,5,UINT64_MAX)&&!energy_balance(UINT64_MAX,6,5,0)&&!energy_balance(0,0,1,UINT64_MAX)&&energy_balance(6,0,5,1)&&!fortress::coordinator::observe_coupled_energy(nullptr));std::string m=argc>1?argv[1]:"activation";return m=="activation"?item_activation():m=="industry"?item_industry():m=="disaster"?item_disaster():m=="basalt"?item_basalt():m=="transport"?item_transport():m=="authority"?item_authority():m=="epochs"?item_epochs():m=="variable"?item_variable():1;}
+int main(int argc,char** argv){using fortress::coordinator::energy_balance;CHECK(energy_balance(UINT64_MAX,5,5,UINT64_MAX)&&!energy_balance(UINT64_MAX,6,5,0)&&!energy_balance(0,0,1,UINT64_MAX)&&energy_balance(6,0,5,1)&&!fortress::coordinator::observe_coupled_energy(nullptr));std::string m=argc>1?argv[1]:"activation";return m=="activation"?item_activation():m=="industry"?item_industry():m=="disaster"?item_disaster():m=="basalt"?item_basalt():m=="transport"?item_transport():m=="authority"?item_authority():m=="epochs"?item_epochs():m=="variable"?item_variable():m=="custody"?item_basalt_custody():1;}
 
 #endif

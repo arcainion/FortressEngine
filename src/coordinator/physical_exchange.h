@@ -22,7 +22,7 @@ struct PhysicalReceipt {
     TilePosition recovery;
     TransferStage stage{TransferStage::transit};
     bool coupled{};
-    std::uint32_t enthalpy{};
+    std::uint32_t enthalpy{},basalt_units{};
 };
 struct PhysicalIdentity {
     std::uint64_t id{};
@@ -79,6 +79,8 @@ class PhysicalExchange {
     bool audit() const {
         struct Binding {std::uint64_t item;Material material;};
         std::map<NativeKey,Binding> history;
+        std::map<std::uint64_t,std::pair<std::uint64_t,std::uint64_t>> basalt_totals;
+        std::map<NativeKey,std::uint32_t> basalt_bindings;
         auto coupled=[&](WorldId w){const auto* e=adapter_.find(w);std::uint64_t q=0,a=0,r=0;if(!e||df_get_item_energy_stats(e->native.get(),&q,&a,&r))return false;auto b=adapter_.native_checkpoint(w);return b&&coupled_material_envelope(*b);};
         auto add=[&](WorldId w,std::int32_t uid,const PhysicalIdentity& i){
             return uid>0 && adapter_.find(w) && history.emplace(NativeKey{w.value,uid},Binding{i.id,i.material}).second;
@@ -89,12 +91,31 @@ class PhysicalExchange {
             if(r.coupled!=coupled(r.request.source)||r.coupled!=coupled(r.request.destination)||
                (r.coupled?r.enthalpy>coupled_enthalpy_max:r.enthalpy!=0))return false;
             auto it=items_.find(r.request.item);if(it==items_.end())return false;
+            auto prior_tag=basalt_bindings.find({r.request.source.value,r.source_uid});
+            if(prior_tag!=basalt_bindings.end()&&prior_tag->second!=r.basalt_units)return false;
+            if(r.basalt_units){
+                if(!r.coupled||r.basalt_units>7||it->second.material!=Material::stone||uint64_t(r.enthalpy)*7>330ull*r.basalt_units)return false;
+                auto a=adapter_.native_checkpoint(r.request.source),b=adapter_.native_checkpoint(r.request.destination);
+                if(!a||!b||!basalt_material_envelope(*a)||!basalt_material_envelope(*b))return false;
+                basalt_totals[r.request.source.value].second+=r.basalt_units;
+                if(r.stage!=TransferStage::transit){
+                    auto owner=r.stage==TransferStage::arrived?r.request.destination:r.request.source;
+                    basalt_totals[owner.value].first+=r.basalt_units;
+                    basalt_bindings[{owner.value,r.result_uid}]=r.basalt_units;
+                }
+            }
             const auto old=history.find({r.request.source.value,r.source_uid});
             if(old==history.end() || old->second.item!=it->first)return false;
             if(r.stage!=TransferStage::transit && !add(r.stage==TransferStage::arrived?r.request.destination:r.request.source,r.result_uid,it->second))return false;
         }
         for(const auto& entry:adapter_.worlds_) {
             const auto w=entry.second.world;
+            auto totals=basalt_totals.find(w.value);
+            uint64_t imported=0,exported=0;
+            const auto custody=df_get_basalt_custody_stats(entry.second.native.get(),&imported,&exported);
+            if(totals!=basalt_totals.end()){
+                if(custody||imported!=totals->second.first||exported!=totals->second.second)return false;
+            }else if(!custody&&(imported||exported))return false;
             auto first=history.lower_bound({w.value,0});
             if(first==history.end() || first->first.first!=w.value)continue;
             auto inv=adapter_.inventory(w);DFEconomyStats e{};
@@ -106,6 +127,9 @@ class PhysicalExchange {
                 bool live=p!=inv->items.end() && p->id==uid;
                 bool expected=!i.retired && !i.transit && same_world(i.owner,w) && i.uid==uid;
                 if(live!=expected || (live && (p->type!=static_cast<int>(i.material)||p->quantity!=1)))return false;
+                auto tag=basalt_bindings.find(h->first);if(live&&tag!=basalt_bindings.end()){
+                    uint32_t units=0;if(df_get_basalt_units(entry.second.native.get(),uid,&units)||units!=tag->second)return false;
+                }
             }
         }
         return true;
@@ -113,7 +137,7 @@ class PhysicalExchange {
     explicit PhysicalExchange(LocalWorldSet&& a):adapter_(std::move(a)) {}
 public:
     static constexpr std::size_t capacity=4096,header_size=28,item_size=22,receipt_size=65,crc_size=4;
-    static constexpr std::size_t checkpoint_max=header_size+LocalWorldSet::checkpoint_max+capacity*(item_size+receipt_size+5)+crc_size;
+    static constexpr std::size_t checkpoint_max=header_size+LocalWorldSet::checkpoint_max+capacity*(item_size+receipt_size+6)+crc_size;
     PhysicalExchange(Scope s,std::uint64_t seed):adapter_(s,seed){}
     PhysicalExchange(const PhysicalExchange&)=delete;
     PhysicalExchange& operator=(const PhysicalExchange&)=delete;
@@ -130,9 +154,13 @@ public:
     std::optional<PhysicalReceipt> receipt(std::uint64_t id) const {
         auto i=receipts_.find(id);return i==receipts_.end()?std::nullopt:std::optional<PhysicalReceipt>(i->second);
     }
-    std::optional<WorldId> import_new(const std::vector<std::uint8_t>& b){return adapter_.import_new(b);}
+    std::optional<WorldId> import_new(const std::vector<std::uint8_t>& b){
+        // A native custody history must enter through its authenticated FEI1 chain.
+        if(basalt_material_envelope(b)&&b[4]==177)return std::nullopt;
+        return adapter_.import_new(b);
+    }
     static std::optional<PhysicalExchange> migrate(const std::vector<std::uint8_t>& b){
-        auto a=LocalWorldSet::restore(b);if(!a)return std::nullopt;return PhysicalExchange(std::move(*a));
+        auto a=LocalWorldSet::restore(b);if(!a)return std::nullopt;PhysicalExchange out(std::move(*a));if(!out.audit())return std::nullopt;return out;
     }
     // Explicit adoption of an actual live native unit, not an endowment.
     std::optional<std::uint64_t> enroll(WorldId w,std::int32_t uid){
@@ -159,14 +187,17 @@ public:
         auto image=adapter_.native_checkpoint(r.source);if(!image)return CustodyResult::unavailable;
         const bool coupled=coupled_material_envelope(*image);
         if(coupled?!coupled_material_envelope(*dest_image):(!material_envelope(*image)||!material_envelope(*dest_image)))return CustodyResult::unavailable;
-        std::uint32_t q=0;
+        std::uint32_t q=0,units=0;
         auto candidate=LocalWorldSet::native_load(*image);
-        if(!candidate || (coupled?df_extract_enthalpy_material(candidate.get(),i->second.uid,p->type,&q):df_extract_profile_material(candidate.get(),i->second.uid,p->type))!=0 ||
+        if(!candidate)return CustodyResult::unavailable;
+        if(basalt_material_envelope(*image)&&df_get_basalt_units(candidate.get(),i->second.uid,&units))return CustodyResult::unavailable;
+        if(units&&!basalt_material_envelope(*dest_image))return CustodyResult::unavailable;
+        if((units?df_extract_basalt_material(candidate.get(),i->second.uid,&units,&q):coupled?df_extract_enthalpy_material(candidate.get(),i->second.uid,p->type,&q):df_extract_profile_material(candidate.get(),i->second.uid,p->type))!=0 ||
            !LocalWorldSet::native_save(candidate.get()))return CustodyResult::unavailable;
         auto& src=adapter_.worlds_.at(r.source.value);
         if(!adapter_.reconciled(src,candidate.get()))return CustodyResult::unavailable;
         // All potentially throwing allocations precede the two noexcept updates.
-        receipts_.emplace(r.request.value,PhysicalReceipt{r,i->second.uid,0,{p->x,p->y,p->z},TransferStage::transit,coupled,q});
+        receipts_.emplace(r.request.value,PhysicalReceipt{r,i->second.uid,0,{p->x,p->y,p->z},TransferStage::transit,coupled,q,units});
         src.native=std::move(candidate);
         i->second.owner={};i->second.uid=0;i->second.transit=r.request.value;
         return CustodyResult::accepted;
@@ -183,7 +214,7 @@ public:
         auto image=adapter_.native_checkpoint(w);if(!image||(r.coupled?!coupled_material_envelope(*image):!material_envelope(*image)))return CustodyResult::unavailable;
         auto candidate=LocalWorldSet::native_load(*image);DFEconomyStats before{};int32_t uid=0;
         if(!candidate || df_get_economy_stats(candidate.get(),&before) ||
-           (r.coupled?df_import_enthalpy_material(candidate.get(),static_cast<int>(i->second.material),at.x,at.y,at.z,r.enthalpy,&uid):
+           (r.basalt_units?df_import_basalt_material(candidate.get(),at.x,at.y,at.z,r.basalt_units,r.enthalpy,&uid):r.coupled?df_import_enthalpy_material(candidate.get(),static_cast<int>(i->second.material),at.x,at.y,at.z,r.enthalpy,&uid):
            df_import_profile_material(candidate.get(),static_cast<int>(i->second.material),at.x,at.y,at.z,&uid)) ||
            uid<=0 || static_cast<std::uint32_t>(uid)<=before.last_id || !LocalWorldSet::native_save(candidate.get()))return CustodyResult::unavailable;
         auto& dest=adapter_.worlds_.at(w.value);
@@ -214,11 +245,12 @@ public:
     std::vector<std::uint8_t> snapshot() const {
         const auto inner=adapter_.snapshot();
         const bool coupled=std::any_of(receipts_.begin(),receipts_.end(),[](const auto& r){return r.second.coupled;});
-        std::vector<std::uint8_t> b(header_size+inner.size()+item_size*items_.size()+(receipt_size+(coupled?5:0))*receipts_.size()+crc_size);
+        const bool basalt=std::any_of(receipts_.begin(),receipts_.end(),[](const auto& r){return r.second.basalt_units!=0;});
+        std::vector<std::uint8_t> b(header_size+inner.size()+item_size*items_.size()+(receipt_size+(coupled?5:0)+(basalt?1:0))*receipts_.size()+crc_size);
         std::size_t p=0;
         for(auto c:std::array<std::uint8_t,4>{'F','E','I','1'})b[p++]=c;
         const bool kit=std::any_of(items_.begin(),items_.end(),[](const auto& r){return r.second.material==Material::kit;});
-        detail::put(b,p,coupled?3:kit?2:1,2);detail::put(b,p,0,2);detail::put(b,p,scope(),8);
+        detail::put(b,p,basalt?4:coupled?3:kit?2:1,2);detail::put(b,p,0,2);detail::put(b,p,scope(),8);
         detail::put(b,p,inner.size(),4);detail::put(b,p,items_.size(),4);detail::put(b,p,receipts_.size(),4);
         std::copy(inner.begin(),inner.end(),b.begin()+static_cast<std::ptrdiff_t>(p));p+=inner.size();
         for(const auto& row:items_){
@@ -230,18 +262,18 @@ public:
             detail::put(b,p,r.request.source.value,8);detail::put(b,p,r.request.destination.value,8);
             detail::put(b,p,r.source_uid,4);detail::put(b,p,r.result_uid,4);
             put_position(b,p,r.recovery);put_position(b,p,r.request.delivery);detail::put(b,p,static_cast<unsigned>(r.stage),1);
-            if(coupled){detail::put(b,p,r.coupled?1:0,1);detail::put(b,p,r.enthalpy,4);}
+            if(coupled){detail::put(b,p,r.coupled?1:0,1);detail::put(b,p,r.enthalpy,4);}if(basalt)detail::put(b,p,r.basalt_units,1);
         }
         detail::put(b,p,persistence_detail::crc32(b,b.size()-crc_size),4);return b;
     }
     static std::optional<PhysicalExchange> restore(const std::vector<std::uint8_t>& b){
         if(b.size()<header_size+crc_size || b.size()>checkpoint_max ||
            b[0]!='F'||b[1]!='E'||b[2]!='I'||b[3]!='1')return std::nullopt;
-        std::size_t p=4;const auto version=detail::get(b,p,2);if((version!=1&&version!=2&&version!=3)||detail::get(b,p,2)!=0)return std::nullopt;
+        std::size_t p=4;const auto version=detail::get(b,p,2);if((version!=1&&version!=2&&version!=3&&version!=4)||detail::get(b,p,2)!=0)return std::nullopt;
         const auto s=detail::get(b,p,8),len=detail::get(b,p,4),ni=detail::get(b,p,4),nr=detail::get(b,p,4);
         auto cp=b.size()-crc_size;
         if(!s || len>LocalWorldSet::checkpoint_max || ni>capacity || nr>capacity ||
-           b.size()!=header_size+len+ni*item_size+nr*(receipt_size+(version==3?5:0))+crc_size ||
+           b.size()!=header_size+len+ni*item_size+nr*(receipt_size+(version>=3?5:0)+(version==4?1:0))+crc_size ||
            detail::get(b,cp,4)!=persistence_detail::crc32(b,b.size()-crc_size))return std::nullopt;
         std::vector<std::uint8_t> inner(b.begin()+static_cast<std::ptrdiff_t>(p),b.begin()+static_cast<std::ptrdiff_t>(p+len));p+=len;
         auto a=LocalWorldSet::restore(inner);
@@ -255,15 +287,17 @@ public:
             out.items_.emplace(id,PhysicalIdentity{id,m,w,w,static_cast<std::int32_t>(uid),static_cast<std::int32_t>(uid),0,false});
             if(dead)retired.insert(id);
         }
-        if(version!=3&&kit!=(version==2))return std::nullopt;
-        std::uint64_t prior=0;bool any_coupled=false;
+        if(version<3&&kit!=(version==2))return std::nullopt;
+        std::uint64_t prior=0;bool any_coupled=false,any_basalt=false;
         for(std::uint64_t j=0;j<nr;++j){
             const auto id=detail::get(b,p,8),item=detail::get(b,p,8);
             const auto from=out.world(detail::get(b,p,8)),to=out.world(detail::get(b,p,8));
             const auto source=detail::get(b,p,4),result=detail::get(b,p,4);
             const auto recovery=get_position(b,p),delivery=get_position(b,p);
             const auto stage=static_cast<TransferStage>(detail::get(b,p,1));
-            const auto mode=version==3?detail::get(b,p,1):0,q=version==3?detail::get(b,p,4):0;
+            const auto mode=version>=3?detail::get(b,p,1):0,q=version>=3?detail::get(b,p,4):0;
+            const auto units=version==4?detail::get(b,p,1):0;
+            if(units>7||(units&&(!mode||q*7>330*units)))return std::nullopt;any_basalt|=units!=0;
             if(mode>1||(mode?q>coupled_enthalpy_max:q!=0))return std::nullopt;
             any_coupled|=mode!=0;
             if(!recovery||!delivery||id<=prior||!source||source>INT32_MAX||result>INT32_MAX||
@@ -277,10 +311,10 @@ public:
                 if(stage==TransferStage::cancelled && result<=source)return std::nullopt;
                 i->second.owner=stage==TransferStage::arrived?to:from;i->second.uid=static_cast<std::int32_t>(result);
             }
-            out.receipts_.emplace(id,PhysicalReceipt{request,static_cast<std::int32_t>(source),static_cast<std::int32_t>(result),*recovery,stage,mode!=0,static_cast<std::uint32_t>(q)});
+            out.receipts_.emplace(id,PhysicalReceipt{request,static_cast<std::int32_t>(source),static_cast<std::int32_t>(result),*recovery,stage,mode!=0,static_cast<std::uint32_t>(q),static_cast<std::uint32_t>(units)});
             prior=id;
         }
-        if(any_coupled!=(version==3))return std::nullopt;
+        if(any_coupled!=(version>=3)||any_basalt!=(version==4))return std::nullopt;
         for(auto id:retired){auto& i=out.items_.at(id);if(i.transit)return std::nullopt;i.retired=true;i.owner={};i.uid=0;}
         if(!out.audit())return std::nullopt;
         return out;

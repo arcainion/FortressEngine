@@ -98,6 +98,19 @@ def main():
         auth=f"Authorization: Bearer {TOKEN}\r\n".encode()
         head=b"POST /v1/worlds HTTP/1.1\r\nHost: 127.0.0.1\r\n"+auth+b"Content-Type: application/json\r\n"
         raw_request(head+b"Content-Length: 0\r\nContent-Length: 1\r\n\r\n",400)
+        # Deliberately separate headers and body to reproduce Windows TCP
+        # reset on rejection while the authenticated request body is unread.
+        with socket.create_connection(("127.0.0.1",port),timeout=10) as sock:
+            sock.sendall(head.replace(b"application/json",b"text/plain")+b"Content-Length: 2\r\n\r\n")
+            time.sleep(.05)
+            sock.sendall(b"{}")
+            response=b""
+            while True:
+                block=sock.recv(8192)
+                if not block: break
+                response+=block
+            check(response.startswith(b"HTTP/1.1 415 "),response[:200])
+
         raw_request(head+b"Transfer-Encoding: chunked\r\n\r\n0\r\n\r\n",400)
         raw_request(head+b"Content-Length: 8193\r\n\r\n",413)
         raw_request(head+b"Content-Length: 1\r\n\r\n[]",400)

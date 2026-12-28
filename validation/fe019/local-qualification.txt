@@ -1,0 +1,28 @@
+FE-018 remote: 52202136422 Linux/Windows 29/29 selected each,
+433/433 retained fixtures each, 324 exports each; Stage481 52202136953
+30/30 jobs; Stage496 52202138668 18/18 jobs. RBX 52202136195
+Windows wrong-media-type POST reset; bounded-body rejection fix.
+Local GCC C++17 -O1 -DNDEBUG native shared library and standalone compile.
+Native extraction allocation sweep: 284/284 injected points rejected,
+rollback bytes and outputs unchanged; exact retry.
+Native import allocation sweep: 207/207 injected points rejected,
+rollback bytes and outputs unchanged; exact retry.
+Real geological three-unit tagged custody with cancel/re-depart/arrival,
+native v177 persistence, FEI1 v4 receipt forgery rejection, summed energy
+conservation and sealed replay PASS.
+RBX direct native/replay exact 172272 bytes, tick 320, commands 6,
+sequence 12; HTTP lifecycle/authorization/caps/malformed input/chunk
+delta/isolation PASS; split header/body media-type rejection PASS.
+327 C/managed signatures, 41 structs, 295 fields PASS.
+Independent FE001–007 and FE009 golden byte oracles PASS.
+594 unique inventory names, new custody test exactly once.
+No CMake installation in local sandbox: full CTest and Windows pending.
+Final-source nine structural enthalpy modes PASS (activation, industry,
+disaster, basalt, transport, authority, epochs, variable, custody).
+Independent authenticated archive oracle PASS for FE017 recipes 3/4/5,
+FE018 kit and FE019 three-segment basalt chain; five malformed chain
+variants rejected per chain.
+Native probe: ALL_NATIVE_EXPORTS_PASS 327, ADDITIVE_OVERLOAD_ABI_PASS,
+NATIVE_ABI_SMOKE_PASS feature=237 abi=1, 100 checkpoint cycles and
+20,000 paired-world simulated ticks; RETAINED_REPLAY_PASS 433/433.
+FE-009 capacity regression PASS checks=16435.

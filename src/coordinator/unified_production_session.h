@@ -110,7 +110,7 @@ private:
     // trace binds each input to its exact output and event-time enthalpy.
     static bool coupled_tick(PhysicalExchange& ex,WorldId w,std::vector<ProductionEvent>& prod,std::vector<Event>& trace,bool extended=false,std::vector<VariableProduction>* variable=nullptr){
         auto image=ex.adapter_.native_checkpoint(w);auto before=ex.adapter_.inventory(w);
-        if(!image||!coupled_material_envelope(*image)||!before||!before->stable_item_ids)return false;
+        if(!image||!coupled_material_envelope(*image)||basalt_material_envelope(*image)||!before||!before->stable_item_ids)return false;
         auto raw=LocalWorldSet::native_load(*image);DFStats start{},end{};DFEconomyStats econ{};
         if(!raw||df_get_stats(raw.get(),&start)||df_get_economy_stats(raw.get(),&econ)||start.tick==UINT32_MAX)return false;
         auto energy=observe_coupled_energy(raw.get());if(!energy)return false;

@@ -215,12 +215,14 @@
     "df_enable_vapor_transport",
     "df_enable_vertical_access",
     "df_enqueue_shared_group",
+    "df_extract_basalt_material",
     "df_extract_enthalpy_material",
     "df_extract_loose_material",
     "df_extract_profile_material",
     "df_feature_version",
     "df_fluid_excavate",
     "df_get_automatic_overload",
+    "df_get_basalt_custody_stats",
     "df_get_basalt_recovery_stats",
     "df_get_basalt_units",
     "df_get_bridge_span",
@@ -273,6 +275,7 @@
     "df_get_work_stats",
     "df_guarded_structural_deconstruction",
     "df_harvest_partial_basalt",
+    "df_import_basalt_material",
     "df_import_enthalpy_material",
     "df_import_loose_material",
     "df_import_profile_material",
@@ -2130,7 +2133,7 @@
       ]
     }
   ],
-  "signature_count": 324,
+  "signature_count": 327,
   "record_count": 41,
   "field_count": 295
 }

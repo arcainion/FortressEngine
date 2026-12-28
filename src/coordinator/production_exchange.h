@@ -16,7 +16,7 @@ struct ProductionEvent {
 struct ProductionReconciliation {
     std::size_t live{}, transit{}, retired{};
     std::array<std::size_t,8> live_by_material{}, transit_by_material{};
-    std::uint64_t transit_enthalpy{};
+    std::uint64_t transit_enthalpy{},transit_basalt_units{};
 };
 struct ClaimEvent {
     WorldId world;
@@ -339,7 +339,7 @@ public:
             const auto& i=row.second;
             const auto m=static_cast<std::size_t>(i.material);
             if(i.retired)++r.retired;
-            else if(i.transit){++r.transit;++r.transit_by_material[m];r.transit_enthalpy+=exchange_.receipts_.at(i.transit).enthalpy;}
+            else if(i.transit){++r.transit;++r.transit_by_material[m];r.transit_enthalpy+=exchange_.receipts_.at(i.transit).enthalpy;r.transit_basalt_units+=exchange_.receipts_.at(i.transit).basalt_units;}
             else {++r.live;++r.live_by_material[m];}
         }
         return r;
