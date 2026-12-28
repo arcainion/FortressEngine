@@ -19,7 +19,7 @@ def digest(data):
 def crc(data):
     require(len(data) >= 4 and zlib.crc32(data[:-4]) == struct.unpack_from("<I", data, len(data)-4)[0], "CRC")
 
-def certified_ledger(state):
+def certified_ledger(state, mass_out=None):
     """Independently validate FEI1 v5 framing and complete receipt coverage.
     Native per-UID mass/frontier equality is checked by the C++ replay.
     """
@@ -52,7 +52,9 @@ def certified_ledger(state):
     for j in range(nc):
         world,uid,mass=struct.unpack_from("<QII",state,end+16*j);key=(world,uid)
         require(key>prior and key in bindings and mass<=7 and (key not in departures or mass==departures[key]),"FEI5 binding");seen.add(key);prior=key
+        if mass_out is not None: mass_out[key]=mass
     require(seen==set(bindings),"FEI5 missing imported binding")
+    return worlds
 
 def checkpoint(data):
     crc(data)
@@ -62,14 +64,24 @@ def checkpoint(data):
     state = data[104:104+size]
     require(state[:4] == b"FEI1", "native ledger")
     if state[4:6]==b"\x05\x00": certified_ledger(state)
+    epoch_rows(data)
+    return generation,commands,events,parent,proof,state
+
+def epoch_rows(data):
+    size,rows=struct.unpack_from("<II",data,96)
     previous = (0,0)
+    result={}
     for i in range(rows):
         world, uid, epoch, observed = struct.unpack_from("<QIQB", data,104+size+i*81)
         require((world,uid)>previous and world and uid and epoch and observed in (0,1), "epoch row")
+        event=struct.unpack_from("<2I13i",data,104+size+i*81+21)
+        require((observed and event[5]==uid and event[2] in (1,2,3,4,5,8,12) and event[1]<8192)
+                or (not observed and not any(event)),"epoch observation")
         previous=(world,uid)
-    return generation,commands,events,parent,proof,state
+        result[previous]=(epoch,observed,event)
+    return result
 
-def proof(data):
+def proof(data, commands_out=None):
     crc(data)
     magic, version, base, final, count = struct.unpack_from("<4s4I", data)
     require(magic in (b"FEP3",b"FPT1") and version==1 and count<=8192 and base+final<=len(data)-24, "proof framing")
@@ -80,20 +92,27 @@ def proof(data):
         require(p+56<=limit,"short command")
         op=struct.unpack_from("<I",data,p)[0]
         units=struct.unpack_from("<I",data,p+48)[0]
-        if op in (10,11,12,13,14):
+        world=struct.unpack_from("<Q",data,p+4)[0]
+        if op in (10,11,12,13,14,15):
             world, a, b, c = struct.unpack_from("<4Q", data, p+4)
-            require(world and not c and not units and ((op in (10,12,13,14) and not a and not b) or (op==11 and a and b)), "structural command")
+            require(world and not c and not units and ((op in (10,12,13,14,15) and not a and not b) or (op==11 and a and b)), "structural command")
+        if op == 15:
+            require(not any(struct.unpack_from("<3i",data,p+36)),"certificate position")
         if op == 9:
             world, action, b, c = struct.unpack_from("<4Q", data, p+4)
             require(world and 1<=action<=6 and not b and not c and not units, "environmental command")
         p+=52+32*units
-        require(1<=op<=14 and units<=64 and p+4<=limit,"command")
+        require(1<=op<=15 and units<=64 and p+4<=limit,"command")
         n=struct.unpack_from("<I",data,p)[0]
         p+=4
         require(n>=8 and p+n<=limit,"receipt")
         trace, production=struct.unpack_from("<II",data,p)
         fixed=8+60*trace+73*production
         require(n>=fixed and (op in (12,13,14) or n==fixed),"receipt row sizes")
+        if op==15:
+            require(not trace and not production and n==8,"certification receipt")
+        if commands_out is not None:
+            commands_out.append((op,world,[struct.unpack_from("<2I13i",data,p+8+60*i) for i in range(trace)]))
         variable_events=0
         if op in (10,12,13,14):
             rows=[struct.unpack_from("<2I13i",data,p+8+60*i) for i in range(trace)]
@@ -208,14 +227,50 @@ def proof(data):
 def verify(previous, segment, current, trusted_previous, expected_head):
     require(digest(current)==expected_head,"head")
     generation, commands, events, parent, proof_hash, state=checkpoint(current)
-    magic, baseline, end, count, event_count, rotations=proof(segment)
+    records=[]
+    magic, baseline, end, count, event_count, rotations=proof(segment,records)
     require(proof_hash==digest(segment) and state==end,"proof digest/endpoint")
     if previous is None:
         require(magic==b"FEP3" and parent==bytes(32) and baseline[:4]==b"FEP2","genesis")
         old_gen=old_commands=old_events=0
     else:
         require(digest(previous)==trusted_previous==parent==baseline and magic==b"FPT1","ancestry")
-        old_gen,old_commands,old_events,*_=checkpoint(previous)
+        old_gen,old_commands,old_events,*_,old_state=checkpoint(previous)
+        expected=epoch_rows(previous)
+        masses={}
+        frontiers=certified_ledger(old_state,masses) if old_state[4:6]==b"\x05\x00" else {}
+        newly_certified=set()
+        eligible_new=set()
+        for op,world,rows in records:
+            structural=any(key[0]==world and value[2][2] in (8,12) for key,value in expected.items())
+            if op in (2,10,12,13,14,15): eligible_new.add(world)
+            if op==15:
+                require(world not in frontiers and world not in newly_certified,"duplicate certificate")
+                newly_certified.add(world)
+            for row in rows:
+                kind=row[2]
+                if kind==9 and op in (2,10,12,13,14) and world in frontiers:
+                    frontiers[world]+=1
+                if op in (2,10,12,13,14) and kind in (9,11):
+                    donor=(world,row[5])
+                    if donor in masses:
+                        require(masses[donor]==row[8],"certified donor/harvest mass")
+                        masses[donor]=row[8]-row[12] if kind==9 else row[9]
+                    receiver=(world,row[14])
+                    if kind==9 and receiver in masses:
+                        require(masses[receiver]==row[9],"certified receiver mass")
+                        masses[receiver]=row[9]+row[12]
+                if kind>=6 and not (kind==12 and op==14) and (kind!=8 or (op not in (10,12,13,14) and not structural)):
+                    continue
+                key=(world,row[5])
+                expected[key]=(expected.get(key,(0,0,()))[0]+1,1,row)
+        require(expected==epoch_rows(current),"reservation epoch continuity")
+        current_masses={}
+        current_frontiers=certified_ledger(state,current_masses) if state[4:6]==b"\x05\x00" else {}
+        require(all(current_frontiers.get(w)==v for w,v in frontiers.items()),"geological frontier continuity")
+        require(newly_certified<=current_frontiers.keys(),"missing explicit certificate")
+        require(current_frontiers.keys()-frontiers.keys()<=eligible_new,"uncommanded geological certificate")
+        require(all(current_masses.get(k)==v for k,v in masses.items()),"geological binding continuity")
     require((generation,commands,events)==(old_gen+rotations+1,old_commands+count,old_events+event_count),"counters")
 
 def main(prefix):
@@ -231,6 +286,28 @@ def main(prefix):
         c=last.read_bytes();z=Path(prefix+"-final.fpt").read_bytes()
         verify(b,z,c,head,digest(c))
         print("FE-017 independent structural epoch and production ancestry PASS segments=3")
+        export=Path(prefix+"-export.fpa")
+        if export.exists():
+            d=export.read_bytes();q=Path(prefix+"-export.fpt").read_bytes()
+            verify(c,q,d,digest(c),digest(d))
+            print("FE-024 independent certification, rollover and re-export PASS segments=4")
+            # Forge only a certified frontier, preserving all framing,
+            # inner/outer CRCs, proof endpoint and proof/checkpoint hashes.
+            state=bytearray(checkpoint(c)[-1])
+            _,_,_,_,inner,items,receipts=struct.unpack_from("<4sHHQIII",state)
+            at=28+inner+22*items+71*receipts+8+8
+            total=struct.unpack_from("<Q",state,at)[0]
+            struct.pack_into("<Q",state,at,total+1)
+            struct.pack_into("<I",state,len(state)-4,zlib.crc32(state[:-4]))
+            forged_proof=bytearray(z)
+            forged_proof[-4-len(state):-4]=state
+            struct.pack_into("<I",forged_proof,len(z)-4,zlib.crc32(forged_proof[:-4]))
+            forged=bytearray(c);forged[104:104+len(state)]=state
+            forged[64:96]=digest(forged_proof)
+            struct.pack_into("<I",forged,len(forged)-4,zlib.crc32(forged[:-4]))
+            try: verify(b,forged_proof,forged,head,digest(forged))
+            except ValueError as e: require(str(e)=="geological frontier continuity","wrong forgery rejection")
+            else: raise AssertionError("accepted forged frontier")
     rejected=0
     for prev,segment,current,trust,expected in [
         (a,y,b,bytes(32),head),(a,x,b,first,head),(a,y,b[:-1],first,head),
@@ -238,6 +315,16 @@ def main(prefix):
         try:verify(prev,segment,current,trust,expected)
         except ValueError:rejected+=1
         else:raise AssertionError("accepted invalid chain")
+    size,rows=struct.unpack_from("<II",b,96)
+    if rows:
+        forged=bytearray(b)
+        offset=104+size+12
+        epoch=struct.unpack_from("<Q",forged,offset)[0]
+        struct.pack_into("<Q",forged,offset,epoch+1)
+        struct.pack_into("<I",forged,len(forged)-4,zlib.crc32(forged[:-4]))
+        try: verify(a,y,forged,first,digest(forged))
+        except ValueError: rejected+=1
+        else: raise AssertionError("accepted forged epoch")
     # A checksum-valid forged continuous transition must fail semantic
     # validation, even before checking the proof digest or native replay.
     _,_,base,_,commands=struct.unpack_from("<4s4I",y)

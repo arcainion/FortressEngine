@@ -586,6 +586,16 @@ private:
         case 14: // opt-in exact structural custody transitions
             if(!r.world||r.a||r.b||r.c||!empty_at||!chronological_tick(*next,w,r.trace,r.variable,true))return false;
             break;
+        case 15: { // Explicitly certify complete native geological history before truncation.
+            if(!r.world||r.a||r.b||r.c||!empty_at||next->basalt_frontiers_.count(r.world))return false;
+            auto image=next->adapter_.native_checkpoint(w);
+            if(!image||!basalt_provenance_envelope(*image))return false;
+            auto raw=LocalWorldSet::native_load(*image);
+            if(!raw)return false;
+            auto history=PhysicalExchange::basalt_window(raw.get());
+            if(!history||!next->certify_basalt(w,raw.get(),*history))return false;
+            break;
+        }
         case 11: {
             if(!r.world||!r.a||!r.b||r.c||!empty_at)return false;
             auto t=claim(r.a);if(!t||!same_world(t->world,w)||t->epoch!=r.b||(t->state!=1&&t->state!=2)||
@@ -649,6 +659,7 @@ public:
     bool step_variable(WorldId w){return same_world(w,world(w.value))&&apply({12,w.value,0,0,0,{},{},{},{},{}});}
     bool step_chronological(WorldId w){return same_world(w,world(w.value))&&apply({13,w.value,0,0,0,{},{},{},{}});}
     bool step_continuous(WorldId w){return same_world(w,world(w.value))&&apply({14,w.value,0,0,0,{},{},{},{}});}
+    bool certify_geological_frontier(WorldId w){return same_world(w,world(w.value))&&apply({15,w.value,0,0,0,{},{},{},{}});}
     bool depart(const PhysicalRequest& r){return r.request.scope==state_.scope()&&same_world(r.source,world(r.source.value))&&same_world(r.destination,world(r.destination.value))&&apply({3,r.source.value,r.request.value,r.item,r.destination.value,r.delivery,{},{},{}});}
     bool settle(RequestId r,TransferStage status){return r.scope==state_.scope()&&(status==TransferStage::arrived||status==TransferStage::cancelled)&&apply({status==TransferStage::arrived?4u:5u,0,r.value,0,0,{},{},{},{}});}
     bool cancel_claim(const Token& t){try{auto live=claim(t.item);return live&&*live==t&&apply({(t.state==1||t.state==2)?11u:6u,t.world.value,t.item,t.epoch,0,{},{},{},{}});}catch(...){return false;}}

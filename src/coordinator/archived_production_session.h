@@ -121,6 +121,7 @@ public:
     bool step_variable(WorldId w){return session_.step_variable(w);}
     bool step_chronological(WorldId w){return session_.step_chronological(w);}
     bool step_continuous(WorldId w){return session_.step_continuous(w);}
+    bool certify_geological_frontier(WorldId w){return session_.certify_geological_frontier(w);}
     bool depart(const PhysicalRequest& r){return session_.depart(r);}
     bool settle(RequestId r,TransferStage stage){return session_.settle(r,stage);}
     bool cancel_claim(const Token& t){return session_.cancel_claim(t);}

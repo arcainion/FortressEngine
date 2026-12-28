@@ -5,6 +5,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import time
 
 def call(exe, *args, expected=0):
     r = subprocess.run([str(exe), *map(str, args)], check=False)
@@ -48,7 +49,7 @@ def main(exe):
 
 def chronological(exe, prefix):
     with tempfile.TemporaryDirectory() as tmp:
-        for op in ("chronological", "continuous"):
+        for op in ("chronological", "continuous", "certificate"):
             for stage in (3, 4):
                 p = pathlib.Path(tmp)/f"{op}-{stage}"
                 call(exe, "init-chronological", p, prefix)
@@ -66,9 +67,39 @@ def chronological(exe, prefix):
                 current=(p/"authority"/"head").read_bytes()
                 call(exe,op,p,-1,expected=3)
                 assert (p/"authority"/"head").read_bytes()==current==new[1]
-    print("FE-023 operation 13/14 actual process exits=4 pre/post CAS, exact attempt retry and immutable conflict PASS")
+    print("FE-024 operation 13/14/15 actual process exits=6 pre/post CAS, exact attempt retry and immutable conflict PASS")
+
+def concurrent(exe, prefix):
+    with tempfile.TemporaryDirectory() as tmp:
+        for interrupted in (-1, 3):
+            p=pathlib.Path(tmp)/str(interrupted)
+            call(exe,"init-chronological",p,prefix)
+            before=(p/"authority"/"head").read_bytes()
+            workers=[subprocess.Popen([str(exe),"race",str(p),mode,name,str(stage)])
+                     for mode,name,stage in (("chronological","first",interrupted),("continuous","second",-1))]
+            try:
+                deadline=time.monotonic()+25
+                while not all((p/name/"ready").exists() for name in ("first","second")):
+                    assert time.monotonic()<deadline and all(w.poll() is None for w in workers),"producer barrier"
+                    time.sleep(.01)
+                a,b=(decode(p/name/"attempt") for name in ("first","second"))
+                assert a[0]==b[0] and a[0][1]==before and a[1]!=b[1]
+                (p/"release").touch()
+                status=[w.wait(timeout=30) for w in workers]
+                assert (status==[71,0] if interrupted==3 else sorted(status)==[0,3]),status
+                winner=status.index(0)
+                assert (p/"authority"/"head").read_bytes()==(a,b)[winner][1][1]
+                for i,name in enumerate(("first","second")):
+                    call(exe,"inspect",p,name,0 if i==winner else 2)
+            finally:
+                for w in workers:
+                    if w.poll() is None: w.kill();w.wait()
+    print("FE-024 concurrent distinct producer receipts, one CAS winner, pre-CAS process loss, superseded attribution PASS")
 
 if __name__ == "__main__":
     exe=pathlib.Path(sys.argv[1]).resolve()
     main(exe)
-    if len(sys.argv)==3: chronological(exe,pathlib.Path(sys.argv[2]).resolve())
+    if len(sys.argv)==3:
+        prefix=pathlib.Path(sys.argv[2]).resolve()
+        chronological(exe,prefix)
+        concurrent(exe,prefix)

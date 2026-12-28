@@ -488,19 +488,26 @@ static int item_history_rollover(int chronological=0){
  auto p=ProductionExchange::migrate(ex.snapshot());CHECK(p);auto ps=ProductionSession::migrate(p->snapshot());CHECK(ps);auto us=UnifiedProductionSession::migrate(ps->snapshot());CHECK(us);
  auto g=Archive::genesis(us->snapshot());CHECK(g);auto ar=Archive::open(g->checkpoint,g->head);CHECK(ar);
  CHECK(ar->depart({{143,1},1,*wa,*wb,{9,5,4}}));CHECK(ar->settle({143,1},TransferStage::arrived));
+ if(chronological==3){
+  auto native=ar->exchange().adapter().native_checkpoint(*wb);auto prior=ar->tail();
+  CHECK(!ar->certify_geological_frontier(WorldId{999,999})&&ar->tail()==prior);
+  CHECK(ar->certify_geological_frontier(*wb)&&ar->exchange().snapshot()[4]==5&&ar->exchange().adapter().native_checkpoint(*wb)==native);
+  auto certified=ar->tail();CHECK(!ar->certify_geological_frontier(*wb)&&ar->tail()==certified);
+ }
  auto sealed=ar->seal();CHECK(sealed&&Archive::verify_link(g->checkpoint,g->head,*sealed));
  ar=Archive::open(sealed->checkpoint,sealed->head);CHECK(ar);
  auto cp=ar->exchange().adapter().native_checkpoint(*wb);CHECK(cp);dst.reset(df_load(cp->data(),cp->size()));b=dst.get();CHECK(b);
  CHECK(itick(b)&&b->basaltTransferTotal==4097&&b->items[ids.first].basaltUnits==7);
- CHECK((chronological==2?ar->step_continuous(*wb):chronological?ar->step_chronological(*wb):ar->step_variable(*wb))&&ar->exchange().snapshot()[4]==5&&ar->exchange().adapter().native_checkpoint(*wb)==std::optional<std::vector<uint8_t>>(snap(b)));
+ CHECK((chronological>=2?ar->step_continuous(*wb):chronological?ar->step_chronological(*wb):ar->step_variable(*wb))&&ar->exchange().snapshot()[4]==5&&ar->exchange().adapter().native_checkpoint(*wb)==std::optional<std::vector<uint8_t>>(snap(b)));
  int merges=0;for(const auto& ev:ar->records().back().trace)if(ev.kind==9)++merges;CHECK(merges==1);
  auto rolled=ar->seal();CHECK(rolled&&Archive::verify_link(sealed->checkpoint,sealed->head,*rolled));
  ar=Archive::open(rolled->checkpoint,rolled->head);CHECK(ar);
  CHECK(ar->depart({{143,2},1,*wb,*wa,{9,10,4}})&&ar->settle({143,2},TransferStage::arrived));
  CHECK(ar->reconcile()->transit_basalt_units==0&&ar->exchange().item(1)->owner.value==wa->value);
  auto final=ar->seal();CHECK(final&&Archive::verify_link(rolled->checkpoint,rolled->head,*final));
- auto write=[&](const char* path,const std::vector<uint8_t>& data){std::string name=path;if(chronological)name.replace(0,5,chronological==2?"fe023":"fe022");std::ofstream f(name,std::ios::binary);f.write(reinterpret_cast<const char*>(data.data()),data.size());return bool(f);};
+ auto write=[&](const char* path,const std::vector<uint8_t>& data){std::string name=path;if(chronological)name.replace(0,5,chronological==3?"fe024":chronological==2?"fe023":"fe022");std::ofstream f(name,std::ios::binary);f.write(reinterpret_cast<const char*>(data.data()),data.size());return bool(f);};
  CHECK(write("fe021-rollover-genesis.fpa",g->checkpoint)&&write("fe021-rollover-genesis.fep",g->proof)&&write("fe021-rollover-next.fpa",sealed->checkpoint)&&write("fe021-rollover-next.fpt",sealed->proof)&&write("fe021-rollover-final.fpa",rolled->checkpoint)&&write("fe021-rollover-final.fpt",rolled->proof));
+ if(chronological==3)CHECK(write("fe021-rollover-export.fpa",final->checkpoint)&&write("fe021-rollover-export.fpt",final->proof));
  std::cout<<"FE-021 actual native rollover 4096 -> 4097, certified custody survives archive restoration and re-export PASS"<<std::endl;return 0;
 }
 static int item_chronological_combined(){
@@ -664,7 +671,7 @@ static int item_continuous_ring(){
  // a certified coordinator frontier. Either onboarding or advancing fails.
  PhysicalExchange ex(147,42);auto id=ex.import_new(image);
  if(id){auto p=ProductionExchange::migrate(ex.snapshot());CHECK(p);auto ps=ProductionSession::migrate(p->snapshot());CHECK(ps);auto us=UnifiedProductionSession::migrate(ps->snapshot());CHECK(us);
-  auto prior=us->snapshot();CHECK(!us->step_continuous(*id)&&us->snapshot()==prior);}
+  auto prior=us->snapshot();CHECK(!us->certify_geological_frontier(*id)&&!us->step_continuous(*id)&&us->snapshot()==prior);}
  std::cout<<"FE-023 native actual merge ring 12289 rows, exact retained 4096 suffix, two turnovers, cold restore and uncertified history rejection PASS"<<std::endl;return 0;
 }
 static int item_continuous_harvest(){
@@ -728,6 +735,6 @@ static int item_environment_fault(){
  std::cout<<"FE-020 coupled environmental release PASS\n";return 0;
 }
 #ifndef FE_STRUCTURAL_ITEM_NO_MAIN
-int main(int argc,char** argv){using fortress::coordinator::energy_balance;CHECK(energy_balance(UINT64_MAX,5,5,UINT64_MAX)&&!energy_balance(UINT64_MAX,6,5,0)&&!energy_balance(0,0,1,UINT64_MAX)&&energy_balance(6,0,5,1)&&!fortress::coordinator::observe_coupled_energy(nullptr));std::string m=argc>1?argv[1]:"activation";return m=="activation"?item_activation():m=="industry"?item_industry():m=="disaster"?item_disaster():m=="basalt"?item_basalt():m=="transport"?item_transport():m=="authority"?item_authority():m=="epochs"?item_epochs():m=="variable"?item_variable():m=="custody"?item_basalt_custody():m=="provenance"?item_basalt_production():m=="environment_fault"?item_environment_fault():m=="geology"?item_geological(false,argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1):m=="geology_split"?item_geological(true):m=="history_rollover"?item_history_rollover():m=="chronological_production"?item_basalt_production(true):m=="chronological_split"?item_geological(true,0,1,true):m=="chronological_rollover"?item_history_rollover(true):m=="chronological_geology"?item_geological(false,argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1,true):m=="chronological_combined"?item_chronological_combined():m=="continuous_production"?item_basalt_production(2):m=="continuous_split"?item_geological(true,0,1,2):m=="continuous_rollover"?item_history_rollover(2):m=="continuous_claim"?item_continuous_claim():m=="continuous_harvest"?item_continuous_harvest():m=="continuous_variable"?item_variable(true):m=="continuous_ring"?item_continuous_ring():1;}
+int main(int argc,char** argv){using fortress::coordinator::energy_balance;CHECK(energy_balance(UINT64_MAX,5,5,UINT64_MAX)&&!energy_balance(UINT64_MAX,6,5,0)&&!energy_balance(0,0,1,UINT64_MAX)&&energy_balance(6,0,5,1)&&!fortress::coordinator::observe_coupled_energy(nullptr));std::string m=argc>1?argv[1]:"activation";return m=="activation"?item_activation():m=="industry"?item_industry():m=="disaster"?item_disaster():m=="basalt"?item_basalt():m=="transport"?item_transport():m=="authority"?item_authority():m=="epochs"?item_epochs():m=="variable"?item_variable():m=="custody"?item_basalt_custody():m=="provenance"?item_basalt_production():m=="environment_fault"?item_environment_fault():m=="geology"?item_geological(false,argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1):m=="geology_split"?item_geological(true):m=="history_rollover"?item_history_rollover():m=="chronological_production"?item_basalt_production(true):m=="chronological_split"?item_geological(true,0,1,true):m=="chronological_rollover"?item_history_rollover(true):m=="chronological_geology"?item_geological(false,argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1,true):m=="chronological_combined"?item_chronological_combined():m=="continuous_production"?item_basalt_production(2):m=="continuous_split"?item_geological(true,0,1,2):m=="continuous_rollover"?item_history_rollover(2):m=="continuous_claim"?item_continuous_claim():m=="continuous_harvest"?item_continuous_harvest():m=="continuous_variable"?item_variable(true):m=="continuous_ring"?item_continuous_ring():m=="certified_rollover"?item_history_rollover(3):1;}
 
 #endif

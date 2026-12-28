@@ -1,3 +1,5 @@
+#include <thread>
+#include <chrono>
 #define FE012_FIXTURE_ONLY
 #include "environmental_archive.cpp"
 using Env=Session::Environment;
@@ -40,6 +42,7 @@ static int action(const fs::path& p,const std::string& op,int stage){
  Store::FileAttempt receipt(p/(op=="seal"?"seal":"attempt"));auto h=store.head();CHECK(h);
  auto r=op=="seal"?store.seal(*h,nullptr,&receipt):
   op=="chronological"?store.append_chronological(*h,{145,1,1},nullptr,&receipt):
+  op=="certificate"?store.append_geological_certificate(*h,{145,1,1},nullptr,&receipt):
   op=="continuous"?store.append_continuous(*h,{145,1,1},nullptr,&receipt):
   store.append(*h,[](Archive& a){return a.change_environment(source(),Env::heat,{4,4,1});},nullptr,&receipt);
  return r==Result::committed?0:3;
@@ -49,10 +52,33 @@ static int inspect(const fs::path& p,const std::string& op,int status){
  auto r=receipt.load();CHECK(r&&r->candidate);auto verdict=store.resolve(*r);CHECK(verdict==static_cast<Resolution>(status));
  auto h=store.head();CHECK(h&&store.recover(*h));return 0;
 }
+static fs::path race_root;static std::string race_name;static int race_stage;
+static void race_hook(Store::Stage phase){
+ if(phase==Store::Stage::before_head){
+  {std::ofstream ready(race_root/race_name/"ready");CHECK(ready);}
+  for(int i=0;!fs::exists(race_root/"release")&&i<3000;++i)std::this_thread::sleep_for(std::chrono::milliseconds(10));
+  CHECK(fs::exists(race_root/"release"));
+ }
+ if(int(phase)==race_stage)std::_Exit(71);
+}
 int main(int argc,char** argv){
  if(argc==1){magma();return 0;}CHECK(argc>=3);fs::path p=argv[2];std::string op=argv[1];
  if(op=="init"){setup(p);return 0;}
  if(op=="init-chronological"){CHECK(argc==4);setup_chronological(p,argv[3]);return 0;}
+ if(op=="race"){
+  CHECK(argc==6);
+  std::string mode=argv[3],name=argv[4];int stage=std::stoi(argv[5]);
+  CHECK((mode=="chronological"||mode=="continuous")&&(name=="first"||name=="second"));
+  fs::create_directory(p/name);fs::create_directory(p/name/"local");
+  Store::FileAuthority service(p/"authority");
+  // Separate local locks, shared independent CAS authority. Both candidate
+  // receipts must be durable before either producer can publish.
+  race_root=p;race_name=name;race_stage=stage;
+  Store store(p/"data",p/name/"local",service,race_hook);
+  Store::FileAttempt receipt(p/name);auto h=store.head();CHECK(h&&h->revision==1);
+  auto r=mode=="chronological"?store.append_chronological(*h,{145,1,1},nullptr,&receipt):store.append_continuous(*h,{145,1,1},nullptr,&receipt);
+  return r==Result::committed?0:r==Result::conflict?3:4;
+ }
  if(op=="inspect"){CHECK(argc==5);return inspect(p,argv[3],std::stoi(argv[4]));}
  if(op=="corrupt"){Store::FileAttempt receipt(p/"attempt");CHECK(!receipt.load());return 0;}
  if(op=="conflict"){

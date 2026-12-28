@@ -800,6 +800,7 @@
       "structural_item_enthalpy_continuous_harvest_tests",
       "structural_item_enthalpy_continuous_variable_tests",
       "structural_item_enthalpy_continuous_ring_tests",
+      "structural_item_enthalpy_certified_rollover_tests",
       "structural_emergency_closure_fatal_tests",
       "structural_emergency_closure_dependent_tests",
       "structural_emergency_closure_activation_tests",
