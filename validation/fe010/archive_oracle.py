@@ -19,6 +19,41 @@ def digest(data):
 def crc(data):
     require(len(data) >= 4 and zlib.crc32(data[:-4]) == struct.unpack_from("<I", data, len(data)-4)[0], "CRC")
 
+def certified_ledger(state):
+    """Independently validate FEI1 v5 framing and complete receipt coverage.
+    Native per-UID mass/frontier equality is checked by the C++ replay.
+    """
+    crc(state)
+    _,version,flags,scope,inner,items,receipts=struct.unpack_from("<4sHHQIII",state)
+    require(version==5 and not flags and scope and items<=4096 and receipts<=4096,"FEI5 header")
+    start=28+inner+22*items
+    end=start+71*receipts
+    require(end+12<=len(state),"FEI5 receipt extent")
+    nf,nc=struct.unpack_from("<II",state,end);end+=8
+    require(1<=nf<=8 and nc<=receipts and len(state)==end+16*(nf+nc)+4,"FEI5 certificate extent")
+    worlds={}
+    prior=0
+    for j in range(nf):
+        world,total=struct.unpack_from("<QQ",state,end+16*j)
+        require(world>prior,"FEI5 frontier order");worlds[world]=total;prior=world
+    end+=16*nf
+    bindings={};departures={}
+    for j in range(receipts):
+        row=start+71*j
+        source,dest,source_uid,result_uid=struct.unpack_from("<QQII",state,row+16)
+        stage=state[row+64];mass=state[row+70]
+        require(1<=stage<=3 and mass<=7,"FEI5 receipt fields")
+        source_key=(source,source_uid)
+        if source_key in bindings: departures[source_key]=mass
+        if mass and stage!=1:
+            owner=dest if stage==2 else source
+            if owner in worlds: bindings[(owner,result_uid)]=mass
+    seen=set();prior=(0,0)
+    for j in range(nc):
+        world,uid,mass=struct.unpack_from("<QII",state,end+16*j);key=(world,uid)
+        require(key>prior and key in bindings and mass<=7 and (key not in departures or mass==departures[key]),"FEI5 binding");seen.add(key);prior=key
+    require(seen==set(bindings),"FEI5 missing imported binding")
+
 def checkpoint(data):
     crc(data)
     require(len(data) >= 108, "short FPA1")
@@ -26,6 +61,7 @@ def checkpoint(data):
     require(magic == b"FPA1" and version == 1 and generation and rows <= 65536 and len(data) == 108+size+81*rows, "FPA1 framing")
     state = data[104:104+size]
     require(state[:4] == b"FEI1", "native ledger")
+    if state[4:6]==b"\x05\x00": certified_ledger(state)
     previous = (0,0)
     for i in range(rows):
         world, uid, epoch, observed = struct.unpack_from("<QIQB", data,104+size+i*81)
@@ -74,6 +110,10 @@ def proof(data):
                 if out[2]==9:
                     require(op==12 and out[3]==0 and out[5]>0 and out[14]>0 and out[5]!=out[14] and out[6:8]==(1,1), "basalt merge binding")
                     require(1<=out[8]<=6 and 1<=out[9]<=6 and out[12]==min(out[8],7-out[9]) and 0<=7*out[13]<=330*out[12], "basalt merge mass/energy")
+                    continue
+                if out[2]==11:
+                    require(op==12 and out[3]==0 and out[4]>=0 and out[5]>0 and out[14]>=0 and out[7]==1 and out[6]==int(out[8]>0), "geological UID/site")
+                    require(0<=out[8]<out[9]<=7 and out[12]==out[9]-out[8] and 0<=out[13]<=125000 and out[10:12]==(0,0), "geological mass/energy")
                     continue
                 if out[2]==10:
                     require(op==12 and out[14] in completion and out[5] not in basalt_used and out[8]==7 and out[12]==7 and out[6]==1, "basalt production mass")

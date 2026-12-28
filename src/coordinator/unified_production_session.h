@@ -118,17 +118,26 @@ private:
         if(!raw||df_get_stats(raw.get(),&start)||df_get_economy_stats(raw.get(),&econ)||start.tick==UINT32_MAX)return false;
         auto energy=observe_coupled_energy(raw.get());if(!energy)return false;
         std::map<int,std::uint32_t> masses;
-        std::vector<PhysicalExchange::BasaltMerge> history,merges;
-        std::vector<Event> basalt_consumptions;
+        PhysicalExchange::BasaltWindow history;
+        std::vector<PhysicalExchange::BasaltMerge> merges;
+        std::vector<Event> basalt_consumptions,harvests;
+        std::set<int> harvested_uids;
         std::uint64_t harvested=0,active=0,imported=0,exported=0;
         if(basalt){
-            auto h=PhysicalExchange::basalt_history(raw.get());if(!h)return false;history=std::move(*h);
+            auto h=PhysicalExchange::basalt_window(raw.get());if(!h)return false;history=std::move(*h);
+            auto frontier=ex.basalt_frontiers_.find(w.value);
+            if(frontier==ex.basalt_frontiers_.end()?history.total!=history.rows.size():frontier->second!=history.total)return false;
             if(df_get_basalt_recovery_stats(raw.get(),&harvested,&active)||df_get_basalt_custody_stats(raw.get(),&imported,&exported))return false;
             for(const auto& item:before->items){std::uint32_t mass=0;if(df_get_basalt_units(raw.get(),item.id,&mass))return false;masses.emplace(item.id,mass);}
         }
         trace.resize(8192);int count=-1;
         if(df_step_coupled_production_trace(raw.get(),trace.data(),8192,&count)||count<0||count>8192)return false;
         trace.resize(std::size_t(count));
+        if(basalt){
+            for(const auto& e:trace)if(e.kind==11)harvests.push_back(e);
+            trace.erase(std::remove_if(trace.begin(),trace.end(),[](const auto& e){return e.kind==11;}),trace.end());
+            for(std::size_t i=0;i<trace.size();++i)trace[i].sequence=std::uint32_t(i);
+        }
         auto final_energy=observe_coupled_energy(raw.get());
         auto encoded=LocalWorldSet::native_save(raw.get());auto& entry=ex.adapter_.worlds_.at(w.value);
         if(!final_energy||final_energy->total!=energy->total||!encoded||!coupled_material_envelope(*encoded)||
@@ -136,14 +145,49 @@ private:
            df_get_stats(raw.get(),&end)||end.tick!=start.tick+1)return false;
         if(basalt){
             std::uint64_t h=0,a=0,i=0,e=0;
-            auto current=PhysicalExchange::basalt_history(raw.get());
-            if(!current||current->size()<history.size()||!std::equal(history.begin(),history.end(),current->begin())||
-               df_get_basalt_recovery_stats(raw.get(),&h,&a)||df_get_basalt_custody_stats(raw.get(),&i,&e)||h!=harvested||i!=imported||e!=exported)return false;
-            merges.assign(current->begin()+history.size(),current->end());
+            auto current=PhysicalExchange::basalt_window(raw.get());
+            if(!current||df_get_basalt_recovery_stats(raw.get(),&h,&a)||df_get_basalt_custody_stats(raw.get(),&i,&e)||h<harvested||i!=imported||e!=exported)return false;
+            auto delta=PhysicalExchange::basalt_delta(history,*current);if(!delta)return false;merges=std::move(*delta);
+            const bool certify=!harvests.empty()||current->total>current->rows.size()||ex.basalt_frontiers_.count(w.value);
+            if(certify){
+                // Use the exact pre-tick native image to establish the first frontier.
+                if(!ex.basalt_frontiers_.count(w.value)){
+                    auto prior=LocalWorldSet::native_load(*image);
+                    if(!prior||!ex.certify_basalt(w,prior.get(),history))return false;
+                }
+                ex.basalt_frontiers_.at(w.value)=current->total;
+            }
+            auto update_certificate=[&](int uid,std::uint32_t mass){
+                auto c=ex.basalt_certificates_.find({w.value,uid});
+                if(c!=ex.basalt_certificates_.end())c->second=mass;
+            };
+            std::uint64_t recovered=0,recovered_energy=0;DFConfig cfg{};
+            if(df_get_config(raw.get(),&cfg))return false;
+            const auto tiles=std::uint64_t(cfg.width)*cfg.height*cfg.levels;
+            for(const auto& ev:harvests){
+                if(ev.uid<=0||ev.site<0||std::uint64_t(ev.site)>=tiles||ev.secondary_uid<0||std::uint64_t(ev.secondary_uid)>=tiles||
+                   ev.recipe||ev.after_type!=1||ev.before_state<0||ev.before_state>=7||ev.before_type!=(ev.before_state?1:0)||
+                   ev.after_state<=ev.before_state||ev.after_state>7||ev.before_destination!=ev.after_state-ev.before_state||
+                   ev.after_destination<0||ev.after_destination>int(coupled_enthalpy_max)||ev.before_worker||ev.after_worker)return false;
+                auto m=masses.find(ev.uid);
+                if(!ev.before_state){
+                    if(m!=masses.end()||std::uint32_t(ev.uid)<=econ.last_id)return false;
+                    m=masses.emplace(ev.uid,0).first;
+                }
+                if(m==masses.end()||m->second!=std::uint32_t(ev.before_state))return false;
+                m->second=std::uint32_t(ev.after_state);recovered+=std::uint32_t(ev.before_destination);
+                recovered_energy+=std::uint32_t(ev.after_destination);
+                harvested_uids.insert(ev.uid);update_certificate(ev.uid,m->second);
+            }
+            if(recovered!=h-harvested||final_energy->item_added<energy->item_added||final_energy->item_added-energy->item_added<recovered_energy||
+               final_energy->lattice_removed<energy->lattice_removed||final_energy->lattice_removed-energy->lattice_removed<recovered_energy)return false;
             for(const auto& m:merges){
+                // Compound same-UID harvest/haul ordering needs a unified native
+                // event stream; do not infer it from the separate authorities.
+                if(harvested_uids.count(int(m[1]))||harvested_uids.count(int(m[2])))return false;
                 auto d=masses.find(int(m[1])),r=masses.find(int(m[2]));
                 if(d==masses.end()||r==masses.end()||d->second!=m[6]||r->second!=m[7]||!m[4]||m[4]>d->second||m[4]>7-r->second)return false;
-                d->second-=m[4];r->second+=m[4];
+                d->second-=m[4];r->second+=m[4];update_certificate(d->first,d->second);update_certificate(r->first,r->second);
             }
             for(const auto& row:masses){std::uint32_t observed=0;if(df_get_basalt_units(raw.get(),row.first,&observed)||observed!=row.second)return false;}
         }
@@ -155,6 +199,12 @@ private:
             if(ex.items_.size()>=PhysicalExchange::capacity)return std::uint64_t(0);
             id=ex.items_.size()+1;ex.items_.emplace(id,PhysicalIdentity{id,static_cast<Material>(a.type),w,w,a.id,a.id,0,false});return id;
         };
+        // Native geological authority mints/adopts the actual receiver UID.
+        for(int uid:harvested_uids){
+            const auto* item=ProductionExchange::lookup(*after,uid);
+            if(!item||item->type!=1||item->quantity!=1||!adopt(*item))return false;
+            if(!ProductionExchange::lookup(*before,uid)&&!minted.insert(uid).second)return false;
+        }
         // Adopt the actual counterpart before resolving any same-tick production.
         // A fully merged donor is retired; a partial donor keeps its identity.
         for(const auto& m:merges){
@@ -192,6 +242,7 @@ private:
                 if(a->type==spec.first&&primary<primary_qty){++primary;if(!first)first=a;}
                 else if(spec.second&&a->type==spec.second&&secondary<secondary_qty){++secondary;second=a;}
                 else return false;
+                if(basalt&&harvested_uids.count(in.uid))return false;
                 if(basalt&&masses.at(in.uid)){
                     if(masses.at(in.uid)!=7||in.before_type!=1)return false;
                     basalt_consumptions.push_back({end.tick,0,10,out.recipe,out.site,in.uid,1,out.after_type,7,4,0,0,7,in.after_destination,out.uid});
@@ -225,6 +276,7 @@ private:
             if(trace.size()>=8192)return false;
             trace.push_back({end.tick,std::uint32_t(trace.size()),9,0,int(m[3]),int(m[1]),1,1,int(m[6]),int(m[7]),0,0,int(m[4]),int(m[5]),int(m[2])});
         }
+        for(auto e:harvests){if(trace.size()>=8192)return false;e.sequence=std::uint32_t(trace.size());trace.push_back(e);}
         for(auto e:basalt_consumptions){if(trace.size()>=8192)return false;e.sequence=std::uint32_t(trace.size());trace.push_back(e);}
         // Fail closed on unexplained creation/consumption, including construction,
         // nutrition, unsupported structural recipes and material mutation.

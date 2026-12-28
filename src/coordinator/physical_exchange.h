@@ -40,6 +40,10 @@ class PhysicalExchange {
     std::map<std::uint64_t,PhysicalIdentity> items_;
     std::map<std::uint64_t,PhysicalReceipt> receipts_;
     using NativeKey=std::pair<std::uint64_t,std::int32_t>;
+    // FE-021: replay-certified frontier and mass for every imported UID in
+    // a world whose complete native history can no longer explain custody.
+    std::map<std::uint64_t,std::uint64_t> basalt_frontiers_;
+    std::map<NativeKey,std::uint32_t> basalt_certificates_;
     WorldId world(std::uint64_t value) const noexcept {return {scope(),value,1};}
     static bool same_request(const PhysicalRequest& a,const PhysicalRequest& b) noexcept {
         return a.request==b.request && a.item==b.item && same_world(a.source,b.source) &&
@@ -74,25 +78,52 @@ class PhysicalExchange {
         return TilePosition{static_cast<std::int32_t>(x),static_cast<std::int32_t>(y),static_cast<std::int32_t>(z)};
     }
     using BasaltMerge=std::array<std::uint32_t,8>;
-    // Coordinator requires the entire merge lineage, not only the native ring suffix.
-    static std::optional<std::vector<BasaltMerge>> basalt_history(const DFWorld* raw) {
-        std::uint64_t total=0;
-        int n=df_copy_basalt_transfers(raw,nullptr,0,&total);
-        if(n==-2)return std::vector<BasaltMerge>{};
-        if(n<0||std::uint64_t(n)!=total||n>4096)return std::nullopt;
+    struct BasaltWindow {std::uint64_t total{};std::vector<BasaltMerge> rows;};
+    static std::optional<BasaltWindow> basalt_window(const DFWorld* raw) {
+        BasaltWindow w;
+        int n=df_copy_basalt_transfers(raw,nullptr,0,&w.total);
+        if(n==-2)return w;
+        if(n<0||n>4096||std::uint64_t(n)!=std::min<std::uint64_t>(4096,w.total))return std::nullopt;
         std::vector<std::uint32_t> words(std::size_t(n)*8);
-        if(n&&df_copy_basalt_transfers(raw,words.data(),int(words.size()),&total)!=n)return std::nullopt;
-        std::vector<BasaltMerge> history(std::size_t(n),BasaltMerge{});
-        for(int i=0;i<n;++i)std::copy_n(words.data()+i*8,8,history[i].begin());
-        return history;
+        if(n&&df_copy_basalt_transfers(raw,words.data(),int(words.size()),&w.total)!=n)return std::nullopt;
+        w.rows.resize(std::size_t(n));
+        for(int i=0;i<n;++i)std::copy_n(words.data()+i*8,8,w.rows[i].begin());
+        return w;
+    }
+    // Compare the exact overlap, never infer a delta from ring length alone.
+    static std::optional<std::vector<BasaltMerge>> basalt_delta(const BasaltWindow& a,const BasaltWindow& b) {
+        if(b.total<a.total||b.total-a.total>b.rows.size())return std::nullopt;
+        const auto added=std::size_t(b.total-a.total),overlap=b.rows.size()-added;
+        if((!overlap&&!a.rows.empty())||overlap>a.rows.size()||!std::equal(a.rows.end()-overlap,a.rows.end(),b.rows.begin()))return std::nullopt;
+        return std::vector<BasaltMerge>(b.rows.begin()+overlap,b.rows.end());
     }
     static std::optional<std::uint32_t> merged_mass(const DFWorld* raw,int uid,std::uint32_t mass) {
-        auto history=basalt_history(raw);if(!history)return std::nullopt;
-        for(const auto& r:*history){
+        auto history=basalt_window(raw);if(!history||history->total!=history->rows.size())return std::nullopt;
+        for(const auto& r:history->rows){
             if(r[1]==std::uint32_t(uid)){if(mass!=r[6])return std::nullopt;mass-=r[4];}
             if(r[2]==std::uint32_t(uid)){if(mass!=r[7])return std::nullopt;mass+=r[4];}
         }
         return mass;
+    }
+    std::optional<std::uint32_t> binding_mass(WorldId w,const DFWorld* raw,int uid,std::uint32_t initial)const {
+        if(!basalt_frontiers_.count(w.value))return merged_mass(raw,uid,initial);
+        auto i=basalt_certificates_.find({w.value,uid});
+        return i==basalt_certificates_.end()?std::nullopt:std::optional<std::uint32_t>(i->second);
+    }
+    bool certify_basalt(WorldId w,const DFWorld* raw,const BasaltWindow& window) {
+        auto existing=basalt_frontiers_.find(w.value);
+        if(existing!=basalt_frontiers_.end())return existing->second==window.total;
+        if(window.total!=window.rows.size())return false;
+        // Include departed bindings, whose historical mass must remain frozen.
+        for(const auto& row:receipts_){
+            const auto& r=row.second;
+            if(!r.basalt_units||r.stage==TransferStage::transit)continue;
+            auto owner=r.stage==TransferStage::arrived?r.request.destination:r.request.source;
+            if(!same_world(owner,w))continue;
+            auto mass=merged_mass(raw,r.result_uid,r.basalt_units);if(!mass)return false;
+            basalt_certificates_.emplace(NativeKey{w.value,r.result_uid},*mass);
+        }
+        basalt_frontiers_.emplace(w.value,window.total);return true;
     }
     // Check every historical native binding, including those no longer live:
     // no reused (world,UID), all UIDs issued by their native authority, exactly
@@ -102,6 +133,7 @@ class PhysicalExchange {
         std::map<NativeKey,Binding> history;
         std::map<std::uint64_t,std::pair<std::uint64_t,std::uint64_t>> basalt_totals;
         std::map<NativeKey,std::uint32_t> basalt_bindings;
+        std::set<NativeKey> certified_departures;
         auto coupled=[&](WorldId w){const auto* e=adapter_.find(w);std::uint64_t q=0,a=0,r=0;if(!e||df_get_item_energy_stats(e->native.get(),&q,&a,&r))return false;auto b=adapter_.native_checkpoint(w);return b&&coupled_material_envelope(*b);};
         auto add=[&](WorldId w,std::int32_t uid,const PhysicalIdentity& i){
             return uid>0 && adapter_.find(w) && history.emplace(NativeKey{w.value,uid},Binding{i.id,i.material}).second;
@@ -112,10 +144,11 @@ class PhysicalExchange {
             if(r.coupled!=coupled(r.request.source)||r.coupled!=coupled(r.request.destination)||
                (r.coupled?r.enthalpy>coupled_enthalpy_max:r.enthalpy!=0))return false;
             auto it=items_.find(r.request.item);if(it==items_.end())return false;
+            if(basalt_frontiers_.count(r.request.source.value))certified_departures.emplace(r.request.source.value,r.source_uid);
             auto prior_tag=basalt_bindings.find({r.request.source.value,r.source_uid});
             if(prior_tag!=basalt_bindings.end()){
                 const auto* e=adapter_.find(r.request.source);if(!e)return false;
-                auto mass=merged_mass(e->native.get(),r.source_uid,prior_tag->second);
+                auto mass=binding_mass(r.request.source,e->native.get(),r.source_uid,prior_tag->second);
                 if(!mass||*mass!=r.basalt_units)return false;
             }
             if(r.basalt_units){
@@ -133,6 +166,18 @@ class PhysicalExchange {
             if(old==history.end() || old->second.item!=it->first)return false;
             if(r.stage!=TransferStage::transit && !add(r.stage==TransferStage::arrived?r.request.destination:r.request.source,r.result_uid,it->second))return false;
         }
+        for(const auto& f:basalt_frontiers_){
+            const auto* entry=adapter_.find(world(f.first));std::uint64_t total=0;
+            if(!entry||df_copy_basalt_transfers(entry->native.get(),nullptr,0,&total)<0||total!=f.second)return false;
+        }
+        for(const auto& c:basalt_certificates_){
+            if(!basalt_frontiers_.count(c.first.first)||!basalt_bindings.count(c.first)||c.second>7)return false;
+            if(!certified_departures.count(c.first)){
+                const auto* e=adapter_.find(world(c.first.first));std::uint32_t actual=0;
+                if(!e||df_get_basalt_units(e->native.get(),c.first.second,&actual)||actual!=c.second)return false;
+            }
+        }
+        for(const auto& b:basalt_bindings)if(basalt_frontiers_.count(b.first.first)&&!basalt_certificates_.count(b.first))return false;
         for(const auto& entry:adapter_.worlds_) {
             const auto w=entry.second.world;
             auto totals=basalt_totals.find(w.value);
@@ -153,7 +198,7 @@ class PhysicalExchange {
                 bool expected=!i.retired && !i.transit && same_world(i.owner,w) && i.uid==uid;
                 if(live!=expected || (live && (p->type!=static_cast<int>(i.material)||p->quantity!=1)))return false;
                 auto tag=basalt_bindings.find(h->first);if(live&&tag!=basalt_bindings.end()){
-                    auto mass=merged_mass(entry.second.native.get(),uid,tag->second);
+                    auto mass=binding_mass(w,entry.second.native.get(),uid,tag->second);
                     uint32_t units=0;if(!mass||df_get_basalt_units(entry.second.native.get(),uid,&units)||units!=*mass)return false;
                 }
             }
@@ -163,7 +208,7 @@ class PhysicalExchange {
     explicit PhysicalExchange(LocalWorldSet&& a):adapter_(std::move(a)) {}
 public:
     static constexpr std::size_t capacity=4096,header_size=28,item_size=22,receipt_size=65,crc_size=4;
-    static constexpr std::size_t checkpoint_max=header_size+LocalWorldSet::checkpoint_max+capacity*(item_size+receipt_size+6)+crc_size;
+    static constexpr std::size_t checkpoint_max=header_size+LocalWorldSet::checkpoint_max+capacity*(item_size+receipt_size+6+16)+8+LocalWorldSet::world_capacity*16+crc_size;
     PhysicalExchange(Scope s,std::uint64_t seed):adapter_(s,seed){}
     PhysicalExchange(const PhysicalExchange&)=delete;
     PhysicalExchange& operator=(const PhysicalExchange&)=delete;
@@ -245,6 +290,9 @@ public:
            uid<=0 || static_cast<std::uint32_t>(uid)<=before.last_id || !LocalWorldSet::native_save(candidate.get()))return CustodyResult::unavailable;
         auto& dest=adapter_.worlds_.at(w.value);
         if(!adapter_.reconciled(dest,candidate.get()))return CustodyResult::unavailable;
+        if(r.basalt_units&&basalt_frontiers_.count(w.value)){
+            if(!basalt_certificates_.emplace(NativeKey{w.value,uid},r.basalt_units).second)return CustodyResult::unavailable;
+        }
         dest.native=std::move(candidate);
         i->second.owner=w;i->second.uid=uid;i->second.transit=0;r.stage=stage;r.result_uid=uid;
         return CustodyResult::accepted;
@@ -256,7 +304,7 @@ public:
     bool step(WorldId w,std::uint32_t ticks){
         auto image=adapter_.native_checkpoint(w);if(!image||coupled_material_envelope(*image))return false;
         auto a=LocalWorldSet::restore(adapter_.snapshot());if(!a || !a->step(w,ticks))return false;
-        PhysicalExchange candidate(std::move(*a));candidate.items_=items_;candidate.receipts_=receipts_;
+        PhysicalExchange candidate(std::move(*a));candidate.items_=items_;candidate.receipts_=receipts_;candidate.basalt_frontiers_=basalt_frontiers_;candidate.basalt_certificates_=basalt_certificates_;
         for(auto& row:candidate.items_){
             auto& i=row.second;
             if(!i.retired && !i.transit && same_world(i.owner,w)){
@@ -270,13 +318,14 @@ public:
     }
     std::vector<std::uint8_t> snapshot() const {
         const auto inner=adapter_.snapshot();
-        const bool coupled=std::any_of(receipts_.begin(),receipts_.end(),[](const auto& r){return r.second.coupled;});
-        const bool basalt=std::any_of(receipts_.begin(),receipts_.end(),[](const auto& r){return r.second.basalt_units!=0;});
-        std::vector<std::uint8_t> b(header_size+inner.size()+item_size*items_.size()+(receipt_size+(coupled?5:0)+(basalt?1:0))*receipts_.size()+crc_size);
+        const bool certified=!basalt_frontiers_.empty();
+        const bool coupled=certified||std::any_of(receipts_.begin(),receipts_.end(),[](const auto& r){return r.second.coupled;});
+        const bool basalt=certified||std::any_of(receipts_.begin(),receipts_.end(),[](const auto& r){return r.second.basalt_units!=0;});
+        std::vector<std::uint8_t> b(header_size+inner.size()+item_size*items_.size()+(receipt_size+(coupled?5:0)+(basalt?1:0))*receipts_.size()+crc_size+(certified?8+16*(basalt_frontiers_.size()+basalt_certificates_.size()):0));
         std::size_t p=0;
         for(auto c:std::array<std::uint8_t,4>{'F','E','I','1'})b[p++]=c;
         const bool kit=std::any_of(items_.begin(),items_.end(),[](const auto& r){return r.second.material==Material::kit;});
-        detail::put(b,p,basalt?4:coupled?3:kit?2:1,2);detail::put(b,p,0,2);detail::put(b,p,scope(),8);
+        detail::put(b,p,certified?5:basalt?4:coupled?3:kit?2:1,2);detail::put(b,p,0,2);detail::put(b,p,scope(),8);
         detail::put(b,p,inner.size(),4);detail::put(b,p,items_.size(),4);detail::put(b,p,receipts_.size(),4);
         std::copy(inner.begin(),inner.end(),b.begin()+static_cast<std::ptrdiff_t>(p));p+=inner.size();
         for(const auto& row:items_){
@@ -290,16 +339,22 @@ public:
             put_position(b,p,r.recovery);put_position(b,p,r.request.delivery);detail::put(b,p,static_cast<unsigned>(r.stage),1);
             if(coupled){detail::put(b,p,r.coupled?1:0,1);detail::put(b,p,r.enthalpy,4);}if(basalt)detail::put(b,p,r.basalt_units,1);
         }
+        if(certified){
+            detail::put(b,p,basalt_frontiers_.size(),4);detail::put(b,p,basalt_certificates_.size(),4);
+            for(const auto& f:basalt_frontiers_){detail::put(b,p,f.first,8);detail::put(b,p,f.second,8);}
+            for(const auto& c:basalt_certificates_){detail::put(b,p,c.first.first,8);detail::put(b,p,c.first.second,4);detail::put(b,p,c.second,4);}
+        }
         detail::put(b,p,persistence_detail::crc32(b,b.size()-crc_size),4);return b;
     }
     static std::optional<PhysicalExchange> restore(const std::vector<std::uint8_t>& b){
         if(b.size()<header_size+crc_size || b.size()>checkpoint_max ||
            b[0]!='F'||b[1]!='E'||b[2]!='I'||b[3]!='1')return std::nullopt;
-        std::size_t p=4;const auto version=detail::get(b,p,2);if((version!=1&&version!=2&&version!=3&&version!=4)||detail::get(b,p,2)!=0)return std::nullopt;
+        std::size_t p=4;const auto version=detail::get(b,p,2);if((version!=1&&version!=2&&version!=3&&version!=4&&version!=5)||detail::get(b,p,2)!=0)return std::nullopt;
         const auto s=detail::get(b,p,8),len=detail::get(b,p,4),ni=detail::get(b,p,4),nr=detail::get(b,p,4);
         auto cp=b.size()-crc_size;
+        const auto fixed=header_size+len+ni*item_size+nr*(receipt_size+(version>=3?5:0)+(version>=4?1:0))+crc_size;
         if(!s || len>LocalWorldSet::checkpoint_max || ni>capacity || nr>capacity ||
-           b.size()!=header_size+len+ni*item_size+nr*(receipt_size+(version>=3?5:0)+(version==4?1:0))+crc_size ||
+           (version==5?b.size()<fixed+8:b.size()!=fixed) ||
            detail::get(b,cp,4)!=persistence_detail::crc32(b,b.size()-crc_size))return std::nullopt;
         std::vector<std::uint8_t> inner(b.begin()+static_cast<std::ptrdiff_t>(p),b.begin()+static_cast<std::ptrdiff_t>(p+len));p+=len;
         auto a=LocalWorldSet::restore(inner);
@@ -322,7 +377,7 @@ public:
             const auto recovery=get_position(b,p),delivery=get_position(b,p);
             const auto stage=static_cast<TransferStage>(detail::get(b,p,1));
             const auto mode=version>=3?detail::get(b,p,1):0,q=version>=3?detail::get(b,p,4):0;
-            const auto units=version==4?detail::get(b,p,1):0;
+            const auto units=version>=4?detail::get(b,p,1):0;
             if(units>7||(units&&(!mode||q*7>330*units)))return std::nullopt;any_basalt|=units!=0;
             if(mode>1||(mode?q>coupled_enthalpy_max:q!=0))return std::nullopt;
             any_coupled|=mode!=0;
@@ -340,7 +395,19 @@ public:
             out.receipts_.emplace(id,PhysicalReceipt{request,static_cast<std::int32_t>(source),static_cast<std::int32_t>(result),*recovery,stage,mode!=0,static_cast<std::uint32_t>(q),static_cast<std::uint32_t>(units)});
             prior=id;
         }
-        if(any_coupled!=(version>=3)||any_basalt!=(version==4))return std::nullopt;
+        if(version==5){
+            const auto nf=detail::get(b,p,4),nc=detail::get(b,p,4);
+            if(!nf||nf>LocalWorldSet::world_capacity||nc>nr||b.size()!=fixed+8+16*(nf+nc))return std::nullopt;
+            std::uint64_t prior_world=0;
+            for(std::uint64_t j=0;j<nf;++j){auto w=detail::get(b,p,8),total=detail::get(b,p,8);
+                if(w<=prior_world||!out.adapter_.find(out.world(w)))return std::nullopt;
+                out.basalt_frontiers_.emplace(w,total);prior_world=w;}
+            NativeKey prior_key{};
+            for(std::uint64_t j=0;j<nc;++j){auto w=detail::get(b,p,8),uid=detail::get(b,p,4),mass=detail::get(b,p,4);
+                if(!uid||uid>INT32_MAX||mass>7||!out.basalt_frontiers_.count(w))return std::nullopt;
+                NativeKey key{w,static_cast<int>(uid)};if(key<=prior_key)return std::nullopt;
+                out.basalt_certificates_.emplace(key,static_cast<std::uint32_t>(mass));prior_key=key;}
+        }else if(any_coupled!=(version>=3)||any_basalt!=(version==4))return std::nullopt;
         for(auto id:retired){auto& i=out.items_.at(id);if(i.transit)return std::nullopt;i.retired=true;i.owner={};i.uid=0;}
         if(!out.audit())return std::nullopt;
         return out;

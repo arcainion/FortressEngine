@@ -381,6 +381,126 @@ static int item_basalt_production(){
  CHECK(write("fe020-basalt-genesis.fpa",g->checkpoint)&&write("fe020-basalt-genesis.fep",g->proof)&&write("fe020-basalt-next.fpa",final->checkpoint)&&write("fe020-basalt-next.fpt",final->proof));
  std::cout<<"FE-020 provenance: imported 3 + harvested 4, native merge, heat interruption, production, exact energy, authenticated replay PASS ticks="<<tick<<"\n";return 0;
 }
+static int item_geological(bool split=false,size_t shard=0,size_t shards=1){
+ CHECK(shards>0&&shard<shards&&shards<=64);
+ using namespace fortress::coordinator;using Archive=ArchivedProductionSession;
+ DFConfig cfg{16,16,8,1,42};World src(df_create(&cfg),df_destroy),dst(df_create(&cfg),df_destroy);
+ CHECK(src&&dst&&item_modes(src.get())&&item_modes(dst.get()));
+ auto prepare=[](DFWorld* n,int x,int y,int units){
+  const int z=4,a=n->index(x,y,z);
+  if(df_enable_basalt_recovery(n)||!basin(n,x,y,z))return false;
+  stage(n,0,2,2,z);
+  for(int k=0;k<units;++k)if(df_add_magma(n,x,y,z))return false;
+  for(int t=0;t<150&&n->rock[a]!=units;++t)if(!itick(n))return false;
+  return n->rock[a]==units&&!df_fluid_excavate(n,x-1,y,z)&&cool(n,a)&&cool(n,n->index(x-1,y,z));
+ };
+ auto a=src.get(),b=dst.get();
+ CHECK(prepare(a,10,10,3)&&!df_harvest_partial_basalt(a,10,10,4)&&!df_designate_structural_workshop(a,4,5,5,4));
+ CHECK(prepare(b,7,7,split?6:4)&&!df_fluid_excavate(b,8,7,4)&&cool(b,b->index(8,7,4)));
+ for(auto n:{a,b})CHECK(!df_enable_basalt_logistics(n)&&!df_enable_basalt_provenance(n));
+ stage(b,0,6,7,4);b->structural_index();
+ CHECK(!df_designate_structural_wall(b,7,7,4,2)&&!df_designate_structural_workshop(b,4,5,5,4));
+ PhysicalExchange ex(142,42);auto wa=ex.import_new(snap(a)),wb=ex.import_new(snap(b));CHECK(wa&&wb&&ex.enroll(*wa,1)==1);
+ auto p=ProductionExchange::migrate(ex.snapshot());CHECK(p);auto ps=ProductionSession::migrate(p->snapshot());CHECK(ps);auto us=UnifiedProductionSession::migrate(ps->snapshot());CHECK(us);
+ auto g=Archive::genesis(us->snapshot());CHECK(g);auto ar=Archive::open(g->checkpoint,g->head);CHECK(ar);
+ CHECK(ar->depart({{142,1},1,*wa,*wb,{6,7,4}}));CHECK(ar->settle({142,1},TransferStage::arrived));
+ auto sealed=ar->seal();CHECK(sealed&&Archive::verify_link(g->checkpoint,g->head,*sealed));
+ ar=Archive::open(sealed->checkpoint,sealed->head);CHECK(ar);
+ auto cp=ar->exchange().adapter().native_checkpoint(*wb);CHECK(cp);
+ dst.reset(df_load(cp->data(),cp->size()));b=dst.get();CHECK(b);
+ const auto energy=total_heat(b);auto before=ar->tail();
+#ifdef FE019_BASALT_FAULT_SWEEP
+ auto start=fault::calls;
+#endif
+ CHECK(itick(b)&&b->basaltHarvested==(split?6u:4u)&&b->items.size()==(split?2u:1u)&&b->items[0].basaltUnits==7);
+ if(split)CHECK(b->items[1].basaltUnits==2);
+#ifdef FE019_BASALT_FAULT_SWEEP
+ start=fault::calls;
+#endif
+ CHECK(ar->step_variable(*wb));
+#ifdef FE019_BASALT_FAULT_SWEEP
+ auto count=fault::calls-start;
+ if(!split)std::cout<<"FE-021 geological transaction allocation points="<<count<<" shard="<<shard+1<<"/"<<shards<<std::endl;
+#endif
+ CHECK(ar->exchange().adapter().native_checkpoint(*wb)==std::optional<std::vector<uint8_t>>(snap(b)));
+ CHECK(total_heat(b)==energy&&ar->exchange().snapshot()[4]==5);
+ const auto& r=ar->records().back();int harvest_count=0;
+ for(const auto& ev:r.trace)if(ev.kind==11){++harvest_count;
+  if(ev.uid==1)CHECK(ev.before_state==3&&ev.after_state==7&&ev.before_destination==4);
+  else CHECK(split&&ev.uid==2&&ev.before_state==0&&ev.after_state==2&&ev.before_destination==2);
+ }
+ CHECK(harvest_count==(split?2:1)&&ar->exchange().item_count()==(split?2u:1u));
+ if(split)CHECK(ar->exchange().item(2)->uid==2&&ar->exchange().item(2)->owner.value==wb->value);
+ auto terminal=ar->seal();CHECK(terminal&&Archive::verify_link(sealed->checkpoint,sealed->head,*terminal));
+ auto reload=Archive::open(terminal->checkpoint,terminal->head);CHECK(reload&&reload->exchange().snapshot()==ar->exchange().snapshot());
+ // Checkpoint tampering with valid CRC is not an authority: a false live
+ // tag or frontier cannot survive physical audit, nor authenticated replay.
+ auto bytes=ar->exchange().snapshot();auto bad=bytes;bad[bad.size()-5]^=1;
+ auto fix=[](std::vector<uint8_t>& v){auto p=v.size()-4;detail::put(v,p,persistence_detail::crc32(v,v.size()-4),4);};
+ fix(bad);CHECK(!PhysicalExchange::restore(bad));
+ bad=bytes;bad[bad.size()-25]^=1;fix(bad);CHECK(!PhysicalExchange::restore(bad));
+ CHECK(reload->depart({{142,2},1,*wb,*wa,{9,10,4}})&&reload->settle({142,2},TransferStage::arrived));
+ CHECK(reload->exchange().receipt(2)->basalt_units==7&&reload->reconcile()->transit_basalt_units==0);
+ auto returned=reload->seal();CHECK(returned&&Archive::verify_link(terminal->checkpoint,terminal->head,*returned));
+#ifdef FE019_BASALT_FAULT_SWEEP
+ auto after=ar->tail();size_t rejected=0,recovered=0;
+ const auto first=count*shard/shards,last=count*(shard+1)/shards;
+ for(size_t j=first;j<last&&!split;++j){
+  auto c=Archive::open(sealed->checkpoint,sealed->head);CHECK(c);
+  fault::fired=false;fault::countdown=j;bool rc=c->step_variable(*wb);fault::countdown=SIZE_MAX;
+  CHECK(fault::fired);
+  if(!rc){++rejected;CHECK(c->tail()==before&&c->step_variable(*wb));}else ++recovered;
+  CHECK(c->tail()==after);
+  if((j-first+1)%100==0)std::cout<<"FE-021 geological fault sweep "<<j+1<<"/"<<last<<std::endl;
+ }
+ if(!split){CHECK(rejected+recovered==last-first);if(shards==1)CHECK(rejected>0);std::cout<<"FE-021 geological allocations="<<last-first<<" rejected="<<rejected<<" recovered="<<recovered<<" PASS"<<std::endl;}
+#endif
+ auto write=[](const char* path,const std::vector<uint8_t>& data){std::ofstream f(path,std::ios::binary);f.write(reinterpret_cast<const char*>(data.data()),data.size());return bool(f);};
+ if(!split&&shard==0)CHECK(write("fe021-geology-genesis.fpa",g->checkpoint)&&write("fe021-geology-genesis.fep",g->proof)&&write("fe021-geology-next.fpa",sealed->checkpoint)&&write("fe021-geology-next.fpt",sealed->proof)&&write("fe021-geology-final.fpa",terminal->checkpoint)&&write("fe021-geology-final.fpt",terminal->proof));
+ else if(split)CHECK(write("fe021-split-genesis.fpa",g->checkpoint)&&write("fe021-split-genesis.fep",g->proof)&&write("fe021-split-next.fpa",sealed->checkpoint)&&write("fe021-split-next.fpt",sealed->proof)&&write("fe021-split-final.fpa",terminal->checkpoint)&&write("fe021-split-final.fpt",terminal->proof));
+ std::cout<<"FE-021 geological harvest: imported 3 + native harvested "<<(split?6:4)<<", FEI1 v5 frontier, exact energy, re-export and replay PASS"<<std::endl;
+ return 0;
+}
+static int item_history_rollover(){
+ using namespace fortress::coordinator;using Archive=ArchivedProductionSession;
+ DFConfig cfg{16,16,8,1,42};World src(df_create(&cfg),df_destroy),dst(df_create(&cfg),df_destroy);
+ CHECK(src&&dst&&item_modes(src.get())&&item_modes(dst.get()));
+ auto a=src.get(),b=dst.get();
+ for(auto n:{a,b})CHECK(!df_enable_basalt_recovery(n)&&!df_enable_basalt_logistics(n)&&!df_enable_basalt_provenance(n));
+ // Canonical physical staging (as in structural_thermal_scale rollover).
+ // All 4096 prior rows are produced by the real merge implementation.
+ int site=b->index(7,5,4);stage(b,0,7,5,4);b->structural_index();CHECK(!df_designate_structural_stockpile(b,7,5,4));
+ auto prepare=[&](){
+  int receiver=b->create_loose(1,site,120,3),donor=b->create_loose(1,site,160,4);
+  b->magmaAdded+=7;b->magmaRemoved+=7;b->basaltHarvested+=7;
+  auto& v=b->items[donor];v.state=2;v.worker=1;v.destination=site;b->looseItems.erase(donor);b->free_destination_erase(site);b->hauling[0]=donor;b->log_begin(0,donor);
+  return std::pair<int,int>{receiver,donor};
+ };
+ for(unsigned i=0;i<4096;++i){auto ids=prepare();b->finish_basalt_haul(0,ids.second,site);CHECK(b->basaltTransferTotal==i+1);}
+ auto ids=prepare();CHECK(b->audit_basalt()&&checkpoint(b));
+ int x=10,y=10,z=4,rock=a->index(x,y,z);CHECK(basin(a,x,y,z));stage(a,0,2,2,z);
+ for(int k=0;k<3;++k)CHECK(!df_add_magma(a,x,y,z));
+ for(int t=0;t<150&&a->rock[rock]!=3;++t)CHECK(itick(a));
+ CHECK(a->rock[rock]==3&&!df_fluid_excavate(a,x-1,y,z)&&cool(a,rock)&&cool(a,a->index(x-1,y,z))&&!df_harvest_partial_basalt(a,x,y,z)&&!df_designate_structural_workshop(a,4,5,5,4));
+ PhysicalExchange ex(143,42);auto wa=ex.import_new(snap(a)),wb=ex.import_new(snap(b));CHECK(wa&&wb&&ex.enroll(*wa,1)==1);
+ auto p=ProductionExchange::migrate(ex.snapshot());CHECK(p);auto ps=ProductionSession::migrate(p->snapshot());CHECK(ps);auto us=UnifiedProductionSession::migrate(ps->snapshot());CHECK(us);
+ auto g=Archive::genesis(us->snapshot());CHECK(g);auto ar=Archive::open(g->checkpoint,g->head);CHECK(ar);
+ CHECK(ar->depart({{143,1},1,*wa,*wb,{9,5,4}}));CHECK(ar->settle({143,1},TransferStage::arrived));
+ auto sealed=ar->seal();CHECK(sealed&&Archive::verify_link(g->checkpoint,g->head,*sealed));
+ ar=Archive::open(sealed->checkpoint,sealed->head);CHECK(ar);
+ auto cp=ar->exchange().adapter().native_checkpoint(*wb);CHECK(cp);dst.reset(df_load(cp->data(),cp->size()));b=dst.get();CHECK(b);
+ CHECK(itick(b)&&b->basaltTransferTotal==4097&&b->items[ids.first].basaltUnits==7);
+ CHECK(ar->step_variable(*wb)&&ar->exchange().snapshot()[4]==5&&ar->exchange().adapter().native_checkpoint(*wb)==std::optional<std::vector<uint8_t>>(snap(b)));
+ int merges=0;for(const auto& ev:ar->records().back().trace)if(ev.kind==9)++merges;CHECK(merges==1);
+ auto rolled=ar->seal();CHECK(rolled&&Archive::verify_link(sealed->checkpoint,sealed->head,*rolled));
+ ar=Archive::open(rolled->checkpoint,rolled->head);CHECK(ar);
+ CHECK(ar->depart({{143,2},1,*wb,*wa,{9,10,4}})&&ar->settle({143,2},TransferStage::arrived));
+ CHECK(ar->reconcile()->transit_basalt_units==0&&ar->exchange().item(1)->owner.value==wa->value);
+ auto final=ar->seal();CHECK(final&&Archive::verify_link(rolled->checkpoint,rolled->head,*final));
+ auto write=[](const char* path,const std::vector<uint8_t>& data){std::ofstream f(path,std::ios::binary);f.write(reinterpret_cast<const char*>(data.data()),data.size());return bool(f);};
+ CHECK(write("fe021-rollover-genesis.fpa",g->checkpoint)&&write("fe021-rollover-genesis.fep",g->proof)&&write("fe021-rollover-next.fpa",sealed->checkpoint)&&write("fe021-rollover-next.fpt",sealed->proof)&&write("fe021-rollover-final.fpa",rolled->checkpoint)&&write("fe021-rollover-final.fpt",rolled->proof));
+ std::cout<<"FE-021 actual native rollover 4096 -> 4097, certified custody survives archive restoration and re-export PASS"<<std::endl;return 0;
+}
 static int item_environment_fault(){
  using namespace fortress::coordinator;using Archive=ArchivedProductionSession;
  DFConfig cfg{16,16,8,1,42};World w(df_create(&cfg),df_destroy);CHECK(w&&item_modes(w.get()));
@@ -415,6 +535,6 @@ static int item_environment_fault(){
  std::cout<<"FE-020 coupled environmental release PASS\n";return 0;
 }
 #ifndef FE_STRUCTURAL_ITEM_NO_MAIN
-int main(int argc,char** argv){using fortress::coordinator::energy_balance;CHECK(energy_balance(UINT64_MAX,5,5,UINT64_MAX)&&!energy_balance(UINT64_MAX,6,5,0)&&!energy_balance(0,0,1,UINT64_MAX)&&energy_balance(6,0,5,1)&&!fortress::coordinator::observe_coupled_energy(nullptr));std::string m=argc>1?argv[1]:"activation";return m=="activation"?item_activation():m=="industry"?item_industry():m=="disaster"?item_disaster():m=="basalt"?item_basalt():m=="transport"?item_transport():m=="authority"?item_authority():m=="epochs"?item_epochs():m=="variable"?item_variable():m=="custody"?item_basalt_custody():m=="provenance"?item_basalt_production():m=="environment_fault"?item_environment_fault():1;}
+int main(int argc,char** argv){using fortress::coordinator::energy_balance;CHECK(energy_balance(UINT64_MAX,5,5,UINT64_MAX)&&!energy_balance(UINT64_MAX,6,5,0)&&!energy_balance(0,0,1,UINT64_MAX)&&energy_balance(6,0,5,1)&&!fortress::coordinator::observe_coupled_energy(nullptr));std::string m=argc>1?argv[1]:"activation";return m=="activation"?item_activation():m=="industry"?item_industry():m=="disaster"?item_disaster():m=="basalt"?item_basalt():m=="transport"?item_transport():m=="authority"?item_authority():m=="epochs"?item_epochs():m=="variable"?item_variable():m=="custody"?item_basalt_custody():m=="provenance"?item_basalt_production():m=="environment_fault"?item_environment_fault():m=="geology"?item_geological(false,argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1):m=="geology_split"?item_geological(true):m=="history_rollover"?item_history_rollover():1;}
 
 #endif

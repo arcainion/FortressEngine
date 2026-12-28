@@ -4880,10 +4880,24 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   // Preflight the allocating material-index promotion before changing mass/energy.
   if(!thermalActive.count(a))return false;
   bool promote=merge>=0&&items[merge].basaltUnits+into==7&&pass(dest);
-  try{if(promote)material_insert(1,merge,dest);if(rest)create_loose(1,dest,q-part,uint8_t(rest));}
+  const bool observing=productionTraceWorld==this&&productionTrace;
+  if(observing&&productionTrace->size()+unsigned(!!into)+unsigned(!!rest)>8192)throw std::length_error("geological trace capacity");
+  const unsigned prior=merge>=0?items[merge].basaltUnits:0;
+  int fresh=-1;
+  try{if(promote)material_insert(1,merge,dest);if(rest)fresh=create_loose(1,dest,q-part,uint8_t(rest));}
   catch(...){if(promote)material_erase(1,merge);throw;}
   if(merge>=0){auto& v=items[merge];v.basaltUnits+=uint8_t(into);v.enthalpy+=part;itemEnergyAdded+=part;}
-  heat[a]-=q;thermalEnergy-=q;energyRemoved+=q;rockVolume-=units;rock[a]=0;basaltHarvested+=units;thermal_touch(a);return true;
+  heat[a]-=q;thermalEnergy-=q;energyRemoved+=q;rockVolume-=units;rock[a]=0;basaltHarvested+=units;thermal_touch(a);
+  // Kind 11: source tile, receiving UID, prior/new tag mass, exact
+  // portion mass and event-time enthalpy, delivery tile. No new ABI fields.
+  if(observing){
+   auto emit=[&](int id,unsigned before,unsigned added,uint32_t energy){
+    productionTrace->push_back({s.tick,uint32_t(productionTrace->size()),11,0,a,public_id(id),before?1:0,1,int(before),int(before+added),0,0,int(added),int(energy),dest});
+   };
+   if(into)emit(merge,prior,into,part);
+   if(rest)emit(fresh,0,rest,q-part);
+  }
+  return true;
  }
  // Idle workers clear cooled phase obstructions at pending explicit sites.
  // Re-evaluate ownership and heat every tick; no unjournaled command or stale reservation.
