@@ -7,10 +7,10 @@ p.add_argument("junit",nargs="?")
 a=p.parse_args()
 groups=json.loads((pathlib.Path(__file__).resolve().parents[1]/"stage476"/"linux-groups.json").read_text())
 flat=[n for g in groups for n in g["names"]]
-assert len(flat)==len(set(flat))==589
+assert len(flat)==len(set(flat)), "duplicate manifest names"
 group=groups[a.shard]
 actual=json.loads(pathlib.Path(a.inventory).read_text(encoding="utf-8-sig"))["tests"]
-assert len(actual)==589 and {t["name"] for t in actual}==set(flat)
+assert len(actual)==len(flat) and {t["name"] for t in actual}==set(flat), f"registration mismatch: missing={sorted(set(flat)-{t['name'] for t in actual})}, extra={sorted({t['name'] for t in actual}-set(flat))}"
 expected=set(group["names"])
 # CTest omits command for unbuilt targets; validate selected built targets.
 assert {pathlib.PureWindowsPath(t["command"][0]).stem for t in actual if t["name"] in expected}==set(group["targets"])

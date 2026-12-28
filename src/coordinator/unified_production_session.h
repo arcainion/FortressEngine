@@ -20,11 +20,18 @@ public:
     // Replayable environmental interventions; the subsequent native tick owns
     // any reservation release/reacquisition and emits authoritative receipts.
     enum class Environment : unsigned {heat=1,cool=2,water=3,drain=4,magma=5,drain_magma=6};
+    struct VariableInput {std::uint64_t item{};int uid{},material{};std::uint32_t enthalpy{};};
+    struct VariableProduction {
+        WorldId world;std::uint32_t tick{};int recipe{},worker{},site{},material{},uid{};
+        std::uint64_t output{};std::uint32_t enthalpy{};
+        std::vector<VariableInput> inputs;
+    };
     struct Record {
         unsigned op{};std::uint64_t world{},a{},b{},c{};TilePosition at{};
         std::vector<ConversionUnit> units;
         std::vector<Event> trace;
         std::vector<ProductionEvent> production;
+        std::vector<VariableProduction> variable;
     };
     static constexpr std::size_t segment_capacity=4096,history_capacity=8192,event_capacity=65536,batch_capacity=64;
 private:
@@ -56,6 +63,16 @@ private:
             for(int v:{e.recipe,e.worker,e.site,e.first_uid,e.second_uid,e.first_material,e.second_material,e.output_material})put(b,std::uint32_t(v));
             for(auto v:{e.first,e.second,e.output})put(b,v,8);
             put(b,std::uint32_t(e.output_uid));put(b,e.fresh,1);
+        }
+        // Op12 alone extends receipt framing; legacy proofs remain byte-identical.
+        if(r.op==12){
+            put(b,r.variable.size());
+            for(const auto& e:r.variable){
+                put(b,e.world.value,8);put(b,e.tick);
+                for(int v:{e.recipe,e.worker,e.site,e.material,e.uid})put(b,std::uint32_t(v));
+                put(b,e.output,8);put(b,e.enthalpy);put(b,e.inputs.size());
+                for(const auto& i:e.inputs){put(b,i.item,8);put(b,i.uid);put(b,i.material);put(b,i.enthalpy);}
+            }
         }
         return b;
     }
@@ -91,7 +108,7 @@ private:
     }
     // Coupled structural completions use fresh UIDs. The native completion
     // trace binds each input to its exact output and event-time enthalpy.
-    static bool coupled_tick(PhysicalExchange& ex,WorldId w,std::vector<ProductionEvent>& prod,std::vector<Event>& trace,bool extended=false){
+    static bool coupled_tick(PhysicalExchange& ex,WorldId w,std::vector<ProductionEvent>& prod,std::vector<Event>& trace,bool extended=false,std::vector<VariableProduction>* variable=nullptr){
         auto image=ex.adapter_.native_checkpoint(w);auto before=ex.adapter_.inventory(w);
         if(!image||!coupled_material_envelope(*image)||!before||!before->stable_item_ids)return false;
         auto raw=LocalWorldSet::native_load(*image);DFStats start{},end{};DFEconomyStats econ{};
@@ -115,37 +132,53 @@ private:
         };
         for(std::size_t n=0;n<trace.size();){
             const auto& out=trace[n++];
-            int recipe=out.recipe==4?3:extended&&out.recipe==3?1:extended&&out.recipe==5?4:0;DFRecipe spec{};
+            int recipe=out.recipe==4?3:extended&&out.recipe==3?1:extended&&out.recipe==5?4:variable&&out.recipe==6?2:0;DFRecipe spec{};
             if(!recipe||df_get_recipe(recipe,&spec))return false;
-            // Structural forging consumes coal, unlike ordinary two-iron forging.
             if(out.recipe==5)spec.second=5;
+            if(out.recipe==6)spec.second=6;
+            const int primary_qty=out.recipe==6?2:1,secondary_qty=spec.second?1:0;
             if(out.kind!=6||out.after_type!=spec.output||
-               out.uid<=0||std::uint32_t(out.uid)<=econ.last_id||out.secondary_uid!=(spec.second?2:1)||
+               out.uid<=0||std::uint32_t(out.uid)<=econ.last_id||out.secondary_uid!=primary_qty+secondary_qty||
                out.after_destination<0||out.after_destination>int(coupled_enthalpy_max)||
                !minted.insert(out.uid).second||n+std::size_t(out.secondary_uid)>trace.size())return false;
             const auto* output=ProductionExchange::lookup(*after,out.uid);
             if(!output||output->type!=spec.output||output->quantity!=1)return false;
-            const DFItem* first=nullptr;const DFItem* second=nullptr;std::uint64_t q=0;int worker=0;
+            std::vector<std::pair<const DFItem*,std::uint32_t>> inputs;
+            const DFItem* first=nullptr;const DFItem* second=nullptr;std::uint64_t q=0;int worker=0,primary=0,secondary=0;
+            bool tracked=false;
             for(int j=0;j<out.secondary_uid;++j){
                 const auto& in=trace[n++];
                 auto* a=ProductionExchange::lookup(*before,in.uid);
                 if(in.kind!=7||in.recipe!=out.recipe||in.site!=out.site||in.tick!=out.tick||in.secondary_uid!=out.uid||
                    in.after_destination<0||in.after_destination>int(coupled_enthalpy_max)||!a||a->quantity!=1||
                    a->type!=in.before_type||ProductionExchange::lookup(*after,in.uid)||!consumed.insert(in.uid).second)return false;
-                if(a->type==spec.first&&!first)first=a;
-                else if(spec.second&&a->type==spec.second&&!second)second=a;
+                if(a->type==spec.first&&primary<primary_qty){++primary;if(!first)first=a;}
+                else if(spec.second&&a->type==spec.second&&secondary<secondary_qty){++secondary;second=a;}
                 else return false;
-                q+=std::uint32_t(in.after_destination);
+                q+=std::uint32_t(in.after_destination);inputs.emplace_back(a,std::uint32_t(in.after_destination));
+                tracked|=ProductionExchange::tracked(ex,w,a->id)!=0;
                 if(in.before_worker){if(worker&&worker!=in.before_worker)return false;worker=in.before_worker;}
             }
-            if(!first||bool(second)!=bool(spec.second)||!worker||q/std::uint64_t(out.secondary_uid)!=std::uint64_t(out.after_destination))return false;
-            // Adopt the counterpart only when production involves enrolled stock.
-            if(!ProductionExchange::tracked(ex,w,first->id)&&(!second||!ProductionExchange::tracked(ex,w,second->id)))continue;
-            auto f=adopt(*first),t=second?adopt(*second):0;
-            if(!f||(second&&!t)||ex.items_.size()>=PhysicalExchange::capacity)return false;
-            for(auto id:{f,t})if(id){auto& i=ex.items_.at(id);i.retired=true;i.owner={};i.uid=0;}
-            auto id=ex.items_.size()+1;ex.items_.emplace(id,PhysicalIdentity{id,static_cast<Material>(spec.output),w,w,out.uid,out.uid,0,false});
-            prod.push_back({w,end.tick,recipe,worker,out.site,first->id,second?second->id:0,spec.first,spec.second,spec.output,f,t,id,out.uid,true});
+            if(primary!=primary_qty||secondary!=secondary_qty||!worker||q/std::uint64_t(out.secondary_uid)!=std::uint64_t(out.after_destination))return false;
+            if(!tracked)continue;
+            if(variable){
+                // Exact canonical IDs for every consumed UID, in native trace order.
+                VariableProduction v{w,end.tick,out.recipe,worker,out.site,spec.output,out.uid,0,std::uint32_t(out.after_destination),{}};
+                for(const auto& in:inputs){
+                    auto id=adopt(*in.first);if(!id)return false;
+                    v.inputs.push_back({id,in.first->id,in.first->type,in.second});
+                    auto& i=ex.items_.at(id);i.retired=true;i.owner={};i.uid=0;
+                }
+                if(ex.items_.size()>=PhysicalExchange::capacity)return false;
+                v.output=ex.items_.size()+1;ex.items_.emplace(v.output,PhysicalIdentity{v.output,static_cast<Material>(spec.output),w,w,out.uid,out.uid,0,false});
+                variable->push_back(std::move(v));
+            }else{
+                auto f=adopt(*first),t=second?adopt(*second):0;
+                if(!f||(second&&!t)||ex.items_.size()>=PhysicalExchange::capacity)return false;
+                for(auto id:{f,t})if(id){auto& i=ex.items_.at(id);i.retired=true;i.owner={};i.uid=0;}
+                auto id=ex.items_.size()+1;ex.items_.emplace(id,PhysicalIdentity{id,static_cast<Material>(spec.output),w,w,out.uid,out.uid,0,false});
+                prod.push_back({w,end.tick,recipe,worker,out.site,first->id,second?second->id:0,spec.first,spec.second,spec.output,f,t,id,out.uid,true});
+            }
         }
         // Fail closed on unexplained creation/consumption, including construction,
         // nutrition, unsupported structural recipes and material mutation.
@@ -284,6 +317,9 @@ private:
         case 10: // extended tick: refresh every active structural token, even unchanged endpoints
             if(!r.world||r.a||r.b||r.c||!empty_at||!coupled_tick(*next,w,r.production,r.trace,true))return false;
             break;
+        case 12: // variable-input structural tick; separate receipt dialect
+            if(!r.world||r.a||r.b||r.c||!empty_at||!coupled_tick(*next,w,r.production,r.trace,true,&r.variable))return false;
+            break;
         case 11: {
             if(!r.world||!r.a||!r.b||r.c||!empty_at)return false;
             auto t=claim(r.a);if(!t||!same_world(t->world,w)||t->epoch!=r.b||(t->state!=1&&t->state!=2)||
@@ -292,12 +328,14 @@ private:
         }
         default:return false;
         }
-        if(!next->audit()||r.trace.size()+r.production.size()>event_capacity-events_)return false;
+        auto event_count=r.trace.size()+r.production.size();
+        for(const auto& v:r.variable)event_count+=1+v.inputs.size();
+        if(!next->audit()||event_count>event_capacity-events_)return false;
         auto epochs=epochs_;
         for(const auto& e:r.trace){
             // FE-016 completions remain proof-only; FE-017 endpoints become
             // epochs only after explicit structural authority is selected.
-            if(e.kind>=6&&(e.kind!=8||(r.op!=10&&!structural_epochs)))continue;
+            if(e.kind>=6&&(e.kind!=8||(r.op!=10&&r.op!=12&&!structural_epochs)))continue;
             auto& entry=epochs[{r.world,e.uid}];if(entry.value==UINT64_MAX)return false;
             ++entry.value;entry.event=e;entry.observed=true;
         }
@@ -306,7 +344,7 @@ private:
 #ifdef FE009_TEST_FAULT_INJECTION
         if(fail_)throw std::bad_alloc();
 #endif
-        events_+=r.trace.size()+r.production.size();
+        events_+=event_count;
         if(r.op==8){++generation_;segment_=0;}else ++segment_;
         journal_.push_back(std::move(r));epochs_.swap(epochs);state_=std::move(*next);return true;
     }
@@ -341,6 +379,7 @@ public:
     bool enroll(WorldId w,int uid){return same_world(w,world(w.value))&&uid>0&&apply({1,w.value,std::uint64_t(uid),0,0,{},{},{},{}});}
     bool step(WorldId w){return same_world(w,world(w.value))&&apply({2,w.value,0,0,0,{},{},{},{}});}
     bool step_structural(WorldId w){return same_world(w,world(w.value))&&apply({10,w.value,0,0,0,{},{},{},{}});}
+    bool step_variable(WorldId w){return same_world(w,world(w.value))&&apply({12,w.value,0,0,0,{},{},{},{},{}});}
     bool depart(const PhysicalRequest& r){return r.request.scope==state_.scope()&&same_world(r.source,world(r.source.value))&&same_world(r.destination,world(r.destination.value))&&apply({3,r.source.value,r.request.value,r.item,r.destination.value,r.delivery,{},{},{}});}
     bool settle(RequestId r,TransferStage status){return r.scope==state_.scope()&&(status==TransferStage::arrived||status==TransferStage::cancelled)&&apply({status==TransferStage::arrived?4u:5u,0,r.value,0,0,{},{},{},{}});}
     bool cancel_claim(const Token& t){try{auto live=claim(t.item);return live&&*live==t&&apply({(t.state==1||t.state==2)?11u:6u,t.world.value,t.item,t.epoch,0,{},{},{},{}});}catch(...){return false;}}
@@ -365,7 +404,7 @@ private:
     }
     static std::optional<UnifiedProductionSession> replay(const Bytes& b,std::optional<UnifiedProductionSession> seed){
         try{
-            if(b.size()<24||b.size()>24+ProductionSession::checkpoint_max+PhysicalExchange::checkpoint_max+history_capacity*(64+32*batch_capacity)+event_capacity*73||
+            if(b.size()<24||b.size()>24+ProductionSession::checkpoint_max+PhysicalExchange::checkpoint_max+history_capacity*(68+32*batch_capacity)+event_capacity*73||
                 b[0]!='F'||(seed?(b[1]!='P'||b[2]!='T'||b[3]!='1'):(b[1]!='E'||b[2]!='P'||b[3]!='3')))return std::nullopt;
             std::size_t p=4;auto get=[&](unsigned n=4){if(p>b.size()||n>b.size()-p)throw std::runtime_error("short FEP3");return detail::get(b,p,n);};
             if(get()!=1)return std::nullopt;

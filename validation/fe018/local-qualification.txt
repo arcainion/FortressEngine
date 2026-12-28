@@ -1,0 +1,21 @@
+FE-018 local GCC Release -O1 -DNDEBUG
+FE-017 Actions 52179532188: Linux+Windows 28/28, 433/433, 324 exports.
+Stage481/Stage496: downloaded failed shard-0 actual inventories,
+592 registrations each, common three missing FE015–017 modes.
+Corrected explicit manifest: 593 unique names (one new variable mode).
+Actual prior inventories + sole new registration: both shard-0
+verifiers PASS. All 16 Linux and 16 Windows synthetic verifier
+cases PASS; missing/extra rejection PASS. This is not a new
+full CTest run; CMake is unavailable locally.
+Native shared library and structural enthalpy standalone compile PASS.
+324 C/C# signatures, 41 structures, 295 fields PASS.
+FE001–007 and FE009 independent golden oracles PASS.
+Eight structural enthalpy modes PASS, including variable receipt:
+three consumed UIDs, counterpart adoption, kit UID 4, native
+checkpoint differential, stale operation rejection, publication fault,
+exact combined energy and authenticated replay.
+Independent archive oracle PASS for FE017 recipes 3/4/5 and FE018
+kit; five malformed chain variants rejected per chain.
+Basalt cross-world transport and exhaustive new allocation-fault sweep
+not implemented. Updated remote cross-platform qualification pending.
+FE-009 capacity regression PASS checks=16435.

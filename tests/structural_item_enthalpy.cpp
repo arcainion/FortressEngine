@@ -197,7 +197,44 @@ static int item_epochs(){
  }
  return 0;
 }
+static int item_variable(){
+ using namespace fortress::coordinator;using Archive=ArchivedProductionSession;
+ DFConfig c{16,16,8,2,42};World w(df_create(&c),df_destroy);CHECK(w&&item_modes(w.get()));auto n=w.get();
+ CHECK(!df_designate_structural_workshop(n,6,5,5,4)&&!df_queue_structural_recipe(n,5,5,4,1));
+ int uid=0;CHECK(!df_import_enthalpy_material(n,3,10,5,4,293,&uid)&&uid==1);
+ CHECK(!df_import_enthalpy_material(n,3,11,5,4,311,&uid)&&uid==2);
+ CHECK(!df_import_enthalpy_material(n,6,12,5,4,303,&uid)&&uid==3);
+ PhysicalExchange ex(120,42);auto world=ex.import_new(snap(n));CHECK(world&&ex.enroll(*world,1)==1);
+ auto p=ProductionExchange::migrate(ex.snapshot());CHECK(p);auto ps=ProductionSession::migrate(p->snapshot());CHECK(ps);
+ auto us=UnifiedProductionSession::migrate(ps->snapshot());CHECK(us);auto g=Archive::genesis(us->snapshot());CHECK(g);
+ auto ar=Archive::open(g->checkpoint,g->head);CHECK(ar);
+ auto initial=total_heat(n);bool done=false;int rejected=0;
+ for(int k=0;k<400&&!done;++k){
+   auto pre=snap(n);auto tail=ar->tail();CHECK(itick(n));
+   if(n->items.size()==4){
+     CHECK(!ar->step_structural(*world)&&ar->tail()==tail);
+     UnifiedProductionSession::fail_publication(true);CHECK(!ar->step_variable(*world)&&ar->tail()==tail);UnifiedProductionSession::fail_publication(false);
+     ++rejected;
+   }
+   CHECK(ar->step_variable(*world)&&ar->exchange().adapter().native_checkpoint(*world)==std::optional<std::vector<uint8_t>>(snap(n)));
+   const auto& r=ar->records().back();CHECK(r.production.empty());
+   if(!r.variable.empty()){
+     CHECK(r.variable.size()==1);const auto& e=r.variable[0];
+     CHECK(e.recipe==6&&e.inputs.size()==3&&e.material==4&&e.uid==4&&e.output==4);
+     std::set<int> uids;std::set<uint64_t> ids;uint32_t sum=0;std::multiset<int> materials;
+     for(const auto& in:e.inputs){uids.insert(in.uid);ids.insert(in.item);materials.insert(in.material);sum+=in.enthalpy;CHECK(ar->exchange().item(in.item)->retired);}
+     CHECK(uids==std::set<int>({1,2,3})&&ids==std::set<uint64_t>({1,2,3})&&materials==std::multiset<int>({3,3,6})&&e.enthalpy==sum/3);
+     done=true;
+   }
+ }
+ CHECK(done&&rejected==1&&total_heat(n)==initial&&ar->reconcile()->retired==3&&ar->reconcile()->live_by_material[4]==1);
+ auto sealed=ar->seal();CHECK(sealed&&Archive::verify_link(g->checkpoint,g->head,*sealed));auto reload=Archive::open(sealed->checkpoint,sealed->head);CHECK(reload&&reload->exchange().snapshot()==ar->exchange().snapshot());
+ auto forged=*sealed;forged.proof[forged.proof.size()-5]^=1;size_t crc=forged.proof.size()-4;detail::put(forged.proof,crc,persistence_detail::crc32(forged.proof,crc),4);CHECK(!Archive::verify_link(g->checkpoint,g->head,forged));
+ auto write=[](const char* path,const std::vector<uint8_t>& bytes){std::ofstream f(path,std::ios::binary);f.write(reinterpret_cast<const char*>(bytes.data()),bytes.size());return bool(f);};
+ CHECK(write("fe018-kit-genesis.fpa",g->checkpoint)&&write("fe018-kit-genesis.fep",g->proof)&&write("fe018-kit-next.fpa",sealed->checkpoint)&&write("fe018-kit-next.fpt",sealed->proof));
+ std::cout<<"FE-018 variable kit: three exact input UIDs, counterpart adoption, energy conservation, rollback and archive replay PASS\n";return 0;
+}
 #ifndef FE_STRUCTURAL_ITEM_NO_MAIN
-int main(int argc,char** argv){using fortress::coordinator::energy_balance;CHECK(energy_balance(UINT64_MAX,5,5,UINT64_MAX)&&!energy_balance(UINT64_MAX,6,5,0)&&!energy_balance(0,0,1,UINT64_MAX)&&energy_balance(6,0,5,1)&&!fortress::coordinator::observe_coupled_energy(nullptr));std::string m=argc>1?argv[1]:"activation";return m=="activation"?item_activation():m=="industry"?item_industry():m=="disaster"?item_disaster():m=="basalt"?item_basalt():m=="transport"?item_transport():m=="authority"?item_authority():m=="epochs"?item_epochs():1;}
+int main(int argc,char** argv){using fortress::coordinator::energy_balance;CHECK(energy_balance(UINT64_MAX,5,5,UINT64_MAX)&&!energy_balance(UINT64_MAX,6,5,0)&&!energy_balance(0,0,1,UINT64_MAX)&&energy_balance(6,0,5,1)&&!fortress::coordinator::observe_coupled_energy(nullptr));std::string m=argc>1?argv[1]:"activation";return m=="activation"?item_activation():m=="industry"?item_industry():m=="disaster"?item_disaster():m=="basalt"?item_basalt():m=="transport"?item_transport():m=="authority"?item_authority():m=="epochs"?item_epochs():m=="variable"?item_variable():1;}
 
 #endif

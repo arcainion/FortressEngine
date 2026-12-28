@@ -44,22 +44,27 @@ def proof(data):
         require(p+56<=limit,"short command")
         op=struct.unpack_from("<I",data,p)[0]
         units=struct.unpack_from("<I",data,p+48)[0]
-        if op in (10,11):
+        if op in (10,11,12):
             world, a, b, c = struct.unpack_from("<4Q", data, p+4)
-            require(world and not c and not units and ((op==10 and not a and not b) or (op==11 and a and b)), "structural command")
+            require(world and not c and not units and ((op in (10,12) and not a and not b) or (op==11 and a and b)), "structural command")
         if op == 9:
             world, action, b, c = struct.unpack_from("<4Q", data, p+4)
             require(world and 1<=action<=6 and not b and not c and not units, "environmental command")
         p+=52+32*units
-        require(1<=op<=11 and units<=64 and p+4<=limit,"command")
+        require(1<=op<=12 and units<=64 and p+4<=limit,"command")
         n=struct.unpack_from("<I",data,p)[0]
         p+=4
         require(n>=8 and p+n<=limit,"receipt")
         trace, production=struct.unpack_from("<II",data,p)
-        require(n==8+60*trace+73*production,"receipt row sizes")
-        if op == 10:
+        fixed=8+60*trace+73*production
+        require(n>=fixed and (op==12 or n==fixed),"receipt row sizes")
+        variable_events=0
+        if op in (10,12):
             rows=[struct.unpack_from("<2I13i",data,p+8+60*i) for i in range(trace)]
             recipes={3:([1],3),4:([2,5],6),5:([5,6],7)}
+            if op==12:
+                recipes[6]=([3,3,6],4)
+            completion={}
             i=0
             while i<len(rows):
                 out=rows[i];i+=1
@@ -73,6 +78,26 @@ def proof(data):
                 require(all(r[2]==7 and r[3]==out[3] and r[4]==out[4] and r[0]==out[0] and r[14]==out[5] and r[13]>=0 for r in inputs),"input/output links")
                 require(sorted(r[6] for r in inputs)==materials and len({r[5] for r in inputs})==count_inputs and all(r[5]!=out[5] for r in inputs),"recipe materials/UIDs")
                 require(out[13]==sum(r[13] for r in inputs)//count_inputs,"event enthalpy")
+                completion[out[5]]=(out,inputs)
+            if op==12:
+                require(not production and n>=fixed+4,"variable receipt header")
+                cursor=p+fixed
+                count_var=struct.unpack_from("<I",data,cursor)[0];cursor+=4
+                require(count_var<=len(completion),"variable receipt count")
+                used=set()
+                for _ in range(count_var):
+                    require(cursor+48<=p+n,"variable receipt truncated")
+                    wid,tick,recipe,worker,site,material,uid,identity,enthalpy,inputs_n=struct.unpack_from("<QI5iQ2I",data,cursor);cursor+=48
+                    require(wid==world and worker>0 and identity and uid in completion and uid not in used,"variable output binding")
+                    used.add(uid);out,ins=completion[uid]
+                    require((tick,recipe,site,material,enthalpy,inputs_n)==(out[0],out[3],out[4],out[7],out[13],out[14]) and cursor+20*inputs_n<=p+n,"variable output fields")
+                    ids=set()
+                    for row in ins:
+                        item,in_uid,in_material,in_heat=struct.unpack_from("<QiiI",data,cursor);cursor+=20
+                        require(item and item!=identity and item not in ids and (in_uid,in_material,in_heat)==(row[5],row[6],row[13]),"variable input binding")
+                        ids.add(item)
+                    variable_events+=1+inputs_n
+                require(cursor==p+n,"variable receipt trailing bytes")
         if op in (9,11):
             require(not production, "release command production")
             for i in range(trace):
@@ -81,7 +106,7 @@ def proof(data):
             if op==11:
                 require(trace,"empty cancellation")
 
-        events+=trace+production
+        events+=trace+production+variable_events
         rotations+=op==8
         p+=n
     require(p==limit,"trailing command bytes")

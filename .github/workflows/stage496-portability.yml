@@ -7,6 +7,8 @@ on:
       - 'include/**'
       - 'tests/**'
       - 'validation/stage496/**'
+      - 'validation/stage476/linux-groups.json'
+      - 'CMakeLists.txt'
       - 'validation/platform/**'
       - '.github/workflows/stage496-portability.yml'
       - 'Qualify-WindowsUnity-Current.ps1'
@@ -119,4 +121,5 @@ jobs:
           test "$(tr -d '\r\n' < receipts/stage496-abi/commit.txt)" = "$(git rev-parse HEAD)"
           test "$(tr -d '\r\n' < receipts/stage496-abi/source-blob.txt)" = "$(git rev-parse HEAD:src/engine.cpp)"
           grep -F 'PASS Windows native ABI, replay and foundation recovery' receipts/stage496-abi/acceptance.log
-          echo 'PASS full Windows native 589/589 and ABI/replay qualification; licensed Unity not run'
+          count=$(python3 -c 'import json; print(sum(len(g["names"]) for g in json.load(open("validation/stage476/linux-groups.json"))))')
+          echo "PASS full Windows native $count/$count and ABI/replay qualification; licensed Unity not run"
