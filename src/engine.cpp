@@ -1624,6 +1624,14 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  inline static thread_local const DFWorld* productionTraceWorld=nullptr;
  inline static thread_local std::vector<DFNativeProductionEvent>* productionTrace=nullptr;
  inline static thread_local bool coupledTraceOverflow=false;
+ inline static thread_local bool continuousReservationTrace=false;
+ // Kind 12 records the exact old and new structural custody tuple before
+ // mutation. The staged trace transaction rejects overflow as a whole.
+ void trace_reservation(int id,int site,int state,int worker,int destination){
+  if(!continuousReservationTrace||productionTraceWorld!=this||!productionTrace)return;
+  if(productionTrace->size()>=8192){coupledTraceOverflow=true;return;}
+  trace_production(id,12,0,site,items[id].type,state,worker,destination);
+ }
  void trace_production(int id,int kind,int recipe,int site,int type,int state,int worker,int destination,int secondary=0){
   if(productionTraceWorld!=this||!productionTrace)return;
   const auto& v=items[id];
@@ -1691,7 +1699,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
 
  void relocate_structural_item(int id,int a){auto& v=items[id];if(v.tile==a)return;bool available=materialAvailable[v.type].count(id)!=0;if(available)invalidate_ready_move(v.tile,a,v.type);bool incremental=available&&componentReadinessScheduling&&componentIndex[v.type].valid&&!connectivityDirty; if(available&&!incremental)componentIndex[v.type].valid=false;spatial_insert(a,id);spatial_erase(v.tile,id);v.tile=a;if(incremental){auto& cache=componentIndex[v.type];try{auto old=cache.rootByItem.find(id);if(old!=cache.rootByItem.end()){auto group=cache.byRoot.find(old->second);group->second.erase(id);if(group->second.empty())cache.byRoot.erase(group);cache.rootByItem.erase(old);}if(walkable(a)){int r=root(a);cache.byRoot[r].insert(id);cache.rootByItem.emplace(id,r);}++materialIndexMoves;}catch(...){cache.valid=false;}}}
  // Held resources are physical inputs; all must be returned on cancellation.
- void release_smelt(int b){auto range=smeltHeld.equal_range(b);for(auto h=range.first;h!=range.second;++h){int id=h->second;auto& v=items[id];v.state=v.storedInput&&structuralStockpiles.count(v.tile)?3:0;v.storedInput=false;v.worker=0;v.destination=-1;if(pass(v.tile)){material_insert(v.type,id);if(v.state==0)looseItems.insert(id);}}smeltHeld.erase(b);}
+ void release_smelt(int b){auto range=smeltHeld.equal_range(b);for(auto h=range.first;h!=range.second;++h){int id=h->second;auto& v=items[id];trace_reservation(id,b,v.storedInput&&structuralStockpiles.count(v.tile)?3:0,0,-1);v.state=v.storedInput&&structuralStockpiles.count(v.tile)?3:0;v.storedInput=false;v.worker=0;v.destination=-1;if(pass(v.tile)){material_insert(v.type,id);if(v.state==0)looseItems.insert(id);}}smeltHeld.erase(b);}
  bool held_at(int b,int a,bool storedOnly=false)const{auto range=smeltHeld.equal_range(b);for(auto h=range.first;h!=range.second;++h){const auto& v=items[h->second];if(v.tile==a&&(!storedOnly||v.storedInput))return true;}return false;}
  int construction_target(int staging)const{if(staging<0||staging>=int(tiles.size()))return -1;auto it=constructionTargets.find(staging);if(it!=constructionTargets.end())return it->second;auto p=pos(staging);return index(p[0]+1,p[1],p[2]);}
  // Explicit project identity is the target; the staging tile is its current
@@ -2245,7 +2253,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  void drop_haul(size_t i,uint32_t reason=1){int id=hauling[i];if(id<0)return;log_phase(i,4,reason);auto& item=items[id];release_smelt(item.destination);
   if(item.destination==kitchen)kitchenProgress=0;auto ws=structuralWorkshops.find(item.destination);if(ws!=structuralWorkshops.end()){ws->second.progress=0;ws->second.activeAuto=false;}
   if(item.state==2){auto& d=dwarves[i];int a=index(d.x,d.y,d.z);if(structuralHauling)relocate_structural_item(id,a);else item.tile=a;}
-  if(!structuralHauling||(structuralStockpiles.count(item.destination)&&pass(item.destination)))free_destination_insert(item.destination);item.state=item.storedInput&&structuralStockpiles.count(item.tile)?3:0;item.storedInput=false;item.worker=0;item.destination=-1;if((!unrestrictedFluid&&!structuralHauling)||pass(items[id].tile)){if(item.state==0)looseItems.insert(id);material_insert(items[id].type,id);}hauling[i]=-1;routes[i].reset();if(gravityMaterialDelivery&&deliveryKit==id)clear_gravity_delivery();
+  if(!structuralHauling||(structuralStockpiles.count(item.destination)&&pass(item.destination)))free_destination_insert(item.destination);trace_reservation(id,item.destination,item.storedInput&&structuralStockpiles.count(item.tile)?3:0,0,-1);item.state=item.storedInput&&structuralStockpiles.count(item.tile)?3:0;item.storedInput=false;item.worker=0;item.destination=-1;if((!unrestrictedFluid&&!structuralHauling)||pass(items[id].tile)){if(item.state==0)looseItems.insert(id);material_insert(items[id].type,id);}hauling[i]=-1;routes[i].reset();if(gravityMaterialDelivery&&deliveryKit==id)clear_gravity_delivery();
  }
  // Reconcile assignments before rescue or worker decisions without creating items.
  void reconcile_hauling(){if(!resilientLogistics)return;for(size_t i=0;i<hauling.size();++i){if(hauling[i]<0)continue;const auto& d=dwarves[i];const auto& v=items[hauling[i]];int a=index(d.x,d.y,d.z);bool heldDisconnected=false;if(surfaceNavigation){auto held=smeltHeld.equal_range(v.destination);for(auto h=held.first;h!=held.second;++h){if(!connected(items[h->second].tile,v.destination)){heldDisconnected=true;break;}}}if(!d.health||(burial&&burial->buried(uint32_t(i+1)))||!pass(a)||!pass(v.tile)||!pass(v.destination)||!structuralStockpiles.count(v.destination)||heldDisconnected||(surfaceNavigation&&(!connected(a,v.tile)||!connected(v.tile,v.destination))))drop_haul(i,!d.health?4:(burial&&burial->buried(uint32_t(i+1)))?3:1);}}
@@ -2373,7 +2381,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  void reservation_preflight_failed(){portalCandidates.clear();local.clear();components.clear();boundary.clear();regions.clear();dirtyChunks.clear();connectivityDirty=true;groundCache.clear();groundDependents.clear();pendingSupport.clear();destinationIndexValid=false;workshopComponentValid=false;invalidate_material_index();}
  void commit_single_reservation(size_t i,int candidate,int b){
   auto& v=items[candidate];if(v.state==3){v.storedInput=true;extendedCrafting=true;}
-  v.state=1;v.worker=dwarves[i].id;v.destination=b;freeStockpiles.erase(b);looseItems.erase(candidate);materialAvailable[v.type].erase(candidate);hauling[i]=candidate;
+  trace_reservation(candidate,b,1,dwarves[i].id,b);v.state=1;v.worker=dwarves[i].id;v.destination=b;freeStockpiles.erase(b);looseItems.erase(candidate);materialAvailable[v.type].erase(candidate);hauling[i]=candidate;
   destinationIndexValid=false;pendingFreeValid=false;workshopComponentValid=false;invalidate_material_index();log_begin(i,candidate);
  }
  int reserve_access_assignment(size_t i,int a){
@@ -2448,7 +2456,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   backup.tiles.changedChunks.reserve(tiles.changedChunks.capacity());backup.tiles.accessChangedChunks.reserve(tiles.accessChangedChunks.capacity());backup.tiles.wakeTiles.reserve(tiles.wakeTiles.capacity());backup.structuralFrontier.reserve(structuralFrontier.capacity());backup.structuralEvents.reserve(structuralEvents.capacity());backup.corridorDigs.reserve(corridorDigs.capacity());backup.generalDigs.reserve(generalDigs.capacity());
   try{ // release sideways, then apply the existing gravity landing rule
    relocate_structural_item(id,shaft);relocate_structural_item(id,landing);
-   auto& v=items[id];v.state=0;v.worker=0;v.destination=-1;v.storedInput=false;refresh_structural_items(landing);
+   auto& v=items[id];trace_reservation(id,stage,0,0,-1);v.state=0;v.worker=0;v.destination=-1;v.storedInput=false;refresh_structural_items(landing);
    if(deliveryTemporaryStage<0)free_destination_insert(stage);log_phase(i,3);hauling[i]=-1;clear_gravity_delivery();return true;
   }catch(...){*this=std::move(backup);throw;}
  }
@@ -2563,7 +2571,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
       const auto& destinations=scalableWorkshopScheduling?indexed_destinations(v.tile):freeStockpiles;
       auto dest=destinations.lower_bound(int((uint64_t(s.tick)+d.id)%tiles.size()));if(dest==destinations.end())dest=destinations.begin();size_t dc=indexedMaterialScheduling?destinations.size():std::min<size_t>(16,destinations.size());
       for(size_t j=0;j<dc;++j){int b=*dest;if(++dest==destinations.end())dest=destinations.begin();if(scalableWorkshopScheduling)++destinationCandidateVisits;if(clearance_complete(b)||b==kitchen||structuralWorkshops.count(b)||construction_owned(b)||!pass(b)||(coupledItemHeat&&unsafe_heat(b))||!connected(v.tile,b))continue;
-       v.state=1;v.worker=d.id;v.destination=b;free_destination_erase(b);looseItems.erase(candidate);material_erase(v.type,candidate);hauling[i]=id=candidate;break;}if(id>=0)break;
+       trace_reservation(candidate,b,1,d.id,b);v.state=1;v.worker=d.id;v.destination=b;free_destination_erase(b);looseItems.erase(candidate);material_erase(v.type,candidate);hauling[i]=id=candidate;break;}if(id>=0)break;
      }
     };
     if(componentReadinessScheduling){for(int staging:clearance_candidates()){clear_stage(staging,constructionTargets.at(staging));if(id>=0)break;}}
@@ -2599,7 +2607,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
      if(!complete)continue;
      // Allocate transaction records before mutating any authoritative item.
      try{for(size_t j=1;j<selected.size();++j)smeltHeld.emplace(b,selected[j]);}catch(...){smeltHeld.erase(b);throw;}
-     for(int candidate:selected){auto& v=items[candidate];v.storedInput=v.state==3;v.state=13;looseItems.erase(candidate);material_erase(v.type,candidate);}int first=selected.front();auto& v=items[first];v.state=1;v.worker=d.id;v.destination=b;free_destination_erase(b);hauling[i]=id=first;structuralWorkshops.at(b).activeAuto=job.automatic==job.orders;continue;}auto& avail=materialAvailable[recipe.input];if(avail.empty())continue;
+     for(int candidate:selected){auto& v=items[candidate];v.storedInput=v.state==3;trace_reservation(candidate,b,13,0,-1);v.state=13;looseItems.erase(candidate);material_erase(v.type,candidate);}int first=selected.front();auto& v=items[first];trace_reservation(first,b,1,d.id,b);v.state=1;v.worker=d.id;v.destination=b;free_destination_erase(b);hauling[i]=id=first;structuralWorkshops.at(b).activeAuto=job.automatic==job.orders;continue;}auto& avail=materialAvailable[recipe.input];if(avail.empty())continue;
      if(stairReconstruction&&job.recipe>=(reconstructionPolicy?7:8)&&job.recipe<=(generalReconstruction?14:10)){
       int target=construction_target(b),candidate=-1;auto kit=builtKits.find(target);
       if(kit!=builtKits.end()&&kit->second.destroyed)candidate=kit->second.item;
@@ -2607,7 +2615,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
       if(candidate>=0){
        if(avail.count(candidate)&&!bridge_kit_for_other_job(candidate,b)&&!scoped_access_kit(candidate)&&!access_worker_deferred(candidate,b,i)){auto& item=items[candidate];
         if((item.state==0||item.state==3)&&!unsafe_item_source(candidate)&&connected(a,item.tile)&&connected(item.tile,b)){
-         if(item.state==3){item.storedInput=true;extendedCrafting=true;}item.state=1;item.worker=d.id;item.destination=b;
+         if(item.state==3){item.storedInput=true;extendedCrafting=true;}trace_reservation(candidate,b,1,d.id,b);item.state=1;item.worker=d.id;item.destination=b;
          free_destination_erase(b);looseItems.erase(candidate);material_erase(recipe.input,candidate);hauling[i]=id=candidate;structuralWorkshops.at(b).activeAuto=false;continue;
         }
        }
@@ -2623,9 +2631,9 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
       }
      }
      // Prefer a kit already at this construction staging tile, preserving normal exclusive ownership checks.
-     if(fairConstructionScheduling&&is_construction(job.recipe)){auto local=itemsByTile.find(b);if(local!=itemsByTile.end()){for(int candidate:local->second){if(!avail.count(candidate)||bridge_kit_for_other_job(candidate,b)||scoped_access_kit(candidate)||access_worker_deferred(candidate,b,i)||unsafe_item_source(candidate)||!connected(a,b))continue;auto& item=items[candidate];if(item.state!=0&&item.state!=3)continue;if(item.state==3){item.storedInput=true;extendedCrafting=true;}item.state=1;item.worker=d.id;item.destination=b;free_destination_erase(b);looseItems.erase(candidate);material_erase(recipe.input,candidate);hauling[i]=id=candidate;structuralWorkshops.at(b).activeAuto=job.automatic==job.orders;break;}}if(id>=0)continue;}
-     if(componentMaterialScheduling){const auto& reachable=reachable_pool(recipe.input);auto eligible=std::find_if(reachable.begin(),reachable.end(),[&](int candidate){return !bridge_kit_for_other_job(candidate,b)&&!scoped_access_kit(candidate)&&!access_worker_deferred(candidate,b,i);});if(eligible!=reachable.end()){int candidate=*eligible;auto& item=items[candidate];if(item.state==3){item.storedInput=true;extendedCrafting=true;}item.state=1;item.worker=d.id;item.destination=b;free_destination_erase(b);looseItems.erase(candidate);material_erase(recipe.input,candidate);hauling[i]=id=candidate;structuralWorkshops.at(b).activeAuto=job.automatic==job.orders;}continue;}
-     auto it=avail.lower_bound(int((uint64_t(s.tick)+d.id)%items.size()));if(it==avail.end())it=avail.begin();for(size_t j=0;j<std::min<size_t>(16,avail.size());++j){int candidate=*it;if(++it==avail.end())it=avail.begin();auto& item=items[candidate];if((item.state!=0&&item.state!=3)||bridge_kit_for_other_job(candidate,b)||scoped_access_kit(candidate)||access_worker_deferred(candidate,b,i)||unsafe_item_source(candidate)||!connected(a,item.tile)||!connected(item.tile,b))continue;if(item.state==3){item.storedInput=true;extendedCrafting=true;}item.state=1;item.worker=d.id;item.destination=b;free_destination_erase(b);looseItems.erase(candidate);material_erase(recipe.input,candidate);hauling[i]=id=candidate;structuralWorkshops.at(b).activeAuto=job.automatic==job.orders;break;}
+     if(fairConstructionScheduling&&is_construction(job.recipe)){auto local=itemsByTile.find(b);if(local!=itemsByTile.end()){for(int candidate:local->second){if(!avail.count(candidate)||bridge_kit_for_other_job(candidate,b)||scoped_access_kit(candidate)||access_worker_deferred(candidate,b,i)||unsafe_item_source(candidate)||!connected(a,b))continue;auto& item=items[candidate];if(item.state!=0&&item.state!=3)continue;if(item.state==3){item.storedInput=true;extendedCrafting=true;}trace_reservation(candidate,b,1,d.id,b);item.state=1;item.worker=d.id;item.destination=b;free_destination_erase(b);looseItems.erase(candidate);material_erase(recipe.input,candidate);hauling[i]=id=candidate;structuralWorkshops.at(b).activeAuto=job.automatic==job.orders;break;}}if(id>=0)continue;}
+     if(componentMaterialScheduling){const auto& reachable=reachable_pool(recipe.input);auto eligible=std::find_if(reachable.begin(),reachable.end(),[&](int candidate){return !bridge_kit_for_other_job(candidate,b)&&!scoped_access_kit(candidate)&&!access_worker_deferred(candidate,b,i);});if(eligible!=reachable.end()){int candidate=*eligible;auto& item=items[candidate];if(item.state==3){item.storedInput=true;extendedCrafting=true;}trace_reservation(candidate,b,1,d.id,b);item.state=1;item.worker=d.id;item.destination=b;free_destination_erase(b);looseItems.erase(candidate);material_erase(recipe.input,candidate);hauling[i]=id=candidate;structuralWorkshops.at(b).activeAuto=job.automatic==job.orders;}continue;}
+     auto it=avail.lower_bound(int((uint64_t(s.tick)+d.id)%items.size()));if(it==avail.end())it=avail.begin();for(size_t j=0;j<std::min<size_t>(16,avail.size());++j){int candidate=*it;if(++it==avail.end())it=avail.begin();auto& item=items[candidate];if((item.state!=0&&item.state!=3)||bridge_kit_for_other_job(candidate,b)||scoped_access_kit(candidate)||access_worker_deferred(candidate,b,i)||unsafe_item_source(candidate)||!connected(a,item.tile)||!connected(item.tile,b))continue;if(item.state==3){item.storedInput=true;extendedCrafting=true;}trace_reservation(candidate,b,1,d.id,b);item.state=1;item.worker=d.id;item.destination=b;free_destination_erase(b);looseItems.erase(candidate);material_erase(recipe.input,candidate);hauling[i]=id=candidate;structuralWorkshops.at(b).activeAuto=job.automatic==job.orders;break;}
     }
    }
    if(id<0&&exhaustionRecovery)id=reserve_exhaustion_drain(i,a);
@@ -2637,7 +2645,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
      for(int candidate:at->second){auto& v=items[candidate];if(v.state!=3||v.worker||!materialAvailable[v.type].count(candidate)||unsafe_item_source(candidate))continue;
       for(int b:freeStockpiles){if(b==source||autonomousClearance.count(b)||b==kitchen||structuralWorkshops.count(b)||construction_owned(b)||itemsByTile.count(b)||!walkable(b)||unsafe_heat(b))continue;
        std::vector<int> path;DFRouteStats st{};if(safe_route(a,source,4096,path,st,true)||safe_route(source,b,4096,path,st,true))continue;
-       v.storedInput=true;v.state=1;v.worker=d.id;v.destination=b;extendedCrafting=true;free_destination_erase(b);material_erase(v.type,candidate);hauling[i]=id=candidate;break;
+       v.storedInput=true;trace_reservation(candidate,b,1,d.id,b);v.state=1;v.worker=d.id;v.destination=b;extendedCrafting=true;free_destination_erase(b);material_erase(v.type,candidate);hauling[i]=id=candidate;break;
       }if(id>=0)break;
      }if(id>=0)break;
     }
@@ -2653,20 +2661,20 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
     if(general<0&&crop<0)return false;
     int origin=int((uint64_t(s.tick)+d.id)%items.size()),best=-1,bestRank=INT_MAX;
     for(int type=1;type<=11;++type){if((type==9?crop:general)<0)continue;const auto& pool=indexed_pool(type,a);auto it=pool.lower_bound(origin);if(it==pool.end())it=pool.begin();for(size_t j=0;j<pool.size();++j){int candidate=*it;if(++it==pool.end())it=pool.begin();if(!looseItems.count(candidate)||terrain_project_kit(candidate)||unsafe_item_source(candidate))continue;int rank=candidate-origin;if(rank<0)rank+=int(items.size());if(rank<bestRank){best=candidate;bestRank=rank;}break;}}
-    if(best<0)return false;auto& item=items[best];int b=item.type==9?crop:general;item.state=1;item.worker=d.id;item.destination=b;free_destination_erase(b);looseItems.erase(best);material_erase(item.type,best);hauling[i]=id=best;
+    if(best<0)return false;auto& item=items[best];int b=item.type==9?crop:general;trace_reservation(best,b,1,d.id,b);item.state=1;item.worker=d.id;item.destination=b;free_destination_erase(b);looseItems.erase(best);material_erase(item.type,best);hauling[i]=id=best;
    }else{
    // Bounded candidate probes; rotate starting item and destination to avoid head-of-line blocking.
    auto it=looseItems.lower_bound(int((uint64_t(s.tick)+d.id)%items.size()));if(it==looseItems.end())it=looseItems.begin();
    int count=std::min<size_t>(16,looseItems.size());for(int k=0;k<count;++k){int candidate=*it;if(++it==looseItems.end())it=looseItems.begin();auto& item=items[candidate];if(terrain_project_kit(candidate)||unsafe_item_source(candidate)||!connected(a,item.tile))continue;
     auto dest=freeStockpiles.lower_bound(int((uint64_t(s.tick)+d.id)%tiles.size()));if(dest==freeStockpiles.end())dest=freeStockpiles.begin();int dc=std::min<size_t>(16,freeStockpiles.size());
     for(int j=0;j<dc;++j){int b=*dest;if(++dest==freeStockpiles.end())dest=freeStockpiles.begin();if((survivableBridgeRecovery&&autonomousClearance.count(b))||clearance_complete(b)||(coupledItemHeat&&unsafe_heat(b))||!connected(item.tile,b)||(b==kitchen&&(item.type!=9||!kitchenOrders))||structuralWorkshops.count(b))continue;
-     item.state=1;item.worker=d.id;item.destination=b;free_destination_erase(b);looseItems.erase(candidate);material_erase(item.type,candidate);hauling[i]=id=candidate;break;}if(id>=0)break;}
+     trace_reservation(candidate,b,1,d.id,b);item.state=1;item.worker=d.id;item.destination=b;free_destination_erase(b);looseItems.erase(candidate);material_erase(item.type,candidate);hauling[i]=id=candidate;break;}if(id>=0)break;}
    if(id<0)return false;}}
   }
   if(logisticsAudit&&(logistics[i].phase!=1&&logistics[i].phase!=2))log_begin(i,id);auto& item=items[id];if(coupledHeat){bool hot=unsafe_item(id)||unsafe_heat(item.tile)||unsafe_heat(item.destination);auto held=smeltHeld.equal_range(item.destination);for(auto h=held.first;h!=held.second;++h)hot|=unsafe_item(h->second)||unsafe_heat(items[h->second].tile);if(hot){drop_haul(i);return true;}}if(structuralHauling&&(!pass(item.tile)||!structuralStockpiles.count(item.destination)||!pass(item.destination))){drop_haul(i);return true;}auto construction=structuralWorkshops.find(item.destination);if(construction!=structuralWorkshops.end()&&strict_repair_kit_blocked(id,item.destination)){drop_haul(i);return true;}if(construction!=structuralWorkshops.end()&&is_construction(construction->second.recipe)&&(project_draft_target(construction_target(item.destination))||!construction_terrain_clear(item.destination))){drop_haul(i);return true;}int goal=item.state==1?item.tile:item.destination;d.activity=6;
-  if(a==goal){routes[i]=Route{};if(item.state==1){if(item.storedInput){item.storedInput=false;if(structuralStockpiles.count(a)&&pass(a))free_destination_insert(a);}item.state=2;log_phase(i,2);return true;}
+  if(a==goal){routes[i]=Route{};if(item.state==1){if(item.storedInput){item.storedInput=false;if(structuralStockpiles.count(a)&&pass(a))free_destination_insert(a);}trace_reservation(id,item.destination,2,item.worker,item.destination);item.state=2;log_phase(i,2);return true;}
    auto ws=structuralWorkshops.find(a);if(ws!=structuralWorkshops.end()){auto& job=ws->second;auto recipe=structural_recipe(job.recipe);if(recipe.second){auto range=smeltHeld.equal_range(a);if(smeltHeld.count(a)!=recipe.primaryQty+recipe.secondaryQty-1||!job.orders){drop_haul(i);return true;}auto nextInput=range.second;for(auto h=range.first;h!=range.second;++h){auto& v=items[h->second];if(!pass(v.tile)){drop_haul(i);return true;}if(nextInput==range.second&&(v.tile!=a||v.storedInput||(recipe.primaryQty==1&&recipe.secondaryQty==1&&item.type==recipe.input)))nextInput=h;}
-    if(nextInput!=range.second){int other=nextInput->second;auto& v=items[other];item.state=13;item.worker=0;item.destination=-1;v.state=1;v.worker=d.id;v.destination=a;nextInput->second=id;hauling[i]=other;log_begin(i,other);return true;}
+    if(nextInput!=range.second){int other=nextInput->second;auto& v=items[other];trace_reservation(id,a,13,0,-1);item.state=13;item.worker=0;item.destination=-1;trace_reservation(other,a,1,d.id,a);v.state=1;v.worker=d.id;v.destination=a;nextInput->second=id;hauling[i]=other;log_begin(i,other);return true;}
     if(job.progress+1<recipe.ticks){++job.progress;return true;}if(!item_room())return true;try{if(coupledItemHeat){std::vector<int> inputs{id};for(auto h=range.first;h!=range.second;++h)inputs.push_back(h->second);if(!thermal_product(recipe.output,a,inputs))return true;}else create_loose(recipe.output,a);}catch(...){if(coupledItemHeat&&productionTraceWorld==this)throw;return true;}auto retire=[&](int j){auto& input=items[j];spatial_erase(a,j,false);input.state=4;input.worker=0;input.destination=-1;input.storedInput=false;};retire(id);for(auto h=range.first;h!=range.second;++h)retire(h->second);smeltHeld.erase(a);log_phase(i,3);hauling[i]=-1;free_destination_insert(a);--job.orders;if(!job.orders){pending_membership_changed(a);update_pending_free(a,false);}if(job.activeAuto)--job.automatic;job.activeAuto=false;job.progress=0;return true;}if(!job.orders||item.type!=recipe.input){drop_haul(i);return true;}if(is_construction(job.recipe)){int target=construction_target(a);if(!construction_terrain_clear(a)){drop_haul(i);return true;}if(!construction_clear(a)){if(constructionTargets.count(a)){drop_haul(i);}return true;}for(const auto& worker:dwarves)if((!fatalRecovery||worker.health>0)&&index(worker.x,worker.y,worker.z)==target)return true;if(job.progress+1<recipe.ticks){++job.progress;return true;}
    // Preserve the burial ledger's complete occupancy invariant when rebuilding
    // solid construction at a deceased worker's retained location. No living
@@ -2677,7 +2685,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    if(a==kitchen){if(!kitchenOrders){drop_haul(i);return true;}if(kitchenProgress<9){++kitchenProgress;return true;}if(!item_room())return true;try{if(coupledItemHeat){if(!thermal_product(10,a,{id}))return true;}else create_loose(10,a);}catch(...){if(coupledItemHeat&&productionTraceWorld==this)throw;return true;}auto& input=items[id];spatial_erase(a,id,false);input.state=4;input.worker=0;input.destination=-1;log_phase(i,3);hauling[i]=-1;free_destination_insert(a);--kitchenOrders;kitchenProgress=0;return true;}
    if(gravityMaterialDelivery&&finish_gravity_delivery(i,a))return true;
    if(basaltLogistics&&partial_basalt(id)){finish_basalt_haul(i,id,a);return true;}
-   item.tile=a;item.state=3;material_insert(item.type,id);item.worker=0;item.destination=-1;log_phase(i,3);hauling[i]=-1;return true;}
+   trace_reservation(id,a,3,0,-1);item.tile=a;item.state=3;material_insert(item.type,id);item.worker=0;item.destination=-1;log_phase(i,3);hauling[i]=-1;return true;}
   int step=-1;if(structuralHauling){if(budget<=0)return true;DFRouteStats stats{};std::vector<int> path;int rc=safe_route(a,goal,uint32_t(std::min(4096,budget)),path,stats);budget-=int(stats.operations);work.expansions+=stats.operations;if(rc==-4){drop_haul(i);return true;}if(!rc&&path.size()>1)step=path[1];}else step=next(i,a,goal);if(step==-2)return true;if(step<0){drop_haul(i);return true;}
   auto p=pos(step);d.x=p[0];d.y=p[1];d.z=p[2];if(item.state==2){if(structuralHauling)relocate_structural_item(id,step);else item.tile=step;}return true;
  }
@@ -4827,7 +4835,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
     if(source<0||(!joining&&merge)){source=id;dest=b;joining=merge;}if(joining)break;
    }if(joining)break;
   }
-  if(source<0)return -1;auto& v=items[source];v.state=1;v.worker=d.id;v.destination=dest;free_destination_erase(dest);looseItems.erase(source);hauling[i]=source;return source;
+  if(source<0)return -1;auto& v=items[source];trace_reservation(source,dest,1,d.id,dest);v.state=1;v.worker=d.id;v.destination=dest;free_destination_erase(dest);looseItems.erase(source);hauling[i]=source;return source;
  }
  void finish_basalt_haul(size_t i,int id,int a){
   auto& donor=items[id];int receiver=basalt_receiver(a,id);unsigned moved=receiver<0?0:std::min<unsigned>(donor.basaltUnits,7-items[receiver].basaltUnits);
@@ -4838,13 +4846,13 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   bool record=basaltProvenance&&moved;
   if(record&&basaltTransferTotal==UINT64_MAX)return;
   const bool observing=record&&productionTraceWorld==this&&productionTrace;
-  if(observing&&productionTrace->size()>=8192)throw std::length_error("basalt merge trace capacity");
+  if(observing&&productionTrace->size()+1+unsigned(continuousReservationTrace)>8192)throw std::length_error("basalt merge trace capacity");
   BasaltTransfer transfer{};
   if(record)transfer={s.tick,uint32_t(public_id(id)),uint32_t(public_id(receiver)),uint32_t(a),moved,q,donor.basaltUnits,items[receiver].basaltUnits};
   try{if(record&&basaltTransfers.size()<basaltTransferLimit&&basaltTransfers.size()==basaltTransfers.capacity())basaltTransfers.reserve(std::min(basaltTransferLimit,std::max<size_t>(1,basaltTransfers.size()*2)));if(leftover)looseItems.insert(id);if(promote)material_insert(1,receiver,a);free_destination_insert(a);}
   catch(...){if(leftover)looseItems.erase(id);if(promote)material_erase(1,receiver);free_destination_erase(a);if(productionTraceWorld==this)throw;return;}
   if(receiver>=0){auto& v=items[receiver];v.basaltUnits+=uint8_t(moved);v.enthalpy+=q;donor.basaltUnits-=uint8_t(moved);donor.enthalpy-=q;}
-  donor.state=leftover?0:4;donor.worker=0;donor.destination=-1;donor.storedInput=false;if(!leftover){extendedCrafting=true;spatial_erase(a,id);}
+  trace_reservation(id,a,leftover?0:4,0,-1);donor.state=leftover?0:4;donor.worker=0;donor.destination=-1;donor.storedInput=false;if(!leftover){extendedCrafting=true;spatial_erase(a,id);}
   if(record)append_basalt_transfer(transfer);
   if(observing)productionTrace->push_back({s.tick,uint32_t(productionTrace->size()),9,0,a,int(transfer[1]),1,1,int(transfer[6]),int(transfer[7]),0,0,int(moved),int(q),int(transfer[2])});
   log_phase(i,3);hauling[i]=-1;
@@ -8904,16 +8912,16 @@ int32_t DF_CALL df_convert_material_batch(DFWorld* w,const DFMaterialConversion*
   std::copy(minted.begin(),minted.end(),outputs);return 0;
  }catch(...){return -3;}
 }
-static int32_t trace_transaction(DFWorld* w,DFNativeProductionEvent* events,int32_t capacity,int32_t* written,bool cancel,int recipe,int x,int y,int z,bool coupled=false){
+static int32_t trace_transaction(DFWorld* w,DFNativeProductionEvent* events,int32_t capacity,int32_t* written,bool cancel,int recipe,int x,int y,int z,bool coupled=false,bool continuous=false){
  if(!w||!written||capacity<0||capacity>8192||(!events&&capacity))return -1;
  try{
   std::unique_ptr<DFWorld> c;int rc=exchange_candidate(w,c,true,coupled);if(rc)return rc;
   std::vector<DFNativeProductionEvent> rows;rows.reserve(coupled?8192u:size_t(capacity));
   if(DFWorld::productionTraceWorld)return -3;
   struct TraceScope{
-   TraceScope(const DFWorld* w,std::vector<DFNativeProductionEvent>* r){DFWorld::productionTraceWorld=w;DFWorld::productionTrace=r;DFWorld::coupledTraceOverflow=false;}
-   ~TraceScope(){DFWorld::productionTraceWorld=nullptr;DFWorld::productionTrace=nullptr;DFWorld::coupledTraceOverflow=false;}
-  } observer(c.get(),&rows);
+   TraceScope(const DFWorld* w,std::vector<DFNativeProductionEvent>* r,bool continuous){DFWorld::productionTraceWorld=w;DFWorld::productionTrace=r;DFWorld::coupledTraceOverflow=false;DFWorld::continuousReservationTrace=continuous;}
+   ~TraceScope(){DFWorld::productionTraceWorld=nullptr;DFWorld::productionTrace=nullptr;DFWorld::coupledTraceOverflow=false;DFWorld::continuousReservationTrace=false;}
+  } observer(c.get(),&rows,continuous);
   if(cancel){
    int a=c->index(x,y,z);if(a<0)return -1;
    auto it=c->builds.find(a);if(it==c->builds.end()||it->second.kind!=recipe)return -2;
@@ -8928,6 +8936,7 @@ static int32_t trace_transaction(DFWorld* w,DFNativeProductionEvent* events,int3
 }
 int32_t DF_CALL df_step_production_trace(DFWorld* w,DFNativeProductionEvent* e,int32_t n,int32_t* written){return trace_transaction(w,e,n,written,false,0,0,0,0);}
 int32_t DF_CALL df_step_coupled_production_trace(DFWorld* w,DFNativeProductionEvent* e,int32_t n,int32_t* written){return trace_transaction(w,e,n,written,false,0,0,0,0,true);}
+int32_t DF_CALL df_step_continuous_production_trace(DFWorld* w,DFNativeProductionEvent* e,int32_t n,int32_t* written){return trace_transaction(w,e,n,written,false,0,0,0,0,true,true);}
 int32_t DF_CALL df_cancel_production_trace(DFWorld* w,int32_t recipe,int32_t x,int32_t y,int32_t z,DFNativeProductionEvent* e,int32_t n,int32_t* written){return trace_transaction(w,e,n,written,true,recipe,x,y,z);}
 int32_t DF_CALL df_copy_items(const DFWorld* w,DFItem* out,int32_t cap){if(!w||cap<0)return -1;int n=0;for(auto& v:w->items)if(v.state!=4)++n;if(!out)return n;if(cap<n)return -1;int j=0;for(size_t i=0;i<w->items.size();++i){auto& v=w->items[i];if(v.state==4)continue;auto p=w->pos(v.tile);out[j++]={w->public_id(int(i)),v.type,1,p[0],p[1],p[2],(w->structuralEnabled&&w->solid(v.tile))?10:v.state,v.worker,v.destination};}return n;}
 int32_t DF_CALL df_designate_wall(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->stockpiles.empty()||!w->buildable(a))return -2;try{if(w->builds.count(a))return 0;if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->builds.emplace(a,DFWorld::Build{});if(w->recording)w->journal.push_back({w->s.tick,8,x,y,z});return 0;}catch(...){return -3;}}

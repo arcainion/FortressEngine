@@ -368,6 +368,10 @@ DF_API int32_t DF_CALL df_cancel_coupled_reservation(DFWorld*,int32_t uid,int32_
    Kind 11: geological harvest; site=source cell, uid=receiver, before/after_state=tag mass,
    before_destination=portion mass, after_destination=portion enthalpy, secondary_uid=delivery cell. */
 DF_API int32_t DF_CALL df_step_coupled_production_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
+/* FE-023 opt-in trace: kind 12 exact structural haul/held custody transitions.
+   site=reservation site; type/state/worker/destination are native before/after
+   tuples. Production consumption is still kind 7, merge is still kind 9. */
+DF_API int32_t DF_CALL df_step_continuous_production_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 /* Cancel an exact recipe at the specified site, with release events. */
 DF_API int32_t DF_CALL df_cancel_production_trace(DFWorld*,int32_t recipe,int32_t x,int32_t y,int32_t z,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 

@@ -67,6 +67,7 @@ namespace FortressEngine {
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_step_production_trace(IntPtr world,[Out] NativeProductionEvent[] events,int capacity,ref int written);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_cancel_coupled_reservation(IntPtr world,int uid,int worker,int destination);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_step_coupled_production_trace(IntPtr world,[Out] NativeProductionEvent[] events,int capacity,ref int written);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_step_continuous_production_trace(IntPtr world,[Out] NativeProductionEvent[] events,int capacity,ref int written);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_cancel_production_trace(IntPtr world,int recipe,int x,int y,int z,[Out] NativeProductionEvent[] events,int capacity,ref int written);
 
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_set_auto_production(IntPtr world,int kind,int x,int y,int z);

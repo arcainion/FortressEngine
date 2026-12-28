@@ -1,4 +1,4 @@
-name: FE-014/015/016/017/018/019/020/021/022 allocation recovery, basalt custody and variable production qualification
+name: FE-014/015/016/017/018/019/020/021/022/023 allocation recovery, basalt custody and variable production qualification
 on:
   push:
     branches: [master]
@@ -40,6 +40,7 @@ on:
       - 'tests/durable_attempt.cpp'
       - 'tests/structural_item_enthalpy.cpp'
       - 'validation/fe014/**'
+      - 'validation/fe023/**'
       - '.github/workflows/fe014-recovery.yml'
   workflow_dispatch:
 permissions:
@@ -67,7 +68,7 @@ jobs:
         id: build
         run: cmake --build build --target canonical_command_tests persistent_identity_tests deterministic_simulation_tests local_world_adapter_tests physical_exchange_tests production_exchange_tests production_session_tests native_production_trace_tests unified_production_session_tests unified_native_allocation_tests archived_production_session_tests durable_archive_tests environmental_archive_tests hazard_authority_tests durable_attempt_tests structural_item_enthalpy_tests production_recovery_tests item_lifecycle_tests persistence_tests replay_tests scheduling_tests structural_burial_survival_tests fortress_platform_probe --parallel 2
       - name: Contract and native tests
-        run: ctest --test-dir build --output-on-failure -R '^(fe001_canonical_command|fe002_persistent_identity|fe003_deterministic_simulation|fe004_local_world_adapter|fe005_physical_exchange|fe006_production_exchange|fe007_production_session|fe008_native_production_trace|fe009_unified_production_session|fe009_unified_native_allocation|fe010_archived_production_session|fe011_durable_archive|fe012_environmental_archive|fe013_hazard_authority|fe014_durable_attempt|structural_item_enthalpy_(activation|industry|disaster|basalt|transport|authority|epochs|variable|custody|provenance|environment_fault|geology|geology_split|history_rollover|chronological_production|chronological_split|chronological_rollover|chronological_geology|chronological_combined)|production_recovery|item_lifecycle|persistence|replay|scheduling|structural_burial_survival)_tests$'
+        run: ctest --test-dir build --output-on-failure -R '^(fe001_canonical_command|fe002_persistent_identity|fe003_deterministic_simulation|fe004_local_world_adapter|fe005_physical_exchange|fe006_production_exchange|fe007_production_session|fe008_native_production_trace|fe009_unified_production_session|fe009_unified_native_allocation|fe010_archived_production_session|fe011_durable_archive|fe012_environmental_archive|fe013_hazard_authority|fe014_durable_attempt|structural_item_enthalpy_(activation|industry|disaster|basalt|transport|authority|epochs|variable|custody|provenance|environment_fault|geology|geology_split|history_rollover|chronological_production|chronological_split|chronological_rollover|chronological_geology|chronological_combined|continuous_production|continuous_split|continuous_rollover|continuous_claim|continuous_harvest|continuous_variable|continuous_ring)|production_recovery|item_lifecycle|persistence|replay|scheduling|structural_burial_survival)_tests$'
       - name: External archive chain
         run: python3 validation/fe008/archive_chain.py self-test build/fe008-segment-1.fet build/fe008-segment-2.fet
       - name: Independent authenticated archive proof
@@ -86,6 +87,7 @@ jobs:
           python3 validation/fe010/archive_oracle.py build/fe022-split
           python3 validation/fe010/archive_oracle.py build/fe022-rollover
           python3 validation/fe010/archive_oracle.py build/fe022-combined
+          for f in basalt split rollover claim harvest kit; do python3 validation/fe010/archive_oracle.py build/fe023-$f || exit $?; done
       - name: Independent durable archive oracle
         run: python3 validation/fe011/store_oracle.py build/durable_archive_tests
       - name: Actual writer process exits and external CAS
@@ -93,7 +95,7 @@ jobs:
         run: python3 validation/fe012/process_oracle.py build/environmental_archive_tests
       - name: Persistent client receipt process exits
         if: ${{ !cancelled() && steps.build.conclusion == 'success' }}
-        run: python3 validation/fe014/attempt_oracle.py build/durable_attempt_tests
+        run: python3 validation/fe014/attempt_oracle.py build/durable_attempt_tests build/fe023-claim
       - name: Public ABI and retained historical replay fixtures
         run: ./build/fortress_platform_probe --fixtures validation
   windows:
@@ -118,7 +120,7 @@ jobs:
         id: build
         run: cmake --build build --config Release --target canonical_command_tests persistent_identity_tests deterministic_simulation_tests local_world_adapter_tests physical_exchange_tests production_exchange_tests production_session_tests native_production_trace_tests unified_production_session_tests unified_native_allocation_tests archived_production_session_tests durable_archive_tests environmental_archive_tests hazard_authority_tests durable_attempt_tests structural_item_enthalpy_tests production_recovery_tests item_lifecycle_tests persistence_tests replay_tests scheduling_tests structural_burial_survival_tests fortress_platform_probe --parallel 2
       - name: Contract and native tests
-        run: ctest --test-dir build -C Release --output-on-failure -R '^(fe001_canonical_command|fe002_persistent_identity|fe003_deterministic_simulation|fe004_local_world_adapter|fe005_physical_exchange|fe006_production_exchange|fe007_production_session|fe008_native_production_trace|fe009_unified_production_session|fe009_unified_native_allocation|fe010_archived_production_session|fe011_durable_archive|fe012_environmental_archive|fe013_hazard_authority|fe014_durable_attempt|structural_item_enthalpy_(activation|industry|disaster|basalt|transport|authority|epochs|variable|custody|provenance|environment_fault|geology|geology_split|history_rollover|chronological_production|chronological_split|chronological_rollover|chronological_geology|chronological_combined)|production_recovery|item_lifecycle|persistence|replay|scheduling|structural_burial_survival)_tests$'
+        run: ctest --test-dir build -C Release --output-on-failure -R '^(fe001_canonical_command|fe002_persistent_identity|fe003_deterministic_simulation|fe004_local_world_adapter|fe005_physical_exchange|fe006_production_exchange|fe007_production_session|fe008_native_production_trace|fe009_unified_production_session|fe009_unified_native_allocation|fe010_archived_production_session|fe011_durable_archive|fe012_environmental_archive|fe013_hazard_authority|fe014_durable_attempt|structural_item_enthalpy_(activation|industry|disaster|basalt|transport|authority|epochs|variable|custody|provenance|environment_fault|geology|geology_split|history_rollover|chronological_production|chronological_split|chronological_rollover|chronological_geology|chronological_combined|continuous_production|continuous_split|continuous_rollover|continuous_claim|continuous_harvest|continuous_variable|continuous_ring)|production_recovery|item_lifecycle|persistence|replay|scheduling|structural_burial_survival)_tests$'
       - name: External archive chain
         run: python validation/fe008/archive_chain.py self-test build/fe008-segment-1.fet build/fe008-segment-2.fet
       - name: Independent authenticated archive proof
@@ -147,6 +149,8 @@ jobs:
           python validation/fe010/archive_oracle.py build/fe022-rollover
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python validation/fe010/archive_oracle.py build/fe022-combined
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($f in "basalt","split","rollover","claim","harvest","kit") { python validation/fe010/archive_oracle.py build/fe023-$f; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
       - name: Independent durable archive oracle
         run: python validation/fe011/store_oracle.py build/Release/durable_archive_tests.exe
       - name: Actual writer process exits and external CAS
@@ -154,6 +158,6 @@ jobs:
         run: python validation/fe012/process_oracle.py build/Release/environmental_archive_tests.exe
       - name: Persistent client receipt process exits
         if: ${{ !cancelled() && steps.build.conclusion == 'success' }}
-        run: python validation/fe014/attempt_oracle.py build/Release/durable_attempt_tests.exe
+        run: python validation/fe014/attempt_oracle.py build/Release/durable_attempt_tests.exe build/fe023-claim
       - name: Public ABI and retained historical replay fixtures
         run: ./build/Release/fortress_platform_probe.exe --fixtures validation

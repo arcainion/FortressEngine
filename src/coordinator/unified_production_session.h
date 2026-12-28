@@ -65,7 +65,7 @@ private:
             put(b,std::uint32_t(e.output_uid));put(b,e.fresh,1);
         }
         // Op12 alone extends receipt framing; legacy proofs remain byte-identical.
-        if(r.op==12||r.op==13){
+        if(r.op==12||r.op==13||r.op==14){
             put(b,r.variable.size());
             for(const auto& e:r.variable){
                 put(b,e.world.value,8);put(b,e.tick);
@@ -296,7 +296,7 @@ private:
     }
     // FE-022 op13: process geological and production rows at event time.
     // The native ring is an independent exact receipt for each merge.
-    static bool chronological_tick(PhysicalExchange& ex,WorldId w,std::vector<Event>& proof,std::vector<VariableProduction>& variable){
+    static bool chronological_tick(PhysicalExchange& ex,WorldId w,std::vector<Event>& proof,std::vector<VariableProduction>& variable,bool continuous=false){
         auto image=ex.adapter_.native_checkpoint(w);auto before=ex.adapter_.inventory(w);
         if(!image||!basalt_provenance_envelope(*image)||!before||!before->stable_item_ids)return false;
         auto raw=LocalWorldSet::native_load(*image);DFStats start{},end{};DFEconomyStats econ{};DFConfig cfg{};
@@ -311,7 +311,7 @@ private:
         std::map<int,DFItem> live;std::map<int,std::uint32_t> mass;
         for(const auto& a:before->items){std::uint32_t m=0;if(df_get_basalt_units(raw.get(),a.id,&m))return false;live.emplace(a.id,a);mass.emplace(a.id,m);}
         std::vector<Event> rows(8192);int n=-1;
-        if(df_step_coupled_production_trace(raw.get(),rows.data(),8192,&n)||n<0||n>8192)return false;
+        if((continuous?df_step_continuous_production_trace(raw.get(),rows.data(),8192,&n):df_step_coupled_production_trace(raw.get(),rows.data(),8192,&n))||n<0||n>8192)return false;
         rows.resize(std::size_t(n));
         auto final=observe_coupled_energy(raw.get());auto now=PhysicalExchange::basalt_window(raw.get());
         std::uint64_t h=0,a=0,i=0,e=0;
@@ -343,8 +343,30 @@ private:
         auto emit=[&](Event r){if(proof.size()>=8192)return false;r.sequence=std::uint32_t(proof.size());proof.push_back(r);return true;};
         auto valid=[&](const Event& r,size_t k){return r.sequence==k&&r.tick==end.tick&&r.site>=0&&std::uint64_t(r.site)<tiles;};
         std::uint64_t recovered=0,recovered_energy=0;size_t merged=0;
+        std::set<int> custody_touched;
+        auto active_claim=[](int state){return state==1||state==2;};
+        auto custody=[](int state){return state==1||state==2||state==13;};
+        auto tuple=[&](int state,int worker,int destination,int site){
+            return active_claim(state)?worker>0&&worker<=cfg.dwarves&&destination==site:
+                (state==0||state==3||state==4||state==13)&&!worker&&destination==-1;
+        };
         for(size_t k=0;k<rows.size();){
             const auto r=rows[k];if(!valid(r,k++)||!emit(r))return false;
+            if(r.kind==12){
+                if(!continuous||r.recipe||r.secondary_uid||r.uid<=0||r.before_type!=r.after_type||
+                   !tuple(r.before_state,r.before_worker,r.before_destination,r.site)||
+                   !tuple(r.after_state,r.after_worker,r.after_destination,r.site))return false;
+                const int a=r.before_state,b=r.after_state;
+                if(!(((a==0||a==3)&&(b==1||b==13))||(a==13&&(b==1||b==0||b==3))||
+                     (a==1&&(b==2||b==0||b==3))||(a==2&&(b==13||b==0||b==3||b==4))))return false;
+                if(a==1&&b==2&&r.before_worker!=r.after_worker)return false;
+                if(b==4&&(k>=rows.size()||rows[k].kind!=9||rows[k].uid!=r.uid))return false;
+                auto v=live.find(r.uid);
+                if(v==live.end()||v->second.type!=r.before_type||v->second.state!=a||
+                   v->second.worker!=r.before_worker||v->second.destination!=r.before_destination)return false;
+                v->second.state=b;v->second.worker=r.after_worker;v->second.destination=r.after_destination;
+                custody_touched.insert(r.uid);continue;
+            }
             if(r.kind==11){
                 if(r.recipe||r.uid<=0||r.secondary_uid<0||std::uint64_t(r.secondary_uid)>=tiles||r.before_state<0||r.before_state>=7||
                    r.before_type!=(r.before_state?1:0)||r.after_type!=1||r.after_state<=r.before_state||r.after_state>7||
@@ -369,6 +391,7 @@ private:
                 if(ProductionExchange::tracked(ex,w,r.uid)||ProductionExchange::tracked(ex,w,r.secondary_uid)){
                     auto di=adopt(d->second),ri=adopt(receiver->second);if(!di||!ri)return false;if(!dm)retire(di);
                 }
+                if(continuous&&(!dm?(d->second.state!=4):(d->second.state!=0)))return false;
                 if(!dm)live.erase(d);continue;
             }
             const int recipe=r.recipe==4?3:r.recipe==3?1:r.recipe==5?4:r.recipe==6?2:0;DFRecipe spec{};
@@ -383,6 +406,9 @@ private:
                 auto in=rows[k];if(!valid(in,k++)||!emit(in)||in.kind!=7||in.recipe!=r.recipe||in.site!=r.site||in.secondary_uid!=r.uid||
                    in.uid==r.uid||in.after_destination<0||in.after_destination>int(coupled_enthalpy_max))return false;
                 auto v=live.find(in.uid);if(v==live.end()||v->second.type!=in.before_type)return false;
+                if(continuous&&(!custody(v->second.state)||v->second.state!=in.before_state||
+                    v->second.worker!=in.before_worker||v->second.destination!=in.before_destination||
+                    in.after_state!=4||in.after_worker))return false;
                 if(v->second.type==spec.first&&primary)--primary;
                 else if(spec.second&&v->second.type==spec.second&&secondary)--secondary;
                 else return false;
@@ -409,6 +435,21 @@ private:
             auto v=live.find(b.id);if(v==live.end()||b.type!=v->second.type||b.quantity!=1)return false;
             auto prior=ProductionExchange::lookup(*before,b.id);
             const auto& p=prior?*prior:v->second;
+            if(continuous){
+                // Exact native observation for all active/held or touched UIDs;
+                // no endpoint delta may disguise a missing reservation row.
+                if((custody(v->second.state)||custody(b.state)||custody_touched.count(b.id))&&
+                    !ProductionExchange::claim_equal(v->second,b))return false;
+                if(!custody_touched.count(b.id)&&active_claim(b.state)&&b.worker>0){
+                    if(!emit({end.tick,0,8,0,b.destination,b.id,b.type,b.type,b.state,b.state,b.worker,b.worker,b.destination,b.destination,0}))return false;
+                }else if(!custody_touched.count(b.id)&&!custody(p.state)&&!custody(b.state)&&!ProductionExchange::claim_equal(p,b)){
+                    // Preserve legacy endpoint evidence for unrelated custody
+                    // states (e.g. nutrition); never represent it as native
+                    // intra-tick authority.
+                    if(!emit({end.tick,0,8,0,p.destination,b.id,p.type,b.type,p.state,b.state,p.worker,b.worker,p.destination,b.destination,0}))return false;
+                }
+                continue;
+            }
             if(!ProductionExchange::claim_equal(p,b)||((b.state==1||b.state==2)&&b.worker>0)){
                 if(!emit({end.tick,0,8,0,p.destination,b.id,p.type,b.type,p.state,b.state,p.worker,b.worker,p.destination,b.destination,0}))return false;
             }
@@ -497,7 +538,7 @@ private:
         if(r.op!=7&&!r.units.empty())return false;
         auto first_epoch=epochs_.lower_bound({r.world,0});
         bool structural_epochs=false;
-        for(auto it=first_epoch;it!=epochs_.end()&&it->first.first==r.world;++it)if(it->second.event.kind==8){structural_epochs=true;break;}
+        for(auto it=first_epoch;it!=epochs_.end()&&it->first.first==r.world;++it)if(it->second.event.kind==8||it->second.event.kind==12){structural_epochs=true;break;}
         switch(r.op){
         case 1: // enroll
             if(!r.world||!r.a||r.a>INT32_MAX||r.b||r.c||!empty_at||
@@ -542,6 +583,9 @@ private:
         case 13: // chronological basalt event authority, legacy op12 unchanged
             if(!r.world||r.a||r.b||r.c||!empty_at||!chronological_tick(*next,w,r.trace,r.variable))return false;
             break;
+        case 14: // opt-in exact structural custody transitions
+            if(!r.world||r.a||r.b||r.c||!empty_at||!chronological_tick(*next,w,r.trace,r.variable,true))return false;
+            break;
         case 11: {
             if(!r.world||!r.a||!r.b||r.c||!empty_at)return false;
             auto t=claim(r.a);if(!t||!same_world(t->world,w)||t->epoch!=r.b||(t->state!=1&&t->state!=2)||
@@ -557,7 +601,8 @@ private:
         for(const auto& e:r.trace){
             // FE-016 completions remain proof-only; FE-017 endpoints become
             // epochs only after explicit structural authority is selected.
-            if(e.kind>=6&&(e.kind!=8||(r.op!=10&&r.op!=12&&r.op!=13&&!structural_epochs)))continue;
+            if(e.kind>=6&&!(e.kind==12&&r.op==14)&&
+               (e.kind!=8||(r.op!=10&&r.op!=12&&r.op!=13&&r.op!=14&&!structural_epochs)))continue;
             auto& entry=epochs[{r.world,e.uid}];if(entry.value==UINT64_MAX)return false;
             ++entry.value;entry.event=e;entry.observed=true;
         }
@@ -592,7 +637,7 @@ public:
         auto e=epochs_.find({i->owner.value,i->uid});
         if(e==epochs_.end()||!e->second.observed)return std::nullopt;
         const auto& r=e->second.event;
-        const bool structural=r.kind==8;
+        const bool structural=r.kind==8||r.kind==12;
         if((structural?(r.after_state!=1&&r.after_state!=2):(r.after_state<5||r.after_state>7))||r.after_worker<=0||r.after_destination<0)return std::nullopt;
         auto p=state_.observed(i->owner,i->uid);
         if(!p||p->state!=r.after_state||p->worker!=r.after_worker||p->destination!=r.after_destination)return std::nullopt;
@@ -603,6 +648,7 @@ public:
     bool step_structural(WorldId w){return same_world(w,world(w.value))&&apply({10,w.value,0,0,0,{},{},{},{}});}
     bool step_variable(WorldId w){return same_world(w,world(w.value))&&apply({12,w.value,0,0,0,{},{},{},{},{}});}
     bool step_chronological(WorldId w){return same_world(w,world(w.value))&&apply({13,w.value,0,0,0,{},{},{},{}});}
+    bool step_continuous(WorldId w){return same_world(w,world(w.value))&&apply({14,w.value,0,0,0,{},{},{},{}});}
     bool depart(const PhysicalRequest& r){return r.request.scope==state_.scope()&&same_world(r.source,world(r.source.value))&&same_world(r.destination,world(r.destination.value))&&apply({3,r.source.value,r.request.value,r.item,r.destination.value,r.delivery,{},{},{}});}
     bool settle(RequestId r,TransferStage status){return r.scope==state_.scope()&&(status==TransferStage::arrived||status==TransferStage::cancelled)&&apply({status==TransferStage::arrived?4u:5u,0,r.value,0,0,{},{},{},{}});}
     bool cancel_claim(const Token& t){try{auto live=claim(t.item);return live&&*live==t&&apply({(t.state==1||t.state==2)?11u:6u,t.world.value,t.item,t.epoch,0,{},{},{},{}});}catch(...){return false;}}

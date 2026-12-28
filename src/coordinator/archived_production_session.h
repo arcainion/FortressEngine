@@ -71,7 +71,17 @@ public:
                 DFNativeProductionEvent e{};e.tick=std::uint32_t(get());e.sequence=std::uint32_t(get());
                 for(auto v:{&e.kind,&e.recipe,&e.site,&e.uid,&e.before_type,&e.after_type,&e.before_state,&e.after_state,
                     &e.before_worker,&e.after_worker,&e.before_destination,&e.after_destination,&e.secondary_uid})*v=UnifiedProductionSession::si(get());
-                if(observed&&(e.uid!=int(uid)||(coupled?e.kind!=8:(e.kind<1||e.kind>5))||e.sequence>=8192||e.tick>stats.tick))return std::nullopt;
+                if(observed&&(e.uid!=int(uid)||(coupled?(e.kind!=8&&e.kind!=12):(e.kind<1||e.kind>5))||e.sequence>=8192||e.tick>stats.tick))return std::nullopt;
+                if(observed&&e.kind==12){
+                    auto tuple=[&](int state,int worker,int dest){return state==1||state==2?worker>0&&dest==e.site:
+                        (state==0||state==3||state==4||state==13)&&!worker&&dest==-1;};
+                    const auto a=e.before_state,b=e.after_state;
+                    if(e.recipe||e.secondary_uid||e.site<0||e.before_type<1||e.before_type>11||e.before_type!=e.after_type||
+                       !tuple(a,e.before_worker,e.before_destination)||!tuple(b,e.after_worker,e.after_destination)||
+                       !(((a==0||a==3)&&(b==1||b==13))||(a==13&&(b==1||b==0||b==3))||
+                         (a==1&&(b==2||b==0||b==3))||(a==2&&(b==13||b==0||b==3||b==4)))||
+                       (a==1&&b==2&&e.before_worker!=e.after_worker))return std::nullopt;
+                }
                 if(!observed){Bytes row,zero;event(row,e);event(zero,DFNativeProductionEvent{});if(row!=zero)return std::nullopt;}
                 s.epochs_.emplace(key,UnifiedProductionSession::Epoch{epoch,e,bool(observed)});
             }
@@ -110,6 +120,7 @@ public:
     bool step_structural(WorldId w){return session_.step_structural(w);}
     bool step_variable(WorldId w){return session_.step_variable(w);}
     bool step_chronological(WorldId w){return session_.step_chronological(w);}
+    bool step_continuous(WorldId w){return session_.step_continuous(w);}
     bool depart(const PhysicalRequest& r){return session_.depart(r);}
     bool settle(RequestId r,TransferStage stage){return session_.settle(r,stage);}
     bool cancel_claim(const Token& t){return session_.cancel_claim(t);}

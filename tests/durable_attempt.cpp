@@ -26,11 +26,22 @@ static void setup(const fs::path& p){
  // Missing receipt directory refuses publication, without advancing the head.
  auto h=store.head();Store::FileAttempt missing(p/"absent"/"record");CHECK(h&&store.append(*h,[](Archive& a){return a.step(source());},nullptr,&missing)==Result::indeterminate&&store.head()==h);
 }
+static void setup_chronological(const fs::path& p,const fs::path& prefix){
+ CHECK(!fs::exists(p));for(auto path:{"data","local","authority","genesis","attempt","seal"})fs::create_directories(p/path);
+ auto read=[](const fs::path& path){std::ifstream file(path,std::ios::binary);CHECK(file);return Archive::Bytes(std::istreambuf_iterator<char>(file),{});};
+ auto checkpoint=read(prefix.string()+"-genesis.fpa"),proof=read(prefix.string()+"-genesis.fep");
+ auto head=archive_sha256(checkpoint);Archive::Seal g{std::move(checkpoint),std::move(proof),head};CHECK(Archive::verify_genesis(g));
+ Store::FileAuthority service(p/"authority");Store store(p/"data",p/"local",service);Store::FileAttempt genesis(p/"genesis");
+ CHECK(store.initialize(g,nullptr,&genesis)==Result::committed);
+}
 static int action(const fs::path& p,const std::string& op,int stage){
  Store::FileAuthority service(p/"authority");stop_at=static_cast<Store::Stage>(stage);
  Store store(p/"data",p/"local",service,stage<0?nullptr:stop);
  Store::FileAttempt receipt(p/(op=="seal"?"seal":"attempt"));auto h=store.head();CHECK(h);
- auto r=op=="seal"?store.seal(*h,nullptr,&receipt):store.append(*h,[](Archive& a){return a.change_environment(source(),Env::heat,{4,4,1});},nullptr,&receipt);
+ auto r=op=="seal"?store.seal(*h,nullptr,&receipt):
+  op=="chronological"?store.append_chronological(*h,{145,1,1},nullptr,&receipt):
+  op=="continuous"?store.append_continuous(*h,{145,1,1},nullptr,&receipt):
+  store.append(*h,[](Archive& a){return a.change_environment(source(),Env::heat,{4,4,1});},nullptr,&receipt);
  return r==Result::committed?0:3;
 }
 static int inspect(const fs::path& p,const std::string& op,int status){
@@ -41,6 +52,7 @@ static int inspect(const fs::path& p,const std::string& op,int status){
 int main(int argc,char** argv){
  if(argc==1){magma();return 0;}CHECK(argc>=3);fs::path p=argv[2];std::string op=argv[1];
  if(op=="init"){setup(p);return 0;}
+ if(op=="init-chronological"){CHECK(argc==4);setup_chronological(p,argv[3]);return 0;}
  if(op=="inspect"){CHECK(argc==5);return inspect(p,argv[3],std::stoi(argv[4]));}
  if(op=="corrupt"){Store::FileAttempt receipt(p/"attempt");CHECK(!receipt.load());return 0;}
  if(op=="conflict"){

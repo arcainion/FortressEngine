@@ -258,6 +258,14 @@ public:
             auto tail=store(candidate);phase(Stage::tail);return publish(h,{h->revision+1,h->checkpoint,tail},attempt,sink)?Result::committed:Result::conflict;
         }catch(...){return Result::indeterminate;}
     }
+    // A caller supplies the exact expected head and a durable attempt sink.
+    // Retrying that head is a CAS, never an implicit second simulation tick.
+    Result append_chronological(Head expected,WorldId world,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){
+        return append(expected,[&](ArchivedProductionSession& s){return s.step_chronological(world);},attempt,sink);
+    }
+    Result append_continuous(Head expected,WorldId world,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){
+        return append(expected,[&](ArchivedProductionSession& s){return s.step_continuous(world);},attempt,sink);
+    }
     Result seal(Head expected,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){
         if(attempt)*attempt={};
         try{Lock lock(authority_/"lock");auto h=current();if(!h||!(*h==expected))return Result::conflict;

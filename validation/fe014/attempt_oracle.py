@@ -46,5 +46,29 @@ def main(exe):
                     call(exe,"corrupt",p)
     print("FE-014 persistent client receipt PASS append/seal exits=4 immutable conflict/retry and digest corruption PASS")
 
+def chronological(exe, prefix):
+    with tempfile.TemporaryDirectory() as tmp:
+        for op in ("chronological", "continuous"):
+            for stage in (3, 4):
+                p = pathlib.Path(tmp)/f"{op}-{stage}"
+                call(exe, "init-chronological", p, prefix)
+                call(exe, op, p, stage, expected=71)
+                old,new=decode(p/"attempt"/"attempt")
+                assert (p/"authority"/"head").read_bytes()==(old if stage==3 else new)[1]
+                call(exe,"inspect",p,"attempt",1 if stage==3 else 0)
+                if stage==3:
+                    receipt=(p/"attempt"/"attempt").read_bytes()
+                    call(exe,op,p,-1)
+                    assert (p/"attempt"/"attempt").read_bytes()==receipt
+                    call(exe,"inspect",p,"attempt",0)
+                # A retry from the now-current head must not reuse the
+                # original immutable client attempt or advance another tick.
+                current=(p/"authority"/"head").read_bytes()
+                call(exe,op,p,-1,expected=3)
+                assert (p/"authority"/"head").read_bytes()==current==new[1]
+    print("FE-023 operation 13/14 actual process exits=4 pre/post CAS, exact attempt retry and immutable conflict PASS")
+
 if __name__ == "__main__":
-    main(pathlib.Path(sys.argv[1]).resolve())
+    exe=pathlib.Path(sys.argv[1]).resolve()
+    main(exe)
+    if len(sys.argv)==3: chronological(exe,pathlib.Path(sys.argv[2]).resolve())

@@ -1,0 +1,40 @@
+FE-023 / A03.20 — GCC C++17 Release -O1 -DNDEBUG.
+Parent 980b533036575698867f4ea598e23b5187476eff,
+tree 1ea3fe71645ab6ec62cb88a6e5b0f34991f7aa73; independently fetched.
+FE-021 run 52240426440: 35/35 selected per OS; FE-022 52241819895:
+40/40 per OS; each retrieved 100/100 successful workflows.
+FE-021/022 Stage582 2/2, Stage496 18/18, Stage481 30/30 jobs.
+No failed jobs in reviewed runs.
+
+Native shared library compiled. ALL_NATIVE_EXPORTS_PASS 328;
+NATIVE_ABI_SMOKE_PASS feature=238 abi=1 x64, 100 checkpoint cycles,
+20000 paired ticks, RETAINED_REPLAY_PASS 433/433.
+Binding audit 328 signatures, 41 structures, 295 managed fields.
+Pinned GCC Stage582 baseline 27997752752890d04e1a23e2bb823946ca410bad:
+PASS modes=4 byte_identical=745 min_full_tick_reduction_percent=30
+chunk_nonmutating_reduction=1 peak_nonincrease=1.
+
+Seven new modes compiled with FE019_BASALT_FAULT_SWEEP:
+continuous_claim: 2 actual native events (0->1->2), epoch=2;
+632 transaction allocation points, 632 rejected and exact retry,
+zero divergent or successful-fault outcomes; short output rollback,
+legacy trace equality, resealed wrong predecessor rejected.
+continuous_harvest: 2 genuine/native harvest rows into UID 1, 0->3->7.
+continuous_production: 58 ticks, native merge, heat interruption,
+production and exact replay. continuous_split: 3+6 -> 7+2,
+re-export and exact replay. continuous_rollover: 4096->4097,
+authenticated frontier and re-export. continuous_variable: three
+inputs, held/handoff transitions and publication rollback.
+continuous_ring: 12289 actual native merge records; two complete
+ring overwrites, exact 4096 retained suffix, cold restore,
+uncertified truncated prehistory rejection. This is native-only long
+ring staging, not a certified tracked import across both overwrites.
+19/19 retained structural modes passed without allocator injection.
+Six independent FE023 archive chains passed; 33 malformed variants
+rejected (five generic per chain, plus three forged native kind12
+receipts). FE001/002/003/004/005/006/007/009 golden oracles passed.
+FE014 existing durable process exit oracle and FE023 actual process
+exit oracle passed: four new exits (op13/op14 x pre/post CAS),
+immutable attempt exact retry, no duplicate tick.
+Stage476 manifest: 611 names, 611 unique. Selected CI tests 47.
+CMake/MSVC/Clang not available locally; remote CI qualification pending.
