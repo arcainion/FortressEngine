@@ -263,6 +263,9 @@ public:
     Result append_chronological(Head expected,WorldId world,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){
         return append(expected,[&](ArchivedProductionSession& s){return s.step_chronological(world);},attempt,sink);
     }
+    Result append_hub_topology(Head expected,WorldId world,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){
+        return append(expected,[&](ArchivedProductionSession& s){return s.step_hub_topology(world);},attempt,sink);
+    }
     Result append_geological_hub(Head expected,WorldId world,bool add,TilePosition at,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){
         return append(expected,[&](ArchivedProductionSession& s){return s.edit_geological_hub(world,add,at);},attempt,sink);
     }

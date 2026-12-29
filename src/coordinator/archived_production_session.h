@@ -139,6 +139,8 @@ public:
     bool step_rescue(WorldId w){return session_.step_rescue(w);}
     bool step_nutrition(WorldId w){return session_.step_nutrition(w);}
     bool edit_geological_hub(WorldId w,bool add,TilePosition at){return session_.edit_geological_hub(w,add,at);}
+    bool step_hub_topology(WorldId w){return session_.step_hub_topology(w);}
+    bool change_hub_environment(WorldId w,UnifiedProductionSession::Environment action,TilePosition at){return session_.change_hub_environment(w,action,at);}
     bool step_consolidation(WorldId w){return session_.step_consolidation(w);}
     bool step_continuous(WorldId w){return session_.step_continuous(w);}
     bool certify_geological_frontier(WorldId w){return session_.certify_geological_frontier(w);}

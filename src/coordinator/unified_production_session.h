@@ -67,7 +67,7 @@ private:
             put(b,std::uint32_t(e.output_uid));put(b,e.fresh,1);
         }
         // Op12 alone extends receipt framing; legacy proofs remain byte-identical.
-        if(r.op==12||r.op==13||r.op==14||r.op==16||r.op==17||r.op==18||r.op==20||r.op==22||r.op==24||r.op==25){
+        if(r.op==12||r.op==13||r.op==14||r.op==16||r.op==17||r.op==18||r.op==20||r.op==22||r.op==24||r.op==25||r.op==27){
             put(b,r.variable.size());
             for(const auto& e:r.variable){
                 put(b,e.world.value,8);put(b,e.tick);
@@ -703,6 +703,27 @@ private:
         }
         return ex.audit();
     }
+    // New topology-aware dialects retain legacy native tick/environment
+    // receipts and append a canonical ordered membership delta. This is a
+    // command-boundary certificate, not an intra-phase native event stream.
+    static bool hub_topology(const PhysicalExchange& prior,const PhysicalExchange& next,WorldId w,std::vector<Event>& trace,bool tick){
+        using Sites=std::set<int>;
+        auto read=[&](const PhysicalExchange& ex,DFConfig& cfg,DFStats& stats)->std::optional<Sites>{
+            auto image=ex.adapter_.native_checkpoint(w);if(!image||!basalt_provenance_envelope(*image))return std::nullopt;
+            auto raw=LocalWorldSet::native_load(*image);if(!raw||df_get_config(raw.get(),&cfg)||df_get_stats(raw.get(),&stats))return std::nullopt;
+            int count=df_copy_stockpiles(raw.get(),nullptr,0);if(count<0||uint64_t(count)>uint64_t(cfg.width)*cfg.height*cfg.levels)return std::nullopt;
+            std::vector<DFStockpile> rows(static_cast<size_t>(count));if(df_copy_stockpiles(raw.get(),rows.data(),count)!=count)return std::nullopt;
+            Sites sites;for(const auto& r:rows)if(r.x<0||r.x>=cfg.width||r.y<0||r.y>=cfg.height||r.z<0||r.z>=cfg.levels||
+                r.id!=r.x+cfg.width*(r.y+cfg.height*r.z)||!sites.insert(r.id).second||(r.occupied!=0&&r.occupied!=1))return std::nullopt;
+            return sites;
+        };
+        DFConfig a{},b{};DFStats x{},y{};auto old=read(prior,a,x),now=read(next,b,y);
+        if(!old||!now||a.width!=b.width||a.height!=b.height||a.levels!=b.levels||uint64_t(x.tick)+unsigned(tick)!=y.tick)return false;
+        Sites changes;std::set_symmetric_difference(old->begin(),old->end(),now->begin(),now->end(),std::inserter(changes,changes.end()));
+        for(int site:changes){if(trace.size()>=8192)return false;
+            trace.push_back({y.tick,uint32_t(trace.size()),18,0,site,site+1,0,0,int(old->count(site)),int(now->count(site)),0,0,-1,-1,0});}
+        return true;
+    }
     // Quiet geological hub edits cannot cancel any native reservation or
     // change a physical item, energy ledger or geological history.
     static bool geological_hub(PhysicalExchange& ex,WorldId w,bool add,TilePosition at){
@@ -786,6 +807,14 @@ private:
                 for(;it!=epochs_.end()&&it->first.first==w.value&&path_epoch_key(it->first.second);++it){int victim=(it->first.second-path_base)/8;if(victim!=previous){if(!access_path_observation(w,victim))return false;previous=victim;}}}
         }
 
+        // Topology authority is opt-in on pre-path certified geological worlds.
+        // Do not bypass existing rescue, nutrition or geometry authority.
+        if(r.op==27||r.op==28){
+            if(!state_.basalt_frontiers_.count(r.world)||has_path_authority(w))return false;
+            auto it=epochs_.lower_bound({r.world,INT32_MIN});
+            for(;it!=epochs_.end()&&it->first.first==r.world;++it)
+                if(it->second.observed&&(it->second.event.kind==13||it->second.event.kind==14||it->second.event.kind==15))return false;
+        }
         auto first_epoch=epochs_.lower_bound({r.world,0});
         bool structural_epochs=false;
         for(auto it=first_epoch;it!=epochs_.end()&&it->first.first==r.world;++it)if(it->second.event.kind==8||it->second.event.kind==12){structural_epochs=true;break;}
@@ -821,6 +850,7 @@ private:
         case 8: // explicit archival segment boundary, retain certified prefix
             if(r.world||r.a||r.b||r.c||!empty_at||!segment_||generation_==UINT64_MAX)return false;
             break;
+        case 28:
         case 9: // native environmental change, no elapsed tick or synthetic claim
             if(!r.world||r.a<1||r.a>6||r.b||r.c||!environment(*next,w,static_cast<Environment>(r.a),r.at,r.trace))return false;
             break;
@@ -839,6 +869,7 @@ private:
         case 14: // opt-in exact structural custody transitions
             if(!r.world||r.a||r.b||r.c||!empty_at||!chronological_tick(*next,w,r.trace,r.variable,true))return false;
             break;
+        case 27:
         case 16: // local consolidation with exact continuous custody
             if(!r.world||r.a||r.b||r.c||!empty_at||!chronological_tick(*next,w,r.trace,r.variable,true,true))return false;
             break;
@@ -882,16 +913,19 @@ private:
         }
         default:return false;
         }
+        if((r.op==27||r.op==28)&&!hub_topology(state_,*next,w,r.trace,r.op==27))return false;
         auto event_count=r.trace.size()+r.production.size();
         for(const auto& v:r.variable)event_count+=1+v.inputs.size();
         if(!next->audit()||event_count>event_capacity-events_)return false;
         auto epochs=epochs_;
         if(r.op==25&&!epochs.emplace(Key{r.world,geometry_key},Epoch{1,Event{},false}).second)return false;
+        const unsigned dialect=r.op==27?16:r.op==28?9:r.op;
         for(const auto& e:r.trace){
+            if(e.kind==18)continue;
             // FE-016 completions remain proof-only; FE-017 endpoints become
             // epochs only after explicit structural authority is selected.
-            if(e.kind>=6&&!(e.kind==12&&(r.op==14||r.op==16||r.op==17||r.op==18||r.op==20||r.op==22||r.op==24||r.op==25))&&!(e.kind==13&&(r.op==17||r.op==18||r.op==19||r.op==20||r.op==21||r.op==22||r.op==24||r.op==25||r.op==23))&&!(e.kind==14&&(r.op==18||r.op==19||r.op==20||r.op==21||r.op==22||r.op==24||r.op==25||r.op==23))&&!(e.kind==15&&(r.op==20||r.op==21||r.op==22||r.op==24||r.op==25||r.op==23))&&!(e.kind==16&&(r.op==22||r.op==23||r.op==24||r.op==25))&&
-               (e.kind!=8||(r.op!=10&&r.op!=12&&r.op!=13&&r.op!=14&&r.op!=16&&r.op!=17&&r.op!=18&&r.op!=19&&r.op!=20&&r.op!=21&&r.op!=22&&r.op!=24&&r.op!=25&&r.op!=23&&!structural_epochs)))continue;
+            if(e.kind>=6&&!(e.kind==12&&(dialect==14||dialect==16||dialect==17||dialect==18||dialect==20||dialect==22||dialect==24||dialect==25))&&!(e.kind==13&&(dialect==17||dialect==18||dialect==19||dialect==20||dialect==21||dialect==22||dialect==24||dialect==25||dialect==23))&&!(e.kind==14&&(dialect==18||dialect==19||dialect==20||dialect==21||dialect==22||dialect==24||dialect==25||dialect==23))&&!(e.kind==15&&(dialect==20||dialect==21||dialect==22||dialect==24||dialect==25||dialect==23))&&!(e.kind==16&&(dialect==22||dialect==23||dialect==24||dialect==25))&&
+               (e.kind!=8||(dialect!=10&&dialect!=12&&dialect!=13&&dialect!=14&&dialect!=16&&dialect!=17&&dialect!=18&&dialect!=19&&dialect!=20&&dialect!=21&&dialect!=22&&dialect!=24&&dialect!=25&&dialect!=23&&!structural_epochs)))continue;
             // Negative keys are the disjoint victim-actor namespace.
             auto& entry=epochs[{r.world,e.kind==16?path_key(e.uid,e.secondary_uid):e.kind==15?access_key(e.uid):e.kind==14?-e.uid:e.uid}];if(entry.value==UINT64_MAX)return false;
             if(e.kind==16){if(!valid_path(e))return false;if(entry.observed){const auto& p=entry.event;
@@ -1004,6 +1038,8 @@ public:
         return apply({18,w.value,0,0,0,{},{},{},{}});
     }
     bool step_nutrition(WorldId w){return same_world(w,world(w.value))&&apply({17,w.value,0,0,0,{},{},{},{}});}
+    bool step_hub_topology(WorldId w){return same_world(w,world(w.value))&&apply({27,w.value,0,0,0,{},{},{},{}});}
+    bool change_hub_environment(WorldId w,Environment action,TilePosition at){return same_world(w,world(w.value))&&apply({28,w.value,static_cast<unsigned>(action),0,0,at,{},{},{}});}
     bool step_consolidation(WorldId w){return same_world(w,world(w.value))&&apply({16,w.value,0,0,0,{},{},{},{}});}
     bool step_continuous(WorldId w){return same_world(w,world(w.value))&&apply({14,w.value,0,0,0,{},{},{},{}});}
     bool edit_geological_hub(WorldId w,bool add,TilePosition at){return same_world(w,world(w.value))&&apply({26,w.value,add?1u:2u,0,0,at,{},{},{}});}

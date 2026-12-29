@@ -110,20 +110,25 @@ def native_hub_state(archive, world):
 def native_hubs(archive,world):
     return native_hub_state(archive,world)[1]
 
-def hub_edits(before,after,edits):
-    """Ordered membership replay for a segment known to preserve hubs except
-    for op26. Native ticks may destroy or relocate hubs; callers must not
-    infer that arbitrary mixed segments satisfy this precondition."""
+def hub_edits(before,after,edits,worlds=()):
+    """Replay explicit and native command-boundary membership changes.
+    Legacy native ticks may change hubs without receipts, so arbitrary mixed
+    segments containing those commands require a separately scoped check."""
     by_world={}
+    for world in set(worlds)|{e[0] for e in edits}:
+        dims,old=native_hub_state(before,world)
+        other,new=native_hub_state(after,world)
+        require(dims==other,"native hub configuration")
+        by_world[world]=(dims,old,new)
     for world,action,at in edits:
-        if world not in by_world:
-            dims,old=native_hub_state(before,world)
-            other,new=native_hub_state(after,world)
-            require(dims==other,"native hub configuration")
-            by_world[world]=(dims,old,new)
-        (w,h,d),old,new=by_world[world];x,y,z=at
-        require(action in (1,2) and 0<=x<w and 0<=y<h and 0<=z<d,"native hub position/configuration")
-        site=x+w*(y+h*z)
+        (w,h,d),old,new=by_world[world]
+        if isinstance(at,int):
+            site=at
+        else:
+            x,y,z=at
+            require(0<=x<w and 0<=y<h and 0<=z<d,"native hub position/configuration")
+            site=x+w*(y+h*z)
+        require(action in (1,2) and 0<=site<w*h*d,"native hub position/configuration")
         require((site not in old) if action==1 else (site in old),"native hub edit predecessor")
         if action==1: old.add(site)
         else: old.remove(site)
@@ -274,7 +279,8 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None):
     rotations=events=0
     for _ in range(count):
         require(p+56<=limit,"short command")
-        op=struct.unpack_from("<I",data,p)[0]
+        wire_op=struct.unpack_from("<I",data,p)[0]
+        op={27:16,28:9}.get(wire_op,wire_op)
         units=struct.unpack_from("<I",data,p+48)[0]
         world=struct.unpack_from("<Q",data,p+4)[0]
         if op in (10,11,12,13,14,15,16,17,18,20,22,24,25):
@@ -291,7 +297,7 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None):
             if hub_out is not None: hub_out.append((world,action,struct.unpack_from("<3i",data,p+36)))
             if hub_offsets is not None: hub_offsets.append(p)
         p+=52+32*units
-        require(1<=op<=26 and units<=64 and p+4<=limit,"command")
+        require(1<=wire_op<=28 and units<=64 and p+4<=limit,"command")
         n=struct.unpack_from("<I",data,p)[0]
         p+=4
         require(n>=8 and p+n<=limit,"receipt")
@@ -300,8 +306,21 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None):
         require(n>=fixed and (op in (12,13,14,16,17,18,20,22,24,25) or n==fixed),"receipt row sizes")
         if op in (15,26):
             require(not trace and not production and n==8,"certification receipt")
+        all_rows=[struct.unpack_from("<2I13i",data,p+8+60*i) for i in range(trace)]
+        native_rows=all_rows
+        if wire_op in (27,28):
+            cut=next((i for i,r in enumerate(all_rows) if r[2]==18),len(all_rows))
+            native_rows=all_rows[:cut];last=-1
+            require(all(r[1]==j for j,r in enumerate(all_rows)),"topology sequence")
+            for r in all_rows[cut:]:
+                require(r[2]==18 and r[3]==0 and r[4]>last and r[5]==r[4]+1 and r[6:8]==(0,0)
+                    and r[8:10] in ((0,1),(1,0)) and r[10:15]==(0,0,-1,-1,0),"native topology receipt")
+                require(not native_rows or r[0]==native_rows[0][0],"topology tick")
+                last=r[4]
+                if hub_out is not None: hub_out.append((world,1 if r[9] else 2,r[4]))
+        else: require(not any(r[2]==18 for r in all_rows),"unexpected topology receipt")
         if commands_out is not None:
-            commands_out.append((op,world,[struct.unpack_from("<2I13i",data,p+8+60*i) for i in range(trace)]))
+            commands_out.append((wire_op,world,all_rows))
         if op in (22,23,24,25):
             path_groups([struct.unpack_from("<2I13i",data,p+8+60*i) for i in range(trace)],op==23,op in (24,25))
         if op in (19,21,23):
@@ -324,7 +343,7 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None):
                     require(kind==8 and row[5]>0 and row[6]==row[7] and row[8] in (1,2,13) and row[9] in (0,3) and row[11]==0 and row[13]==-1,"environment structural release")
         variable_events=0
         if op in (10,12,13,14,16,17,18,20,22,24,25):
-            rows=[struct.unpack_from("<2I13i",data,p+8+60*i) for i in range(trace)]
+            rows=native_rows
             recipes={3:([1],3),4:([2,5],6),5:([5,6],7)}
             if op in (12,13,14,16,17,18,20,22,24,25):
                 recipes[6]=([3,3,6],4)
@@ -445,8 +464,7 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None):
                 require(cursor==p+n,"variable receipt trailing bytes")
         if op in (9,11):
             require(not production, "release command production")
-            for i in range(trace):
-                row=struct.unpack_from("<2I13i",data,p+8+60*i)
+            for row in native_rows:
                 require(row[2]==8 and row[8] in (1,2,9,13) and row[9] in (0,3) and row[11]==0 and row[13]==-1,"release endpoint")
             if op==11:
                 require(trace,"empty cancellation")
@@ -468,20 +486,26 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
         old_gen=old_commands=old_events=0
         markers=set()
         for op,world,rows in records:
+            op={27:16,28:9}.get(op,op)
             if world in markers: require(op not in (2,6,7,9,10,11,12,13,14,16,17,18,19,20,21,22,25,26),"mandatory geometry downgrade")
             if op==25: markers.add(world)
         require(markers=={w for w,k in epoch_rows(current) if k==-(1<<31)},"genesis geometry marker continuity")
     else:
         require(digest(previous)==trusted_previous==parent==baseline and magic==b"FPT1","ancestry")
         old_gen,old_commands,old_events,*_,old_state=checkpoint(previous)
-        if hubs and (exact_hub_membership or all(op in (8,15,26) for op,_,_ in records)):
-            hub_edits(previous,current,hubs)
+        covered={w for op,w,_ in records if op in (27,28)}
+        if (hubs or covered) and (exact_hub_membership or all(op in (8,15,26,27,28) for op,_,_ in records)):
+            hub_edits(previous,current,hubs,covered)
         expected=epoch_rows(previous)
         masses={}
         frontiers=certified_ledger(old_state,masses) if old_state[4:6]==b"\x05\x00" else {}
         newly_certified=set()
         eligible_new=set()
-        for op,world,rows in records:
+        for wire_op,world,rows in records:
+            if wire_op in (27,28):
+                require(world in frontiers or world in newly_certified,"uncertified hub topology")
+                require(not any(k[0]==world and v[1] and v[2][2] in (13,14,15) for k,v in expected.items()),"topology bypasses actor authority")
+            op={27:16,28:9}.get(wire_op,wire_op)
             marker=(world,-(1<<31))
             if marker in expected:
                 require(op not in (2,6,7,9,10,11,12,13,14,16,17,18,19,20,21,22,25,26),"mandatory geometry downgrade")
@@ -551,6 +575,37 @@ def main(prefix):
         require(any(op==19 and any(row[2]==15 and row[3]==3 for row in rows) for op,_,rows in records),"missing general access release")
         require(epoch_rows(b)[(1,1)][2][2]==13,"missing nutrition release epoch")
         print("FE-029 independent access and nutrition cancellation PASS")
+    if prefix.endswith("fe038-production"):
+        records=[];edits=[];proof(y,records,edits)
+        require(sum(op==27 for op,_,_ in records)==29 and sum(op==28 for op,_,_ in records)==2,"topology production coverage")
+        require(sum(op==26 for op,_,_ in records)==5 and any(r[2]==6 for op,_,rows in records if op==27 for r in rows),"mixed topology production")
+        require(not any(r[2]==18 for _,_,rows in records for r in rows),"unexpected native topology delta")
+        print("FE-038 independent topology-aware production and commanded membership PASS")
+    if prefix.endswith("fe038-topology"):
+        records=[];edits=[];proof(y,records,edits)
+        topology=[r for op,world,rows in records if op in (27,28) for r in rows if r[2]==18]
+        require(len(topology)==2 and {r[8:10] for r in topology}=={(0,1),(1,0)},"native staging relocation")
+        require(any(op==28 for op,_,_ in records) and any(op==26 for op,_,_ in records),"mixed topology coverage")
+        # Forge the addition to a different in-bounds site while preserving
+        # grammar, command shape, counters, CRCs and proof digest.
+        forged=bytearray(y);base,_,commands=struct.unpack_from("<3I",y,8);cursor=20+base;found=False
+        for _ in range(commands):
+            op=struct.unpack_from("<I",y,cursor)[0];units=struct.unpack_from("<I",y,cursor+48)[0];cursor+=52+32*units
+            size=struct.unpack_from("<I",y,cursor)[0];cursor+=4
+            if op==27:
+                count=struct.unpack_from("<I",y,cursor)[0]
+                for k in range(count):
+                    at=cursor+8+60*k;r=struct.unpack_from("<2I13i",y,at)
+                    if r[2]==18 and r[9]==1:
+                        struct.pack_into("<2i",forged,at+16,r[4]-1,r[5]-1);found=True
+            cursor+=size
+        require(found,"topology forgery fixture")
+        struct.pack_into("<I",forged,len(y)-4,zlib.crc32(forged[:-4]))
+        bad=bytearray(b);bad[64:96]=digest(forged);struct.pack_into("<I",bad,len(b)-4,zlib.crc32(bad[:-4]))
+        try: verify(a,forged,bad,first,digest(bad))
+        except ValueError as e: require(str(e) in ("native hub endpoint delta","native hub edit predecessor"),"wrong topology forgery rejection")
+        else: raise AssertionError("accepted forged native topology")
+        print("FE-038 independent mixed native hub topology and rehashed relocation forgery PASS")
     if prefix.endswith("fe037-ephemeral"):
         records=[];proof(y,records)
         rows=next(rows for op,_,rows in records if op==25)
@@ -606,6 +661,11 @@ def main(prefix):
         c=last.read_bytes();z=Path(prefix+"-final.fpt").read_bytes()
         verify(b,z,c,head,digest(c))
         print("FE-017 independent structural epoch and production ancestry PASS segments=3")
+        if prefix.endswith("fe038-repeat"):
+            initial=epoch_rows(b)[(1,access_key(1))];final=epoch_rows(c)[(1,access_key(1))]
+            require(initial[2][9]==0 and final[2][9]==1 and final[0]>initial[0],"sealed ephemeral re-admission")
+            require((1,-(1<<31)) in epoch_rows(c),"persistent mandatory geometry")
+            print("FE-038 independent sealed ephemeral re-admission PASS")
         if prefix.endswith(("fe032-cross","fe033-geometry")):
             records=[];proof(y,records)
             require(any(abs(a[13]-b[13])==1024 for _,_,rows in records for a,b in zip(rows,rows[1:]) if a[2]==b[2]==16 and a[5]==b[5] and a[9] and b[9]),"cross-level route edge")
