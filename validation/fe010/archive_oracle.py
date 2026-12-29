@@ -85,6 +85,18 @@ def valid_rescue(r):
         and (a or b) and (not a or not b or r[10]==r[11]) and (not b or (r[7] in (0,r[6],r[6]+1) if a else r[7]<=1))
         and (r[14]==0 if b else r[14] in (0,1)))
 
+def valid_access(r):
+    a,b=r[8:10]
+    def tup(state,worker,dest,progress):
+        return worker>0 and worker!=r[5] and dest>=0 and 0<=progress<10 if state==1 else state==0 and worker==0 and dest==-1 and progress==0
+    if not (r[2]==15 and 1<=r[3]<=3 and r[5]>0 and r[4]>=0 and tup(a,r[10],r[12],r[6]) and tup(b,r[11],r[13],r[7]) and (a or b) and r[4]==(r[12] if a else r[13])): return False
+    if not b: return r[14] in (0,1)
+    if r[14]: return False
+    if not a: return r[7]==0
+    return r[10]==r[11] and (r[7] in (r[6],r[6]+1) if r[12]==r[13] else r[3]!=1 and r[7]==0)
+
+def access_key(victim): return -(1<<31)+victim
+
 def epoch_rows(data):
     size,rows=struct.unpack_from("<II",data,96)
     previous = (0,0)
@@ -93,7 +105,8 @@ def epoch_rows(data):
         world, uid, epoch, observed = struct.unpack_from("<QiQB", data,104+size+i*81)
         require((world,uid)>previous and world and uid and epoch and observed in (0,1), "epoch row")
         event=struct.unpack_from("<2I13i",data,104+size+i*81+21)
-        require((observed and event[5]==abs(uid) and (valid_rescue(event) if uid<0 else event[2] in (1,2,3,4,5,8,12,13)) and event[1]<8192)
+        access=uid<-(1<<30)
+        require((observed and event[5]==(uid+(1<<31) if access else abs(uid)) and (valid_access(event) if access else valid_rescue(event) if uid<0 else event[2] in (1,2,3,4,5,8,12,13)) and event[1]<8192)
                 or (uid>0 and not observed and not any(event)),"epoch observation")
         if observed and event[2]==13: require(valid_nutrition(event),"nutrition epoch grammar")
         previous=(world,uid)
@@ -112,27 +125,27 @@ def proof(data, commands_out=None):
         op=struct.unpack_from("<I",data,p)[0]
         units=struct.unpack_from("<I",data,p+48)[0]
         world=struct.unpack_from("<Q",data,p+4)[0]
-        if op in (10,11,12,13,14,15,16,17,18):
+        if op in (10,11,12,13,14,15,16,17,18,20):
             world, a, b, c = struct.unpack_from("<4Q", data, p+4)
-            require(world and not c and not units and ((op in (10,12,13,14,15,16,17,18) and not a and not b) or (op==11 and a and b)), "structural command")
-        if op in (15,16,17,18):
+            require(world and not c and not units and ((op in (10,12,13,14,15,16,17,18,20) and not a and not b) or (op==11 and a and b)), "structural command")
+        if op in (15,16,17,18,20):
             require(not any(struct.unpack_from("<3i",data,p+36)),"certificate/consolidation position")
-        if op in (9,19):
+        if op in (9,19,21):
             world, action, b, c = struct.unpack_from("<4Q", data, p+4)
             require(world and 1<=action<=6 and not b and not c and not units, "environmental command")
         p+=52+32*units
-        require(1<=op<=19 and units<=64 and p+4<=limit,"command")
+        require(1<=op<=21 and units<=64 and p+4<=limit,"command")
         n=struct.unpack_from("<I",data,p)[0]
         p+=4
         require(n>=8 and p+n<=limit,"receipt")
         trace, production=struct.unpack_from("<II",data,p)
         fixed=8+60*trace+73*production
-        require(n>=fixed and (op in (12,13,14,16,17,18) or n==fixed),"receipt row sizes")
+        require(n>=fixed and (op in (12,13,14,16,17,18,20) or n==fixed),"receipt row sizes")
         if op==15:
             require(not trace and not production and n==8,"certification receipt")
         if commands_out is not None:
             commands_out.append((op,world,[struct.unpack_from("<2I13i",data,p+8+60*i) for i in range(trace)]))
-        if op==19:
+        if op in (19,21):
             rows=[struct.unpack_from("<2I13i",data,p+8+60*i) for i in range(trace)]
             require(not production and all(row[1]==j for j,row in enumerate(rows)),"environment receipt ordering")
             seen=set()
@@ -142,51 +155,58 @@ def proof(data, commands_out=None):
                 if kind==14:
                     require(valid_rescue(row) and row[8:10]==(1,0) and not row[14],"environment rescue release")
                 elif kind==15:
+                    require(valid_access(row),"environment access grammar")
                     require(1<=row[3]<=3 and row[4]>=0 and row[5]>0 and row[6]>=0 and row[7]==0 and row[8:10]==(1,0) and row[10]>0 and row[10]!=row[5] and row[11]==0 and row[12]==row[4] and row[13]==-1 and row[14]==0,"environment access release")
                 elif kind==13:
                     require(valid_nutrition(row) and row[8]==9 and row[9] in (0,3),"environment nutrition release")
                 else:
                     require(kind==8 and row[5]>0 and row[6]==row[7] and row[8] in (1,2,13) and row[9] in (0,3) and row[11]==0 and row[13]==-1,"environment structural release")
         variable_events=0
-        if op in (10,12,13,14,16,17,18):
+        if op in (10,12,13,14,16,17,18,20):
             rows=[struct.unpack_from("<2I13i",data,p+8+60*i) for i in range(trace)]
             recipes={3:([1],3),4:([2,5],6),5:([5,6],7)}
-            if op in (12,13,14,16,17,18):
+            if op in (12,13,14,16,17,18,20):
                 recipes[6]=([3,3,6],4)
             completion={}
             basalt_used=set()
             known_mass={}; retired=set()
             custody={}
             rescues={}
+            accesses={}
             def active(state): return state in (1,2)
             def cust_tuple(state,worker,dest,site):
                 return worker>0 and dest==site if active(state) else state in (0,3,4,13) and worker==0 and dest==-1
-            if op in (13,14,16,17,18):
+            if op in (13,14,16,17,18,20):
                 require(all(r[1]==j for j,r in enumerate(rows)), "chronological sequence")
             i=0
             while i<len(rows):
                 out=rows[i];i+=1
                 if out[2]==8:
-                    if op in (14,16,17,18):
+                    if op in (14,16,17,18,20):
                         heartbeat=out[8]==out[9] and active(out[9]) and out[10]==out[11]>0 and out[12]==out[13]==out[4]
-                        endpoint=all(s not in ((1,2,9,13) if op in (17,18) else (1,2,13)) for s in out[8:10]) and (out[8],out[10],out[12])!=(out[9],out[11],out[13])
+                        endpoint=all(s not in ((1,2,9,13) if op in (17,18,20) else (1,2,13)) for s in out[8:10]) and (out[8],out[10],out[12])!=(out[9],out[11],out[13])
                         require((heartbeat or endpoint) and out[5] not in custody and out[5] not in retired,"continuous heartbeat / non-haul endpoint")
                     continue
+                if out[2]==15:
+                    require(op==20 and valid_access(out),"native access row")
+                    old=(out[8],out[10],out[12],out[6]);new=(out[9],out[11],out[13],out[7])
+                    prior=accesses.get(out[5]);require(prior is None or (prior[1]==old and (not old[0] or prior[0]==out[3])),"access custody ordering")
+                    accesses[out[5]]=(out[3],new);continue
                 if out[2]==14:
-                    require(op==18 and valid_rescue(out),"native rescue row")
+                    require(op in (18,20) and valid_rescue(out),"native rescue row")
                     old=(out[8],out[10],out[12],out[6]);new=(out[9],out[11],out[13],out[7])
                     require(rescues.get(out[5],old)==old,"rescue custody ordering")
                     rescues[out[5]]=new
                     continue
                 if out[2]==13:
-                    require(op in (17,18) and valid_nutrition(out) and out[5] not in retired,"native nutrition row")
+                    require(op in (17,18,20) and valid_nutrition(out) and out[5] not in retired,"native nutrition row")
                     old=(out[8],out[10],out[12]);new=(out[9],out[11],out[13])
                     require(custody.get(out[5],old)==old,"nutrition custody ordering")
                     custody[out[5]]=new
                     if out[9]==4: retired.add(out[5])
                     continue
                 if out[2]==12:
-                    require(op in (14,16,17,18) and out[3]==0 and out[4]>=0 and out[5]>0 and out[6]==out[7] and out[14]==0 and out[5] not in retired,"native custody row")
+                    require(op in (14,16,17,18,20) and out[3]==0 and out[4]>=0 and out[5]>0 and out[6]==out[7] and out[14]==0 and out[5] not in retired,"native custody row")
                     a,b=out[8:10]
                     require(cust_tuple(a,out[10],out[12],out[4]) and cust_tuple(b,out[11],out[13],out[4]),"native custody tuple")
                     require((a in (0,3) and b in (1,13)) or (a==13 and b in (1,0,3)) or (a==1 and b in (2,0,3)) or (a==2 and b in (13,0,3,4)),"native custody transition")
@@ -197,26 +217,26 @@ def proof(data, commands_out=None):
                     custody[out[5]]=new
                     continue
                 if out[2]==9:
-                    require(op in (12,13,14,16,17,18) and out[3]==0 and out[5]>0 and out[14]>0 and out[5]!=out[14] and out[6:8]==(1,1), "basalt merge binding")
+                    require(op in (12,13,14,16,17,18,20) and out[3]==0 and out[5]>0 and out[14]>0 and out[5]!=out[14] and out[6:8]==(1,1), "basalt merge binding")
                     require(1<=out[8]<=6 and 1<=out[9]<=6 and out[12]==min(out[8],7-out[9]) and 0<=7*out[13]<=330*out[12], "basalt merge mass/energy")
-                    if op in (13,14,16,17,18):
+                    if op in (13,14,16,17,18,20):
                         donor,receiver=out[5],out[14]
                         require(donor not in retired and receiver not in retired and known_mass.get(donor,out[8])==out[8] and known_mass.get(receiver,out[9])==out[9],"chronological merge state")
                         known_mass[donor]=out[8]-out[12];known_mass[receiver]=out[9]+out[12]
-                        if op in (14,16,17,18):
+                        if op in (14,16,17,18,20):
                             require(custody.get(donor)==(0 if known_mass[donor] else 4,0,-1),"merge custody release")
                         if not known_mass[donor]: retired.add(donor)
                     continue
                 if out[2]==11:
-                    require(op in (12,13,14,16,17,18) and out[3]==0 and out[4]>=0 and out[5]>0 and out[14]>=0 and out[7]==1 and out[6]==int(out[8]>0), "geological UID/site")
+                    require(op in (12,13,14,16,17,18,20) and out[3]==0 and out[4]>=0 and out[5]>0 and out[14]>=0 and out[7]==1 and out[6]==int(out[8]>0), "geological UID/site")
                     require(0<=out[8]<out[9]<=7 and out[12]==out[9]-out[8] and 0<=out[13]<=125000 and out[10:12]==(0,0), "geological mass/energy")
-                    if op in (13,14,16,17,18):
+                    if op in (13,14,16,17,18,20):
                         uid=out[5]
                         require(uid not in retired and (out[8]!=0 or uid not in known_mass) and known_mass.get(uid,out[8])==out[8],"chronological harvest state")
                         known_mass[uid]=out[9]
                     continue
                 if out[2]==10:
-                    require(op in (12,13,14,16,17,18) and out[14] in completion and out[5] not in basalt_used and out[8]==7 and out[12]==7 and out[6]==1, "basalt production mass")
+                    require(op in (12,13,14,16,17,18,20) and out[14] in completion and out[5] not in basalt_used and out[8]==7 and out[12]==7 and out[6]==1, "basalt production mass")
                     product,ins=completion[out[14]]
                     require(out[3:5]==product[3:5] and out[7]==product[7] and any(r[5]==out[5] and r[6]==1 and r[13]==out[13] for r in ins), "basalt production UID/energy")
                     basalt_used.add(out[5])
@@ -229,17 +249,17 @@ def proof(data, commands_out=None):
                 require(all(r[2]==7 and r[3]==out[3] and r[4]==out[4] and r[0]==out[0] and r[14]==out[5] and r[13]>=0 for r in inputs),"input/output links")
                 require(sorted(r[6] for r in inputs)==materials and len({r[5] for r in inputs})==count_inputs and all(r[5]!=out[5] for r in inputs),"recipe materials/UIDs")
                 require(out[13]==sum(r[13] for r in inputs)//count_inputs,"event enthalpy")
-                if op in (13,14,16,17,18):
+                if op in (13,14,16,17,18,20):
                     require(out[5] not in known_mass and out[5] not in retired and out[5] not in completion,"chronological fresh output")
                     known_mass[out[5]]=0
                     for row in inputs:
                         require(row[5] not in retired and known_mass.get(row[5],0) in (0,7),"chronological consumption")
-                        if op in (14,16,17,18):
+                        if op in (14,16,17,18,20):
                             old=(row[8],row[10],row[12])
                             require(old[0] in (1,2,13) and custody.get(row[5],old)==old and row[9]==4 and row[11]==0,"production custody")
                         retired.add(row[5])
                 completion[out[5]]=(out,inputs)
-            if op in (12,13,14,16,17,18):
+            if op in (12,13,14,16,17,18,20):
                 require(not production and n>=fixed+4,"variable receipt header")
                 cursor=p+fixed
                 count_var=struct.unpack_from("<I",data,cursor)[0];cursor+=4
@@ -291,15 +311,15 @@ def verify(previous, segment, current, trusted_previous, expected_head):
         eligible_new=set()
         for op,world,rows in records:
             structural=any(key[0]==world and value[2][2] in (8,12) for key,value in expected.items())
-            if op in (2,10,12,13,14,15,16,17,18): eligible_new.add(world)
+            if op in (2,10,12,13,14,15,16,17,18,20): eligible_new.add(world)
             if op==15:
                 require(world not in frontiers and world not in newly_certified,"duplicate certificate")
                 newly_certified.add(world)
             for row in rows:
                 kind=row[2]
-                if kind==9 and op in (2,10,12,13,14,16,17,18) and world in frontiers:
+                if kind==9 and op in (2,10,12,13,14,16,17,18,20) and world in frontiers:
                     frontiers[world]+=1
-                if op in (2,10,12,13,14,16,17,18) and kind in (9,11):
+                if op in (2,10,12,13,14,16,17,18,20) and kind in (9,11):
                     donor=(world,row[5])
                     if donor in masses:
                         require(masses[donor]==row[8],"certified donor/harvest mass")
@@ -308,17 +328,19 @@ def verify(previous, segment, current, trusted_previous, expected_head):
                     if kind==9 and receiver in masses:
                         require(masses[receiver]==row[9],"certified receiver mass")
                         masses[receiver]=row[9]+row[12]
-                if kind>=6 and not (kind==12 and op in (14,16,17,18)) and not (kind==13 and op in (17,18,19)) and not (kind==14 and op in (18,19)) and (kind!=8 or (op not in (10,12,13,14,16,17,18,19) and not structural)):
+                if kind>=6 and not (kind==12 and op in (14,16,17,18,20)) and not (kind==13 and op in (17,18,19,20,21)) and not (kind==14 and op in (18,19,20,21)) and not (kind==15 and op in (20,21)) and (kind!=8 or (op not in (10,12,13,14,16,17,18,19,20,21) and not structural)):
                     continue
-                key=(world,-row[5] if kind==14 else row[5])
+                key=(world,access_key(row[5]) if kind==15 else -row[5] if kind==14 else row[5])
                 prior=expected.get(key)
+                if kind==15 and prior:
+                    old=prior[2];require(prior[1] and old[2]==15 and (old[9],old[11],old[13],old[7])==(row[8],row[10],row[12],row[6]) and (not row[8] or old[3]==row[3]),"cross-command access predecessor")
                 if kind==14 and prior:
                     old=prior[2]
                     require(prior[1] and old[2]==14 and (old[9],old[11],old[13],old[7])==(row[8],row[10],row[12],row[6]),"cross-command rescue predecessor")
                 # A native custody transition or explicit release must start
                 # at the last certified structural tuple, not merely end at
                 # a valid tuple with a correctly incremented counter.
-                if prior and prior[1] and prior[2][2] in (8,12,13) and (kind in (12,13) or (kind==8 and op in (9,11,19))):
+                if prior and prior[1] and prior[2][2] in (8,12,13) and (kind in (12,13) or (kind==8 and op in (9,11,19,21))):
                     old=prior[2]
                     require((old[9],old[11],old[13])==(row[8],row[10],row[12]),"cross-command custody predecessor")
                 expected[key]=(expected.get(key,(0,0,()))[0]+1,1,row)
@@ -349,6 +371,22 @@ def main(prefix):
         c=last.read_bytes();z=Path(prefix+"-final.fpt").read_bytes()
         verify(b,z,c,head,digest(c))
         print("FE-017 independent structural epoch and production ancestry PASS segments=3")
+        if prefix.endswith("fe030-access") or prefix.endswith("fe030-hazard"):
+            old=epoch_rows(b)[(1,access_key(1))];new=epoch_rows(c)[(1,access_key(1))]
+            require(old[2][9]==1 and new[0]>old[0] and new[2][9]==0,"access epoch endpoints")
+            if prefix.endswith("fe030-access"):
+                require(new[2][14]==1 and epoch_rows(c)[(1,-1)][2][14]==1,"access to rescue completion")
+            else:
+                require(new[2][14]==0 and new[0]==old[0]+1,"hazard cancellation epoch")
+                bad=bytearray(z);base=struct.unpack_from("<I",bad,8)[0];off=20+base+52+4+8
+                require(struct.unpack_from("<i",bad,off+8)[0]==15,"hazard first row")
+                progress=struct.unpack_from("<i",bad,off+24)[0];struct.pack_into("<i",bad,off+24,(progress+1)%10)
+                struct.pack_into("<I",bad,len(bad)-4,zlib.crc32(bad[:-4]))
+                forged=bytearray(c);forged[64:96]=digest(bad);struct.pack_into("<I",forged,len(forged)-4,zlib.crc32(forged[:-4]))
+                try: verify(b,bad,forged,head,digest(forged))
+                except ValueError as e: require(str(e)=="cross-command access predecessor","wrong access predecessor rejection")
+                else: raise AssertionError("accepted forged access predecessor")
+            print("FE-030 independent access epoch and transition authority PASS")
         if prefix.endswith("fe029-environment"):
             old=epoch_rows(b)[(1,-1)];new=epoch_rows(c)[(1,-1)]
             require(old[0]==1 and old[2][9]==1 and new[0]==2 and new[2][9]==0 and new[2][14]==0,"environmental rescue epoch")
@@ -512,7 +550,7 @@ def main(prefix):
         units=struct.unpack_from("<I",y,cursor+48)[0]
         cursor+=52+32*units
         size=struct.unpack_from("<I",y,cursor)[0];cursor+=4
-        if op in (14,16,17,18):
+        if op in (14,16,17,18,20):
             count=struct.unpack_from("<I",y,cursor)[0]
             native=[cursor+8+60*i for i in range(count) if struct.unpack_from("<i",y,cursor+8+60*i+8)[0]==12]
             if native:

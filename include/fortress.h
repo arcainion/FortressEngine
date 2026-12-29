@@ -375,6 +375,8 @@ DF_API int32_t DF_CALL df_step_coupled_production_trace(DFWorld*,DFNativeProduct
 DF_API int32_t DF_CALL df_step_consolidation_production_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 // Kind 13: nutrition custody; recipe=consumer, secondary_uid=consumed enthalpy.
 // Kind 14: concurrent rescue reservation, victim actor UID, progress in type fields.
+// FE-030: native chronological access, rescue and production receipts.
+DF_API int32_t DF_CALL df_step_access_production_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 DF_API int32_t DF_CALL df_step_rescue_production_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 DF_API int32_t DF_CALL df_step_nutrition_production_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 DF_API int32_t DF_CALL df_step_continuous_production_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
