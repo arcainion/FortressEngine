@@ -56,8 +56,8 @@ def certified_ledger(state, mass_out=None):
     require(seen==set(bindings),"FEI5 missing imported binding")
     return worlds
 
-def native_hubs(archive, world):
-    """Fixture-scoped independent reader of native structural stockpile envelope 43.
+def native_hub_state(archive, world):
+    """Independent reader of native structural stockpile envelope 43.
     Validate nested extent and native FNV-1a checksum, not merely a byte match.
     FEI1/FEA1 offsets are versioned and the caller supplies the known world."""
     state=checkpoint(archive)[-1]
@@ -71,6 +71,26 @@ def native_hubs(archive, world):
         if wid==world: image=adapter[p:p+size]
         p+=size
     require(image is not None and p==len(adapter)-4,"native world coverage")
+    # Locate the base DFSF image by its versioned config and native checksum.
+    # Wrappers can have arbitrary prefix sizes; do not assume a fixed offset.
+    start=0;configs=[]
+    while True:
+        at=image.find(b"DFSF",start)
+        if at<0: break
+        start=at+4
+        if at+28>len(image): continue
+        version,w,h,d,workers,_=struct.unpack_from("<6I",image,at+4)
+        if not (1<=version<=11 and 4<=w<=256 and 4<=h<=256 and 3<=d<=64 and workers<=1000): continue
+        minimum=at+80+28*w*h*d+88*workers
+        if minimum+4>len(image): continue
+        hashval=2166136261
+        for i in range(at,len(image)-4):
+            hashval=((hashval^image[i])*16777619)&0xffffffff
+            end=i+1
+            if end>=minimum and (end-at)%4==0 and hashval==struct.unpack_from("<I",image,end)[0]:
+                configs.append((w,h,d));break
+    require(len(configs)==1,"native base configuration/checksum")
+    dims=configs[0]
     marker=struct.pack("<II",0x46534644,43);start=0;found=[]
     while True:
         at=image.find(marker,start)
@@ -83,13 +103,18 @@ def native_hubs(archive, world):
         for byte in image[at:end]: h=((h^byte)*16777619)&0xffffffff
         if h!=struct.unpack_from("<I",image,end)[0]: continue
         cells=struct.unpack_from(f"<{n}I",image,at+16)
-        require(list(cells)==sorted(set(cells)),"native hub membership ordering");found.append(set(cells))
+        require(list(cells)==sorted(set(cells)) and all(c<dims[0]*dims[1]*dims[2] for c in cells),"native hub membership ordering/bounds");found.append(set(cells))
     require(len(found)<=1,"ambiguous stockpile envelope")
-    return found[0] if found else set()
+    return dims,found[0] if found else set()
 
-def fixture_hub_delta(before,after,world,action,at):
-    x,y,z=at;require(0<=x<16 and 0<=y<16 and 0<=z<8,"fixture hub position")
-    site=x+16*(y+16*z);old=native_hubs(before,world);new=native_hubs(after,world)
+def native_hubs(archive,world):
+    return native_hub_state(archive,world)[1]
+
+def hub_delta(before,after,world,action,at):
+    dims,old=native_hub_state(before,world);other,new=native_hub_state(after,world)
+    w,h,d=dims;x,y,z=at
+    require(dims==other and action in (1,2) and 0<=x<w and 0<=y<h and 0<=z<d,"native hub position/configuration")
+    site=x+w*(y+h*z)
     require((site not in old and new==old|{site}) if action==1 else (site in old and new==old-{site}),"native hub endpoint delta")
 
 def checkpoint(data):
@@ -507,6 +532,27 @@ def main(prefix):
         require(any(op==19 and any(row[2]==15 and row[3]==3 for row in rows) for op,_,rows in records),"missing general access release")
         require(epoch_rows(b)[(1,1)][2][2]==13,"missing nutrition release epoch")
         print("FE-029 independent access and nutrition cancellation PASS")
+    if prefix.endswith("fe036-readmission"):
+        records=[];proof(y,records)
+        replacements=[]
+        for op,world,rows in records:
+            for i,r in enumerate(rows):
+                if r[2]!=15 or not r[8] or r[9]: continue
+                replacements.extend((r,q) for q in rows[i+1:] if q[2]==15 and q[5]==r[5] and not q[8] and q[9] and q[11]!=r[10])
+        require(replacements,"native same-tick replacement")
+        print("FE-036 independent native replacement PASS")
+    if prefix.endswith("fe036-hubs"):
+        c=Path(prefix+"-final.fpa").read_bytes();z=Path(prefix+"-final.fpt").read_bytes()
+        d=Path(prefix+"-export.fpa").read_bytes();q=Path(prefix+"-export.fpt").read_bytes()
+        verify(b,z,c,head,digest(c));verify(c,q,d,digest(c),digest(d))
+        edits=[];proof(z,hub_out=edits);proof(q,hub_out=edits)
+        require(len(edits)==2 and edits[0][1]==1 and edits[1][1]==2,"rectangular hub edit coverage")
+        require(native_hub_state(b,edits[0][0])[0]==(20,16,8),"rectangular native configuration")
+        hub_delta(b,c,*edits[0]);hub_delta(c,d,*edits[1])
+        try: hub_delta(b,c,edits[0][0],2,edits[0][2])
+        except ValueError: pass
+        else: raise AssertionError("accepted reversed rectangular hub edit")
+        print("FE-036 independent rectangular hub membership PASS")
     last=Path(prefix+"-final.fpa")
     if last.exists():
         c=last.read_bytes();z=Path(prefix+"-final.fpt").read_bytes()
@@ -705,7 +751,7 @@ def main(prefix):
                 commands=[];proof(z,commands);require(any(r[2]==9 and r[5]==18002 and r[14]==18001 and r[8:10]==(2,3) and r[12]==2 for _,_,rows in commands for r in rows),"imported bidirectional merge")
                 hubs=[];proof(y,hub_out=hubs);proof(retproof,hub_out=hubs)
                 require(hubs==[(2,1,(11,10,4)),(2,2,(11,10,4))],"extended hub lifecycle")
-                fixture_hub_delta(a,b,*hubs[0]);fixture_hub_delta(d,returned,*hubs[1])
+                hub_delta(a,b,*hubs[0]);hub_delta(d,returned,*hubs[1])
                 require(native_hubs(b,2)==native_hubs(c,2)==native_hubs(d,2),"hub survives geological turnover")
                 # Fixture-specific lifecycle oracle: reverse the hub edit
                 # and recompute the proof CRC; the expected transition rejects it.
@@ -714,7 +760,7 @@ def main(prefix):
                 struct.pack_into("<Q",bad,cursor+12,1) # removal -> designation
                 struct.pack_into("<I",bad,len(bad)-4,zlib.crc32(bad[:-4]))
                 forged=[];proof(bad,hub_out=forged)
-                try: fixture_hub_delta(d,returned,*forged[0])
+                try: hub_delta(d,returned,*forged[0])
                 except ValueError: pass
                 else: raise AssertionError("accepted reversed hub edit")
                 # Modify the post-merge receiver certificate and repair all

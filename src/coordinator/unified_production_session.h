@@ -720,7 +720,7 @@ private:
         int site=at.x+cfg.width*(at.y+cfg.height*at.z);
         auto expected=hubs(raw.get());if(!expected)return false;
         if(add){if(!expected->emplace(site,Hub{at.x,at.y,at.z,0}).second)return false;}
-        else if(!expected->erase(site))return false;
+        else {auto occupied=expected->find(site);if(occupied==expected->end()||std::get<3>(occupied->second)!=0)return false;expected->erase(occupied);}
         if(!quiet(raw.get()))return false;
         auto energy=observe_coupled_energy(raw.get());auto history=PhysicalExchange::basalt_window(raw.get());DFStats tick{},end{};
         if(!energy||!history||df_get_stats(raw.get(),&tick))return false;

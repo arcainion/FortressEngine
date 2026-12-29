@@ -817,6 +817,8 @@
       "structural_item_enthalpy_bidirectional_geology_tests",
       "structural_item_enthalpy_extended_binding_tests",
       "structural_item_enthalpy_geometry_lifetimes_tests",
+      "structural_item_enthalpy_native_readmission_tests",
+      "structural_item_enthalpy_hub_guards_tests",
       "structural_emergency_closure_fatal_tests",
       "structural_emergency_closure_dependent_tests",
       "structural_emergency_closure_activation_tests",
