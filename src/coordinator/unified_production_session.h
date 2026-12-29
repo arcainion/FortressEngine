@@ -388,6 +388,10 @@ private:
             const auto& r=trace[k];
             if(r.kind==17)return false;
             if(r.kind!=15)continue;
+            // Validate every chronological lifetime, including those with
+            // neither endpoint present (no kind-16 path rows to validate).
+            if(strict&&(!valid_access(r)||r.uid>cfg.dwarves||r.before_worker>cfg.dwarves||r.after_worker>cfg.dwarves||
+               (r.before_state&&uint64_t(r.before_destination)>=tiles)||(r.after_state&&uint64_t(r.after_destination)>=tiles)))return false;
             if(strict&&!r.before_state){
                 if(known.count(r.uid)||!r.after_state||k+1>=trace.size())return false;
                 int n=trace[k+1].after_type; if(n<1||n>8||k+size_t(n)>=trace.size())return false;

@@ -110,12 +110,28 @@ def native_hub_state(archive, world):
 def native_hubs(archive,world):
     return native_hub_state(archive,world)[1]
 
+def hub_edits(before,after,edits):
+    """Ordered membership replay for a segment known to preserve hubs except
+    for op26. Native ticks may destroy or relocate hubs; callers must not
+    infer that arbitrary mixed segments satisfy this precondition."""
+    by_world={}
+    for world,action,at in edits:
+        if world not in by_world:
+            dims,old=native_hub_state(before,world)
+            other,new=native_hub_state(after,world)
+            require(dims==other,"native hub configuration")
+            by_world[world]=(dims,old,new)
+        (w,h,d),old,new=by_world[world];x,y,z=at
+        require(action in (1,2) and 0<=x<w and 0<=y<h and 0<=z<d,"native hub position/configuration")
+        site=x+w*(y+h*z)
+        require((site not in old) if action==1 else (site in old),"native hub edit predecessor")
+        if action==1: old.add(site)
+        else: old.remove(site)
+    for _,old,new in by_world.values():
+        require(old==new,"native hub endpoint delta")
+
 def hub_delta(before,after,world,action,at):
-    dims,old=native_hub_state(before,world);other,new=native_hub_state(after,world)
-    w,h,d=dims;x,y,z=at
-    require(dims==other and action in (1,2) and 0<=x<w and 0<=y<h and 0<=z<d,"native hub position/configuration")
-    site=x+w*(y+h*z)
-    require((site not in old and new==old|{site}) if action==1 else (site in old and new==old-{site}),"native hub endpoint delta")
+    hub_edits(before,after,[(world,action,at)])
 
 def checkpoint(data):
     crc(data)
@@ -249,7 +265,7 @@ def epoch_rows(data):
         result[previous]=(epoch,observed,event)
     return result
 
-def proof(data, commands_out=None, hub_out=None):
+def proof(data, commands_out=None, hub_out=None, hub_offsets=None):
     crc(data)
     magic, version, base, final, count = struct.unpack_from("<4s4I", data)
     require(magic in (b"FEP3",b"FPT1") and version==1 and count<=8192 and base+final<=len(data)-24, "proof framing")
@@ -273,6 +289,7 @@ def proof(data, commands_out=None, hub_out=None):
             world, action, b, c=struct.unpack_from("<4Q",data,p+4)
             require(world and action in (1,2) and not b and not c and not units and min(struct.unpack_from("<3i",data,p+36))>=0,"geological hub command")
             if hub_out is not None: hub_out.append((world,action,struct.unpack_from("<3i",data,p+36)))
+            if hub_offsets is not None: hub_offsets.append(p)
         p+=52+32*units
         require(1<=op<=26 and units<=64 and p+4<=limit,"command")
         n=struct.unpack_from("<I",data,p)[0]
@@ -440,11 +457,11 @@ def proof(data, commands_out=None, hub_out=None):
     require(p==limit,"trailing command bytes")
     return magic,data[20:20+base],data[limit:-4],count,events,rotations
 
-def verify(previous, segment, current, trusted_previous, expected_head):
+def verify(previous, segment, current, trusted_previous, expected_head, exact_hub_membership=False):
     require(digest(current)==expected_head,"head")
     generation, commands, events, parent, proof_hash, state=checkpoint(current)
-    records=[]
-    magic, baseline, end, count, event_count, rotations=proof(segment,records)
+    records=[];hubs=[]
+    magic, baseline, end, count, event_count, rotations=proof(segment,records,hubs)
     require(proof_hash==digest(segment) and state==end,"proof digest/endpoint")
     if previous is None:
         require(magic==b"FEP3" and parent==bytes(32) and baseline[:4]==b"FEP2","genesis")
@@ -457,6 +474,8 @@ def verify(previous, segment, current, trusted_previous, expected_head):
     else:
         require(digest(previous)==trusted_previous==parent==baseline and magic==b"FPT1","ancestry")
         old_gen,old_commands,old_events,*_,old_state=checkpoint(previous)
+        if hubs and (exact_hub_membership or all(op in (8,15,26) for op,_,_ in records)):
+            hub_edits(previous,current,hubs)
         expected=epoch_rows(previous)
         masses={}
         frontiers=certified_ledger(old_state,masses) if old_state[4:6]==b"\x05\x00" else {}
@@ -526,12 +545,41 @@ def main(prefix):
     y=Path(prefix+"-next.fpt").read_bytes()
     first, head=digest(a),digest(b)
     verify(None,x,a,None,first)
-    verify(a,y,b,first,head)
+    verify(a,y,b,first,head,exact_hub_membership=prefix.endswith("fe037-mixed"))
     if prefix.endswith("fe029-access"):
         records=[];proof(y,records)
         require(any(op==19 and any(row[2]==15 and row[3]==3 for row in rows) for op,_,rows in records),"missing general access release")
         require(epoch_rows(b)[(1,1)][2][2]==13,"missing nutrition release epoch")
         print("FE-029 independent access and nutrition cancellation PASS")
+    if prefix.endswith("fe037-ephemeral"):
+        records=[];proof(y,records)
+        rows=next(rows for op,_,rows in records if op==25)
+        access=[r for r in rows if r[2]==15 and r[5]==1]
+        require(len(access)>=2 and not access[0][8] and access[0][9] and access[-1][8] and not access[-1][9],"ephemeral native lifetime")
+        require(not any(r[2]==16 and r[5]==1 for r in rows),"ephemeral terminal path")
+        require(epoch_rows(b)[(1,access_key(1))][0]==len(access),"ephemeral epoch continuity")
+        for cut in (next(i for i,r in enumerate(rows) if r[2]==17),max(i for i,r in enumerate(rows) if r[2]==15 and r[5]==1)):
+            try: path_groups(rows[:cut]+rows[cut+1:],False,True)
+            except ValueError: pass
+            else: raise AssertionError("accepted incomplete ephemeral lifetime")
+        print("FE-037 independent ephemeral native lifetime and missing witness/release rejection PASS")
+    if prefix.endswith("fe037-mixed"):
+        records=[];edits=[];offsets=[];proof(y,records,edits,offsets)
+        require(len(edits)==5 and [op for op,_,_ in records].count(16)>0 and any(op==9 for op,_,_ in records),"mixed hub command coverage")
+        require(any(r[2]==6 for op,_,rows in records if op==16 for r in rows),"missing native production")
+        hub_edits(a,b,edits)
+        # Reverse the first two operations on the same hub. Endpoint set
+        # alone is unchanged, but removal now lacks a predecessor.
+        forged=bytearray(y);i,j=offsets[0],offsets[3]
+        require(edits[0][0]==edits[3][0] and edits[0][2]==edits[3][2],"paired hub lifetime")
+        struct.pack_into("<Q",forged,i+12,2);struct.pack_into("<Q",forged,j+12,1)
+        struct.pack_into("<I",forged,len(forged)-4,zlib.crc32(forged[:-4]))
+        checkpoint_forged=bytearray(b);checkpoint_forged[64:96]=digest(forged)
+        struct.pack_into("<I",checkpoint_forged,len(b)-4,zlib.crc32(checkpoint_forged[:-4]))
+        try: verify(a,forged,checkpoint_forged,first,digest(checkpoint_forged),exact_hub_membership=True)
+        except ValueError as e: require(str(e)=="native hub edit predecessor","wrong mixed hub rejection")
+        else: raise AssertionError("accepted invalid mixed hub chronology")
+        print("FE-037 independent ordered mixed hub membership and predecessor rejection PASS")
     if prefix.endswith("fe036-readmission"):
         records=[];proof(y,records)
         replacements=[]

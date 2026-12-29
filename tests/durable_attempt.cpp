@@ -42,6 +42,14 @@ static void setup_chronological(const fs::path& p,const fs::path& prefix,const s
   h=store.head();CHECK(h&&store.seal(*h)==Result::committed);
   h=store.head();CHECK(h&&h->checkpoint==archive_sha256(read(prefix.string()+"-next.fpa")));
  }
+ if(prefix.filename()=="fe037-mixed"){
+  WorldId w{166,1,1};auto append=[&](auto f){auto h=store.head();CHECK(h&&store.append(*h,f)==Result::committed);};
+  append([&](Archive& a){return a.certify_geological_frontier(w);});
+  append([&](Archive& a){return a.edit_geological_hub(w,true,{6,4,4});});
+  append([&](Archive& a){return a.edit_geological_hub(w,true,{7,4,4});});
+  append([&](Archive& a){return a.change_environment(w,Env::heat,{15,12,4});});
+  append([&](Archive& a){return a.change_environment(w,Env::cool,{15,12,4});});
+ }
  if(operation=="hub-add"||operation=="hub-remove"){
   auto append=[&](auto f){auto h=store.head();CHECK(h&&store.append(*h,f)==Result::committed);};
   for(uint64_t id=1;id<=2;++id){append([&](Archive& a){return a.depart({{160,id},id,{160,1,1},{160,2,1},{5,5,4}});});append([&](Archive& a){return a.settle({160,id},TransferStage::arrived);});}
@@ -64,6 +72,8 @@ static int action(const fs::path& p,const std::string& op,int stage){
   op=="nutrition"?store.append_nutrition(*h,{150,1,1},nullptr,&receipt):
   op=="rescue"?store.append_rescue(*h,{152,1,1},nullptr,&receipt):
   (op=="hub-add"||op=="hub-remove")?store.append_geological_hub(*h,{160,2,1},op=="hub-add",{5,5,4},nullptr,&receipt):
+  op=="ephemeral"?store.append_promote_access_geometry(*h,{165,1,1},nullptr,&receipt):
+  op=="mixed-hubs"?store.append_geological_hub(*h,{166,1,1},false,{6,4,4},nullptr,&receipt):
   op=="promote-geometry"?store.append_promote_access_geometry(*h,{157,1,1},nullptr,&receipt):
   op=="access-geometry"?store.append_access_geometry(*h,{158,1,1},nullptr,&receipt):
   op=="access-path"?store.append_access_path(*h,{157,1,1},nullptr,&receipt):
