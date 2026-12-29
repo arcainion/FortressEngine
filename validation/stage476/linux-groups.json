@@ -806,6 +806,7 @@
       "structural_item_enthalpy_multi_turnover_tests",
       "structural_item_enthalpy_nutrition_authority_tests",
       "structural_item_enthalpy_rescue_authority_tests",
+      "structural_item_enthalpy_environment_rescue_tests",
       "structural_emergency_closure_fatal_tests",
       "structural_emergency_closure_dependent_tests",
       "structural_emergency_closure_activation_tests",

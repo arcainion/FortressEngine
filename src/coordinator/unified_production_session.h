@@ -516,7 +516,7 @@ private:
         }
         return ex.audit();
     }
-    static bool environment(PhysicalExchange& ex,WorldId w,Environment action,TilePosition at,std::vector<Event>& trace){
+    static bool environment(PhysicalExchange& ex,WorldId w,Environment action,TilePosition at,std::vector<Event>& trace,bool certified=false){
         if(!ex.within(w,at))return false;
         auto image=ex.adapter_.native_checkpoint(w);auto before=ex.adapter_.inventory(w);
         if(!image||!before||!before->stable_item_ids)return false;
@@ -526,6 +526,19 @@ private:
         if(!raw||df_get_stats(raw.get(),&tick))return false;
         std::optional<CoupledEnergy> initial;DFThermalTile tile{};
         if(coupled){initial=observe_coupled_energy(raw.get());if(!initial||df_get_thermal_tile(raw.get(),at.x,at.y,at.z,&tile))return false;}
+        // Op19 is an endpoint certificate: environmental commands cannot
+        // advance a tick or acquire a new rescue/access reservation.
+        std::array<RescueMap,4> prior;
+        auto inventory=[&](const DFWorld* native,int kind)->std::optional<RescueMap>{
+            if(!kind)return rescue_inventory(native);
+            int n=df_copy_access_reservations(native,kind,nullptr,0);if(n<0||n>8)return std::nullopt;
+            std::vector<DFNativeRescueReservation> rows(static_cast<std::size_t>(n));
+            if(df_copy_access_reservations(native,kind,rows.data(),n)!=n)return std::nullopt;
+            RescueMap m;for(const auto& r:rows)if(!m.emplace(int(r.victim),r).second)return std::nullopt;return m;
+        };
+        DFConfig cfg{};
+        if(certified){if(!coupled||!basalt_provenance_envelope(*image)||df_get_config(raw.get(),&cfg))return false;
+            for(int k=0;k<4;++k){auto m=inventory(raw.get(),k);if(!m)return false;prior[k]=std::move(*m);}}
         int rc=-1;
         switch(action){
         case Environment::heat: rc=df_add_heat(raw.get(),at.x,at.y,at.z);break;
@@ -551,6 +564,16 @@ private:
         auto canonical=LocalWorldSet::native_load(*encoded);auto& entry=ex.adapter_.worlds_.at(w.value);DFStats after_tick{};
         if(!canonical||LocalWorldSet::native_save(canonical.get())!=encoded||!ex.adapter_.reconciled(entry,canonical.get())||
            df_get_stats(canonical.get(),&after_tick)||after_tick.tick!=tick.tick)return false;
+        if(certified){
+            auto tuple=[](const DFNativeRescueReservation& r){return std::tie(r.victim,r.worker,r.tile,r.progress);};
+            for(int k=0;k<4;++k){auto m=inventory(canonical.get(),k);if(!m)return false;
+                for(const auto& e:*m){auto it=prior[k].find(e.first);if(it==prior[k].end()||tuple(it->second)!=tuple(e.second))return false;}
+                for(const auto& e:prior[k])if(!m->count(e.first)){
+                    const auto& r=e.second;if(!r.victim||r.victim>uint32_t(cfg.dwarves)||!r.worker||r.worker>uint32_t(cfg.dwarves)||r.worker==r.victim||r.tile>=uint64_t(cfg.width)*cfg.height*cfg.levels||r.progress>INT32_MAX||trace.size()>=8192)return false;
+                    trace.push_back({tick.tick,uint32_t(trace.size()),k?15:14,k,int(r.tile),int(r.victim),int(r.progress),0,1,0,int(r.worker),0,int(r.tile),-1,0});
+                }
+            }
+        }
         entry.native=std::move(canonical);
         auto after=ex.adapter_.inventory(w);
         if(!after||!after->stable_item_ids||after->items.size()!=before->items.size())return false;
@@ -561,7 +584,11 @@ private:
             if(!coupled||a.id!=b.id||a.type!=b.type||a.quantity!=b.quantity||
                (a.state!=1&&a.state!=2&&a.state!=9&&a.state!=13)||(b.state!=0&&b.state!=3)||b.worker||b.destination!=-1||
                trace.size()>=8192)return false;
-            trace.push_back({tick.tick,std::uint32_t(trace.size()),8,0,a.destination,a.id,a.type,b.type,a.state,b.state,a.worker,b.worker,a.destination,b.destination,0});
+            if(certified&&a.state==9){
+                int site=a.x+cfg.width*(a.y+cfg.height*a.z);
+                Event r{tick.tick,uint32_t(trace.size()),13,a.worker,site,a.id,a.type,b.type,a.state,b.state,a.worker,b.worker,a.destination,b.destination,0};
+                if(!valid_nutrition(r)||a.worker>cfg.dwarves)return false;trace.push_back(r);
+            }else trace.push_back({tick.tick,std::uint32_t(trace.size()),8,0,a.destination,a.id,a.type,b.type,a.state,b.state,a.worker,b.worker,a.destination,b.destination,0});
         }
         return ex.audit();
     }
@@ -634,6 +661,9 @@ private:
         case 9: // native environmental change, no elapsed tick or synthetic claim
             if(!r.world||r.a<1||r.a>6||r.b||r.c||!environment(*next,w,static_cast<Environment>(r.a),r.at,r.trace))return false;
             break;
+        case 19: // certified immediate environmental reservation invalidations
+            if(!r.world||r.a<1||r.a>6||r.b||r.c||!environment(*next,w,static_cast<Environment>(r.a),r.at,r.trace,true))return false;
+            break;
         case 10: // extended tick: refresh every active structural token, even unchanged endpoints
             if(!r.world||r.a||r.b||r.c||!empty_at||!coupled_tick(*next,w,r.production,r.trace,true))return false;
             break;
@@ -680,8 +710,8 @@ private:
         for(const auto& e:r.trace){
             // FE-016 completions remain proof-only; FE-017 endpoints become
             // epochs only after explicit structural authority is selected.
-            if(e.kind>=6&&!(e.kind==12&&(r.op==14||r.op==16||r.op==17||r.op==18))&&!(e.kind==13&&(r.op==17||r.op==18))&&!(e.kind==14&&r.op==18)&&
-               (e.kind!=8||(r.op!=10&&r.op!=12&&r.op!=13&&r.op!=14&&r.op!=16&&r.op!=17&&r.op!=18&&!structural_epochs)))continue;
+            if(e.kind>=6&&!(e.kind==12&&(r.op==14||r.op==16||r.op==17||r.op==18))&&!(e.kind==13&&(r.op==17||r.op==18||r.op==19))&&!(e.kind==14&&(r.op==18||r.op==19))&&
+               (e.kind!=8||(r.op!=10&&r.op!=12&&r.op!=13&&r.op!=14&&r.op!=16&&r.op!=17&&r.op!=18&&r.op!=19&&!structural_epochs)))continue;
             // Negative keys are the disjoint victim-actor namespace.
             auto& entry=epochs[{r.world,e.kind==14?-e.uid:e.uid}];if(entry.value==UINT64_MAX)return false;
             if(e.kind==14&&entry.observed){
@@ -689,6 +719,8 @@ private:
                 if(prev.kind!=14||prev.after_state!=e.before_state||prev.after_worker!=e.before_worker||
                    prev.after_destination!=e.before_destination||prev.after_type!=e.before_type)return false;
             }
+            if(e.kind==13&&entry.observed&&entry.event.kind==13){const auto& p=entry.event;
+                if(p.after_state!=e.before_state||p.after_worker!=e.before_worker||p.after_destination!=e.before_destination)return false;}
             ++entry.value;entry.event=e;entry.observed=true;
         }
         if(anchor_.size()==32&&epochs.size()>65536)return false;
@@ -760,7 +792,15 @@ public:
     bool settle(RequestId r,TransferStage status){return r.scope==state_.scope()&&(status==TransferStage::arrived||status==TransferStage::cancelled)&&apply({status==TransferStage::arrived?4u:5u,0,r.value,0,0,{},{},{},{}});}
     bool cancel_claim(const Token& t){try{auto live=claim(t.item);return live&&*live==t&&apply({(t.state==1||t.state==2)?11u:6u,t.world.value,t.item,t.epoch,0,{},{},{},{}});}catch(...){return false;}}
     bool convert(WorldId w,const std::vector<ConversionUnit>& units){try{return same_world(w,world(w.value))&&apply({7,w.value,0,0,0,{},units,{},{}});}catch(...){return false;}}
-    bool change_environment(WorldId w,Environment action,TilePosition at){return same_world(w,world(w.value))&&apply({9,w.value,static_cast<unsigned>(action),0,0,at,{},{},{}});}
+    bool change_environment(WorldId w,Environment action,TilePosition at){
+        if(!same_world(w,world(w.value)))return false;
+        // Keep op9 byte-compatible on replay and for legacy callers. Once a
+        // rescue or nutrition epoch exists, normal edits must maintain it.
+        auto it=epochs_.lower_bound({w.value,INT32_MIN});
+        for(;it!=epochs_.end()&&it->first.first==w.value;++it)if(it->second.observed&&(it->second.event.kind==13||it->second.event.kind==14))return change_environment_certified(w,action,at);
+        return apply({9,w.value,static_cast<unsigned>(action),0,0,at,{},{},{}});
+    }
+    bool change_environment_certified(WorldId w,Environment action,TilePosition at){return same_world(w,world(w.value))&&apply({19,w.value,static_cast<unsigned>(action),0,0,at,{},{},{}});}
     bool rotate(){return apply({8,0,0,0,0,{},{},{},{}});}
     std::optional<ProductionReconciliation> reconcile()const{
         auto p=ProductionExchange::migrate(state_.snapshot());return p?p->reconcile():std::nullopt;

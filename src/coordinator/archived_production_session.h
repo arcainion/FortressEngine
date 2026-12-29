@@ -135,6 +135,7 @@ public:
     bool settle(RequestId r,TransferStage stage){return session_.settle(r,stage);}
     bool cancel_claim(const Token& t){return session_.cancel_claim(t);}
     bool convert(WorldId w,const std::vector<ConversionUnit>& units){return session_.convert(w,units);}
+    bool change_environment_certified(WorldId w,UnifiedProductionSession::Environment action,TilePosition at){return session_.change_environment_certified(w,action,at);}
     bool change_environment(WorldId w,UnifiedProductionSession::Environment action,TilePosition at){return session_.change_environment(w,action,at);}
     bool rotate(){return session_.rotate();}
 };

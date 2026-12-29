@@ -23,6 +23,7 @@ static const char* const expectedExports[] = {
     "df_configure_automatic_shared_scheduler",
     "df_connected",
     "df_convert_material_batch",
+    "df_copy_access_reservations",
     "df_copy_automatic_shared_policy",
     "df_copy_basalt_transfers",
     "df_copy_chunk",

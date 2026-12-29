@@ -117,11 +117,11 @@ def proof(data, commands_out=None):
             require(world and not c and not units and ((op in (10,12,13,14,15,16,17,18) and not a and not b) or (op==11 and a and b)), "structural command")
         if op in (15,16,17,18):
             require(not any(struct.unpack_from("<3i",data,p+36)),"certificate/consolidation position")
-        if op == 9:
+        if op in (9,19):
             world, action, b, c = struct.unpack_from("<4Q", data, p+4)
             require(world and 1<=action<=6 and not b and not c and not units, "environmental command")
         p+=52+32*units
-        require(1<=op<=18 and units<=64 and p+4<=limit,"command")
+        require(1<=op<=19 and units<=64 and p+4<=limit,"command")
         n=struct.unpack_from("<I",data,p)[0]
         p+=4
         require(n>=8 and p+n<=limit,"receipt")
@@ -132,6 +132,21 @@ def proof(data, commands_out=None):
             require(not trace and not production and n==8,"certification receipt")
         if commands_out is not None:
             commands_out.append((op,world,[struct.unpack_from("<2I13i",data,p+8+60*i) for i in range(trace)]))
+        if op==19:
+            rows=[struct.unpack_from("<2I13i",data,p+8+60*i) for i in range(trace)]
+            require(not production and all(row[1]==j for j,row in enumerate(rows)),"environment receipt ordering")
+            seen=set()
+            for row in rows:
+                kind=row[2]; key=(kind,row[3] if kind==15 else 0,row[5])
+                require(key not in seen,"duplicate environmental release");seen.add(key)
+                if kind==14:
+                    require(valid_rescue(row) and row[8:10]==(1,0) and not row[14],"environment rescue release")
+                elif kind==15:
+                    require(1<=row[3]<=3 and row[4]>=0 and row[5]>0 and row[6]>=0 and row[7]==0 and row[8:10]==(1,0) and row[10]>0 and row[10]!=row[5] and row[11]==0 and row[12]==row[4] and row[13]==-1 and row[14]==0,"environment access release")
+                elif kind==13:
+                    require(valid_nutrition(row) and row[8]==9 and row[9] in (0,3),"environment nutrition release")
+                else:
+                    require(kind==8 and row[5]>0 and row[6]==row[7] and row[8] in (1,2,13) and row[9] in (0,3) and row[11]==0 and row[13]==-1,"environment structural release")
         variable_events=0
         if op in (10,12,13,14,16,17,18):
             rows=[struct.unpack_from("<2I13i",data,p+8+60*i) for i in range(trace)]
@@ -293,7 +308,7 @@ def verify(previous, segment, current, trusted_previous, expected_head):
                     if kind==9 and receiver in masses:
                         require(masses[receiver]==row[9],"certified receiver mass")
                         masses[receiver]=row[9]+row[12]
-                if kind>=6 and not (kind==12 and op in (14,16,17,18)) and not (kind==13 and op in (17,18)) and not (kind==14 and op==18) and (kind!=8 or (op not in (10,12,13,14,16,17,18) and not structural)):
+                if kind>=6 and not (kind==12 and op in (14,16,17,18)) and not (kind==13 and op in (17,18,19)) and not (kind==14 and op in (18,19)) and (kind!=8 or (op not in (10,12,13,14,16,17,18,19) and not structural)):
                     continue
                 key=(world,-row[5] if kind==14 else row[5])
                 prior=expected.get(key)
@@ -303,7 +318,7 @@ def verify(previous, segment, current, trusted_previous, expected_head):
                 # A native custody transition or explicit release must start
                 # at the last certified structural tuple, not merely end at
                 # a valid tuple with a correctly incremented counter.
-                if prior and prior[1] and prior[2][2] in (8,12,13) and (kind in (12,13) or (kind==8 and op in (9,11))):
+                if prior and prior[1] and prior[2][2] in (8,12,13) and (kind in (12,13) or (kind==8 and op in (9,11,19))):
                     old=prior[2]
                     require((old[9],old[11],old[13])==(row[8],row[10],row[12]),"cross-command custody predecessor")
                 expected[key]=(expected.get(key,(0,0,()))[0]+1,1,row)
@@ -324,11 +339,38 @@ def main(prefix):
     first, head=digest(a),digest(b)
     verify(None,x,a,None,first)
     verify(a,y,b,first,head)
+    if prefix.endswith("fe029-access"):
+        records=[];proof(y,records)
+        require(any(op==19 and any(row[2]==15 and row[3]==3 for row in rows) for op,_,rows in records),"missing general access release")
+        require(epoch_rows(b)[(1,1)][2][2]==13,"missing nutrition release epoch")
+        print("FE-029 independent access and nutrition cancellation PASS")
     last=Path(prefix+"-final.fpa")
     if last.exists():
         c=last.read_bytes();z=Path(prefix+"-final.fpt").read_bytes()
         verify(b,z,c,head,digest(c))
         print("FE-017 independent structural epoch and production ancestry PASS segments=3")
+        if prefix.endswith("fe029-environment"):
+            old=epoch_rows(b)[(1,-1)];new=epoch_rows(c)[(1,-1)]
+            require(old[0]==1 and old[2][9]==1 and new[0]==2 and new[2][9]==0 and new[2][14]==0,"environmental rescue epoch")
+            records=[];proof(z,records)
+            require(any(op==19 and any(row[2]==14 for row in rows) for op,_,rows in records),"missing environmental rescue release")
+            # Rehash a locally grammatical release with stale predecessor progress.
+            bad=bytearray(z);base,_,commands=struct.unpack_from("<3I",bad,8);cursor=20+base;off=None
+            for _ in range(commands):
+                units=struct.unpack_from("<I",bad,cursor+48)[0];cursor+=52+32*units
+                n=struct.unpack_from("<I",bad,cursor)[0];rowcount=struct.unpack_from("<I",bad,cursor+4)[0]
+                for j in range(rowcount):
+                    pos=cursor+12+60*j
+                    if struct.unpack_from("<i",bad,pos+8)[0]==14: off=pos
+                cursor+=4+n
+            require(off is not None,"release forgery fixture")
+            before=struct.unpack_from("<i",bad,off+24)[0];struct.pack_into("<i",bad,off+24,before+1)
+            struct.pack_into("<I",bad,len(bad)-4,zlib.crc32(bad[:-4]))
+            forged=bytearray(c);forged[64:96]=digest(bad);struct.pack_into("<I",forged,len(forged)-4,zlib.crc32(forged[:-4]))
+            try: verify(b,bad,forged,head,digest(forged))
+            except ValueError as e: require(str(e)=="cross-command rescue predecessor","wrong environment forgery rejection")
+            else: raise AssertionError("accepted stale environmental rescue predecessor")
+            print("FE-029 independent zero-tick rescue release, epoch continuity and stale predecessor rejection PASS")
         if prefix.endswith("fe028-rescue"):
             first_epochs=epoch_rows(b);final_epochs=epoch_rows(c)
             require(first_epochs[(1,-1)][0]==1 and first_epochs[(1,1)][0]==1,"disjoint item/actor epochs")
