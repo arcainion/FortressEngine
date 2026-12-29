@@ -28,7 +28,7 @@ static void setup(const fs::path& p){
  // Missing receipt directory refuses publication, without advancing the head.
  auto h=store.head();Store::FileAttempt missing(p/"absent"/"record");CHECK(h&&store.append(*h,[](Archive& a){return a.step(source());},nullptr,&missing)==Result::indeterminate&&store.head()==h);
 }
-static void setup_chronological(const fs::path& p,const fs::path& prefix){
+static void setup_chronological(const fs::path& p,const fs::path& prefix,const std::string& operation=""){
  CHECK(!fs::exists(p));for(auto path:{"data","local","authority","genesis","attempt","seal"})fs::create_directories(p/path);
  auto read=[](const fs::path& path){std::ifstream file(path,std::ios::binary);CHECK(file);return Archive::Bytes(std::istreambuf_iterator<char>(file),{});};
  auto checkpoint=read(prefix.string()+"-genesis.fpa"),proof=read(prefix.string()+"-genesis.fep");
@@ -42,6 +42,14 @@ static void setup_chronological(const fs::path& p,const fs::path& prefix){
   h=store.head();CHECK(h&&store.seal(*h)==Result::committed);
   h=store.head();CHECK(h&&h->checkpoint==archive_sha256(read(prefix.string()+"-next.fpa")));
  }
+ if(operation=="hub-add"||operation=="hub-remove"){
+  auto append=[&](auto f){auto h=store.head();CHECK(h&&store.append(*h,f)==Result::committed);};
+  for(uint64_t id=1;id<=2;++id){append([&](Archive& a){return a.depart({{160,id},id,{160,1,1},{160,2,1},{5,5,4}});});append([&](Archive& a){return a.settle({160,id},TransferStage::arrived);});}
+  auto h=store.head();CHECK(h&&store.append_geological_certificate(*h,{160,2,1})==Result::committed);
+  if(operation=="hub-remove"){h=store.head();CHECK(h&&store.append_geological_hub(*h,{160,2,1},true,{5,5,4})==Result::committed);h=store.head();CHECK(h&&store.append_consolidation(*h,{160,2,1})==Result::committed);}
+  h=store.head();CHECK(h&&store.seal(*h)==Result::committed);
+ }
+
 }
 static int action(const fs::path& p,const std::string& op,int stage){
  Store::FileAuthority service(p/"authority");stop_at=static_cast<Store::Stage>(stage);
@@ -55,6 +63,7 @@ static int action(const fs::path& p,const std::string& op,int stage){
   op=="consolidation"?store.append_consolidation(*h,{145,1,1},nullptr,&receipt):
   op=="nutrition"?store.append_nutrition(*h,{150,1,1},nullptr,&receipt):
   op=="rescue"?store.append_rescue(*h,{152,1,1},nullptr,&receipt):
+  (op=="hub-add"||op=="hub-remove")?store.append_geological_hub(*h,{160,2,1},op=="hub-add",{5,5,4},nullptr,&receipt):
   op=="promote-geometry"?store.append_promote_access_geometry(*h,{157,1,1},nullptr,&receipt):
   op=="access-geometry"?store.append_access_geometry(*h,{158,1,1},nullptr,&receipt):
   op=="access-path"?store.append_access_path(*h,{157,1,1},nullptr,&receipt):
@@ -80,7 +89,7 @@ static void race_hook(Store::Stage phase){
 int main(int argc,char** argv){
  if(argc==1){magma();return 0;}CHECK(argc>=3);fs::path p=argv[2];std::string op=argv[1];
  if(op=="init"){setup(p);return 0;}
- if(op=="init-chronological"){CHECK(argc==4);setup_chronological(p,argv[3]);return 0;}
+ if(op=="init-chronological"){CHECK(argc==4||argc==5);setup_chronological(p,argv[3],argc==5?argv[4]:"");return 0;}
  if(op=="race"){
   CHECK(argc==6);
   std::string mode=argv[3],name=argv[4];int stage=std::stoi(argv[5]);

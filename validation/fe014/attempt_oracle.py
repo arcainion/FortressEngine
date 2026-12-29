@@ -52,7 +52,7 @@ def chronological(exe, prefix, ops=("chronological", "continuous", "certificate"
         for op in ops:
             for stage in (3, 4):
                 p = pathlib.Path(tmp)/f"{op}-{stage}"
-                call(exe, "init-chronological", p, prefix)
+                call(exe, "init-chronological", p, prefix, *([op] if op.startswith("hub-") else []))
                 call(exe, op, p, stage, expected=71)
                 old,new=decode(p/"attempt"/"attempt")
                 assert (p/"authority"/"head").read_bytes()==(old if stage==3 else new)[1]
@@ -97,7 +97,7 @@ def concurrent(exe, prefix):
     print("FE-024 concurrent distinct producer receipts, one CAS winner, pre-CAS process loss, superseded attribution PASS")
 
 if __name__ == "__main__":
-    if len(sys.argv) in (5,6,7,8,9,10,11) and sys.argv[1]=="--focused":
+    if len(sys.argv) in (5,6,7,8,9,10,11,12) and sys.argv[1]=="--focused":
         exe=pathlib.Path(sys.argv[2]).resolve()
         main(exe)
         chronological(exe,pathlib.Path(sys.argv[3]).resolve(),("nutrition",))
@@ -114,6 +114,8 @@ if __name__ == "__main__":
             chronological(exe,pathlib.Path(sys.argv[9]).resolve(),("access-geometry",))
         if len(sys.argv)>=11:
             chronological(exe,pathlib.Path(sys.argv[10]).resolve(),("promote-geometry",))
+        if len(sys.argv)>=12:
+            chronological(exe,pathlib.Path(sys.argv[11]).resolve(),("hub-add","hub-remove"))
         sys.exit(0)
     exe=pathlib.Path(sys.argv[1]).resolve()
     main(exe)
@@ -140,3 +142,6 @@ if __name__ == "__main__":
 
     if len(sys.argv)>=11:
         chronological(exe,pathlib.Path(sys.argv[10]).resolve(),("promote-geometry",))
+
+    if len(sys.argv)>=12:
+        chronological(exe,pathlib.Path(sys.argv[11]).resolve(),("hub-add","hub-remove"))

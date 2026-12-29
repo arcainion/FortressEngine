@@ -350,7 +350,7 @@ private:
     static int path_key(int victim,int ordinal){return path_base+victim*8+ordinal;}
     static bool valid_path(const Event& r){
         if(r.kind!=16||r.recipe<1||r.recipe>3||r.uid<=0||r.uid>=((INT32_MIN/4-path_base)/8)||r.secondary_uid<0||r.secondary_uid>=8)return false;
-        auto valid=[&](int length,int state,int worker,int tile){return length>=0&&length<=8&&state==int(r.secondary_uid<length)&&(state?(worker>0&&worker!=r.uid&&tile>=0):(!worker&&tile==-1));};
+        auto valid=[&](int length,int state,int worker,int tile){int max=r.recipe==1?1:r.recipe==2?3:8;return length>=0&&length<=max&&state==int(r.secondary_uid<length)&&(state?(worker>0&&worker!=r.uid&&tile>=0):(!worker&&tile==-1));};
         return valid(r.before_type,r.before_state,r.before_worker,r.before_destination)&&valid(r.after_type,r.after_state,r.after_worker,r.after_destination)&&(r.before_state||r.after_state)&&r.site==(r.before_state?r.before_destination:r.after_destination);
     }
     struct AccessPath {int kind,worker;std::vector<int> cells;};
@@ -707,14 +707,26 @@ private:
         if(!image||!before||!basalt_provenance_envelope(*image))return false;
         auto raw=LocalWorldSet::native_load(*image);if(!raw)return false;
         for(const auto& i:before->items)if(i.worker||i.destination!=-1||(i.state!=0&&i.state!=3))return false;
-        auto quiet=[](DFWorld* n){if(df_copy_rescue_reservations(n,nullptr,0)>0)return false;
-            for(int k=1;k<=3;++k)if(df_copy_access_reservations(n,k,nullptr,0)>0)return false;return true;};
+        auto quiet=[](DFWorld* n){int rescue=df_copy_rescue_reservations(n,nullptr,0);if(rescue!=0&&rescue!=-2)return false;
+            for(int k=1;k<=3;++k)if(df_copy_access_reservations(n,k,nullptr,0)!=0)return false;return true;};
+        // Require precisely the requested stockpile membership delta, including
+        // unchanged occupancy and positions of every other stockpile.
+        using Hub=std::tuple<int,int,int,int>;
+        auto hubs=[](const DFWorld* n)->std::optional<std::map<int,Hub>>{
+            int count=df_copy_stockpiles(n,nullptr,0);if(count<0)return std::nullopt;
+            std::vector<DFStockpile> rows(static_cast<size_t>(count));if(df_copy_stockpiles(n,rows.data(),count)!=count)return std::nullopt;
+            std::map<int,Hub> result;for(const auto& r:rows)if(!result.emplace(r.id,Hub{r.x,r.y,r.z,r.occupied}).second)return std::nullopt;return result;};
+        DFConfig cfg{};if(df_get_config(raw.get(),&cfg)||at.x<0||at.y<0||at.z<0||at.x>=cfg.width||at.y>=cfg.height||at.z>=cfg.levels)return false;
+        int site=at.x+cfg.width*(at.y+cfg.height*at.z);
+        auto expected=hubs(raw.get());if(!expected)return false;
+        if(add){if(!expected->emplace(site,Hub{at.x,at.y,at.z,0}).second)return false;}
+        else if(!expected->erase(site))return false;
         if(!quiet(raw.get()))return false;
         auto energy=observe_coupled_energy(raw.get());auto history=PhysicalExchange::basalt_window(raw.get());DFStats tick{},end{};
         if(!energy||!history||df_get_stats(raw.get(),&tick))return false;
         if((add?df_designate_structural_stockpile(raw.get(),at.x,at.y,at.z):df_remove_structural_stockpile(raw.get(),at.x,at.y,at.z)))return false;
         auto encoded=LocalWorldSet::native_save(raw.get());if(!encoded||*encoded==*image)return false;
-        auto canonical=LocalWorldSet::native_load(*encoded);if(!canonical||!quiet(canonical.get())||df_audit_logistics(canonical.get()))return false;
+        auto canonical=LocalWorldSet::native_load(*encoded);if(!canonical||!quiet(canonical.get())||df_audit_logistics(canonical.get())||hubs(canonical.get())!=expected)return false;
         auto final=observe_coupled_energy(canonical.get());auto window=PhysicalExchange::basalt_window(canonical.get());
         auto tuple=[](const CoupledEnergy& e){return std::tie(e.lattice,e.items,e.total,e.initial_lattice,e.lattice_added,e.lattice_removed,e.item_added,e.item_removed);};
         auto& entry=ex.adapter_.worlds_.at(w.value);
@@ -904,6 +916,14 @@ private:
 public:
 #ifdef FE009_TEST_FAULT_INJECTION
     static void fail_publication(bool v)noexcept{fail_=v;}
+    // Test-only view of the real strict receipt verifier. Inputs represent
+    // native predecessor/terminal geometry, not fabricated world mutations.
+    static bool test_geometry_lifetime(int kind,int victim,int worker,const std::vector<int>& before,int replacement,const std::vector<int>& after,const std::vector<Event>& rows,const DFConfig& cfg){
+        PathMap initial,final;
+        if(!before.empty())initial.emplace(victim,AccessPath{kind,worker,before});
+        if(!after.empty())final.emplace(victim,AccessPath{kind,replacement,after});
+        return path_transition(initial,final,rows,cfg,true);
+    }
 #endif
     static std::optional<UnifiedProductionSession> migrate(const Bytes& fep2){
         try{

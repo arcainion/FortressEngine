@@ -56,6 +56,42 @@ def certified_ledger(state, mass_out=None):
     require(seen==set(bindings),"FEI5 missing imported binding")
     return worlds
 
+def native_hubs(archive, world):
+    """Fixture-scoped independent reader of native structural stockpile envelope 43.
+    Validate nested extent and native FNV-1a checksum, not merely a byte match.
+    FEI1/FEA1 offsets are versioned and the caller supplies the known world."""
+    state=checkpoint(archive)[-1]
+    inner=struct.unpack_from("<I",state,16)[0];adapter=state[28:28+inner]
+    crc(adapter);require(adapter[:4]==b"FEA1","adapter format")
+    ns,nc,nw=struct.unpack_from("<III",adapter,16);p=28+ns+nc
+    image=None
+    for _ in range(nw):
+        wid,_,actors,size=struct.unpack_from("<QQII",adapter,p);p+=24+12*actors
+        require(p+size<=len(adapter)-4,"native world extent")
+        if wid==world: image=adapter[p:p+size]
+        p+=size
+    require(image is not None and p==len(adapter)-4,"native world coverage")
+    marker=struct.pack("<II",0x46534644,43);start=0;found=[]
+    while True:
+        at=image.find(marker,start)
+        if at<0: break
+        start=at+8
+        if at+16>len(image): continue
+        nested,n=struct.unpack_from("<II",image,at+8);head=at+16+4*n;end=head+nested
+        if n==0 or n>65536 or nested<84 or end+4>len(image) or image[head:head+4]!=b"DFSF": continue
+        h=2166136261
+        for byte in image[at:end]: h=((h^byte)*16777619)&0xffffffff
+        if h!=struct.unpack_from("<I",image,end)[0]: continue
+        cells=struct.unpack_from(f"<{n}I",image,at+16)
+        require(list(cells)==sorted(set(cells)),"native hub membership ordering");found.append(set(cells))
+    require(len(found)<=1,"ambiguous stockpile envelope")
+    return found[0] if found else set()
+
+def fixture_hub_delta(before,after,world,action,at):
+    x,y,z=at;require(0<=x<16 and 0<=y<16 and 0<=z<8,"fixture hub position")
+    site=x+16*(y+16*z);old=native_hubs(before,world);new=native_hubs(after,world)
+    require((site not in old and new==old|{site}) if action==1 else (site in old and new==old-{site}),"native hub endpoint delta")
+
 def checkpoint(data):
     crc(data)
     require(len(data) >= 108, "short FPA1")
@@ -102,7 +138,7 @@ def path_key(victim,ordinal): return -(1<<30)+victim*8+ordinal
 def valid_path(r):
     j=r[14]
     def endpoint(length,state,worker,tile):
-        return 0<=length<=8 and state==int(j<length) and (worker>0 and worker!=r[5] and tile>=0 if state else worker==0 and tile==-1)
+        return 0<=length<={1:1,2:3,3:8}.get(r[3],0) and state==int(j<length) and (worker>0 and worker!=r[5] and tile>=0 if state else worker==0 and tile==-1)
     return r[2]==16 and 1<=r[3]<=3 and 0<r[5]<(1<<26) and 0<=j<8 and endpoint(r[6],r[8],r[10],r[12]) and endpoint(r[7],r[9],r[11],r[13]) and (r[8] or r[9]) and r[4]==(r[12] if r[8] else r[13])
 
 def path_groups(rows,environment,strict=False):
@@ -151,6 +187,23 @@ def path_groups(rows,environment,strict=False):
         g=groups[v];require(g[0][7]==len(cells) and all(r[3]==kind and r[11]==worker and r[13]==cell for r,cell in zip(g,cells)),"path terminal suffix")
     if strict: require(set(known)=={v for v,g in groups.items() if g[0][7]},"terminal path coverage")
 
+def lifetime_verifier_regression():
+    for kind in (1,2,3):
+        before=list(range(100,100+kind));after=list(range(104,104+kind));rows=[]
+        def row(k,site,bt,at,bs,ast,bw,aw,bd,ad,j):
+            return (12,len(rows),k,kind,site,1,bt,at,bs,ast,bw,aw,bd,ad,j)
+        rows.append(row(15,before[0],2,0,1,0,2,0,before[0],-1,0))
+        rows.append(row(15,after[0],0,0,0,1,0,3,-1,after[0],0))
+        for j,tile in enumerate(after): rows.append(row(17,tile,0,len(after),0,1,0,3,-1,tile,j))
+        for j,tile in enumerate(before): rows.append(row(16,tile,len(before),len(after),1,1,2,3,tile,after[j],j))
+        path_groups(rows,False,True)
+        forged=[rows[1:],[rows[1],rows[0]]+rows[2:],rows[:2]+rows[3:]]
+        for variant in forged:
+            try: path_groups(variant,False,True)
+            except ValueError: pass
+            else: raise AssertionError("accepted forged same-tick lifetime")
+    print("FE-035 independent same-tick verifier modes=3, three mutations each PASS")
+
 def epoch_rows(data):
     size,rows=struct.unpack_from("<II",data,96)
     previous = (0,0)
@@ -171,7 +224,7 @@ def epoch_rows(data):
         result[previous]=(epoch,observed,event)
     return result
 
-def proof(data, commands_out=None):
+def proof(data, commands_out=None, hub_out=None):
     crc(data)
     magic, version, base, final, count = struct.unpack_from("<4s4I", data)
     require(magic in (b"FEP3",b"FPT1") and version==1 and count<=8192 and base+final<=len(data)-24, "proof framing")
@@ -193,7 +246,8 @@ def proof(data, commands_out=None):
             require(world and 1<=action<=6 and not b and not c and not units, "environmental command")
         if op==26:
             world, action, b, c=struct.unpack_from("<4Q",data,p+4)
-            require(world and action in (1,2) and not b and not c and not units,"geological hub command")
+            require(world and action in (1,2) and not b and not c and not units and min(struct.unpack_from("<3i",data,p+36))>=0,"geological hub command")
+            if hub_out is not None: hub_out.append((world,action,struct.unpack_from("<3i",data,p+36)))
         p+=52+32*units
         require(1<=op<=26 and units<=64 and p+4<=limit,"command")
         n=struct.unpack_from("<I",data,p)[0]
@@ -642,6 +696,44 @@ def main(prefix):
             d=export.read_bytes();q=Path(prefix+"-export.fpt").read_bytes()
             verify(c,q,d,digest(c),digest(d))
             print("Independent four-segment geological authority PASS")
+            if prefix.endswith("fe035-extended"):
+                lifetime_verifier_regression()
+                returned=Path(prefix+"-return.fpa").read_bytes();retproof=Path(prefix+"-return.fpt").read_bytes()
+                verify(d,retproof,returned,digest(d),digest(returned))
+                for image,front,expected in ((b,0,(3,2)),(c,1000,(5,0)),(d,9991,(5,0)),(returned,9991,(5,0))):
+                    bindings={};require(certified_ledger(checkpoint(image)[-1],bindings)=={2:front} and bindings=={(2,18001):expected[0],(2,18002):expected[1]},"extended binding frontier")
+                commands=[];proof(z,commands);require(any(r[2]==9 and r[5]==18002 and r[14]==18001 and r[8:10]==(2,3) and r[12]==2 for _,_,rows in commands for r in rows),"imported bidirectional merge")
+                hubs=[];proof(y,hub_out=hubs);proof(retproof,hub_out=hubs)
+                require(hubs==[(2,1,(11,10,4)),(2,2,(11,10,4))],"extended hub lifecycle")
+                fixture_hub_delta(a,b,*hubs[0]);fixture_hub_delta(d,returned,*hubs[1])
+                require(native_hubs(b,2)==native_hubs(c,2)==native_hubs(d,2),"hub survives geological turnover")
+                # Fixture-specific lifecycle oracle: reverse the hub edit
+                # and recompute the proof CRC; the expected transition rejects it.
+                bad=bytearray(retproof); base=struct.unpack_from("<I",bad,8)[0];cursor=20+base
+                require(struct.unpack_from("<I",bad,cursor)[0]==26,"hub command first")
+                struct.pack_into("<Q",bad,cursor+12,1) # removal -> designation
+                struct.pack_into("<I",bad,len(bad)-4,zlib.crc32(bad[:-4]))
+                forged=[];proof(bad,hub_out=forged)
+                try: fixture_hub_delta(d,returned,*forged[0])
+                except ValueError: pass
+                else: raise AssertionError("accepted reversed hub edit")
+                # Modify the post-merge receiver certificate and repair all
+                # enclosing checksums/digests. The chronological merge still
+                # requires 5 units and rejects the fabricated 4-unit binding.
+                state=bytearray(checkpoint(c)[-1]);_,_,_,_,inner,items,receipts=struct.unpack_from("<4sHHQIII",state)
+                at=28+inner+22*items+71*receipts
+                nf,nc=struct.unpack_from("<II",state,at);at+=8+16*nf
+                require(nc==2 and struct.unpack_from("<QII",state,at)==(2,18001,5),"receiver certificate fixture")
+                struct.pack_into("<I",state,at+12,4)
+                struct.pack_into("<I",state,len(state)-4,zlib.crc32(state[:-4]))
+                forged_proof=bytearray(z);forged_proof[-4-len(state):-4]=state
+                struct.pack_into("<I",forged_proof,len(forged_proof)-4,zlib.crc32(forged_proof[:-4]))
+                forged_archive=bytearray(c);forged_archive[104:104+len(state)]=state;forged_archive[64:96]=digest(forged_proof)
+                struct.pack_into("<I",forged_archive,len(forged_archive)-4,zlib.crc32(forged_archive[:-4]))
+                try: verify(b,forged_proof,forged_archive,digest(b),digest(forged_archive))
+                except ValueError as e: require(str(e)=="geological binding continuity","forged mass rejection")
+                else: raise AssertionError("accepted rehashed receiver mass alteration")
+                print("FE-035 independent extended bindings, 8991 post-change merges, matched hub lifecycle and returned certificates PASS")
             if prefix.endswith("fe034-binding"):
                 before={};after={};exported={}
                 require(certified_ledger(checkpoint(b)[-1],before)=={2:0} and before=={(2,1):3,(2,2):2},"initial imported bindings")
