@@ -808,6 +808,7 @@
       "structural_item_enthalpy_rescue_authority_tests",
       "structural_item_enthalpy_environment_rescue_tests",
       "structural_item_enthalpy_access_authority_tests",
+      "structural_item_enthalpy_access_path_tests",
       "structural_emergency_closure_fatal_tests",
       "structural_emergency_closure_dependent_tests",
       "structural_emergency_closure_activation_tests",

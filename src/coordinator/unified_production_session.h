@@ -67,7 +67,7 @@ private:
             put(b,std::uint32_t(e.output_uid));put(b,e.fresh,1);
         }
         // Op12 alone extends receipt framing; legacy proofs remain byte-identical.
-        if(r.op==12||r.op==13||r.op==14||r.op==16||r.op==17||r.op==18||r.op==20){
+        if(r.op==12||r.op==13||r.op==14||r.op==16||r.op==17||r.op==18||r.op==20||r.op==22){
             put(b,r.variable.size());
             for(const auto& e:r.variable){
                 put(b,e.world.value,8);put(b,e.tick);
@@ -341,6 +341,44 @@ private:
         if(r.secondary_uid)return false;
         if(!r.before_state)return !r.after_type;
         return r.after_worker==r.before_worker&&(r.after_destination==r.before_destination?(r.after_type==r.before_type||r.after_type==r.before_type+1):r.recipe!=1&&!r.after_type);
+    }
+    // Exact path cells have a third disjoint epoch namespace. Ordinals are
+    // stable slots, and removed cells retain tombstones across archive seals.
+    static constexpr int path_base=INT32_MIN/2;
+    static bool path_epoch_key(int k){return k>=path_base&&k<INT32_MIN/4;}
+    static int path_key(int victim,int ordinal){return path_base+victim*8+ordinal;}
+    static bool valid_path(const Event& r){
+        if(r.kind!=16||r.recipe<1||r.recipe>3||r.uid<=0||r.uid>=((INT32_MIN/4-path_base)/8)||r.secondary_uid<0||r.secondary_uid>=8)return false;
+        auto valid=[&](int length,int state,int worker,int tile){return length>=0&&length<=8&&state==int(r.secondary_uid<length)&&(state?(worker>0&&worker!=r.uid&&tile>=0):(!worker&&tile==-1));};
+        return valid(r.before_type,r.before_state,r.before_worker,r.before_destination)&&valid(r.after_type,r.after_state,r.after_worker,r.after_destination)&&(r.before_state||r.after_state)&&r.site==(r.before_state?r.before_destination:r.after_destination);
+    }
+    struct AccessPath {int kind,worker;std::vector<int> cells;};
+    using PathMap=std::map<int,AccessPath>;
+    static std::optional<PathMap> access_paths(const DFWorld* w){
+        auto jobs=access_inventory(w);DFConfig cfg{};if(!jobs||df_get_config(w,&cfg))return std::nullopt;
+        PathMap m;auto tiles=uint64_t(cfg.width)*cfg.height*cfg.levels;
+        auto adjacent=[&](int a,int b){return std::abs(a%cfg.width-b%cfg.width)+std::abs((a/cfg.width)%cfg.height-(b/cfg.width)%cfg.height)+std::abs(a/(cfg.width*cfg.height)-b/(cfg.width*cfg.height))==1;};
+        for(const auto& e:*jobs){const auto& r=e.second.second;int kind=e.second.first;
+            int n=df_copy_access_path(w,kind,r.victim,nullptr,0);if(n<1||n>8)return std::nullopt;
+            AccessPath p{kind,int(r.worker),std::vector<int>(size_t(n))};if(df_copy_access_path(w,kind,r.victim,p.cells.data(),n)!=n||p.cells.front()!=int(r.tile))return std::nullopt;
+            std::set<int> seen;for(int i=0;i<n;++i)if(p.cells[i]<0||uint64_t(p.cells[i])>=tiles||!seen.insert(p.cells[i]).second||(i&&!adjacent(p.cells[i-1],p.cells[i])))return std::nullopt;
+            m.emplace(e.first,std::move(p));}
+        return m;
+    }
+    static bool path_receipts(const PathMap& before,const PathMap& after,uint32_t tick,std::vector<Event>& trace,bool environment){
+        std::set<int> victims;for(const auto& e:before)victims.insert(e.first);for(const auto& e:after)victims.insert(e.first);
+        for(int victim:victims){auto a=before.find(victim),b=after.find(victim);const AccessPath* p=a==before.end()?nullptr:&a->second,*q=b==after.end()?nullptr:&b->second;
+            if(p&&q&&p->kind!=q->kind)return false;
+            if(environment&&q&&(!p||p->worker!=q->worker||p->cells!=q->cells))return false;
+            int n=p?int(p->cells.size()):0,m=q?int(q->cells.size()):0;
+            for(int j=0;j<std::max(n,m);++j){int x=j<n?p->cells[j]:-1,y=j<m?q->cells[j]:-1;
+                Event r{tick,uint32_t(trace.size()),16,p?p->kind:q->kind,x>=0?x:y,victim,n,m,int(j<n),int(j<m),j<n?p->worker:0,j<m?q->worker:0,x,y,j};if(trace.size()>=8192||!valid_path(r))return false;trace.push_back(r);}}
+        return true;
+    }
+    static bool path_command(PhysicalExchange& ex,WorldId w,std::vector<Event>& trace,std::vector<VariableProduction>& variable,bool env,Environment action,TilePosition at){
+        auto image=ex.adapter_.native_checkpoint(w);if(!image)return false;auto raw=LocalWorldSet::native_load(*image);if(!raw)return false;auto before=access_paths(raw.get());if(!before)return false;
+        if(env?!environment(ex,w,action,at,trace,true):!chronological_tick(ex,w,trace,variable,true,false,true,true,true))return false;
+        image=ex.adapter_.native_checkpoint(w);if(!image)return false;raw=LocalWorldSet::native_load(*image);DFStats end{};if(!raw||df_get_stats(raw.get(),&end))return false;auto after=access_paths(raw.get());return after&&path_receipts(*before,*after,end.tick,trace,env);
     }
     static bool chronological_tick(PhysicalExchange& ex,WorldId w,std::vector<Event>& proof,std::vector<VariableProduction>& variable,bool continuous=false,bool local=false,bool nutrition=false,bool rescue=false,bool access=false){
         auto image=ex.adapter_.native_checkpoint(w);auto before=ex.adapter_.inventory(w);
@@ -653,6 +691,15 @@ private:
         auto w=world(r.world);std::vector<ClaimEvent> endpoints;
         const bool empty_at=r.at==TilePosition{};
         if(r.op!=7&&!r.units.empty())return false;
+        // Do not allow an explicit legacy tick/environment dialect to erase
+        // path authority. Reconcile every known path (including tombstones)
+        // against the native predecessor even if this command emits no cells.
+        if(has_path_authority(w)){
+            if(r.op==2||r.op==9||r.op==10||r.op==12||r.op==13||r.op==14||r.op==16||r.op==17||r.op==18||r.op==19||r.op==20||r.op==21)return false;
+            if(r.op==22||r.op==23){auto it=epochs_.lower_bound({w.value,path_base});int previous=0;
+                for(;it!=epochs_.end()&&it->first.first==w.value&&path_epoch_key(it->first.second);++it){int victim=(it->first.second-path_base)/8;if(victim!=previous){if(!access_path_observation(w,victim))return false;previous=victim;}}}
+        }
+
         auto first_epoch=epochs_.lower_bound({r.world,0});
         bool structural_epochs=false;
         for(auto it=first_epoch;it!=epochs_.end()&&it->first.first==r.world;++it)if(it->second.event.kind==8||it->second.event.kind==12){structural_epochs=true;break;}
@@ -718,6 +765,12 @@ private:
         case 20: // continuous native access and direct rescue authority
             if(!r.world||r.a||r.b||r.c||!empty_at||!chronological_tick(*next,w,r.trace,r.variable,true,false,true,true,true))return false;
             break;
+        case 22:
+            if(!r.world||r.a||r.b||r.c||!empty_at||!path_command(*next,w,r.trace,r.variable,false,Environment::heat,{}))return false;
+            break;
+        case 23:
+            if(!r.world||r.a<1||r.a>6||r.b||r.c||!path_command(*next,w,r.trace,r.variable,true,static_cast<Environment>(r.a),r.at))return false;
+            break;
         case 15: { // Explicitly certify complete native geological history before truncation.
             if(!r.world||r.a||r.b||r.c||!empty_at||next->basalt_frontiers_.count(r.world))return false;
             auto image=next->adapter_.native_checkpoint(w);
@@ -743,10 +796,12 @@ private:
         for(const auto& e:r.trace){
             // FE-016 completions remain proof-only; FE-017 endpoints become
             // epochs only after explicit structural authority is selected.
-            if(e.kind>=6&&!(e.kind==12&&(r.op==14||r.op==16||r.op==17||r.op==18||r.op==20))&&!(e.kind==13&&(r.op==17||r.op==18||r.op==19||r.op==20||r.op==21))&&!(e.kind==14&&(r.op==18||r.op==19||r.op==20||r.op==21))&&!(e.kind==15&&(r.op==20||r.op==21))&&
-               (e.kind!=8||(r.op!=10&&r.op!=12&&r.op!=13&&r.op!=14&&r.op!=16&&r.op!=17&&r.op!=18&&r.op!=19&&r.op!=20&&r.op!=21&&!structural_epochs)))continue;
+            if(e.kind>=6&&!(e.kind==12&&(r.op==14||r.op==16||r.op==17||r.op==18||r.op==20||r.op==22))&&!(e.kind==13&&(r.op==17||r.op==18||r.op==19||r.op==20||r.op==21||r.op==22||r.op==23))&&!(e.kind==14&&(r.op==18||r.op==19||r.op==20||r.op==21||r.op==22||r.op==23))&&!(e.kind==15&&(r.op==20||r.op==21||r.op==22||r.op==23))&&!(e.kind==16&&(r.op==22||r.op==23))&&
+               (e.kind!=8||(r.op!=10&&r.op!=12&&r.op!=13&&r.op!=14&&r.op!=16&&r.op!=17&&r.op!=18&&r.op!=19&&r.op!=20&&r.op!=21&&r.op!=22&&r.op!=23&&!structural_epochs)))continue;
             // Negative keys are the disjoint victim-actor namespace.
-            auto& entry=epochs[{r.world,e.kind==15?access_key(e.uid):e.kind==14?-e.uid:e.uid}];if(entry.value==UINT64_MAX)return false;
+            auto& entry=epochs[{r.world,e.kind==16?path_key(e.uid,e.secondary_uid):e.kind==15?access_key(e.uid):e.kind==14?-e.uid:e.uid}];if(entry.value==UINT64_MAX)return false;
+            if(e.kind==16){if(!valid_path(e))return false;if(entry.observed){const auto& p=entry.event;
+                if(p.kind!=16||p.after_state!=e.before_state||p.after_worker!=e.before_worker||p.after_destination!=e.before_destination||(e.before_state&&(p.after_type!=e.before_type||p.recipe!=e.recipe)))return false;}}
             if(e.kind==15){if(!valid_access(e))return false;if(entry.observed){const auto& prev=entry.event;
                 if(prev.kind!=15||prev.after_state!=e.before_state||prev.after_worker!=e.before_worker||prev.after_destination!=e.before_destination||prev.after_type!=e.before_type||(e.before_state&&prev.recipe!=e.recipe))return false;}}
             if(e.kind==14&&entry.observed){
@@ -821,7 +876,17 @@ public:
         if(e.after_state?(job==live->end()||job->second.first!=e.recipe||int(job->second.second.worker)!=e.after_worker||int(job->second.second.tile)!=e.after_destination||int(job->second.second.progress)!=e.after_type):job!=live->end())return std::nullopt;
         return RescueObservation{it->second.value,e};
     }
-    bool step_access(WorldId w){return same_world(w,world(w.value))&&apply({20,w.value,0,0,0,{},{},{},{}});}
+    std::optional<std::vector<int>> access_path_observation(WorldId w,int victim)const{
+        if(!same_world(w,world(w.value))||victim<=0||victim>=((INT32_MIN/4-path_base)/8))return std::nullopt;
+        auto native=state_.adapter_.find(w);if(!native)return std::nullopt;auto live=access_paths(native->native.get());if(!live)return std::nullopt;
+        auto job=live->find(victim);std::vector<int> result=job==live->end()?std::vector<int>{}:job->second.cells;bool observed=false;
+        for(int j=0;j<8;++j){auto it=epochs_.find({w.value,path_key(victim,j)});bool present=j<int(result.size());if(it==epochs_.end()){if(present)return std::nullopt;continue;}
+            const auto& r=it->second.event;observed=true;if(!it->second.observed||!valid_path(r)||r.after_state!=int(present)||(present&&(r.after_type!=int(result.size())||r.after_destination!=result[j]||r.after_worker!=job->second.worker||r.recipe!=job->second.kind)))return std::nullopt;}
+        return observed?std::optional<std::vector<int>>(std::move(result)):std::nullopt;
+    }
+    bool has_path_authority(WorldId w)const{auto it=epochs_.lower_bound({w.value,path_base});return it!=epochs_.end()&&it->first.first==w.value&&path_epoch_key(it->first.second);}
+    bool step_access_path(WorldId w){return same_world(w,world(w.value))&&apply({22,w.value,0,0,0,{},{},{},{}});}
+    bool step_access(WorldId w){return has_path_authority(w)?step_access_path(w):same_world(w,world(w.value))&&apply({20,w.value,0,0,0,{},{},{},{}});}
     bool enroll(WorldId w,int uid){return same_world(w,world(w.value))&&uid>0&&apply({1,w.value,std::uint64_t(uid),0,0,{},{},{},{}});}
     bool step(WorldId w){return same_world(w,world(w.value))&&apply({2,w.value,0,0,0,{},{},{},{}});}
     bool step_structural(WorldId w){return same_world(w,world(w.value))&&apply({10,w.value,0,0,0,{},{},{},{}});}
@@ -853,7 +918,8 @@ public:
         auto it=epochs_.lower_bound({w.value,INT32_MIN});if(it!=epochs_.end()&&it->first.first==w.value&&access_epoch_key(it->first.second))return change_environment_access(w,action,at);
         return apply({19,w.value,static_cast<unsigned>(action),0,0,at,{},{},{}});
     }
-    bool change_environment_access(WorldId w,Environment action,TilePosition at){return same_world(w,world(w.value))&&apply({21,w.value,static_cast<unsigned>(action),0,0,at,{},{},{}});}
+    bool change_environment_access_path(WorldId w,Environment action,TilePosition at){return same_world(w,world(w.value))&&apply({23,w.value,static_cast<unsigned>(action),0,0,at,{},{},{}});}
+    bool change_environment_access(WorldId w,Environment action,TilePosition at){return has_path_authority(w)?change_environment_access_path(w,action,at):same_world(w,world(w.value))&&apply({21,w.value,static_cast<unsigned>(action),0,0,at,{},{},{}});}
     bool rotate(){return apply({8,0,0,0,0,{},{},{},{}});}
     std::optional<ProductionReconciliation> reconcile()const{
         auto p=ProductionExchange::migrate(state_.snapshot());return p?p->reconcile():std::nullopt;

@@ -269,6 +269,7 @@ public:
     Result append_environment_certified(Head expected,WorldId world,UnifiedProductionSession::Environment action,TilePosition at,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){
         return append(expected,[&](ArchivedProductionSession& s){return s.change_environment_certified(world,action,at);},attempt,sink);
     }
+    Result append_access_path(Head expected,WorldId world,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){return append(expected,[&](ArchivedProductionSession& s){return s.step_access_path(world);},attempt,sink);}
     Result append_access(Head expected,WorldId world,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){return append(expected,[&](ArchivedProductionSession& s){return s.step_access(world);},attempt,sink);}
     Result append_rescue(Head expected,WorldId world,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){
         return append(expected,[&](ArchivedProductionSession& s){return s.step_rescue(world);},attempt,sink);

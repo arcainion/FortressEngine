@@ -498,6 +498,8 @@ DF_API int32_t DF_CALL df_enable_concurrent_rescue(DFWorld*);
 typedef struct {uint32_t victim,worker,tile,progress;} DFNativeRescueReservation;
 DF_API int32_t DF_CALL df_copy_rescue_reservations(const DFWorld*,DFNativeRescueReservation* out,int32_t capacity);
 // FE-029: kind 1 emergency, 2 corridor, 3 general (first path tile).
+// FE-031: complete ordered remaining route, query count with null output.
+DF_API int32_t DF_CALL df_copy_access_path(const DFWorld*,int32_t kind,uint32_t victim,int32_t* out,int32_t capacity);
 DF_API int32_t DF_CALL df_copy_access_reservations(const DFWorld*,int32_t kind,DFNativeRescueReservation* out,int32_t capacity);
 DF_API int32_t DF_CALL df_get_concurrent_rescue_count(const DFWorld*,uint32_t*);
 DF_API int32_t DF_CALL df_enable_rescue_pathfinding(DFWorld* world);

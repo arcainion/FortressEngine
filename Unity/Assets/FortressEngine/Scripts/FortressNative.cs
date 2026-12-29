@@ -20,6 +20,7 @@ namespace FortressEngine {
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_enable_concurrent_rescue(IntPtr world);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_get_concurrent_rescue_count(IntPtr world,out uint count);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_copy_rescue_reservations(IntPtr world,[Out] NativeRescueReservation[] rows,int capacity);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_copy_access_path(IntPtr world,int kind,uint victim,[Out] int[] path,int capacity);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_copy_access_reservations(IntPtr world,int kind,[Out] NativeRescueReservation[] rows,int capacity);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_enable_rescue_pathfinding(IntPtr world);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_get_rescue_stats(IntPtr world,out RescueStats stats);
