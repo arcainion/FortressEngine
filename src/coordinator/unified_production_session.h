@@ -375,10 +375,34 @@ private:
                 Event r{tick,uint32_t(trace.size()),16,p?p->kind:q->kind,x>=0?x:y,victim,n,m,int(j<n),int(j<m),j<n?p->worker:0,j<m?q->worker:0,x,y,j};if(trace.size()>=8192||!valid_path(r))return false;trace.push_back(r);}}
         return true;
     }
+    // An already certified route may only advance by removing its first cell.
+    // Check every chronological face transition, not merely the final head.
+    // Fresh admissions have no prior complete geometry; their terminal route
+    // is still certified by the native boundary query.
+    static bool path_transition(const PathMap& before,const PathMap& after,const std::vector<Event>& trace){
+        auto known=before;
+        for(const auto& r:trace){
+            if(r.kind!=15)continue;
+            auto it=known.find(r.uid);
+            if(it==known.end())continue;
+            auto& p=it->second;
+            if(!r.before_state||r.recipe!=p.kind||r.before_worker!=p.worker||p.cells.empty()||r.before_destination!=p.cells.front())return false;
+            if(!r.after_state){known.erase(it);continue;}
+            if(r.after_destination!=r.before_destination){
+                p.cells.erase(p.cells.begin());
+                if(p.cells.empty()||p.cells.front()!=r.after_destination)return false;
+            }
+        }
+        for(const auto& e:known){
+            auto it=after.find(e.first);
+            if(it==after.end()||it->second.kind!=e.second.kind||it->second.worker!=e.second.worker||it->second.cells!=e.second.cells)return false;
+        }
+        return true;
+    }
     static bool path_command(PhysicalExchange& ex,WorldId w,std::vector<Event>& trace,std::vector<VariableProduction>& variable,bool env,Environment action,TilePosition at){
         auto image=ex.adapter_.native_checkpoint(w);if(!image)return false;auto raw=LocalWorldSet::native_load(*image);if(!raw)return false;auto before=access_paths(raw.get());if(!before)return false;
         if(env?!environment(ex,w,action,at,trace,true):!chronological_tick(ex,w,trace,variable,true,false,true,true,true))return false;
-        image=ex.adapter_.native_checkpoint(w);if(!image)return false;raw=LocalWorldSet::native_load(*image);DFStats end{};if(!raw||df_get_stats(raw.get(),&end))return false;auto after=access_paths(raw.get());return after&&path_receipts(*before,*after,end.tick,trace,env);
+        image=ex.adapter_.native_checkpoint(w);if(!image)return false;raw=LocalWorldSet::native_load(*image);DFStats end{};if(!raw||df_get_stats(raw.get(),&end))return false;auto after=access_paths(raw.get());return after&&path_transition(*before,*after,trace)&&path_receipts(*before,*after,end.tick,trace,env);
     }
     static bool chronological_tick(PhysicalExchange& ex,WorldId w,std::vector<Event>& proof,std::vector<VariableProduction>& variable,bool continuous=false,bool local=false,bool nutrition=false,bool rescue=false,bool access=false){
         auto image=ex.adapter_.native_checkpoint(w);auto before=ex.adapter_.inventory(w);

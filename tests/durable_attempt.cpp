@@ -35,6 +35,13 @@ static void setup_chronological(const fs::path& p,const fs::path& prefix){
  auto head=archive_sha256(checkpoint);Archive::Seal g{std::move(checkpoint),std::move(proof),head};CHECK(Archive::verify_genesis(g));
  Store::FileAuthority service(p/"authority");Store store(p/"data",p/"local",service);Store::FileAttempt genesis(p/"genesis");
  CHECK(store.initialize(g,nullptr,&genesis)==Result::committed);
+ if(prefix.filename()=="fe032-mass"){
+  auto h=store.head();CHECK(h&&store.append(*h,[](Archive& a){return a.depart({{159,1},1,{159,1,1},{159,2,1},{6,5,4}});})==Result::committed);
+  h=store.head();CHECK(h&&store.append(*h,[](Archive& a){return a.settle({159,1},TransferStage::arrived);})==Result::committed);
+  h=store.head();CHECK(h&&store.append_geological_certificate(*h,{159,2,1})==Result::committed);
+  h=store.head();CHECK(h&&store.seal(*h)==Result::committed);
+  h=store.head();CHECK(h&&h->checkpoint==archive_sha256(read(prefix.string()+"-next.fpa")));
+ }
 }
 static int action(const fs::path& p,const std::string& op,int stage){
  Store::FileAuthority service(p/"authority");stop_at=static_cast<Store::Stage>(stage);
@@ -44,6 +51,7 @@ static int action(const fs::path& p,const std::string& op,int stage){
   op=="chronological"?store.append_chronological(*h,{145,1,1},nullptr,&receipt):
   op=="certificate"?store.append_geological_certificate(*h,{145,1,1},nullptr,&receipt):
   op=="continuous"?store.append_continuous(*h,{145,1,1},nullptr,&receipt):
+  op=="consolidation-mass"?store.append_consolidation(*h,{159,2,1},nullptr,&receipt):
   op=="consolidation"?store.append_consolidation(*h,{145,1,1},nullptr,&receipt):
   op=="nutrition"?store.append_nutrition(*h,{150,1,1},nullptr,&receipt):
   op=="rescue"?store.append_rescue(*h,{152,1,1},nullptr,&receipt):

@@ -26,9 +26,9 @@ jobs:
         run: cmake -S . -B build -DBUILD_TESTING=ON -DFE_COORDINATOR_QUALIFICATION=ON -DFE_PLATFORM_QUALIFICATION=ON -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG'
       - name: Build selected targets
         id: build
-        run: cmake --build build --target canonical_command_tests persistent_identity_tests deterministic_simulation_tests local_world_adapter_tests physical_exchange_tests production_exchange_tests production_session_tests native_production_trace_tests unified_production_session_tests unified_native_allocation_tests archived_production_session_tests durable_archive_tests environmental_archive_tests hazard_authority_tests durable_attempt_tests structural_item_enthalpy_tests production_recovery_tests item_lifecycle_tests persistence_tests replay_tests scheduling_tests structural_burial_survival_tests fortress_platform_probe --parallel 2
+        run: cmake --build build --target canonical_command_tests persistent_identity_tests deterministic_simulation_tests local_world_adapter_tests physical_exchange_tests production_exchange_tests production_session_tests native_production_trace_tests unified_production_session_tests unified_native_allocation_tests archived_production_session_tests durable_archive_tests environmental_archive_tests hazard_authority_tests durable_attempt_tests structural_item_enthalpy_tests structural_emergency_access_tests structural_corridor_access_tests production_recovery_tests item_lifecycle_tests persistence_tests replay_tests scheduling_tests structural_burial_survival_tests fortress_platform_probe --parallel 2
       - name: Contract and native tests
-        run: ctest --test-dir build --output-on-failure -R '^(fe001_canonical_command|fe002_persistent_identity|fe003_deterministic_simulation|fe004_local_world_adapter|fe005_physical_exchange|fe006_production_exchange|fe007_production_session|fe008_native_production_trace|fe009_unified_production_session|fe009_unified_native_allocation|fe010_archived_production_session|fe011_durable_archive|fe012_environmental_archive|fe013_hazard_authority|fe014_durable_attempt|structural_item_enthalpy_(activation|industry|disaster|basalt|transport|authority|epochs|variable|custody|provenance|environment_fault|geology|geology_split|history_rollover|chronological_production|chronological_split|chronological_rollover|chronological_geology|chronological_combined|continuous_production|continuous_split|continuous_rollover|continuous_claim|continuous_harvest|continuous_variable|continuous_ring|certified_rollover|hazard_reacquire|certified_production|multi_turnover|nutrition_authority|rescue_authority|environment_rescue|access_authority|access_path)|production_recovery|item_lifecycle|persistence|replay|scheduling|structural_burial_survival)_tests$'
+        run: ctest --test-dir build --output-on-failure -R '^(fe001_canonical_command|fe002_persistent_identity|fe003_deterministic_simulation|fe004_local_world_adapter|fe005_physical_exchange|fe006_production_exchange|fe007_production_session|fe008_native_production_trace|fe009_unified_production_session|fe009_unified_native_allocation|fe010_archived_production_session|fe011_durable_archive|fe012_environmental_archive|fe013_hazard_authority|fe014_durable_attempt|structural_item_enthalpy_(activation|industry|disaster|basalt|transport|authority|epochs|variable|custody|provenance|environment_fault|geology|geology_split|history_rollover|chronological_production|chronological_split|chronological_rollover|chronological_geology|chronological_combined|continuous_production|continuous_split|continuous_rollover|continuous_claim|continuous_harvest|continuous_variable|continuous_ring|certified_rollover|hazard_reacquire|certified_production|multi_turnover|nutrition_authority|rescue_authority|environment_rescue|access_authority|access_path|cross_level_path|mass_change)|production_recovery|item_lifecycle|persistence|replay|scheduling|structural_burial_survival)_tests$'
       - name: External archive chain
         run: python3 validation/fe008/archive_chain.py self-test build/fe008-segment-1.fet build/fe008-segment-2.fet
       - name: Independent authenticated archive proof
@@ -61,6 +61,16 @@ jobs:
           python3 validation/fe010/archive_oracle.py build/fe030-access
           python3 validation/fe010/archive_oracle.py build/fe030-hazard
           python3 validation/fe010/archive_oracle.py build/fe031-path
+          python3 validation/fe010/archive_oracle.py build/fe032-cross
+          python3 validation/fe010/archive_oracle.py build/fe032-mass
+      - name: Exhaustive compact consolidation allocation sweep
+        working-directory: build
+        run: ./structural_item_enthalpy_tests mass_change 0 1
+      - name: Compact emergency and corridor path queries
+        working-directory: build
+        run: |
+          ./structural_emergency_access_tests compact
+          ./structural_corridor_access_tests compact
       - name: Independent durable archive oracle
         run: python3 validation/fe011/store_oracle.py build/durable_archive_tests
       - name: Actual writer process exits and external CAS
@@ -68,7 +78,7 @@ jobs:
         run: python3 validation/fe012/process_oracle.py build/environmental_archive_tests
       - name: Persistent client receipt process exits
         if: ${{ !cancelled() && steps.build.conclusion == 'success' }}
-        run: python3 validation/fe014/attempt_oracle.py build/durable_attempt_tests build/fe023-claim build/fe027-nutrition build/fe028-rescue build/fe029-access build/fe030-access build/fe031-path
+        run: python3 validation/fe014/attempt_oracle.py build/durable_attempt_tests build/fe023-claim build/fe027-nutrition build/fe028-rescue build/fe029-access build/fe030-access build/fe031-path build/fe032-mass
       - name: Public ABI and retained historical replay fixtures
         run: ./build/fortress_platform_probe --fixtures validation
   windows:
@@ -91,9 +101,9 @@ jobs:
         run: cmake -S . -B build -G 'Visual Studio 17 2022' -A x64 -DBUILD_TESTING=ON -DFE_COORDINATOR_QUALIFICATION=ON -DFE_PLATFORM_QUALIFICATION=ON '-DCMAKE_CXX_FLAGS_RELEASE=/O1 /DNDEBUG /MD /bigobj'
       - name: Build selected targets
         id: build
-        run: cmake --build build --config Release --target canonical_command_tests persistent_identity_tests deterministic_simulation_tests local_world_adapter_tests physical_exchange_tests production_exchange_tests production_session_tests native_production_trace_tests unified_production_session_tests unified_native_allocation_tests archived_production_session_tests durable_archive_tests environmental_archive_tests hazard_authority_tests durable_attempt_tests structural_item_enthalpy_tests production_recovery_tests item_lifecycle_tests persistence_tests replay_tests scheduling_tests structural_burial_survival_tests fortress_platform_probe --parallel 2
+        run: cmake --build build --config Release --target canonical_command_tests persistent_identity_tests deterministic_simulation_tests local_world_adapter_tests physical_exchange_tests production_exchange_tests production_session_tests native_production_trace_tests unified_production_session_tests unified_native_allocation_tests archived_production_session_tests durable_archive_tests environmental_archive_tests hazard_authority_tests durable_attempt_tests structural_item_enthalpy_tests structural_emergency_access_tests structural_corridor_access_tests production_recovery_tests item_lifecycle_tests persistence_tests replay_tests scheduling_tests structural_burial_survival_tests fortress_platform_probe --parallel 2
       - name: Contract and native tests
-        run: ctest --test-dir build -C Release --output-on-failure -R '^(fe001_canonical_command|fe002_persistent_identity|fe003_deterministic_simulation|fe004_local_world_adapter|fe005_physical_exchange|fe006_production_exchange|fe007_production_session|fe008_native_production_trace|fe009_unified_production_session|fe009_unified_native_allocation|fe010_archived_production_session|fe011_durable_archive|fe012_environmental_archive|fe013_hazard_authority|fe014_durable_attempt|structural_item_enthalpy_(activation|industry|disaster|basalt|transport|authority|epochs|variable|custody|provenance|environment_fault|geology|geology_split|history_rollover|chronological_production|chronological_split|chronological_rollover|chronological_geology|chronological_combined|continuous_production|continuous_split|continuous_rollover|continuous_claim|continuous_harvest|continuous_variable|continuous_ring|certified_rollover|hazard_reacquire|certified_production|multi_turnover|nutrition_authority|rescue_authority|environment_rescue|access_authority|access_path)|production_recovery|item_lifecycle|persistence|replay|scheduling|structural_burial_survival)_tests$'
+        run: ctest --test-dir build -C Release --output-on-failure -R '^(fe001_canonical_command|fe002_persistent_identity|fe003_deterministic_simulation|fe004_local_world_adapter|fe005_physical_exchange|fe006_production_exchange|fe007_production_session|fe008_native_production_trace|fe009_unified_production_session|fe009_unified_native_allocation|fe010_archived_production_session|fe011_durable_archive|fe012_environmental_archive|fe013_hazard_authority|fe014_durable_attempt|structural_item_enthalpy_(activation|industry|disaster|basalt|transport|authority|epochs|variable|custody|provenance|environment_fault|geology|geology_split|history_rollover|chronological_production|chronological_split|chronological_rollover|chronological_geology|chronological_combined|continuous_production|continuous_split|continuous_rollover|continuous_claim|continuous_harvest|continuous_variable|continuous_ring|certified_rollover|hazard_reacquire|certified_production|multi_turnover|nutrition_authority|rescue_authority|environment_rescue|access_authority|access_path|cross_level_path|mass_change)|production_recovery|item_lifecycle|persistence|replay|scheduling|structural_burial_survival)_tests$'
       - name: External archive chain
         run: python validation/fe008/archive_chain.py self-test build/fe008-segment-1.fet build/fe008-segment-2.fet
       - name: Independent authenticated archive proof
@@ -149,6 +159,19 @@ jobs:
           python validation/fe010/archive_oracle.py build/fe030-hazard
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python validation/fe010/archive_oracle.py build/fe031-path
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python validation/fe010/archive_oracle.py build/fe032-cross
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python validation/fe010/archive_oracle.py build/fe032-mass
+      - name: Exhaustive compact consolidation allocation sweep
+        working-directory: build
+        run: ./Release/structural_item_enthalpy_tests.exe mass_change 0 1
+      - name: Compact emergency and corridor path queries
+        working-directory: build
+        run: |
+          ./Release/structural_emergency_access_tests.exe compact
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./Release/structural_corridor_access_tests.exe compact
       - name: Independent durable archive oracle
         run: python validation/fe011/store_oracle.py build/Release/durable_archive_tests.exe
       - name: Actual writer process exits and external CAS
@@ -156,6 +179,6 @@ jobs:
         run: python validation/fe012/process_oracle.py build/Release/environmental_archive_tests.exe
       - name: Persistent client receipt process exits
         if: ${{ !cancelled() && steps.build.conclusion == 'success' }}
-        run: python validation/fe014/attempt_oracle.py build/Release/durable_attempt_tests.exe build/fe023-claim build/fe027-nutrition build/fe028-rescue build/fe029-access build/fe030-access build/fe031-path
+        run: python validation/fe014/attempt_oracle.py build/Release/durable_attempt_tests.exe build/fe023-claim build/fe027-nutrition build/fe028-rescue build/fe029-access build/fe030-access build/fe031-path build/fe032-mass
       - name: Public ABI and retained historical replay fixtures
         run: ./build/Release/fortress_platform_probe.exe --fixtures validation

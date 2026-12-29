@@ -15,10 +15,13 @@ static int access_scenario(bool enabled,bool obstruct,int pop=2){
  std::cout<<"after impact: enabled="<<enabled<<" obstruct="<<obstruct<<" progress="<<n->accessDig.progress<<" victim="<<n->accessDig.victim<<" worker="<<n->accessDig.worker<<" tick="<<n->s.tick<<"\n";
  if(!enabled||obstruct){for(int t=0;t<5;++t)CHECK(!df_step(n,1)&&!n->accessDig.victim&&n->solid(barrier)&&n->burial->buried(1));CHECK(checkpoint(n)&&replay(n,initial));return 0;}
  CHECK(n->accessDig.victim==1&&n->accessDig.worker==2&&n->accessDig.tile==uint32_t(barrier)&&n->accessDig.progress==1);
- CHECK(!df_step(n,3)&&n->accessDig.progress==4);auto cp=snap(n);CHECK(cp[4]==77);World r(df_load(cp.data(),cp.size()),df_destroy);CHECK(r&&snap(r.get())==cp);
+ int32_t path[2]={-7,-7};
+ CHECK(df_copy_access_path(n,1,1,nullptr,0)==1&&df_copy_access_path(n,1,1,path,0)==-1&&path[0]==-7);
+ CHECK(df_copy_access_path(n,1,1,path,2)==1&&path[0]==barrier&&path[1]==-7&&df_copy_access_path(n,2,1,nullptr,0)==0);
+ CHECK(!df_step(n,3)&&n->accessDig.progress==4);auto cp=snap(n);CHECK(cp[4]==77);World r(df_load(cp.data(),cp.size()),df_destroy);CHECK(r&&snap(r.get())==cp&&df_copy_access_path(r.get(),1,1,path,2)==1&&path[0]==barrier);
  auto bad=cp;bad[24]=10;fix_checksum(bad);CHECK(!df_load(bad.data(),bad.size()));bad=cp;bad[16]=1;fix_checksum(bad);CHECK(!df_load(bad.data(),bad.size()));bad=cp;bad[32]=75;fix_checksum(bad);CHECK(!df_load(bad.data(),bad.size()));bad=cp;for(int k=0;k<4;++k)bad[20+k]=uint8_t(uint32_t(n->index(1,1,z))>>(8*k));fix_checksum(bad);CHECK(!df_load(bad.data(),bad.size()));DFCommand cmd{0,103,1,0,0};CHECK(!df_replay(initial.data(),initial.size(),&cmd,1,0));
  // An overhead obstruction placed mid-excavation cancels the reservation, without opening the wall.
- if(pop==2){CHECK(!df_place_wall(n,x+1,y,z+1)&&!df_place_wall(r.get(),x+1,y,z+1));CHECK(!df_step(n,1)&&!df_step(r.get(),1)&&snap(n)==snap(r.get())&&!n->accessDig.victim&&n->solid(barrier));
+ if(pop==2){CHECK(!df_place_wall(n,x+1,y,z+1)&&!df_place_wall(r.get(),x+1,y,z+1));CHECK(!df_step(n,1)&&!df_step(r.get(),1)&&snap(n)==snap(r.get())&&!n->accessDig.victim&&n->solid(barrier)&&df_copy_access_path(n,1,1,nullptr,0)==0);
  CHECK(!df_fluid_excavate(n,x+1,y,z+1)&&!df_fluid_excavate(r.get(),x+1,y,z+1));}
  for(int t=0;t<100&&n->burial->buried(1);++t)CHECK(!df_step(n,1)&&!df_step(r.get(),1)&&snap(n)==snap(r.get())&&!df_audit_logistics(n));
  CHECK(!n->burial->buried(1)&&n->dwarves[0].health&&n->dwarves[1].health&&!n->solid(barrier)&&n->rescueRecovered==1);
@@ -27,4 +30,4 @@ static int access_scenario(bool enabled,bool obstruct,int pop=2){
  CHECK(n->items.size()==1&&n->items[0].uid==1&&n->items[0].state==3&&checkpoint(n)&&replay(n,initial)&&std::all_of(n->dwarves.begin(),n->dwarves.end(),[](const auto& d){return d.health>0;})&&write_extended_fixture(n,initial,pop>2?"emergency_access_512":"emergency_access_recovery"));
  std::cout<<"autonomous access recovery, interruption and exact checkpoint continuation tick="<<n->s.tick<<" pop="<<pop<<" PASS\n";return 0;
 }
-int main(){return access_scenario(false,false)||access_scenario(true,true)||access_scenario(true,false)||access_scenario(true,false,512);}
+int main(int argc,char**){if(argc>1)return access_scenario(true,false);return access_scenario(false,false)||access_scenario(true,true)||access_scenario(true,false)||access_scenario(true,false,512);}

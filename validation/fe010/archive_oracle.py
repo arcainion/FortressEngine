@@ -118,6 +118,21 @@ def path_groups(rows,environment):
             cells=[r[pos] for r in group[:length]];workers={r[workerpos] for r in group[:length]};require(len(set(cells))==length and len(workers)<=1,"path uniqueness/worker")
         if environment and m:require(n==m and all(r[12]==r[13] and r[10]==r[11] for r in group),"environment path mutation")
 
+    # Already known paths can only lose the leading cell per chronological
+    # access advance; cancellation ends the known route lifetime.
+    known={v:(g[0][3],g[0][10],[r[12] for r in g[:g[0][6]]]) for v,g in groups.items() if g[0][6]}
+    for r in rows:
+        if r[2]!=15 or r[5] not in known: continue
+        kind,worker,cells=known[r[5]]
+        require(r[8] and (r[3],r[10],r[12])==(kind,worker,cells[0]),"path face chronology")
+        if not r[9]:
+            del known[r[5]]
+        elif r[13]!=r[12]:
+            cells.pop(0)
+            require(cells and cells[0]==r[13],"path chronological suffix")
+    for v,(kind,worker,cells) in known.items():
+        g=groups[v];require(g[0][7]==len(cells) and all(r[3]==kind and r[11]==worker and r[13]==cell for r,cell in zip(g,cells)),"path terminal suffix")
+
 def epoch_rows(data):
     size,rows=struct.unpack_from("<II",data,96)
     previous = (0,0)
@@ -407,6 +422,36 @@ def main(prefix):
         c=last.read_bytes();z=Path(prefix+"-final.fpt").read_bytes()
         verify(b,z,c,head,digest(c))
         print("FE-017 independent structural epoch and production ancestry PASS segments=3")
+        if prefix.endswith("fe032-cross"):
+            records=[];proof(y,records)
+            require(any(abs(a[13]-b[13])==1024 for _,_,rows in records for a,b in zip(rows,rows[1:]) if a[2]==b[2]==16 and a[5]==b[5] and a[9] and b[9]),"cross-level route edge")
+            recovery=Path(prefix+"-recovery.fpa").read_bytes();recovery_proof=Path(prefix+"-recovery.fpt").read_bytes()
+            verify(c,recovery_proof,recovery,digest(c),digest(recovery))
+            require(epoch_rows(recovery)[(1,-1)][2][14]==1,"cross-level rescue recovery")
+            records=[];proof(recovery_proof,records)
+            # A live route advancing to an unrelated cell must fail even
+            # when the replacement face is otherwise structurally valid.
+            forged=False
+            for op,world,rows in records:
+                if op!=22 or not any(r[2]==16 and r[8] and r[9] for r in rows): continue
+                for i,r in enumerate(rows):
+                    if r[2]==15 and r[8] and r[9] and r[12]!=r[13]:
+                        altered=list(r);altered[13]+=32
+                        bad=list(rows);bad[i]=tuple(altered)
+                        try: path_groups(bad,False)
+                        except ValueError as e: require(str(e)=="path chronological suffix","wrong route advance rejection")
+                        else: raise AssertionError("accepted unrelated route advance")
+                        forged=True;break
+                if forged: break
+            require(forged,"route advance forgery fixture")
+            print("FE-032 cross-level path and recovery PASS")
+        if prefix.endswith("fe032-mass"):
+            before={};after={}
+            require(certified_ledger(checkpoint(b)[-1],before)=={2:0} and before[(2,3)]==3,"imported baseline mass")
+            require(certified_ledger(checkpoint(c)[-1],after)=={2:2} and after[(2,3)]==2,"imported changed mass")
+            records=[];proof(z,records)
+            require(records[0][0]==16 and any(r[2]==9 for r in records[0][2]),"nonempty consolidation")
+            print("FE-032 nonempty consolidation and changed binding mass PASS")
         if prefix.endswith("fe031-path"):
             old=epoch_rows(b);cancelled=epoch_rows(c);first=old[(1,access_key(1))][2][11]
             require(old[(1,path_key(1,1))][2][9]==1 and cancelled[(1,path_key(1,1))][2][9]==0,"second face epoch cancellation")

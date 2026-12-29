@@ -97,7 +97,7 @@ def concurrent(exe, prefix):
     print("FE-024 concurrent distinct producer receipts, one CAS winner, pre-CAS process loss, superseded attribution PASS")
 
 if __name__ == "__main__":
-    if len(sys.argv) in (5,6,7,8) and sys.argv[1]=="--focused":
+    if len(sys.argv) in (5,6,7,8,9) and sys.argv[1]=="--focused":
         exe=pathlib.Path(sys.argv[2]).resolve()
         main(exe)
         chronological(exe,pathlib.Path(sys.argv[3]).resolve(),("nutrition",))
@@ -108,6 +108,8 @@ if __name__ == "__main__":
             chronological(exe,pathlib.Path(sys.argv[6]).resolve(),("access",))
         if len(sys.argv)>=8:
             chronological(exe,pathlib.Path(sys.argv[7]).resolve(),("access-path",))
+        if len(sys.argv)>=9:
+            chronological(exe,pathlib.Path(sys.argv[8]).resolve(),("consolidation-mass",))
         sys.exit(0)
     exe=pathlib.Path(sys.argv[1]).resolve()
     main(exe)
@@ -125,3 +127,6 @@ if __name__ == "__main__":
         chronological(exe,pathlib.Path(sys.argv[6]).resolve(),("access",))
     if len(sys.argv)>=8:
         chronological(exe,pathlib.Path(sys.argv[7]).resolve(),("access-path",))
+
+    if len(sys.argv)>=9:
+        chronological(exe,pathlib.Path(sys.argv[8]).resolve(),("consolidation-mass",))
