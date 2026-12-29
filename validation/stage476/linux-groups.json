@@ -813,6 +813,8 @@
       "structural_item_enthalpy_mass_change_tests",
       "structural_item_enthalpy_access_geometry_tests",
       "structural_item_enthalpy_changing_turnover_tests",
+      "structural_item_enthalpy_mandatory_geometry_tests",
+      "structural_item_enthalpy_bidirectional_geology_tests",
       "structural_emergency_closure_fatal_tests",
       "structural_emergency_closure_dependent_tests",
       "structural_emergency_closure_activation_tests",

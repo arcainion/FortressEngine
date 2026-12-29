@@ -28,7 +28,7 @@ jobs:
         id: build
         run: cmake --build build --target canonical_command_tests persistent_identity_tests deterministic_simulation_tests local_world_adapter_tests physical_exchange_tests production_exchange_tests production_session_tests native_production_trace_tests unified_production_session_tests unified_native_allocation_tests archived_production_session_tests durable_archive_tests environmental_archive_tests hazard_authority_tests durable_attempt_tests structural_item_enthalpy_tests structural_emergency_access_tests structural_corridor_access_tests production_recovery_tests item_lifecycle_tests persistence_tests replay_tests scheduling_tests structural_burial_survival_tests fortress_platform_probe --parallel 2
       - name: Contract and native tests
-        run: ctest --test-dir build --output-on-failure -R '^(fe001_canonical_command|fe002_persistent_identity|fe003_deterministic_simulation|fe004_local_world_adapter|fe005_physical_exchange|fe006_production_exchange|fe007_production_session|fe008_native_production_trace|fe009_unified_production_session|fe009_unified_native_allocation|fe010_archived_production_session|fe011_durable_archive|fe012_environmental_archive|fe013_hazard_authority|fe014_durable_attempt|structural_item_enthalpy_(activation|industry|disaster|basalt|transport|authority|epochs|variable|custody|provenance|environment_fault|geology|geology_split|history_rollover|chronological_production|chronological_split|chronological_rollover|chronological_geology|chronological_combined|continuous_production|continuous_split|continuous_rollover|continuous_claim|continuous_harvest|continuous_variable|continuous_ring|certified_rollover|hazard_reacquire|certified_production|multi_turnover|nutrition_authority|rescue_authority|environment_rescue|access_authority|access_path|cross_level_path|mass_change|access_geometry|changing_turnover)|production_recovery|item_lifecycle|persistence|replay|scheduling|structural_burial_survival)_tests$'
+        run: ctest --test-dir build --output-on-failure -R '^(fe001_canonical_command|fe002_persistent_identity|fe003_deterministic_simulation|fe004_local_world_adapter|fe005_physical_exchange|fe006_production_exchange|fe007_production_session|fe008_native_production_trace|fe009_unified_production_session|fe009_unified_native_allocation|fe010_archived_production_session|fe011_durable_archive|fe012_environmental_archive|fe013_hazard_authority|fe014_durable_attempt|structural_item_enthalpy_(activation|industry|disaster|basalt|transport|authority|epochs|variable|custody|provenance|environment_fault|geology|geology_split|history_rollover|chronological_production|chronological_split|chronological_rollover|chronological_geology|chronological_combined|continuous_production|continuous_split|continuous_rollover|continuous_claim|continuous_harvest|continuous_variable|continuous_ring|certified_rollover|hazard_reacquire|certified_production|multi_turnover|nutrition_authority|rescue_authority|environment_rescue|access_authority|access_path|cross_level_path|mass_change|access_geometry|changing_turnover|mandatory_geometry|bidirectional_geology)|production_recovery|item_lifecycle|persistence|replay|scheduling|structural_burial_survival)_tests$'
       - name: External archive chain
         run: python3 validation/fe008/archive_chain.py self-test build/fe008-segment-1.fet build/fe008-segment-2.fet
       - name: Independent authenticated archive proof
@@ -64,10 +64,14 @@ jobs:
           python3 validation/fe010/archive_oracle.py build/fe032-cross
           python3 validation/fe010/archive_oracle.py build/fe032-mass
           python3 validation/fe010/archive_oracle.py build/fe033-geometry
+          python3 validation/fe010/archive_oracle.py build/fe034-mandatory
+          python3 validation/fe010/archive_oracle.py build/fe034-binding
           python3 validation/fe010/archive_oracle.py build/fe033-scale
       - name: Exhaustive compact consolidation allocation sweep
         working-directory: build
-        run: ./structural_item_enthalpy_tests mass_change 0 1
+        run: |
+          ./structural_item_enthalpy_tests mass_change 0 1
+          ./structural_item_enthalpy_tests mandatory_geometry 0 1
       - name: Compact emergency and corridor path queries
         working-directory: build
         run: |
@@ -80,7 +84,7 @@ jobs:
         run: python3 validation/fe012/process_oracle.py build/environmental_archive_tests
       - name: Persistent client receipt process exits
         if: ${{ !cancelled() && steps.build.conclusion == 'success' }}
-        run: python3 validation/fe014/attempt_oracle.py build/durable_attempt_tests build/fe023-claim build/fe027-nutrition build/fe028-rescue build/fe029-access build/fe030-access build/fe031-path build/fe032-mass build/fe033-geometry
+        run: python3 validation/fe014/attempt_oracle.py build/durable_attempt_tests build/fe023-claim build/fe027-nutrition build/fe028-rescue build/fe029-access build/fe030-access build/fe031-path build/fe032-mass build/fe033-geometry build/fe034-mandatory
       - name: Public ABI and retained historical replay fixtures
         run: ./build/fortress_platform_probe --fixtures validation
   windows:
@@ -105,7 +109,7 @@ jobs:
         id: build
         run: cmake --build build --config Release --target canonical_command_tests persistent_identity_tests deterministic_simulation_tests local_world_adapter_tests physical_exchange_tests production_exchange_tests production_session_tests native_production_trace_tests unified_production_session_tests unified_native_allocation_tests archived_production_session_tests durable_archive_tests environmental_archive_tests hazard_authority_tests durable_attempt_tests structural_item_enthalpy_tests structural_emergency_access_tests structural_corridor_access_tests production_recovery_tests item_lifecycle_tests persistence_tests replay_tests scheduling_tests structural_burial_survival_tests fortress_platform_probe --parallel 2
       - name: Contract and native tests
-        run: ctest --test-dir build -C Release --output-on-failure -R '^(fe001_canonical_command|fe002_persistent_identity|fe003_deterministic_simulation|fe004_local_world_adapter|fe005_physical_exchange|fe006_production_exchange|fe007_production_session|fe008_native_production_trace|fe009_unified_production_session|fe009_unified_native_allocation|fe010_archived_production_session|fe011_durable_archive|fe012_environmental_archive|fe013_hazard_authority|fe014_durable_attempt|structural_item_enthalpy_(activation|industry|disaster|basalt|transport|authority|epochs|variable|custody|provenance|environment_fault|geology|geology_split|history_rollover|chronological_production|chronological_split|chronological_rollover|chronological_geology|chronological_combined|continuous_production|continuous_split|continuous_rollover|continuous_claim|continuous_harvest|continuous_variable|continuous_ring|certified_rollover|hazard_reacquire|certified_production|multi_turnover|nutrition_authority|rescue_authority|environment_rescue|access_authority|access_path|cross_level_path|mass_change|access_geometry|changing_turnover)|production_recovery|item_lifecycle|persistence|replay|scheduling|structural_burial_survival)_tests$'
+        run: ctest --test-dir build -C Release --output-on-failure -R '^(fe001_canonical_command|fe002_persistent_identity|fe003_deterministic_simulation|fe004_local_world_adapter|fe005_physical_exchange|fe006_production_exchange|fe007_production_session|fe008_native_production_trace|fe009_unified_production_session|fe009_unified_native_allocation|fe010_archived_production_session|fe011_durable_archive|fe012_environmental_archive|fe013_hazard_authority|fe014_durable_attempt|structural_item_enthalpy_(activation|industry|disaster|basalt|transport|authority|epochs|variable|custody|provenance|environment_fault|geology|geology_split|history_rollover|chronological_production|chronological_split|chronological_rollover|chronological_geology|chronological_combined|continuous_production|continuous_split|continuous_rollover|continuous_claim|continuous_harvest|continuous_variable|continuous_ring|certified_rollover|hazard_reacquire|certified_production|multi_turnover|nutrition_authority|rescue_authority|environment_rescue|access_authority|access_path|cross_level_path|mass_change|access_geometry|changing_turnover|mandatory_geometry|bidirectional_geology)|production_recovery|item_lifecycle|persistence|replay|scheduling|structural_burial_survival)_tests$'
       - name: External archive chain
         run: python validation/fe008/archive_chain.py self-test build/fe008-segment-1.fet build/fe008-segment-2.fet
       - name: Independent authenticated archive proof
@@ -168,10 +172,17 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python validation/fe010/archive_oracle.py build/fe033-geometry
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python validation/fe010/archive_oracle.py build/fe034-mandatory
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python validation/fe010/archive_oracle.py build/fe034-binding
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python validation/fe010/archive_oracle.py build/fe033-scale
       - name: Exhaustive compact consolidation allocation sweep
         working-directory: build
-        run: ./Release/structural_item_enthalpy_tests.exe mass_change 0 1
+        run: |
+          ./Release/structural_item_enthalpy_tests.exe mass_change 0 1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./Release/structural_item_enthalpy_tests.exe mandatory_geometry 0 1
       - name: Compact emergency and corridor path queries
         working-directory: build
         run: |
@@ -185,6 +196,6 @@ jobs:
         run: python validation/fe012/process_oracle.py build/Release/environmental_archive_tests.exe
       - name: Persistent client receipt process exits
         if: ${{ !cancelled() && steps.build.conclusion == 'success' }}
-        run: python validation/fe014/attempt_oracle.py build/Release/durable_attempt_tests.exe build/fe023-claim build/fe027-nutrition build/fe028-rescue build/fe029-access build/fe030-access build/fe031-path build/fe032-mass build/fe033-geometry
+        run: python validation/fe014/attempt_oracle.py build/Release/durable_attempt_tests.exe build/fe023-claim build/fe027-nutrition build/fe028-rescue build/fe029-access build/fe030-access build/fe031-path build/fe032-mass build/fe033-geometry build/fe034-mandatory
       - name: Public ABI and retained historical replay fixtures
         run: ./build/Release/fortress_platform_probe.exe --fixtures validation

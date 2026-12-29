@@ -67,7 +67,7 @@ private:
             put(b,std::uint32_t(e.output_uid));put(b,e.fresh,1);
         }
         // Op12 alone extends receipt framing; legacy proofs remain byte-identical.
-        if(r.op==12||r.op==13||r.op==14||r.op==16||r.op==17||r.op==18||r.op==20||r.op==22||r.op==24){
+        if(r.op==12||r.op==13||r.op==14||r.op==16||r.op==17||r.op==18||r.op==20||r.op==22||r.op==24||r.op==25){
             put(b,r.variable.size());
             for(const auto& e:r.variable){
                 put(b,e.world.value,8);put(b,e.tick);
@@ -327,7 +327,8 @@ private:
     }
     using AccessMap=std::map<int,std::pair<int,DFNativeRescueReservation>>;
     static int access_key(int victim){return INT32_MIN+victim;}
-    static bool access_epoch_key(int key){return key<INT32_MIN/2;}
+    static constexpr int geometry_key=INT32_MIN;
+    static bool access_epoch_key(int key){return key>geometry_key&&key<INT32_MIN/2;}
     static std::optional<AccessMap> access_inventory(const DFWorld* w){
         AccessMap m;for(int kind=1;kind<=3;++kind){int n=df_copy_access_reservations(w,kind,nullptr,0);if(n<0||n>8)return std::nullopt;
             std::vector<DFNativeRescueReservation> rows(static_cast<std::size_t>(n));if(df_copy_access_reservations(w,kind,rows.data(),n)!=n)return std::nullopt;
@@ -698,6 +699,33 @@ private:
         }
         return ex.audit();
     }
+    // Quiet geological hub edits cannot cancel any native reservation or
+    // change a physical item, energy ledger or geological history.
+    static bool geological_hub(PhysicalExchange& ex,WorldId w,bool add,TilePosition at){
+        if(!ex.basalt_frontiers_.count(w.value))return false;
+        auto image=ex.adapter_.native_checkpoint(w);auto before=ex.adapter_.inventory(w);
+        if(!image||!before||!basalt_provenance_envelope(*image))return false;
+        auto raw=LocalWorldSet::native_load(*image);if(!raw)return false;
+        for(const auto& i:before->items)if(i.worker||i.destination!=-1||(i.state!=0&&i.state!=3))return false;
+        auto quiet=[](DFWorld* n){if(df_copy_rescue_reservations(n,nullptr,0)>0)return false;
+            for(int k=1;k<=3;++k)if(df_copy_access_reservations(n,k,nullptr,0)>0)return false;return true;};
+        if(!quiet(raw.get()))return false;
+        auto energy=observe_coupled_energy(raw.get());auto history=PhysicalExchange::basalt_window(raw.get());DFStats tick{},end{};
+        if(!energy||!history||df_get_stats(raw.get(),&tick))return false;
+        if((add?df_designate_structural_stockpile(raw.get(),at.x,at.y,at.z):df_remove_structural_stockpile(raw.get(),at.x,at.y,at.z)))return false;
+        auto encoded=LocalWorldSet::native_save(raw.get());if(!encoded||*encoded==*image)return false;
+        auto canonical=LocalWorldSet::native_load(*encoded);if(!canonical||!quiet(canonical.get())||df_audit_logistics(canonical.get()))return false;
+        auto final=observe_coupled_energy(canonical.get());auto window=PhysicalExchange::basalt_window(canonical.get());
+        auto tuple=[](const CoupledEnergy& e){return std::tie(e.lattice,e.items,e.total,e.initial_lattice,e.lattice_added,e.lattice_removed,e.item_added,e.item_removed);};
+        auto& entry=ex.adapter_.worlds_.at(w.value);
+        if(!final||tuple(*energy)!=tuple(*final)||!window||history->total!=window->total||history->rows!=window->rows||
+           df_get_stats(canonical.get(),&end)||tick.tick!=end.tick||LocalWorldSet::native_save(canonical.get())!=encoded||!ex.adapter_.reconciled(entry,canonical.get()))return false;
+        entry.native=std::move(canonical);auto after=ex.adapter_.inventory(w);
+        if(!after||before->items.size()!=after->items.size())return false;
+        auto row=[](const DFItem& i){return std::tie(i.id,i.type,i.quantity,i.x,i.y,i.z,i.state,i.worker,i.destination);};
+        for(size_t i=0;i<before->items.size();++i)if(row(before->items[i])!=row(after->items[i]))return false;
+        return ex.audit();
+    }
     static bool cancel_structural(PhysicalExchange& ex,const Token& t,std::vector<Event>& trace){
         auto image=ex.adapter_.native_checkpoint(t.world);auto before=ex.adapter_.inventory(t.world);
         if(!image||!coupled_material_envelope(*image)||!before)return false;
@@ -732,9 +760,13 @@ private:
         // Do not allow an explicit legacy tick/environment dialect to erase
         // path authority. Reconcile every known path (including tombstones)
         // against the native predecessor even if this command emits no cells.
+        // FE-034: promotion is an explicit new dialect, not a change to
+        // historical op24. A zero-event reserved epoch persists even when
+        // every access path has been released or there was no admission.
+        if(has_geometry_authority(w)&&(r.op==22||r.op==25||r.op==6||r.op==7||r.op==11))return false;
         if(has_path_authority(w)){
             if(r.op==2||r.op==9||r.op==10||r.op==12||r.op==13||r.op==14||r.op==16||r.op==17||r.op==18||r.op==19||r.op==20||r.op==21)return false;
-            if(r.op==22||r.op==23||r.op==24){auto it=epochs_.lower_bound({w.value,path_base});int previous=0;
+            if(r.op==22||r.op==23||r.op==24||r.op==25){auto it=epochs_.lower_bound({w.value,path_base});int previous=0;
                 for(;it!=epochs_.end()&&it->first.first==w.value&&path_epoch_key(it->first.second);++it){int victim=(it->first.second-path_base)/8;if(victim!=previous){if(!access_path_observation(w,victim))return false;previous=victim;}}}
         }
 
@@ -806,11 +838,15 @@ private:
         case 22:
             if(!r.world||r.a||r.b||r.c||!empty_at||!path_command(*next,w,r.trace,r.variable,false,Environment::heat,{}))return false;
             break;
+        case 25: // mandatory full admission geometry, atomically promote
         case 24:
             if(!r.world||r.a||r.b||r.c||!empty_at||!path_command(*next,w,r.trace,r.variable,false,Environment::heat,{},true))return false;
             break;
         case 23:
             if(!r.world||r.a<1||r.a>6||r.b||r.c||!path_command(*next,w,r.trace,r.variable,true,static_cast<Environment>(r.a),r.at))return false;
+            break;
+        case 26:
+            if(has_path_authority(w)||!r.world||r.a<1||r.a>2||r.b||r.c||!geological_hub(*next,w,r.a==1,r.at))return false;
             break;
         case 15: { // Explicitly certify complete native geological history before truncation.
             if(!r.world||r.a||r.b||r.c||!empty_at||next->basalt_frontiers_.count(r.world))return false;
@@ -834,11 +870,12 @@ private:
         for(const auto& v:r.variable)event_count+=1+v.inputs.size();
         if(!next->audit()||event_count>event_capacity-events_)return false;
         auto epochs=epochs_;
+        if(r.op==25&&!epochs.emplace(Key{r.world,geometry_key},Epoch{1,Event{},false}).second)return false;
         for(const auto& e:r.trace){
             // FE-016 completions remain proof-only; FE-017 endpoints become
             // epochs only after explicit structural authority is selected.
-            if(e.kind>=6&&!(e.kind==12&&(r.op==14||r.op==16||r.op==17||r.op==18||r.op==20||r.op==22||r.op==24))&&!(e.kind==13&&(r.op==17||r.op==18||r.op==19||r.op==20||r.op==21||r.op==22||r.op==24||r.op==23))&&!(e.kind==14&&(r.op==18||r.op==19||r.op==20||r.op==21||r.op==22||r.op==24||r.op==23))&&!(e.kind==15&&(r.op==20||r.op==21||r.op==22||r.op==24||r.op==23))&&!(e.kind==16&&(r.op==22||r.op==23||r.op==24))&&
-               (e.kind!=8||(r.op!=10&&r.op!=12&&r.op!=13&&r.op!=14&&r.op!=16&&r.op!=17&&r.op!=18&&r.op!=19&&r.op!=20&&r.op!=21&&r.op!=22&&r.op!=24&&r.op!=23&&!structural_epochs)))continue;
+            if(e.kind>=6&&!(e.kind==12&&(r.op==14||r.op==16||r.op==17||r.op==18||r.op==20||r.op==22||r.op==24||r.op==25))&&!(e.kind==13&&(r.op==17||r.op==18||r.op==19||r.op==20||r.op==21||r.op==22||r.op==24||r.op==25||r.op==23))&&!(e.kind==14&&(r.op==18||r.op==19||r.op==20||r.op==21||r.op==22||r.op==24||r.op==25||r.op==23))&&!(e.kind==15&&(r.op==20||r.op==21||r.op==22||r.op==24||r.op==25||r.op==23))&&!(e.kind==16&&(r.op==22||r.op==23||r.op==24||r.op==25))&&
+               (e.kind!=8||(r.op!=10&&r.op!=12&&r.op!=13&&r.op!=14&&r.op!=16&&r.op!=17&&r.op!=18&&r.op!=19&&r.op!=20&&r.op!=21&&r.op!=22&&r.op!=24&&r.op!=25&&r.op!=23&&!structural_epochs)))continue;
             // Negative keys are the disjoint victim-actor namespace.
             auto& entry=epochs[{r.world,e.kind==16?path_key(e.uid,e.secondary_uid):e.kind==15?access_key(e.uid):e.kind==14?-e.uid:e.uid}];if(entry.value==UINT64_MAX)return false;
             if(e.kind==16){if(!valid_path(e))return false;if(entry.observed){const auto& p=entry.event;
@@ -925,10 +962,12 @@ public:
             const auto& r=it->second.event;observed=true;if(!it->second.observed||!valid_path(r)||r.after_state!=int(present)||(present&&(r.after_type!=int(result.size())||r.after_destination!=result[j]||r.after_worker!=job->second.worker||r.recipe!=job->second.kind)))return std::nullopt;}
         return observed?std::optional<std::vector<int>>(std::move(result)):std::nullopt;
     }
-    bool has_path_authority(WorldId w)const{auto it=epochs_.lower_bound({w.value,path_base});return it!=epochs_.end()&&it->first.first==w.value&&path_epoch_key(it->first.second);}
+    bool has_geometry_authority(WorldId w)const{return same_world(w,world(w.value))&&epochs_.count({w.value,geometry_key})!=0;}
+    bool has_path_authority(WorldId w)const{if(has_geometry_authority(w))return true;auto it=epochs_.lower_bound({w.value,path_base});return it!=epochs_.end()&&it->first.first==w.value&&path_epoch_key(it->first.second);}
+    bool promote_access_geometry(WorldId w){return same_world(w,world(w.value))&&apply({25,w.value,0,0,0,{},{},{},{}});}
     bool step_access_geometry(WorldId w){return same_world(w,world(w.value))&&apply({24,w.value,0,0,0,{},{},{},{}});}
     bool step_access_path(WorldId w){return same_world(w,world(w.value))&&apply({22,w.value,0,0,0,{},{},{},{}});}
-    bool step_access(WorldId w){return has_path_authority(w)?step_access_path(w):same_world(w,world(w.value))&&apply({20,w.value,0,0,0,{},{},{},{}});}
+    bool step_access(WorldId w){return has_geometry_authority(w)?step_access_geometry(w):has_path_authority(w)?step_access_path(w):same_world(w,world(w.value))&&apply({20,w.value,0,0,0,{},{},{},{}});}
     bool enroll(WorldId w,int uid){return same_world(w,world(w.value))&&uid>0&&apply({1,w.value,std::uint64_t(uid),0,0,{},{},{},{}});}
     bool step(WorldId w){return same_world(w,world(w.value))&&apply({2,w.value,0,0,0,{},{},{},{}});}
     bool step_structural(WorldId w){return same_world(w,world(w.value))&&apply({10,w.value,0,0,0,{},{},{},{}});}
@@ -936,12 +975,14 @@ public:
     bool step_chronological(WorldId w){return same_world(w,world(w.value))&&apply({13,w.value,0,0,0,{},{},{},{}});}
     bool step_rescue(WorldId w){
         if(!same_world(w,world(w.value)))return false;
+        if(has_geometry_authority(w))return step_access_geometry(w);
         auto it=epochs_.lower_bound({w.value,INT32_MIN});if(it!=epochs_.end()&&it->first.first==w.value&&access_epoch_key(it->first.second))return step_access(w);
         return apply({18,w.value,0,0,0,{},{},{},{}});
     }
     bool step_nutrition(WorldId w){return same_world(w,world(w.value))&&apply({17,w.value,0,0,0,{},{},{},{}});}
     bool step_consolidation(WorldId w){return same_world(w,world(w.value))&&apply({16,w.value,0,0,0,{},{},{},{}});}
     bool step_continuous(WorldId w){return same_world(w,world(w.value))&&apply({14,w.value,0,0,0,{},{},{},{}});}
+    bool edit_geological_hub(WorldId w,bool add,TilePosition at){return same_world(w,world(w.value))&&apply({26,w.value,add?1u:2u,0,0,at,{},{},{}});}
     bool certify_geological_frontier(WorldId w){return same_world(w,world(w.value))&&apply({15,w.value,0,0,0,{},{},{},{}});}
     bool depart(const PhysicalRequest& r){return r.request.scope==state_.scope()&&same_world(r.source,world(r.source.value))&&same_world(r.destination,world(r.destination.value))&&apply({3,r.source.value,r.request.value,r.item,r.destination.value,r.delivery,{},{},{}});}
     bool settle(RequestId r,TransferStage status){return r.scope==state_.scope()&&(status==TransferStage::arrived||status==TransferStage::cancelled)&&apply({status==TransferStage::arrived?4u:5u,0,r.value,0,0,{},{},{},{}});}
@@ -949,6 +990,7 @@ public:
     bool convert(WorldId w,const std::vector<ConversionUnit>& units){try{return same_world(w,world(w.value))&&apply({7,w.value,0,0,0,{},units,{},{}});}catch(...){return false;}}
     bool change_environment(WorldId w,Environment action,TilePosition at){
         if(!same_world(w,world(w.value)))return false;
+        if(has_geometry_authority(w))return change_environment_access_path(w,action,at);
         // Keep op9 byte-compatible on replay and for legacy callers. Once a
         // rescue or nutrition epoch exists, normal edits must maintain it.
         auto it=epochs_.lower_bound({w.value,INT32_MIN});
@@ -957,6 +999,7 @@ public:
     }
     bool change_environment_certified(WorldId w,Environment action,TilePosition at){
         if(!same_world(w,world(w.value)))return false;
+        if(has_geometry_authority(w))return change_environment_access_path(w,action,at);
         auto it=epochs_.lower_bound({w.value,INT32_MIN});if(it!=epochs_.end()&&it->first.first==w.value&&access_epoch_key(it->first.second))return change_environment_access(w,action,at);
         return apply({19,w.value,static_cast<unsigned>(action),0,0,at,{},{},{}});
     }

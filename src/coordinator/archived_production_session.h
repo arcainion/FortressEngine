@@ -59,8 +59,8 @@ public:
             for(std::size_t i=0;i<count;++i){
                 auto world=get(8),uid=get(),epoch=get(8),observed=get(1);
                 if(!world||!uid||!epoch||observed>1)return std::nullopt;
-                const int signed_uid=UnifiedProductionSession::si(uid);const bool rescue=signed_uid<0;const bool access=UnifiedProductionSession::access_epoch_key(signed_uid);const bool path=UnifiedProductionSession::path_epoch_key(signed_uid);const int actor=path?(signed_uid-UnifiedProductionSession::path_base)/8:access?int(int64_t(signed_uid)-INT32_MIN):rescue?-int64_t(signed_uid):0;
-                if(rescue&&(!observed||signed_uid==INT32_MIN))return std::nullopt;
+                const int signed_uid=UnifiedProductionSession::si(uid);const bool rescue=signed_uid<0;const bool access=UnifiedProductionSession::access_epoch_key(signed_uid);const bool path=UnifiedProductionSession::path_epoch_key(signed_uid);const bool marker=signed_uid==UnifiedProductionSession::geometry_key;const int actor=marker?0:path?(signed_uid-UnifiedProductionSession::path_base)/8:access?int(int64_t(signed_uid)-INT32_MIN):rescue?-int64_t(signed_uid):0;
+                if(rescue&&!marker&&!observed)return std::nullopt;
                 UnifiedProductionSession::Key key{world,signed_uid};if(i&&!(prev<key))return std::nullopt;
                 if(!i||prev.first!=world){
                     auto image=s.state_.adapter().native_checkpoint(s.world(world));if(!image)return std::nullopt;
@@ -68,11 +68,12 @@ public:
                     NativeWorld raw(df_load(image->data(),static_cast<std::uint32_t>(image->size())));
                     if(!raw||df_get_economy_stats(raw.get(),&economy)||df_get_stats(raw.get(),&stats)||df_get_config(raw.get(),&cfg)||(!economy.enabled&&!coupled))return std::nullopt;
                 }
-                if(rescue?(!coupled||actor<=0||actor>cfg.dwarves):uid>economy.last_id)return std::nullopt;
+                if(marker?!coupled:rescue?(!coupled||actor<=0||actor>cfg.dwarves):uid>economy.last_id)return std::nullopt;
                 prev=key;
                 DFNativeProductionEvent e{};e.tick=std::uint32_t(get());e.sequence=std::uint32_t(get());
                 for(auto v:{&e.kind,&e.recipe,&e.site,&e.uid,&e.before_type,&e.after_type,&e.before_state,&e.after_state,
                     &e.before_worker,&e.after_worker,&e.before_destination,&e.after_destination,&e.secondary_uid})*v=UnifiedProductionSession::si(get());
+                if(marker){Bytes row,zero;event(row,e);event(zero,DFNativeProductionEvent{});if(observed||epoch!=1||row!=zero)return std::nullopt;s.epochs_.emplace(key,UnifiedProductionSession::Epoch{1,{},false});continue;}
                 if(observed&&(e.uid!=(rescue?actor:signed_uid)||(rescue?e.kind!=(path?16:access?15:14):coupled?(e.kind!=8&&e.kind!=12&&e.kind!=13):(e.kind<1||e.kind>5))||e.sequence>=8192||e.tick>stats.tick))return std::nullopt;
                 if(rescue&&(!(path?(UnifiedProductionSession::valid_path(e)&&UnifiedProductionSession::path_key(e.uid,e.secondary_uid)==signed_uid):access?UnifiedProductionSession::valid_access(e):UnifiedProductionSession::valid_rescue(e))||e.before_worker>cfg.dwarves||e.after_worker>cfg.dwarves||std::uint64_t(e.site)>=std::uint64_t(cfg.width)*cfg.height*cfg.levels||((access||path)&&e.after_state&&uint64_t(e.after_destination)>=uint64_t(cfg.width)*cfg.height*cfg.levels)))return std::nullopt;
                 if(observed&&e.kind==13&&!UnifiedProductionSession::valid_nutrition(e))return std::nullopt;
@@ -127,6 +128,8 @@ public:
     bool step_chronological(WorldId w){return session_.step_chronological(w);}
     auto access_observation(WorldId w,int victim)const{return session_.access_observation(w,victim);}
     auto access_path_observation(WorldId w,int victim)const{return session_.access_path_observation(w,victim);}
+    bool has_geometry_authority(WorldId w)const{return session_.has_geometry_authority(w);}
+    bool promote_access_geometry(WorldId w){return session_.promote_access_geometry(w);}
     bool step_access_geometry(WorldId w){return session_.step_access_geometry(w);}
     bool step_access_path(WorldId w){return session_.step_access_path(w);}
     bool change_environment_access_path(WorldId w,UnifiedProductionSession::Environment action,TilePosition at){return session_.change_environment_access_path(w,action,at);}
@@ -135,6 +138,7 @@ public:
     auto rescue_observation(WorldId w,int victim)const{return session_.rescue_observation(w,victim);}
     bool step_rescue(WorldId w){return session_.step_rescue(w);}
     bool step_nutrition(WorldId w){return session_.step_nutrition(w);}
+    bool edit_geological_hub(WorldId w,bool add,TilePosition at){return session_.edit_geological_hub(w,add,at);}
     bool step_consolidation(WorldId w){return session_.step_consolidation(w);}
     bool step_continuous(WorldId w){return session_.step_continuous(w);}
     bool certify_geological_frontier(WorldId w){return session_.certify_geological_frontier(w);}
