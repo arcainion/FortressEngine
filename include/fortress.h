@@ -373,6 +373,8 @@ DF_API int32_t DF_CALL df_step_coupled_production_trace(DFWorld*,DFNativeProduct
    tuples. Production consumption is still kind 7, merge is still kind 9. */
 // Opt-in local geological consolidation; one merge per eligible worker per tick.
 DF_API int32_t DF_CALL df_step_consolidation_production_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
+// Kind 13: nutrition custody; recipe=consumer, secondary_uid=consumed enthalpy.
+DF_API int32_t DF_CALL df_step_nutrition_production_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 DF_API int32_t DF_CALL df_step_continuous_production_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 /* Cancel an exact recipe at the specified site, with release events. */
 DF_API int32_t DF_CALL df_cancel_production_trace(DFWorld*,int32_t recipe,int32_t x,int32_t y,int32_t z,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);

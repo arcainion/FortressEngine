@@ -325,6 +325,7 @@ static const char* const expectedExports[] = {
     "df_step_consolidation_production_trace",
     "df_step_continuous_production_trace",
     "df_step_coupled_production_trace",
+    "df_step_nutrition_production_trace",
     "df_step_production_trace",
     "df_supply_provision",
     "df_supply_seed",

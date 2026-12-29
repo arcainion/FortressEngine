@@ -71,7 +71,8 @@ public:
                 DFNativeProductionEvent e{};e.tick=std::uint32_t(get());e.sequence=std::uint32_t(get());
                 for(auto v:{&e.kind,&e.recipe,&e.site,&e.uid,&e.before_type,&e.after_type,&e.before_state,&e.after_state,
                     &e.before_worker,&e.after_worker,&e.before_destination,&e.after_destination,&e.secondary_uid})*v=UnifiedProductionSession::si(get());
-                if(observed&&(e.uid!=int(uid)||(coupled?(e.kind!=8&&e.kind!=12):(e.kind<1||e.kind>5))||e.sequence>=8192||e.tick>stats.tick))return std::nullopt;
+                if(observed&&(e.uid!=int(uid)||(coupled?(e.kind!=8&&e.kind!=12&&e.kind!=13):(e.kind<1||e.kind>5))||e.sequence>=8192||e.tick>stats.tick))return std::nullopt;
+                if(observed&&e.kind==13&&!UnifiedProductionSession::valid_nutrition(e))return std::nullopt;
                 if(observed&&e.kind==12){
                     auto tuple=[&](int state,int worker,int dest){return state==1||state==2?worker>0&&dest==e.site:
                         (state==0||state==3||state==4||state==13)&&!worker&&dest==-1;};
@@ -114,12 +115,14 @@ public:
     const std::vector<Record>& records()const noexcept{return session_.records();}
     std::uint64_t generation()const noexcept{return session_.generation();}
     std::optional<Token> claim(std::uint64_t id)const{return session_.claim(id);}
+    std::optional<UnifiedProductionSession::NutritionObservation> nutrition_observation(WorldId w,int uid)const{return session_.nutrition_observation(w,uid);}
     std::optional<ProductionReconciliation> reconcile()const{return session_.reconcile();}
     bool enroll(WorldId w,int uid){return session_.enroll(w,uid);}
     bool step(WorldId w){return session_.step(w);}
     bool step_structural(WorldId w){return session_.step_structural(w);}
     bool step_variable(WorldId w){return session_.step_variable(w);}
     bool step_chronological(WorldId w){return session_.step_chronological(w);}
+    bool step_nutrition(WorldId w){return session_.step_nutrition(w);}
     bool step_consolidation(WorldId w){return session_.step_consolidation(w);}
     bool step_continuous(WorldId w){return session_.step_continuous(w);}
     bool certify_geological_frontier(WorldId w){return session_.certify_geological_frontier(w);}

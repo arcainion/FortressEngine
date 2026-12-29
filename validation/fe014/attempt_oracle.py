@@ -47,9 +47,9 @@ def main(exe):
                     call(exe,"corrupt",p)
     print("FE-014 persistent client receipt PASS append/seal exits=4 immutable conflict/retry and digest corruption PASS")
 
-def chronological(exe, prefix):
+def chronological(exe, prefix, ops=("chronological", "continuous", "certificate", "consolidation")):
     with tempfile.TemporaryDirectory() as tmp:
-        for op in ("chronological", "continuous", "certificate", "consolidation"):
+        for op in ops:
             for stage in (3, 4):
                 p = pathlib.Path(tmp)/f"{op}-{stage}"
                 call(exe, "init-chronological", p, prefix)
@@ -67,7 +67,7 @@ def chronological(exe, prefix):
                 current=(p/"authority"/"head").read_bytes()
                 call(exe,op,p,-1,expected=3)
                 assert (p/"authority"/"head").read_bytes()==current==new[1]
-    print("FE-026 operation 13/14/15/16 actual process exits=8 pre/post CAS, exact attempt retry and immutable conflict PASS")
+    print(f"Durable operations {ops}: actual process exits={2*len(ops)} pre/post CAS, exact attempt retry and immutable conflict PASS")
 
 def concurrent(exe, prefix):
     with tempfile.TemporaryDirectory() as tmp:
@@ -99,7 +99,9 @@ def concurrent(exe, prefix):
 if __name__ == "__main__":
     exe=pathlib.Path(sys.argv[1]).resolve()
     main(exe)
-    if len(sys.argv)==3:
+    if len(sys.argv)>=3:
         prefix=pathlib.Path(sys.argv[2]).resolve()
         chronological(exe,prefix)
         concurrent(exe,prefix)
+    if len(sys.argv)==4:
+        chronological(exe,pathlib.Path(sys.argv[3]).resolve(),("nutrition",))

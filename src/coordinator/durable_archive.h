@@ -266,6 +266,9 @@ public:
     Result append_geological_certificate(Head expected,WorldId world,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){
         return append(expected,[&](ArchivedProductionSession& s){return s.certify_geological_frontier(world);},attempt,sink);
     }
+    Result append_nutrition(Head expected,WorldId world,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){
+        return append(expected,[&](ArchivedProductionSession& s){return s.step_nutrition(world);},attempt,sink);
+    }
     Result append_consolidation(Head expected,WorldId world,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){
         return append(expected,[&](ArchivedProductionSession& s){return s.step_consolidation(world);},attempt,sink);
     }

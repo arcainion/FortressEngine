@@ -17,6 +17,7 @@ public:
                 std::tie(t.item,t.epoch,t.uid,t.recipe,t.site,t.state,t.worker,t.destination);
         }
     };
+    struct NutritionObservation {std::uint64_t epoch{};Event event{};};
     // Replayable environmental interventions; the subsequent native tick owns
     // any reservation release/reacquisition and emits authoritative receipts.
     enum class Environment : unsigned {heat=1,cool=2,water=3,drain=4,magma=5,drain_magma=6};
@@ -65,7 +66,7 @@ private:
             put(b,std::uint32_t(e.output_uid));put(b,e.fresh,1);
         }
         // Op12 alone extends receipt framing; legacy proofs remain byte-identical.
-        if(r.op==12||r.op==13||r.op==14||r.op==16){
+        if(r.op==12||r.op==13||r.op==14||r.op==16||r.op==17){
             put(b,r.variable.size());
             for(const auto& e:r.variable){
                 put(b,e.world.value,8);put(b,e.tick);
@@ -296,7 +297,17 @@ private:
     }
     // FE-022 op13: process geological and production rows at event time.
     // The native ring is an independent exact receipt for each merge.
-    static bool chronological_tick(PhysicalExchange& ex,WorldId w,std::vector<Event>& proof,std::vector<VariableProduction>& variable,bool continuous=false,bool local=false){
+    static bool valid_nutrition(const Event& r){
+        if(r.kind!=13||r.recipe<=0||r.site<0||r.uid<=0||r.before_type<9||r.before_type>11||r.before_type!=r.after_type)return false;
+        auto tuple=[&](int state,int worker,int dest){return state==9?worker==r.recipe&&(dest==-1||dest==r.site):
+            (state==0||state==3||state==4)&&!worker&&dest==-1;};
+        const int a=r.before_state,b=r.after_state;
+        return tuple(a,r.before_worker,r.before_destination)&&tuple(b,r.after_worker,r.after_destination)&&
+            (((a==0||a==3)&&(b==9||b==4))||(a==9&&(b==0||b==3||b==4)))&&
+            (b==9?(r.after_destination==(a==3?r.site:-1)):true)&&
+            (b==4?r.secondary_uid>=0&&r.secondary_uid<=int(coupled_enthalpy_max):r.secondary_uid==0);
+    }
+    static bool chronological_tick(PhysicalExchange& ex,WorldId w,std::vector<Event>& proof,std::vector<VariableProduction>& variable,bool continuous=false,bool local=false,bool nutrition=false){
         auto image=ex.adapter_.native_checkpoint(w);auto before=ex.adapter_.inventory(w);
         if(!image||!basalt_provenance_envelope(*image)||!before||!before->stable_item_ids)return false;
         auto raw=LocalWorldSet::native_load(*image);DFStats start{},end{};DFEconomyStats econ{};DFConfig cfg{};
@@ -311,12 +322,12 @@ private:
         std::map<int,DFItem> live;std::map<int,std::uint32_t> mass;
         for(const auto& a:before->items){std::uint32_t m=0;if(df_get_basalt_units(raw.get(),a.id,&m))return false;live.emplace(a.id,a);mass.emplace(a.id,m);}
         std::vector<Event> rows(8192);int n=-1;
-        if((local?df_step_consolidation_production_trace(raw.get(),rows.data(),8192,&n):continuous?df_step_continuous_production_trace(raw.get(),rows.data(),8192,&n):df_step_coupled_production_trace(raw.get(),rows.data(),8192,&n))||n<0||n>8192)return false;
+        if((nutrition?df_step_nutrition_production_trace(raw.get(),rows.data(),8192,&n):local?df_step_consolidation_production_trace(raw.get(),rows.data(),8192,&n):continuous?df_step_continuous_production_trace(raw.get(),rows.data(),8192,&n):df_step_coupled_production_trace(raw.get(),rows.data(),8192,&n))||n<0||n>8192)return false;
         rows.resize(std::size_t(n));
         auto final=observe_coupled_energy(raw.get());auto now=PhysicalExchange::basalt_window(raw.get());
         std::uint64_t h=0,a=0,i=0,e=0;
         auto encoded=LocalWorldSet::native_save(raw.get());auto& entry=ex.adapter_.worlds_.at(w.value);
-        if(!final||final->total!=energy->total||!now||!encoded||!basalt_provenance_envelope(*encoded)||
+        if(!final||(!nutrition&&final->total!=energy->total)||!now||!encoded||!basalt_provenance_envelope(*encoded)||
            df_audit_logistics(raw.get())||!ex.adapter_.reconciled(entry,raw.get())||df_get_stats(raw.get(),&end)||end.tick!=start.tick+1||
            df_get_basalt_recovery_stats(raw.get(),&h,&a)||df_get_basalt_custody_stats(raw.get(),&i,&e)||h<harvested||i!=im||e!=exp)return false;
         auto delta=PhysicalExchange::basalt_delta(*old,*now);if(!delta)return false;
@@ -342,16 +353,28 @@ private:
         };
         auto emit=[&](Event r){if(proof.size()>=8192)return false;r.sequence=std::uint32_t(proof.size());proof.push_back(r);return true;};
         auto valid=[&](const Event& r,size_t k){return r.sequence==k&&r.tick==end.tick&&r.site>=0&&std::uint64_t(r.site)<tiles;};
-        std::uint64_t recovered=0,recovered_energy=0;size_t merged=0;
+        std::uint64_t recovered=0,recovered_energy=0,consumed_energy=0;size_t merged=0;
         std::set<int> custody_touched;
         auto active_claim=[](int state){return state==1||state==2;};
-        auto custody=[](int state){return state==1||state==2||state==13;};
+        auto custody=[&](int state){return state==1||state==2||state==13||(nutrition&&state==9);};
         auto tuple=[&](int state,int worker,int destination,int site){
             return active_claim(state)?worker>0&&worker<=cfg.dwarves&&destination==site:
                 (state==0||state==3||state==4||state==13)&&!worker&&destination==-1;
         };
         for(size_t k=0;k<rows.size();){
             const auto r=rows[k];if(!valid(r,k++)||!emit(r))return false;
+            if(r.kind==13){
+                if(!nutrition||!valid_nutrition(r)||r.recipe>cfg.dwarves)return false;
+                auto v=live.find(r.uid);
+                if(v==live.end()||v->second.type!=r.before_type||v->second.state!=r.before_state||
+                   v->second.worker!=r.before_worker||v->second.destination!=r.before_destination||mass.at(r.uid))return false;
+                custody_touched.insert(r.uid);
+                if(r.after_state==4){
+                    if(ProductionExchange::tracked(ex,w,r.uid))return false;
+                    consumed_energy+=std::uint32_t(r.secondary_uid);live.erase(v);
+                }else{v->second.state=r.after_state;v->second.worker=r.after_worker;v->second.destination=r.after_destination;}
+                continue;
+            }
             if(r.kind==12){
                 if(!continuous||r.recipe||r.secondary_uid||r.uid<=0||r.before_type!=r.after_type||
                    !tuple(r.before_state,r.before_worker,r.before_destination,r.site)||
@@ -426,6 +449,7 @@ private:
                 v.output=adopt(live.at(r.uid));if(!v.output)return false;variable.push_back(std::move(v));
             }
         }
+        if(nutrition&&(energy->total<consumed_energy||final->total!=energy->total-consumed_energy||final->item_removed<energy->item_removed||final->item_removed-energy->item_removed<consumed_energy))return false;
         if(merged!=delta->size()||recovered!=h-harvested||final->item_added<energy->item_added||final->item_added-energy->item_added<recovered_energy||
            final->lattice_removed<energy->lattice_removed||final->lattice_removed-energy->lattice_removed<recovered_energy)return false;
         for(const auto& m:mass){std::uint32_t observed=0;if(df_get_basalt_units(raw.get(),m.first,&observed)||observed!=m.second)return false;}
@@ -589,6 +613,9 @@ private:
         case 16: // local consolidation with exact continuous custody
             if(!r.world||r.a||r.b||r.c||!empty_at||!chronological_tick(*next,w,r.trace,r.variable,true,true))return false;
             break;
+        case 17: // exact native nutrition plus continuous structural custody
+            if(!r.world||r.a||r.b||r.c||!empty_at||!chronological_tick(*next,w,r.trace,r.variable,true,false,true))return false;
+            break;
         case 15: { // Explicitly certify complete native geological history before truncation.
             if(!r.world||r.a||r.b||r.c||!empty_at||next->basalt_frontiers_.count(r.world))return false;
             auto image=next->adapter_.native_checkpoint(w);
@@ -614,8 +641,8 @@ private:
         for(const auto& e:r.trace){
             // FE-016 completions remain proof-only; FE-017 endpoints become
             // epochs only after explicit structural authority is selected.
-            if(e.kind>=6&&!(e.kind==12&&(r.op==14||r.op==16))&&
-               (e.kind!=8||(r.op!=10&&r.op!=12&&r.op!=13&&r.op!=14&&r.op!=16&&!structural_epochs)))continue;
+            if(e.kind>=6&&!(e.kind==12&&(r.op==14||r.op==16||r.op==17))&&!(e.kind==13&&r.op==17)&&
+               (e.kind!=8||(r.op!=10&&r.op!=12&&r.op!=13&&r.op!=14&&r.op!=16&&r.op!=17&&!structural_epochs)))continue;
             auto& entry=epochs[{r.world,e.uid}];if(entry.value==UINT64_MAX)return false;
             ++entry.value;entry.event=e;entry.observed=true;
         }
@@ -656,11 +683,21 @@ public:
         if(!p||p->state!=r.after_state||p->worker!=r.after_worker||p->destination!=r.after_destination)return std::nullopt;
         return Token{i->owner,id,e->second.value,i->uid,r.recipe,structural?r.after_destination:r.site,r.after_state,r.after_worker,r.after_destination};
     }
+    // Food is not exchange-enrolled. Expose its certified local UID epoch
+    // only while the current native inventory still agrees with the receipt.
+    std::optional<NutritionObservation> nutrition_observation(WorldId w,int uid)const{
+        if(!same_world(w,world(w.value))||uid<=0)return std::nullopt;
+        auto it=epochs_.find({w.value,uid});if(it==epochs_.end()||!it->second.observed||it->second.event.kind!=13)return std::nullopt;
+        const auto& r=it->second.event;auto observed=state_.observed(w,uid);
+        if(r.after_state==4?bool(observed):(!observed||observed->state!=r.after_state||observed->worker!=r.after_worker||observed->destination!=r.after_destination))return std::nullopt;
+        return NutritionObservation{it->second.value,r};
+    }
     bool enroll(WorldId w,int uid){return same_world(w,world(w.value))&&uid>0&&apply({1,w.value,std::uint64_t(uid),0,0,{},{},{},{}});}
     bool step(WorldId w){return same_world(w,world(w.value))&&apply({2,w.value,0,0,0,{},{},{},{}});}
     bool step_structural(WorldId w){return same_world(w,world(w.value))&&apply({10,w.value,0,0,0,{},{},{},{}});}
     bool step_variable(WorldId w){return same_world(w,world(w.value))&&apply({12,w.value,0,0,0,{},{},{},{},{}});}
     bool step_chronological(WorldId w){return same_world(w,world(w.value))&&apply({13,w.value,0,0,0,{},{},{},{}});}
+    bool step_nutrition(WorldId w){return same_world(w,world(w.value))&&apply({17,w.value,0,0,0,{},{},{},{}});}
     bool step_consolidation(WorldId w){return same_world(w,world(w.value))&&apply({16,w.value,0,0,0,{},{},{},{}});}
     bool step_continuous(WorldId w){return same_world(w,world(w.value))&&apply({14,w.value,0,0,0,{},{},{},{}});}
     bool certify_geological_frontier(WorldId w){return same_world(w,world(w.value))&&apply({15,w.value,0,0,0,{},{},{},{}});}
