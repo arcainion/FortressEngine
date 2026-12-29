@@ -46,6 +46,7 @@ static int action(const fs::path& p,const std::string& op,int stage){
   op=="continuous"?store.append_continuous(*h,{145,1,1},nullptr,&receipt):
   op=="consolidation"?store.append_consolidation(*h,{145,1,1},nullptr,&receipt):
   op=="nutrition"?store.append_nutrition(*h,{150,1,1},nullptr,&receipt):
+  op=="rescue"?store.append_rescue(*h,{152,1,1},nullptr,&receipt):
   store.append(*h,[](Archive& a){return a.change_environment(source(),Env::heat,{4,4,1});},nullptr,&receipt);
  return r==Result::committed?0:3;
 }

@@ -1,13 +1,5 @@
 name: Stage502 bounded occupied stair transaction
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'validation/stage502/**'
-      - 'tests/large_world_terrain_commit_profile.cpp'
-      - '.github/workflows/stage502-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

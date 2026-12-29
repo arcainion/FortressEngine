@@ -1,13 +1,5 @@
 name: Stage587 experimental shared staging handover
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'validation/stage587/**'
-      - 'validation/stage584/qualification.cpp'
-      - '.github/workflows/stage587-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

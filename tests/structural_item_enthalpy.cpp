@@ -774,6 +774,74 @@ static int item_nutrition_authority(size_t shard=0,size_t shards=1){
  std::cout<<"FE-027 native nutritional acquisition, archive restoration, consumption, hazard reacquisition and enthalpy reconciliation PASS"<<std::endl;return 0;
 }
 
+// FE-028: one victim actor and food item share numeric ID 1, but
+// their authoritative epochs are independent. Initial disaster state
+// is staged; all reservation mutations and recovery are scheduler work.
+static int item_rescue_authority(size_t shard=0,size_t shards=1){
+ using namespace fortress::coordinator;using Archive=ArchivedProductionSession;
+ DFConfig cfg{16,16,8,3,42};World w(df_create(&cfg),df_destroy);CHECK(w&&item_modes(w.get()));auto n=w.get();
+ CHECK(!df_enable_basalt_recovery(n)&&!df_enable_basalt_logistics(n)&&!df_enable_basalt_provenance(n)&&!df_enable_structural_nutrition(n)&&!df_enable_structural_nutrition_reservations(n));
+ CHECK(n->concurrentRescue&&n->persistentRescue);
+ CHECK(!df_place_wall(n,7,7,4)&&!df_designate_structural_workshop(n,4,9,5,4));
+ stage(n,0,7,7,4);stage(n,1,6,7,4);stage(n,2,10,7,4);const int target=n->index(7,7,4);
+ CHECK(n->burial->bury(1,uint32_t(target),true)&&n->solid(target));n->structural_index();
+ CHECK(!df_supply_structural_item(n,10,6,7,4));n->items[0].state=9;n->items[0].worker=2;n->nutrition[1]=0;
+ n->looseItems.erase(0);n->material_erase(10,0);CHECK(checkpoint(n));auto before=snap(n);
+ World probe(df_load(before.data(),before.size()),df_destroy);CHECK(probe);
+ DFNativeProductionEvent rows[32]{};int count=123;
+ CHECK(df_step_rescue_production_trace(probe.get(),nullptr,0,&count)==-2&&count==123&&snap(probe.get())==before);
+ CHECK(!df_step_rescue_production_trace(probe.get(),rows,32,&count));
+ std::cout<<"FE-028 first rows="<<count;for(int k=0;k<count;++k)std::cout<<" "<<rows[k].kind<<":"<<rows[k].uid<<":"<<rows[k].before_state<<"->"<<rows[k].after_state<<":"<<rows[k].after_worker;std::cout<<std::endl;
+ CHECK(count==2&&rows[0].kind==13&&rows[0].before_state==9&&rows[0].after_state==0&&rows[1].kind==14&&rows[1].uid==1&&rows[1].before_state==0&&rows[1].after_state==1&&rows[1].after_worker==2);
+ DFNativeRescueReservation rq{};CHECK(df_copy_rescue_reservations(probe.get(),&rq,1)==1&&rq.victim==1&&rq.worker==2&&rq.tile==uint32_t(target)&&rq.progress==1);
+ PhysicalExchange ex(152,42);auto id=ex.import_new(before);CHECK(id);auto p=ProductionExchange::migrate(ex.snapshot());CHECK(p);auto ps=ProductionSession::migrate(p->snapshot());CHECK(ps);auto us=UnifiedProductionSession::migrate(ps->snapshot());CHECK(us);
+ auto g=Archive::genesis(us->snapshot());CHECK(g);auto ar=Archive::open(g->checkpoint,g->head);CHECK(ar);
+#ifdef FE019_BASALT_FAULT_SWEEP
+ auto initial=ar->tail();auto start=fault::calls;
+#endif
+ CHECK(ar->step_rescue(*id));
+#ifdef FE019_BASALT_FAULT_SWEEP
+ auto allocations=fault::calls-start;auto committed=ar->tail();size_t rejected=0,recoveredFaults=0;
+ CHECK(shards&&shard<shards);
+ for(size_t j=shard;j<allocations;j+=shards){auto c=Archive::open(g->checkpoint,g->head);CHECK(c);fault::fired=false;fault::countdown=j;bool ok=c->step_rescue(*id);fault::countdown=SIZE_MAX;CHECK(fault::fired);
+  if(!ok){++rejected;CHECK(c->tail()==initial&&c->step_rescue(*id));}else ++recoveredFaults;CHECK(c->tail()==committed);}
+ CHECK(rejected+recoveredFaults>0);std::cout<<"FE-028 rescue acquisition allocation points="<<allocations<<" rejected="<<rejected<<" recovered="<<recoveredFaults<<" PASS"<<std::endl;
+#endif
+ CHECK(ar->exchange().adapter().native_checkpoint(*id)==std::optional<std::vector<uint8_t>>(snap(probe.get())));
+ auto seal=ar->seal();CHECK(seal&&Archive::verify_link(g->checkpoint,g->head,*seal));ar=Archive::open(seal->checkpoint,seal->head);CHECK(ar);
+ auto rescue=ar->rescue_observation(*id,1),food=ar->nutrition_observation(*id,1);
+ CHECK(rescue&&food&&rescue->epoch==1&&food->epoch==1&&rescue->event.kind==14&&food->event.kind==13);
+ unsigned advances=0;bool recovered=false;
+ for(int t=0;t<25&&!recovered;++t){
+  CHECK(!df_step_rescue_production_trace(probe.get(),rows,32,&count)&&ar->step_rescue(*id));
+  CHECK(ar->exchange().adapter().native_checkpoint(*id)==std::optional<std::vector<uint8_t>>(snap(probe.get())));
+  for(int k=0;k<count;++k)if(rows[k].kind==14){if(rows[k].after_state==1)++advances;else{CHECK(rows[k].secondary_uid==1&&rows[k].before_worker==2);recovered=true;}}
+ }
+ CHECK(recovered&&advances>0&&!probe->burial->buried(1)&&probe->dwarves[0].health>0&&df_copy_rescue_reservations(probe.get(),nullptr,0)==0);
+ auto end=ar->seal();CHECK(end&&Archive::verify_link(seal->checkpoint,seal->head,*end));ar=Archive::open(end->checkpoint,end->head);CHECK(ar);
+ rescue=ar->rescue_observation(*id,1);food=ar->nutrition_observation(*id,1);CHECK(rescue&&food&&rescue->epoch==advances+2&&rescue->event.secondary_uid==1&&food->epoch==1);
+ auto write=[](const char* path,const std::vector<uint8_t>& data){std::ofstream f(path,std::ios::binary);f.write(reinterpret_cast<const char*>(data.data()),data.size());return bool(f);};
+ CHECK(write("fe028-rescue-genesis.fpa",g->checkpoint)&&write("fe028-rescue-genesis.fep",g->proof)&&write("fe028-rescue-next.fpa",seal->checkpoint)&&write("fe028-rescue-next.fpt",seal->proof)&&write("fe028-rescue-final.fpa",end->checkpoint)&&write("fe028-rescue-final.fpt",end->proof));
+ std::cout<<"FE-028 rescue acquisition, progress, completion, nutrition UID namespace, archive restoration PASS epoch="<<rescue->epoch<<std::endl;
+ // Real scheduler replacement from a staged prior rescue job. Heat is
+ // introduced before staging the reservation, so the tick owns release.
+ World hazard(df_load(before.data(),before.size()),df_destroy);CHECK(hazard);auto hn=hazard.get();
+ hn->release_nutrition(1);stage(hn,2,8,7,4);hn->structural_index();
+ for(int k=0;k<8;++k)CHECK(!df_add_heat(hn,6,7,4));
+ CHECK(hn->unsafe_heat(hn->index(6,7,4))&&!hn->unsafe_heat(hn->index(8,7,4)));
+ CHECK(hn->rescueJobs.reserve({1,2,uint32_t(target),1})&&checkpoint(hn));auto hazardous=snap(hn);
+ CHECK(!df_step_rescue_production_trace(hn,rows,32,&count));
+ std::vector<DFNativeProductionEvent> replacements;for(int k=0;k<count;++k)if(rows[k].kind==14)replacements.push_back(rows[k]);
+ CHECK(replacements.size()==2&&replacements[0].before_state==1&&replacements[0].after_state==0&&replacements[0].before_worker==2&&!replacements[0].secondary_uid&&replacements[1].before_state==0&&replacements[1].after_state==1&&replacements[1].after_worker==3);
+ PhysicalExchange hx(153,42);auto hid=hx.import_new(hazardous);CHECK(hid);auto hp=ProductionExchange::migrate(hx.snapshot());CHECK(hp);auto hs=ProductionSession::migrate(hp->snapshot());CHECK(hs);auto hu=UnifiedProductionSession::migrate(hs->snapshot());CHECK(hu);
+ auto hg=Archive::genesis(hu->snapshot());CHECK(hg);auto ha=Archive::open(hg->checkpoint,hg->head);CHECK(ha&&ha->step_rescue(*hid));
+ CHECK(ha->exchange().adapter().native_checkpoint(*hid)==std::optional<std::vector<uint8_t>>(snap(hn)));
+ auto hf=ha->seal();CHECK(hf&&Archive::verify_link(hg->checkpoint,hg->head,*hf));ha=Archive::open(hf->checkpoint,hf->head);CHECK(ha);
+ auto replaced=ha->rescue_observation(*hid,1);CHECK(replaced&&replaced->epoch==2&&replaced->event.after_worker==3);
+ CHECK(write("fe028-rescue-hazard-genesis.fpa",hg->checkpoint)&&write("fe028-rescue-hazard-genesis.fep",hg->proof)&&write("fe028-rescue-hazard-next.fpa",hf->checkpoint)&&write("fe028-rescue-hazard-next.fpt",hf->proof));
+ std::cout<<"FE-028 same-tick hazardous rescuer release and replacement PASS"<<std::endl;return 0;
+}
+
 // FE-026: initial physical fragments are staged, but all post-certificate
 // merges are native scheduler ticks under the coordinator's new dialect.
 static int item_multi_turnover(){
@@ -924,6 +992,6 @@ static int item_environment_fault(){
  std::cout<<"FE-020 coupled environmental release PASS\n";return 0;
 }
 #ifndef FE_STRUCTURAL_ITEM_NO_MAIN
-int main(int argc,char** argv){using fortress::coordinator::energy_balance;CHECK(energy_balance(UINT64_MAX,5,5,UINT64_MAX)&&!energy_balance(UINT64_MAX,6,5,0)&&!energy_balance(0,0,1,UINT64_MAX)&&energy_balance(6,0,5,1)&&!fortress::coordinator::observe_coupled_energy(nullptr));std::string m=argc>1?argv[1]:"activation";return m=="activation"?item_activation():m=="industry"?item_industry():m=="disaster"?item_disaster():m=="basalt"?item_basalt():m=="transport"?item_transport():m=="authority"?item_authority():m=="epochs"?item_epochs():m=="variable"?item_variable():m=="custody"?item_basalt_custody():m=="provenance"?item_basalt_production():m=="environment_fault"?item_environment_fault():m=="geology"?item_geological(false,argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1):m=="geology_split"?item_geological(true):m=="history_rollover"?item_history_rollover():m=="chronological_production"?item_basalt_production(true):m=="chronological_split"?item_geological(true,0,1,true):m=="chronological_rollover"?item_history_rollover(true):m=="chronological_geology"?item_geological(false,argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1,true):m=="chronological_combined"?item_chronological_combined():m=="continuous_production"?item_basalt_production(2):m=="continuous_split"?item_geological(true,0,1,2):m=="continuous_rollover"?item_history_rollover(2):m=="continuous_claim"?item_continuous_claim():m=="continuous_harvest"?item_continuous_harvest():m=="continuous_variable"?item_variable(true):m=="continuous_ring"?item_continuous_ring():m=="certified_rollover"?item_history_rollover(3):m=="hazard_reacquire"?item_hazard_reacquire():m=="certified_production"?item_basalt_production(3,argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1):m=="multi_turnover"?item_multi_turnover():m=="nutrition_authority"?item_nutrition_authority(argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1):1;}
+int main(int argc,char** argv){using fortress::coordinator::energy_balance;CHECK(energy_balance(UINT64_MAX,5,5,UINT64_MAX)&&!energy_balance(UINT64_MAX,6,5,0)&&!energy_balance(0,0,1,UINT64_MAX)&&energy_balance(6,0,5,1)&&!fortress::coordinator::observe_coupled_energy(nullptr));std::string m=argc>1?argv[1]:"activation";return m=="activation"?item_activation():m=="industry"?item_industry():m=="disaster"?item_disaster():m=="basalt"?item_basalt():m=="transport"?item_transport():m=="authority"?item_authority():m=="epochs"?item_epochs():m=="variable"?item_variable():m=="custody"?item_basalt_custody():m=="provenance"?item_basalt_production():m=="environment_fault"?item_environment_fault():m=="geology"?item_geological(false,argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1):m=="geology_split"?item_geological(true):m=="history_rollover"?item_history_rollover():m=="chronological_production"?item_basalt_production(true):m=="chronological_split"?item_geological(true,0,1,true):m=="chronological_rollover"?item_history_rollover(true):m=="chronological_geology"?item_geological(false,argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1,true):m=="chronological_combined"?item_chronological_combined():m=="continuous_production"?item_basalt_production(2):m=="continuous_split"?item_geological(true,0,1,2):m=="continuous_rollover"?item_history_rollover(2):m=="continuous_claim"?item_continuous_claim():m=="continuous_harvest"?item_continuous_harvest():m=="continuous_variable"?item_variable(true):m=="continuous_ring"?item_continuous_ring():m=="certified_rollover"?item_history_rollover(3):m=="hazard_reacquire"?item_hazard_reacquire():m=="certified_production"?item_basalt_production(3,argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1):m=="multi_turnover"?item_multi_turnover():m=="nutrition_authority"?item_nutrition_authority(argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1):m=="rescue_authority"?item_rescue_authority(argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1):1;}
 
 #endif

@@ -1,7 +1,5 @@
 name: Stage479 dynamic topology interruption and populated-scale conflict qualification
 on:
-  push:
-    branches: [chatgpt/v4.74-dynamic-recovery]
   workflow_dispatch:
 permissions:
   contents: read

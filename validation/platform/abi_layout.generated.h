@@ -218,6 +218,12 @@ static_assert(offsetof(DFNativeProductionEvent, after_destination) == 52, "DFNat
 static_assert(offsetof(DFNativeProductionEvent, secondary_uid) == 56, "DFNativeProductionEvent.secondary_uid");
 static_assert(sizeof(DFNativeProductionEvent) == 60, "DFNativeProductionEvent size");
 static_assert(alignof(DFNativeProductionEvent) == 4, "DFNativeProductionEvent align");
+static_assert(offsetof(DFNativeRescueReservation, victim) == 0, "DFNativeRescueReservation.victim");
+static_assert(offsetof(DFNativeRescueReservation, worker) == 4, "DFNativeRescueReservation.worker");
+static_assert(offsetof(DFNativeRescueReservation, tile) == 8, "DFNativeRescueReservation.tile");
+static_assert(offsetof(DFNativeRescueReservation, progress) == 12, "DFNativeRescueReservation.progress");
+static_assert(sizeof(DFNativeRescueReservation) == 16, "DFNativeRescueReservation size");
+static_assert(alignof(DFNativeRescueReservation) == 4, "DFNativeRescueReservation align");
 static_assert(offsetof(DFNavStats, components) == 0, "DFNavStats.components");
 static_assert(offsetof(DFNavStats, rebuilds) == 4, "DFNavStats.rebuilds");
 static_assert(offsetof(DFNavStats, rejected) == 8, "DFNavStats.rejected");

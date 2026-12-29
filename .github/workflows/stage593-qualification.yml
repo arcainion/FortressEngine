@@ -1,13 +1,5 @@
 name: Stage593 maximum shared staging history and contention
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'validation/stage593/**'
-      - 'validation/stage584/qualification.cpp'
-      - '.github/workflows/stage593-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

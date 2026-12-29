@@ -1,13 +1,5 @@
 name: Stage491 remote foundation dependency transactions
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'tests/**'
-      - 'validation/stage491/**'
-      - '.github/workflows/stage491-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

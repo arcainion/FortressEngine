@@ -1,12 +1,5 @@
 name: Stage514 public stacked structural loads and paired reference
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'validation/stage513/**'
-      - 'validation/stage514/**'
-      - '.github/workflows/stage514-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,12 +1,5 @@
 name: Stage584 concurrent construction resource contention
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'validation/stage584/**'
-      - '.github/workflows/stage584-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,13 +1,5 @@
 name: Stage536 repeated disaster cycles and dual physical masonry impact
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'validation/stage536/**'
-      - 'validation/stage535/**'
-      - 'validation/stage533/**'
-      - '.github/workflows/stage536-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,13 +1,5 @@
 name: Stage490 advanced support-column and staircase footing transactions
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'tests/**'
-      - 'validation/stage490/**'
-      - '.github/workflows/stage490-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

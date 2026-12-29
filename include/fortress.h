@@ -374,6 +374,8 @@ DF_API int32_t DF_CALL df_step_coupled_production_trace(DFWorld*,DFNativeProduct
 // Opt-in local geological consolidation; one merge per eligible worker per tick.
 DF_API int32_t DF_CALL df_step_consolidation_production_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 // Kind 13: nutrition custody; recipe=consumer, secondary_uid=consumed enthalpy.
+// Kind 14: concurrent rescue reservation, victim actor UID, progress in type fields.
+DF_API int32_t DF_CALL df_step_rescue_production_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 DF_API int32_t DF_CALL df_step_nutrition_production_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 DF_API int32_t DF_CALL df_step_continuous_production_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 /* Cancel an exact recipe at the specified site, with release events. */
@@ -491,6 +493,8 @@ DF_API int32_t DF_CALL df_enable_persistent_rescue(DFWorld*);
 DF_API int32_t DF_CALL df_enable_adaptive_rescue(DFWorld*);
 DF_API int32_t DF_CALL df_set_rescue_capacity(DFWorld*,uint32_t capacity);
 DF_API int32_t DF_CALL df_enable_concurrent_rescue(DFWorld*);
+typedef struct {uint32_t victim,worker,tile,progress;} DFNativeRescueReservation;
+DF_API int32_t DF_CALL df_copy_rescue_reservations(const DFWorld*,DFNativeRescueReservation* out,int32_t capacity);
 DF_API int32_t DF_CALL df_get_concurrent_rescue_count(const DFWorld*,uint32_t*);
 DF_API int32_t DF_CALL df_enable_rescue_pathfinding(DFWorld* world);
 DF_API int32_t DF_CALL df_get_rescue_search_ops(const DFWorld* world,uint32_t* out);

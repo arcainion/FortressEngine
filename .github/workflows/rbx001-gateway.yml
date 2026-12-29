@@ -4,10 +4,6 @@ on:
     branches: [master]
     paths:
       - 'integrations/roblox/**'
-      - 'src/**'
-      - 'include/**'
-      - 'CMakeLists.txt'
-      - '.github/workflows/rbx001-gateway.yml'
   workflow_dispatch:
 permissions:
   contents: read

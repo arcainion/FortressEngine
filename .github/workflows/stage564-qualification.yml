@@ -1,19 +1,5 @@
 name: Stage564 strict endogenous geological exposure
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'Unity/Assets/FortressEngine/Scripts/FortressNative.cs'
-      - 'validation/stage564/**'
-      - 'validation/stage552/**'
-      - 'validation/stage551/**'
-      - 'validation/stage542/**'
-      - 'validation/stage544/**'
-      - 'validation/stage535/**'
-      - 'validation/stage533/**'
-      - '.github/workflows/stage564-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

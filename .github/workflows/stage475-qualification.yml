@@ -1,7 +1,5 @@
 name: Stage475 final native inventory and independent topology
 on:
-  push:
-    branches: [chatgpt/v4.70-regression-convergence]
   workflow_dispatch:
 permissions:
   contents: read

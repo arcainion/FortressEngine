@@ -1,14 +1,5 @@
 name: Stage486 portal cache and topology transaction qualification
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'tests/**'
-      - 'CMakeLists.txt'
-      - 'validation/stage486/**'
-      - '.github/workflows/stage486-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,7 +1,5 @@
 name: Stage509 independent platform evidence reference
 on:
-  push:
-    branches: [chatgpt/stage509-platform-evidence-reference]
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,12 +1,5 @@
 name: Stage497 current Windows Unity harness preflight
 on:
-  push:
-    branches: [chatgpt/v4.76-connectivity-traversal]
-    paths:
-      - 'validation/stage497/**'
-      - '.github/workflows/stage497-preflight.yml'
-      - 'Qualify-WindowsUnity-Current.ps1'
-      - 'tests/physical_bridge_atomic.cpp'
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,13 +1,5 @@
 name: Stage537 maximum-scale repeated and dual rescue recovery with installed floors
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'validation/stage537/**'
-      - 'validation/stage535/**'
-      - 'validation/stage533/**'
-      - '.github/workflows/stage537-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

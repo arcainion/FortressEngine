@@ -55,23 +55,26 @@ public:
             if(!state)return std::nullopt;
             UnifiedProductionSession s(Bytes(trusted.begin(),trusted.end()),std::move(*state));s.generation_=generation;p+=std::size_t(n);
             UnifiedProductionSession::Key prev{};
-            DFEconomyStats economy{};DFStats stats{};bool coupled=false;
+            DFEconomyStats economy{};DFStats stats{};DFConfig cfg{};bool coupled=false;
             for(std::size_t i=0;i<count;++i){
                 auto world=get(8),uid=get(),epoch=get(8),observed=get(1);
-                if(!world||!uid||uid>INT32_MAX||!epoch||observed>1)return std::nullopt;
-                UnifiedProductionSession::Key key{world,int(uid)};if(i&&!(prev<key))return std::nullopt;
+                if(!world||!uid||!epoch||observed>1)return std::nullopt;
+                const int signed_uid=UnifiedProductionSession::si(uid);const bool rescue=signed_uid<0;
+                if(rescue&&(!observed||signed_uid==INT32_MIN))return std::nullopt;
+                UnifiedProductionSession::Key key{world,signed_uid};if(i&&!(prev<key))return std::nullopt;
                 if(!i||prev.first!=world){
                     auto image=s.state_.adapter().native_checkpoint(s.world(world));if(!image)return std::nullopt;
                     coupled=coupled_material_envelope(*image);
                     NativeWorld raw(df_load(image->data(),static_cast<std::uint32_t>(image->size())));
-                    if(!raw||df_get_economy_stats(raw.get(),&economy)||df_get_stats(raw.get(),&stats)||(!economy.enabled&&!coupled))return std::nullopt;
+                    if(!raw||df_get_economy_stats(raw.get(),&economy)||df_get_stats(raw.get(),&stats)||df_get_config(raw.get(),&cfg)||(!economy.enabled&&!coupled))return std::nullopt;
                 }
-                if(uid>economy.last_id)return std::nullopt;
+                if(rescue?(!coupled||-signed_uid>cfg.dwarves):uid>economy.last_id)return std::nullopt;
                 prev=key;
                 DFNativeProductionEvent e{};e.tick=std::uint32_t(get());e.sequence=std::uint32_t(get());
                 for(auto v:{&e.kind,&e.recipe,&e.site,&e.uid,&e.before_type,&e.after_type,&e.before_state,&e.after_state,
                     &e.before_worker,&e.after_worker,&e.before_destination,&e.after_destination,&e.secondary_uid})*v=UnifiedProductionSession::si(get());
-                if(observed&&(e.uid!=int(uid)||(coupled?(e.kind!=8&&e.kind!=12&&e.kind!=13):(e.kind<1||e.kind>5))||e.sequence>=8192||e.tick>stats.tick))return std::nullopt;
+                if(observed&&(e.uid!=(rescue?-signed_uid:signed_uid)||(rescue?e.kind!=14:coupled?(e.kind!=8&&e.kind!=12&&e.kind!=13):(e.kind<1||e.kind>5))||e.sequence>=8192||e.tick>stats.tick))return std::nullopt;
+                if(rescue&&(!UnifiedProductionSession::valid_rescue(e)||e.before_worker>cfg.dwarves||e.after_worker>cfg.dwarves||std::uint64_t(e.site)>=std::uint64_t(cfg.width)*cfg.height*cfg.levels))return std::nullopt;
                 if(observed&&e.kind==13&&!UnifiedProductionSession::valid_nutrition(e))return std::nullopt;
                 if(observed&&e.kind==12){
                     auto tuple=[&](int state,int worker,int dest){return state==1||state==2?worker>0&&dest==e.site:
@@ -122,6 +125,8 @@ public:
     bool step_structural(WorldId w){return session_.step_structural(w);}
     bool step_variable(WorldId w){return session_.step_variable(w);}
     bool step_chronological(WorldId w){return session_.step_chronological(w);}
+    auto rescue_observation(WorldId w,int victim)const{return session_.rescue_observation(w,victim);}
+    bool step_rescue(WorldId w){return session_.step_rescue(w);}
     bool step_nutrition(WorldId w){return session_.step_nutrition(w);}
     bool step_consolidation(WorldId w){return session_.step_consolidation(w);}
     bool step_continuous(WorldId w){return session_.step_continuous(w);}

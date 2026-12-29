@@ -1,11 +1,5 @@
 name: Stage533 independent autonomous reconstruction and concurrent rescue
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'validation/stage533/**'
-      - '.github/workflows/stage533-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

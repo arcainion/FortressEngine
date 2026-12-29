@@ -1,13 +1,5 @@
 name: Stage489 populated support-column transaction
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'tests/**'
-      - 'validation/stage489/**'
-      - '.github/workflows/stage489-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

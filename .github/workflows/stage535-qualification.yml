@@ -1,12 +1,5 @@
 name: Stage535 scaled autonomous reconstruction and full-mode dual rescue
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'validation/stage535/**'
-      - 'validation/stage533/**'
-      - '.github/workflows/stage535-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,18 +1,5 @@
 name: Stage554 fatal gravity carrier and autonomous access
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'Unity/Assets/FortressEngine/Scripts/FortressNative.cs'
-      - 'validation/stage554/**'
-      - 'validation/stage551/**'
-      - 'validation/stage542/**'
-      - 'validation/stage544/**'
-      - 'validation/stage535/**'
-      - 'validation/stage533/**'
-      - '.github/workflows/stage554-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

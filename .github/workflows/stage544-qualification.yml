@@ -1,14 +1,5 @@
 name: Stage544 grouped cancellation repair suppression and scaled lifecycle
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'validation/stage544/**'
-      - 'validation/stage542/**'
-      - 'validation/stage535/**'
-      - 'validation/stage533/**'
-      - '.github/workflows/stage544-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

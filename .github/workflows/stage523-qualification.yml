@@ -1,11 +1,5 @@
 name: Stage523 phased incremental floor and bridge load propagation
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'validation/stage523/**'
-      - '.github/workflows/stage523-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

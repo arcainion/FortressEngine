@@ -1,17 +1,5 @@
 name: Stage547 strict original repair claims
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'Unity/Assets/FortressEngine/Scripts/FortressNative.cs'
-      - 'validation/stage547/**'
-      - 'validation/stage542/**'
-      - 'validation/stage544/**'
-      - 'validation/stage535/**'
-      - 'validation/stage533/**'
-      - '.github/workflows/stage547-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,13 +1,5 @@
 name: Stage500 scaled stair publication resource qualification
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'validation/stage500/**'
-      - 'tests/large_world_terrain_commit_profile.cpp'
-      - '.github/workflows/stage500-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

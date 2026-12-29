@@ -1,11 +1,5 @@
 name: Stage520 exact negative load dependency certificate
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'validation/stage520/**'
-      - '.github/workflows/stage520-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,11 +1,5 @@
 name: Stage538 v5 managed recovery and platform input preflight
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'validation/stage538/**'
-      - 'Qualify-WindowsUnity-V5.ps1'
-      - '.github/workflows/stage538-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

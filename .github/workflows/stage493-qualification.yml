@@ -1,13 +1,5 @@
 name: Stage493 structural frontier storage reuse
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'tests/**'
-      - 'validation/stage493/**'
-      - '.github/workflows/stage493-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

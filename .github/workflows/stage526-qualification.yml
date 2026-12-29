@@ -1,11 +1,5 @@
 name: Stage526 exact chunk terrain and million-cell incremental qualification
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'validation/stage526/**'
-      - '.github/workflows/stage526-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

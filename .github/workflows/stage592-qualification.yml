@@ -1,13 +1,5 @@
 name: Stage592 global shared staging arbitration
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'validation/stage592/**'
-      - 'validation/stage584/qualification.cpp'
-      - '.github/workflows/stage592-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

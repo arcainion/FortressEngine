@@ -1,19 +1,5 @@
 name: Stage565 exhaustive clearance and maximum-world strict recovery
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'Unity/Assets/FortressEngine/Scripts/FortressNative.cs'
-      - 'validation/stage563/**'
-      - 'validation/stage552/**'
-      - 'validation/stage551/**'
-      - 'validation/stage542/**'
-      - 'validation/stage544/**'
-      - 'validation/stage535/**'
-      - 'validation/stage533/**'
-      - '.github/workflows/stage565-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

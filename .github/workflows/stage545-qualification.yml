@@ -1,15 +1,5 @@
 name: Stage545 exhaustive lifecycle fault recovery and mixed group rejection
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'validation/stage545/**'
-      - 'validation/stage542/**'
-      - 'validation/stage544/**'
-      - 'validation/stage535/**'
-      - 'validation/stage533/**'
-      - '.github/workflows/stage545-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

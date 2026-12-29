@@ -1,7 +1,5 @@
 name: Stage480 sparse connectivity and own-route certificate qualification
 on:
-  push:
-    branches: [chatgpt/v4.75-replan-resource]
   workflow_dispatch:
 permissions:
   contents: read

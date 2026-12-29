@@ -41,6 +41,7 @@
     "df_copy_jobs",
     "df_copy_layer",
     "df_copy_phase_layer",
+    "df_copy_rescue_reservations",
     "df_copy_shared_request_info",
     "df_copy_shared_requests",
     "df_copy_stockpiles",
@@ -327,6 +328,7 @@
     "df_step_coupled_production_trace",
     "df_step_nutrition_production_trace",
     "df_step_production_trace",
+    "df_step_rescue_production_trace",
     "df_supply_provision",
     "df_supply_seed",
     "df_supply_structural_item"
@@ -1404,6 +1406,34 @@
       ]
     },
     {
+      "native": "DFNativeRescueReservation",
+      "managed": "NativeRescueReservation",
+      "size": 16,
+      "alignment": 4,
+      "fields": [
+        {
+          "field": "victim",
+          "offset": 0,
+          "type": "uint"
+        },
+        {
+          "field": "worker",
+          "offset": 4,
+          "type": "uint"
+        },
+        {
+          "field": "tile",
+          "offset": 8,
+          "type": "uint"
+        },
+        {
+          "field": "progress",
+          "offset": 12,
+          "type": "uint"
+        }
+      ]
+    },
+    {
       "native": "DFNavStats",
       "managed": "NavStats",
       "size": 12,
@@ -2136,7 +2166,7 @@
       ]
     }
   ],
-  "signature_count": 330,
-  "record_count": 41,
-  "field_count": 295
+  "signature_count": 332,
+  "record_count": 42,
+  "field_count": 299
 }

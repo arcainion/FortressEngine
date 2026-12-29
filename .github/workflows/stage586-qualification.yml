@@ -1,11 +1,5 @@
 name: Stage586 shared staging registry
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'include/shared_staging_requests.h'
-      - 'validation/stage586/**'
-      - '.github/workflows/stage586-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

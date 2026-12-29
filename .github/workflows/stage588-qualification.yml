@@ -1,13 +1,5 @@
 name: Stage588 completed shared staging migration
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'validation/stage588/**'
-      - 'validation/stage584/qualification.cpp'
-      - '.github/workflows/stage588-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

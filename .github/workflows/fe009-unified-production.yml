@@ -1,34 +1,5 @@
 name: FE-009 unified native production receipt qualification
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/coordinator/**'
-      - 'src/engine.cpp'
-      - 'include/fortress.h'
-      - 'validation/platform/**'
-      - 'Unity/Assets/FortressEngine/Scripts/FortressNative.cs'
-      - 'tests/canonical_command.cpp'
-      - 'tests/persistent_identity.cpp'
-      - 'tests/deterministic_simulation.cpp'
-      - 'tests/local_world_adapter.cpp'
-      - 'tests/physical_exchange.cpp'
-      - 'tests/production_exchange.cpp'
-      - 'tests/production_session.cpp'
-      - 'validation/fe001/**'
-      - 'validation/fe002/**'
-      - 'validation/fe003/**'
-      - 'validation/fe004/**'
-      - 'validation/fe005/**'
-      - 'validation/fe006/**'
-      - 'validation/fe007/**'
-      - 'validation/fe008/**'
-      - 'validation/fe009/**'
-      - 'tests/unified_production_session.cpp'
-      - 'tests/unified_native_allocation.cpp'
-      - 'tests/native_production_trace.cpp'
-      - 'CMakeLists.txt'
-      - '.github/workflows/fe009-unified-production.yml'
   workflow_dispatch:
 permissions:
   contents: read

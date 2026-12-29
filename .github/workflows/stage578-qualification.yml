@@ -1,12 +1,5 @@
 name: Stage578 atomic wall blueprint admission
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'validation/stage578/**'
-      - '.github/workflows/stage578-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

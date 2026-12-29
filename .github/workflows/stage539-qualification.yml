@@ -1,13 +1,5 @@
 name: Stage539 installed dual burial and v5 evidence audit
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'validation/stage539/**'
-      - 'validation/stage535/**'
-      - 'validation/stage533/**'
-      - '.github/workflows/stage539-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

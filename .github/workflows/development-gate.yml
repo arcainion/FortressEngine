@@ -1,0 +1,53 @@
+name: FortressEngine development gate
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'src/**'
+      - 'include/**'
+      - 'tests/**'
+      - 'validation/**'
+      - 'Unity/**'
+      - 'CMakeLists.txt'
+      - '.github/workflows/**'
+  pull_request:
+    branches: [master]
+    paths:
+      - 'src/**'
+      - 'include/**'
+      - 'tests/**'
+      - 'validation/**'
+      - 'Unity/**'
+      - 'CMakeLists.txt'
+      - '.github/workflows/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fortress-development-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    name: ${{ matrix.os }} focused native and ABI
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Workflow trigger policy and ABI source audit
+        run: |
+          python validation/ci/workflow_policy.py
+          python validation/platform/audit_bindings.py
+      - name: Configure GCC
+        if: runner.os == 'Linux'
+        run: cmake -S . -B build -DBUILD_TESTING=ON -DFE_COORDINATOR_QUALIFICATION=ON -DFE_PLATFORM_QUALIFICATION=ON -DCMAKE_BUILD_TYPE=Release '-DCMAKE_CXX_FLAGS_RELEASE=-O1 -DNDEBUG'
+      - name: Configure MSVC
+        if: runner.os == 'Windows'
+        run: cmake -S . -B build -G 'Visual Studio 17 2022' -A x64 -DBUILD_TESTING=ON -DFE_COORDINATOR_QUALIFICATION=ON -DFE_PLATFORM_QUALIFICATION=ON '-DCMAKE_CXX_FLAGS_RELEASE=/O1 /DNDEBUG /MD /bigobj'
+      - name: Build focused native targets
+        run: cmake --build build --config Release --parallel 2 --target canonical_command_tests deterministic_simulation_tests local_world_adapter_tests physical_exchange_tests hazard_authority_tests durable_attempt_tests structural_item_enthalpy_tests production_recovery_tests replay_tests structural_burial_survival_tests fortress_platform_probe
+      - name: Native regressions, archive proof and crash recovery
+        run: python validation/ci/development_gate.py build

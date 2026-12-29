@@ -1,10 +1,5 @@
 name: Stage485 portal empty-cache optimization and dependency qualification
 on:
-  push:
-    branches: [chatgpt/v4.76-connectivity-traversal]
-    paths:
-      - 'validation/stage485/**'
-      - '.github/workflows/stage485-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

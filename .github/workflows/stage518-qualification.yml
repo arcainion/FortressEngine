@@ -1,11 +1,5 @@
 name: Stage518 sparse overload admission and maximum-world cadence
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'validation/stage518/**'
-      - '.github/workflows/stage518-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

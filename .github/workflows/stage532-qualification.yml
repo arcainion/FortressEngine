@@ -1,11 +1,5 @@
 name: Stage532 source aggregation and preflight admission
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'validation/stage532/**'
-      - '.github/workflows/stage532-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

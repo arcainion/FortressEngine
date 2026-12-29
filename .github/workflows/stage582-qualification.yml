@@ -1,16 +1,5 @@
 name: Stage582 feature227 typed construction ABI
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'Unity/Assets/FortressEngine/Scripts/FortressNative.cs'
-      - 'Unity/Assets/FortressEngine/Scripts/ConstructionProjects.cs'
-      - 'Unity/Assets/FortressEngine/Scripts/FortressSimulation.cs'
-      - 'validation/platform/**'
-      - 'validation/stage582/**'
-      - '.github/workflows/stage582-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

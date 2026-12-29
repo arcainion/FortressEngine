@@ -1,10 +1,5 @@
 name: Stage495 single-runner qualification recovery
 on:
-  push:
-    branches: [chatgpt/v4.76-connectivity-traversal]
-    paths:
-      - 'validation/stage495/**'
-      - '.github/workflows/stage495-recovery.yml'
   workflow_dispatch:
 permissions:
   contents: read

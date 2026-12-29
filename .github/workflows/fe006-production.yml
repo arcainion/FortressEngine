@@ -1,27 +1,5 @@
 name: FE-006 native production and reservation qualification
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/coordinator/**'
-      - 'src/engine.cpp'
-      - 'include/fortress.h'
-      - 'validation/platform/**'
-      - 'Unity/Assets/FortressEngine/Scripts/FortressNative.cs'
-      - 'tests/canonical_command.cpp'
-      - 'tests/persistent_identity.cpp'
-      - 'tests/deterministic_simulation.cpp'
-      - 'tests/local_world_adapter.cpp'
-      - 'tests/physical_exchange.cpp'
-      - 'tests/production_exchange.cpp'
-      - 'validation/fe001/**'
-      - 'validation/fe002/**'
-      - 'validation/fe003/**'
-      - 'validation/fe004/**'
-      - 'validation/fe005/**'
-      - 'validation/fe006/**'
-      - 'CMakeLists.txt'
-      - '.github/workflows/fe006-production.yml'
   workflow_dispatch:
 permissions:
   contents: read

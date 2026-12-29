@@ -1,13 +1,5 @@
 name: Stage506 corrected public bridge intent and intermediate replay
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'tests/physical_bridge_atomic.cpp'
-      - 'validation/stage504/**'
-      - 'validation/stage505/**'
-      - '.github/workflows/stage504-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

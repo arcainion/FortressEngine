@@ -1,13 +1,5 @@
 name: Stage501 occupied stair publication and physical ore transfer
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'validation/stage501/**'
-      - 'tests/large_world_terrain_commit_profile.cpp'
-      - '.github/workflows/stage501-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

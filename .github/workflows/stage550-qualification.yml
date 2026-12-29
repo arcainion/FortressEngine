@@ -1,18 +1,5 @@
 name: Stage550 strict autonomous terrain recovery
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'Unity/Assets/FortressEngine/Scripts/FortressNative.cs'
-      - 'validation/stage550/**'
-      - 'validation/stage459/fixtures/**'
-      - 'validation/stage542/**'
-      - 'validation/stage544/**'
-      - 'validation/stage535/**'
-      - 'validation/stage533/**'
-      - '.github/workflows/stage550-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

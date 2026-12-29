@@ -1,10 +1,5 @@
 name: Stage510 formal series closure and frozen baseline
 on:
-  push:
-    branches: [chatgpt/v4.76-connectivity-traversal]
-    paths:
-      - 'validation/stage510/**'
-      - '.github/workflows/stage510-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

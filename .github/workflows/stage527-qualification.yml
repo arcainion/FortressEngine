@@ -1,11 +1,5 @@
 name: Stage527 persistent bridge dependencies and two-million-cell incremental qualification
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'validation/stage527/**'
-      - '.github/workflows/stage527-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,11 +1,5 @@
 name: Stage513 generalized world structural load graph
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'validation/stage513/**'
-      - '.github/workflows/stage513-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

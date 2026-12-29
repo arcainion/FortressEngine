@@ -1,13 +1,5 @@
 name: Stage591 typed completed staging migration
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'validation/stage591/**'
-      - 'validation/stage584/qualification.cpp'
-      - '.github/workflows/stage591-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

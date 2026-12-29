@@ -1,13 +1,5 @@
 name: FE-001 canonical coordinator contract qualification
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/coordinator/**'
-      - 'tests/canonical_command.cpp'
-      - 'validation/fe001/**'
-      - 'CMakeLists.txt'
-      - '.github/workflows/fe001-coordinator.yml'
   workflow_dispatch:
 permissions:
   contents: read

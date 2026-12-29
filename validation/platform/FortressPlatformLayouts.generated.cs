@@ -206,6 +206,11 @@ internal static class FortressPlatformLayouts {
     Check(Marshal.OffsetOf(typeof(Native.NativeProductionEvent), "after_destination").ToInt64() == 52, "NativeProductionEvent.after_destination");
     Check(Marshal.OffsetOf(typeof(Native.NativeProductionEvent), "secondary_uid").ToInt64() == 56, "NativeProductionEvent.secondary_uid");
     Check(Marshal.SizeOf(typeof(Native.NativeProductionEvent)) == 60, "NativeProductionEvent size");
+    Check(Marshal.OffsetOf(typeof(Native.NativeRescueReservation), "victim").ToInt64() == 0, "NativeRescueReservation.victim");
+    Check(Marshal.OffsetOf(typeof(Native.NativeRescueReservation), "worker").ToInt64() == 4, "NativeRescueReservation.worker");
+    Check(Marshal.OffsetOf(typeof(Native.NativeRescueReservation), "tile").ToInt64() == 8, "NativeRescueReservation.tile");
+    Check(Marshal.OffsetOf(typeof(Native.NativeRescueReservation), "progress").ToInt64() == 12, "NativeRescueReservation.progress");
+    Check(Marshal.SizeOf(typeof(Native.NativeRescueReservation)) == 16, "NativeRescueReservation size");
     Check(Marshal.OffsetOf(typeof(Native.NavStats), "components").ToInt64() == 0, "NavStats.components");
     Check(Marshal.OffsetOf(typeof(Native.NavStats), "rebuilds").ToInt64() == 4, "NavStats.rebuilds");
     Check(Marshal.OffsetOf(typeof(Native.NavStats), "rejected").ToInt64() == 8, "NavStats.rejected");

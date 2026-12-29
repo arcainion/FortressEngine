@@ -1,17 +1,5 @@
 name: FE-003 deterministic RNG and logical replay qualification
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/coordinator/**'
-      - 'tests/canonical_command.cpp'
-      - 'tests/persistent_identity.cpp'
-      - 'tests/deterministic_simulation.cpp'
-      - 'validation/fe001/**'
-      - 'validation/fe002/**'
-      - 'validation/fe003/**'
-      - 'CMakeLists.txt'
-      - '.github/workflows/fe003-replay.yml'
   workflow_dispatch:
 permissions:
   contents: read

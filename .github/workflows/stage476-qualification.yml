@@ -1,7 +1,5 @@
 name: Stage476 admitted topology and consolidated native acceptance
 on:
-  push:
-    branches: [chatgpt/v4.71-admitted-conflict]
   workflow_dispatch:
 permissions:
   contents: read

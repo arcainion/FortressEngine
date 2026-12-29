@@ -1,12 +1,5 @@
 name: Stage577 experimental world project integration
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'validation/stage577/**'
-      - '.github/workflows/stage577-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,17 +1,7 @@
 name: Stage496 full MSVC portability and native ABI qualification
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'tests/**'
-      - 'validation/stage496/**'
-      - 'validation/stage476/linux-groups.json'
-      - 'CMakeLists.txt'
-      - 'validation/platform/**'
-      - '.github/workflows/stage496-portability.yml'
-      - 'Qualify-WindowsUnity-Current.ps1'
+  schedule:
+    - cron: "41 17 1 * *"
   workflow_dispatch:
 permissions:
   contents: read

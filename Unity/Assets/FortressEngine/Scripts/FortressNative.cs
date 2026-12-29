@@ -12,12 +12,14 @@ namespace FortressEngine {
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_copy_shared_requests(IntPtr world,uint project,[Out] uint[] ids,int capacity);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_copy_shared_request_info(IntPtr world,uint request,[Out] uint[] words,int capacity);
  [StructLayout(LayoutKind.Sequential)] public struct RescueStats {public ulong recovered;public uint victim,worker,progress,reserved;}
+ [StructLayout(LayoutKind.Sequential)] public struct NativeRescueReservation {public uint victim,worker,tile,progress;}
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_enable_rescue(IntPtr world);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_enable_persistent_rescue(IntPtr world);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_enable_adaptive_rescue(IntPtr world);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_set_rescue_capacity(IntPtr world,uint capacity);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_enable_concurrent_rescue(IntPtr world);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_get_concurrent_rescue_count(IntPtr world,out uint count);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_copy_rescue_reservations(IntPtr world,[Out] NativeRescueReservation[] rows,int capacity);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_enable_rescue_pathfinding(IntPtr world);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_get_rescue_stats(IntPtr world,out RescueStats stats);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_get_rescue_search_ops(IntPtr world,out uint ops);
@@ -69,6 +71,7 @@ namespace FortressEngine {
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_step_coupled_production_trace(IntPtr world,[Out] NativeProductionEvent[] events,int capacity,ref int written);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_step_consolidation_production_trace(IntPtr world,[Out] NativeProductionEvent[] events,int capacity,ref int written);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_step_nutrition_production_trace(IntPtr world,[Out] NativeProductionEvent[] events,int capacity,ref int written);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_step_rescue_production_trace(IntPtr world,[Out] NativeProductionEvent[] events,int capacity,ref int written);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_step_continuous_production_trace(IntPtr world,[Out] NativeProductionEvent[] events,int capacity,ref int written);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_cancel_production_trace(IntPtr world,int recipe,int x,int y,int z,[Out] NativeProductionEvent[] events,int capacity,ref int written);
 

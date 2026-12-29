@@ -1,15 +1,5 @@
 name: Stage583 phased construction dependency policy
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'Unity/Assets/FortressEngine/Scripts/FortressNative.cs'
-      - 'Unity/Assets/FortressEngine/Scripts/ConstructionProjects.cs'
-      - 'validation/platform/**'
-      - 'validation/stage583/**'
-      - '.github/workflows/stage583-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

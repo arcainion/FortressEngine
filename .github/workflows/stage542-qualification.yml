@@ -1,13 +1,5 @@
 name: Stage542 construction lifecycle transactional rollback
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'validation/stage542/**'
-      - 'validation/stage535/**'
-      - 'validation/stage533/**'
-      - '.github/workflows/stage542-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

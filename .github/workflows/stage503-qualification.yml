@@ -1,13 +1,5 @@
 name: Stage503 bounded empty construction and clearance-cap recycling
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'validation/stage503/**'
-      - 'tests/large_world_terrain_commit_profile.cpp'
-      - '.github/workflows/stage503-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

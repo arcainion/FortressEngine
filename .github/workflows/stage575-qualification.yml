@@ -1,12 +1,5 @@
 name: Stage575 competing construction site ownership
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'validation/stage575/**'
-      - '.github/workflows/stage575-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

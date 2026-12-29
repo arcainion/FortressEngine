@@ -1,13 +1,5 @@
 name: Stage488 populated structural seam and rollback validity
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'tests/**'
-      - 'validation/stage488/**'
-      - '.github/workflows/stage488-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

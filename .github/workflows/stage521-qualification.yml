@@ -1,11 +1,5 @@
 name: Stage521 reusable exact solid routing topology
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'validation/stage521/**'
-      - '.github/workflows/stage521-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

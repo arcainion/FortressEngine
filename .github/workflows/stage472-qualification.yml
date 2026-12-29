@@ -1,7 +1,5 @@
 name: Stage472 scaled reconstruction qualification
 on:
-  push:
-    branches: [chatgpt/v4.67-scaled-qualification]
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,11 +1,5 @@
 name: Stage515 explicit transactional overload failure
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'validation/stage515/**'
-      - '.github/workflows/stage515-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

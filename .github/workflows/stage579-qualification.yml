@@ -1,14 +1,5 @@
 name: Stage579 feature226 construction project ABI
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'Unity/Assets/FortressEngine/Scripts/FortressNative.cs'
-      - 'validation/platform/**'
-      - 'validation/stage579/**'
-      - '.github/workflows/stage579-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

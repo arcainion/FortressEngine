@@ -1,13 +1,5 @@
 name: Stage494 structural mark retention and phase qualification
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'tests/**'
-      - 'validation/stage494/**'
-      - '.github/workflows/stage494-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

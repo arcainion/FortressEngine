@@ -1,11 +1,5 @@
 name: Stage511 vertical structural load inspection
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'validation/stage511/**'
-      - '.github/workflows/stage511-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

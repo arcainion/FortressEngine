@@ -1,12 +1,5 @@
 name: Stage507 native closure and platform evidence contract
 on:
-  push:
-    branches: [chatgpt/v4.76-connectivity-traversal]
-    paths:
-      - 'validation/stage507/**'
-      - 'validation/stage505/closure.json'
-      - 'Qualify-WindowsUnity-Current.ps1'
-      - '.github/workflows/stage507-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

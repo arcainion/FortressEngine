@@ -1,13 +1,5 @@
 name: Stage585 saturated multi-project scheduling
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'validation/stage585/**'
-      - 'validation/stage584/qualification.cpp'
-      - '.github/workflows/stage585-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

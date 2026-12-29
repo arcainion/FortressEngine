@@ -1,19 +1,5 @@
 name: Stage561 strict concurrent mixed depth and scaled carve qualification
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'Unity/Assets/FortressEngine/Scripts/FortressNative.cs'
-      - 'validation/stage561/**'
-      - 'validation/stage552/**'
-      - 'validation/stage551/**'
-      - 'validation/stage542/**'
-      - 'validation/stage544/**'
-      - 'validation/stage535/**'
-      - 'validation/stage533/**'
-      - '.github/workflows/stage561-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

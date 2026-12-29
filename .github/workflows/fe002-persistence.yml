@@ -1,15 +1,5 @@
 name: FE-002 canonical persistent identity qualification
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/coordinator/**'
-      - 'tests/canonical_command.cpp'
-      - 'tests/persistent_identity.cpp'
-      - 'validation/fe001/**'
-      - 'validation/fe002/**'
-      - 'CMakeLists.txt'
-      - '.github/workflows/fe002-persistence.yml'
   workflow_dispatch:
 permissions:
   contents: read

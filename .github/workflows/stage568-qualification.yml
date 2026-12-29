@@ -1,19 +1,5 @@
 name: Stage568 first public masonry impact tick atomicity
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'Unity/Assets/FortressEngine/Scripts/FortressNative.cs'
-      - 'validation/stage568/**'
-      - 'validation/stage552/**'
-      - 'validation/stage551/**'
-      - 'validation/stage542/**'
-      - 'validation/stage544/**'
-      - 'validation/stage535/**'
-      - 'validation/stage533/**'
-      - '.github/workflows/stage568-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

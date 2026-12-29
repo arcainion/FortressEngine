@@ -1,11 +1,5 @@
 name: Stage529 maximum-world structural stress and cache publication budget
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'validation/stage529/**'
-      - '.github/workflows/stage529-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

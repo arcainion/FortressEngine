@@ -1,14 +1,5 @@
 name: Stage487 scoped legacy rollback and excavation benchmark
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'tests/**'
-      - 'CMakeLists.txt'
-      - 'validation/stage487/**'
-      - '.github/workflows/stage487-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

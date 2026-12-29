@@ -1,7 +1,5 @@
 name: Stage478 autonomous safe replan and replay compatibility
 on:
-  push:
-    branches: [chatgpt/v4.73-replan-hardening]
   workflow_dispatch:
 permissions:
   contents: read

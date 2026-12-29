@@ -1,11 +1,5 @@
 name: Stage530 adaptive structural fallback and modeled scratch budget
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'validation/stage530/**'
-      - '.github/workflows/stage530-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

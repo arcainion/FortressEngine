@@ -1,11 +1,5 @@
 name: Stage516 explicit transactional overload failure
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'validation/stage516/**'
-      - '.github/workflows/stage516-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

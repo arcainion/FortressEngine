@@ -1,13 +1,5 @@
 name: Stage492 multi-column structural rollback and populated profiling
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'tests/**'
-      - 'validation/stage492/**'
-      - '.github/workflows/stage492-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

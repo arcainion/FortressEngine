@@ -1,13 +1,5 @@
 name: Stage590 exhaustive shared staging transactions
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'validation/stage590/**'
-      - 'validation/stage584/qualification.cpp'
-      - '.github/workflows/stage590-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,13 +1,5 @@
 name: Stage589 typed multi-member shared staging
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'validation/stage589/**'
-      - 'validation/stage584/qualification.cpp'
-      - '.github/workflows/stage589-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

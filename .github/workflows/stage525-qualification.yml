@@ -1,11 +1,5 @@
 name: Stage525 persistent candidate hierarchy and sparse dirty pages
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'validation/stage525/**'
-      - '.github/workflows/stage525-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

@@ -18,6 +18,7 @@ public:
         }
     };
     struct NutritionObservation {std::uint64_t epoch{};Event event{};};
+    using RescueObservation=NutritionObservation;
     // Replayable environmental interventions; the subsequent native tick owns
     // any reservation release/reacquisition and emits authoritative receipts.
     enum class Environment : unsigned {heat=1,cool=2,water=3,drain=4,magma=5,drain_magma=6};
@@ -66,7 +67,7 @@ private:
             put(b,std::uint32_t(e.output_uid));put(b,e.fresh,1);
         }
         // Op12 alone extends receipt framing; legacy proofs remain byte-identical.
-        if(r.op==12||r.op==13||r.op==14||r.op==16||r.op==17){
+        if(r.op==12||r.op==13||r.op==14||r.op==16||r.op==17||r.op==18){
             put(b,r.variable.size());
             for(const auto& e:r.variable){
                 put(b,e.world.value,8);put(b,e.tick);
@@ -307,7 +308,24 @@ private:
             (b==9?(r.after_destination==(a==3?r.site:-1)):true)&&
             (b==4?r.secondary_uid>=0&&r.secondary_uid<=int(coupled_enthalpy_max):r.secondary_uid==0);
     }
-    static bool chronological_tick(PhysicalExchange& ex,WorldId w,std::vector<Event>& proof,std::vector<VariableProduction>& variable,bool continuous=false,bool local=false,bool nutrition=false){
+    using RescueMap=std::map<int,DFNativeRescueReservation>;
+    static std::optional<RescueMap> rescue_inventory(const DFWorld* w){
+        auto n=df_copy_rescue_reservations(w,nullptr,0);if(n<0||n>64)return std::nullopt;
+        std::vector<DFNativeRescueReservation> rows(static_cast<std::size_t>(n));
+        if(df_copy_rescue_reservations(w,rows.data(),n)!=n)return std::nullopt;
+        RescueMap m;for(const auto& r:rows)if(!m.emplace(int(r.victim),r).second)return std::nullopt;
+        return m;
+    }
+    static bool valid_rescue(const Event& r){
+        if(r.kind!=14||r.recipe||r.site<0||r.uid<=0||r.before_type<0||r.after_type<0)return false;
+        auto tuple=[&](int state,int worker,int dest,int progress){return state==1?worker>0&&worker!=r.uid&&dest==r.site:
+            state==0&&!worker&&dest==-1&&!progress;};
+        return tuple(r.before_state,r.before_worker,r.before_destination,r.before_type)&&tuple(r.after_state,r.after_worker,r.after_destination,r.after_type)&&
+            (r.before_state||r.after_state)&&(!r.before_state||!r.after_state||r.before_worker==r.after_worker)&&
+            (!r.after_state||(r.before_state?(r.after_type==0||r.after_type==r.before_type||std::int64_t(r.after_type)==std::int64_t(r.before_type)+1):r.after_type<=1))&&
+            (r.after_state?r.secondary_uid==0:(r.secondary_uid==0||r.secondary_uid==1));
+    }
+    static bool chronological_tick(PhysicalExchange& ex,WorldId w,std::vector<Event>& proof,std::vector<VariableProduction>& variable,bool continuous=false,bool local=false,bool nutrition=false,bool rescue=false){
         auto image=ex.adapter_.native_checkpoint(w);auto before=ex.adapter_.inventory(w);
         if(!image||!basalt_provenance_envelope(*image)||!before||!before->stable_item_ids)return false;
         auto raw=LocalWorldSet::native_load(*image);DFStats start{},end{};DFEconomyStats econ{};DFConfig cfg{};
@@ -321,8 +339,9 @@ private:
         if(df_get_basalt_recovery_stats(raw.get(),&harvested,&active)||df_get_basalt_custody_stats(raw.get(),&im,&exp))return false;
         std::map<int,DFItem> live;std::map<int,std::uint32_t> mass;
         for(const auto& a:before->items){std::uint32_t m=0;if(df_get_basalt_units(raw.get(),a.id,&m))return false;live.emplace(a.id,a);mass.emplace(a.id,m);}
+        std::optional<RescueMap> rescues;if(rescue){rescues=rescue_inventory(raw.get());if(!rescues)return false;}
         std::vector<Event> rows(8192);int n=-1;
-        if((nutrition?df_step_nutrition_production_trace(raw.get(),rows.data(),8192,&n):local?df_step_consolidation_production_trace(raw.get(),rows.data(),8192,&n):continuous?df_step_continuous_production_trace(raw.get(),rows.data(),8192,&n):df_step_coupled_production_trace(raw.get(),rows.data(),8192,&n))||n<0||n>8192)return false;
+        if((rescue?df_step_rescue_production_trace(raw.get(),rows.data(),8192,&n):nutrition?df_step_nutrition_production_trace(raw.get(),rows.data(),8192,&n):local?df_step_consolidation_production_trace(raw.get(),rows.data(),8192,&n):continuous?df_step_continuous_production_trace(raw.get(),rows.data(),8192,&n):df_step_coupled_production_trace(raw.get(),rows.data(),8192,&n))||n<0||n>8192)return false;
         rows.resize(std::size_t(n));
         auto final=observe_coupled_energy(raw.get());auto now=PhysicalExchange::basalt_window(raw.get());
         std::uint64_t h=0,a=0,i=0,e=0;
@@ -363,6 +382,19 @@ private:
         };
         for(size_t k=0;k<rows.size();){
             const auto r=rows[k];if(!valid(r,k++)||!emit(r))return false;
+            if(r.kind==14){
+                if(!rescue||!valid_rescue(r)||r.uid>cfg.dwarves||r.before_worker>cfg.dwarves||r.after_worker>cfg.dwarves)return false;
+                auto it=rescues->find(r.uid);
+                if(r.before_state){
+                    if(it==rescues->end()||int(it->second.worker)!=r.before_worker||int(it->second.tile)!=r.site||int(it->second.progress)!=r.before_type)return false;
+                    rescues->erase(it);
+                }else if(it!=rescues->end())return false;
+                if(r.after_state){
+                    for(const auto& e:*rescues)if(int(e.second.tile)==r.site||int(e.second.worker)==r.after_worker||e.first==r.after_worker||int(e.second.worker)==r.uid)return false;
+                    rescues->emplace(r.uid,DFNativeRescueReservation{std::uint32_t(r.uid),std::uint32_t(r.after_worker),std::uint32_t(r.site),std::uint32_t(r.after_type)});
+                }
+                continue;
+            }
             if(r.kind==13){
                 if(!nutrition||!valid_nutrition(r)||r.recipe>cfg.dwarves)return false;
                 auto v=live.find(r.uid);
@@ -448,6 +480,10 @@ private:
                 for(const auto& in:inputs){auto id=adopt(in.first);if(!id)return false;v.inputs.push_back({id,in.first.id,in.first.type,in.second});retire(id);}
                 v.output=adopt(live.at(r.uid));if(!v.output)return false;variable.push_back(std::move(v));
             }
+        }
+        if(rescue){
+            auto actual=rescue_inventory(raw.get());if(!actual||actual->size()!=rescues->size())return false;
+            for(const auto& e:*actual){auto it=rescues->find(e.first);if(it==rescues->end()||it->second.worker!=e.second.worker||it->second.tile!=e.second.tile||it->second.progress!=e.second.progress)return false;}
         }
         if(nutrition&&(energy->total<consumed_energy||final->total!=energy->total-consumed_energy||final->item_removed<energy->item_removed||final->item_removed-energy->item_removed<consumed_energy))return false;
         if(merged!=delta->size()||recovered!=h-harvested||final->item_added<energy->item_added||final->item_added-energy->item_added<recovered_energy||
@@ -616,6 +652,9 @@ private:
         case 17: // exact native nutrition plus continuous structural custody
             if(!r.world||r.a||r.b||r.c||!empty_at||!chronological_tick(*next,w,r.trace,r.variable,true,false,true))return false;
             break;
+        case 18: // concurrent rescue, nutrition and structural custody
+            if(!r.world||r.a||r.b||r.c||!empty_at||!chronological_tick(*next,w,r.trace,r.variable,true,false,true,true))return false;
+            break;
         case 15: { // Explicitly certify complete native geological history before truncation.
             if(!r.world||r.a||r.b||r.c||!empty_at||next->basalt_frontiers_.count(r.world))return false;
             auto image=next->adapter_.native_checkpoint(w);
@@ -641,9 +680,15 @@ private:
         for(const auto& e:r.trace){
             // FE-016 completions remain proof-only; FE-017 endpoints become
             // epochs only after explicit structural authority is selected.
-            if(e.kind>=6&&!(e.kind==12&&(r.op==14||r.op==16||r.op==17))&&!(e.kind==13&&r.op==17)&&
-               (e.kind!=8||(r.op!=10&&r.op!=12&&r.op!=13&&r.op!=14&&r.op!=16&&r.op!=17&&!structural_epochs)))continue;
-            auto& entry=epochs[{r.world,e.uid}];if(entry.value==UINT64_MAX)return false;
+            if(e.kind>=6&&!(e.kind==12&&(r.op==14||r.op==16||r.op==17||r.op==18))&&!(e.kind==13&&(r.op==17||r.op==18))&&!(e.kind==14&&r.op==18)&&
+               (e.kind!=8||(r.op!=10&&r.op!=12&&r.op!=13&&r.op!=14&&r.op!=16&&r.op!=17&&r.op!=18&&!structural_epochs)))continue;
+            // Negative keys are the disjoint victim-actor namespace.
+            auto& entry=epochs[{r.world,e.kind==14?-e.uid:e.uid}];if(entry.value==UINT64_MAX)return false;
+            if(e.kind==14&&entry.observed){
+                const auto& prev=entry.event;
+                if(prev.kind!=14||prev.after_state!=e.before_state||prev.after_worker!=e.before_worker||
+                   prev.after_destination!=e.before_destination||prev.after_type!=e.before_type)return false;
+            }
             ++entry.value;entry.event=e;entry.observed=true;
         }
         if(anchor_.size()==32&&epochs.size()>65536)return false;
@@ -692,11 +737,21 @@ public:
         if(r.after_state==4?bool(observed):(!observed||observed->state!=r.after_state||observed->worker!=r.after_worker||observed->destination!=r.after_destination))return std::nullopt;
         return NutritionObservation{it->second.value,r};
     }
+    std::optional<RescueObservation> rescue_observation(WorldId w,int victim)const{
+        if(!same_world(w,world(w.value))||victim<=0)return std::nullopt;
+        auto it=epochs_.find({w.value,-victim});if(it==epochs_.end()||!it->second.observed||it->second.event.kind!=14)return std::nullopt;
+        auto native=state_.adapter_.find(w);if(!native)return std::nullopt;
+        auto live=rescue_inventory(native->native.get());if(!live)return std::nullopt;
+        const auto& e=it->second.event;auto job=live->find(victim);
+        if(e.after_state?(job==live->end()||int(job->second.worker)!=e.after_worker||int(job->second.tile)!=e.site||int(job->second.progress)!=e.after_type):job!=live->end())return std::nullopt;
+        return NutritionObservation{it->second.value,e};
+    }
     bool enroll(WorldId w,int uid){return same_world(w,world(w.value))&&uid>0&&apply({1,w.value,std::uint64_t(uid),0,0,{},{},{},{}});}
     bool step(WorldId w){return same_world(w,world(w.value))&&apply({2,w.value,0,0,0,{},{},{},{}});}
     bool step_structural(WorldId w){return same_world(w,world(w.value))&&apply({10,w.value,0,0,0,{},{},{},{}});}
     bool step_variable(WorldId w){return same_world(w,world(w.value))&&apply({12,w.value,0,0,0,{},{},{},{},{}});}
     bool step_chronological(WorldId w){return same_world(w,world(w.value))&&apply({13,w.value,0,0,0,{},{},{},{}});}
+    bool step_rescue(WorldId w){return same_world(w,world(w.value))&&apply({18,w.value,0,0,0,{},{},{},{}});}
     bool step_nutrition(WorldId w){return same_world(w,world(w.value))&&apply({17,w.value,0,0,0,{},{},{},{}});}
     bool step_consolidation(WorldId w){return same_world(w,world(w.value))&&apply({16,w.value,0,0,0,{},{},{},{}});}
     bool step_continuous(WorldId w){return same_world(w,world(w.value))&&apply({14,w.value,0,0,0,{},{},{},{}});}

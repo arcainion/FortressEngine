@@ -1,12 +1,5 @@
 name: Stage581 recipe-aware construction projects
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'include/**'
-      - 'validation/stage581/**'
-      - '.github/workflows/stage581-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

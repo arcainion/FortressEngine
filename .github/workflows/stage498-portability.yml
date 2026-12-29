@@ -1,12 +1,5 @@
 name: Stage498 focused cross-platform stair and migration rollback acceptance
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'tests/physical_bridge_atomic.cpp'
-      - 'validation/stage498/**'
-      - '.github/workflows/stage498-portability.yml'
   workflow_dispatch:
 permissions:
   contents: read

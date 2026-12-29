@@ -1,19 +1,5 @@
 name: FE-004 native world adapter and custody qualification
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/coordinator/**'
-      - 'tests/canonical_command.cpp'
-      - 'tests/persistent_identity.cpp'
-      - 'tests/deterministic_simulation.cpp'
-      - 'tests/local_world_adapter.cpp'
-      - 'validation/fe001/**'
-      - 'validation/fe002/**'
-      - 'validation/fe003/**'
-      - 'validation/fe004/**'
-      - 'CMakeLists.txt'
-      - '.github/workflows/fe004-adapter.yml'
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,11 +1,5 @@
 name: Stage576 persistent construction project registry
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'include/construction_projects.h'
-      - 'validation/stage576/**'
-      - '.github/workflows/stage576-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

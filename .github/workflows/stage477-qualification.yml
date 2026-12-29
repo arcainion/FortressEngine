@@ -1,7 +1,5 @@
 name: Stage477 autonomous safe replan and replay compatibility
 on:
-  push:
-    branches: [chatgpt/v4.72-autonomous-replan]
   workflow_dispatch:
 permissions:
   contents: read

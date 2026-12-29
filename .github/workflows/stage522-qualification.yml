@@ -1,11 +1,5 @@
 name: Stage522 bounded exact dirty solid load propagation
 on:
-  push:
-    branches: [master]
-    paths:
-      - 'src/**'
-      - 'validation/stage522/**'
-      - '.github/workflows/stage522-qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read

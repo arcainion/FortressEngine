@@ -1,7 +1,5 @@
 name: Stage474 topology and cumulative qualification
 on:
-  push:
-    branches: [chatgpt/v4.69-topology-qualification]
   workflow_dispatch:
 permissions:
   contents: read
