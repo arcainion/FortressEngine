@@ -325,6 +325,7 @@
     "df_set_stairs",
     "df_set_structural_inventory_target",
     "df_step",
+    "df_step_access_geometry_trace",
     "df_step_access_production_trace",
     "df_step_consolidation_production_trace",
     "df_step_continuous_production_trace",
@@ -2169,7 +2170,7 @@
       ]
     }
   ],
-  "signature_count": 335,
+  "signature_count": 336,
   "record_count": 42,
   "field_count": 299
 }

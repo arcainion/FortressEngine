@@ -15,12 +15,12 @@ def run(*args, cwd=root):
     subprocess.run(list(map(str, args)), cwd=cwd, check=True)
 
 # Keep selected cross-domain, public API and historical regressions on each push.
-pattern = r"^(fe001_canonical_command|fe003_deterministic_simulation|fe004_local_world_adapter|fe005_physical_exchange|fe013_hazard_authority|fe014_durable_attempt|structural_item_enthalpy_(activation|hazard_reacquire|multi_turnover|environment_rescue|access_authority|access_path|cross_level_path|mass_change)|production_recovery|replay|structural_burial_survival)_tests$"
+pattern = r"^(fe001_canonical_command|fe003_deterministic_simulation|fe004_local_world_adapter|fe005_physical_exchange|fe013_hazard_authority|fe014_durable_attempt|structural_item_enthalpy_(activation|hazard_reacquire|multi_turnover|environment_rescue|access_authority|access_path|cross_level_path|mass_change|access_geometry|changing_turnover)|production_recovery|replay|structural_burial_survival)_tests$"
 run("ctest", "--test-dir", build, "-C", "Release", "--output-on-failure", "--no-tests=error", "-R", pattern)
 # Scoped allocation checks in the regular gate; the full sweep is scheduled/manual.
 for mode in ("nutrition_authority", "rescue_authority"):
     run(exe("structural_item_enthalpy_tests"), mode, 0, 64, cwd=build)
-for name in ("fe013-hazard", "fe025-hazard", "fe026-scale", "fe027-nutrition", "fe027-nutrition-hazard", "fe028-rescue", "fe028-rescue-hazard", "fe029-environment", "fe029-access", "fe030-access", "fe030-hazard", "fe031-path", "fe032-cross", "fe032-mass"):
+for name in ("fe013-hazard", "fe025-hazard", "fe026-scale", "fe027-nutrition", "fe027-nutrition-hazard", "fe028-rescue", "fe028-rescue-hazard", "fe029-environment", "fe029-access", "fe030-access", "fe030-hazard", "fe031-path", "fe032-cross", "fe032-mass", "fe033-geometry", "fe033-scale"):
     run(sys.executable, root / "validation/fe010/archive_oracle.py", build / name)
-run(sys.executable, root / "validation/fe014/attempt_oracle.py", "--focused", exe("durable_attempt_tests"), build / "fe027-nutrition", build / "fe028-rescue", build / "fe029-access", build / "fe030-access", build / "fe031-path", build / "fe032-mass")
+run(sys.executable, root / "validation/fe014/attempt_oracle.py", "--focused", exe("durable_attempt_tests"), build / "fe027-nutrition", build / "fe028-rescue", build / "fe029-access", build / "fe030-access", build / "fe031-path", build / "fe032-mass", build / "fe033-geometry")
 run(exe("fortress_platform_probe"))

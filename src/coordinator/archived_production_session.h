@@ -127,6 +127,7 @@ public:
     bool step_chronological(WorldId w){return session_.step_chronological(w);}
     auto access_observation(WorldId w,int victim)const{return session_.access_observation(w,victim);}
     auto access_path_observation(WorldId w,int victim)const{return session_.access_path_observation(w,victim);}
+    bool step_access_geometry(WorldId w){return session_.step_access_geometry(w);}
     bool step_access_path(WorldId w){return session_.step_access_path(w);}
     bool change_environment_access_path(WorldId w,UnifiedProductionSession::Environment action,TilePosition at){return session_.change_environment_access_path(w,action,at);}
     bool step_access(WorldId w){return session_.step_access(w);}

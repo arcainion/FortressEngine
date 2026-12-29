@@ -2,7 +2,7 @@
 
 | Trigger | Workflow | Work |
 | --- | --- | --- |
-| Ordinary engine push/PR to master | development-gate.yml | 2 jobs: GCC and MSVC; 17 targeted CTests, 2 scoped allocation shards, 14 independent archive checks, focused durable process-crash cases, ABI smoke |
+| Ordinary engine push/PR to master | development-gate.yml | 2 jobs: GCC and MSVC; 19 targeted CTests, 2 scoped allocation shards, 16 independent archive checks, focused durable process-crash cases, ABI smoke |
 | Roblox integration path push | rbx001-gateway.yml | Integration-specific qualification |
 | Weekly (Sunday 16:23 UTC) | fe014-recovery.yml | Full FE recovery, exhaustive allocation and archive checks, Linux and Windows |
 | Monthly (day 1, 17:41 UTC) | stage496-portability.yml | Full portability sharded qualification and ABI |
