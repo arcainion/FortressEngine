@@ -329,6 +329,16 @@ private:
     using AccessMap=std::map<int,std::pair<int,DFNativeRescueReservation>>;
     static int access_key(int victim){return INT32_MIN+victim;}
     static constexpr int geometry_key=INT32_MIN;
+    static constexpr int lifetime_key=INT32_MIN/4+4;
+    static constexpr int hub_base=INT32_MIN/8;
+    static constexpr int hub_limit=256*256*64;
+    static bool hub_epoch_key(int key){return key>=hub_base&&key<hub_base+hub_limit;}
+    static bool hub_event(const Event& e){
+        return (e.kind==18||e.kind==20||e.kind==21)&&e.site>=0&&e.site<hub_limit&&e.uid==e.site+1&&
+            !e.before_type&&!e.after_type&&!e.before_worker&&!e.after_worker&&e.before_destination==-1&&e.after_destination==-1&&!e.secondary_uid&&
+            (e.before_state==0||e.before_state==1)&&(e.kind==21&&e.recipe==1?e.before_state==1&&e.after_state==1:e.after_state==1-e.before_state)&&
+            (e.kind==20?e.recipe>=1&&e.recipe<=9:e.kind==21?e.recipe==1||e.recipe==2:e.recipe==0);
+    }
     static constexpr int ordered_key=INT32_MIN/4+2;
     static constexpr int connected_key=INT32_MIN/4+3;
     static constexpr int mutation_key=INT32_MIN/4+1;
@@ -788,6 +798,20 @@ private:
         return result;
     }
     static auto item_row(const DFItem& i){return std::tie(i.id,i.type,i.quantity,i.x,i.y,i.z,i.state,i.worker,i.destination);}
+    static std::optional<int> hub_site(const PhysicalExchange& ex,WorldId w,TilePosition at){
+        auto entry=ex.adapter_.find(w);DFConfig c{};
+        if(!entry||df_get_config(entry->native.get(),&c)||at.x<0||at.y<0||at.z<0||at.x>=c.width||at.y>=c.height||at.z>=c.levels)return std::nullopt;
+        return at.x+c.width*(at.y+c.height*at.z);
+    }
+    static bool lifetime_reconciled(const PhysicalExchange& ex,WorldId w,const std::map<Key,Epoch>& epochs){
+        auto entry=ex.adapter_.find(w);if(!entry)return false;
+        auto sites=hubs(entry->native.get());DFConfig c{};if(!sites||df_get_config(entry->native.get(),&c))return false;
+        auto it=epochs.lower_bound({w.value,hub_base});
+        for(;it!=epochs.end()&&it->first.first==w.value&&hub_epoch_key(it->first.second);++it){
+            int site=it->first.second-hub_base;const auto& e=it->second.event;
+            if(site>=c.width*c.height*c.levels||!it->second.observed||!hub_event(e)||e.site!=site||int(sites->erase(site))!=e.after_state)return false;}
+        return sites->empty();
+    }
     static bool custody_delta(const PhysicalExchange& before,const PhysicalExchange& after,WorldId w,int removed,int added,TilePosition at){
         auto a=before.adapter_.native_checkpoint(w),b=after.adapter_.native_checkpoint(w);
         if(!a||!b)return false;
@@ -882,6 +906,9 @@ private:
         const bool topology=has_topology_authority(w);
         const bool mutation=has_mutation_authority(w);
         const bool ordered=has_ordered_authority(w);
+        const bool lifetime=has_hub_lifetime_authority(w);
+        if((r.op==42&&(!ordered||lifetime))||(r.op==43&&!lifetime)||(lifetime&&(r.op==32||r.op==35)))return false;
+        if(lifetime&&!lifetime_reconciled(state_,w,epochs_))return false;
         if((r.op==39||r.op==40||r.op==41)&&(!topology||!state_.basalt_frontiers_.count(r.world)))return false;
         if((r.op==39&&ordered)||(r.op==40&&!ordered)||(r.op==34&&ordered))return false;
         if(r.op==41&&has_connected_authority(w))return false;
@@ -897,7 +924,7 @@ private:
         if(has_geometry_authority(w)&&(r.op==22||r.op==25||r.op==6||r.op==7||r.op==11))return false;
         if(has_path_authority(w)){
             if(r.op==2||r.op==9||r.op==10||r.op==12||r.op==13||r.op==14||r.op==16||r.op==17||r.op==18||r.op==19||r.op==20||r.op==21)return false;
-            if(r.op==22||r.op==23||r.op==24||r.op==25||r.op==29||r.op==30||r.op==31||r.op==32||r.op==33||r.op==34||r.op==35||r.op==39||r.op==40||r.op==41){auto it=epochs_.lower_bound({w.value,path_base});int previous=0;
+            if(r.op==22||r.op==23||r.op==24||r.op==25||r.op==29||r.op==30||r.op==31||r.op==32||r.op==33||r.op==34||r.op==35||r.op==39||r.op==40||r.op==41||r.op==42||r.op==43){auto it=epochs_.lower_bound({w.value,path_base});int previous=0;
                 for(;it!=epochs_.end()&&it->first.first==w.value&&path_epoch_key(it->first.second);++it){int victim=(it->first.second-path_base)/8;if(victim!=previous){if(!access_path_observation(w,victim))return false;previous=victim;}}}
         }
 
@@ -983,6 +1010,20 @@ private:
         case 22:
             if(!r.world||r.a||r.b||r.c||!empty_at||!path_command(*next,w,r.trace,r.variable,false,Environment::heat,{}))return false;
             break;
+        case 42: { // certify current membership, including authority with zero hubs
+            if(!r.world||r.a||r.b||r.c||!empty_at)return false;
+            auto entry=state_.adapter_.find(w);DFStats stats{};if(!entry||df_get_stats(entry->native.get(),&stats))return false;
+            auto sites=hubs(entry->native.get());if(!sites||sites->size()>8192)return false;
+            for(const auto& h:*sites)r.trace.push_back({stats.tick,uint32_t(r.trace.size()),21,1,h.first,h.first+1,0,0,1,1,0,0,-1,-1,0});
+            break;
+        }
+        case 43: { // compare-and-edit by the exact admitted/retired hub epoch
+            if(!r.world||(r.a!=1&&r.a!=2)||r.c)return false;
+            auto site=hub_site(state_,w,r.at);auto epoch=hub_epoch(w,r.at);if(!site||!epoch||*epoch!=r.b||!geological_hub(*next,w,r.a==1,r.at,true))return false;
+            auto entry=next->adapter_.find(w);DFStats stats{};if(!entry||df_get_stats(entry->native.get(),&stats))return false;
+            r.trace.push_back({stats.tick,0,21,2,*site,*site+1,0,0,int(r.a==2),int(r.a==1),0,0,-1,-1,0});
+            break;
+        }
         case 39: case 40: // native cross-phase chronology
             if(!r.world||r.a||r.b||r.c||!empty_at||!path_command(*next,w,r.trace,r.variable,false,Environment::heat,{},true,true,true,true))return false;
             break;
@@ -1065,10 +1106,18 @@ private:
         if(r.op==33&&!epochs.emplace(Key{r.world,mutation_key},Epoch{1,Event{},false}).second)return false;
         if(r.op==39){if(!mutation)epochs.emplace(Key{r.world,mutation_key},Epoch{1,Event{},false});
             if(!epochs.emplace(Key{r.world,ordered_key},Epoch{1,Event{},false}).second)return false;}
+        if(r.op==42&&!epochs.emplace(Key{r.world,lifetime_key},Epoch{1,Event{},false}).second)return false;
         if(r.op==41&&!epochs.emplace(Key{r.world,connected_key},Epoch{1,Event{},false}).second)return false;
         const unsigned dialect=r.op==27?16:r.op==28?9:(r.op==29||r.op==30||r.op==33||r.op==34||r.op==39||r.op==40)?24:r.op==31?23:r.op;
         for(const auto& e:r.trace){
-            if(e.kind==18||e.kind==19||e.kind==20)continue;
+            if(e.kind==18||e.kind==19||e.kind==20||e.kind==21){
+                if(lifetime||r.op==42){
+                    if(!hub_event(e))return false;auto& h=epochs[{r.world,hub_base+e.site}];
+                    if(h.value==UINT64_MAX||(r.op==42?(h.observed||e.kind!=21||e.recipe!=1):(int(h.observed&&h.event.after_state)!=e.before_state)))return false;
+                    ++h.value;h.event=e;h.observed=true;
+                }
+                continue;
+            }
             // FE-016 completions remain proof-only; FE-017 endpoints become
             // epochs only after explicit structural authority is selected.
             if(e.kind>=6&&!(e.kind==12&&(dialect==14||dialect==16||dialect==17||dialect==18||dialect==20||dialect==22||dialect==24||dialect==25))&&!(e.kind==13&&(dialect==17||dialect==18||dialect==19||dialect==20||dialect==21||dialect==22||dialect==24||dialect==25||dialect==23))&&!(e.kind==14&&(dialect==18||dialect==19||dialect==20||dialect==21||dialect==22||dialect==24||dialect==25||dialect==23))&&!(e.kind==15&&(dialect==20||dialect==21||dialect==22||dialect==24||dialect==25||dialect==23))&&!(e.kind==16&&(dialect==22||dialect==23||dialect==24||dialect==25))&&
@@ -1088,6 +1137,7 @@ private:
                 if(p.after_state!=e.before_state||p.after_worker!=e.before_worker||p.after_destination!=e.before_destination)return false;}
             ++entry.value;entry.event=e;entry.observed=true;
         }
+        if((lifetime||r.op==42)&&!lifetime_reconciled(*next,w,epochs))return false;
         if(anchor_.size()==32&&epochs.size()>65536)return false;
         if(journal_.size()==journal_.capacity())journal_.reserve(std::min(history_capacity,std::max(std::size_t(1),journal_.capacity()*2)));
 #ifdef FE009_TEST_FAULT_INJECTION
@@ -1167,6 +1217,13 @@ public:
             const auto& r=it->second.event;observed=true;if(!it->second.observed||!valid_path(r)||r.after_state!=int(present)||(present&&(r.after_type!=int(result.size())||r.after_destination!=result[j]||r.after_worker!=job->second.worker||r.recipe!=job->second.kind)))return std::nullopt;}
         return observed?std::optional<std::vector<int>>(std::move(result)):std::nullopt;
     }
+    bool has_hub_lifetime_authority(WorldId w)const{return same_world(w,world(w.value))&&epochs_.count({w.value,lifetime_key})!=0;}
+    std::optional<std::uint64_t> hub_epoch(WorldId w,TilePosition at)const{
+        if(!has_hub_lifetime_authority(w))return std::nullopt;auto site=hub_site(state_,w,at);if(!site)return std::nullopt;
+        auto it=epochs_.find({w.value,hub_base+*site});return it==epochs_.end()?0:it->second.value;
+    }
+    bool promote_hub_lifetimes(WorldId w){return same_world(w,world(w.value))&&apply({42,w.value,0,0,0,{},{},{},{}});}
+    bool edit_hub_lifetime(WorldId w,bool add,TilePosition at,std::uint64_t expected){return same_world(w,world(w.value))&&apply({43,w.value,add?1u:2u,expected,0,at,{},{},{}});}
     bool has_ordered_authority(WorldId w)const{return same_world(w,world(w.value))&&epochs_.count({w.value,ordered_key})!=0;}
     bool has_connected_authority(WorldId w)const{return same_world(w,world(w.value))&&epochs_.count({w.value,connected_key})!=0;}
     bool promote_ordered_topology(WorldId w){return same_world(w,world(w.value))&&apply({39,w.value,0,0,0,{},{},{},{}});}
@@ -1175,7 +1232,7 @@ public:
     bool has_mutation_authority(WorldId w)const{return same_world(w,world(w.value))&&epochs_.count({w.value,mutation_key})!=0;}
     bool promote_hub_mutation(WorldId w){return same_world(w,world(w.value))&&apply({33,w.value,0,0,0,{},{},{},{}});}
     bool step_hub_mutation(WorldId w){return same_world(w,world(w.value))&&apply({34,w.value,0,0,0,{},{},{},{}});}
-    bool edit_affected_hub(WorldId w,bool add,TilePosition at){return same_world(w,world(w.value))&&apply({35,w.value,add?1u:2u,0,0,at,{},{},{}});}
+    bool edit_affected_hub(WorldId w,bool add,TilePosition at){if(has_hub_lifetime_authority(w)){auto epoch=hub_epoch(w,at);return epoch&&edit_hub_lifetime(w,add,at,*epoch);}return same_world(w,world(w.value))&&apply({35,w.value,add?1u:2u,0,0,at,{},{},{}});}
     bool edit_combined_hub(WorldId w,bool add,TilePosition at){return same_world(w,world(w.value))&&apply({32,w.value,add?1u:2u,0,0,at,{},{},{}});}
     bool certified_topology_checkpoint(WorldId w)const{return has_geometry_authority(w)&&state_.basalt_frontiers_.count(w.value)!=0;}
     bool has_topology_authority(WorldId w)const{return same_world(w,world(w.value))&&epochs_.count({w.value,topology_key})!=0;}

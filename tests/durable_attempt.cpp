@@ -50,6 +50,13 @@ static void setup_chronological(const fs::path& p,const fs::path& prefix,const s
   append([&](Archive& a){return a.change_environment(w,Env::heat,{15,12,4});});
   append([&](Archive& a){return a.change_environment(w,Env::cool,{15,12,4});});
  }
+ if(prefix.filename()=="fe043-hubs"){
+  WorldId a{178,1,1},b{178,2,1};auto append=[&](auto f){auto h=store.head();CHECK(h&&store.append(*h,f)==Result::committed);};
+  append([&](Archive& r){return r.certify_geological_frontier(a);});append([&](Archive& r){return r.certify_geological_frontier(b);});
+  append([&](Archive& r){return r.promote_hub_topology(a);});append([&](Archive& r){return r.promote_hub_topology(b);});
+  append([&](Archive& r){return r.promote_ordered_topology(a);});append([&](Archive& r){return r.promote_connected_authority(a);});append([&](Archive& r){return r.promote_connected_authority(b);});
+  if(operation!="hub-lifetime-promote")append([&](Archive& r){return r.promote_hub_lifetimes(a);});
+ }
  if(prefix.filename()=="fe042-custody"){
   WorldId a{175,1,1},b{175,2,1};auto append=[&](auto f){auto h=store.head();CHECK(h&&store.append(*h,f)==Result::committed);};
   append([&](Archive& r){return r.certify_geological_frontier(a);});append([&](Archive& r){return r.certify_geological_frontier(b);});
@@ -122,6 +129,8 @@ static int action(const fs::path& p,const std::string& op,int stage){
  Store store(p/"data",p/"local",service,stage<0?nullptr:stop);
  Store::FileAttempt receipt(p/(op=="seal"?"seal":"attempt"));auto h=store.head();CHECK(h);
  auto r=op=="seal"?store.seal(*h,nullptr,&receipt):
+  op=="hub-lifetime-promote"?store.append_promote_hub_lifetimes(*h,{178,1,1},nullptr,&receipt):
+  op=="hub-lifetime-edit"?store.append_hub_lifetime(*h,{178,1,1},true,{12,10,4},0,nullptr,&receipt):
   op=="connected-depart"?store.append_departure(*h,{{175,1},1,{175,1,1},{175,2,1},{8,8,4}},nullptr,&receipt):
   op=="connected-arrive"?store.append_settlement(*h,{175,1},TransferStage::arrived,nullptr,&receipt):
   op=="connected-cancel"?store.append_settlement(*h,{175,1},TransferStage::cancelled,nullptr,&receipt):

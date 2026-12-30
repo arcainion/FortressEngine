@@ -250,6 +250,28 @@ def lifetime_verifier_regression():
             else: raise AssertionError("accepted forged same-tick lifetime")
     print("FE-035 independent same-tick verifier modes=3, three mutations each PASS")
 
+HUB_BASE=-(1<<28)
+HUB_LIMIT=256*256*64
+LIFETIME=-(1<<29)+4
+
+def hub_epoch_key(k):return HUB_BASE<=k<HUB_BASE+HUB_LIMIT
+
+def valid_hub_event(r):
+    return (r[2] in (18,20,21) and 0<=r[4]<HUB_LIMIT and r[5]==r[4]+1 and r[6:8]==(0,0)
+            and r[10:15]==(0,0,-1,-1,0) and (r[8:10]==(1,1) if r[2:4]==(21,1) else r[8:10] in ((0,1),(1,0)))
+            and (1<=r[3]<=9 if r[2]==20 else r[3] in (1,2) if r[2]==21 else r[3]==0))
+
+def lifetime_endpoint(archive,epochs):
+    for world,key in epochs:
+        if key==LIFETIME:
+            dims,sites=native_hub_state(archive,world)
+            bound=dims[0]*dims[1]*dims[2]
+            rows={k-HUB_BASE:v for (w,k),v in epochs.items() if w==world and hub_epoch_key(k)}
+            require((world,-(1<<29)+2) in epochs and all(0<=site<bound for site in rows),"hub lifetime authority/bounds")
+            observed={site for site,v in rows.items() if v[2][9]}
+            require(observed==sites,"hub lifetime endpoint")
+        if hub_epoch_key(key):require((world,LIFETIME) in epochs,"orphan hub lifetime")
+
 def epoch_rows(data):
     size,rows=struct.unpack_from("<II",data,96)
     previous = (0,0)
@@ -258,8 +280,11 @@ def epoch_rows(data):
         world, uid, epoch, observed = struct.unpack_from("<QiQB", data,104+size+i*81)
         require((world,uid)>previous and world and uid and epoch and observed in (0,1), "epoch row")
         event=struct.unpack_from("<2I13i",data,104+size+i*81+21)
-        if uid in (-(1<<31),-(1<<29),-(1<<29)+1,-(1<<29)+2,-(1<<29)+3):
+        if uid in (-(1<<31),-(1<<29),-(1<<29)+1,-(1<<29)+2,-(1<<29)+3,LIFETIME):
             require(epoch==1 and not observed and not any(event),"geometry authority marker")
+            previous=(world,uid);result[previous]=(epoch,observed,event);continue
+        if hub_epoch_key(uid):
+            require(observed and valid_hub_event(event) and event[4]==uid-HUB_BASE and event[1]<8192,"hub epoch observation")
             previous=(world,uid);result[previous]=(epoch,observed,event);continue
         access=uid<-(1<<30)
         path=-(1<<30)<=uid<-(1<<29)
@@ -270,7 +295,7 @@ def epoch_rows(data):
         result[previous]=(epoch,observed,event)
     return result
 
-def proof(data, commands_out=None, hub_out=None, hub_offsets=None, transfers=None, legacy=None):
+def proof(data, commands_out=None, hub_out=None, hub_offsets=None, transfers=None, legacy=None, life_out=None):
     crc(data)
     magic, version, base, final, count = struct.unpack_from("<4s4I", data)
     require(magic in (b"FEP3",b"FPT1") and version==1 and count<=8192 and base+final<=len(data)-24, "proof framing")
@@ -296,8 +321,13 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None, transfers=Non
             require(world and action in (1,2) and not b and not c and not units and min(struct.unpack_from("<3i",data,p+36))>=0,"geological hub command")
             if hub_out is not None: hub_out.append((world,action,struct.unpack_from("<3i",data,p+36)))
             if hub_offsets is not None: hub_offsets.append(p)
-        if wire_op==41:
+        if wire_op in (41,42):
             require(world and not any(struct.unpack_from("<3Q3iI",data,p+12)),"connected authority command")
+        if wire_op==43:
+            world,action,epoch,c=struct.unpack_from("<4Q",data,p+4);at=struct.unpack_from("<3i",data,p+36)
+            require(world and action in (1,2) and not c and not units and min(at)>=0,"guarded hub command")
+            if life_out is not None:life_out.append((world,action,epoch,at))
+            if hub_out is not None:hub_out.append((world,action,at))
         if wire_op in (3,4,5) and legacy is not None:
             source,request,item,dest=struct.unpack_from("<4Q",data,p+4)
             legacy.append((wire_op,source,dest,request,item,struct.unpack_from("<3i",data,p+36)))
@@ -308,7 +338,7 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None, transfers=Non
                     ((item and min(at)>=0) if wire_op==36 else (not item and not any(at))),"connected custody command")
             if transfers is not None: transfers.append((wire_op,source,dest,request,item,at))
         p+=52+32*units
-        require(1<=wire_op<=41 and units<=64 and p+4<=limit,"command")
+        require(1<=wire_op<=43 and units<=64 and p+4<=limit,"command")
         n=struct.unpack_from("<I",data,p)[0]
         p+=4
         require(n>=8 and p+n<=limit,"receipt")
@@ -343,6 +373,11 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None, transfers=Non
                 last=r[4]
                 if hub_out is not None: hub_out.append((world,1 if r[9] else 2,r[4]))
         else: require(not any(r[2] in (18,19,20) for r in all_rows),"unexpected topology receipt")
+        if wire_op in (42,43):
+            require(not production and all(valid_hub_event(r) and r[2]==21 and r[1]==j for j,r in enumerate(all_rows)),"hub lifetime receipt")
+            if wire_op==42:require(all(r[3]==1 and r[8:10]==(1,1) for r in all_rows) and len({r[4] for r in all_rows})==len(all_rows),"hub baseline")
+            else:require(len(all_rows)==1 and all_rows[0][3]==2 and all_rows[0][8:10]==((0,1) if action==1 else (1,0)),"hub edit witness")
+        else:require(not any(r[2]==21 for r in all_rows),"unexpected hub lifetime receipt")
         if commands_out is not None:
             commands_out.append((wire_op,world,all_rows))
         if op in (22,23,24,25):
@@ -505,11 +540,33 @@ def custody_rows(image):
     start=28+inner+22*items;size=71 if version>=4 else 70 if version==3 else 65
     return {struct.unpack_from("<Q",image,start+size*j)[0]:image[start+size*j:start+size*(j+1)].ljust(71,b"\0") for j in range(n)}
 
+def lifetime_command(expected,wire,world,rows,life_iter,archive):
+    marker=(world,LIFETIME)
+    if wire==42:
+        require(marker not in expected and (world,-(1<<29)+2) in expected,"hub lifetime promotion")
+        expected[marker]=(1,0,(0,)*15)
+    if marker not in expected:
+        require(wire!=43,"missing hub lifetime authority");return
+    require(wire not in (32,35),"mandatory hub lifetime downgrade")
+    if wire==43:
+        w,action,epoch,at=next(life_iter);dims,_=native_hub_state(archive,w);x,y,z=at
+        require(0<=x<dims[0] and 0<=y<dims[1] and 0<=z<dims[2],"hub edit bounds")
+        site=x+dims[0]*(y+dims[1]*z)
+        require(w==world and rows[0][4]==site and expected.get((w,HUB_BASE+site),(0,0,()))[0]==epoch,"stale hub epoch")
+    hub_rows=[r for r in rows if r[2] in (18,20,21)]
+    if hub_rows:
+        dims,_=native_hub_state(archive,world)
+        require(all(0<=r[4]<dims[0]*dims[1]*dims[2] for r in hub_rows),"hub lifetime event bounds")
+    for r in hub_rows:
+        key=(world,HUB_BASE+r[4]);prior=expected.get(key)
+        require((prior is None and r[8:10]==(1,1)) if wire==42 else (prior[2][9] if prior else 0)==r[8],"hub epoch predecessor")
+        expected[key]=((prior[0] if prior else 0)+1,1,r)
+
 def verify(previous, segment, current, trusted_previous, expected_head, exact_hub_membership=False):
     require(digest(current)==expected_head,"head")
     generation, commands, events, parent, proof_hash, state=checkpoint(current)
-    records=[];hubs=[];transfers=[];legacy=[]
-    magic, baseline, end, count, event_count, rotations=proof(segment,records,hubs,transfers=transfers,legacy=legacy)
+    records=[];hubs=[];transfers=[];legacy=[];life=[]
+    magic, baseline, end, count, event_count, rotations=proof(segment,records,hubs,transfers=transfers,legacy=legacy,life_out=life)
     final_custody=custody_rows(state)
     legacy_iter=iter(legacy)
     def legacy_endpoints(command):
@@ -522,7 +579,7 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
     if previous is None:
         require(magic==b"FEP3" and parent==bytes(32) and baseline[:4]==b"FEP2","genesis")
         old_gen=old_commands=old_events=0
-        markers=set();topology=set();mutations=set();ordered=set();connected=set();transfer_iter=iter(transfers)
+        markers=set();topology=set();mutations=set();ordered=set();connected=set();transfer_iter=iter(transfers);lifetime_expected={};life_iter=iter(life)
         for wire_op,world,rows in records:
             if world in topology: require(wire_op not in (2,6,7,9,10,11,12,13,14,16,17,18,19,20,21,22,23,24,25,26,27,28,29),"mandatory topology downgrade")
             if wire_op in (36,37,38):
@@ -534,6 +591,8 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
             if wire_op==39:
                 require(world not in ordered,"duplicate ordered authority")
                 ordered.add(world);mutations.add(world)
+            if wire_op==39:lifetime_expected[(world,-(1<<29)+2)]=(1,0,(0,)*15)
+            lifetime_command(lifetime_expected,wire_op,world,rows,life_iter,current)
             if wire_op==40: require(world in ordered,"missing ordered authority")
             if wire_op==34: require(world not in ordered,"mandatory ordered downgrade")
             if wire_op==41:
@@ -550,16 +609,17 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
         require(mutations=={w for w,k in epoch_rows(current) if k==-(1<<29)+1},"genesis mutation marker continuity")
         require(ordered=={w for w,k in epoch_rows(current) if k==-(1<<29)+2},"genesis ordered marker continuity")
         require(connected=={w for w,k in epoch_rows(current) if k==-(1<<29)+3},"genesis connected marker continuity")
+        require({k:v for k,v in lifetime_expected.items() if hub_epoch_key(k[1]) or k[1]==LIFETIME}=={k:v for k,v in epoch_rows(current).items() if hub_epoch_key(k[1]) or k[1]==LIFETIME},"genesis hub lifetime continuity")
     else:
         require(digest(previous)==trusted_previous==parent==baseline and magic==b"FPT1","ancestry")
         old_gen,old_commands,old_events,*_,old_state=checkpoint(previous)
         expected=epoch_rows(previous)
-        covered={w for op,w,_ in records if op in (26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41)}|{w for w,k in expected if k==-(1<<29)}
+        covered={w for op,w,_ in records if op in (26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43)}|{w for w,k in expected if k==-(1<<29)}
         # Reconcile covered worlds even alongside unrelated legacy ticks.
         # Global settlements have no world in their wire command, so retain
         # conservative segment scope for segments that contain transfers.
         covered|={b for _,_,b,*_ in transfers}
-        safe=(1,8,15,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41)
+        safe=(1,8,15,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43)
         if exact_hub_membership:
             hub_edits(previous,current,hubs,covered)
         else:
@@ -572,7 +632,7 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
         frontiers=certified_ledger(old_state,masses) if old_state[4:6]==b"\x05\x00" else {}
         newly_certified=set()
         eligible_new=set()
-        transfer_iter=iter(transfers)
+        transfer_iter=iter(transfers);life_iter=iter(life)
         escrow={request:struct.unpack_from("<QQ",row,16) for request,row in custody_rows(old_state).items() if row[64]==1}
         for wire_op,world,rows in records:
             topology=(world,-(1<<29))
@@ -590,6 +650,7 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
                     require(connected not in expected,"duplicate connected marker")
                     require(all(world not in pair or all((endpoint,-(1<<29)) in expected for endpoint in pair) for pair in escrow.values()),"connected promotion strands escrow")
                     expected[connected]=(1,0,(0,)*15)
+            lifetime_command(expected,wire_op,world,rows,life_iter,current)
             if wire_op in (3,4,5):
                 command=next(legacy_iter);pair=legacy_endpoints(command)
                 require(all((w,-(1<<29)+3) not in expected for w in pair),"mandatory connected custody downgrade")
@@ -692,9 +753,18 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
         require(newly_certified<=current_frontiers.keys(),"missing explicit certificate")
         require(current_frontiers.keys()-frontiers.keys()<=eligible_new,"uncommanded geological certificate")
         require(all(current_masses.get(k)==v for k,v in masses.items()),"geological binding continuity")
+    lifetime_endpoint(current,epoch_rows(current))
     require((generation,commands,events)==(old_gen+rotations+1,old_commands+count,old_events+event_count),"counters")
 
 def main(prefix):
+    if prefix.endswith("fe043-access"):
+        a=Path(prefix+"-base.fpa").read_bytes();b=Path(prefix+"-final.fpa").read_bytes();p=Path(prefix+"-final.fpt").read_bytes()
+        verify(a,p,b,digest(a),digest(b))
+        before=epoch_rows(a);after=epoch_rows(b)
+        require(before[(1,access_key(1))]==after[(1,access_key(1))] and before[(1,access_key(1))][2][9]==1,"live access custody continuity")
+        transfers=[];proof(p,transfers=transfers);require([t[0] for t in transfers]==[36,37],"connected live access custody")
+        print("FE-043 independent live access and connected transfer PASS")
+        return
     if prefix.endswith("fe041-access"):
         a=Path(prefix+"-base.fpa").read_bytes();b=Path(prefix+"-edited.fpa").read_bytes();c=Path(prefix+"-final.fpa").read_bytes()
         verify(a,Path(prefix+"-edited.fpt").read_bytes(),b,digest(a),digest(b))
@@ -709,6 +779,26 @@ def main(prefix):
     first, head=digest(a),digest(b)
     verify(None,x,a,None,first)
     verify(a,y,b,first,head,exact_hub_membership=prefix.endswith("fe037-mixed"))
+    if prefix.endswith("fe043-hubs"):
+        c=Path(prefix+"-final.fpa").read_bytes();z=Path(prefix+"-final.fpt").read_bytes()
+        d=Path(prefix+"-export.fpa").read_bytes();q=Path(prefix+"-export.fpt").read_bytes()
+        verify(b,z,c,digest(b),digest(c));verify(c,q,d,digest(c),digest(d))
+        epochs=epoch_rows(d);site=12+20*(10+16*4)
+        require(epochs[(1,LIFETIME)][0]==1 and epochs[(1,HUB_BASE+site)][0]==4 and epochs[(1,HUB_BASE+site)][2][9]==0,"persistent ABA tombstone")
+        require(any(w==1 and hub_epoch_key(k) and e[0]==2 and e[2][9]==0 for (w,k),e in epochs.items()),"native relocation tombstone")
+        wrong=bytearray(q);base,_,count=struct.unpack_from("<3I",q,8);cursor=20+base
+        for _ in range(count):
+            op=struct.unpack_from("<I",q,cursor)[0];units=struct.unpack_from("<I",q,cursor+48)[0]
+            if op==43:struct.pack_into("<Q",wrong,cursor+20,0);break
+            cursor+=52+32*units;size=struct.unpack_from("<I",q,cursor)[0];cursor+=4+size
+        else:raise AssertionError("missing hub compare-and-edit")
+        struct.pack_into("<I",wrong,len(wrong)-4,zlib.crc32(wrong[:-4]))
+        endpoint=bytearray(d);endpoint[64:96]=digest(wrong);struct.pack_into("<I",endpoint,len(endpoint)-4,zlib.crc32(endpoint[:-4]))
+        try:verify(c,wrong,endpoint,digest(c),digest(endpoint))
+        except ValueError as e:require(str(e)=="stale hub epoch","wrong stale epoch rejection")
+        else:raise AssertionError("accepted stale hub edit")
+        print("FE-043 independent native relocation, ABA tombstone and stale epoch forgery PASS")
+        return
     if prefix.endswith("fe042-ordered"):
         c=Path(prefix+"-final.fpa").read_bytes();z=Path(prefix+"-final.fpt").read_bytes()
         verify(b,z,c,head,digest(c))

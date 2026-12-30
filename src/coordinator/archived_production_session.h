@@ -59,7 +59,7 @@ public:
             for(std::size_t i=0;i<count;++i){
                 auto world=get(8),uid=get(),epoch=get(8),observed=get(1);
                 if(!world||!uid||!epoch||observed>1)return std::nullopt;
-                const int signed_uid=UnifiedProductionSession::si(uid);const bool rescue=signed_uid<0;const bool access=UnifiedProductionSession::access_epoch_key(signed_uid);const bool path=UnifiedProductionSession::path_epoch_key(signed_uid);const bool marker=(signed_uid==UnifiedProductionSession::geometry_key||signed_uid==UnifiedProductionSession::topology_key||signed_uid==UnifiedProductionSession::mutation_key||signed_uid==UnifiedProductionSession::ordered_key||signed_uid==UnifiedProductionSession::connected_key);const int actor=marker?0:path?(signed_uid-UnifiedProductionSession::path_base)/8:access?int(int64_t(signed_uid)-INT32_MIN):rescue?-int64_t(signed_uid):0;
+                const int signed_uid=UnifiedProductionSession::si(uid);const bool rescue=signed_uid<0;const bool access=UnifiedProductionSession::access_epoch_key(signed_uid);const bool path=UnifiedProductionSession::path_epoch_key(signed_uid);const bool marker=(signed_uid==UnifiedProductionSession::geometry_key||signed_uid==UnifiedProductionSession::topology_key||signed_uid==UnifiedProductionSession::mutation_key||signed_uid==UnifiedProductionSession::ordered_key||signed_uid==UnifiedProductionSession::connected_key||signed_uid==UnifiedProductionSession::lifetime_key);const bool hub=UnifiedProductionSession::hub_epoch_key(signed_uid);const int actor=marker?0:path?(signed_uid-UnifiedProductionSession::path_base)/8:access?int(int64_t(signed_uid)-INT32_MIN):rescue?-int64_t(signed_uid):0;
                 if(rescue&&!marker&&!observed)return std::nullopt;
                 UnifiedProductionSession::Key key{world,signed_uid};if(i&&!(prev<key))return std::nullopt;
                 if(!i||prev.first!=world){
@@ -68,12 +68,16 @@ public:
                     NativeWorld raw(df_load(image->data(),static_cast<std::uint32_t>(image->size())));
                     if(!raw||df_get_economy_stats(raw.get(),&economy)||df_get_stats(raw.get(),&stats)||df_get_config(raw.get(),&cfg)||(!economy.enabled&&!coupled))return std::nullopt;
                 }
-                if(marker?!coupled:rescue?(!coupled||actor<=0||actor>cfg.dwarves):uid>economy.last_id)return std::nullopt;
+                if((marker||hub)?!coupled:rescue?(!coupled||actor<=0||actor>cfg.dwarves):uid>economy.last_id)return std::nullopt;
                 prev=key;
                 DFNativeProductionEvent e{};e.tick=std::uint32_t(get());e.sequence=std::uint32_t(get());
                 for(auto v:{&e.kind,&e.recipe,&e.site,&e.uid,&e.before_type,&e.after_type,&e.before_state,&e.after_state,
                     &e.before_worker,&e.after_worker,&e.before_destination,&e.after_destination,&e.secondary_uid})*v=UnifiedProductionSession::si(get());
                 if(marker){Bytes row,zero;event(row,e);event(zero,DFNativeProductionEvent{});if(observed||epoch!=1||row!=zero)return std::nullopt;s.epochs_.emplace(key,UnifiedProductionSession::Epoch{1,{},false});continue;}
+                if(hub){
+                    if(!observed||!UnifiedProductionSession::hub_event(e)||e.site!=signed_uid-UnifiedProductionSession::hub_base||e.site>=cfg.width*cfg.height*cfg.levels||e.sequence>=8192||e.tick>stats.tick)return std::nullopt;
+                    s.epochs_.emplace(key,UnifiedProductionSession::Epoch{epoch,e,true});continue;
+                }
                 if(observed&&(e.uid!=(rescue?actor:signed_uid)||(rescue?e.kind!=(path?16:access?15:14):coupled?(e.kind!=8&&e.kind!=12&&e.kind!=13):(e.kind<1||e.kind>5))||e.sequence>=8192||e.tick>stats.tick))return std::nullopt;
                 if(rescue&&(!(path?(UnifiedProductionSession::valid_path(e)&&UnifiedProductionSession::path_key(e.uid,e.secondary_uid)==signed_uid):access?UnifiedProductionSession::valid_access(e):UnifiedProductionSession::valid_rescue(e))||e.before_worker>cfg.dwarves||e.after_worker>cfg.dwarves||std::uint64_t(e.site)>=std::uint64_t(cfg.width)*cfg.height*cfg.levels||((access||path)&&e.after_state&&uint64_t(e.after_destination)>=uint64_t(cfg.width)*cfg.height*cfg.levels)))return std::nullopt;
                 if(observed&&e.kind==13&&!UnifiedProductionSession::valid_nutrition(e))return std::nullopt;
@@ -95,6 +99,8 @@ public:
             for(const auto& row:s.epochs_){
                 auto w=s.world(row.first.first);
                 if(row.first.second==UnifiedProductionSession::ordered_key&&!s.has_mutation_authority(w))return std::nullopt;
+                if(row.first.second==UnifiedProductionSession::lifetime_key&&(!s.has_ordered_authority(w)||!UnifiedProductionSession::lifetime_reconciled(s.state_,w,s.epochs_)))return std::nullopt;
+                if(UnifiedProductionSession::hub_epoch_key(row.first.second)&&!s.has_hub_lifetime_authority(w))return std::nullopt;
                 if(row.first.second==UnifiedProductionSession::connected_key&&!s.has_topology_authority(w))return std::nullopt;
             }
             return ArchivedProductionSession(std::move(s),trusted,commands,events);
@@ -135,6 +141,10 @@ public:
     bool step_chronological(WorldId w){return session_.step_chronological(w);}
     auto access_observation(WorldId w,int victim)const{return session_.access_observation(w,victim);}
     auto access_path_observation(WorldId w,int victim)const{return session_.access_path_observation(w,victim);}
+    bool has_hub_lifetime_authority(WorldId w)const{return session_.has_hub_lifetime_authority(w);}
+    auto hub_epoch(WorldId w,TilePosition at)const{return session_.hub_epoch(w,at);}
+    bool promote_hub_lifetimes(WorldId w){return session_.promote_hub_lifetimes(w);}
+    bool edit_hub_lifetime(WorldId w,bool add,TilePosition at,std::uint64_t expected){return session_.edit_hub_lifetime(w,add,at,expected);}
     bool has_ordered_authority(WorldId w)const{return session_.has_ordered_authority(w);}
     bool has_connected_authority(WorldId w)const{return session_.has_connected_authority(w);}
     bool promote_ordered_topology(WorldId w){return session_.promote_ordered_topology(w);}
