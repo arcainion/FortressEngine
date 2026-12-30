@@ -309,7 +309,7 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None, transfers=Non
     for _ in range(count):
         require(p+56<=limit,"short command")
         wire_op=struct.unpack_from("<I",data,p)[0]
-        op={27:16,28:9,29:24,30:24,31:23,33:24,34:24,39:24,40:24,44:23,45:23}.get(wire_op,wire_op)
+        op={27:16,28:9,29:24,30:24,31:23,33:24,34:24,39:24,40:24,44:23,45:23,46:23}.get(wire_op,wire_op)
         units=struct.unpack_from("<I",data,p+48)[0]
         world=struct.unpack_from("<Q",data,p+4)[0]
         if op in (10,11,12,13,14,15,16,17,18,20,22,24,25):
@@ -319,7 +319,7 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None, transfers=Non
             require(not any(struct.unpack_from("<3i",data,p+36)),"certificate/consolidation position")
         if op in (9,19,21,23):
             world, action, b, c = struct.unpack_from("<4Q", data, p+4)
-            require(world and 1<=action<=6 and not b and not c and not units, "environmental command")
+            require(world and 1<=action<=6 and ((action==1 and 0<b<=2147483647 and min(struct.unpack_from("<3i",data,p+36))>=0) if wire_op==46 else not b) and not c and not units, "environmental command")
         if op in (26,32,35):
             world, action, b, c=struct.unpack_from("<4Q",data,p+4)
             require(world and action in (1,2) and not b and not c and not units and min(struct.unpack_from("<3i",data,p+36))>=0,"geological hub command")
@@ -342,7 +342,7 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None, transfers=Non
                     ((item and min(at)>=0) if wire_op==36 else (not item and not any(at))),"connected custody command")
             if transfers is not None: transfers.append((wire_op,source,dest,request,item,at))
         p+=52+32*units
-        require(1<=wire_op<=45 and units<=64 and p+4<=limit,"command")
+        require(1<=wire_op<=46 and units<=64 and p+4<=limit,"command")
         n=struct.unpack_from("<I",data,p)[0]
         p+=4
         require(n>=8 and p+n<=limit,"receipt")
@@ -353,15 +353,15 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None, transfers=Non
             require(not trace and not production and n==8,"certification receipt")
         all_rows=[struct.unpack_from("<2I13i",data,p+8+60*i) for i in range(trace)]
         native_rows=all_rows
-        if wire_op==45:
+        if wire_op in (45,46):
             path_seen=False
             for row in all_rows:
                 if row[2]==16:path_seen=True
                 else:require(not path_seen,"native environmental row after path receipt")
-        if wire_op in (27,28,29,30,31,33,34,39,40,44,45):
-            kind=20 if wire_op in (33,34,39,40,44,45) else 19 if wire_op in (29,30) else 18
+        if wire_op in (27,28,29,30,31,33,34,39,40,44,45,46):
+            kind=20 if wire_op in (33,34,39,40,44,45,46) else 19 if wire_op in (29,30) else 18
             cut=next((i for i,r in enumerate(all_rows) if r[2]==kind),len(all_rows))
-            ordered=wire_op in (39,40,44,45)
+            ordered=wire_op in (39,40,44,45,46)
             native_rows=([r[:1]+(j,)+r[2:] for j,r in enumerate(r for r in all_rows if r[2]!=kind)] if ordered else all_rows[:cut])
             topology_rows=([r for r in all_rows if r[2]==kind] if ordered else all_rows[cut:])
             last=-1;phase=-1
@@ -374,7 +374,7 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None, transfers=Non
             require(all(r[1]==j for j,r in enumerate(all_rows)) and len({r[0] for r in all_rows})<=1,"topology sequence")
             require(not any(r[2] in (18,19,20) for r in native_rows),"misplaced topology receipt")
             for r in topology_rows:
-                require(r[2]==kind and (wire_op not in (44,45) or r[3]==1) and (1<=r[3]<=9 if kind in (19,20) else r[3]==0) and r[3]>=phase,"native topology phase")
+                require(r[2]==kind and (wire_op not in (44,45,46) or r[3]==1) and (1<=r[3]<=9 if kind in (19,20) else r[3]==0) and r[3]>=phase,"native topology phase")
                 if r[3]!=phase: phase=r[3];last=-1
                 require((r[4]>=0 if kind==20 else r[4]>last) and r[5]==r[4]+1 and r[6:8]==(0,0)
                     and r[8:10] in ((0,1),(1,0)) and r[10:15]==(0,0,-1,-1,0),"native topology receipt")
@@ -391,7 +391,15 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None, transfers=Non
             commands_out.append((wire_op,world,all_rows))
         if op in (22,23,24,25):
             path_groups(native_rows,op==23,op in (24,25))
-        if op in (19,21,23):
+        if wire_op==46:
+            rows=[r for r in all_rows if r[2]!=16]
+            require(not production and len(rows)==4,"bridge cycle length")
+            h,a,q,r=rows
+            require([v[2] for v in rows]==[20,12,12,20] and h[8:10]==(0,1) and r[8:10]==(1,0)
+                and h[4]==a[4]==q[4]==r[4] and a[5]==q[5]>0
+                and a[6:10]==(4,4,0,1) and q[6:10]==(4,4,1,0)
+                and a[10:14]==(0,b,-1,h[4]) and q[10:14]==(b,0,h[4],-1),"bridge cycle chronology")
+        elif op in (19,21,23):
             rows=native_rows
             require(not production and all(row[1]==j for j,row in enumerate(rows)),"environment receipt ordering")
             seen=set()
@@ -555,12 +563,12 @@ def lifetime_command(expected,wire,world,rows,life_iter,archive):
         require(marker not in expected and (world,-(1<<29)+2) in expected,"hub lifetime promotion")
         expected[marker]=(1,0,(0,)*15)
     if marker not in expected:
-        require(wire not in (43,44,45),"missing hub lifetime authority");return
+        require(wire not in (43,44,45,46),"missing hub lifetime authority");return
     require(wire not in (32,35),"mandatory hub lifetime downgrade")
     if (world,ENV_ORDER) in expected:require(wire!=31,"mandatory environmental order downgrade")
     if (world,ENV_CAUSAL) in expected:require(wire not in (31,44),"mandatory environmental causality downgrade")
-    if wire in (44,45):expected[(world,ENV_ORDER)]=(1,0,(0,)*15)
-    if wire==45:expected[(world,ENV_CAUSAL)]=(1,0,(0,)*15)
+    if wire in (44,45,46):expected[(world,ENV_ORDER)]=(1,0,(0,)*15)
+    if wire in (45,46):expected[(world,ENV_CAUSAL)]=(1,0,(0,)*15)
     if wire==43:
         w,action,epoch,at=next(life_iter);dims,_=native_hub_state(archive,w);x,y,z=at
         require(0<=x<dims[0] and 0<=y<dims[1] and 0<=z<dims[2],"hub edit bounds")
@@ -608,13 +616,14 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
             lifetime_command(lifetime_expected,wire_op,world,rows,life_iter,current)
             if wire_op==40: require(world in ordered,"missing ordered authority")
             if wire_op==34: require(world not in ordered,"mandatory ordered downgrade")
+            if wire_op==46: require(world in connected,"bridge cycle connected authority")
             if wire_op==41:
                 require(world not in connected,"duplicate connected authority");connected.add(world)
             if wire_op in (30,31,32,33,34,35,36,37,38): require(world in topology,"missing topology promotion")
             if world in mutations: require(wire_op not in (30,33),"mandatory mutation downgrade")
             if wire_op==33: mutations.add(world)
             if wire_op==34: require(world in mutations,"missing mutation promotion")
-            op={27:16,28:9,29:24,30:24,31:23,33:24,34:24,39:24,40:24,44:23,45:23}.get(wire_op,wire_op)
+            op={27:16,28:9,29:24,30:24,31:23,33:24,34:24,39:24,40:24,44:23,45:23,46:23}.get(wire_op,wire_op)
             if world in markers: require(op not in (2,6,7,9,10,11,12,13,14,16,17,18,19,20,21,22,25,26),"mandatory geometry downgrade")
             if op==25: markers.add(world)
         require(markers=={w for w,k in epoch_rows(current) if k==-(1<<31)},"genesis geometry marker continuity")
@@ -627,12 +636,12 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
         require(digest(previous)==trusted_previous==parent==baseline and magic==b"FPT1","ancestry")
         old_gen,old_commands,old_events,*_,old_state=checkpoint(previous)
         expected=epoch_rows(previous)
-        covered={w for op,w,_ in records if op in (26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45)}|{w for w,k in expected if k==-(1<<29)}
+        covered={w for op,w,_ in records if op in (26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46)}|{w for w,k in expected if k==-(1<<29)}
         # Reconcile covered worlds even alongside unrelated legacy ticks.
         # Global settlements have no world in their wire command, so retain
         # conservative segment scope for segments that contain transfers.
         covered|={b for _,_,b,*_ in transfers}
-        safe=(1,8,15,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45)
+        safe=(1,8,15,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46)
         if exact_hub_membership:
             hub_edits(previous,current,hubs,covered)
         else:
@@ -653,6 +662,7 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
             mutation=(world,-(1<<29)+1)
             if mutation in expected: require(wire_op not in (30,33),"mandatory mutation downgrade")
             ordered=(world,-(1<<29)+2);connected=(world,-(1<<29)+3)
+            if wire_op==46: require(connected in expected,"bridge cycle connected authority")
             if ordered in expected: require(wire_op not in (34,39),"mandatory ordered downgrade")
             if wire_op in (39,40,41):
                 require(topology in expected,"missing topology promotion")
@@ -692,7 +702,7 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
             if wire_op in (27,28):
                 require(world in frontiers or world in newly_certified,"uncertified hub topology")
                 require(not any(k[0]==world and v[1] and v[2][2] in (13,14,15) for k,v in expected.items()),"topology bypasses actor authority")
-            op={27:16,28:9,29:24,30:24,31:23,33:24,34:24,39:24,40:24,44:23,45:23}.get(wire_op,wire_op)
+            op={27:16,28:9,29:24,30:24,31:23,33:24,34:24,39:24,40:24,44:23,45:23,46:23}.get(wire_op,wire_op)
             marker=(world,-(1<<31))
             if marker in expected:
                 require(op not in (2,6,7,9,10,11,12,13,14,16,17,18,19,20,21,22,25,26),"mandatory geometry downgrade")
@@ -722,7 +732,7 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
                     if kind==9 and receiver in masses:
                         require(masses[receiver]==row[9],"certified receiver mass")
                         masses[receiver]=row[9]+row[12]
-                if kind>=6 and not (kind==12 and (wire_op==45 or op in (14,16,17,18,20,22,24,25))) and not (kind==13 and op in (17,18,19,20,21,22,23,24,25)) and not (kind==14 and op in (18,19,20,21,22,23,24,25)) and not (kind==15 and op in (20,21,22,23,24,25)) and not (kind==16 and op in (22,23,24,25)) and (kind!=8 or (op not in (10,12,13,14,16,17,18,19,20,21,22,23,24,25) and not structural)):
+                if kind>=6 and not (kind==12 and (wire_op in (45,46) or op in (14,16,17,18,20,22,24,25))) and not (kind==13 and op in (17,18,19,20,21,22,23,24,25)) and not (kind==14 and op in (18,19,20,21,22,23,24,25)) and not (kind==15 and op in (20,21,22,23,24,25)) and not (kind==16 and op in (22,23,24,25)) and (kind!=8 or (op not in (10,12,13,14,16,17,18,19,20,21,22,23,24,25) and not structural)):
                     continue
                 key=(world,path_key(row[5],row[14]) if kind==16 else access_key(row[5]) if kind==15 else -row[5] if kind==14 else row[5])
                 prior=expected.get(key)
@@ -770,6 +780,36 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
     require((generation,commands,events)==(old_gen+rotations+1,old_commands+count,old_events+event_count),"counters")
 
 def main(prefix):
+    if prefix.endswith("fe047-bridge"):
+        a=Path(prefix+"-base.fpa").read_bytes();b=Path(prefix+"-final.fpa").read_bytes();p=Path(prefix+"-final.fpt").read_bytes()
+        verify(a,p,b,digest(a),digest(b))
+        before=epoch_rows(a);after=epoch_rows(b);rows=[];transfers=[]
+        proof(p,rows,transfers=transfers)
+        cycles=[(w,rs) for op,w,rs in rows if op==46]
+        require(len(cycles)==1 and [t[0] for t in transfers]==[37],"bridge cycle and connected arrival")
+        w,rs=cycles[0];hub=(w,HUB_BASE+rs[0][4]);kit=(w,rs[1][5])
+        require(after[hub][0]==before.get(hub,(0,))[0]+2 and after[hub][2][9]==0,"bridge hub two epochs")
+        require(after[kit][0]==before.get(kit,(0,))[0]+2 and after[kit][2][9]==0,"bridge kit two epochs")
+        wrong=bytearray(p);base,_,count=struct.unpack_from("<3I",p,8);cursor=20+base
+        for _ in range(count):
+            op=struct.unpack_from("<I",p,cursor)[0];units=struct.unpack_from("<I",p,cursor+48)[0]
+            cursor+=52+32*units;size=struct.unpack_from("<I",p,cursor)[0]
+            if op==46:
+                # Move kit acquisition before hub admission, retaining sequence numbers.
+                start=cursor+12
+                first=bytes(wrong[start:start+60]);second=bytes(wrong[start+60:start+120])
+                wrong[start:start+60]=second;wrong[start+60:start+120]=first
+                struct.pack_into("<I",wrong,start+4,0);struct.pack_into("<I",wrong,start+64,1)
+                break
+            cursor+=4+size
+        else: raise AssertionError("missing cycle")
+        struct.pack_into("<I",wrong,len(wrong)-4,zlib.crc32(wrong[:-4]))
+        endpoint=bytearray(b);endpoint[64:96]=digest(wrong);struct.pack_into("<I",endpoint,len(endpoint)-4,zlib.crc32(endpoint[:-4]))
+        try:verify(a,wrong,endpoint,digest(a),digest(endpoint))
+        except ValueError as e:require(str(e)=="bridge cycle chronology","wrong bridge rejection: "+str(e))
+        else:raise AssertionError("accepted reordered bridge cycle")
+        print("FE-047 independent bridge hub/kit epochs, connected arrival and reordered chronology rejection PASS")
+        return
     if prefix.endswith("fe046-connected"):
         a=Path(prefix+"-base.fpa").read_bytes();b=Path(prefix+"-final.fpa").read_bytes();p=Path(prefix+"-final.fpt").read_bytes()
         verify(a,p,b,digest(a),digest(b))

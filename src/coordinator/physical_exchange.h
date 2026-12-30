@@ -245,7 +245,7 @@ public:
     }
     std::optional<WorldId> import_new(const std::vector<std::uint8_t>& b){
         // A native custody history must enter through its authenticated FEI1 chain.
-        if(basalt_material_envelope(b)&&b[4]>=177)return std::nullopt;
+        if(basalt_material_envelope(b)&&coupled_profile_version(b)>=177)return std::nullopt;
         return adapter_.import_new(b);
     }
     static std::optional<PhysicalExchange> migrate(const std::vector<std::uint8_t>& b){

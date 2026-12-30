@@ -9,6 +9,7 @@
     "df_add_water",
     "df_apply_structural_overload",
     "df_audit_logistics",
+    "df_bridge_environment_cycle_trace",
     "df_cancel_construction_project",
     "df_cancel_coupled_reservation",
     "df_cancel_mine",
@@ -2174,7 +2175,7 @@
       ]
     }
   ],
-  "signature_count": 340,
+  "signature_count": 341,
   "record_count": 42,
   "field_count": 299
 }

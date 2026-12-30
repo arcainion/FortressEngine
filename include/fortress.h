@@ -385,6 +385,9 @@ DF_API int32_t DF_CALL df_step_hub_phase_trace(DFWorld*,DFNativeProductionEvent*
 /* Environmental action 1=heat, 2=cool, 3=water, 4=drain, 5=magma, 6=drain magma.
    Exact native hub mutations, no tick advance; transactional on short buffer. */
 /* Ordered native hub, resource and actor releases; no tick advance. */
+/* Explicit no-tick gravity-delivery retry followed by heat at the idle worker.
+   Commits only an actual temporary hub/kit acquire-release cycle. */
+DF_API int32_t DF_CALL df_bridge_environment_cycle_trace(DFWorld*,int32_t worker,int32_t x,int32_t y,int32_t z,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 DF_API int32_t DF_CALL df_environment_causal_trace(DFWorld*,int32_t action,int32_t x,int32_t y,int32_t z,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 DF_API int32_t DF_CALL df_environment_hub_mutation_trace(DFWorld*,int32_t action,int32_t x,int32_t y,int32_t z,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 DF_API int32_t DF_CALL df_step_hub_mutation_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);

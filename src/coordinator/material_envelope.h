@@ -28,12 +28,31 @@ inline bool material_envelope_bytes(const std::uint8_t* b,std::size_t size,bool 
 }
 // Exact coupled structural profile; canonical native load validates the complete payload.
 inline constexpr std::uint32_t coupled_enthalpy_max=125000;
-inline bool basalt_material_envelope(const std::vector<std::uint8_t>& b) noexcept {
-    return b.size()>=224 && b[0]==0x44 && b[1]==0x46 && b[2]==0x53 && b[3]==0x46 && ((b[4]>=118&&b[4]<=123)||(b[4]>=177&&b[4]<=182)) && !b[5]&&!b[6]&&!b[7];
+// Gravity-delivery bridge profile 142 wraps exactly one coupled image.
+// Its native loader checks the project/kit/shaft metadata and checksums.
+inline unsigned coupled_profile_version(const std::vector<std::uint8_t>& b) noexcept {
+    auto word=[&](std::size_t p){return std::uint32_t(b[p])|(std::uint32_t(b[p+1])<<8)|(std::uint32_t(b[p+2])<<16)|(std::uint32_t(b[p+3])<<24);};
+    if(b.size()<224||word(0)!=0x46534644)return 0;
+    auto v=word(4);
+    if(v!=142)return v;
+    auto inner=std::size_t(word(8));
+    if(inner<224||inner>b.size()-20)return 0;
+    auto offset=b.size()-inner-4;
+    // v142 metadata has variable bridge and clearance counts; only the
+    // exact basalt-provenance dialect is certified, not arbitrary wrappers.
+    if(word(offset)!=0x46534644)return 0;
+    auto nested=word(offset+4);
+    return nested==120||nested==179?nested:0;
 }
-inline bool basalt_provenance_envelope(const std::vector<std::uint8_t>& b) noexcept {return basalt_material_envelope(b)&&((b[4]>=120&&b[4]<=123)||(b[4]>=179&&b[4]<=182));}
+inline bool bridge_custody_envelope(const std::vector<std::uint8_t>& b) noexcept{
+    return b.size()>=224&&b[4]==142&&!b[5]&&!b[6]&&!b[7]&&coupled_profile_version(b)!=0;
+}
+inline bool basalt_material_envelope(const std::vector<std::uint8_t>& b) noexcept {
+    auto v=coupled_profile_version(b);return (v>=118&&v<=123)||(v>=177&&v<=182);
+}
+inline bool basalt_provenance_envelope(const std::vector<std::uint8_t>& b) noexcept {auto v=coupled_profile_version(b);return (v>=120&&v<=123)||(v>=179&&v<=182);}
 inline bool coupled_material_envelope(const std::vector<std::uint8_t>& b) noexcept {
-    return basalt_material_envelope(b)||(b.size()>=224 && b[0]==0x44 && b[1]==0x46 && b[2]==0x53 && b[3]==0x46 && b[4]==117 && !b[5] && !b[6] && !b[7]);
+    return basalt_material_envelope(b)||coupled_profile_version(b)==117;
 }
 inline bool material_envelope(const std::vector<std::uint8_t>& b,bool extended=true) noexcept {return material_envelope_bytes(b.data(),b.size(),extended);}
 }

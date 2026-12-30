@@ -839,6 +839,7 @@
       "structural_item_enthalpy_causal_environment_tests",
       "structural_item_enthalpy_integrated_custody_tests",
       "structural_item_enthalpy_causal_bridge_tests",
+      "structural_item_enthalpy_certified_bridge_tests",
       "structural_emergency_closure_fatal_tests",
       "structural_emergency_closure_dependent_tests",
       "structural_emergency_closure_activation_tests",

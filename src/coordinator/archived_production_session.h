@@ -197,6 +197,7 @@ public:
     bool has_topology_authority(WorldId w)const{return session_.has_topology_authority(w);}
     bool promote_hub_topology(WorldId w){return session_.promote_hub_topology(w);}
     bool step_topology_geometry(WorldId w){return session_.step_topology_geometry(w);}
+    bool bridge_environment_cycle(WorldId w,int worker,TilePosition at){return session_.bridge_environment_cycle(w,worker,at);}
     bool change_causal_environment(WorldId w,UnifiedProductionSession::Environment action,TilePosition at){return session_.change_causal_environment(w,action,at);}
     bool change_topology_environment(WorldId w,UnifiedProductionSession::Environment action,TilePosition at){return session_.change_topology_environment(w,action,at);}
     bool has_geometry_authority(WorldId w)const{return session_.has_geometry_authority(w);}
