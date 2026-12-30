@@ -330,6 +330,7 @@ static const char* const expectedExports[] = {
     "df_step_consolidation_production_trace",
     "df_step_continuous_production_trace",
     "df_step_coupled_production_trace",
+    "df_step_hub_mutation_trace",
     "df_step_hub_phase_trace",
     "df_step_nutrition_production_trace",
     "df_step_production_trace",

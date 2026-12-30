@@ -381,6 +381,8 @@ DF_API int32_t DF_CALL df_step_access_production_trace(DFWorld*,DFNativeProducti
 DF_API int32_t DF_CALL df_step_access_geometry_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 /* FE-039: strict geometry plus kind 19, recipe=completed native phase (1..9), stockpile membership delta. */
 DF_API int32_t DF_CALL df_step_hub_phase_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
+/* FE-040: combined local consolidation and strict geometry; kind 20 individual hub mutations in native order. */
+DF_API int32_t DF_CALL df_step_hub_mutation_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 DF_API int32_t DF_CALL df_step_rescue_production_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 DF_API int32_t DF_CALL df_step_nutrition_production_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 DF_API int32_t DF_CALL df_step_continuous_production_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);

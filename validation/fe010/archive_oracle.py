@@ -258,7 +258,7 @@ def epoch_rows(data):
         world, uid, epoch, observed = struct.unpack_from("<QiQB", data,104+size+i*81)
         require((world,uid)>previous and world and uid and epoch and observed in (0,1), "epoch row")
         event=struct.unpack_from("<2I13i",data,104+size+i*81+21)
-        if uid in (-(1<<31),-(1<<29)):
+        if uid in (-(1<<31),-(1<<29),-(1<<29)+1):
             require(epoch==1 and not observed and not any(event),"geometry authority marker")
             previous=(world,uid);result[previous]=(epoch,observed,event);continue
         access=uid<-(1<<30)
@@ -280,7 +280,7 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None):
     for _ in range(count):
         require(p+56<=limit,"short command")
         wire_op=struct.unpack_from("<I",data,p)[0]
-        op={27:16,28:9,29:24,30:24,31:23}.get(wire_op,wire_op)
+        op={27:16,28:9,29:24,30:24,31:23,33:24,34:24}.get(wire_op,wire_op)
         units=struct.unpack_from("<I",data,p+48)[0]
         world=struct.unpack_from("<Q",data,p+4)[0]
         if op in (10,11,12,13,14,15,16,17,18,20,22,24,25):
@@ -291,38 +291,38 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None):
         if op in (9,19,21,23):
             world, action, b, c = struct.unpack_from("<4Q", data, p+4)
             require(world and 1<=action<=6 and not b and not c and not units, "environmental command")
-        if op==26:
+        if op in (26,32):
             world, action, b, c=struct.unpack_from("<4Q",data,p+4)
             require(world and action in (1,2) and not b and not c and not units and min(struct.unpack_from("<3i",data,p+36))>=0,"geological hub command")
             if hub_out is not None: hub_out.append((world,action,struct.unpack_from("<3i",data,p+36)))
             if hub_offsets is not None: hub_offsets.append(p)
         p+=52+32*units
-        require(1<=wire_op<=31 and units<=64 and p+4<=limit,"command")
+        require(1<=wire_op<=34 and units<=64 and p+4<=limit,"command")
         n=struct.unpack_from("<I",data,p)[0]
         p+=4
         require(n>=8 and p+n<=limit,"receipt")
         trace, production=struct.unpack_from("<II",data,p)
         fixed=8+60*trace+73*production
         require(n>=fixed and (op in (12,13,14,16,17,18,20,22,24,25) or n==fixed),"receipt row sizes")
-        if op in (15,26):
+        if op in (15,26,32):
             require(not trace and not production and n==8,"certification receipt")
         all_rows=[struct.unpack_from("<2I13i",data,p+8+60*i) for i in range(trace)]
         native_rows=all_rows
-        if wire_op in (27,28,29,30,31):
-            kind=19 if wire_op in (29,30) else 18
+        if wire_op in (27,28,29,30,31,33,34):
+            kind=20 if wire_op in (33,34) else 19 if wire_op in (29,30) else 18
             cut=next((i for i,r in enumerate(all_rows) if r[2]==kind),len(all_rows))
             native_rows=all_rows[:cut];last=-1;phase=-1
             require(all(r[1]==j for j,r in enumerate(all_rows)) and len({r[0] for r in all_rows})<=1,"topology sequence")
-            require(not any(r[2] in (18,19) for r in native_rows),"misplaced topology receipt")
+            require(not any(r[2] in (18,19,20) for r in native_rows),"misplaced topology receipt")
             for r in all_rows[cut:]:
-                require(r[2]==kind and (1<=r[3]<=9 if kind==19 else r[3]==0) and r[3]>=phase,"native topology phase")
+                require(r[2]==kind and (1<=r[3]<=9 if kind in (19,20) else r[3]==0) and r[3]>=phase,"native topology phase")
                 if r[3]!=phase: phase=r[3];last=-1
-                require(r[4]>last and r[5]==r[4]+1 and r[6:8]==(0,0)
+                require((r[4]>=0 if kind==20 else r[4]>last) and r[5]==r[4]+1 and r[6:8]==(0,0)
                     and r[8:10] in ((0,1),(1,0)) and r[10:15]==(0,0,-1,-1,0),"native topology receipt")
                 require(not native_rows or r[0]==native_rows[0][0],"topology tick")
                 last=r[4]
                 if hub_out is not None: hub_out.append((world,1 if r[9] else 2,r[4]))
-        else: require(not any(r[2] in (18,19) for r in all_rows),"unexpected topology receipt")
+        else: require(not any(r[2] in (18,19,20) for r in all_rows),"unexpected topology receipt")
         if commands_out is not None:
             commands_out.append((wire_op,world,all_rows))
         if op in (22,23,24,25):
@@ -488,23 +488,34 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
     if previous is None:
         require(magic==b"FEP3" and parent==bytes(32) and baseline[:4]==b"FEP2","genesis")
         old_gen=old_commands=old_events=0
-        markers=set();topology=set()
+        markers=set();topology=set();mutations=set()
         for wire_op,world,rows in records:
             if world in topology: require(wire_op not in (2,6,7,9,10,11,12,13,14,16,17,18,19,20,21,22,23,24,25,26,27,28,29),"mandatory topology downgrade")
             if wire_op==29: topology.add(world);markers.add(world)
-            if wire_op in (30,31): require(world in topology,"missing topology promotion")
-            op={27:16,28:9,29:24,30:24,31:23}.get(wire_op,wire_op)
+            if wire_op in (30,31,32,33,34): require(world in topology,"missing topology promotion")
+            if world in mutations: require(wire_op not in (30,33),"mandatory mutation downgrade")
+            if wire_op==33: mutations.add(world)
+            if wire_op==34: require(world in mutations,"missing mutation promotion")
+            op={27:16,28:9,29:24,30:24,31:23,33:24,34:24}.get(wire_op,wire_op)
             if world in markers: require(op not in (2,6,7,9,10,11,12,13,14,16,17,18,19,20,21,22,25,26),"mandatory geometry downgrade")
             if op==25: markers.add(world)
         require(markers=={w for w,k in epoch_rows(current) if k==-(1<<31)},"genesis geometry marker continuity")
         require(topology=={w for w,k in epoch_rows(current) if k==-(1<<29)},"genesis topology marker continuity")
+        require(mutations=={w for w,k in epoch_rows(current) if k==-(1<<29)+1},"genesis mutation marker continuity")
     else:
         require(digest(previous)==trusted_previous==parent==baseline and magic==b"FPT1","ancestry")
         old_gen,old_commands,old_events,*_,old_state=checkpoint(previous)
-        covered={w for op,w,_ in records if op in (27,28,29,30,31)}
-        if (hubs or covered) and (exact_hub_membership or all(op in (1,8,15,26,27,28,29,30,31) for op,_,_ in records)):
-            hub_edits(previous,current,hubs,covered)
         expected=epoch_rows(previous)
+        covered={w for op,w,_ in records if op in (26,27,28,29,30,31,32,33,34)}|{w for w,k in expected if k==-(1<<29)}
+        # Reconcile covered worlds even alongside unrelated legacy ticks.
+        # Global settlements have no world in their wire command, so retain
+        # conservative segment scope for segments that contain transfers.
+        safe=(1,8,15,26,27,28,29,30,31,32,33,34)
+        if exact_hub_membership:
+            hub_edits(previous,current,hubs,covered)
+        elif not any(op in (3,4,5) for op,_,_ in records):
+            exact={w for w in covered if all(op in safe or other!=w for op,other,_ in records)}
+            if exact: hub_edits(previous,current,[e for e in hubs if e[0] in exact],exact)
         masses={}
         frontiers=certified_ledger(old_state,masses) if old_state[4:6]==b"\x05\x00" else {}
         newly_certified=set()
@@ -512,6 +523,17 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
         for wire_op,world,rows in records:
             topology=(world,-(1<<29))
             if topology in expected: require(wire_op not in (2,6,7,9,10,11,12,13,14,16,17,18,19,20,21,22,23,24,25,26,27,28,29),"mandatory topology downgrade")
+            mutation=(world,-(1<<29)+1)
+            if mutation in expected: require(wire_op not in (30,33),"mandatory mutation downgrade")
+            if wire_op==32:
+                # Item/nutrition observations can be superseded by proof-only
+                # completion rows; their last token is not live custody.
+                # Native replay checks all item states and actor inventories.
+                require(not any(k[0]==world and v[1] and v[2][2] in (14,15,16) and v[2][9]==1 for k,v in expected.items()),"combined quiet edit live actor epoch")
+            if wire_op in (32,33,34):
+                require(topology in expected and (world in frontiers or world in newly_certified),"uncertified mutation topology")
+                if wire_op==33: expected[mutation]=(1,0,(0,)*15)
+                if wire_op==34: require(mutation in expected,"missing mutation promotion")
             if wire_op in (29,30,31):
                 require(world in frontiers or world in newly_certified,"uncertified phase topology")
                 require((topology not in expected) if wire_op==29 else (topology in expected),"topology promotion continuity")
@@ -521,7 +543,7 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
             if wire_op in (27,28):
                 require(world in frontiers or world in newly_certified,"uncertified hub topology")
                 require(not any(k[0]==world and v[1] and v[2][2] in (13,14,15) for k,v in expected.items()),"topology bypasses actor authority")
-            op={27:16,28:9,29:24,30:24,31:23}.get(wire_op,wire_op)
+            op={27:16,28:9,29:24,30:24,31:23,33:24,34:24}.get(wire_op,wire_op)
             marker=(world,-(1<<31))
             if marker in expected:
                 require(op not in (2,6,7,9,10,11,12,13,14,16,17,18,19,20,21,22,25,26),"mandatory geometry downgrade")
@@ -591,6 +613,42 @@ def main(prefix):
         require(any(op==19 and any(row[2]==15 and row[3]==3 for row in rows) for op,_,rows in records),"missing general access release")
         require(epoch_rows(b)[(1,1)][2][2]==13,"missing nutrition release epoch")
         print("FE-029 independent access and nutrition cancellation PASS")
+    if prefix.endswith("fe040-production"):
+        records=[];proof(y,records)
+        require(any(op==34 and any(r[2]==6 for r in rows) for op,_,rows in records),"combined production completion")
+        require(sum(op==32 for op,_,_ in records)==3 and sum(op in (29,33,34) for op,_,_ in records)==29,"combined production chronology")
+        require((1,-(1<<29)+1) in epoch_rows(b),"combined production mutation marker")
+        print("FE-040 independent combined production/quiet removal PASS")
+    if prefix.endswith("fe040-merge"):
+        records=[];proof(y,records)
+        merges=[r for op,w,rows in records if op==33 for r in rows if r[2]==9]
+        require(len(merges)==1 and merges[0][8:10]==(2,3) and merges[0][12]==2,"combined geological merge")
+        require(sum(op==32 for op,_,_ in records)==2 and (1,-(1<<29)+1) in epoch_rows(b),"combined edit/merge authority")
+        print("FE-040 independent combined geological merge and quiet hub edits PASS")
+    if prefix.endswith("fe040-mutation"):
+        records=[];proof(y,records)
+        mutations=[r for op,w,rows in records if op==33 and w==1 for r in rows if r[2]==20]
+        require(len(mutations)==2 and all(r[3]==6 for r in mutations) and mutations[0][4]>mutations[1][4] and mutations[0][8:10]==(1,0) and mutations[1][8:10]==(0,1),"native mutation order")
+        require(any(op==16 and w==2 for op,w,_ in records) and any(op==32 and w==1 for op,w,_ in records),"multi-world mixed coverage")
+        # A correct CRC/digest is insufficient to replace the member of a
+        # covered world, even when another world executes a legacy command.
+        wrong=bytearray(y);base,_,commands=struct.unpack_from("<3I",y,8);cursor=20+base;found=False
+        for _ in range(commands):
+            op=struct.unpack_from("<I",y,cursor)[0];units=struct.unpack_from("<I",y,cursor+48)[0];cursor+=52+32*units
+            size=struct.unpack_from("<I",y,cursor)[0];cursor+=4
+            if op==33:
+                count=struct.unpack_from("<I",y,cursor)[0]
+                for k in range(count):
+                    at=cursor+8+60*k;r=struct.unpack_from("<2I13i",y,at)
+                    if r[2]==20 and r[9]==1:struct.pack_into("<2i",wrong,at+16,r[4]-1,r[5]-1);found=True
+            cursor+=size
+        require(found,"mutation membership forgery fixture")
+        struct.pack_into("<I",wrong,len(wrong)-4,zlib.crc32(wrong[:-4]))
+        endpoint=bytearray(b);endpoint[64:96]=digest(wrong);struct.pack_into("<I",endpoint,len(endpoint)-4,zlib.crc32(endpoint[:-4]))
+        try: verify(a,wrong,endpoint,first,digest(endpoint))
+        except ValueError as e: require(str(e) in ("native hub endpoint delta","native hub edit predecessor"),"wrong mutation membership rejection")
+        else: raise AssertionError("accepted false mutation membership")
+        print("FE-040 independent multi-world mutation membership and forgery PASS")
     if prefix.endswith("fe038-production"):
         records=[];edits=[];proof(y,records,edits)
         require(sum(op==27 for op,_,_ in records)==29 and sum(op==28 for op,_,_ in records)==2,"topology production coverage")
@@ -677,6 +735,19 @@ def main(prefix):
         c=last.read_bytes();z=Path(prefix+"-final.fpt").read_bytes()
         verify(b,z,c,head,digest(c))
         print("FE-017 independent structural epoch and production ancestry PASS segments=3")
+        if prefix.endswith("fe040-mutation"):
+            markers=((1,-(1<<31)),(1,-(1<<29)),(1,-(1<<29)+1))
+            require(all(k not in epoch_rows(a) and epoch_rows(b)[k]==epoch_rows(c)[k]==(1,0,(0,)*15) for k in markers),"persistent mutation authority")
+            records=[];proof(z,records)
+            require({op for op,w,_ in records if w==1}=={31,32,34},"post-seal mutation commands")
+            forged=bytearray(c);size,count=struct.unpack_from("<II",c,96);start=104+size
+            offset=next(start+i*81 for i in range(count) if struct.unpack_from("<Qi",c,start+i*81)==markers[2])
+            del forged[offset:offset+81];struct.pack_into("<I",forged,100,count-1)
+            struct.pack_into("<I",forged,len(forged)-4,zlib.crc32(forged[:-4]))
+            try: verify(b,z,forged,head,digest(forged))
+            except ValueError as e: require(str(e)=="reservation epoch continuity","mutation marker removal rejection")
+            else: raise AssertionError("accepted removed mutation marker")
+            print("FE-040 independent persistent mutation marker and downgrade boundary PASS")
         if prefix.endswith(("fe039-phase","fe039-access")):
             markers=((1,-(1<<31)),(1,-(1<<29)))
             require(all(k not in epoch_rows(a) and epoch_rows(b)[k]==epoch_rows(c)[k]==(1,0,(0,)*15) for k in markers),"persistent combined authority")

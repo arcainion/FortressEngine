@@ -275,6 +275,9 @@ public:
     Result append_environment_certified(Head expected,WorldId world,UnifiedProductionSession::Environment action,TilePosition at,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){
         return append(expected,[&](ArchivedProductionSession& s){return s.change_environment_certified(world,action,at);},attempt,sink);
     }
+    Result append_combined_hub(Head expected,WorldId world,bool add,TilePosition at,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){return append(expected,[&](ArchivedProductionSession& s){return s.edit_combined_hub(world,add,at);},attempt,sink);}
+    Result append_promote_hub_mutation(Head expected,WorldId world,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){return append(expected,[&](ArchivedProductionSession& s){return s.promote_hub_mutation(world);},attempt,sink);}
+    Result append_hub_mutation(Head expected,WorldId world,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){return append(expected,[&](ArchivedProductionSession& s){return s.step_hub_mutation(world);},attempt,sink);}
     Result append_promote_hub_topology(Head expected,WorldId world,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){return append(expected,[&](ArchivedProductionSession& s){return s.promote_hub_topology(world);},attempt,sink);}
     Result append_topology_geometry(Head expected,WorldId world,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){return append(expected,[&](ArchivedProductionSession& s){return s.step_topology_geometry(world);},attempt,sink);}
     Result append_promote_access_geometry(Head expected,WorldId world,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){return append(expected,[&](ArchivedProductionSession& s){return s.promote_access_geometry(world);},attempt,sink);}

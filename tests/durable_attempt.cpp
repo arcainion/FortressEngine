@@ -50,6 +50,26 @@ static void setup_chronological(const fs::path& p,const fs::path& prefix,const s
   append([&](Archive& a){return a.change_environment(w,Env::heat,{15,12,4});});
   append([&](Archive& a){return a.change_environment(w,Env::cool,{15,12,4});});
  }
+ if(prefix.filename()=="fe040-production-crash"){
+  WorldId w{176,1,1};auto append=[&](auto f){auto h=store.head();CHECK(h&&store.append(*h,f)==Result::committed);};
+  append([&](Archive& a){return a.certify_geological_frontier(w);});
+  append([&](Archive& a){return a.promote_hub_topology(w);});
+  append([&](Archive& a){return a.promote_hub_mutation(w);});
+  auto h=store.head();CHECK(h);auto recovered=store.recover(*h);CHECK(recovered&&recovered->has_mutation_authority(w));
+  auto& rows=recovered->records().back().trace;CHECK(std::any_of(rows.begin(),rows.end(),[](auto r){return r.kind==6;}));
+  append([&](Archive& a){return a.change_environment(w,Env::heat,{15,12,4});});
+  append([&](Archive& a){return a.change_environment(w,Env::cool,{15,12,4});});
+ }
+ if(prefix.filename()=="fe040-mutation"||prefix.filename()=="fe040-merge"){
+  const bool merge=prefix.filename()=="fe040-merge";WorldId w{merge?174u:173u,1,1};TilePosition at=merge?TilePosition{5,5,4}:TilePosition{5,4,4};
+  auto append=[&](auto f){auto h=store.head();CHECK(h&&store.append(*h,f)==Result::committed);};
+  append([&](Archive& a){return a.certify_geological_frontier(w);});
+  append([&](Archive& a){return a.promote_hub_topology(w);});
+  append([&](Archive& a){return a.edit_combined_hub(w,true,at);});
+  if(merge){append([&](Archive& a){return a.promote_hub_mutation(w);});auto h=store.head();CHECK(h);auto recovered=store.recover(*h);CHECK(recovered&&recovered->has_mutation_authority(w)&&recovered->exchange().item(2)->retired);}
+  else {auto h=store.head();CHECK(h);auto preview=store.recover(*h);CHECK(preview&&preview->promote_hub_mutation(w)&&preview->has_mutation_authority(w));
+   auto& rows=preview->records().back().trace;CHECK(std::count_if(rows.begin(),rows.end(),[](auto r){return r.kind==20&&r.recipe==6;})==2&&store.head()==h);}
+ }
  if(prefix.filename()=="fe039-phase"){
   auto h=store.head();CHECK(h&&store.append_geological_certificate(*h,{171,1,1})==Result::committed);
   h=store.head();CHECK(h);auto preview=store.recover(*h);CHECK(preview&&preview->promote_hub_topology({171,1,1})&&preview->has_topology_authority({171,1,1}));
@@ -95,6 +115,9 @@ static int action(const fs::path& p,const std::string& op,int stage){
   op=="nutrition"?store.append_nutrition(*h,{150,1,1},nullptr,&receipt):
   op=="rescue"?store.append_rescue(*h,{152,1,1},nullptr,&receipt):
   (op=="hub-add"||op=="hub-remove")?store.append_geological_hub(*h,{160,2,1},op=="hub-add",{5,5,4},nullptr,&receipt):
+  op=="mutation-production-remove"?store.append_combined_hub(*h,{176,1,1},false,{5,4,4},nullptr,&receipt):
+  op=="mutation-topology"?store.append_promote_hub_mutation(*h,{173,1,1},nullptr,&receipt):
+  op=="mutation-merge-remove"?store.append_combined_hub(*h,{174,1,1},false,{5,5,4},nullptr,&receipt):
   op=="phase-topology"?store.append_promote_hub_topology(*h,{171,1,1},nullptr,&receipt):
   op=="hub-production-remove"?store.append_geological_hub(*h,{170,1,1},false,{5,4,4},nullptr,&receipt):
   op=="hub-topology"?store.append_hub_topology(*h,{168,1,1},nullptr,&receipt):
