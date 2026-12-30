@@ -218,6 +218,7 @@ static const char* const expectedExports[] = {
     "df_enable_vapor_transport",
     "df_enable_vertical_access",
     "df_enqueue_shared_group",
+    "df_environment_hub_mutation_trace",
     "df_extract_basalt_material",
     "df_extract_enthalpy_material",
     "df_extract_loose_material",

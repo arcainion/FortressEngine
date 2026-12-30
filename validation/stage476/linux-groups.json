@@ -835,6 +835,7 @@
       "structural_item_enthalpy_marked_custody_tests",
       "structural_item_enthalpy_hub_lifetimes_tests",
       "structural_item_enthalpy_ephemeral_profiles_tests",
+      "structural_item_enthalpy_environment_hub_lifetimes_tests",
       "structural_emergency_closure_fatal_tests",
       "structural_emergency_closure_dependent_tests",
       "structural_emergency_closure_activation_tests",

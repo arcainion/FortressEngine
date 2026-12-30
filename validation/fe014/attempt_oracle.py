@@ -69,16 +69,16 @@ def chronological(exe, prefix, ops=("chronological", "continuous", "certificate"
                 assert (p/"authority"/"head").read_bytes()==current==new[1]
     print(f"Durable operations {ops}: actual process exits={2*len(ops)} pre/post CAS, exact attempt retry and immutable conflict PASS")
 
-def concurrent(exe, prefix):
+def concurrent(exe, prefix, connected=False):
     with tempfile.TemporaryDirectory() as tmp:
         for interrupted in (-1, 3):
             p=pathlib.Path(tmp)/str(interrupted)
-            call(exe,"init-chronological",p,prefix)
+            call(exe,"init-chronological",p,prefix,*(["connected-race"] if connected else []))
             before=(p/"authority"/"head").read_bytes()
             workers=[subprocess.Popen([str(exe),"race",str(p),mode,name,str(stage)])
-                     for mode,name,stage in (("chronological","first",interrupted),("continuous","second",-1))]
+                     for mode,name,stage in ((("connected-arrival" if connected else "chronological"),"first",interrupted),(("connected-return" if connected else "continuous"),"second",-1))]
             try:
-                deadline=time.monotonic()+25
+                deadline=time.monotonic()+(90 if connected else 25)
                 while not all((p/name/"ready").exists() for name in ("first","second")):
                     assert time.monotonic()<deadline and all(w.poll() is None for w in workers),"producer barrier"
                     time.sleep(.01)
@@ -91,12 +91,16 @@ def concurrent(exe, prefix):
                 assert (p/"authority"/"head").read_bytes()==(a,b)[winner][1][1]
                 for i,name in enumerate(("first","second")):
                     call(exe,"inspect",p,name,0 if i==winner else 2)
+                if connected:call(exe,"inspect-connected",p,"arrival" if winner==0 else "cancel")
             finally:
                 for w in workers:
                     if w.poll() is None: w.kill();w.wait()
-    print("FE-024 concurrent distinct producer receipts, one CAS winner, pre-CAS process loss, superseded attribution PASS")
+    print(("FE-044 connected arrival/cancellation" if connected else "FE-024 concurrent distinct producer receipts")+", one CAS winner, pre-CAS process loss, superseded attribution PASS")
 
 if __name__ == "__main__":
+    if len(sys.argv)==4 and sys.argv[1]=="--connected-race":
+        concurrent(pathlib.Path(sys.argv[2]).resolve(),pathlib.Path(sys.argv[3]).resolve(),True)
+        sys.exit(0)
     if len(sys.argv)==5 and sys.argv[1]=="--connected":
         exe=pathlib.Path(sys.argv[2]).resolve()
         chronological(exe,pathlib.Path(sys.argv[3]).resolve(),("connected-depart","connected-arrive","connected-cancel","affected-hub"))
