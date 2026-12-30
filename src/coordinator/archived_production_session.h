@@ -20,7 +20,12 @@ public:
     struct ProductionTick {WorldId world;};
     struct BridgeAdmission {WorldId world;UnifiedProductionSession::Environment action;int worker;TilePosition at;};
     struct BridgeCycle {WorldId world;int worker;TilePosition at;};
-    using ConnectedAction=std::variant<EnvironmentalEdit,HubEdit,Settlement,ProductionTick,BridgeAdmission,BridgeCycle>;
+    // Guard a real tick by its exact tracked recipe/input identities. The
+    // resulting op40 receipt remains the durable replay authority.
+    struct BridgeFluidTick {WorldId world;};
+    struct RecipeExpectation {int recipe;std::vector<std::uint64_t> inputs;};
+    struct RecipeTick {WorldId world;std::uint32_t expected_tick;std::vector<RecipeExpectation> completions;};
+    using ConnectedAction=std::variant<EnvironmentalEdit,HubEdit,Settlement,ProductionTick,BridgeAdmission,BridgeCycle,RecipeTick,BridgeFluidTick>;
     static constexpr std::size_t connected_action_capacity=32;
 private:
     UnifiedProductionSession session_;
@@ -164,6 +169,29 @@ public:
                     else if constexpr(std::is_same_v<T,BridgeCycle>)return ready(edit.world)&&candidate.bridge_environment_cycle(edit.world,edit.worker,edit.at);
                     else if constexpr(std::is_same_v<T,HubEdit>)return ready(edit.world)&&candidate.edit_hub_lifetime(edit.world,edit.add,edit.at,edit.expected);
                     else if constexpr(std::is_same_v<T,ProductionTick>)return ready(edit.world)&&candidate.step_ordered_topology(edit.world);
+                    else if constexpr(std::is_same_v<T,BridgeFluidTick>)return ready(edit.world)&&candidate.step_bridge_fluid(edit.world);
+                    else if constexpr(std::is_same_v<T,RecipeTick>){
+                        if(!ready(edit.world)||!edit.expected_tick||edit.completions.empty()||edit.completions.size()>32)return false;
+                        using Completion=std::pair<int,std::vector<std::uint64_t>>;
+                        std::vector<Completion> expected,actual;
+                        for(const auto& c:edit.completions){
+                            if(c.recipe<3||c.recipe>6||c.inputs.empty()||c.inputs.size()>3)return false;
+                            auto inputs=c.inputs;std::sort(inputs.begin(),inputs.end());
+                            if(!inputs.front()||std::adjacent_find(inputs.begin(),inputs.end())!=inputs.end())return false;
+                            expected.emplace_back(c.recipe,std::move(inputs));
+                        }
+                        if(!candidate.step_ordered_topology(edit.world))return false;
+                        const auto& row=candidate.journal_.back();
+                        if(std::count_if(row.trace.begin(),row.trace.end(),[](const auto& r){return r.kind==6;})!=expected.size()||
+                           row.variable.size()!=expected.size())return false;
+                        for(const auto& c:row.variable){
+                            if(!same_world(c.world,edit.world)||c.tick!=edit.expected_tick||!c.output)return false;
+                            std::vector<std::uint64_t> inputs;
+                            for(const auto& i:c.inputs)inputs.push_back(i.item);
+                            std::sort(inputs.begin(),inputs.end());actual.emplace_back(c.recipe,std::move(inputs));
+                        }
+                        std::sort(expected.begin(),expected.end());std::sort(actual.begin(),actual.end());return expected==actual;
+                    }
                     else {
                         if(edit.request.scope!=candidate.exchange().scope()||(edit.stage!=TransferStage::arrived&&edit.stage!=TransferStage::cancelled))return false;
                         auto receipt=candidate.exchange().receipt(edit.request.value);
@@ -192,6 +220,7 @@ public:
     bool has_connected_authority(WorldId w)const{return session_.has_connected_authority(w);}
     bool promote_ordered_topology(WorldId w){return session_.promote_ordered_topology(w);}
     bool step_ordered_topology(WorldId w){return session_.step_ordered_topology(w);}
+    bool step_bridge_fluid(WorldId w){return session_.step_bridge_fluid(w);}
     bool promote_connected_authority(WorldId w){return session_.promote_connected_authority(w);}
     bool has_mutation_authority(WorldId w)const{return session_.has_mutation_authority(w);}
     bool promote_hub_mutation(WorldId w){return session_.promote_hub_mutation(w);}

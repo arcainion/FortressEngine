@@ -393,6 +393,8 @@ DF_API int32_t DF_CALL df_bridge_fluid_admission_trace(DFWorld*,int32_t action,i
 DF_API int32_t DF_CALL df_environment_causal_trace(DFWorld*,int32_t action,int32_t x,int32_t y,int32_t z,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 DF_API int32_t DF_CALL df_environment_hub_mutation_trace(DFWorld*,int32_t action,int32_t x,int32_t y,int32_t z,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 DF_API int32_t DF_CALL df_step_hub_mutation_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
+/* Certified full native tick; retire fluid-blocked bridge delivery before worker scheduling. */
+DF_API int32_t DF_CALL df_step_bridge_fluid_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 DF_API int32_t DF_CALL df_step_rescue_production_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 DF_API int32_t DF_CALL df_step_nutrition_production_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 DF_API int32_t DF_CALL df_step_continuous_production_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);

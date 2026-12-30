@@ -68,7 +68,7 @@ private:
             put(b,std::uint32_t(e.output_uid));put(b,e.fresh,1);
         }
         // Op12 alone extends receipt framing; legacy proofs remain byte-identical.
-        if(r.op==12||r.op==13||r.op==14||r.op==16||r.op==17||r.op==18||r.op==20||r.op==22||r.op==24||r.op==25||r.op==27||r.op==29||r.op==30||r.op==33||r.op==34||r.op==39||r.op==40){
+        if(r.op==12||r.op==13||r.op==14||r.op==16||r.op==17||r.op==18||r.op==20||r.op==22||r.op==24||r.op==25||r.op==27||r.op==29||r.op==30||r.op==33||r.op==34||r.op==39||(r.op==40||r.op==48)){
             put(b,r.variable.size());
             for(const auto& e:r.variable){
                 put(b,e.world.value,8);put(b,e.tick);
@@ -434,10 +434,10 @@ private:
         }
         return !strict||known.size()==after.size();
     }
-    static bool path_command(PhysicalExchange& ex,WorldId w,std::vector<Event>& trace,std::vector<VariableProduction>& variable,bool env,Environment action,TilePosition at,bool strict=false,bool topology=false,bool mutation=false,bool ordered=false,bool causal=false,int bridge_worker=0){
+    static bool path_command(PhysicalExchange& ex,WorldId w,std::vector<Event>& trace,std::vector<VariableProduction>& variable,bool env,Environment action,TilePosition at,bool strict=false,bool topology=false,bool mutation=false,bool ordered=false,bool causal=false,int bridge_worker=0,bool bridge_fluid=false){
         std::vector<Event> phases;
         auto image=ex.adapter_.native_checkpoint(w);if(!image)return false;auto raw=LocalWorldSet::native_load(*image);if(!raw)return false;DFConfig cfg{};auto before=access_paths(raw.get());if(!before||df_get_config(raw.get(),&cfg))return false;
-        if(env?!environment(ex,w,action,at,trace,true,ordered?&phases:nullptr,causal,bridge_worker):!chronological_tick(ex,w,trace,variable,true,mutation,true,true,true,strict,topology?&phases:nullptr,mutation))return false;
+        if(env?!environment(ex,w,action,at,trace,true,ordered?&phases:nullptr,causal,bridge_worker):!chronological_tick(ex,w,trace,variable,true,mutation,true,true,true,strict,topology?&phases:nullptr,mutation,bridge_fluid))return false;
         image=ex.adapter_.native_checkpoint(w);if(!image)return false;raw=LocalWorldSet::native_load(*image);DFStats end{};if(!raw||df_get_stats(raw.get(),&end))return false;auto after=access_paths(raw.get());if(!after||!path_transition(*before,*after,trace,cfg,strict)||!path_receipts(*before,*after,end.tick,trace,env))return false;
         if(ordered&&!causal){
             // Phase rows retain their original native sequence. Reinsert them
@@ -456,9 +456,9 @@ private:
         }else if(!causal)for(auto r:phases){if(trace.size()>=8192)return false;r.sequence=uint32_t(trace.size());trace.push_back(r);}
         return true;
     }
-    static bool chronological_tick(PhysicalExchange& ex,WorldId w,std::vector<Event>& proof,std::vector<VariableProduction>& variable,bool continuous=false,bool local=false,bool nutrition=false,bool rescue=false,bool access=false,bool geometry=false,std::vector<Event>* phases=nullptr,bool mutation=false){
+    static bool chronological_tick(PhysicalExchange& ex,WorldId w,std::vector<Event>& proof,std::vector<VariableProduction>& variable,bool continuous=false,bool local=false,bool nutrition=false,bool rescue=false,bool access=false,bool geometry=false,std::vector<Event>* phases=nullptr,bool mutation=false,bool bridge_fluid=false){
         auto image=ex.adapter_.native_checkpoint(w);auto before=ex.adapter_.inventory(w);
-        if(!image||!basalt_provenance_envelope(*image)||!before||!before->stable_item_ids)return false;
+        if(!image||!basalt_provenance_envelope(*image)||!before||!before->stable_item_ids||(bridge_fluid&&!bridge_custody_envelope(*image)))return false;
         auto raw=LocalWorldSet::native_load(*image);DFStats start{},end{};DFEconomyStats econ{};DFConfig cfg{};
         if(!raw||df_get_stats(raw.get(),&start)||start.tick==UINT32_MAX||df_get_economy_stats(raw.get(),&econ)||df_get_config(raw.get(),&cfg))return false;
         const auto tiles=std::uint64_t(cfg.width)*cfg.height*cfg.levels;
@@ -473,7 +473,7 @@ private:
         std::optional<RescueMap> rescues;if(rescue){rescues=rescue_inventory(raw.get());if(!rescues)return false;}
         std::optional<AccessMap> accesses;if(access){accesses=access_inventory(raw.get());if(!accesses)return false;}
         std::vector<Event> rows(8192);int n=-1;
-        if((mutation?df_step_hub_mutation_trace(raw.get(),rows.data(),8192,&n):phases?df_step_hub_phase_trace(raw.get(),rows.data(),8192,&n):geometry?df_step_access_geometry_trace(raw.get(),rows.data(),8192,&n):access?df_step_access_production_trace(raw.get(),rows.data(),8192,&n):rescue?df_step_rescue_production_trace(raw.get(),rows.data(),8192,&n):nutrition?df_step_nutrition_production_trace(raw.get(),rows.data(),8192,&n):local?df_step_consolidation_production_trace(raw.get(),rows.data(),8192,&n):continuous?df_step_continuous_production_trace(raw.get(),rows.data(),8192,&n):df_step_coupled_production_trace(raw.get(),rows.data(),8192,&n))||n<0||n>8192)return false;
+        if((bridge_fluid?df_step_bridge_fluid_trace(raw.get(),rows.data(),8192,&n):mutation?df_step_hub_mutation_trace(raw.get(),rows.data(),8192,&n):phases?df_step_hub_phase_trace(raw.get(),rows.data(),8192,&n):geometry?df_step_access_geometry_trace(raw.get(),rows.data(),8192,&n):access?df_step_access_production_trace(raw.get(),rows.data(),8192,&n):rescue?df_step_rescue_production_trace(raw.get(),rows.data(),8192,&n):nutrition?df_step_nutrition_production_trace(raw.get(),rows.data(),8192,&n):local?df_step_consolidation_production_trace(raw.get(),rows.data(),8192,&n):continuous?df_step_continuous_production_trace(raw.get(),rows.data(),8192,&n):df_step_coupled_production_trace(raw.get(),rows.data(),8192,&n))||n<0||n>8192)return false;
         rows.resize(std::size_t(n));
         if(phases){size_t write=0;for(size_t k=0;k<rows.size();++k){auto r=rows[k];if(r.sequence!=k)return false;
             if(r.kind==(mutation?20:19))phases->push_back(r);else{r.sequence=uint32_t(write);rows[write++]=r;}}rows.resize(write);}
@@ -963,8 +963,8 @@ private:
         if(environment_order&&r.op==31)return false;
         if((r.op==42&&(!ordered||lifetime))||((r.op==43||r.op==44||r.op==45||(r.op==46||r.op==47))&&!lifetime)||(lifetime&&(r.op==32||r.op==35)))return false;
         if(lifetime&&!lifetime_reconciled(state_,w,epochs_))return false;
-        if((r.op==39||r.op==40||r.op==41)&&(!topology||!state_.basalt_frontiers_.count(r.world)))return false;
-        if((r.op==39&&ordered)||(r.op==40&&!ordered)||(r.op==34&&ordered))return false;
+        if((r.op==39||(r.op==40||r.op==48)||r.op==41)&&(!topology||!state_.basalt_frontiers_.count(r.world)))return false;
+        if((r.op==39&&ordered)||((r.op==40||r.op==48)&&!ordered)||(r.op==34&&ordered))return false;
         if(r.op==41&&has_connected_authority(w))return false;
         if((r.op==32||r.op==33||r.op==34||r.op==35)&&(!topology||!state_.basalt_frontiers_.count(r.world)))return false;
         if((r.op==33&&mutation)||(r.op==34&&!mutation)||(r.op==30&&mutation))return false;
@@ -978,7 +978,7 @@ private:
         if(has_geometry_authority(w)&&(r.op==22||r.op==25||r.op==6||r.op==7||r.op==11))return false;
         if(has_path_authority(w)){
             if(r.op==2||r.op==9||r.op==10||r.op==12||r.op==13||r.op==14||r.op==16||r.op==17||r.op==18||r.op==19||r.op==20||r.op==21)return false;
-            if(r.op==22||r.op==23||r.op==24||r.op==25||r.op==29||r.op==30||r.op==31||r.op==32||r.op==33||r.op==34||r.op==35||r.op==39||r.op==40||r.op==41||r.op==42||r.op==43||r.op==44||r.op==45||(r.op==46||r.op==47)){auto it=epochs_.lower_bound({w.value,path_base});int previous=0;
+            if(r.op==22||r.op==23||r.op==24||r.op==25||r.op==29||r.op==30||r.op==31||r.op==32||r.op==33||r.op==34||r.op==35||r.op==39||(r.op==40||r.op==48)||r.op==41||r.op==42||r.op==43||r.op==44||r.op==45||(r.op==46||r.op==47)){auto it=epochs_.lower_bound({w.value,path_base});int previous=0;
                 for(;it!=epochs_.end()&&it->first.first==w.value&&path_epoch_key(it->first.second);++it){int victim=(it->first.second-path_base)/8;if(victim!=previous){if(!access_path_observation(w,victim))return false;previous=victim;}}}
         }
 
@@ -1078,6 +1078,9 @@ private:
             r.trace.push_back({stats.tick,0,21,2,*site,*site+1,0,0,int(r.a==2),int(r.a==1),0,0,-1,-1,0});
             break;
         }
+        case 48:
+            if(!r.world||r.a||r.b||r.c||!empty_at||!lifetime||!has_connected_authority(w)||!path_command(*next,w,r.trace,r.variable,false,Environment::heat,{},true,true,true,true,false,0,true))return false;
+            break;
         case 39: case 40: // native cross-phase chronology
             if(!r.world||r.a||r.b||r.c||!empty_at||!path_command(*next,w,r.trace,r.variable,false,Environment::heat,{},true,true,true,true))return false;
             break;
@@ -1162,7 +1165,7 @@ private:
         if((r.op==29||r.op==30||r.op==31)&&!hub_topology(state_,*next,w,r.trace,r.op!=31,r.op!=31))return false;
         if((r.op==33||r.op==34)&&!hub_topology(state_,*next,w,r.trace,true,true,true))return false;
         if((r.op==44||r.op==45||(r.op==46||r.op==47))&&!hub_topology(state_,*next,w,r.trace,false,true,true,true))return false;
-        if((r.op==39||r.op==40)&&!hub_topology(state_,*next,w,r.trace,true,true,true,true))return false;
+        if((r.op==39||(r.op==40||r.op==48))&&!hub_topology(state_,*next,w,r.trace,true,true,true,true))return false;
         auto event_count=r.trace.size()+r.production.size();
         for(const auto& v:r.variable)event_count+=1+v.inputs.size();
         if(!next->audit()||event_count>event_capacity-events_)return false;
@@ -1177,7 +1180,7 @@ private:
         if((r.op==45||(r.op==46||r.op==47))&&!environment_causal&&!epochs.emplace(Key{r.world,environment_causal_key},Epoch{1,Event{},false}).second)return false;
         if(r.op==42&&!epochs.emplace(Key{r.world,lifetime_key},Epoch{1,Event{},false}).second)return false;
         if(r.op==41&&!epochs.emplace(Key{r.world,connected_key},Epoch{1,Event{},false}).second)return false;
-        const unsigned dialect=r.op==27?16:r.op==28?9:(r.op==29||r.op==30||r.op==33||r.op==34||r.op==39||r.op==40)?24:(r.op==31||r.op==44||r.op==45||(r.op==46||r.op==47))?23:r.op;
+        const unsigned dialect=r.op==27?16:r.op==28?9:(r.op==29||r.op==30||r.op==33||r.op==34||r.op==39||(r.op==40||r.op==48))?24:(r.op==31||r.op==44||r.op==45||(r.op==46||r.op==47))?23:r.op;
         for(const auto& e:r.trace){
             if(e.kind==18||e.kind==19||e.kind==20||e.kind==21){
                 if(lifetime||r.op==42){
@@ -1299,6 +1302,7 @@ public:
     bool has_connected_authority(WorldId w)const{return same_world(w,world(w.value))&&epochs_.count({w.value,connected_key})!=0;}
     bool promote_ordered_topology(WorldId w){return same_world(w,world(w.value))&&apply({39,w.value,0,0,0,{},{},{},{}});}
     bool step_ordered_topology(WorldId w){return same_world(w,world(w.value))&&apply({40,w.value,0,0,0,{},{},{},{}});}
+    bool step_bridge_fluid(WorldId w){return same_world(w,world(w.value))&&apply({48,w.value,0,0,0,{},{},{},{}});}
     bool promote_connected_authority(WorldId w){return same_world(w,world(w.value))&&apply({41,w.value,0,0,0,{},{},{},{}});}
     bool has_mutation_authority(WorldId w)const{return same_world(w,world(w.value))&&epochs_.count({w.value,mutation_key})!=0;}
     bool promote_hub_mutation(WorldId w){return same_world(w,world(w.value))&&apply({33,w.value,0,0,0,{},{},{},{}});}

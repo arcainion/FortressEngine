@@ -1635,6 +1635,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
  // throw from a membership hook (including rollback paths).
  inline static thread_local bool hubMutationTrace=false;
  inline static thread_local int hubMutationPhase=1;
+ inline static thread_local bool bridgeFluidTick=false;
  inline static thread_local size_t hubMutationCursor=0;
  void trace_hub_mutation(int site,bool add){
   if(!hubMutationTrace||productionTraceWorld!=this||!productionTrace)return;
@@ -2507,6 +2508,14 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
    auto& v=items[id];trace_reservation(id,stage,0,0,-1);v.state=0;v.worker=0;v.destination=-1;v.storedInput=false;refresh_structural_items(landing);
    if(deliveryTemporaryStage<0)free_destination_insert(stage);log_phase(i,3);hauling[i]=-1;clear_gravity_delivery();return true;
   }catch(...){*this=std::move(backup);throw;}
+ }
+ // Certified tick dialect: shallow fluid is walkable but not a safe
+ // gravity delivery ledge, shaft or landing. Release before worker service.
+ void reconcile_bridge_fluid(){
+  if(!bridgeFluidTick||!gravityMaterialDelivery||!basaltProvenance||deliveryKit<0)return;
+  const auto& v=items[deliveryKit];const int stage=v.destination,shaft=deliveryShaft,landing=gravity_landing(shaft);
+  auto wet=[&](int a){return a<0||tiles[a].water||unsafe_heat(a)||(phaseEnabled&&(steam[a]||magma[a]||rock[a]));};
+  if(wet(stage)||wet(shaft)||wet(landing))drop_haul(size_t(v.worker-1));
  }
  bool gravity_delivery_valid()const{
   if(deliveryKit<0)return deliveryShaft==-1&&deliveryTemporaryStage==-1;
@@ -6131,7 +6140,7 @@ bool extendedCrafting=false,multiCrafting=false;std::multimap<int,int> smeltHeld
   auto accessBoundary=[&](){internal_access_boundary();reactive_terrain_boundary(accessPhaseRevision);};
   if(exclusiveTerrainRecovery&&terrainAccessDig.worker>0&&!dwarves[terrainAccessDig.worker-1].health)terrainAccessDig={};
   if(concurrentTerrainRecovery){auto interrupted=[&](const TerrainAccessDig& q){return q.worker>0&&(!dwarves[q.worker-1].health||(burial&&burial->buried(uint32_t(q.worker))));};if(interrupted(terrainAccessDig))terrainAccessDig={};if(interrupted(secondaryTerrainDig))secondaryTerrainDig={};}
-  trace_hub_boundary(1);FE_TICK_PHASE(2);structural_step();prune_natural_stairs();resolve_surface_gravity();reconcile_hauling();reconcile_coupled_heat();accessBoundary();trace_hub_boundary(2);FE_TICK_PHASE(3);rescue_step();if(reactiveAccess)reactive_terrain_boundary(accessPhaseRevision);trace_hub_boundary(3);FE_TICK_PHASE(4);flow();accessBoundary();trace_hub_boundary(4);FE_TICK_PHASE(5);thermal_step();item_thermal_step();thermal_strength_step();prune_natural_stairs();geological_strength_step();resolve_surface_gravity();reconcile_hauling();reconcile_coupled_heat();accessBoundary();if(populatedThermal||(coupledHeat&&phaseEnabled))invalidate_water_routes();trace_hub_boundary(5);FE_TICK_PHASE(6);grow();reopen_destroyed_stairs();if(s.tick%10==1){recover_construction_staging();if(automaticBridgeSpans)schedule_bridge_spans(this);industrial_plan();}
+  trace_hub_boundary(1);FE_TICK_PHASE(2);structural_step();prune_natural_stairs();resolve_surface_gravity();reconcile_hauling();reconcile_coupled_heat();accessBoundary();trace_hub_boundary(2);FE_TICK_PHASE(3);rescue_step();if(reactiveAccess)reactive_terrain_boundary(accessPhaseRevision);trace_hub_boundary(3);FE_TICK_PHASE(4);flow();reconcile_bridge_fluid();accessBoundary();trace_hub_boundary(4);FE_TICK_PHASE(5);thermal_step();item_thermal_step();thermal_strength_step();prune_natural_stairs();geological_strength_step();resolve_surface_gravity();reconcile_hauling();reconcile_coupled_heat();reconcile_bridge_fluid();accessBoundary();if(populatedThermal||(coupledHeat&&phaseEnabled))invalidate_water_routes();trace_hub_boundary(5);FE_TICK_PHASE(6);grow();reopen_destroyed_stairs();if(s.tick%10==1){recover_construction_staging();if(automaticBridgeSpans)schedule_bridge_spans(this);industrial_plan();}
   // Replenish explicitly configured orders, without external commands or free inputs.
   if(s.tick%10==1){size_t alive=0;for(auto& d:dwarves)alive+=d.health>0;
   for(auto e:automation){if(longHorizon){if(!alive)continue;if(e.second==5&&materialAvailable[9].size()>=8*alive)continue;if(e.second==6&&materialAvailable[10].size()>=2*alive)continue;if(e.second==7&&materialAvailable[11].size()>=2*alive)continue;}if(builds.count(e.first))continue;if(e.second==5&&farms.at(e.first).item>=0)continue;Build b{};b.kind=e.second;builds.emplace(e.first,b);}}
@@ -9032,19 +9041,20 @@ int32_t DF_CALL df_convert_material_batch(DFWorld* w,const DFMaterialConversion*
   std::copy(minted.begin(),minted.end(),outputs);return 0;
  }catch(...){return -3;}
 }
-static int32_t trace_transaction(DFWorld* w,DFNativeProductionEvent* events,int32_t capacity,int32_t* written,bool cancel,int recipe,int x,int y,int z,bool coupled=false,bool continuous=false,bool local=false,bool nutrition=false,bool rescue=false,bool access=false,bool geometry=false,bool topology=false,bool mutation=false){
+static int32_t trace_transaction(DFWorld* w,DFNativeProductionEvent* events,int32_t capacity,int32_t* written,bool cancel,int recipe,int x,int y,int z,bool coupled=false,bool continuous=false,bool local=false,bool nutrition=false,bool rescue=false,bool access=false,bool geometry=false,bool topology=false,bool mutation=false,bool bridgeFluid=false){
  if(!w||!written||capacity<0||capacity>8192||(!events&&capacity))return -1;
  try{
   std::unique_ptr<DFWorld> c;int rc=exchange_candidate(w,c,true,coupled);if(rc)return rc;
   if((local||nutrition||rescue)&&(!c->basaltProvenance||!c->basaltLogistics))return -2;
   if(rescue&&!c->concurrentRescue)return -2;
+  if(bridgeFluid&&(!c->gravityMaterialDelivery||!c->basaltProvenance))return -2;
   std::vector<DFNativeProductionEvent> rows;rows.reserve(coupled?8192u:size_t(capacity));
   if(DFWorld::productionTraceWorld)return -3;
   std::set<int> hubPrior;if(topology)hubPrior=c->structuralStockpiles;
   struct TraceScope{
-   TraceScope(const DFWorld* w,std::vector<DFNativeProductionEvent>* r,bool continuous,bool local,bool nutrition,bool rescue,bool access,bool geometry,std::set<int>* hubs,bool mutation){DFWorld::hubTracePrior=hubs;DFWorld::hubMutationTrace=mutation;DFWorld::hubMutationPhase=1;DFWorld::hubMutationCursor=0;DFWorld::accessGeometryTrace=geometry;DFWorld::accessTrace=access;DFWorld::rescueTrace=rescue;DFWorld::nutritionTrace=nutrition;DFWorld::productionTraceWorld=w;DFWorld::productionTrace=r;DFWorld::coupledTraceOverflow=false;DFWorld::continuousReservationTrace=continuous;DFWorld::localConsolidationTrace=local;}
-   ~TraceScope(){DFWorld::hubMutationTrace=false;DFWorld::hubMutationPhase=1;DFWorld::hubMutationCursor=0;DFWorld::hubTracePrior=nullptr;DFWorld::productionTraceWorld=nullptr;DFWorld::productionTrace=nullptr;DFWorld::coupledTraceOverflow=false;DFWorld::continuousReservationTrace=false;DFWorld::localConsolidationTrace=false;DFWorld::nutritionTrace=false;DFWorld::rescueTrace=false;DFWorld::accessTrace=false;DFWorld::accessGeometryTrace=false;}
-  } observer(c.get(),&rows,continuous,local,nutrition,rescue,access,geometry,topology?&hubPrior:nullptr,mutation);
+   TraceScope(const DFWorld* w,std::vector<DFNativeProductionEvent>* r,bool continuous,bool local,bool nutrition,bool rescue,bool access,bool geometry,std::set<int>* hubs,bool mutation,bool bridgeFluid){DFWorld::bridgeFluidTick=bridgeFluid;DFWorld::hubTracePrior=hubs;DFWorld::hubMutationTrace=mutation;DFWorld::hubMutationPhase=1;DFWorld::hubMutationCursor=0;DFWorld::accessGeometryTrace=geometry;DFWorld::accessTrace=access;DFWorld::rescueTrace=rescue;DFWorld::nutritionTrace=nutrition;DFWorld::productionTraceWorld=w;DFWorld::productionTrace=r;DFWorld::coupledTraceOverflow=false;DFWorld::continuousReservationTrace=continuous;DFWorld::localConsolidationTrace=local;}
+   ~TraceScope(){DFWorld::bridgeFluidTick=false;DFWorld::hubMutationTrace=false;DFWorld::hubMutationPhase=1;DFWorld::hubMutationCursor=0;DFWorld::hubTracePrior=nullptr;DFWorld::productionTraceWorld=nullptr;DFWorld::productionTrace=nullptr;DFWorld::coupledTraceOverflow=false;DFWorld::continuousReservationTrace=false;DFWorld::localConsolidationTrace=false;DFWorld::nutritionTrace=false;DFWorld::rescueTrace=false;DFWorld::accessTrace=false;DFWorld::accessGeometryTrace=false;}
+  } observer(c.get(),&rows,continuous,local,nutrition,rescue,access,geometry,topology?&hubPrior:nullptr,mutation,bridgeFluid);
   if(cancel){
    int a=c->index(x,y,z);if(a<0)return -1;
    auto it=c->builds.find(a);if(it==c->builds.end()||it->second.kind!=recipe)return -2;
@@ -9138,6 +9148,7 @@ int32_t DF_CALL df_step_access_production_trace(DFWorld* w,DFNativeProductionEve
 int32_t DF_CALL df_step_access_geometry_trace(DFWorld* w,DFNativeProductionEvent* e,int32_t n,int32_t* written){return trace_transaction(w,e,n,written,false,0,0,0,0,true,true,false,true,true,true,true);}
 int32_t DF_CALL df_step_hub_phase_trace(DFWorld* w,DFNativeProductionEvent* e,int32_t n,int32_t* written){return trace_transaction(w,e,n,written,false,0,0,0,0,true,true,false,true,true,true,true,true);}
 int32_t DF_CALL df_step_hub_mutation_trace(DFWorld* w,DFNativeProductionEvent* e,int32_t n,int32_t* written){return trace_transaction(w,e,n,written,false,0,0,0,0,true,true,true,true,true,true,true,true,true);}
+int32_t DF_CALL df_step_bridge_fluid_trace(DFWorld* w,DFNativeProductionEvent* e,int32_t n,int32_t* written){return trace_transaction(w,e,n,written,false,0,0,0,0,true,true,true,true,true,true,true,true,true,true);}
 int32_t DF_CALL df_cancel_production_trace(DFWorld* w,int32_t recipe,int32_t x,int32_t y,int32_t z,DFNativeProductionEvent* e,int32_t n,int32_t* written){return trace_transaction(w,e,n,written,true,recipe,x,y,z);}
 int32_t DF_CALL df_copy_items(const DFWorld* w,DFItem* out,int32_t cap){if(!w||cap<0)return -1;int n=0;for(auto& v:w->items)if(v.state!=4)++n;if(!out)return n;if(cap<n)return -1;int j=0;for(size_t i=0;i<w->items.size();++i){auto& v=w->items[i];if(v.state==4)continue;auto p=w->pos(v.tile);out[j++]={w->public_id(int(i)),v.type,1,p[0],p[1],p[2],(w->structuralEnabled&&w->solid(v.tile))?10:v.state,v.worker,v.destination};}return n;}
 int32_t DF_CALL df_designate_wall(DFWorld* w,int32_t x,int32_t y,int32_t z){if(w)w->schedulerGeneration.invalidate();if(!w)return -1;int a=w->index(x,y,z);if(a<0)return -1;if(w->stockpiles.empty()||!w->buildable(a))return -2;try{if(w->builds.count(a))return 0;if(w->recording){if(w->journal.size()>=1000000)return -2;w->journal.reserve(w->journal.size()+1);}w->builds.emplace(a,DFWorld::Build{});if(w->recording)w->journal.push_back({w->s.tick,8,x,y,z});return 0;}catch(...){return -3;}}
