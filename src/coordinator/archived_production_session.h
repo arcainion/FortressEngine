@@ -2,6 +2,8 @@
 // FE-010: authenticated external checkpoint + bounded deterministic native tail.
 #include "unified_production_session.h"
 #include "archive_sha256.h"
+#include <variant>
+#include <type_traits>
 namespace fortress::coordinator {
 class ArchivedProductionSession {
 public:
@@ -10,6 +12,14 @@ public:
     using Record=UnifiedProductionSession::Record;
     struct Seal {Bytes checkpoint,proof;ArchiveDigest head;};
     static constexpr std::size_t epoch_capacity=65536,header_size=104,epoch_size=81;
+    // A connected intervention publishes its entire certified command prefix
+    // or nothing. Each subcommand keeps its established replay dialect.
+    struct EnvironmentalEdit {WorldId world;UnifiedProductionSession::Environment action;TilePosition at;};
+    struct HubEdit {WorldId world;bool add;TilePosition at;std::uint64_t expected;};
+    struct Settlement {RequestId request;TransferStage stage;};
+    struct ProductionTick {WorldId world;};
+    using ConnectedAction=std::variant<EnvironmentalEdit,HubEdit,Settlement,ProductionTick>;
+    static constexpr std::size_t connected_action_capacity=32;
 private:
     UnifiedProductionSession session_;
     ArchiveDigest head_{};
@@ -136,6 +146,33 @@ public:
     std::optional<Token> claim(std::uint64_t id)const{return session_.claim(id);}
     std::optional<UnifiedProductionSession::NutritionObservation> nutrition_observation(WorldId w,int uid)const{return session_.nutrition_observation(w,uid);}
     std::optional<ProductionReconciliation> reconcile()const{return session_.reconcile();}
+    bool apply_connected_intervention(const std::vector<ConnectedAction>& actions){
+        if(actions.empty()||actions.size()>connected_action_capacity)return false;
+        try{
+            auto state=PhysicalExchange::restore(session_.state_.snapshot());if(!state)return false;
+            UnifiedProductionSession candidate(session_.anchor_,std::move(*state));
+            candidate.journal_=session_.journal_;candidate.epochs_=session_.epochs_;
+            candidate.segment_=session_.segment_;candidate.events_=session_.events_;candidate.generation_=session_.generation_;
+            auto ready=[&](WorldId w){return candidate.has_connected_authority(w)&&candidate.has_hub_lifetime_authority(w);};
+            for(const auto& action:actions){
+                bool accepted=std::visit([&](const auto& edit){
+                    using T=std::decay_t<decltype(edit)>;
+                    if constexpr(std::is_same_v<T,EnvironmentalEdit>)return ready(edit.world)&&candidate.change_causal_environment(edit.world,edit.action,edit.at);
+                    else if constexpr(std::is_same_v<T,HubEdit>)return ready(edit.world)&&candidate.edit_hub_lifetime(edit.world,edit.add,edit.at,edit.expected);
+                    else if constexpr(std::is_same_v<T,ProductionTick>)return ready(edit.world)&&candidate.step_ordered_topology(edit.world);
+                    else {
+                        if(edit.request.scope!=candidate.exchange().scope()||(edit.stage!=TransferStage::arrived&&edit.stage!=TransferStage::cancelled))return false;
+                        auto receipt=candidate.exchange().receipt(edit.request.value);
+                        return receipt&&receipt->stage==TransferStage::transit&&candidate.has_connected_authority(receipt->request.source)&&candidate.has_connected_authority(receipt->request.destination)&&candidate.settle(edit.request,edit.stage);
+                    }
+                },action);
+                if(!accepted)return false;
+            }
+            if(candidate.epochs_.size()>epoch_capacity||candidate.journal_.size()!=session_.journal_.size()+actions.size())return false;
+            static_assert(std::is_nothrow_move_assignable_v<UnifiedProductionSession>);
+            session_=std::move(candidate);return true;
+        }catch(...){return false;}
+    }
     bool enroll(WorldId w,int uid){return session_.enroll(w,uid);}
     bool step(WorldId w){return session_.step(w);}
     bool step_structural(WorldId w){return session_.step_structural(w);}

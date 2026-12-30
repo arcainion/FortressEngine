@@ -160,10 +160,10 @@ private:
     std::optional<Head> current()const{return external_?external_->read():read_head(authority_/"head");}
     // Both tails are canonical replay images. Compare the complete command
     // and receipt prefix, excluding the mutable final ledger and CRC.
-    static bool extends(const Bytes& old,const Bytes& next){
+    static bool extends(const Bytes& old,const Bytes& next,std::size_t commands){
         auto word=[](const Bytes& b,std::size_t p){std::size_t at=p;return detail::get(b,at,4);};
         if(old.size()<56||next.size()<56||word(old,8)!=32||word(next,8)!=32||
-            word(next,16)!=word(old,16)+1||word(old,12)>old.size()-56||word(next,12)>next.size()-56)return false;
+            !commands||commands>ArchivedProductionSession::connected_action_capacity||std::uint64_t(word(next,16))!=std::uint64_t(word(old,16))+commands||word(old,12)>old.size()-56||word(next,12)>next.size()-56)return false;
         auto end=old.size()-4-word(old,12),new_end=next.size()-4-word(next,12);
         return end<new_end&&std::equal(old.begin()+20,old.begin()+static_cast<std::ptrdiff_t>(end),next.begin()+20);
     }
@@ -248,15 +248,23 @@ public:
     // Mutate exclusively by replaying the current durable tail, applying one
     // caller command, and publishing the authenticated successor. No arbitrary
     // user-supplied tail can rewind confirmed commands.
-    template<class Command> Result append(Head expected,Command&& command,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){
+private:
+    template<class Command> Result append_count(Head expected,Command&& command,std::size_t commands,Attempt* attempt,AttemptSink* sink){
         if(attempt)*attempt={};
         try{Lock lock(authority_/"lock");auto h=current();if(!h||!(*h==expected))return Result::conflict;
             if(h->revision==UINT64_MAX)return Result::rejected;
             auto s=restore_head(*h);if(!s)return Result::rejected;
             auto before=s->tail();if(!command(*s))return Result::rejected;
-            auto candidate=s->tail();if(!extends(before,candidate)||!ArchivedProductionSession::restore(get(h->checkpoint),h->checkpoint,candidate))return Result::rejected;
+            auto candidate=s->tail();if(!extends(before,candidate,commands)||!ArchivedProductionSession::restore(get(h->checkpoint),h->checkpoint,candidate))return Result::rejected;
             auto tail=store(candidate);phase(Stage::tail);return publish(h,{h->revision+1,h->checkpoint,tail},attempt,sink)?Result::committed:Result::conflict;
         }catch(...){return Result::indeterminate;}
+    }
+public:
+    template<class Command> Result append(Head expected,Command&& command,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){
+        return append_count(expected,std::forward<Command>(command),1,attempt,sink);
+    }
+    Result append_connected_intervention(Head expected,const std::vector<ArchivedProductionSession::ConnectedAction>& actions,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){
+        return append_count(expected,[&](ArchivedProductionSession& s){return s.apply_connected_intervention(actions);},actions.size(),attempt,sink);
     }
     // A caller supplies the exact expected head and a durable attempt sink.
     // Retrying that head is a CAS, never an implicit second simulation tick.

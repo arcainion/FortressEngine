@@ -770,6 +770,19 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
     require((generation,commands,events)==(old_gen+rotations+1,old_commands+count,old_events+event_count),"counters")
 
 def main(prefix):
+    if prefix.endswith("fe046-connected"):
+        a=Path(prefix+"-base.fpa").read_bytes();b=Path(prefix+"-final.fpa").read_bytes();p=Path(prefix+"-final.fpt").read_bytes()
+        verify(a,p,b,digest(a),digest(b))
+        before=epoch_rows(a);after=epoch_rows(b);actor=(1,access_key(1));meal=(3,1)
+        require(before[actor][2][9]==1 and after[actor][2][9]==0 and after[actor][0]==before[actor][0]+1,"connected access release")
+        require(before[meal][2][9]==9 and after[meal][2][9]!=9 and after[meal][0]==before[meal][0]+1,"connected nutrition release")
+        rows=[];transfers=[];proof(p,rows,transfers=transfers)
+        require([t[0] for t in transfers]==[37,38],"arrival and cancellation")
+        require(any(op==45 and w==1 and any(r[2]==15 for r in rs) for op,w,rs in rows) and any(op==45 and w==3 and any(r[2]==13 for r in rs) for op,w,rs in rows),"native multi-profile chronology")
+        site=12+16*(10+16*4);key=(1,HUB_BASE+site)
+        require(key not in before and after[key][0]==2 and after[key][2][9]==0,"zero-net guarded hub lifetime")
+        print("FE-046 independent multi-profile epochs, bidirectional guarded hub and connected settlement PASS")
+        return
     if prefix.endswith("fe045-access"):
         a=Path(prefix+"-base.fpa").read_bytes();b=Path(prefix+"-final.fpa").read_bytes();p=Path(prefix+"-final.fpt").read_bytes()
         verify(a,p,b,digest(a),digest(b))

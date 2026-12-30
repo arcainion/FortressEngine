@@ -56,7 +56,7 @@ static void setup_chronological(const fs::path& p,const fs::path& prefix,const s
   append([&](Archive& r){return r.promote_hub_topology(a);});append([&](Archive& r){return r.promote_hub_topology(b);});
   append([&](Archive& r){return r.promote_ordered_topology(a);});append([&](Archive& r){return r.promote_connected_authority(a);});append([&](Archive& r){return r.promote_connected_authority(b);});
   if(operation!="hub-lifetime-promote")append([&](Archive& r){return r.promote_hub_lifetimes(a);});
-  if(operation=="connected-race"){auto h=store.head();CHECK(h&&store.append_departure(*h,{{178,1},1,b,a,{12,10,4}})==Result::committed);}
+  if(operation=="connected-race"||operation=="connected-intervention"){auto h=store.head();CHECK(h&&store.append_departure(*h,{{178,1},1,b,a,{12,10,4}})==Result::committed);}
  }
  if(prefix.filename()=="fe042-custody"){
   WorldId a{175,1,1},b{175,2,1};auto append=[&](auto f){auto h=store.head();CHECK(h&&store.append(*h,f)==Result::committed);};
@@ -125,11 +125,15 @@ static void setup_chronological(const fs::path& p,const fs::path& prefix,const s
  }
 
 }
+static std::vector<Archive::ConnectedAction> connected_intervention(){
+ WorldId w{178,1,1};return {Archive::EnvironmentalEdit{w,Env::heat,{15,12,4}},Archive::HubEdit{w,true,{12,10,4},0},Archive::HubEdit{w,false,{12,10,4},1},Archive::Settlement{{178,1},TransferStage::cancelled}};
+}
 static int action(const fs::path& p,const std::string& op,int stage){
  Store::FileAuthority service(p/"authority");stop_at=static_cast<Store::Stage>(stage);
  Store store(p/"data",p/"local",service,stage<0?nullptr:stop);
  Store::FileAttempt receipt(p/(op=="seal"?"seal":"attempt"));auto h=store.head();CHECK(h);
  auto r=op=="seal"?store.seal(*h,nullptr,&receipt):
+  op=="connected-intervention"?store.append_connected_intervention(*h,connected_intervention(),nullptr,&receipt):
   op=="causal-environment"?store.append_causal_environment(*h,{178,1,1},Env::heat,{15,12,4},nullptr,&receipt):
   op=="hub-lifetime-promote"?store.append_promote_hub_lifetimes(*h,{178,1,1},nullptr,&receipt):
   op=="hub-lifetime-edit"?store.append_hub_lifetime(*h,{178,1,1},true,{12,10,4},0,nullptr,&receipt):
@@ -183,16 +187,22 @@ int main(int argc,char** argv){
  if(op=="race"){
   CHECK(argc==6);
   std::string mode=argv[3],name=argv[4];int stage=std::stoi(argv[5]);
-  CHECK((mode=="chronological"||mode=="continuous"||mode=="connected-arrival"||mode=="connected-return"||mode=="causal-environment")&&(name=="first"||name=="second"));
+  CHECK((mode=="chronological"||mode=="continuous"||mode=="connected-arrival"||mode=="connected-return"||mode=="causal-environment"||mode=="connected-intervention")&&(name=="first"||name=="second"));
   fs::create_directory(p/name);fs::create_directory(p/name/"local");
   Store::FileAuthority service(p/"authority");
   // Separate local locks, shared independent CAS authority. Both candidate
   // receipts must be durable before either producer can publish.
   race_root=p;race_name=name;race_stage=stage;
   Store store(p/"data",p/name/"local",service,race_hook);
-  Store::FileAttempt receipt(p/name);auto h=store.head();CHECK(h&&(mode=="connected-arrival"||mode=="connected-return"||mode=="causal-environment"||h->revision==1));
-  auto r=mode=="chronological"?store.append_chronological(*h,{145,1,1},nullptr,&receipt):mode=="continuous"?store.append_continuous(*h,{145,1,1},nullptr,&receipt):mode=="causal-environment"?store.append_causal_environment(*h,{178,1,1},Env::heat,{15,12,4},nullptr,&receipt):store.append_settlement(*h,{178,1},mode=="connected-arrival"?TransferStage::arrived:TransferStage::cancelled,nullptr,&receipt);
+  Store::FileAttempt receipt(p/name);auto h=store.head();CHECK(h&&(mode=="connected-arrival"||mode=="connected-return"||mode=="causal-environment"||mode=="connected-intervention"||h->revision==1));
+  auto r=mode=="chronological"?store.append_chronological(*h,{145,1,1},nullptr,&receipt):mode=="continuous"?store.append_continuous(*h,{145,1,1},nullptr,&receipt):mode=="connected-intervention"?store.append_connected_intervention(*h,connected_intervention(),nullptr,&receipt):mode=="causal-environment"?store.append_causal_environment(*h,{178,1,1},Env::heat,{15,12,4},nullptr,&receipt):store.append_settlement(*h,{178,1},mode=="connected-arrival"?TransferStage::arrived:TransferStage::cancelled,nullptr,&receipt);
   return r==Result::committed?0:r==Result::conflict?3:4;
+ }
+ if(op=="inspect-intervention"){
+  CHECK(argc==4);Store::FileAuthority service(p/"authority");Store store(p/"data",p/"local",service);auto h=store.head();CHECK(h);auto a=store.recover(*h);CHECK(a);
+  bool committed=std::string(argv[3])=="committed",cancel=std::string(argv[3])=="cancel";auto r=a->exchange().receipt(1);CHECK(r&&r->stage==((committed||cancel)?TransferStage::cancelled:TransferStage::transit)&&a->hub_epoch({178,1,1},{12,10,4})==(committed?2u:0u)&&a->reconcile()->transit_basalt_units==((committed||cancel)?0u:3u));
+  if(committed){const auto& rows=a->records();CHECK(rows.size()>=4&&rows[rows.size()-4].op==45&&rows[rows.size()-3].op==43&&rows[rows.size()-2].op==43&&rows.back().op==38);}
+  return 0;
  }
  if(op=="inspect-causal-race"){
   CHECK(argc==4);Store::FileAuthority service(p/"authority");Store store(p/"data",p/"local",service);auto h=store.head();CHECK(h);auto a=store.recover(*h);CHECK(a);

@@ -52,16 +52,18 @@ def chronological(exe, prefix, ops=("chronological", "continuous", "certificate"
         for op in ops:
             for stage in (3, 4):
                 p = pathlib.Path(tmp)/f"{op}-{stage}"
-                call(exe, "init-chronological", p, prefix, *([op] if op.startswith(("hub-","connected-")) or op=="affected-hub" else []))
+                call(exe, "init-chronological", p, prefix, *([op] if op.startswith(("hub-","connected-")) or op in ("affected-hub","connected-intervention") else []))
                 call(exe, op, p, stage, expected=71)
                 old,new=decode(p/"attempt"/"attempt")
                 assert (p/"authority"/"head").read_bytes()==(old if stage==3 else new)[1]
                 call(exe,"inspect",p,"attempt",1 if stage==3 else 0)
+                if op=="connected-intervention":call(exe,"inspect-intervention",p,"pending" if stage==3 else "committed")
                 if stage==3:
                     receipt=(p/"attempt"/"attempt").read_bytes()
                     call(exe,op,p,-1)
                     assert (p/"attempt"/"attempt").read_bytes()==receipt
                     call(exe,"inspect",p,"attempt",0)
+                    if op=="connected-intervention":call(exe,"inspect-intervention",p,"committed")
                 # A retry from the now-current head must not reuse the
                 # original immutable client attempt or advance another tick.
                 current=(p/"authority"/"head").read_bytes()
@@ -69,14 +71,14 @@ def chronological(exe, prefix, ops=("chronological", "continuous", "certificate"
                 assert (p/"authority"/"head").read_bytes()==current==new[1]
     print(f"Durable operations {ops}: actual process exits={2*len(ops)} pre/post CAS, exact attempt retry and immutable conflict PASS")
 
-def concurrent(exe, prefix, connected=False, causal=False):
+def concurrent(exe, prefix, connected=False, causal=False, intervention=False):
     with tempfile.TemporaryDirectory() as tmp:
         for interrupted in (-1, 3):
             p=pathlib.Path(tmp)/str(interrupted)
             call(exe,"init-chronological",p,prefix,*(["connected-race"] if connected else []))
             before=(p/"authority"/"head").read_bytes()
             workers=[subprocess.Popen([str(exe),"race",str(p),mode,name,str(stage)])
-                     for mode,name,stage in ((("causal-environment" if causal else "connected-arrival" if connected else "chronological"),"first",interrupted),(("connected-return" if connected else "continuous"),"second",-1))]
+                     for mode,name,stage in ((("connected-intervention" if intervention else "causal-environment" if causal else "connected-arrival" if connected else "chronological"),"first",interrupted),(("connected-return" if connected else "continuous"),"second",-1))]
             try:
                 deadline=time.monotonic()+(90 if connected else 25)
                 while not all((p/name/"ready").exists() for name in ("first","second")):
@@ -91,14 +93,18 @@ def concurrent(exe, prefix, connected=False, causal=False):
                 assert (p/"authority"/"head").read_bytes()==(a,b)[winner][1][1]
                 for i,name in enumerate(("first","second")):
                     call(exe,"inspect",p,name,0 if i==winner else 2)
-                if causal:call(exe,"inspect-causal-race",p,"environment" if winner==0 else "cancel")
+                if intervention:call(exe,"inspect-intervention",p,"committed" if winner==0 else "cancel")
+                elif causal:call(exe,"inspect-causal-race",p,"environment" if winner==0 else "cancel")
                 elif connected:call(exe,"inspect-connected",p,"arrival" if winner==0 else "cancel")
             finally:
                 for w in workers:
                     if w.poll() is None: w.kill();w.wait()
-    print(("FE-045 environmental publication/cancellation" if causal else "FE-044 connected arrival/cancellation" if connected else "FE-024 concurrent distinct producer receipts")+", one CAS winner, pre-CAS process loss, superseded attribution PASS")
+    print(("FE-046 atomic intervention/cancellation" if intervention else "FE-045 environmental publication/cancellation" if causal else "FE-044 connected arrival/cancellation" if connected else "FE-024 concurrent distinct producer receipts")+", one CAS winner, pre-CAS process loss, superseded attribution PASS")
 
 if __name__ == "__main__":
+    if len(sys.argv)==4 and sys.argv[1]=="--intervention-race":
+        concurrent(pathlib.Path(sys.argv[2]).resolve(),pathlib.Path(sys.argv[3]).resolve(),True,False,True)
+        sys.exit(0)
     if len(sys.argv)==4 and sys.argv[1]=="--causal-race":
         concurrent(pathlib.Path(sys.argv[2]).resolve(),pathlib.Path(sys.argv[3]).resolve(),True,True)
         sys.exit(0)
