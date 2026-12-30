@@ -824,6 +824,8 @@
       "structural_item_enthalpy_hub_topology_tests",
       "structural_item_enthalpy_ephemeral_repeat_tests",
       "structural_item_enthalpy_topology_production_tests",
+      "structural_item_enthalpy_phase_topology_tests",
+      "structural_item_enthalpy_topology_access_tests",
       "structural_emergency_closure_fatal_tests",
       "structural_emergency_closure_dependent_tests",
       "structural_emergency_closure_activation_tests",

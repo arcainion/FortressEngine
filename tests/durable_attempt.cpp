@@ -50,6 +50,11 @@ static void setup_chronological(const fs::path& p,const fs::path& prefix,const s
   append([&](Archive& a){return a.change_environment(w,Env::heat,{15,12,4});});
   append([&](Archive& a){return a.change_environment(w,Env::cool,{15,12,4});});
  }
+ if(prefix.filename()=="fe039-phase"){
+  auto h=store.head();CHECK(h&&store.append_geological_certificate(*h,{171,1,1})==Result::committed);
+  h=store.head();CHECK(h);auto preview=store.recover(*h);CHECK(preview&&preview->promote_hub_topology({171,1,1})&&preview->has_topology_authority({171,1,1}));
+  auto& rows=preview->records().back().trace;CHECK(std::count_if(rows.begin(),rows.end(),[](auto r){return r.kind==19&&r.recipe==6;})==2&&store.head()==h);
+ }
  if(prefix.filename()=="fe038-topology-crash"){
   WorldId w{168,1,1};auto append=[&](auto f){auto h=store.head();CHECK(h&&store.append(*h,f)==Result::committed);};
   append([&](Archive& a){return a.certify_geological_frontier(w);});
@@ -90,6 +95,7 @@ static int action(const fs::path& p,const std::string& op,int stage){
   op=="nutrition"?store.append_nutrition(*h,{150,1,1},nullptr,&receipt):
   op=="rescue"?store.append_rescue(*h,{152,1,1},nullptr,&receipt):
   (op=="hub-add"||op=="hub-remove")?store.append_geological_hub(*h,{160,2,1},op=="hub-add",{5,5,4},nullptr,&receipt):
+  op=="phase-topology"?store.append_promote_hub_topology(*h,{171,1,1},nullptr,&receipt):
   op=="hub-production-remove"?store.append_geological_hub(*h,{170,1,1},false,{5,4,4},nullptr,&receipt):
   op=="hub-topology"?store.append_hub_topology(*h,{168,1,1},nullptr,&receipt):
   op=="ephemeral"?store.append_promote_access_geometry(*h,{165,1,1},nullptr,&receipt):
