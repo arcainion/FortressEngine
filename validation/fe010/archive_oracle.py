@@ -790,6 +790,20 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
     require((generation,commands,events)==(old_gen+rotations+1,old_commands+count,old_events+event_count),"counters")
 
 def main(prefix):
+    if prefix.endswith("fe050-geology"):
+        g=Path(prefix+"-genesis.fpa").read_bytes();a=Path(prefix+"-base.fpa").read_bytes();b=Path(prefix+"-final.fpa").read_bytes()
+        verify(None,Path(prefix+"-genesis.fep").read_bytes(),g,None,digest(g))
+        verify(g,Path(prefix+"-base.fpt").read_bytes(),a,digest(g),digest(a))
+        p=Path(prefix+"-final.fpt").read_bytes();verify(a,p,b,digest(a),digest(b))
+        rows=[];proof(p,rows)
+        require(len(rows)==1 and rows[0][0]==40,"single native completion tick")
+        rr=rows[0][2];completed=[r for r in rr if r[2]==6];mass=[r for r in rr if r[2]==10]
+        require(sorted(r[3] for r in completed)==[3,4] and len({r[0] for r in completed})==1,"same-world simultaneous recipes")
+        require(len(mass)==1 and mass[0][8]==7 and any(r[3]==3 and r[5]==mass[0][14] for r in completed),"basalt consumed by exact manufactured output")
+        consumed=[r[5] for r in rr if r[2]==7]
+        require(sorted(consumed)==[1,2,3],"exclusive coal and stone custody")
+        print("FE-050 independent simultaneous production, exclusive inputs and geological output lineage PASS")
+        return
     if prefix.endswith("fe049-autonomous"):
         a=Path(prefix+"-base.fpa").read_bytes();b=Path(prefix+"-active.fpa").read_bytes();c=Path(prefix+"-final.fpa").read_bytes()
         p=Path(prefix+"-active.fpt").read_bytes();q=Path(prefix+"-final.fpt").read_bytes()

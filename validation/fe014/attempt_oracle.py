@@ -53,22 +53,24 @@ def chronological(exe, prefix, ops=("chronological", "continuous", "certificate"
         for op in ops:
             for stage in (3, 4):
                 p = pathlib.Path(tmp)/f"{op}-{stage}"
-                if op.startswith("bridge-") and stage==4:
+                if op.startswith(("bridge-","geological-")) and stage==4:
                     shutil.copytree(pathlib.Path(tmp)/f"{op}-seed",p)
                 else:
-                    call(exe, "init-chronological", p, prefix, *([op] if op.startswith(("hub-","connected-","bridge-")) or op in ("affected-hub","connected-intervention") else []))
-                    if op.startswith("bridge-"):shutil.copytree(p,pathlib.Path(tmp)/f"{op}-seed")
+                    call(exe, "init-chronological", p, prefix, *([op] if op.startswith(("hub-","connected-","bridge-","geological-")) or op in ("affected-hub","connected-intervention") else []))
+                    if op.startswith(("bridge-","geological-")):shutil.copytree(p,pathlib.Path(tmp)/f"{op}-seed")
                 call(exe, op, p, stage, expected=71)
                 old,new=decode(p/"attempt"/"attempt")
                 assert (p/"authority"/"head").read_bytes()==(old if stage==3 else new)[1]
                 call(exe,"inspect",p,"attempt",1 if stage==3 else 0)
                 if op=="connected-intervention":call(exe,"inspect-intervention",p,"pending" if stage==3 else "committed")
+                if op in ("bridge-fluid-tick","geological-batch"):call(exe,"inspect-fe050",p,op,"pending" if stage==3 else "committed")
                 if stage==3:
                     receipt=(p/"attempt"/"attempt").read_bytes()
                     call(exe,op,p,-1)
                     assert (p/"attempt"/"attempt").read_bytes()==receipt
                     call(exe,"inspect",p,"attempt",0)
                     if op=="connected-intervention":call(exe,"inspect-intervention",p,"committed")
+                    if op in ("bridge-fluid-tick","geological-batch"):call(exe,"inspect-fe050",p,op,"committed")
                 # A retry from the now-current head must not reuse the
                 # original immutable client attempt or advance another tick.
                 current=(p/"authority"/"head").read_bytes()
@@ -110,7 +112,42 @@ def concurrent(exe, prefix, connected=False, causal=False, intervention=False, b
                     if w.poll() is None: w.kill();w.wait()
     print(("FE-048 native bridge admission/cancellation" if bridge else "FE-046 atomic intervention/cancellation" if intervention else "FE-045 environmental publication/cancellation" if causal else "FE-044 connected arrival/cancellation" if connected else "FE-024 concurrent distinct producer receipts")+", one CAS winner, pre-CAS process loss, superseded attribution PASS")
 
+def fe050_race(exe, prefix, operation, competitor):
+    with tempfile.TemporaryDirectory() as tmp:
+        seed=pathlib.Path(tmp)/"seed"
+        call(exe,"init-chronological",seed,prefix,operation)
+        for interrupted in (-1,3):
+            p=pathlib.Path(tmp)/str(interrupted);shutil.copytree(seed,p)
+            previous=(p/"authority"/"head").read_bytes()
+            workers=[subprocess.Popen([str(exe),"race",str(p),mode,name,str(stage)])
+                     for mode,name,stage in ((operation,"first",interrupted),(competitor,"second",-1))]
+            try:
+                deadline=time.monotonic()+90
+                while not all((p/name/"ready").exists() for name in ("first","second")):
+                    assert time.monotonic()<deadline and all(w.poll() is None for w in workers),"FE-050 producer barrier"
+                    time.sleep(.01)
+                receipts=[decode(p/name/"attempt") for name in ("first","second")]
+                assert receipts[0][0]==receipts[1][0] and receipts[0][0][1]==previous and receipts[0][1]!=receipts[1][1]
+                (p/"release").touch()
+                status=[w.wait(timeout=60) for w in workers]
+                assert (status==[71,0] if interrupted==3 else sorted(status)==[0,3]),status
+                winner=status.index(0)
+                assert (p/"authority"/"head").read_bytes()==receipts[winner][1][1]
+                for i,name in enumerate(("first","second")):call(exe,"inspect",p,name,0 if i==winner else 2)
+                call(exe,"inspect-fe050",p,operation,"committed" if winner==0 else "competitor")
+            finally:
+                for w in workers:
+                    if w.poll() is None:w.kill();w.wait()
+    print(f"FE-050 {operation} versus {competitor}: one CAS winner and pre-CAS loss PASS")
+
 if __name__ == "__main__":
+    if len(sys.argv)==5 and sys.argv[1]=="--fe050":
+        exe=pathlib.Path(sys.argv[2]).resolve()
+        for prefix,op,other in ((sys.argv[3],"bridge-fluid-tick","bridge-cancel"),(sys.argv[4],"geological-batch","geological-hazard")):
+            prefix=pathlib.Path(prefix).resolve()
+            chronological(exe,prefix,(op,))
+            fe050_race(exe,prefix,op,other)
+        sys.exit(0)
     if len(sys.argv)==4 and sys.argv[1]=="--bridge-race":
         concurrent(pathlib.Path(sys.argv[2]).resolve(),pathlib.Path(sys.argv[3]).resolve(),True,False,False,True)
         sys.exit(0)

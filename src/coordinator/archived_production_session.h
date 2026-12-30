@@ -23,7 +23,12 @@ public:
     // Guard a real tick by its exact tracked recipe/input identities. The
     // resulting op40 receipt remains the durable replay authority.
     struct BridgeFluidTick {WorldId world;};
-    struct RecipeExpectation {int recipe;std::vector<std::uint64_t> inputs;};
+    struct RecipeExpectation {
+        int recipe;std::vector<std::uint64_t> inputs;
+        // Optional exact geological input mass at completion (zero means
+        // ordinary material). Kind-10 receipts bind consumption to output UID.
+        std::optional<std::uint32_t> basalt_units{};
+    };
     struct RecipeTick {WorldId world;std::uint32_t expected_tick;std::vector<RecipeExpectation> completions;};
     using ConnectedAction=std::variant<EnvironmentalEdit,HubEdit,Settlement,ProductionTick,BridgeAdmission,BridgeCycle,RecipeTick,BridgeFluidTick>;
     static constexpr std::size_t connected_action_capacity=32;
@@ -174,10 +179,17 @@ public:
                         if(!ready(edit.world)||!edit.expected_tick||edit.completions.empty()||edit.completions.size()>32)return false;
                         using Completion=std::pair<int,std::vector<std::uint64_t>>;
                         std::vector<Completion> expected,actual;
+                        std::map<Completion,std::uint32_t> geological;
+                        std::set<std::uint64_t> exclusive;
                         for(const auto& c:edit.completions){
                             if(c.recipe<3||c.recipe>6||c.inputs.empty()||c.inputs.size()>3)return false;
                             auto inputs=c.inputs;std::sort(inputs.begin(),inputs.end());
                             if(!inputs.front()||std::adjacent_find(inputs.begin(),inputs.end())!=inputs.end())return false;
+                            for(auto id:inputs)if(!exclusive.insert(id).second)return false;
+                            if(c.basalt_units){
+                                if(*c.basalt_units!=0&&(*c.basalt_units!=7||c.recipe!=3))return false;
+                                geological.emplace(Completion{c.recipe,inputs},*c.basalt_units);
+                            }
                             expected.emplace_back(c.recipe,std::move(inputs));
                         }
                         if(!candidate.step_ordered_topology(edit.world))return false;
@@ -188,7 +200,18 @@ public:
                             if(!same_world(c.world,edit.world)||c.tick!=edit.expected_tick||!c.output)return false;
                             std::vector<std::uint64_t> inputs;
                             for(const auto& i:c.inputs)inputs.push_back(i.item);
-                            std::sort(inputs.begin(),inputs.end());actual.emplace_back(c.recipe,std::move(inputs));
+                            std::sort(inputs.begin(),inputs.end());
+                            auto guard=geological.find(Completion{c.recipe,inputs});
+                            if(guard!=geological.end()){
+                                std::uint32_t units=0;
+                                for(const auto& r:row.trace)if(r.kind==10&&r.secondary_uid==c.uid){
+                                    if(r.recipe!=c.recipe||r.site!=c.site||r.before_state!=7||
+                                       std::none_of(c.inputs.begin(),c.inputs.end(),[&](const auto& in){return in.uid==r.uid;}))return false;
+                                    units+=std::uint32_t(r.before_state);
+                                }
+                                if(units!=guard->second)return false;
+                            }
+                            actual.emplace_back(c.recipe,std::move(inputs));
                         }
                         std::sort(expected.begin(),expected.end());std::sort(actual.begin(),actual.end());return expected==actual;
                     }
