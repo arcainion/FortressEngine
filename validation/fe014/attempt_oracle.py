@@ -1,6 +1,7 @@
 """Actual process exits with an independently decoded durable client receipt."""
 import hashlib
 import pathlib
+import shutil
 import struct
 import subprocess
 import sys
@@ -52,7 +53,11 @@ def chronological(exe, prefix, ops=("chronological", "continuous", "certificate"
         for op in ops:
             for stage in (3, 4):
                 p = pathlib.Path(tmp)/f"{op}-{stage}"
-                call(exe, "init-chronological", p, prefix, *([op] if op.startswith(("hub-","connected-")) or op in ("affected-hub","connected-intervention") else []))
+                if op.startswith("bridge-") and stage==4:
+                    shutil.copytree(pathlib.Path(tmp)/f"{op}-seed",p)
+                else:
+                    call(exe, "init-chronological", p, prefix, *([op] if op.startswith(("hub-","connected-","bridge-")) or op in ("affected-hub","connected-intervention") else []))
+                    if op.startswith("bridge-"):shutil.copytree(p,pathlib.Path(tmp)/f"{op}-seed")
                 call(exe, op, p, stage, expected=71)
                 old,new=decode(p/"attempt"/"attempt")
                 assert (p/"authority"/"head").read_bytes()==(old if stage==3 else new)[1]
@@ -71,14 +76,17 @@ def chronological(exe, prefix, ops=("chronological", "continuous", "certificate"
                 assert (p/"authority"/"head").read_bytes()==current==new[1]
     print(f"Durable operations {ops}: actual process exits={2*len(ops)} pre/post CAS, exact attempt retry and immutable conflict PASS")
 
-def concurrent(exe, prefix, connected=False, causal=False, intervention=False):
+def concurrent(exe, prefix, connected=False, causal=False, intervention=False, bridge=False):
     with tempfile.TemporaryDirectory() as tmp:
         for interrupted in (-1, 3):
             p=pathlib.Path(tmp)/str(interrupted)
-            call(exe,"init-chronological",p,prefix,*(["connected-race"] if connected else []))
+            if bridge and interrupted==3:shutil.copytree(pathlib.Path(tmp)/"seed",p)
+            else:
+                call(exe,"init-chronological",p,prefix,*(["bridge-admission"] if bridge else ["connected-race"] if connected else []))
+                if bridge:shutil.copytree(p,pathlib.Path(tmp)/"seed")
             before=(p/"authority"/"head").read_bytes()
             workers=[subprocess.Popen([str(exe),"race",str(p),mode,name,str(stage)])
-                     for mode,name,stage in ((("connected-intervention" if intervention else "causal-environment" if causal else "connected-arrival" if connected else "chronological"),"first",interrupted),(("connected-return" if connected else "continuous"),"second",-1))]
+                     for mode,name,stage in ((("bridge-admission" if bridge else "connected-intervention" if intervention else "causal-environment" if causal else "connected-arrival" if connected else "chronological"),"first",interrupted),(("bridge-cancel" if bridge else "connected-return" if connected else "continuous"),"second",-1))]
             try:
                 deadline=time.monotonic()+(90 if connected else 25)
                 while not all((p/name/"ready").exists() for name in ("first","second")):
@@ -93,15 +101,19 @@ def concurrent(exe, prefix, connected=False, causal=False, intervention=False):
                 assert (p/"authority"/"head").read_bytes()==(a,b)[winner][1][1]
                 for i,name in enumerate(("first","second")):
                     call(exe,"inspect",p,name,0 if i==winner else 2)
-                if intervention:call(exe,"inspect-intervention",p,"committed" if winner==0 else "cancel")
+                if bridge:call(exe,"inspect-bridge-race",p,"admitted" if winner==0 else "cancel")
+                elif intervention:call(exe,"inspect-intervention",p,"committed" if winner==0 else "cancel")
                 elif causal:call(exe,"inspect-causal-race",p,"environment" if winner==0 else "cancel")
                 elif connected:call(exe,"inspect-connected",p,"arrival" if winner==0 else "cancel")
             finally:
                 for w in workers:
                     if w.poll() is None: w.kill();w.wait()
-    print(("FE-046 atomic intervention/cancellation" if intervention else "FE-045 environmental publication/cancellation" if causal else "FE-044 connected arrival/cancellation" if connected else "FE-024 concurrent distinct producer receipts")+", one CAS winner, pre-CAS process loss, superseded attribution PASS")
+    print(("FE-048 native bridge admission/cancellation" if bridge else "FE-046 atomic intervention/cancellation" if intervention else "FE-045 environmental publication/cancellation" if causal else "FE-044 connected arrival/cancellation" if connected else "FE-024 concurrent distinct producer receipts")+", one CAS winner, pre-CAS process loss, superseded attribution PASS")
 
 if __name__ == "__main__":
+    if len(sys.argv)==4 and sys.argv[1]=="--bridge-race":
+        concurrent(pathlib.Path(sys.argv[2]).resolve(),pathlib.Path(sys.argv[3]).resolve(),True,False,False,True)
+        sys.exit(0)
     if len(sys.argv)==4 and sys.argv[1]=="--intervention-race":
         concurrent(pathlib.Path(sys.argv[2]).resolve(),pathlib.Path(sys.argv[3]).resolve(),True,False,True)
         sys.exit(0)

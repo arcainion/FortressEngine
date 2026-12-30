@@ -77,6 +77,7 @@ namespace FortressEngine {
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_step_access_geometry_trace(IntPtr world,[Out] NativeProductionEvent[] events,int capacity,ref int written);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_step_hub_phase_trace(IntPtr world,[Out] NativeProductionEvent[] events,int capacity,ref int written);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_bridge_environment_cycle_trace(IntPtr world,int worker,int x,int y,int z,[Out] NativeProductionEvent[] events,int capacity,ref int written);
+ [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_bridge_fluid_admission_trace(IntPtr world,int action, int worker,int x,int y,int z,[Out] NativeProductionEvent[] events,int capacity,ref int written);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_environment_causal_trace(IntPtr world,int action,int x,int y,int z,[Out] NativeProductionEvent[] events,int capacity,ref int written);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_environment_hub_mutation_trace(IntPtr world,int action,int x,int y,int z,[Out] NativeProductionEvent[] events,int capacity,ref int written);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] public static extern int df_step_hub_mutation_trace(IntPtr world,[Out] NativeProductionEvent[] events,int capacity,ref int written);

@@ -18,7 +18,9 @@ public:
     struct HubEdit {WorldId world;bool add;TilePosition at;std::uint64_t expected;};
     struct Settlement {RequestId request;TransferStage stage;};
     struct ProductionTick {WorldId world;};
-    using ConnectedAction=std::variant<EnvironmentalEdit,HubEdit,Settlement,ProductionTick>;
+    struct BridgeAdmission {WorldId world;UnifiedProductionSession::Environment action;int worker;TilePosition at;};
+    struct BridgeCycle {WorldId world;int worker;TilePosition at;};
+    using ConnectedAction=std::variant<EnvironmentalEdit,HubEdit,Settlement,ProductionTick,BridgeAdmission,BridgeCycle>;
     static constexpr std::size_t connected_action_capacity=32;
 private:
     UnifiedProductionSession session_;
@@ -158,6 +160,8 @@ public:
                 bool accepted=std::visit([&](const auto& edit){
                     using T=std::decay_t<decltype(edit)>;
                     if constexpr(std::is_same_v<T,EnvironmentalEdit>)return ready(edit.world)&&candidate.change_causal_environment(edit.world,edit.action,edit.at);
+                    else if constexpr(std::is_same_v<T,BridgeAdmission>)return ready(edit.world)&&candidate.bridge_fluid_admission(edit.world,edit.action,edit.worker,edit.at);
+                    else if constexpr(std::is_same_v<T,BridgeCycle>)return ready(edit.world)&&candidate.bridge_environment_cycle(edit.world,edit.worker,edit.at);
                     else if constexpr(std::is_same_v<T,HubEdit>)return ready(edit.world)&&candidate.edit_hub_lifetime(edit.world,edit.add,edit.at,edit.expected);
                     else if constexpr(std::is_same_v<T,ProductionTick>)return ready(edit.world)&&candidate.step_ordered_topology(edit.world);
                     else {
@@ -198,6 +202,7 @@ public:
     bool promote_hub_topology(WorldId w){return session_.promote_hub_topology(w);}
     bool step_topology_geometry(WorldId w){return session_.step_topology_geometry(w);}
     bool bridge_environment_cycle(WorldId w,int worker,TilePosition at){return session_.bridge_environment_cycle(w,worker,at);}
+    bool bridge_fluid_admission(WorldId w,UnifiedProductionSession::Environment action,int worker,TilePosition at){return session_.bridge_fluid_admission(w,action,worker,at);}
     bool change_causal_environment(WorldId w,UnifiedProductionSession::Environment action,TilePosition at){return session_.change_causal_environment(w,action,at);}
     bool change_topology_environment(WorldId w,UnifiedProductionSession::Environment action,TilePosition at){return session_.change_topology_environment(w,action,at);}
     bool has_geometry_authority(WorldId w)const{return session_.has_geometry_authority(w);}

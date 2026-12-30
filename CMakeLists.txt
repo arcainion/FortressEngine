@@ -1487,6 +1487,7 @@ if(BUILD_TESTING)
  endforeach()
  add_test(NAME structural_item_enthalpy_causal_bridge_tests COMMAND structural_item_enthalpy_tests causal_bridge "${CMAKE_CURRENT_SOURCE_DIR}/validation/stage418/fixtures/clearance-publication.checkpoint")
  add_test(NAME structural_item_enthalpy_certified_bridge_tests COMMAND structural_item_enthalpy_tests certified_bridge "${CMAKE_CURRENT_SOURCE_DIR}/validation/stage418/fixtures/clearance-publication.checkpoint")
+ add_test(NAME structural_item_enthalpy_fluid_bridge_tests COMMAND structural_item_enthalpy_tests fluid_bridge "${CMAKE_CURRENT_SOURCE_DIR}/validation/stage418/fixtures/clearance-publication.checkpoint")
 endif()
 
 if(BUILD_TESTING)

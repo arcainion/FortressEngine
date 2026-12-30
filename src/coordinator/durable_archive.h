@@ -281,6 +281,7 @@ public:
         return append(expected,[&](ArchivedProductionSession& s){return s.certify_geological_frontier(world);},attempt,sink);
     }
     Result append_bridge_environment_cycle(Head expected,WorldId world,int worker,TilePosition at,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){return append(expected,[&](ArchivedProductionSession& s){return s.bridge_environment_cycle(world,worker,at);},attempt,sink);}
+    Result append_bridge_fluid_admission(Head expected,WorldId world,UnifiedProductionSession::Environment action,int worker,TilePosition at,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){return append(expected,[&](ArchivedProductionSession& s){return s.bridge_fluid_admission(world,action,worker,at);},attempt,sink);}
     Result append_causal_environment(Head expected,WorldId world,UnifiedProductionSession::Environment action,TilePosition at,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){return append(expected,[&](ArchivedProductionSession& s){return s.change_causal_environment(world,action,at);},attempt,sink);}
     Result append_environment_certified(Head expected,WorldId world,UnifiedProductionSession::Environment action,TilePosition at,Attempt* attempt=nullptr,AttemptSink* sink=nullptr){
         return append(expected,[&](ArchivedProductionSession& s){return s.change_environment_certified(world,action,at);},attempt,sink);

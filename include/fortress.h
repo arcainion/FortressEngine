@@ -388,6 +388,8 @@ DF_API int32_t DF_CALL df_step_hub_phase_trace(DFWorld*,DFNativeProductionEvent*
 /* Explicit no-tick gravity-delivery retry followed by heat at the idle worker.
    Commits only an actual temporary hub/kit acquire-release cycle. */
 DF_API int32_t DF_CALL df_bridge_environment_cycle_trace(DFWorld*,int32_t worker,int32_t x,int32_t y,int32_t z,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
+// Drain the final fluid unit at a blocked ledge, then require genuine native temporary hub/kit admission.
+DF_API int32_t DF_CALL df_bridge_fluid_admission_trace(DFWorld*,int32_t action,int32_t worker,int32_t x,int32_t y,int32_t z,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 DF_API int32_t DF_CALL df_environment_causal_trace(DFWorld*,int32_t action,int32_t x,int32_t y,int32_t z,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 DF_API int32_t DF_CALL df_environment_hub_mutation_trace(DFWorld*,int32_t action,int32_t x,int32_t y,int32_t z,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);
 DF_API int32_t DF_CALL df_step_hub_mutation_trace(DFWorld*,DFNativeProductionEvent* events,int32_t capacity,int32_t* written);

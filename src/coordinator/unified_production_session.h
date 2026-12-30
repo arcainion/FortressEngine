@@ -688,7 +688,7 @@ private:
             for(int k=0;k<4;++k){auto m=inventory(raw.get(),k);if(!m)return false;prior[k]=std::move(*m);}}
         int rc=-1;
         if(native_hubs){native_hubs->resize(8192);int written=-1;
-            rc=bridge_worker?df_bridge_environment_cycle_trace(raw.get(),bridge_worker,at.x,at.y,at.z,native_hubs->data(),8192,&written):(causal?df_environment_causal_trace:df_environment_hub_mutation_trace)(raw.get(),int(action),at.x,at.y,at.z,native_hubs->data(),8192,&written);
+            rc=bridge_worker?(action==Environment::heat?df_bridge_environment_cycle_trace(raw.get(),bridge_worker,at.x,at.y,at.z,native_hubs->data(),8192,&written):df_bridge_fluid_admission_trace(raw.get(),int(action),bridge_worker,at.x,at.y,at.z,native_hubs->data(),8192,&written)):(causal?df_environment_causal_trace:df_environment_hub_mutation_trace)(raw.get(),int(action),at.x,at.y,at.z,native_hubs->data(),8192,&written);
             if(rc||written<0||written>8192)return false;native_hubs->resize(size_t(written));
         }else switch(action){
         case Environment::heat: rc=df_add_heat(raw.get(),at.x,at.y,at.z);break;
@@ -730,6 +730,12 @@ private:
         auto row=[](const DFItem& i){return std::tie(i.id,i.type,i.quantity,i.x,i.y,i.z,i.state,i.worker,i.destination);};
         for(std::size_t i=0;i<before->items.size();++i){
             const auto& a=before->items[i];const auto& b=after->items[i];if(row(a)==row(b))continue;
+            if(bridge_worker&&action!=Environment::heat){
+                const int site=at.x+cfg.width*(at.y+cfg.height*at.z);
+                if(a.id!=b.id||a.type!=4||b.type!=4||a.quantity!=b.quantity||a.x!=b.x||a.y!=b.y||a.z!=b.z||
+                   a.state||a.worker||a.destination!=-1||b.state!=1||b.worker!=bridge_worker||b.destination!=site||!trace.empty())return false;
+                trace.push_back({tick.tick,0,12,0,site,a.id,4,4,0,1,0,bridge_worker,-1,site,0});continue;
+            }
             // Immediate native thermal release (not a fabricated claim).
             if(!coupled||a.id!=b.id||a.type!=b.type||a.quantity!=b.quantity||
                (a.state!=1&&a.state!=2&&a.state!=9&&a.state!=13)||(b.state!=0&&b.state!=3)||b.worker||b.destination!=-1||
@@ -740,7 +746,14 @@ private:
                 if(!valid_nutrition(r)||a.worker>cfg.dwarves)return false;trace.push_back(r);
             }else trace.push_back({tick.tick,std::uint32_t(trace.size()),8,0,a.destination,a.id,a.type,b.type,a.state,b.state,a.worker,b.worker,a.destination,b.destination,0});
         }
-        if(bridge_worker){
+        if(bridge_worker&&action!=Environment::heat){
+            if(!bridge_custody_envelope(*image)||!native_hubs||native_hubs->size()!=2||trace.size()!=1)return false;
+            const auto& h=(*native_hubs)[0];const auto& a=(*native_hubs)[1];const auto& b=trace[0];
+            if(!hub_event(h)||h.before_state||h.after_state!=1||h.site!=b.site||h.sequence||a.sequence!=1||h.tick!=tick.tick||a.tick!=tick.tick||
+               std::tie(a.kind,a.recipe,a.site,a.uid,a.before_type,a.after_type,a.before_state,a.after_state,a.before_worker,a.after_worker,a.before_destination,a.after_destination,a.secondary_uid)!=
+               std::tie(b.kind,b.recipe,b.site,b.uid,b.before_type,b.after_type,b.before_state,b.after_state,b.before_worker,b.after_worker,b.before_destination,b.after_destination,b.secondary_uid))return false;
+            trace.swap(*native_hubs);native_hubs->clear();
+        }else if(bridge_worker){
             // The native cycle is exact and zero-net in item custody. Verify
             // its full internal chronology and both endpoint item tuples.
             if(!bridge_custody_envelope(*image)||!native_hubs||native_hubs->size()!=4||!trace.empty())return false;
@@ -948,7 +961,7 @@ private:
         const bool environment_causal=epochs_.count({w.value,environment_causal_key})!=0;
         if(environment_causal&&(r.op==31||r.op==44))return false;
         if(environment_order&&r.op==31)return false;
-        if((r.op==42&&(!ordered||lifetime))||((r.op==43||r.op==44||r.op==45||r.op==46)&&!lifetime)||(lifetime&&(r.op==32||r.op==35)))return false;
+        if((r.op==42&&(!ordered||lifetime))||((r.op==43||r.op==44||r.op==45||(r.op==46||r.op==47))&&!lifetime)||(lifetime&&(r.op==32||r.op==35)))return false;
         if(lifetime&&!lifetime_reconciled(state_,w,epochs_))return false;
         if((r.op==39||r.op==40||r.op==41)&&(!topology||!state_.basalt_frontiers_.count(r.world)))return false;
         if((r.op==39&&ordered)||(r.op==40&&!ordered)||(r.op==34&&ordered))return false;
@@ -965,7 +978,7 @@ private:
         if(has_geometry_authority(w)&&(r.op==22||r.op==25||r.op==6||r.op==7||r.op==11))return false;
         if(has_path_authority(w)){
             if(r.op==2||r.op==9||r.op==10||r.op==12||r.op==13||r.op==14||r.op==16||r.op==17||r.op==18||r.op==19||r.op==20||r.op==21)return false;
-            if(r.op==22||r.op==23||r.op==24||r.op==25||r.op==29||r.op==30||r.op==31||r.op==32||r.op==33||r.op==34||r.op==35||r.op==39||r.op==40||r.op==41||r.op==42||r.op==43||r.op==44||r.op==45||r.op==46){auto it=epochs_.lower_bound({w.value,path_base});int previous=0;
+            if(r.op==22||r.op==23||r.op==24||r.op==25||r.op==29||r.op==30||r.op==31||r.op==32||r.op==33||r.op==34||r.op==35||r.op==39||r.op==40||r.op==41||r.op==42||r.op==43||r.op==44||r.op==45||(r.op==46||r.op==47)){auto it=epochs_.lower_bound({w.value,path_base});int previous=0;
                 for(;it!=epochs_.end()&&it->first.first==w.value&&path_epoch_key(it->first.second);++it){int victim=(it->first.second-path_base)/8;if(victim!=previous){if(!access_path_observation(w,victim))return false;previous=victim;}}}
         }
 
@@ -1102,6 +1115,9 @@ private:
         case 29: case 30:
             if(!r.world||r.a||r.b||r.c||!empty_at||!path_command(*next,w,r.trace,r.variable,false,Environment::heat,{},true,true))return false;
             break;
+        case 47: // fluid drain and native bridge reservation admission
+            if(!r.world||(r.a!=4&&r.a!=6)||!r.b||r.b>INT32_MAX||r.c||!has_connected_authority(w)||!path_command(*next,w,r.trace,r.variable,true,static_cast<Environment>(r.a),r.at,true,true,true,true,true,int(r.b)))return false;
+            break;
         case 46: // explicitly request a native bridge retry then heat interruption
             if(!r.world||r.a!=1||!r.b||r.b>INT32_MAX||r.c||!has_connected_authority(w)||!path_command(*next,w,r.trace,r.variable,true,Environment::heat,r.at,true,true,true,true,true,int(r.b)))return false;
             break;
@@ -1145,7 +1161,7 @@ private:
         if((r.op==27||r.op==28)&&!hub_topology(state_,*next,w,r.trace,r.op==27))return false;
         if((r.op==29||r.op==30||r.op==31)&&!hub_topology(state_,*next,w,r.trace,r.op!=31,r.op!=31))return false;
         if((r.op==33||r.op==34)&&!hub_topology(state_,*next,w,r.trace,true,true,true))return false;
-        if((r.op==44||r.op==45||r.op==46)&&!hub_topology(state_,*next,w,r.trace,false,true,true,true))return false;
+        if((r.op==44||r.op==45||(r.op==46||r.op==47))&&!hub_topology(state_,*next,w,r.trace,false,true,true,true))return false;
         if((r.op==39||r.op==40)&&!hub_topology(state_,*next,w,r.trace,true,true,true,true))return false;
         auto event_count=r.trace.size()+r.production.size();
         for(const auto& v:r.variable)event_count+=1+v.inputs.size();
@@ -1157,11 +1173,11 @@ private:
         if(r.op==33&&!epochs.emplace(Key{r.world,mutation_key},Epoch{1,Event{},false}).second)return false;
         if(r.op==39){if(!mutation)epochs.emplace(Key{r.world,mutation_key},Epoch{1,Event{},false});
             if(!epochs.emplace(Key{r.world,ordered_key},Epoch{1,Event{},false}).second)return false;}
-        if((r.op==44||r.op==45||r.op==46)&&!environment_order&&!epochs.emplace(Key{r.world,environment_order_key},Epoch{1,Event{},false}).second)return false;
-        if((r.op==45||r.op==46)&&!environment_causal&&!epochs.emplace(Key{r.world,environment_causal_key},Epoch{1,Event{},false}).second)return false;
+        if((r.op==44||r.op==45||(r.op==46||r.op==47))&&!environment_order&&!epochs.emplace(Key{r.world,environment_order_key},Epoch{1,Event{},false}).second)return false;
+        if((r.op==45||(r.op==46||r.op==47))&&!environment_causal&&!epochs.emplace(Key{r.world,environment_causal_key},Epoch{1,Event{},false}).second)return false;
         if(r.op==42&&!epochs.emplace(Key{r.world,lifetime_key},Epoch{1,Event{},false}).second)return false;
         if(r.op==41&&!epochs.emplace(Key{r.world,connected_key},Epoch{1,Event{},false}).second)return false;
-        const unsigned dialect=r.op==27?16:r.op==28?9:(r.op==29||r.op==30||r.op==33||r.op==34||r.op==39||r.op==40)?24:(r.op==31||r.op==44||r.op==45||r.op==46)?23:r.op;
+        const unsigned dialect=r.op==27?16:r.op==28?9:(r.op==29||r.op==30||r.op==33||r.op==34||r.op==39||r.op==40)?24:(r.op==31||r.op==44||r.op==45||(r.op==46||r.op==47))?23:r.op;
         for(const auto& e:r.trace){
             if(e.kind==18||e.kind==19||e.kind==20||e.kind==21){
                 if(lifetime||r.op==42){
@@ -1173,7 +1189,7 @@ private:
             }
             // FE-016 completions remain proof-only; FE-017 endpoints become
             // epochs only after explicit structural authority is selected.
-            if(e.kind>=6&&!(e.kind==12&&(r.op==45||r.op==46||dialect==14||dialect==16||dialect==17||dialect==18||dialect==20||dialect==22||dialect==24||dialect==25))&&!(e.kind==13&&(dialect==17||dialect==18||dialect==19||dialect==20||dialect==21||dialect==22||dialect==24||dialect==25||dialect==23))&&!(e.kind==14&&(dialect==18||dialect==19||dialect==20||dialect==21||dialect==22||dialect==24||dialect==25||dialect==23))&&!(e.kind==15&&(dialect==20||dialect==21||dialect==22||dialect==24||dialect==25||dialect==23))&&!(e.kind==16&&(dialect==22||dialect==23||dialect==24||dialect==25))&&
+            if(e.kind>=6&&!(e.kind==12&&(r.op==45||(r.op==46||r.op==47)||dialect==14||dialect==16||dialect==17||dialect==18||dialect==20||dialect==22||dialect==24||dialect==25))&&!(e.kind==13&&(dialect==17||dialect==18||dialect==19||dialect==20||dialect==21||dialect==22||dialect==24||dialect==25||dialect==23))&&!(e.kind==14&&(dialect==18||dialect==19||dialect==20||dialect==21||dialect==22||dialect==24||dialect==25||dialect==23))&&!(e.kind==15&&(dialect==20||dialect==21||dialect==22||dialect==24||dialect==25||dialect==23))&&!(e.kind==16&&(dialect==22||dialect==23||dialect==24||dialect==25))&&
                (e.kind!=8||(dialect!=10&&dialect!=12&&dialect!=13&&dialect!=14&&dialect!=16&&dialect!=17&&dialect!=18&&dialect!=19&&dialect!=20&&dialect!=21&&dialect!=22&&dialect!=24&&dialect!=25&&dialect!=23&&!structural_epochs)))continue;
             // Negative keys are the disjoint victim-actor namespace.
             auto& entry=epochs[{r.world,e.kind==16?path_key(e.uid,e.secondary_uid):e.kind==15?access_key(e.uid):e.kind==14?-e.uid:e.uid}];if(entry.value==UINT64_MAX)return false;
@@ -1186,7 +1202,7 @@ private:
                 if(prev.kind!=14||prev.after_state!=e.before_state||prev.after_worker!=e.before_worker||
                    prev.after_destination!=e.before_destination||prev.after_type!=e.before_type)return false;
             }
-            if(r.op==46&&e.kind==12&&entry.observed&&(entry.event.kind==8||entry.event.kind==12||entry.event.kind==13)){
+            if((r.op==46||r.op==47)&&e.kind==12&&entry.observed&&(entry.event.kind==8||entry.event.kind==12||entry.event.kind==13)){
                 const auto& p=entry.event;if(p.after_state!=e.before_state||p.after_worker!=e.before_worker||p.after_destination!=e.before_destination||p.after_type!=e.before_type)return false;}
             if(e.kind==13&&entry.observed&&entry.event.kind==13){const auto& p=entry.event;
                 if(p.after_state!=e.before_state||p.after_worker!=e.before_worker||p.after_destination!=e.before_destination)return false;}
@@ -1294,6 +1310,7 @@ public:
     bool promote_hub_topology(WorldId w){return same_world(w,world(w.value))&&apply({29,w.value,0,0,0,{},{},{},{}});}
     bool step_topology_geometry(WorldId w){return same_world(w,world(w.value))&&apply({30,w.value,0,0,0,{},{},{},{}});}
     bool bridge_environment_cycle(WorldId w,int worker,TilePosition at){return worker>0&&same_world(w,world(w.value))&&apply({46,w.value,1,unsigned(worker),0,at,{},{},{}});}
+    bool bridge_fluid_admission(WorldId w,Environment action,int worker,TilePosition at){return worker>0&&same_world(w,world(w.value))&&apply({47,w.value,unsigned(action),unsigned(worker),0,at,{},{},{}});}
     bool change_causal_environment(WorldId w,Environment action,TilePosition at){return same_world(w,world(w.value))&&apply({45,w.value,static_cast<unsigned>(action),0,0,at,{},{},{}});}
     bool change_topology_environment(WorldId w,Environment action,TilePosition at){if(epochs_.count({w.value,environment_causal_key}))return change_causal_environment(w,action,at);return same_world(w,world(w.value))&&apply({has_hub_lifetime_authority(w)?44u:31u,w.value,static_cast<unsigned>(action),0,0,at,{},{},{}});}
     bool has_geometry_authority(WorldId w)const{return same_world(w,world(w.value))&&epochs_.count({w.value,geometry_key})!=0;}

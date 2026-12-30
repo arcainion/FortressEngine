@@ -9069,11 +9069,14 @@ static int32_t environment_mutation_trace(DFWorld* w,int32_t action,int32_t x,in
   else{if(w->recording||!w->structuralEnabled)return -2;std::vector<uint8_t> before,roundtrip;if(!image(w,before))return -3;c.reset(df_load(before.data(),uint32_t(before.size())));if(!c||!image(c.get(),roundtrip)||roundtrip!=before)return -3;}
   if((!causal&&(!c->basaltProvenance||!c->basaltLogistics))||DFWorld::productionTraceWorld)return -2;
   if(bridge_worker){
-   if(!causal||action!=1||!c->gravityMaterialDelivery||!c->coupledHeat||bridge_worker<1||size_t(bridge_worker)>c->dwarves.size()||c->deliveryKit>=0)return -2;
+   if(!causal||(action!=1&&action!=4&&action!=6)||!c->gravityMaterialDelivery||!c->coupledHeat||bridge_worker<1||size_t(bridge_worker)>c->dwarves.size()||c->deliveryKit>=0)return -2;
    size_t i=size_t(bridge_worker-1);const auto& d=c->dwarves[i];int at=c->index(d.x,d.y,d.z);
-   if(d.x!=x||d.y!=y||d.z!=z||!d.health||c->unsafe_heat(at)||c->hauling[i]>=0||c->building[i]>=0||c->tasks[i].target>=0||c->nutrition[i]>=0||
+   if((action==1&&(d.x!=x||d.y!=y||d.z!=z))||!d.health||c->unsafe_heat(at)||c->hauling[i]>=0||c->building[i]>=0||c->tasks[i].target>=0||c->nutrition[i]>=0||
       (c->burial&&c->burial->buried(d.id))||c->demolition_rescue_reserved(d.id)||c->evacuationRoutes.count(d.id))return -2;
    for(const auto& job:c->demolitionJobs)if(job.second.worker==d.id)return -2;
+   if(action!=1){int cell=c->index(x,y,z);if(cell<0||c->structuralStockpiles.count(cell)||c->salvage_open(cell)||
+       (action==4?c->tiles[cell].water!=1:c->magma[cell]!=1))return -2;}
+
   }
   std::vector<DFNativeProductionEvent> rows;rows.reserve(8192);
   auto prior=c->structuralStockpiles;
@@ -9082,15 +9085,27 @@ static int32_t environment_mutation_trace(DFWorld* w,int32_t action,int32_t x,in
     Observer(DFWorld* w,std::vector<DFNativeProductionEvent>& rows,std::set<int>& prior,bool causal){DFWorld::continuousReservationTrace=causal;DFWorld::nutritionTrace=causal;DFWorld::rescueTrace=causal;DFWorld::accessTrace=causal;DFWorld::productionTraceWorld=w;DFWorld::productionTrace=&rows;DFWorld::hubTracePrior=&prior;DFWorld::hubMutationTrace=true;DFWorld::hubMutationPhase=1;DFWorld::hubMutationCursor=0;DFWorld::coupledTraceOverflow=false;}
     ~Observer(){DFWorld::continuousReservationTrace=false;DFWorld::nutritionTrace=false;DFWorld::rescueTrace=false;DFWorld::accessTrace=false;DFWorld::productionTraceWorld=nullptr;DFWorld::productionTrace=nullptr;DFWorld::hubTracePrior=nullptr;DFWorld::hubMutationTrace=false;DFWorld::hubMutationPhase=1;DFWorld::hubMutationCursor=0;DFWorld::coupledTraceOverflow=false;}
    } observer(c.get(),rows,prior,causal);
-   if(bridge_worker){int id=c->reserve_gravity_delivery(size_t(bridge_worker-1),c->index(x,y,z));if(id<0||c->deliveryTemporaryStage<0)return -2;}
+   if(bridge_worker&&action==1){int id=c->reserve_gravity_delivery(size_t(bridge_worker-1),c->index(x,y,z));if(id<0||c->deliveryTemporaryStage<0)return -2;}
    switch(action){case 1:rc=df_add_heat(c.get(),x,y,z);break;case 2:rc=df_remove_heat(c.get(),x,y,z);break;case 3:rc=df_add_water(c.get(),x,y,z);break;case 4:rc=df_drain_water(c.get(),x,y,z);break;case 5:rc=df_add_magma(c.get(),x,y,z);break;case 6:rc=df_drain_magma(c.get(),x,y,z);break;}
    if(rc)return rc;
+   if(bridge_worker&&action!=1){
+    const auto& d=c->dwarves[size_t(bridge_worker-1)];int cell=c->index(x,y,z);
+    if(!rows.empty()||!c->salvage_open(cell))return -2;
+    int id=c->reserve_gravity_delivery(size_t(bridge_worker-1),c->index(d.x,d.y,d.z));
+    if(id<0||c->deliveryTemporaryStage!=cell)return -2;
+   }
    c->trace_hub_boundary(1);
    if(DFWorld::coupledTraceOverflow)return -2;
   }
   if(!causal)rows.erase(std::remove_if(rows.begin(),rows.end(),[](const auto& r){return r.kind!=20;}),rows.end());
   else if(std::any_of(rows.begin(),rows.end(),[](const auto& r){return r.kind!=12&&r.kind!=13&&r.kind!=14&&r.kind!=15&&r.kind!=20;}))return -2;
-  if(bridge_worker){
+  if(bridge_worker&&action!=1){
+   if(rows.size()!=2||c->deliveryKit<0||c->deliveryTemporaryStage!=c->index(x,y,z))return -2;
+   const auto& h=rows[0];const auto& a=rows[1];
+   if(h.kind!=20||h.before_state||h.after_state!=1||a.kind!=12||a.before_type!=4||a.after_type!=4||
+      a.before_state||a.after_state!=1||a.before_worker||a.after_worker!=bridge_worker||a.before_destination!=-1||
+      a.after_destination!=h.site||a.site!=h.site||h.site!=c->deliveryTemporaryStage||df_audit_logistics(c.get()))return -2;
+  }else if(bridge_worker){
    // Scoped retry/interrupt command: a single real temporary hub and kit
    // lifetime must close within this command. No endpoint-only invention.
    if(rows.size()!=4||c->deliveryKit>=0||c->deliveryTemporaryStage>=0)return -2;
@@ -9112,6 +9127,7 @@ static int32_t environment_mutation_trace(DFWorld* w,int32_t action,int32_t x,in
 int32_t DF_CALL df_environment_hub_mutation_trace(DFWorld* w,int32_t action,int32_t x,int32_t y,int32_t z,DFNativeProductionEvent* events,int32_t capacity,int32_t* written){return environment_mutation_trace(w,action,x,y,z,events,capacity,written,false);}
 int32_t DF_CALL df_environment_causal_trace(DFWorld* w,int32_t action,int32_t x,int32_t y,int32_t z,DFNativeProductionEvent* events,int32_t capacity,int32_t* written){return environment_mutation_trace(w,action,x,y,z,events,capacity,written,true);}
 int32_t DF_CALL df_bridge_environment_cycle_trace(DFWorld* w,int32_t worker,int32_t x,int32_t y,int32_t z,DFNativeProductionEvent* events,int32_t capacity,int32_t* written){if(worker<=0)return -1;return environment_mutation_trace(w,1,x,y,z,events,capacity,written,true,worker);}
+int32_t DF_CALL df_bridge_fluid_admission_trace(DFWorld* w,int32_t action,int32_t worker,int32_t x,int32_t y,int32_t z,DFNativeProductionEvent* events,int32_t capacity,int32_t* written){if(worker<=0||(action!=4&&action!=6))return -1;return environment_mutation_trace(w,action,x,y,z,events,capacity,written,true,worker);}
 int32_t DF_CALL df_step_production_trace(DFWorld* w,DFNativeProductionEvent* e,int32_t n,int32_t* written){return trace_transaction(w,e,n,written,false,0,0,0,0);}
 int32_t DF_CALL df_step_coupled_production_trace(DFWorld* w,DFNativeProductionEvent* e,int32_t n,int32_t* written){return trace_transaction(w,e,n,written,false,0,0,0,0,true);}
 int32_t DF_CALL df_step_continuous_production_trace(DFWorld* w,DFNativeProductionEvent* e,int32_t n,int32_t* written){return trace_transaction(w,e,n,written,false,0,0,0,0,true,true);}

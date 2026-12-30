@@ -10,6 +10,7 @@ static const char* const expectedExports[] = {
     "df_apply_structural_overload",
     "df_audit_logistics",
     "df_bridge_environment_cycle_trace",
+    "df_bridge_fluid_admission_trace",
     "df_cancel_construction_project",
     "df_cancel_coupled_reservation",
     "df_cancel_mine",
