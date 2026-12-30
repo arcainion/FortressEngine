@@ -258,7 +258,7 @@ def epoch_rows(data):
         world, uid, epoch, observed = struct.unpack_from("<QiQB", data,104+size+i*81)
         require((world,uid)>previous and world and uid and epoch and observed in (0,1), "epoch row")
         event=struct.unpack_from("<2I13i",data,104+size+i*81+21)
-        if uid in (-(1<<31),-(1<<29),-(1<<29)+1):
+        if uid in (-(1<<31),-(1<<29),-(1<<29)+1,-(1<<29)+2,-(1<<29)+3):
             require(epoch==1 and not observed and not any(event),"geometry authority marker")
             previous=(world,uid);result[previous]=(epoch,observed,event);continue
         access=uid<-(1<<30)
@@ -270,7 +270,7 @@ def epoch_rows(data):
         result[previous]=(epoch,observed,event)
     return result
 
-def proof(data, commands_out=None, hub_out=None, hub_offsets=None, transfers=None):
+def proof(data, commands_out=None, hub_out=None, hub_offsets=None, transfers=None, legacy=None):
     crc(data)
     magic, version, base, final, count = struct.unpack_from("<4s4I", data)
     require(magic in (b"FEP3",b"FPT1") and version==1 and count<=8192 and base+final<=len(data)-24, "proof framing")
@@ -280,7 +280,7 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None, transfers=Non
     for _ in range(count):
         require(p+56<=limit,"short command")
         wire_op=struct.unpack_from("<I",data,p)[0]
-        op={27:16,28:9,29:24,30:24,31:23,33:24,34:24}.get(wire_op,wire_op)
+        op={27:16,28:9,29:24,30:24,31:23,33:24,34:24,39:24,40:24}.get(wire_op,wire_op)
         units=struct.unpack_from("<I",data,p+48)[0]
         world=struct.unpack_from("<Q",data,p+4)[0]
         if op in (10,11,12,13,14,15,16,17,18,20,22,24,25):
@@ -296,6 +296,11 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None, transfers=Non
             require(world and action in (1,2) and not b and not c and not units and min(struct.unpack_from("<3i",data,p+36))>=0,"geological hub command")
             if hub_out is not None: hub_out.append((world,action,struct.unpack_from("<3i",data,p+36)))
             if hub_offsets is not None: hub_offsets.append(p)
+        if wire_op==41:
+            require(world and not any(struct.unpack_from("<3Q3iI",data,p+12)),"connected authority command")
+        if wire_op in (3,4,5) and legacy is not None:
+            source,request,item,dest=struct.unpack_from("<4Q",data,p+4)
+            legacy.append((wire_op,source,dest,request,item,struct.unpack_from("<3i",data,p+36)))
         if wire_op in (36,37,38):
             source,request,item,dest=struct.unpack_from("<4Q",data,p+4)
             at=struct.unpack_from("<3i",data,p+36)
@@ -303,24 +308,33 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None, transfers=Non
                     ((item and min(at)>=0) if wire_op==36 else (not item and not any(at))),"connected custody command")
             if transfers is not None: transfers.append((wire_op,source,dest,request,item,at))
         p+=52+32*units
-        require(1<=wire_op<=38 and units<=64 and p+4<=limit,"command")
+        require(1<=wire_op<=41 and units<=64 and p+4<=limit,"command")
         n=struct.unpack_from("<I",data,p)[0]
         p+=4
         require(n>=8 and p+n<=limit,"receipt")
         trace, production=struct.unpack_from("<II",data,p)
         fixed=8+60*trace+73*production
         require(n>=fixed and (op in (12,13,14,16,17,18,20,22,24,25) or n==fixed),"receipt row sizes")
-        if op in (15,26,32,35,36,37,38):
+        if op in (15,26,32,35,36,37,38,41):
             require(not trace and not production and n==8,"certification receipt")
         all_rows=[struct.unpack_from("<2I13i",data,p+8+60*i) for i in range(trace)]
         native_rows=all_rows
-        if wire_op in (27,28,29,30,31,33,34):
-            kind=20 if wire_op in (33,34) else 19 if wire_op in (29,30) else 18
+        if wire_op in (27,28,29,30,31,33,34,39,40):
+            kind=20 if wire_op in (33,34,39,40) else 19 if wire_op in (29,30) else 18
             cut=next((i for i,r in enumerate(all_rows) if r[2]==kind),len(all_rows))
-            native_rows=all_rows[:cut];last=-1;phase=-1
+            ordered=wire_op in (39,40)
+            native_rows=([r[:1]+(j,)+r[2:] for j,r in enumerate(r for r in all_rows if r[2]!=kind)] if ordered else all_rows[:cut])
+            topology_rows=([r for r in all_rows if r[2]==kind] if ordered else all_rows[cut:])
+            last=-1;phase=-1
+            if ordered:
+                # Synthesized terminal rows (8/16) must follow the native chronology.
+                terminal=False
+                for r in all_rows:
+                    if r[2] in (8,16): terminal=True
+                    if r[2]==20: require(not terminal,"mutation after terminal observation")
             require(all(r[1]==j for j,r in enumerate(all_rows)) and len({r[0] for r in all_rows})<=1,"topology sequence")
             require(not any(r[2] in (18,19,20) for r in native_rows),"misplaced topology receipt")
-            for r in all_rows[cut:]:
+            for r in topology_rows:
                 require(r[2]==kind and (1<=r[3]<=9 if kind in (19,20) else r[3]==0) and r[3]>=phase,"native topology phase")
                 if r[3]!=phase: phase=r[3];last=-1
                 require((r[4]>=0 if kind==20 else r[4]>last) and r[5]==r[4]+1 and r[6:8]==(0,0)
@@ -485,65 +499,112 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None, transfers=Non
     require(p==limit,"trailing command bytes")
     return magic,data[20:20+base],data[limit:-4],count,events,rotations
 
+def custody_rows(image):
+    _,version,_,_,inner,items,n=struct.unpack_from("<4sHHQIII",image)
+    require(1<=version<=5,"connected custody ledger version")
+    start=28+inner+22*items;size=71 if version>=4 else 70 if version==3 else 65
+    return {struct.unpack_from("<Q",image,start+size*j)[0]:image[start+size*j:start+size*(j+1)].ljust(71,b"\0") for j in range(n)}
+
 def verify(previous, segment, current, trusted_previous, expected_head, exact_hub_membership=False):
     require(digest(current)==expected_head,"head")
     generation, commands, events, parent, proof_hash, state=checkpoint(current)
-    records=[];hubs=[];transfers=[]
-    magic, baseline, end, count, event_count, rotations=proof(segment,records,hubs,transfers=transfers)
+    records=[];hubs=[];transfers=[];legacy=[]
+    magic, baseline, end, count, event_count, rotations=proof(segment,records,hubs,transfers=transfers,legacy=legacy)
+    final_custody=custody_rows(state)
+    legacy_iter=iter(legacy)
+    def legacy_endpoints(command):
+        op,source,dest,request,item,at=command
+        row=final_custody.get(request);require(row is not None,"legacy transfer receipt")
+        endpoints=struct.unpack_from("<QQ",row,16)
+        if op==3: require(endpoints==(source,dest),"legacy departure endpoints")
+        return endpoints
     require(proof_hash==digest(segment) and state==end,"proof digest/endpoint")
     if previous is None:
         require(magic==b"FEP3" and parent==bytes(32) and baseline[:4]==b"FEP2","genesis")
         old_gen=old_commands=old_events=0
-        markers=set();topology=set();mutations=set();transfer_iter=iter(transfers)
+        markers=set();topology=set();mutations=set();ordered=set();connected=set();transfer_iter=iter(transfers)
         for wire_op,world,rows in records:
             if world in topology: require(wire_op not in (2,6,7,9,10,11,12,13,14,16,17,18,19,20,21,22,23,24,25,26,27,28,29),"mandatory topology downgrade")
             if wire_op in (36,37,38):
                 _,source,dest,*_=next(transfer_iter)
                 require(source in topology and dest in topology,"connected endpoint authority")
+            if wire_op in (3,4,5): require(not (set(legacy_endpoints(next(legacy_iter)))&connected),"mandatory connected custody downgrade")
             if wire_op==29: topology.add(world);markers.add(world)
+            if wire_op in (39,40,41): require(world in topology,"missing topology promotion")
+            if wire_op==39:
+                require(world not in ordered,"duplicate ordered authority")
+                ordered.add(world);mutations.add(world)
+            if wire_op==40: require(world in ordered,"missing ordered authority")
+            if wire_op==34: require(world not in ordered,"mandatory ordered downgrade")
+            if wire_op==41:
+                require(world not in connected,"duplicate connected authority");connected.add(world)
             if wire_op in (30,31,32,33,34,35,36,37,38): require(world in topology,"missing topology promotion")
             if world in mutations: require(wire_op not in (30,33),"mandatory mutation downgrade")
             if wire_op==33: mutations.add(world)
             if wire_op==34: require(world in mutations,"missing mutation promotion")
-            op={27:16,28:9,29:24,30:24,31:23,33:24,34:24}.get(wire_op,wire_op)
+            op={27:16,28:9,29:24,30:24,31:23,33:24,34:24,39:24,40:24}.get(wire_op,wire_op)
             if world in markers: require(op not in (2,6,7,9,10,11,12,13,14,16,17,18,19,20,21,22,25,26),"mandatory geometry downgrade")
             if op==25: markers.add(world)
         require(markers=={w for w,k in epoch_rows(current) if k==-(1<<31)},"genesis geometry marker continuity")
         require(topology=={w for w,k in epoch_rows(current) if k==-(1<<29)},"genesis topology marker continuity")
         require(mutations=={w for w,k in epoch_rows(current) if k==-(1<<29)+1},"genesis mutation marker continuity")
+        require(ordered=={w for w,k in epoch_rows(current) if k==-(1<<29)+2},"genesis ordered marker continuity")
+        require(connected=={w for w,k in epoch_rows(current) if k==-(1<<29)+3},"genesis connected marker continuity")
     else:
         require(digest(previous)==trusted_previous==parent==baseline and magic==b"FPT1","ancestry")
         old_gen,old_commands,old_events,*_,old_state=checkpoint(previous)
         expected=epoch_rows(previous)
-        covered={w for op,w,_ in records if op in (26,27,28,29,30,31,32,33,34,35,36,37,38)}|{w for w,k in expected if k==-(1<<29)}
+        covered={w for op,w,_ in records if op in (26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41)}|{w for w,k in expected if k==-(1<<29)}
         # Reconcile covered worlds even alongside unrelated legacy ticks.
         # Global settlements have no world in their wire command, so retain
         # conservative segment scope for segments that contain transfers.
         covered|={b for _,_,b,*_ in transfers}
-        safe=(1,8,15,26,27,28,29,30,31,32,33,34,35,36,37,38)
+        safe=(1,8,15,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41)
         if exact_hub_membership:
             hub_edits(previous,current,hubs,covered)
-        elif not any(op in (3,4,5) for op,_,_ in records):
-            exact={w for w in covered if all(op in safe or other!=w for op,other,_ in records)}
+        else:
+            # Legacy commands may alter endpoint native state without the
+            # newer custody witness. Exclude only their actual endpoints.
+            legacy_worlds={w for t in legacy for w in legacy_endpoints(t)}
+            exact={w for w in covered-legacy_worlds if all(op in safe or other!=w for op,other,_ in records)}
             if exact: hub_edits(previous,current,[e for e in hubs if e[0] in exact],exact)
         masses={}
         frontiers=certified_ledger(old_state,masses) if old_state[4:6]==b"\x05\x00" else {}
         newly_certified=set()
         eligible_new=set()
         transfer_iter=iter(transfers)
+        escrow={request:struct.unpack_from("<QQ",row,16) for request,row in custody_rows(old_state).items() if row[64]==1}
         for wire_op,world,rows in records:
             topology=(world,-(1<<29))
             if topology in expected: require(wire_op not in (2,6,7,9,10,11,12,13,14,16,17,18,19,20,21,22,23,24,25,26,27,28,29),"mandatory topology downgrade")
             mutation=(world,-(1<<29)+1)
             if mutation in expected: require(wire_op not in (30,33),"mandatory mutation downgrade")
+            ordered=(world,-(1<<29)+2);connected=(world,-(1<<29)+3)
+            if ordered in expected: require(wire_op not in (34,39),"mandatory ordered downgrade")
+            if wire_op in (39,40,41):
+                require(topology in expected,"missing topology promotion")
+                if wire_op==39:
+                    expected[mutation]=(1,0,(0,)*15);expected[ordered]=(1,0,(0,)*15)
+                if wire_op==40: require(ordered in expected,"missing ordered authority")
+                if wire_op==41:
+                    require(connected not in expected,"duplicate connected marker")
+                    require(all(world not in pair or all((endpoint,-(1<<29)) in expected for endpoint in pair) for pair in escrow.values()),"connected promotion strands escrow")
+                    expected[connected]=(1,0,(0,)*15)
+            if wire_op in (3,4,5):
+                command=next(legacy_iter);pair=legacy_endpoints(command)
+                require(all((w,-(1<<29)+3) not in expected for w in pair),"mandatory connected custody downgrade")
+                if wire_op==3:escrow[command[3]]=pair
+                else:escrow.pop(command[3],None)
             if wire_op==32:
                 # Item/nutrition observations can be superseded by proof-only
                 # completion rows; their last token is not live custody.
                 # Native replay checks all item states and actor inventories.
                 require(not any(k[0]==world and v[1] and v[2][2] in (14,15,16) and v[2][9]==1 for k,v in expected.items()),"combined quiet edit live actor epoch")
             if wire_op in (36,37,38):
-                _,source,dest,*_=next(transfer_iter)
+                _,source,dest,request,*_=next(transfer_iter)
                 require(topology in expected and (dest,-(1<<29)) in expected and source==world,"connected endpoint authority")
+                if wire_op==36:escrow[request]=(source,dest)
+                else:escrow.pop(request,None)
             if wire_op in (32,33,34,35):
                 require(topology in expected and (world in frontiers or world in newly_certified),"uncertified mutation topology")
                 if wire_op==33: expected[mutation]=(1,0,(0,)*15)
@@ -557,7 +618,7 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
             if wire_op in (27,28):
                 require(world in frontiers or world in newly_certified,"uncertified hub topology")
                 require(not any(k[0]==world and v[1] and v[2][2] in (13,14,15) for k,v in expected.items()),"topology bypasses actor authority")
-            op={27:16,28:9,29:24,30:24,31:23,33:24,34:24}.get(wire_op,wire_op)
+            op={27:16,28:9,29:24,30:24,31:23,33:24,34:24,39:24,40:24}.get(wire_op,wire_op)
             marker=(world,-(1<<31))
             if marker in expected:
                 require(op not in (2,6,7,9,10,11,12,13,14,16,17,18,19,20,21,22,25,26),"mandatory geometry downgrade")
@@ -607,18 +668,15 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
                 expected[key]=(expected.get(key,(0,0,()))[0]+1,1,row)
         require(expected==epoch_rows(current),"reservation epoch continuity")
         if transfers:
-            def custody_rows(image):
-                _,version,_,_,inner,items,n=struct.unpack_from("<4sHHQIII",image)
-                require(1<=version<=5,"connected custody ledger version")
-                start=28+inner+22*items;size=71 if version>=4 else 70 if version==3 else 65
-                return {struct.unpack_from("<Q",image,start+size*j)[0]:image[start+size*j:start+size*(j+1)].ljust(71,b"\0") for j in range(n)}
-            old_rows=custody_rows(old_state)
-            new_rows=custody_rows(state)
-            pending={}
-            for op,source,dest,request,item,at in transfers:
+            old_rows=custody_rows(old_state);new_rows=final_custody
+            pending={};certified_iter=iter(transfers);old_iter=iter(legacy)
+            for wire_op,_,_ in records:
+                if wire_op not in (3,4,5,36,37,38):continue
+                op,source,dest,request,item,at=next(certified_iter if wire_op>=36 else old_iter)
                 row=new_rows.get(request)
-                require(row is not None and struct.unpack_from("<QQ",row,16)==(source,dest),"connected receipt endpoints")
-                if op==36:
+                require(row is not None,"custody receipt")
+                if op>=36: require(struct.unpack_from("<QQ",row,16)==(source,dest),"connected receipt endpoints")
+                if op in (3,36):
                     require(request not in old_rows and request not in pending and struct.unpack_from("<Q",row,8)[0]==item and struct.unpack_from("<3i",row,52)==at,"connected departure receipt")
                     pending[request]=1
                 else:
@@ -626,7 +684,7 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
                     require(pending.get(request,prior[64] if prior else 0)==1,"connected settlement predecessor")
                     if prior is not None:
                         require(prior[:36]==row[:36] and prior[40:64]==row[40:64] and prior[65:]==row[65:],"connected immutable receipt")
-                    pending[request]=2 if op==37 else 3
+                    pending[request]=2 if op in (4,37) else 3
             require(all(new_rows[r][64]==stage for r,stage in pending.items()),"connected settlement endpoint")
         current_masses={}
         current_frontiers=certified_ledger(state,current_masses) if state[4:6]==b"\x05\x00" else {}
@@ -651,7 +709,16 @@ def main(prefix):
     first, head=digest(a),digest(b)
     verify(None,x,a,None,first)
     verify(a,y,b,first,head,exact_hub_membership=prefix.endswith("fe037-mixed"))
-    if prefix.endswith("fe041-custody"):
+    if prefix.endswith("fe042-ordered"):
+        c=Path(prefix+"-final.fpa").read_bytes();z=Path(prefix+"-final.fpt").read_bytes()
+        verify(b,z,c,head,digest(c))
+        records=[];proof(y,records)
+        trace=next(rows for op,w,rows in records if op==39 and w==1)
+        require(any(r[2]==20 and any(q[2] not in (8,16,20) for q in trace[j+1:]) for j,r in enumerate(trace)),"missing cross-phase native interleaving")
+        require((1,-(1<<29)+2) in epoch_rows(b) and (1,-(1<<29)+2) in epoch_rows(c),"ordered marker continuity")
+        print("FE-042 independent cross-phase topology ordering and persistent marker PASS")
+        return
+    if prefix.endswith(("fe041-custody","fe042-custody")):
         c=Path(prefix+"-final.fpa").read_bytes();z=Path(prefix+"-final.fpt").read_bytes()
         d=Path(prefix+"-export.fpa").read_bytes();q=Path(prefix+"-export.fpt").read_bytes()
         verify(b,z,c,digest(b),digest(c));verify(c,q,d,digest(c),digest(d))
@@ -669,6 +736,35 @@ def main(prefix):
         try:verify(c,wrong,endpoint,digest(c),digest(endpoint))
         except ValueError:pass
         else:raise AssertionError("accepted false custody destination")
+        if prefix.endswith("fe042-custody"):
+            require(all((w,-(1<<29)+3) in epoch_rows(d) for w in (1,2)),"connected marker continuity")
+            mixed=[];legacy_depart=[];proof(z,mixed,legacy=legacy_depart)
+            legacy_arrive=[];proof(q,legacy=legacy_arrive)
+            require(len(legacy_depart)==len(legacy_arrive)==1 and legacy_depart[0][0]==3 and legacy_arrive[0][0]==4,"mixed legacy transfer coverage")
+            wrong_hub=bytearray(z);base,_,count=struct.unpack_from("<3I",z,8);cursor=20+base;found=False
+            for _ in range(count):
+                op=struct.unpack_from("<I",z,cursor)[0];units=struct.unpack_from("<I",z,cursor+48)[0]
+                if op==35: struct.pack_into("<i",wrong_hub,cursor+36,7);found=True;break
+                cursor+=52+32*units;size=struct.unpack_from("<I",z,cursor)[0];cursor+=4+size
+            require(found,"missing mixed hub edit")
+            struct.pack_into("<I",wrong_hub,len(wrong_hub)-4,zlib.crc32(wrong_hub[:-4]))
+            endpoint=bytearray(c);endpoint[64:96]=digest(wrong_hub);struct.pack_into("<I",endpoint,len(endpoint)-4,zlib.crc32(endpoint[:-4]))
+            try:verify(b,wrong_hub,endpoint,digest(b),digest(endpoint))
+            except ValueError as exc:require(str(exc)=="native hub endpoint delta","unexpected mixed membership rejection")
+            else:raise AssertionError("accepted forged hub in unrelated certified world")
+
+            wrong=bytearray(z);base,_,count=struct.unpack_from("<3I",z,8);cursor=20+base;found=False
+            for _ in range(count):
+                op=struct.unpack_from("<I",z,cursor)[0];units=struct.unpack_from("<I",z,cursor+48)[0]
+                if op==36: struct.pack_into("<I",wrong,cursor,3);found=True;break
+                cursor+=52+32*units;size=struct.unpack_from("<I",z,cursor)[0];cursor+=4+size
+            require(found,"missing connected departure")
+            struct.pack_into("<I",wrong,len(wrong)-4,zlib.crc32(wrong[:-4]))
+            endpoint=bytearray(c);endpoint[64:96]=digest(wrong);struct.pack_into("<I",endpoint,len(endpoint)-4,zlib.crc32(endpoint[:-4]))
+            try:verify(b,wrong,endpoint,digest(b),digest(endpoint))
+            except ValueError as exc:require(str(exc)=="mandatory connected custody downgrade","unexpected downgrade rejection")
+            else:raise AssertionError("accepted connected authority downgrade")
+            print("FE-042 connected persistent marker and legacy downgrade forgery PASS")
         print("FE-041 independent two-world membership, receipt lifecycle and destination forgery PASS")
         return
     if prefix.endswith("fe029-access"):

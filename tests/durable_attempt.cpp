@@ -50,6 +50,21 @@ static void setup_chronological(const fs::path& p,const fs::path& prefix,const s
   append([&](Archive& a){return a.change_environment(w,Env::heat,{15,12,4});});
   append([&](Archive& a){return a.change_environment(w,Env::cool,{15,12,4});});
  }
+ if(prefix.filename()=="fe042-custody"){
+  WorldId a{175,1,1},b{175,2,1};auto append=[&](auto f){auto h=store.head();CHECK(h&&store.append(*h,f)==Result::committed);};
+  append([&](Archive& r){return r.certify_geological_frontier(a);});append([&](Archive& r){return r.certify_geological_frontier(b);});
+  append([&](Archive& r){return r.promote_hub_topology(a);});append([&](Archive& r){return r.promote_hub_topology(b);});
+  append([&](Archive& r){return r.promote_connected_authority(a);});append([&](Archive& r){return r.promote_connected_authority(b);});
+  if(operation=="connected-arrive"||operation=="connected-cancel"){
+   auto h=store.head();CHECK(h&&store.append_departure(*h,{{175,1},1,a,b,{8,8,4}})==Result::committed);
+  }
+ }
+ if(prefix.filename()=="fe042-ordered"){
+  WorldId w{173,1,1};auto append=[&](auto f){auto h=store.head();CHECK(h&&store.append(*h,f)==Result::committed);};
+  append([&](Archive& a){return a.certify_geological_frontier(w);});
+  append([&](Archive& a){return a.promote_hub_topology(w);});
+  append([&](Archive& a){return a.edit_affected_hub(w,true,{5,4,4});});
+ }
  if(prefix.filename()=="fe040-production-crash"){
   WorldId w{176,1,1};auto append=[&](auto f){auto h=store.head();CHECK(h&&store.append(*h,f)==Result::committed);};
   append([&](Archive& a){return a.certify_geological_frontier(w);});
@@ -107,6 +122,11 @@ static int action(const fs::path& p,const std::string& op,int stage){
  Store store(p/"data",p/"local",service,stage<0?nullptr:stop);
  Store::FileAttempt receipt(p/(op=="seal"?"seal":"attempt"));auto h=store.head();CHECK(h);
  auto r=op=="seal"?store.seal(*h,nullptr,&receipt):
+  op=="connected-depart"?store.append_departure(*h,{{175,1},1,{175,1,1},{175,2,1},{8,8,4}},nullptr,&receipt):
+  op=="connected-arrive"?store.append_settlement(*h,{175,1},TransferStage::arrived,nullptr,&receipt):
+  op=="connected-cancel"?store.append_settlement(*h,{175,1},TransferStage::cancelled,nullptr,&receipt):
+  op=="affected-hub"?store.append_affected_hub(*h,{175,2,1},true,{8,8,4},nullptr,&receipt):
+  op=="ordered-topology"?store.append_promote_ordered_topology(*h,{173,1,1},nullptr,&receipt):
   op=="chronological"?store.append_chronological(*h,{145,1,1},nullptr,&receipt):
   op=="certificate"?store.append_geological_certificate(*h,{145,1,1},nullptr,&receipt):
   op=="continuous"?store.append_continuous(*h,{145,1,1},nullptr,&receipt):

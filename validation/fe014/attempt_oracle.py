@@ -52,7 +52,7 @@ def chronological(exe, prefix, ops=("chronological", "continuous", "certificate"
         for op in ops:
             for stage in (3, 4):
                 p = pathlib.Path(tmp)/f"{op}-{stage}"
-                call(exe, "init-chronological", p, prefix, *([op] if op.startswith("hub-") else []))
+                call(exe, "init-chronological", p, prefix, *([op] if op.startswith(("hub-","connected-")) or op=="affected-hub" else []))
                 call(exe, op, p, stage, expected=71)
                 old,new=decode(p/"attempt"/"attempt")
                 assert (p/"authority"/"head").read_bytes()==(old if stage==3 else new)[1]
@@ -97,6 +97,11 @@ def concurrent(exe, prefix):
     print("FE-024 concurrent distinct producer receipts, one CAS winner, pre-CAS process loss, superseded attribution PASS")
 
 if __name__ == "__main__":
+    if len(sys.argv)==5 and sys.argv[1]=="--connected":
+        exe=pathlib.Path(sys.argv[2]).resolve()
+        chronological(exe,pathlib.Path(sys.argv[3]).resolve(),("connected-depart","connected-arrive","connected-cancel","affected-hub"))
+        chronological(exe,pathlib.Path(sys.argv[4]).resolve(),("ordered-topology",))
+        sys.exit(0)
     if len(sys.argv)==5 and sys.argv[1]=="--operation":
         chronological(pathlib.Path(sys.argv[2]).resolve(),pathlib.Path(sys.argv[3]).resolve(),(sys.argv[4],))
         sys.exit(0)
