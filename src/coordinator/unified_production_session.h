@@ -743,32 +743,77 @@ private:
     }
     // Quiet geological hub edits cannot cancel any native reservation or
     // change a physical item, energy ledger or geological history.
-    static bool geological_hub(PhysicalExchange& ex,WorldId w,bool add,TilePosition at){
+    using Hub=std::tuple<int,int,int,int>;
+    static std::optional<std::map<int,Hub>> hubs(const DFWorld* n){
+        int count=df_copy_stockpiles(n,nullptr,0);if(count<0)return std::nullopt;
+        std::vector<DFStockpile> rows(static_cast<size_t>(count));if(df_copy_stockpiles(n,rows.data(),count)!=count)return std::nullopt;
+        std::map<int,Hub> result;for(const auto& r:rows)if(!result.emplace(r.id,Hub{r.x,r.y,r.z,r.occupied}).second)return std::nullopt;return result;
+    }
+    // Site-local mutation must not touch any live rescue/access face, path,
+    // worker, victim or active resource claim. Keep exact unrelated actors.
+    using ActorRows=std::vector<std::tuple<int,int,int,int,int,std::vector<int>>>;
+    static std::optional<ActorRows> actor_rows(const DFWorld* n,int excluded=-1){
+        ActorRows result;DFConfig cfg{};if(df_get_config(n,&cfg))return std::nullopt;
+        auto add=[&](int kind,const DFNativeRescueReservation& r,const std::vector<int>& cells){
+            if(int(r.tile)==excluded||std::find(cells.begin(),cells.end(),excluded)!=cells.end())return false;
+            result.emplace_back(kind,r.victim,r.worker,r.tile,r.progress,cells);return true;};
+        if(df_copy_rescue_reservations(n,nullptr,0)!=-2){
+            auto rescue=rescue_inventory(n);if(!rescue)return std::nullopt;
+            for(const auto& r:*rescue)if(!add(0,r.second,{}))return std::nullopt;
+        }
+        auto access=access_inventory(n);auto paths=access_paths(n);if(!access||!paths)return std::nullopt;
+        for(const auto& r:*access)if(!add(r.second.first,r.second.second,paths->at(r.first).cells))return std::nullopt;
+        std::vector<DFDwarf> dwarves(size_t(cfg.dwarves));
+        int count=df_copy_dwarves(n,dwarves.data(),cfg.dwarves);if(count<0)return std::nullopt;
+        for(int i=0;i<count;++i){const auto& d=dwarves[i];int site=d.x+cfg.width*(d.y+cfg.height*d.z);
+            if(site==excluded)return std::nullopt;
+            result.emplace_back(4,d.id,site,d.activity,d.health,std::vector<int>{d.food,d.drink,d.sleep,d.social,d.work,d.stamina,d.mood,d.stress,d.mining,d.crafting,d.farming});}
+        return result;
+    }
+    static auto item_row(const DFItem& i){return std::tie(i.id,i.type,i.quantity,i.x,i.y,i.z,i.state,i.worker,i.destination);}
+    static bool custody_delta(const PhysicalExchange& before,const PhysicalExchange& after,WorldId w,int removed,int added,TilePosition at){
+        auto a=before.adapter_.native_checkpoint(w),b=after.adapter_.native_checkpoint(w);
+        if(!a||!b)return false;
+        if(!removed&&!added)return *a==*b;
+        auto n=LocalWorldSet::native_load(*a),m=LocalWorldSet::native_load(*b);
+        auto x=before.adapter_.inventory(w),y=after.adapter_.inventory(w);DFStats t{},u{};DFConfig cfg{};
+        if(!n||!m||!x||!y||df_get_config(n.get(),&cfg)||df_get_stats(n.get(),&t)||df_get_stats(m.get(),&u)||t.tick!=u.tick)return false;
+        int site=at.x+cfg.width*(at.y+cfg.height*at.z);
+        auto actors=actor_rows(n.get(),site),endactors=actor_rows(m.get(),site);
+        auto h=hubs(n.get()),j=hubs(m.get());
+        if(!actors||actors!=endactors||!h||h!=j||h->count(site))return false;
+        auto filter=[&](const auto& rows,int skip){std::vector<DFItem> out;for(const auto& i:rows)if(i.id!=skip)out.push_back(i);return out;};
+        auto old=filter(x->items,removed),now=filter(y->items,added);
+        if(old.size()!=now.size()||x->items.size()!=old.size()+size_t(removed!=0)||y->items.size()!=now.size()+size_t(added!=0))return false;
+        for(size_t i=0;i<old.size();++i){
+            if(item_row(old[i])!=item_row(now[i]))return false;
+            if((old[i].worker||old[i].destination!=-1||(old[i].state!=0&&old[i].state!=3))&&
+                (old[i].destination==site||(old[i].x==at.x&&old[i].y==at.y&&old[i].z==at.z)))return false;
+        }
+        return true;
+    }
+    static bool geological_hub(PhysicalExchange& ex,WorldId w,bool add,TilePosition at,bool affected=false){
         if(!ex.basalt_frontiers_.count(w.value))return false;
         auto image=ex.adapter_.native_checkpoint(w);auto before=ex.adapter_.inventory(w);
         if(!image||!before||!basalt_provenance_envelope(*image))return false;
         auto raw=LocalWorldSet::native_load(*image);if(!raw)return false;
-        for(const auto& i:before->items)if(i.worker||i.destination!=-1||(i.state!=0&&i.state!=3))return false;
         auto quiet=[](DFWorld* n){int rescue=df_copy_rescue_reservations(n,nullptr,0);if(rescue!=0&&rescue!=-2)return false;
             for(int k=1;k<=3;++k)if(df_copy_access_reservations(n,k,nullptr,0)!=0)return false;return true;};
-        // Require precisely the requested stockpile membership delta, including
-        // unchanged occupancy and positions of every other stockpile.
-        using Hub=std::tuple<int,int,int,int>;
-        auto hubs=[](const DFWorld* n)->std::optional<std::map<int,Hub>>{
-            int count=df_copy_stockpiles(n,nullptr,0);if(count<0)return std::nullopt;
-            std::vector<DFStockpile> rows(static_cast<size_t>(count));if(df_copy_stockpiles(n,rows.data(),count)!=count)return std::nullopt;
-            std::map<int,Hub> result;for(const auto& r:rows)if(!result.emplace(r.id,Hub{r.x,r.y,r.z,r.occupied}).second)return std::nullopt;return result;};
         DFConfig cfg{};if(df_get_config(raw.get(),&cfg)||at.x<0||at.y<0||at.z<0||at.x>=cfg.width||at.y>=cfg.height||at.z>=cfg.levels)return false;
         int site=at.x+cfg.width*(at.y+cfg.height*at.z);
         auto expected=hubs(raw.get());if(!expected)return false;
         if(add){if(!expected->emplace(site,Hub{at.x,at.y,at.z,0}).second)return false;}
         else {auto occupied=expected->find(site);if(occupied==expected->end()||std::get<3>(occupied->second)!=0)return false;expected->erase(occupied);}
-        if(!quiet(raw.get()))return false;
+        for(const auto& i:before->items)if((i.worker||i.destination!=-1||(i.state!=0&&i.state!=3))&&
+            (!affected||i.destination==site||(i.x==at.x&&i.y==at.y&&i.z==at.z)))return false;
+        std::optional<ActorRows> actors;
+        if(affected){actors=actor_rows(raw.get(),site);if(!actors)return false;}
+        else if(!quiet(raw.get()))return false;
         auto energy=observe_coupled_energy(raw.get());auto history=PhysicalExchange::basalt_window(raw.get());DFStats tick{},end{};
         if(!energy||!history||df_get_stats(raw.get(),&tick))return false;
         if((add?df_designate_structural_stockpile(raw.get(),at.x,at.y,at.z):df_remove_structural_stockpile(raw.get(),at.x,at.y,at.z)))return false;
         auto encoded=LocalWorldSet::native_save(raw.get());if(!encoded||*encoded==*image)return false;
-        auto canonical=LocalWorldSet::native_load(*encoded);if(!canonical||!quiet(canonical.get())||df_audit_logistics(canonical.get())||hubs(canonical.get())!=expected)return false;
+        auto canonical=LocalWorldSet::native_load(*encoded);if(!canonical||(affected?actor_rows(canonical.get(),site)!=actors:!quiet(canonical.get()))||df_audit_logistics(canonical.get())||hubs(canonical.get())!=expected)return false;
         auto final=observe_coupled_energy(canonical.get());auto window=PhysicalExchange::basalt_window(canonical.get());
         auto tuple=[](const CoupledEnergy& e){return std::tie(e.lattice,e.items,e.total,e.initial_lattice,e.lattice_added,e.lattice_removed,e.item_added,e.item_removed);};
         auto& entry=ex.adapter_.worlds_.at(w.value);
@@ -819,7 +864,7 @@ private:
         // every access path has been released or there was no admission.
         const bool topology=has_topology_authority(w);
         const bool mutation=has_mutation_authority(w);
-        if((r.op==32||r.op==33||r.op==34)&&(!topology||!state_.basalt_frontiers_.count(r.world)))return false;
+        if((r.op==32||r.op==33||r.op==34||r.op==35)&&(!topology||!state_.basalt_frontiers_.count(r.world)))return false;
         if((r.op==33&&mutation)||(r.op==34&&!mutation)||(r.op==30&&mutation))return false;
 
         // Promotion is explicit. Once marked, only combined topology/geometry
@@ -831,7 +876,7 @@ private:
         if(has_geometry_authority(w)&&(r.op==22||r.op==25||r.op==6||r.op==7||r.op==11))return false;
         if(has_path_authority(w)){
             if(r.op==2||r.op==9||r.op==10||r.op==12||r.op==13||r.op==14||r.op==16||r.op==17||r.op==18||r.op==19||r.op==20||r.op==21)return false;
-            if(r.op==22||r.op==23||r.op==24||r.op==25||r.op==29||r.op==30||r.op==31||r.op==32||r.op==33||r.op==34){auto it=epochs_.lower_bound({w.value,path_base});int previous=0;
+            if(r.op==22||r.op==23||r.op==24||r.op==25||r.op==29||r.op==30||r.op==31||r.op==32||r.op==33||r.op==34||r.op==35){auto it=epochs_.lower_bound({w.value,path_base});int previous=0;
                 for(;it!=epochs_.end()&&it->first.first==w.value&&path_epoch_key(it->first.second);++it){int victim=(it->first.second-path_base)/8;if(victim!=previous){if(!access_path_observation(w,victim))return false;previous=victim;}}}
         }
 
@@ -916,6 +961,25 @@ private:
         case 33: case 34: // strict geometry, local merges, native mutation order
             if(!r.world||r.a||r.b||r.c||!empty_at||!path_command(*next,w,r.trace,r.variable,false,Environment::heat,{},true,true,true))return false;
             break;
+        case 35: // affected-site edit, preserve unrelated live reservation authority
+            if(!r.world||r.a<1||r.a>2||r.b||r.c||!geological_hub(*next,w,r.a==1,r.at,true))return false;
+            break;
+        case 36: case 37: case 38: { // explicit two-world custody, no implicit global settlement
+            auto dest=world(r.c);
+            if(!topology||!has_topology_authority(dest)||r.world==r.c||!r.a)return false;
+            if(r.op==36){
+                if(!r.b||next->depart({{state_.scope(),r.a},r.b,w,dest,r.at})!=CustodyResult::accepted)return false;
+                auto t=next->receipt(r.a);
+                if(!t||!custody_delta(state_,*next,w,t->source_uid,0,t->recovery)||!custody_delta(state_,*next,dest,0,0,{}))return false;
+            }else{
+                auto t=state_.receipt(r.a);if(r.b||!empty_at||!t||!same_world(t->request.source,w)||!same_world(t->request.destination,dest))return false;
+                if(next->settle({state_.scope(),r.a},r.op==37?TransferStage::arrived:TransferStage::cancelled)!=CustodyResult::accepted)return false;
+                auto end=next->receipt(r.a);if(!end)return false;
+                if(r.op==37){if(!custody_delta(state_,*next,w,0,0,{})||!custody_delta(state_,*next,dest,0,end->result_uid,t->request.delivery))return false;}
+                else if(!custody_delta(state_,*next,w,0,end->result_uid,t->recovery)||!custody_delta(state_,*next,dest,0,0,{}))return false;
+            }
+            break;
+        }
         case 32: // guarded quiet hub edit after combined promotion
             if(!r.world||r.a<1||r.a>2||r.b||r.c||!geological_hub(*next,w,r.a==1,r.at))return false;
             break;
@@ -1068,6 +1132,7 @@ public:
     bool has_mutation_authority(WorldId w)const{return same_world(w,world(w.value))&&epochs_.count({w.value,mutation_key})!=0;}
     bool promote_hub_mutation(WorldId w){return same_world(w,world(w.value))&&apply({33,w.value,0,0,0,{},{},{},{}});}
     bool step_hub_mutation(WorldId w){return same_world(w,world(w.value))&&apply({34,w.value,0,0,0,{},{},{},{}});}
+    bool edit_affected_hub(WorldId w,bool add,TilePosition at){return same_world(w,world(w.value))&&apply({35,w.value,add?1u:2u,0,0,at,{},{},{}});}
     bool edit_combined_hub(WorldId w,bool add,TilePosition at){return same_world(w,world(w.value))&&apply({32,w.value,add?1u:2u,0,0,at,{},{},{}});}
     bool certified_topology_checkpoint(WorldId w)const{return has_geometry_authority(w)&&state_.basalt_frontiers_.count(w.value)!=0;}
     bool has_topology_authority(WorldId w)const{return same_world(w,world(w.value))&&epochs_.count({w.value,topology_key})!=0;}
@@ -1098,8 +1163,12 @@ public:
     bool step_continuous(WorldId w){return same_world(w,world(w.value))&&apply({14,w.value,0,0,0,{},{},{},{}});}
     bool edit_geological_hub(WorldId w,bool add,TilePosition at){return same_world(w,world(w.value))&&apply({26,w.value,add?1u:2u,0,0,at,{},{},{}});}
     bool certify_geological_frontier(WorldId w){return same_world(w,world(w.value))&&apply({15,w.value,0,0,0,{},{},{},{}});}
-    bool depart(const PhysicalRequest& r){return r.request.scope==state_.scope()&&same_world(r.source,world(r.source.value))&&same_world(r.destination,world(r.destination.value))&&apply({3,r.source.value,r.request.value,r.item,r.destination.value,r.delivery,{},{},{}});}
-    bool settle(RequestId r,TransferStage status){return r.scope==state_.scope()&&(status==TransferStage::arrived||status==TransferStage::cancelled)&&apply({status==TransferStage::arrived?4u:5u,0,r.value,0,0,{},{},{},{}});}
+    bool depart(const PhysicalRequest& r){return r.request.scope==state_.scope()&&same_world(r.source,world(r.source.value))&&same_world(r.destination,world(r.destination.value))&&apply({has_topology_authority(r.source)&&has_topology_authority(r.destination)?36u:3u,r.source.value,r.request.value,r.item,r.destination.value,r.delivery,{},{},{}});}
+    bool settle(RequestId r,TransferStage status){if(r.scope!=state_.scope()||(status!=TransferStage::arrived&&status!=TransferStage::cancelled))return false;
+        auto t=state_.receipt(r.value);
+        if(t&&has_topology_authority(t->request.source)&&has_topology_authority(t->request.destination))
+            return apply({status==TransferStage::arrived?37u:38u,t->request.source.value,r.value,0,t->request.destination.value,{},{},{},{}});
+        return apply({status==TransferStage::arrived?4u:5u,0,r.value,0,0,{},{},{},{}});}
     bool cancel_claim(const Token& t){try{auto live=claim(t.item);return live&&*live==t&&apply({(t.state==1||t.state==2)?11u:6u,t.world.value,t.item,t.epoch,0,{},{},{},{}});}catch(...){return false;}}
     bool convert(WorldId w,const std::vector<ConversionUnit>& units){try{return same_world(w,world(w.value))&&apply({7,w.value,0,0,0,{},units,{},{}});}catch(...){return false;}}
     bool change_environment(WorldId w,Environment action,TilePosition at){

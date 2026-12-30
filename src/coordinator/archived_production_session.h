@@ -133,6 +133,7 @@ public:
     bool has_mutation_authority(WorldId w)const{return session_.has_mutation_authority(w);}
     bool promote_hub_mutation(WorldId w){return session_.promote_hub_mutation(w);}
     bool step_hub_mutation(WorldId w){return session_.step_hub_mutation(w);}
+    bool edit_affected_hub(WorldId w,bool add,TilePosition at){return session_.edit_affected_hub(w,add,at);}
     bool edit_combined_hub(WorldId w,bool add,TilePosition at){return session_.edit_combined_hub(w,add,at);}
     bool has_topology_authority(WorldId w)const{return session_.has_topology_authority(w);}
     bool promote_hub_topology(WorldId w){return session_.promote_hub_topology(w);}
