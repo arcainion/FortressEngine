@@ -218,6 +218,7 @@
     "df_enable_vapor_transport",
     "df_enable_vertical_access",
     "df_enqueue_shared_group",
+    "df_environment_causal_trace",
     "df_environment_hub_mutation_trace",
     "df_extract_basalt_material",
     "df_extract_enthalpy_material",
@@ -2173,7 +2174,7 @@
       ]
     }
   ],
-  "signature_count": 339,
+  "signature_count": 340,
   "record_count": 42,
   "field_count": 299
 }

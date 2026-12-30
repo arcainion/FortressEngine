@@ -130,6 +130,7 @@ static int action(const fs::path& p,const std::string& op,int stage){
  Store store(p/"data",p/"local",service,stage<0?nullptr:stop);
  Store::FileAttempt receipt(p/(op=="seal"?"seal":"attempt"));auto h=store.head();CHECK(h);
  auto r=op=="seal"?store.seal(*h,nullptr,&receipt):
+  op=="causal-environment"?store.append_causal_environment(*h,{178,1,1},Env::heat,{15,12,4},nullptr,&receipt):
   op=="hub-lifetime-promote"?store.append_promote_hub_lifetimes(*h,{178,1,1},nullptr,&receipt):
   op=="hub-lifetime-edit"?store.append_hub_lifetime(*h,{178,1,1},true,{12,10,4},0,nullptr,&receipt):
   op=="connected-depart"?store.append_departure(*h,{{175,1},1,{175,1,1},{175,2,1},{8,8,4}},nullptr,&receipt):
@@ -182,16 +183,23 @@ int main(int argc,char** argv){
  if(op=="race"){
   CHECK(argc==6);
   std::string mode=argv[3],name=argv[4];int stage=std::stoi(argv[5]);
-  CHECK((mode=="chronological"||mode=="continuous"||mode=="connected-arrival"||mode=="connected-return")&&(name=="first"||name=="second"));
+  CHECK((mode=="chronological"||mode=="continuous"||mode=="connected-arrival"||mode=="connected-return"||mode=="causal-environment")&&(name=="first"||name=="second"));
   fs::create_directory(p/name);fs::create_directory(p/name/"local");
   Store::FileAuthority service(p/"authority");
   // Separate local locks, shared independent CAS authority. Both candidate
   // receipts must be durable before either producer can publish.
   race_root=p;race_name=name;race_stage=stage;
   Store store(p/"data",p/name/"local",service,race_hook);
-  Store::FileAttempt receipt(p/name);auto h=store.head();CHECK(h&&(mode=="connected-arrival"||mode=="connected-return"||h->revision==1));
-  auto r=mode=="chronological"?store.append_chronological(*h,{145,1,1},nullptr,&receipt):mode=="continuous"?store.append_continuous(*h,{145,1,1},nullptr,&receipt):store.append_settlement(*h,{178,1},mode=="connected-arrival"?TransferStage::arrived:TransferStage::cancelled,nullptr,&receipt);
+  Store::FileAttempt receipt(p/name);auto h=store.head();CHECK(h&&(mode=="connected-arrival"||mode=="connected-return"||mode=="causal-environment"||h->revision==1));
+  auto r=mode=="chronological"?store.append_chronological(*h,{145,1,1},nullptr,&receipt):mode=="continuous"?store.append_continuous(*h,{145,1,1},nullptr,&receipt):mode=="causal-environment"?store.append_causal_environment(*h,{178,1,1},Env::heat,{15,12,4},nullptr,&receipt):store.append_settlement(*h,{178,1},mode=="connected-arrival"?TransferStage::arrived:TransferStage::cancelled,nullptr,&receipt);
   return r==Result::committed?0:r==Result::conflict?3:4;
+ }
+ if(op=="inspect-causal-race"){
+  CHECK(argc==4);Store::FileAuthority service(p/"authority");Store store(p/"data",p/"local",service);auto h=store.head();CHECK(h);auto a=store.recover(*h);CHECK(a);
+  bool environment=std::string(argv[3])=="environment";auto r=a->exchange().receipt(1);CHECK(r&&r->basalt_units==3&&r->stage==(environment?TransferStage::transit:TransferStage::cancelled));
+  CHECK(a->reconcile()&&a->reconcile()->transit_basalt_units==(environment?3u:0u));
+  if(environment){CHECK(a->records().back().op==45&&store.append_settlement(*h,{178,1},TransferStage::cancelled)==Result::committed);auto end=store.head();CHECK(end);auto settled=store.recover(*end);CHECK(settled&&settled->reconcile()->transit_basalt_units==0);}
+  return 0;
  }
  if(op=="inspect-connected"){
   CHECK(argc==4);Store::FileAuthority service(p/"authority");Store store(p/"data",p/"local",service);auto h=store.head();CHECK(h);auto a=store.recover(*h);CHECK(a);

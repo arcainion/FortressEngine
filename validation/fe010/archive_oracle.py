@@ -254,6 +254,7 @@ HUB_BASE=-(1<<28)
 HUB_LIMIT=256*256*64
 LIFETIME=-(1<<29)+4
 ENV_ORDER=-(1<<29)+5
+ENV_CAUSAL=-(1<<29)+6
 
 def hub_epoch_key(k):return HUB_BASE<=k<HUB_BASE+HUB_LIMIT
 
@@ -271,6 +272,7 @@ def lifetime_endpoint(archive,epochs):
             require((world,-(1<<29)+2) in epochs and all(0<=site<bound for site in rows),"hub lifetime authority/bounds")
             observed={site for site,v in rows.items() if v[2][9]}
             require(observed==sites,"hub lifetime endpoint")
+        if key==ENV_CAUSAL:require((world,ENV_ORDER) in epochs,"causal environment authority")
         if key==ENV_ORDER:require((world,LIFETIME) in epochs,"environment order authority")
         if hub_epoch_key(key):require((world,LIFETIME) in epochs,"orphan hub lifetime")
 
@@ -282,7 +284,7 @@ def epoch_rows(data):
         world, uid, epoch, observed = struct.unpack_from("<QiQB", data,104+size+i*81)
         require((world,uid)>previous and world and uid and epoch and observed in (0,1), "epoch row")
         event=struct.unpack_from("<2I13i",data,104+size+i*81+21)
-        if uid in (-(1<<31),-(1<<29),-(1<<29)+1,-(1<<29)+2,-(1<<29)+3,LIFETIME,ENV_ORDER):
+        if uid in (-(1<<31),-(1<<29),-(1<<29)+1,-(1<<29)+2,-(1<<29)+3,LIFETIME,ENV_ORDER,ENV_CAUSAL):
             require(epoch==1 and not observed and not any(event),"geometry authority marker")
             previous=(world,uid);result[previous]=(epoch,observed,event);continue
         if hub_epoch_key(uid):
@@ -307,7 +309,7 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None, transfers=Non
     for _ in range(count):
         require(p+56<=limit,"short command")
         wire_op=struct.unpack_from("<I",data,p)[0]
-        op={27:16,28:9,29:24,30:24,31:23,33:24,34:24,39:24,40:24,44:23}.get(wire_op,wire_op)
+        op={27:16,28:9,29:24,30:24,31:23,33:24,34:24,39:24,40:24,44:23,45:23}.get(wire_op,wire_op)
         units=struct.unpack_from("<I",data,p+48)[0]
         world=struct.unpack_from("<Q",data,p+4)[0]
         if op in (10,11,12,13,14,15,16,17,18,20,22,24,25):
@@ -340,7 +342,7 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None, transfers=Non
                     ((item and min(at)>=0) if wire_op==36 else (not item and not any(at))),"connected custody command")
             if transfers is not None: transfers.append((wire_op,source,dest,request,item,at))
         p+=52+32*units
-        require(1<=wire_op<=44 and units<=64 and p+4<=limit,"command")
+        require(1<=wire_op<=45 and units<=64 and p+4<=limit,"command")
         n=struct.unpack_from("<I",data,p)[0]
         p+=4
         require(n>=8 and p+n<=limit,"receipt")
@@ -351,10 +353,15 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None, transfers=Non
             require(not trace and not production and n==8,"certification receipt")
         all_rows=[struct.unpack_from("<2I13i",data,p+8+60*i) for i in range(trace)]
         native_rows=all_rows
-        if wire_op in (27,28,29,30,31,33,34,39,40,44):
-            kind=20 if wire_op in (33,34,39,40,44) else 19 if wire_op in (29,30) else 18
+        if wire_op==45:
+            path_seen=False
+            for row in all_rows:
+                if row[2]==16:path_seen=True
+                else:require(not path_seen,"native environmental row after path receipt")
+        if wire_op in (27,28,29,30,31,33,34,39,40,44,45):
+            kind=20 if wire_op in (33,34,39,40,44,45) else 19 if wire_op in (29,30) else 18
             cut=next((i for i,r in enumerate(all_rows) if r[2]==kind),len(all_rows))
-            ordered=wire_op in (39,40,44)
+            ordered=wire_op in (39,40,44,45)
             native_rows=([r[:1]+(j,)+r[2:] for j,r in enumerate(r for r in all_rows if r[2]!=kind)] if ordered else all_rows[:cut])
             topology_rows=([r for r in all_rows if r[2]==kind] if ordered else all_rows[cut:])
             last=-1;phase=-1
@@ -367,7 +374,7 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None, transfers=Non
             require(all(r[1]==j for j,r in enumerate(all_rows)) and len({r[0] for r in all_rows})<=1,"topology sequence")
             require(not any(r[2] in (18,19,20) for r in native_rows),"misplaced topology receipt")
             for r in topology_rows:
-                require(r[2]==kind and (wire_op!=44 or r[3]==1) and (1<=r[3]<=9 if kind in (19,20) else r[3]==0) and r[3]>=phase,"native topology phase")
+                require(r[2]==kind and (wire_op not in (44,45) or r[3]==1) and (1<=r[3]<=9 if kind in (19,20) else r[3]==0) and r[3]>=phase,"native topology phase")
                 if r[3]!=phase: phase=r[3];last=-1
                 require((r[4]>=0 if kind==20 else r[4]>last) and r[5]==r[4]+1 and r[6:8]==(0,0)
                     and r[8:10] in ((0,1),(1,0)) and r[10:15]==(0,0,-1,-1,0),"native topology receipt")
@@ -401,7 +408,7 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None, transfers=Non
                 elif kind==13:
                     require(valid_nutrition(row) and row[8]==9 and row[9] in (0,3),"environment nutrition release")
                 else:
-                    require(kind==8 and row[5]>0 and row[6]==row[7] and row[8] in (1,2,13) and row[9] in (0,3) and row[11]==0 and row[13]==-1,"environment structural release")
+                    require(kind==(12 if wire_op==45 else 8) and row[5]>0 and row[6]==row[7] and row[8] in (1,2,13) and row[9] in (0,3) and row[11]==0 and row[13]==-1,"environment structural release")
         variable_events=0
         if op in (10,12,13,14,16,17,18,20,22,24,25):
             rows=native_rows
@@ -548,10 +555,12 @@ def lifetime_command(expected,wire,world,rows,life_iter,archive):
         require(marker not in expected and (world,-(1<<29)+2) in expected,"hub lifetime promotion")
         expected[marker]=(1,0,(0,)*15)
     if marker not in expected:
-        require(wire not in (43,44),"missing hub lifetime authority");return
+        require(wire not in (43,44,45),"missing hub lifetime authority");return
     require(wire not in (32,35),"mandatory hub lifetime downgrade")
     if (world,ENV_ORDER) in expected:require(wire!=31,"mandatory environmental order downgrade")
-    if wire==44:expected[(world,ENV_ORDER)]=(1,0,(0,)*15)
+    if (world,ENV_CAUSAL) in expected:require(wire not in (31,44),"mandatory environmental causality downgrade")
+    if wire in (44,45):expected[(world,ENV_ORDER)]=(1,0,(0,)*15)
+    if wire==45:expected[(world,ENV_CAUSAL)]=(1,0,(0,)*15)
     if wire==43:
         w,action,epoch,at=next(life_iter);dims,_=native_hub_state(archive,w);x,y,z=at
         require(0<=x<dims[0] and 0<=y<dims[1] and 0<=z<dims[2],"hub edit bounds")
@@ -605,7 +614,7 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
             if world in mutations: require(wire_op not in (30,33),"mandatory mutation downgrade")
             if wire_op==33: mutations.add(world)
             if wire_op==34: require(world in mutations,"missing mutation promotion")
-            op={27:16,28:9,29:24,30:24,31:23,33:24,34:24,39:24,40:24,44:23}.get(wire_op,wire_op)
+            op={27:16,28:9,29:24,30:24,31:23,33:24,34:24,39:24,40:24,44:23,45:23}.get(wire_op,wire_op)
             if world in markers: require(op not in (2,6,7,9,10,11,12,13,14,16,17,18,19,20,21,22,25,26),"mandatory geometry downgrade")
             if op==25: markers.add(world)
         require(markers=={w for w,k in epoch_rows(current) if k==-(1<<31)},"genesis geometry marker continuity")
@@ -613,17 +622,17 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
         require(mutations=={w for w,k in epoch_rows(current) if k==-(1<<29)+1},"genesis mutation marker continuity")
         require(ordered=={w for w,k in epoch_rows(current) if k==-(1<<29)+2},"genesis ordered marker continuity")
         require(connected=={w for w,k in epoch_rows(current) if k==-(1<<29)+3},"genesis connected marker continuity")
-        require({k:v for k,v in lifetime_expected.items() if hub_epoch_key(k[1]) or k[1] in (LIFETIME,ENV_ORDER)}=={k:v for k,v in epoch_rows(current).items() if hub_epoch_key(k[1]) or k[1] in (LIFETIME,ENV_ORDER)},"genesis hub lifetime continuity")
+        require({k:v for k,v in lifetime_expected.items() if hub_epoch_key(k[1]) or k[1] in (LIFETIME,ENV_ORDER,ENV_CAUSAL)}=={k:v for k,v in epoch_rows(current).items() if hub_epoch_key(k[1]) or k[1] in (LIFETIME,ENV_ORDER,ENV_CAUSAL)},"genesis hub lifetime continuity")
     else:
         require(digest(previous)==trusted_previous==parent==baseline and magic==b"FPT1","ancestry")
         old_gen,old_commands,old_events,*_,old_state=checkpoint(previous)
         expected=epoch_rows(previous)
-        covered={w for op,w,_ in records if op in (26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44)}|{w for w,k in expected if k==-(1<<29)}
+        covered={w for op,w,_ in records if op in (26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45)}|{w for w,k in expected if k==-(1<<29)}
         # Reconcile covered worlds even alongside unrelated legacy ticks.
         # Global settlements have no world in their wire command, so retain
         # conservative segment scope for segments that contain transfers.
         covered|={b for _,_,b,*_ in transfers}
-        safe=(1,8,15,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44)
+        safe=(1,8,15,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45)
         if exact_hub_membership:
             hub_edits(previous,current,hubs,covered)
         else:
@@ -683,7 +692,7 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
             if wire_op in (27,28):
                 require(world in frontiers or world in newly_certified,"uncertified hub topology")
                 require(not any(k[0]==world and v[1] and v[2][2] in (13,14,15) for k,v in expected.items()),"topology bypasses actor authority")
-            op={27:16,28:9,29:24,30:24,31:23,33:24,34:24,39:24,40:24,44:23}.get(wire_op,wire_op)
+            op={27:16,28:9,29:24,30:24,31:23,33:24,34:24,39:24,40:24,44:23,45:23}.get(wire_op,wire_op)
             marker=(world,-(1<<31))
             if marker in expected:
                 require(op not in (2,6,7,9,10,11,12,13,14,16,17,18,19,20,21,22,25,26),"mandatory geometry downgrade")
@@ -713,7 +722,7 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
                     if kind==9 and receiver in masses:
                         require(masses[receiver]==row[9],"certified receiver mass")
                         masses[receiver]=row[9]+row[12]
-                if kind>=6 and not (kind==12 and op in (14,16,17,18,20,22,24,25)) and not (kind==13 and op in (17,18,19,20,21,22,23,24,25)) and not (kind==14 and op in (18,19,20,21,22,23,24,25)) and not (kind==15 and op in (20,21,22,23,24,25)) and not (kind==16 and op in (22,23,24,25)) and (kind!=8 or (op not in (10,12,13,14,16,17,18,19,20,21,22,23,24,25) and not structural)):
+                if kind>=6 and not (kind==12 and (wire_op==45 or op in (14,16,17,18,20,22,24,25))) and not (kind==13 and op in (17,18,19,20,21,22,23,24,25)) and not (kind==14 and op in (18,19,20,21,22,23,24,25)) and not (kind==15 and op in (20,21,22,23,24,25)) and not (kind==16 and op in (22,23,24,25)) and (kind!=8 or (op not in (10,12,13,14,16,17,18,19,20,21,22,23,24,25) and not structural)):
                     continue
                 key=(world,path_key(row[5],row[14]) if kind==16 else access_key(row[5]) if kind==15 else -row[5] if kind==14 else row[5])
                 prior=expected.get(key)
@@ -761,6 +770,30 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
     require((generation,commands,events)==(old_gen+rotations+1,old_commands+count,old_events+event_count),"counters")
 
 def main(prefix):
+    if prefix.endswith("fe045-access"):
+        a=Path(prefix+"-base.fpa").read_bytes();b=Path(prefix+"-final.fpa").read_bytes();p=Path(prefix+"-final.fpt").read_bytes()
+        verify(a,p,b,digest(a),digest(b))
+        before=epoch_rows(a);after=epoch_rows(b);actor=(1,access_key(1))
+        require(before[actor][2][9]==1 and after[actor][2][9]==0 and after[actor][0]==before[actor][0]+1,"causal access release epoch")
+        require((1,ENV_CAUSAL) in after,"causal environmental marker")
+        rows=[];transfers=[];proof(p,rows,transfers=transfers)
+        require([t[0] for t in transfers]==[37] and any(op==45 and any(r[2]==15 and r[8:10]==(1,0) for r in rs) for op,_,rs in rows),"causal release and escrow arrival")
+        wrong=bytearray(p);base,_,count=struct.unpack_from("<3I",p,8);cursor=20+base;found=0
+        for _ in range(count):
+            op=struct.unpack_from("<I",p,cursor)[0];units=struct.unpack_from("<I",p,cursor+48)[0]
+            if op==45:
+                found+=1
+                if found==2:
+                    struct.pack_into("<I",wrong,cursor,44);break
+            cursor+=52+32*units;size=struct.unpack_from("<I",p,cursor)[0];cursor+=4+size
+        require(found==2,"missing second causal environmental operation")
+        struct.pack_into("<I",wrong,len(wrong)-4,zlib.crc32(wrong[:-4]))
+        endpoint=bytearray(b);endpoint[64:96]=digest(wrong);struct.pack_into("<I",endpoint,len(endpoint)-4,zlib.crc32(endpoint[:-4]))
+        try:verify(a,wrong,endpoint,digest(a),digest(endpoint))
+        except ValueError as e:require(str(e)=="mandatory environmental causality downgrade","wrong causal downgrade rejection: "+str(e))
+        else:raise AssertionError("accepted causal environmental downgrade")
+        print("FE-045 independent native causal access, escrow arrival and downgrade rejection PASS")
+        return
     if prefix.endswith("fe044-access"):
         a=Path(prefix+"-base.fpa").read_bytes();b=Path(prefix+"-final.fpa").read_bytes();p=Path(prefix+"-final.fpt").read_bytes()
         verify(a,p,b,digest(a),digest(b))

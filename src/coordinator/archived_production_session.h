@@ -59,7 +59,7 @@ public:
             for(std::size_t i=0;i<count;++i){
                 auto world=get(8),uid=get(),epoch=get(8),observed=get(1);
                 if(!world||!uid||!epoch||observed>1)return std::nullopt;
-                const int signed_uid=UnifiedProductionSession::si(uid);const bool rescue=signed_uid<0;const bool access=UnifiedProductionSession::access_epoch_key(signed_uid);const bool path=UnifiedProductionSession::path_epoch_key(signed_uid);const bool marker=(signed_uid==UnifiedProductionSession::geometry_key||signed_uid==UnifiedProductionSession::topology_key||signed_uid==UnifiedProductionSession::mutation_key||signed_uid==UnifiedProductionSession::ordered_key||signed_uid==UnifiedProductionSession::connected_key||signed_uid==UnifiedProductionSession::lifetime_key||signed_uid==UnifiedProductionSession::environment_order_key);const bool hub=UnifiedProductionSession::hub_epoch_key(signed_uid);const int actor=marker?0:path?(signed_uid-UnifiedProductionSession::path_base)/8:access?int(int64_t(signed_uid)-INT32_MIN):rescue?-int64_t(signed_uid):0;
+                const int signed_uid=UnifiedProductionSession::si(uid);const bool rescue=signed_uid<0;const bool access=UnifiedProductionSession::access_epoch_key(signed_uid);const bool path=UnifiedProductionSession::path_epoch_key(signed_uid);const bool marker=(signed_uid==UnifiedProductionSession::geometry_key||signed_uid==UnifiedProductionSession::topology_key||signed_uid==UnifiedProductionSession::mutation_key||signed_uid==UnifiedProductionSession::ordered_key||signed_uid==UnifiedProductionSession::connected_key||signed_uid==UnifiedProductionSession::lifetime_key||signed_uid==UnifiedProductionSession::environment_order_key||signed_uid==UnifiedProductionSession::environment_causal_key);const bool hub=UnifiedProductionSession::hub_epoch_key(signed_uid);const int actor=marker?0:path?(signed_uid-UnifiedProductionSession::path_base)/8:access?int(int64_t(signed_uid)-INT32_MIN):rescue?-int64_t(signed_uid):0;
                 if(rescue&&!marker&&!observed)return std::nullopt;
                 UnifiedProductionSession::Key key{world,signed_uid};if(i&&!(prev<key))return std::nullopt;
                 if(!i||prev.first!=world){
@@ -99,6 +99,7 @@ public:
             for(const auto& row:s.epochs_){
                 auto w=s.world(row.first.first);
                 if(row.first.second==UnifiedProductionSession::ordered_key&&!s.has_mutation_authority(w))return std::nullopt;
+                if(row.first.second==UnifiedProductionSession::environment_causal_key&&!s.epochs_.count({w.value,UnifiedProductionSession::environment_order_key}))return std::nullopt;
                 if(row.first.second==UnifiedProductionSession::environment_order_key&&!s.has_hub_lifetime_authority(w))return std::nullopt;
                 if(row.first.second==UnifiedProductionSession::lifetime_key&&(!s.has_ordered_authority(w)||!UnifiedProductionSession::lifetime_reconciled(s.state_,w,s.epochs_)))return std::nullopt;
                 if(UnifiedProductionSession::hub_epoch_key(row.first.second)&&!s.has_hub_lifetime_authority(w))return std::nullopt;
@@ -159,6 +160,7 @@ public:
     bool has_topology_authority(WorldId w)const{return session_.has_topology_authority(w);}
     bool promote_hub_topology(WorldId w){return session_.promote_hub_topology(w);}
     bool step_topology_geometry(WorldId w){return session_.step_topology_geometry(w);}
+    bool change_causal_environment(WorldId w,UnifiedProductionSession::Environment action,TilePosition at){return session_.change_causal_environment(w,action,at);}
     bool change_topology_environment(WorldId w,UnifiedProductionSession::Environment action,TilePosition at){return session_.change_topology_environment(w,action,at);}
     bool has_geometry_authority(WorldId w)const{return session_.has_geometry_authority(w);}
     bool promote_access_geometry(WorldId w){return session_.promote_access_geometry(w);}
