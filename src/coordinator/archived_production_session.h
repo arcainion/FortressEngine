@@ -23,6 +23,11 @@ public:
     // Guard a real tick by its exact tracked recipe/input identities. The
     // resulting op40 receipt remains the durable replay authority.
     struct BridgeFluidTick {WorldId world;};
+    // Match explicit event-time mass transitions, not endpoint mass alone.
+    struct HarvestExpectation {int uid,site,before_units,after_units;};
+    struct HarvestTick {WorldId world;std::uint32_t expected_tick;std::vector<HarvestExpectation> harvests;};
+    // Guard one hub lifetime transition in an otherwise autonomous fluid tick.
+    struct BridgeHubTick {WorldId world;TilePosition at;std::uint64_t epoch;bool admit;int phase;};
     struct RecipeExpectation {
         int recipe;std::vector<std::uint64_t> inputs;
         // Optional exact geological input mass at completion (zero means
@@ -30,7 +35,7 @@ public:
         std::optional<std::uint32_t> basalt_units{};
     };
     struct RecipeTick {WorldId world;std::uint32_t expected_tick;std::vector<RecipeExpectation> completions;};
-    using ConnectedAction=std::variant<EnvironmentalEdit,HubEdit,Settlement,ProductionTick,BridgeAdmission,BridgeCycle,RecipeTick,BridgeFluidTick>;
+    using ConnectedAction=std::variant<EnvironmentalEdit,HubEdit,Settlement,ProductionTick,BridgeAdmission,BridgeCycle,RecipeTick,BridgeFluidTick,HarvestTick,BridgeHubTick>;
     static constexpr std::size_t connected_action_capacity=32;
 private:
     UnifiedProductionSession session_;
@@ -175,6 +180,42 @@ public:
                     else if constexpr(std::is_same_v<T,HubEdit>)return ready(edit.world)&&candidate.edit_hub_lifetime(edit.world,edit.add,edit.at,edit.expected);
                     else if constexpr(std::is_same_v<T,ProductionTick>)return ready(edit.world)&&candidate.step_ordered_topology(edit.world);
                     else if constexpr(std::is_same_v<T,BridgeFluidTick>)return ready(edit.world)&&candidate.step_bridge_fluid(edit.world);
+                    else if constexpr(std::is_same_v<T,HarvestTick>){
+                        if(!ready(edit.world)||!edit.expected_tick||edit.harvests.empty()||edit.harvests.size()>32)return false;
+                        for(const auto& h:edit.harvests)
+                            if(h.uid<=0||h.site<0||h.before_units<0||h.after_units<=h.before_units||h.after_units>7)return false;
+                        if(!candidate.step_ordered_topology(edit.world))return false;
+                        const auto& row=candidate.journal_.back();size_t k=0;
+                        for(const auto& r:row.trace)if(r.kind==11){
+                            if(k==edit.harvests.size())return false;
+                            const auto& h=edit.harvests[k++];
+                            if(r.tick!=edit.expected_tick||r.uid!=h.uid||r.site!=h.site||r.before_state!=h.before_units||r.after_state!=h.after_units)return false;
+                        }
+                        return k==edit.harvests.size();
+                    }
+                    else if constexpr(std::is_same_v<T,BridgeHubTick>){
+                        if(!ready(edit.world)||edit.epoch==UINT64_MAX||
+                           (edit.admit?edit.phase!=8:(edit.phase!=4&&edit.phase!=5)))return false;
+                        auto epoch=candidate.hub_epoch(edit.world,edit.at);
+                        auto site=UnifiedProductionSession::hub_site(candidate.state_,edit.world,edit.at);
+                        if(!epoch||*epoch!=edit.epoch||!site||!candidate.step_bridge_fluid(edit.world))return false;
+                        const auto& trace=candidate.journal_.back().trace;
+                        size_t matches=0;
+                        for(size_t k=0;k<trace.size();++k){
+                            const auto& r=trace[k];
+                            if(r.kind!=20||r.site!=*site)continue;
+                            if(r.recipe!=edit.phase||r.before_state!=int(!edit.admit)||r.after_state!=int(edit.admit))return false;
+                            if(edit.admit){
+                                if(k+1==trace.size())return false;
+                                const auto& kit=trace[k+1];if(kit.kind!=12||kit.site!=*site||(kit.before_state!=0&&kit.before_state!=3)||kit.after_state!=1)return false;
+                            }else{
+                                if(!k)return false;
+                                const auto& kit=trace[k-1];if(kit.kind!=12||kit.site!=*site||(kit.before_state!=1&&kit.before_state!=2)||(kit.after_state!=0&&kit.after_state!=3))return false;
+                            }
+                            ++matches;
+                        }
+                        return matches==1&&candidate.hub_epoch(edit.world,edit.at)==edit.epoch+1;
+                    }
                     else if constexpr(std::is_same_v<T,RecipeTick>){
                         if(!ready(edit.world)||!edit.expected_tick||edit.completions.empty()||edit.completions.size()>32)return false;
                         using Completion=std::pair<int,std::vector<std::uint64_t>>;

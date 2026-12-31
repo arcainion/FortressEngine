@@ -790,6 +790,32 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
     require((generation,commands,events)==(old_gen+rotations+1,old_commands+count,old_events+event_count),"counters")
 
 def main(prefix):
+    if prefix.endswith("fe051-chain"):
+        g=Path(prefix+"-genesis.fpa").read_bytes();a=Path(prefix+"-base.fpa").read_bytes();b=Path(prefix+"-final.fpa").read_bytes()
+        verify(None,Path(prefix+"-genesis.fep").read_bytes(),g,None,digest(g))
+        verify(g,Path(prefix+"-base.fpt").read_bytes(),a,digest(g),digest(a))
+        p=Path(prefix+"-final.fpt").read_bytes();verify(a,p,b,digest(a),digest(b))
+        rows=[];proof(p,rows)
+        harvest=[r for op,w,rr in rows for r in rr if r[2]==11]
+        mass=[r for op,w,rr in rows for r in rr if r[2]==10]
+        require(len(harvest)==2 and harvest[0][8]==0 and harvest[0][9]==harvest[1][8] and harvest[1][9]==7 and harvest[0][5]==harvest[1][5],"complete same-UID native geological harvest chain")
+        require({r[4] for r in harvest}=={1143,1145},"distinct native rock sites")
+        require(len(mass)==1 and mass[0][5]==harvest[0][5] and mass[0][8]==7 and mass[0][0]>harvest[-1][0],"harvested UID consumed at later tick")
+        outputs=[r for op,w,rr in rows for r in rr if r[2]==6]
+        require(len(outputs)==1 and outputs[0][3]==3 and outputs[0][5]==mass[0][14],"manufactured output identity")
+        print("FE-051 independent native harvest-to-product chronological lineage PASS")
+        return
+    if prefix.endswith("fe051-readmission"):
+        a=Path(prefix+"-base.fpa").read_bytes();b=Path(prefix+"-final.fpa").read_bytes();p=Path(prefix+"-final.fpt").read_bytes()
+        verify(a,p,b,digest(a),digest(b))
+        rows=[];proof(p,rows)
+        mutations=[r for op,w,rr in rows if op==48 for r in rr if r[2]==20 and r[4]==409]
+        require(len(mutations)==2 and mutations[0][3]==4 and mutations[0][8:10]==(1,0) and mutations[1][3]==8 and mutations[1][8:10]==(0,1) and mutations[0][0]<mutations[1][0],"same ledge retirement and readmission")
+        require(any(op==45 for op,_,_ in rows),"ordinary environmental drainage")
+        before=epoch_rows(a)[(1,HUB_BASE+409)];after=epoch_rows(b)[(1,HUB_BASE+409)]
+        require(after[0]==before[0]+2 and after[2][9]==1,"same ledge epoch continuity")
+        print("FE-051 independent same-ledge lifetime and native readmission PASS")
+        return
     if prefix.endswith("fe050-geology"):
         g=Path(prefix+"-genesis.fpa").read_bytes();a=Path(prefix+"-base.fpa").read_bytes();b=Path(prefix+"-final.fpa").read_bytes()
         verify(None,Path(prefix+"-genesis.fep").read_bytes(),g,None,digest(g))

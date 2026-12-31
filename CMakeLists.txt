@@ -1489,6 +1489,8 @@ if(BUILD_TESTING)
  add_test(NAME structural_item_enthalpy_certified_bridge_tests COMMAND structural_item_enthalpy_tests certified_bridge "${CMAKE_CURRENT_SOURCE_DIR}/validation/stage418/fixtures/clearance-publication.checkpoint")
  add_test(NAME structural_item_enthalpy_fluid_bridge_tests COMMAND structural_item_enthalpy_tests fluid_bridge "${CMAKE_CURRENT_SOURCE_DIR}/validation/stage418/fixtures/clearance-publication.checkpoint")
  add_test(NAME structural_item_enthalpy_simultaneous_geology_tests COMMAND structural_item_enthalpy_tests simultaneous_geology)
+ add_test(NAME structural_item_enthalpy_geological_chain_tests COMMAND structural_item_enthalpy_tests geological_chain)
+ add_test(NAME structural_item_enthalpy_bridge_readmission_tests COMMAND structural_item_enthalpy_tests bridge_readmission "${CMAKE_CURRENT_SOURCE_DIR}/validation/stage418/fixtures/clearance-publication.checkpoint")
  add_test(NAME structural_item_enthalpy_autonomous_bridge_tests COMMAND structural_item_enthalpy_tests autonomous_bridge "${CMAKE_CURRENT_SOURCE_DIR}/validation/stage418/fixtures/clearance-publication.checkpoint")
 endif()
 

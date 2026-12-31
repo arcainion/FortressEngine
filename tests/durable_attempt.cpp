@@ -174,7 +174,8 @@ static int action(const fs::path& p,const std::string& op,int stage){
  Store store(p/"data",p/"local",service,stage<0?nullptr:stop);
  Store::FileAttempt receipt(p/(op=="seal"?"seal":"attempt"));auto h=store.head();CHECK(h);
  auto batch=[&](){auto recovered=store.recover(*h);CHECK(recovered);return geological_batch(*recovered);};
- auto r=op=="bridge-fluid-tick"?store.append_bridge_fluid(*h,{179,1,1},nullptr,&receipt):
+ auto r=op=="bridge-hub-guard"?store.append_connected_intervention(*h,{Archive::BridgeHubTick{{179,1,1},{1,2,4},1,false,4}},nullptr,&receipt):
+  op=="bridge-fluid-tick"?store.append_bridge_fluid(*h,{179,1,1},nullptr,&receipt):
   op=="geological-batch"?store.append_connected_intervention(*h,batch(),nullptr,&receipt):
   op=="seal"?store.seal(*h,nullptr,&receipt):
   op=="bridge-cycle"?store.append_bridge_environment_cycle(*h,{179,1,1},1,{0,1,4},nullptr,&receipt):
@@ -253,7 +254,7 @@ int main(int argc,char** argv){
    CHECK(a->exchange().item(1)->retired==done&&a->exchange().item(2)->retired==done&&a->exchange().item(3)->retired==done&&!a->exchange().item(4)->retired);
    if(done){auto& rows=a->records();CHECK(rows.size()==2&&rows.back().op==45);auto& r=rows.front();CHECK(r.op==40&&r.variable.size()==2&&std::count_if(r.trace.begin(),r.trace.end(),[](auto e){return e.kind==10&&e.before_state==7;})==1);}
   }else{
-   CHECK(mode=="bridge-fluid-tick");CHECK(a->hub_epoch({179,1,1},{1,2,4})==(done?2u:1u));
+   CHECK(mode=="bridge-fluid-tick"||mode=="bridge-hub-guard");CHECK(a->hub_epoch({179,1,1},{1,2,4})==(done?2u:1u));
    CHECK(a->reconcile()->transit_basalt_units==(state=="competitor"?2u:5u));
    if(done){auto& r=a->records().back();CHECK(r.op==48&&std::any_of(r.trace.begin(),r.trace.end(),[](auto e){return e.kind==20&&e.recipe==4&&e.after_state==0;}));}
   }
