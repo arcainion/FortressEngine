@@ -34,7 +34,7 @@ public:
     // including the workerless held-input state (13).
     // Guard a bridge-fluid tick using native phase occupancy and closed
     // external water ledgers. Internal evaporation/condensation is allowed.
-    struct PhaseRedistributionTick {WorldId world;TilePosition at;std::uint32_t expected_tick,before_water,before_steam,after_water,after_steam;};
+    struct PhaseRedistributionTick {WorldId world;TilePosition at;std::uint32_t expected_tick,before_water,before_steam,after_water,after_steam;std::optional<std::uint64_t> admission_epoch{};};
     struct CustodyExpectation {int site,before_state,after_state,before_worker,after_worker,before_destination,after_destination;};
     struct CustodyTick {WorldId world;std::uint64_t item;std::uint32_t expected_tick;std::vector<CustodyExpectation> transitions;};
     struct RecipeExpectation {
@@ -44,7 +44,11 @@ public:
         std::optional<std::uint32_t> basalt_units{};
     };
     struct RecipeTick {WorldId world;std::uint32_t expected_tick;std::vector<RecipeExpectation> completions;};
-    using ConnectedAction=std::variant<EnvironmentalEdit,HubEdit,Settlement,ProductionTick,BridgeAdmission,BridgeCycle,RecipeTick,BridgeFluidTick,HarvestTick,BridgeHubTick,ReservationRelease,CustodyTick,PhaseRedistributionTick>;
+    // One native tick, exact globally ordered transitions for the selected
+    // enrolled inputs, and exact recipe completions (including an empty set).
+    struct InputTransition {std::uint64_t item;CustodyExpectation transition;};
+    struct MultiInputTick {WorldId world;std::uint32_t expected_tick;std::vector<std::uint64_t> tracked;std::vector<InputTransition> transitions;std::vector<RecipeExpectation> completions;};
+    using ConnectedAction=std::variant<EnvironmentalEdit,HubEdit,Settlement,ProductionTick,BridgeAdmission,BridgeCycle,RecipeTick,BridgeFluidTick,HarvestTick,BridgeHubTick,ReservationRelease,CustodyTick,PhaseRedistributionTick,MultiInputTick>;
     static constexpr std::size_t connected_action_capacity=32;
 private:
     UnifiedProductionSession session_;
@@ -221,9 +225,24 @@ public:
                                 !df_get_phase_stats(n.get(),&phase)&&phase.enabled&&!df_get_stats(n.get(),&stats);
                         };
                         DFPhaseTile a{},b{};DFPhaseStats x{},y{};DFStats u{},v{};
+                        auto site=UnifiedProductionSession::hub_site(candidate.state_,edit.world,edit.at);
+                        if(edit.admission_epoch&&(*edit.admission_epoch==UINT64_MAX||!site||
+                           candidate.hub_epoch(edit.world,edit.at)!=edit.admission_epoch||edit.after_water||edit.after_steam))return false;
                         if(!observe(a,x,u)||u.tick==UINT32_MAX||u.tick+1!=edit.expected_tick||
                            a.water!=edit.before_water||a.steam!=edit.before_steam||!candidate.step_bridge_fluid(edit.world)||
                            !observe(b,y,v))return false;
+                        if(edit.admission_epoch){
+                            const auto& trace=candidate.journal_.back().trace;size_t admitted=0;
+                            for(size_t k=0;k<trace.size();++k){const auto& r=trace[k];
+                                if(r.kind!=20||r.site!=*site)continue;
+                                if(r.tick!=edit.expected_tick||r.recipe!=8||r.before_state||r.after_state!=1||k+1==trace.size())return false;
+                                const auto& kit=trace[k+1];
+                                if(kit.kind!=12||kit.tick!=edit.expected_tick||kit.site!=*site||
+                                   (kit.before_state!=0&&kit.before_state!=3)||kit.after_state!=1)return false;
+                                ++admitted;
+                            }
+                            if(admitted!=1||candidate.hub_epoch(edit.world,edit.at)!=*edit.admission_epoch+1||b.magma||b.rock)return false;
+                        }
                         return v.tick==edit.expected_tick&&b.water==edit.after_water&&b.steam==edit.after_steam&&
                             x.water_added==y.water_added&&x.water_removed==y.water_removed&&
                             std::uint64_t(x.water)+x.steam==std::uint64_t(y.water)+y.steam;
@@ -280,8 +299,21 @@ public:
                         }
                         return matches==1&&candidate.hub_epoch(edit.world,edit.at)==edit.epoch+1;
                     }
-                    else if constexpr(std::is_same_v<T,RecipeTick>){
-                        if(!ready(edit.world)||!edit.expected_tick||edit.completions.empty()||edit.completions.size()>32)return false;
+                    else if constexpr(std::is_same_v<T,RecipeTick>||std::is_same_v<T,MultiInputTick>){
+                        if(!ready(edit.world)||!edit.expected_tick||edit.completions.size()>32)return false;
+                        std::map<int,std::uint64_t> tracked;
+                        if constexpr(std::is_same_v<T,RecipeTick>){if(edit.completions.empty())return false;}
+                        else {
+                            if(edit.tracked.empty()||edit.tracked.size()>32||edit.transitions.size()>128)return false;
+                            auto cp=candidate.exchange().adapter().native_checkpoint(edit.world);
+                            NativeWorld n(cp?df_load(cp->data(),cp->size()):nullptr);DFStats stats{};
+                            if(!n||df_get_stats(n.get(),&stats)||stats.tick==UINT32_MAX||stats.tick+1!=edit.expected_tick)return false;
+                            for(auto id:edit.tracked){auto item=candidate.state_.item(id);
+                                if(!id||!item||item->retired||item->transit||!same_world(item->owner,edit.world)||!tracked.emplace(item->uid,id).second)return false;
+                            }
+                            for(const auto& c:edit.completions)for(auto id:c.inputs)
+                                if(std::find(edit.tracked.begin(),edit.tracked.end(),id)==edit.tracked.end())return false;
+                        }
                         using Completion=std::pair<int,std::vector<std::uint64_t>>;
                         std::vector<Completion> expected,actual;
                         std::map<Completion,std::uint32_t> geological;
@@ -299,6 +331,18 @@ public:
                         }
                         if(!candidate.step_ordered_topology(edit.world))return false;
                         const auto& row=candidate.journal_.back();
+                        if constexpr(std::is_same_v<T,MultiInputTick>){
+                            size_t k=0;
+                            for(const auto& r:row.trace)if(r.kind==12&&tracked.count(r.uid)){
+                                if(k==edit.transitions.size())return false;
+                                const auto& e=edit.transitions[k++];const auto& t=e.transition;
+                                if(e.item!=tracked.at(r.uid)||r.tick!=edit.expected_tick||r.site!=t.site||
+                                   r.before_state!=t.before_state||r.after_state!=t.after_state||
+                                   r.before_worker!=t.before_worker||r.after_worker!=t.after_worker||
+                                   r.before_destination!=t.before_destination||r.after_destination!=t.after_destination)return false;
+                            }
+                            if(k!=edit.transitions.size())return false;
+                        }
                         if(std::count_if(row.trace.begin(),row.trace.end(),[](const auto& r){return r.kind==6;})!=expected.size()||
                            row.variable.size()!=expected.size())return false;
                         for(const auto& c:row.variable){

@@ -791,6 +791,18 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
     require((generation,commands,events)==(old_gen+rotations+1,old_commands+count,old_events+event_count),"counters")
 
 def main(prefix):
+    if prefix.endswith("fe054-dry"):
+        a,b,c,d=(Path(prefix+x+".fpa").read_bytes() for x in ("-prior","-active","-wet","-final"))
+        p,q,z=(Path(prefix+x+".fpt").read_bytes() for x in ("-active","-wet","-final"))
+        verify(a,p,b,digest(a),digest(b));verify(b,q,c,digest(b),digest(c));verify(c,z,d,digest(c),digest(d))
+        first=[];setup=[];ticks=[];environment=[]
+        proof(p,first);proof(q,setup,environment_out=environment);proof(z,ticks)
+        require(all(op==48 and w==1 for op,w,_ in first+ticks) and environment==[(1,3,(1,4,4))]+[(1,1,(1,4,4))]*3 and all(op==45 and w==1 for op,w,_ in setup),"native ticks and exactly one water, three heat edits, no drain")
+        events=[r for op,w,rr in first+setup+ticks for r in rr if r[2]==20 and r[4]==433]
+        require(len(events)==3 and [(r[8],r[9]) for r in events]==[(0,1),(1,0),(0,1)] and events[0][3]==events[-1][3]==8,"same original native ledge admission, retirement, readmission")
+        require(epoch_rows(d)[(1,HUB_BASE+433)][2][9]==1 and epoch_rows(d)[(1,HUB_BASE+433)][0]==epoch_rows(b)[(1,HUB_BASE+433)][0]+2,"durable readmitted hub epoch")
+        print("FE-054 independent original ledge lifetime and no-drain chronology PASS")
+        return
     if prefix.endswith("fe053-natural"):
         a=Path(prefix+"-prior.fpa").read_bytes();b=Path(prefix+"-base.fpa").read_bytes();c=Path(prefix+"-final.fpa").read_bytes()
         p=Path(prefix+"-base.fpt").read_bytes();q=Path(prefix+"-final.fpt").read_bytes()
@@ -801,7 +813,17 @@ def main(prefix):
         require(rows and all(op==48 and w==1 for op,w,_ in rows),"only autonomous native fluid ticks after setup")
         print("FE-053 independent natural fluid command ancestry PASS")
         return
-    if prefix.endswith("fe053-arbitration"):
+    if prefix.endswith("fe054-rescue"):
+        g=Path(prefix+"-genesis.fpa").read_bytes();a=Path(prefix+"-base.fpa").read_bytes();b=Path(prefix+"-final.fpa").read_bytes()
+        verify(None,Path(prefix+"-genesis.fep").read_bytes(),g,None,digest(g))
+        verify(g,Path(prefix+"-base.fpt").read_bytes(),a,digest(g),digest(a))
+        p=Path(prefix+"-final.fpt").read_bytes();verify(a,p,b,digest(a),digest(b))
+        before=epoch_rows(a)[(1,-1)];after=epoch_rows(b)[(1,-1)]
+        rows=[];proof(p,rows);events=[r for op,w,rr in rows for r in rr if r[2]==14 and r[5]==1]
+        require(all(op==45 and w==1 for op,w,_ in rows) and len(events)==1 and events[0][8:10]==(1,0) and events[0][10]==before[2][11] and after[0]==before[0]+1 and after[2][9]==0,"exact connected direct rescue release")
+        print("FE-054 independent direct rescue causal lifetime PASS")
+        return
+    if prefix.endswith(("fe053-arbitration","fe054-multi")):
         g=Path(prefix+"-genesis.fpa").read_bytes();a=Path(prefix+"-base.fpa").read_bytes();b=Path(prefix+"-final.fpa").read_bytes()
         verify(None,Path(prefix+"-genesis.fep").read_bytes(),g,None,digest(g))
         verify(g,Path(prefix+"-base.fpt").read_bytes(),a,digest(g),digest(a))
@@ -814,7 +836,12 @@ def main(prefix):
         require(sorted(r[3] for r in completed)==[3,5],"stone and competing forge completion, no smelt completion")
         consumed=[r for op,w,rr in rows for r in rr if r[2]==7]
         require(sorted(r[5] for r in consumed)==[1,3,4],"exact exclusive input consumption")
-        print("FE-053 independent free-coal arbitration, hazard release, competing retry, and geological production PASS")
+        if prefix.endswith("fe054-multi"):
+            require([(r[5],r[4],r[8],r[9]) for r in rows[0][2] if r[2]==12]==[(2,1114,0,13),(3,1114,0,13),(2,1114,13,1)],"exact cross-input order on acquisition tick")
+            require(all(op in (40,45) and w==1 for op,w,_ in rows),"continuous native authority")
+            mass=[r for op,w,rr in rows for r in rr if r[2]==10]
+            require(len(mass)==1 and mass[0][5]==1 and mass[0][8]==7 and mass[0][14]==next(r[5] for r in completed if r[3]==3),"exact geological consumption provenance")
+        print("Independent free-coal arbitration, hazard release, competing retry, and geological production PASS")
         return
     if prefix.endswith("fe052-connected"):
         a=Path(prefix+"-base.fpa").read_bytes();b=Path(prefix+"-active.fpa").read_bytes();c=Path(prefix+"-final.fpa").read_bytes();d=Path(prefix+"-product.fpa").read_bytes()
