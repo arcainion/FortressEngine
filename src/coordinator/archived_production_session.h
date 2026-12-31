@@ -34,7 +34,8 @@ public:
     // including the workerless held-input state (13).
     // Guard a bridge-fluid tick using native phase occupancy and closed
     // external water ledgers. Internal evaporation/condensation is allowed.
-    struct PhaseRedistributionTick {WorldId world;TilePosition at;std::uint32_t expected_tick,before_water,before_steam,after_water,after_steam;std::optional<std::uint64_t> admission_epoch{};};
+    struct BridgeKitExpectation {int uid,worker,before_state,before_destination;};
+    struct PhaseRedistributionTick {WorldId world;TilePosition at;std::uint32_t expected_tick,before_water,before_steam,after_water,after_steam;std::optional<std::uint64_t> admission_epoch{};std::optional<BridgeKitExpectation> kit{};};
     struct CustodyExpectation {int site,before_state,after_state,before_worker,after_worker,before_destination,after_destination;};
     struct CustodyTick {WorldId world;std::uint64_t item;std::uint32_t expected_tick;std::vector<CustodyExpectation> transitions;};
     struct RecipeExpectation {
@@ -217,7 +218,7 @@ public:
                     }
                     else if constexpr(std::is_same_v<T,PhaseRedistributionTick>){
                         if(!ready(edit.world)||!edit.expected_tick||edit.before_water>7||edit.after_water>7||
-                           edit.before_steam>7||edit.after_steam>7)return false;
+                           edit.before_steam>7||edit.after_steam>7||(edit.kit&&!edit.admission_epoch))return false;
                         auto observe=[&](DFPhaseTile& tile,DFPhaseStats& phase,DFStats& stats){
                             auto cp=candidate.exchange().adapter().native_checkpoint(edit.world);
                             NativeWorld n(cp?df_load(cp->data(),cp->size()):nullptr);
@@ -239,6 +240,10 @@ public:
                                 const auto& kit=trace[k+1];
                                 if(kit.kind!=12||kit.tick!=edit.expected_tick||kit.site!=*site||
                                    (kit.before_state!=0&&kit.before_state!=3)||kit.after_state!=1)return false;
+                                if(edit.kit&&(kit.uid!=edit.kit->uid||kit.before_type!=4||kit.after_type!=4||
+                                   kit.before_worker||kit.after_worker!=edit.kit->worker||kit.after_worker<=0||
+                                   kit.before_state!=edit.kit->before_state||kit.before_destination!=edit.kit->before_destination||
+                                   kit.after_destination!=*site))return false;
                                 ++admitted;
                             }
                             if(admitted!=1||candidate.hub_epoch(edit.world,edit.at)!=*edit.admission_epoch+1||b.magma||b.rock)return false;

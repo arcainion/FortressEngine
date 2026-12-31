@@ -791,6 +791,42 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
     require((generation,commands,events)==(old_gen+rotations+1,old_commands+count,old_events+event_count),"counters")
 
 def main(prefix):
+    if prefix.endswith("fe055-dry"):
+        a=Path(prefix+"-base.fpa").read_bytes();b=Path(prefix+"-active.fpa").read_bytes()
+        p=Path(prefix+"-active.fpt").read_bytes();verify(a,p,b,digest(a),digest(b))
+        rows=[];proof(p,rows)
+        require(len(rows)==4 and all(op==48 and w==1 for op,w,_ in rows),"four autonomous ticks before dry admission")
+        require(epoch_rows(b)[(1,HUB_BASE+433)][0]==2 and epoch_rows(b)[(1,HUB_BASE+433)][2][9]==0,"retired original ledge predecessor")
+        # The full FE-054-link successor includes the same four ticks
+        # followed by the guarded fifth. Verify exact native kit receipt.
+        root=prefix.removesuffix("fe055-dry")+"fe054-dry"
+        c=Path(root+"-final.fpa").read_bytes();q=Path(root+"-final.fpt").read_bytes()
+        verify(a,q,c,digest(a),digest(c))
+        full=[];proof(q,full)
+        require(full[:4]==rows and len(full)==5 and full[4][:2]==(48,1),"exact predecessor prefix and fifth tick")
+        events=full[-1][2]
+        k=next(i for i,r in enumerate(events) if r[2]==20 and r[4]==433 and r[9]==1)
+        kit=events[k+1]
+        require(kit[0]==359 and kit[2]==12 and kit[4]==433 and kit[5]==8 and kit[6:14]==(4,4,0,1,0,1,-1,433),"exact native kit identity, worker and destination")
+        require(epoch_rows(c)[(1,HUB_BASE+433)][0]==3,"readmission lifetime")
+        print("FE-055 independent exact dry-window predecessor and kit readmission PASS")
+        return
+    if prefix.endswith("fe055-integrated"):
+        a,b,c=(Path(prefix+x+".fpa").read_bytes() for x in ("-base","-active","-final"))
+        p,q=(Path(prefix+x+".fpt").read_bytes() for x in ("-active","-final"))
+        verify(a,p,b,digest(a),digest(b));verify(b,q,c,digest(b),digest(c))
+        rows=[];transfers=[];proof(q,rows,transfers=transfers)
+        require([(op,w) for op,w,_ in rows[:7]]==[(40,7),(48,1),(40,5),(40,6),(45,3),(45,4),(45,8)] and [op for op,_,_ in rows[7:]]==[37,38],"nine-command connected arbitration chronology")
+        h=[r for r in rows[0][2] if r[2]==11]
+        require(len(h)==2 and h[0][5]==h[1][5]==1 and h[0][8]==0 and h[0][9]==h[1][8] and h[1][9]==7,"native harvested mass")
+        require([(r[5],r[4],r[8],r[9]) for r in rows[2][2] if r[2]==12]==[(2,1114,0,13),(3,1114,0,13),(2,1114,13,1)],"exact ordered multi-input acquisition")
+        require(sorted(r[3] for _,_,rr in rows[3:4] for r in rr if r[2]==6)==[4],"native smelt completion")
+        before=epoch_rows(b);after=epoch_rows(c)
+        for key,state in (((1,HUB_BASE+409),1),((3,1),9),((4,access_key(1)),1),((8,-1),1)):
+            require(before[key][2][9]==state and after[key][2][9]!=state and after[key][0]==before[key][0]+1,"exact ordered reservation release")
+        require([t[0] for t in transfers]==[37,38],"connected arrival and cancellation")
+        print("FE-055 independent integrated harvest, multi-input, recipes, bridge, nutrition, access, direct rescue and escrow PASS")
+        return
     if prefix.endswith("fe054-dry"):
         a,b,c,d=(Path(prefix+x+".fpa").read_bytes() for x in ("-prior","-active","-wet","-final"))
         p,q,z=(Path(prefix+x+".fpt").read_bytes() for x in ("-active","-wet","-final"))

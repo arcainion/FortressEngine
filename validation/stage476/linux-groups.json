@@ -852,6 +852,7 @@
       "structural_item_enthalpy_multi_input_tests",
       "structural_item_enthalpy_connected_rescue_tests",
       "structural_item_enthalpy_dry_readmission_tests",
+      "structural_item_enthalpy_integrated_arbitration_tests",
       "structural_emergency_closure_fatal_tests",
       "structural_emergency_closure_dependent_tests",
       "structural_emergency_closure_activation_tests",
