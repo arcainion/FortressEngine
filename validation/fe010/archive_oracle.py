@@ -299,7 +299,7 @@ def epoch_rows(data):
         result[previous]=(epoch,observed,event)
     return result
 
-def proof(data, commands_out=None, hub_out=None, hub_offsets=None, transfers=None, legacy=None, life_out=None):
+def proof(data, commands_out=None, hub_out=None, hub_offsets=None, transfers=None, legacy=None, life_out=None, environment_out=None):
     crc(data)
     magic, version, base, final, count = struct.unpack_from("<4s4I", data)
     require(magic in (b"FEP3",b"FPT1") and version==1 and count<=8192 and base+final<=len(data)-24, "proof framing")
@@ -320,6 +320,7 @@ def proof(data, commands_out=None, hub_out=None, hub_offsets=None, transfers=Non
         if op in (9,19,21,23):
             world, action, b, c = struct.unpack_from("<4Q", data, p+4)
             require(world and 1<=action<=6 and (((action==1 if wire_op==46 else action in (4,6)) and 0<b<=2147483647 and min(struct.unpack_from("<3i",data,p+36))>=0) if wire_op in (46,47) else not b) and not c and not units, "environmental command")
+        if wire_op==45 and environment_out is not None:environment_out.append((world,action,struct.unpack_from("<3i",data,p+36)))
         if wire_op==47 and life_out is not None:life_out.append((world,action,b,struct.unpack_from("<3i",data,p+36)))
         if op in (26,32,35):
             world, action, b, c=struct.unpack_from("<4Q",data,p+4)
@@ -790,6 +791,31 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
     require((generation,commands,events)==(old_gen+rotations+1,old_commands+count,old_events+event_count),"counters")
 
 def main(prefix):
+    if prefix.endswith("fe053-natural"):
+        a=Path(prefix+"-prior.fpa").read_bytes();b=Path(prefix+"-base.fpa").read_bytes();c=Path(prefix+"-final.fpa").read_bytes()
+        p=Path(prefix+"-base.fpt").read_bytes();q=Path(prefix+"-final.fpt").read_bytes()
+        verify(a,p,b,digest(a),digest(b));verify(b,q,c,digest(b),digest(c))
+        rows=[];environment=[];proof(p,rows,environment_out=environment)
+        require(len(rows)==4 and all(op==45 and w==1 for op,w,_ in rows) and environment==[(1,3,(1,4,4))]+[(1,1,(1,4,4))]*3,"exact water and heat setup, no drain")
+        rows=[];proof(q,rows)
+        require(rows and all(op==48 and w==1 for op,w,_ in rows),"only autonomous native fluid ticks after setup")
+        print("FE-053 independent natural fluid command ancestry PASS")
+        return
+    if prefix.endswith("fe053-arbitration"):
+        g=Path(prefix+"-genesis.fpa").read_bytes();a=Path(prefix+"-base.fpa").read_bytes();b=Path(prefix+"-final.fpa").read_bytes()
+        verify(None,Path(prefix+"-genesis.fep").read_bytes(),g,None,digest(g))
+        verify(g,Path(prefix+"-base.fpt").read_bytes(),a,digest(g),digest(a))
+        p=Path(prefix+"-final.fpt").read_bytes();verify(a,p,b,digest(a),digest(b))
+        rows=[];proof(p,rows)
+        coal=[(op,r) for op,w,rr in rows for r in rr if r[2]==12 and r[5]==3]
+        require([(op,r[4],r[8],r[9]) for op,r in coal[:3]]==[(40,1114,0,13),(45,1114,13,0),(40,1195,0,13)],"free coal acquisition, hazard release and competing acquisition")
+        require(all(r[4]==1195 for _,r in coal[2:]),"exclusive subsequent coal reservation")
+        completed=[r for op,w,rr in rows for r in rr if r[2]==6]
+        require(sorted(r[3] for r in completed)==[3,5],"stone and competing forge completion, no smelt completion")
+        consumed=[r for op,w,rr in rows for r in rr if r[2]==7]
+        require(sorted(r[5] for r in consumed)==[1,3,4],"exact exclusive input consumption")
+        print("FE-053 independent free-coal arbitration, hazard release, competing retry, and geological production PASS")
+        return
     if prefix.endswith("fe052-connected"):
         a=Path(prefix+"-base.fpa").read_bytes();b=Path(prefix+"-active.fpa").read_bytes();c=Path(prefix+"-final.fpa").read_bytes();d=Path(prefix+"-product.fpa").read_bytes()
         p=Path(prefix+"-active.fpt").read_bytes();q=Path(prefix+"-final.fpt").read_bytes();z=Path(prefix+"-product.fpt").read_bytes()

@@ -63,14 +63,14 @@ def chronological(exe, prefix, ops=("chronological", "continuous", "certificate"
                 assert (p/"authority"/"head").read_bytes()==(old if stage==3 else new)[1]
                 call(exe,"inspect",p,"attempt",1 if stage==3 else 0)
                 if op=="connected-intervention":call(exe,"inspect-intervention",p,"pending" if stage==3 else "committed")
-                if op in ("bridge-fluid-tick","bridge-hub-guard","geological-batch","geological-integrated"):call(exe,"inspect-fe050",p,op,"pending" if stage==3 else "committed")
+                if op in ("bridge-fluid-tick","bridge-hub-guard","geological-batch","geological-integrated","geological-custody"):call(exe,"inspect-fe050",p,op,"pending" if stage==3 else "committed")
                 if stage==3:
                     receipt=(p/"attempt"/"attempt").read_bytes()
                     call(exe,op,p,-1)
                     assert (p/"attempt"/"attempt").read_bytes()==receipt
                     call(exe,"inspect",p,"attempt",0)
                     if op=="connected-intervention":call(exe,"inspect-intervention",p,"committed")
-                    if op in ("bridge-fluid-tick","bridge-hub-guard","geological-batch","geological-integrated"):call(exe,"inspect-fe050",p,op,"committed")
+                    if op in ("bridge-fluid-tick","bridge-hub-guard","geological-batch","geological-integrated","geological-custody"):call(exe,"inspect-fe050",p,op,"committed")
                 # A retry from the now-current head must not reuse the
                 # original immutable client attempt or advance another tick.
                 current=(p/"authority"/"head").read_bytes()
@@ -141,6 +141,11 @@ def fe050_race(exe, prefix, operation, competitor):
     print(f"FE-050 {operation} versus {competitor}: one CAS winner and pre-CAS loss PASS")
 
 if __name__ == "__main__":
+    if len(sys.argv)==4 and sys.argv[1]=="--fe053":
+        exe=pathlib.Path(sys.argv[2]).resolve();prefix=pathlib.Path(sys.argv[3]).resolve()
+        chronological(exe,prefix,("geological-custody",))
+        fe050_race(exe,prefix,"geological-custody","geological-custody-hazard")
+        sys.exit(0)
     if len(sys.argv)==4 and sys.argv[1]=="--fe052":
         exe=pathlib.Path(sys.argv[2]).resolve();prefix=pathlib.Path(sys.argv[3]).resolve()
         chronological(exe,prefix,("geological-integrated",))

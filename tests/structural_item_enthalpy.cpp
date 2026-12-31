@@ -1665,6 +1665,57 @@ static int item_simultaneous_geology(bool early=false){
  CHECK(emit("-genesis.fpa",g->checkpoint)&&emit("-genesis.fep",g->proof)&&emit("-base.fpa",base->checkpoint)&&emit("-base.fpt",base->proof)&&emit("-final.fpa",end->checkpoint)&&emit("-final.fpt",end->proof));
  std::cout<<(early?"FE-052 pre-reservation shared coal contention PASS tick=":"FE-050 simultaneous native basalt/iron production, shared coal contention and exact mass guards PASS tick=")<<ref->s.tick<<std::endl;return 0;
 }
+// FE-053: certify from the free coal state, rather than importing a winner.
+static int item_continuous_arbitration(){
+ using namespace fortress::coordinator;using Archive=ArchivedProductionSession;using Env=UnifiedProductionSession::Environment;
+ DFConfig cfg{16,16,8,3,42};World w(df_create(&cfg),df_destroy);CHECK(w&&item_modes(w.get()));auto n=w.get();
+ CHECK(!df_enable_basalt_recovery(n)&&!df_enable_basalt_logistics(n)&&!df_enable_basalt_provenance(n));
+ stage(n,0,5,5,4);stage(n,1,10,5,4);stage(n,2,11,10,4);n->structural_index();
+ int stone=n->index(5,5,4),smelt=n->index(10,5,4),forge=n->index(11,10,4);
+ CHECK(!df_designate_structural_workshop(n,3,5,5,4)&&!df_designate_structural_workshop(n,4,10,5,4)&&!df_designate_structural_workshop(n,5,11,10,4));
+ CHECK(!df_queue_structural_recipe(n,5,5,4,1)&&!df_queue_structural_recipe(n,10,5,4,1)&&!df_queue_structural_recipe(n,11,10,4,1));
+ int uid=0;n->create_loose(1,n->index(6,5,4),293,7);n->magmaAdded+=7;n->magmaRemoved+=7;n->basaltHarvested+=7;
+ CHECK(!df_import_enthalpy_material(n,2,10,6,4,293,&uid)&&uid==2);
+ CHECK(!df_import_enthalpy_material(n,5,10,7,4,293,&uid)&&uid==3);
+ CHECK(!df_import_enthalpy_material(n,6,12,10,4,293,&uid)&&uid==4);
+ CHECK(checkpoint(n)&&n->items[2].state==0&&n->smeltHeld.empty());
+ PhysicalExchange ex(182,42);auto world=ex.import_new(snap(n));CHECK(world);for(int i=1;i<=4;++i)CHECK(ex.enroll(*world,i)==uint64_t(i));
+ auto p=ProductionExchange::migrate(ex.snapshot());CHECK(p);auto ps=ProductionSession::migrate(p->snapshot());CHECK(ps);auto us=UnifiedProductionSession::migrate(ps->snapshot());CHECK(us);
+ auto g=Archive::genesis(us->snapshot());CHECK(g);auto ar=Archive::open(g->checkpoint,g->head);CHECK(ar);
+ CHECK(ar->certify_geological_frontier(*world)&&ar->promote_hub_topology(*world)&&ar->promote_ordered_topology(*world)&&ar->promote_connected_authority(*world)&&ar->promote_hub_lifetimes(*world));
+ auto base=ar->seal();CHECK(base&&Archive::verify_link(g->checkpoint,g->head,*base));ar=Archive::open(base->checkpoint,base->head);CHECK(ar);
+ auto image=ar->exchange().adapter().native_checkpoint(*world);CHECK(image);w.reset(df_load(image->data(),image->size()));n=w.get();CHECK(n);
+ bool acquired=false,released=false,reacquired=false,stoneDone=false,forgeDone=false;int first=-1,second=-1;unsigned guards=0;
+ for(int k=0;k<220&&!forgeDone;++k){
+  DFNativeProductionEvent rows[128]{};int len=0;CHECK(!df_step_hub_mutation_trace(n,rows,128,&len));
+  Archive::CustodyTick tick{*world,3,n->s.tick,{}};bool st=false,fg=false;
+  for(int j=0;j<len;++j){const auto& r=rows[j];
+   if(r.kind==12&&r.uid==3){tick.transitions.push_back({r.site,r.before_state,r.after_state,r.before_worker,r.after_worker,r.before_destination,r.after_destination});
+    if((r.before_state==0||r.before_state==3)&&(r.after_state==13||r.after_state==1)){if(!acquired){acquired=true;first=r.site;}else if(released&&!reacquired){reacquired=true;second=r.site;}}
+   }
+   if(r.kind==6){st|=r.recipe==3;fg|=r.recipe==5;}
+  }
+  if(!tick.transitions.empty()){auto old=ar->tail();auto bad=tick;++bad.transitions.front().site;CHECK(!ar->apply_connected_intervention({bad})&&ar->tail()==old);CHECK(ar->apply_connected_intervention({tick}));++guards;}
+  else if(st)CHECK(ar->apply_connected_intervention({Archive::RecipeTick{*world,n->s.tick,{{3,{1},7}}}}));
+  else CHECK(ar->step_ordered_topology(*world));
+  CHECK(ar->exchange().adapter().native_checkpoint(*world)==std::optional<std::vector<uint8_t>>(snap(n)));
+  stoneDone|=st;forgeDone|=fg;
+  if(acquired&&!released){
+   CHECK(first==smelt&&n->structuralWorkshops.at(forge).progress==0);
+   // Hazard the winning workshop, interrupting the exact native held input
+   // before the second order is eligible to acquire the same coal.
+   CHECK(ar->change_causal_environment(*world,Env::magma,{10,5,4})&&!df_add_magma(n,10,5,4));
+   CHECK(ar->exchange().adapter().native_checkpoint(*world)==std::optional<std::vector<uint8_t>>(snap(n)));
+   released=n->items[2].state==0;CHECK(released);
+  }
+ }
+ std::cout<<"FE-053 arbitration first="<<first<<" second="<<second<<" acquired="<<acquired<<" released="<<released<<" reacquired="<<reacquired<<" stone="<<stoneDone<<" forge="<<forgeDone<<" guards="<<guards<<std::endl;
+ CHECK(acquired&&released&&reacquired&&second==forge&&stoneDone&&forgeDone&&ar->exchange().item(3)->retired&&ar->exchange().item(4)->retired&&!ar->exchange().item(2)->retired&&n->structuralWorkshops.at(smelt).orders==1);
+ auto end=ar->seal();CHECK(end&&Archive::verify_link(base->checkpoint,base->head,*end));
+ auto write=[](const char* file,const std::vector<uint8_t>& b){std::ofstream f(file,std::ios::binary);f.write(reinterpret_cast<const char*>(b.data()),b.size());return bool(f);};
+ CHECK(write("fe053-arbitration-genesis.fpa",g->checkpoint)&&write("fe053-arbitration-genesis.fep",g->proof)&&write("fe053-arbitration-base.fpa",base->checkpoint)&&write("fe053-arbitration-base.fpt",base->proof)&&write("fe053-arbitration-final.fpa",end->checkpoint)&&write("fe053-arbitration-final.fpt",end->proof));
+ return 0;
+}
 // FE-051: real magma deposition and native clearance to tracked stone,
 // then exact guarded production using the same persistent identity.
 static int prepare_geological_chain(World& w){
@@ -1710,7 +1761,7 @@ static int item_geological_chain(){
  CHECK(write("fe051-chain-genesis.fpa",g->checkpoint)&&write("fe051-chain-genesis.fep",g->proof)&&write("fe051-chain-base.fpa",base->checkpoint)&&write("fe051-chain-base.fpt",base->proof)&&write("fe051-chain-final.fpa",end->checkpoint)&&write("fe051-chain-final.fpt",end->proof));
  std::cout<<"FE-051 native magma-to-basalt-to-product chain PASS guarded harvest ticks="<<guarded<<" production="<<recipeTick<<std::endl;return 0;
 }
-static int item_certified_bridge(const char* fixture,bool fluid=false,bool autonomous=false,bool readmission=false,bool integrated=false){
+static int item_certified_bridge(const char* fixture,bool fluid=false,bool autonomous=false,bool readmission=false,bool integrated=false,bool natural=false){
  using namespace fortress::coordinator;using Archive=ArchivedProductionSession;
  std::ifstream f(fixture,std::ios::binary);std::vector<uint8_t> base((std::istreambuf_iterator<char>(f)),{});World w(df_load(base.data(),base.size()),df_destroy);CHECK(w&&w->bridge_disaster_pending());auto n=w.get();
  CHECK(!df_enable_access_reassignment(n)&&!df_enable_clearance_lifecycle(n)&&!df_enable_project_clearance(n)&&!df_enable_exhaustion_recovery(n)&&!df_enable_fair_clearance_recovery(n)&&!df_enable_structural_nutrition_reservations(n)&&!df_enable_survivable_bridge_recovery(n)&&!df_enable_component_bridge_recovery(n)&&!df_enable_cross_claim_recovery(n)&&!df_enable_bottom_up_recovery(n)&&!df_enable_gravity_material_delivery(n));
@@ -1784,6 +1835,34 @@ static int item_certified_bridge(const char* fixture,bool fluid=false,bool auton
  CHECK(worker&&count==4&&expected[0].kind==20&&expected[1].kind==12&&expected[2].kind==12&&expected[3].kind==20);
  auto before=ar->seal();CHECK(before&&Archive::verify_link(g->checkpoint,g->head,*before));ar=Archive::open(before->checkpoint,before->head);CHECK(ar);
  auto cell=raw->pos(expected[0].site);TilePosition hub{cell[0],cell[1],cell[2]};auto epoch=ar->hub_epoch(*wb,hub);CHECK(epoch&&ar->reconcile()->transit_basalt_units==(fluid?5u:3u));
+ if(natural){
+  using Env=UnifiedProductionSession::Environment;
+  CHECK(ar->change_causal_environment(*wb,Env::water,hub));
+  for(int j=0;j<3;++j)CHECK(ar->change_causal_environment(*wb,Env::heat,hub));
+  auto wet=ar->seal();CHECK(wet&&Archive::verify_link(before->checkpoint,before->head,*wet));ar=Archive::open(wet->checkpoint,wet->head);CHECK(ar);
+  auto wm=ar->exchange().adapter().native_checkpoint(*wb);CHECK(wm);World q(df_load(wm->data(),wm->size()),df_destroy);CHECK(q);
+  int center=q->index(hub.x,hub.y,hub.z);DFPhaseStats initial{},final{};CHECK(!df_get_phase_stats(q.get(),&initial)&&initial.water&&q->tiles[center].water==1);
+  bool dry=false;int ticks=0;unsigned changed=0;
+  for(int j=0;j<80&&!dry;++j){
+   auto water=uint32_t(q->tiles[center].water),steam=uint32_t(q->steam[center]);
+   DFNativeProductionEvent rows[128]{};int len=0;CHECK(!df_step_bridge_fluid_trace(q.get(),rows,128,&len));
+   Archive::PhaseRedistributionTick guard{*wb,hub,q->s.tick,water,steam,uint32_t(q->tiles[center].water),uint32_t(q->steam[center])};
+   if(guard.before_water!=guard.after_water||guard.before_steam!=guard.after_steam){
+    auto old=ar->tail();auto wrong=guard;wrong.after_water=(guard.after_water+1)%8;
+    CHECK(!ar->apply_connected_intervention({wrong})&&ar->tail()==old);++changed;
+   }
+   CHECK(ar->apply_connected_intervention({guard}));
+   CHECK(ar->exchange().adapter().native_checkpoint(*wb)==std::optional<std::vector<uint8_t>>(snap(q.get())));
+   dry=!q->tiles[center].water&&!q->steam[center]&&!q->unsafe_heat(center);ticks=j+1;
+  }
+  CHECK(dry&&changed&&!df_get_phase_stats(q.get(),&final)&&final.evaporated>initial.evaporated&&
+        final.water_added==initial.water_added&&final.water_removed==initial.water_removed&&
+        uint64_t(final.water)+final.steam==uint64_t(initial.water)+initial.steam);
+  auto end=ar->seal();CHECK(end&&Archive::verify_link(wet->checkpoint,wet->head,*end));
+  auto write=[](const char* f,const std::vector<uint8_t>& b){std::ofstream o(f,std::ios::binary);o.write(reinterpret_cast<const char*>(b.data()),b.size());return bool(o);};
+  CHECK(write("fe053-natural-prior.fpa",before->checkpoint)&&write("fe053-natural-base.fpa",wet->checkpoint)&&write("fe053-natural-base.fpt",wet->proof)&&write("fe053-natural-final.fpa",end->checkpoint)&&write("fe053-natural-final.fpt",end->proof));
+  std::cout<<"FE-053 native phase redistribution and original ledge dry window PASS ticks="<<ticks<<" admission="<<(q->deliveryTemporaryStage==center)<<std::endl;return 0;
+ }
  if(autonomous){
   using Env=UnifiedProductionSession::Environment;
   CHECK(ar->change_causal_environment(*wb,Env::water,hub));
@@ -2230,6 +2309,6 @@ static int item_environment_fault(){
  std::cout<<"FE-020 coupled environmental release PASS\n";return 0;
 }
 #ifndef FE_STRUCTURAL_ITEM_NO_MAIN
-int main(int argc,char** argv){using fortress::coordinator::energy_balance;CHECK(energy_balance(UINT64_MAX,5,5,UINT64_MAX)&&!energy_balance(UINT64_MAX,6,5,0)&&!energy_balance(0,0,1,UINT64_MAX)&&energy_balance(6,0,5,1)&&!fortress::coordinator::observe_coupled_energy(nullptr));std::string m=argc>1?argv[1]:"activation";return m=="activation"?item_activation():m=="industry"?item_industry():m=="disaster"?item_disaster():m=="basalt"?item_basalt():m=="transport"?item_transport():m=="authority"?item_authority():m=="epochs"?item_epochs():m=="variable"?item_variable():m=="custody"?item_basalt_custody():m=="provenance"?item_basalt_production():m=="environment_fault"?item_environment_fault():m=="geology"?item_geological(false,argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1):m=="geology_split"?item_geological(true):m=="history_rollover"?item_history_rollover():m=="chronological_production"?item_basalt_production(true):m=="chronological_split"?item_geological(true,0,1,true):m=="chronological_rollover"?item_history_rollover(true):m=="chronological_geology"?item_geological(false,argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1,true):m=="chronological_combined"?item_chronological_combined():m=="continuous_production"?item_basalt_production(2):m=="continuous_split"?item_geological(true,0,1,2):m=="continuous_rollover"?item_history_rollover(2):m=="continuous_claim"?item_continuous_claim():m=="continuous_harvest"?item_continuous_harvest():m=="continuous_variable"?item_variable(true):m=="continuous_ring"?item_continuous_ring():m=="certified_rollover"?item_history_rollover(3):m=="hazard_reacquire"?item_hazard_reacquire():m=="certified_production"?item_basalt_production(3,argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1):m=="changing_turnover"?item_multi_turnover(true):m=="multi_turnover"?item_multi_turnover():m=="nutrition_authority"?item_nutrition_authority(argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1):m=="mass_change"?item_mass_change(argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):64):m=="access_geometry"?item_cross_level_path(true):m=="cross_level_path"?item_cross_level_path():m=="mutation_production"?item_mixed_hubs(true,true):m=="mutation_topology"?item_mutation_topology():m=="hub_lifetimes"?item_hub_lifetimes():m=="integrated_custody"?item_ephemeral_access(true,true,true,true,true,true,true):m=="causal_environment"?item_ephemeral_access(true,true,true,true,true,true):m=="geological_chain"?item_geological_chain():m=="precontend_geology"?item_simultaneous_geology(true):m=="simultaneous_geology"?item_simultaneous_geology():m=="certified_bridge"&&argc==3?item_certified_bridge(argv[2]):m=="fluid_bridge"&&argc==3?item_certified_bridge(argv[2],true):m=="integrated_harvest"&&argc==3?item_certified_bridge(argv[2],true,true,false,true):m=="bridge_readmission"&&argc==3?item_certified_bridge(argv[2],true,true,true):m=="autonomous_bridge"&&argc==3?item_certified_bridge(argv[2],true,true):m=="causal_bridge"&&argc==3?item_causal_bridge(argv[2]):m=="environment_hub_lifetimes"?(item_hub_lifetimes(true)||item_ephemeral_access(true,true,true,true,true)):m=="ephemeral_profiles"?item_ephemeral_profiles():m=="ordered_topology"?item_mutation_topology(true):m=="marked_custody"?item_connected_custody(true):m=="connected_custody"?item_connected_custody():m=="affected_access"?item_ephemeral_access(true,true,true):m=="mutation_merge"?item_mutation_merge():m=="phase_topology"?item_phase_topology():m=="topology_access"?item_ephemeral_access(true,true):m=="topology_production"?item_mixed_hubs(true):m=="ephemeral_repeat"?item_ephemeral_access(true):m=="hub_topology"?item_hub_topology():m=="ephemeral_access"?item_ephemeral_access():m=="mixed_hubs"?item_mixed_hubs():m=="hub_guards"?item_hub_guards():m=="native_readmission"?item_native_readmission():m=="geometry_lifetimes"?item_geometry_lifetimes():m=="extended_binding"?item_extended_binding():m=="bidirectional_geology"?item_bidirectional_geology(argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):64):m=="mandatory_geometry"?item_access_path(argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):64,true):m=="access_path"?item_access_path(argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):64):m=="access_authority"?item_access_authority(argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):64):m=="environment_rescue"?item_environment_rescue(argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):64):m=="rescue_authority"?item_rescue_authority(argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1):1;}
+int main(int argc,char** argv){using fortress::coordinator::energy_balance;CHECK(energy_balance(UINT64_MAX,5,5,UINT64_MAX)&&!energy_balance(UINT64_MAX,6,5,0)&&!energy_balance(0,0,1,UINT64_MAX)&&energy_balance(6,0,5,1)&&!fortress::coordinator::observe_coupled_energy(nullptr));std::string m=argc>1?argv[1]:"activation";return m=="activation"?item_activation():m=="industry"?item_industry():m=="disaster"?item_disaster():m=="basalt"?item_basalt():m=="transport"?item_transport():m=="authority"?item_authority():m=="epochs"?item_epochs():m=="variable"?item_variable():m=="custody"?item_basalt_custody():m=="provenance"?item_basalt_production():m=="environment_fault"?item_environment_fault():m=="geology"?item_geological(false,argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1):m=="geology_split"?item_geological(true):m=="history_rollover"?item_history_rollover():m=="chronological_production"?item_basalt_production(true):m=="chronological_split"?item_geological(true,0,1,true):m=="chronological_rollover"?item_history_rollover(true):m=="chronological_geology"?item_geological(false,argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1,true):m=="chronological_combined"?item_chronological_combined():m=="continuous_production"?item_basalt_production(2):m=="continuous_split"?item_geological(true,0,1,2):m=="continuous_rollover"?item_history_rollover(2):m=="continuous_claim"?item_continuous_claim():m=="continuous_harvest"?item_continuous_harvest():m=="continuous_variable"?item_variable(true):m=="continuous_ring"?item_continuous_ring():m=="certified_rollover"?item_history_rollover(3):m=="hazard_reacquire"?item_hazard_reacquire():m=="certified_production"?item_basalt_production(3,argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1):m=="changing_turnover"?item_multi_turnover(true):m=="multi_turnover"?item_multi_turnover():m=="nutrition_authority"?item_nutrition_authority(argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1):m=="mass_change"?item_mass_change(argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):64):m=="access_geometry"?item_cross_level_path(true):m=="cross_level_path"?item_cross_level_path():m=="mutation_production"?item_mixed_hubs(true,true):m=="mutation_topology"?item_mutation_topology():m=="hub_lifetimes"?item_hub_lifetimes():m=="integrated_custody"?item_ephemeral_access(true,true,true,true,true,true,true):m=="causal_environment"?item_ephemeral_access(true,true,true,true,true,true):m=="geological_chain"?item_geological_chain():m=="continuous_arbitration"?item_continuous_arbitration():m=="precontend_geology"?item_simultaneous_geology(true):m=="simultaneous_geology"?item_simultaneous_geology():m=="certified_bridge"&&argc==3?item_certified_bridge(argv[2]):m=="fluid_bridge"&&argc==3?item_certified_bridge(argv[2],true):m=="natural_bridge"&&argc==3?item_certified_bridge(argv[2],true,true,false,false,true):m=="integrated_harvest"&&argc==3?item_certified_bridge(argv[2],true,true,false,true):m=="bridge_readmission"&&argc==3?item_certified_bridge(argv[2],true,true,true):m=="autonomous_bridge"&&argc==3?item_certified_bridge(argv[2],true,true):m=="causal_bridge"&&argc==3?item_causal_bridge(argv[2]):m=="environment_hub_lifetimes"?(item_hub_lifetimes(true)||item_ephemeral_access(true,true,true,true,true)):m=="ephemeral_profiles"?item_ephemeral_profiles():m=="ordered_topology"?item_mutation_topology(true):m=="marked_custody"?item_connected_custody(true):m=="connected_custody"?item_connected_custody():m=="affected_access"?item_ephemeral_access(true,true,true):m=="mutation_merge"?item_mutation_merge():m=="phase_topology"?item_phase_topology():m=="topology_access"?item_ephemeral_access(true,true):m=="topology_production"?item_mixed_hubs(true):m=="ephemeral_repeat"?item_ephemeral_access(true):m=="hub_topology"?item_hub_topology():m=="ephemeral_access"?item_ephemeral_access():m=="mixed_hubs"?item_mixed_hubs():m=="hub_guards"?item_hub_guards():m=="native_readmission"?item_native_readmission():m=="geometry_lifetimes"?item_geometry_lifetimes():m=="extended_binding"?item_extended_binding():m=="bidirectional_geology"?item_bidirectional_geology(argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):64):m=="mandatory_geometry"?item_access_path(argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):64,true):m=="access_path"?item_access_path(argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):64):m=="access_authority"?item_access_authority(argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):64):m=="environment_rescue"?item_environment_rescue(argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):64):m=="rescue_authority"?item_rescue_authority(argc>2?std::stoull(argv[2]):0,argc>3?std::stoull(argv[3]):1):1;}
 
 #endif

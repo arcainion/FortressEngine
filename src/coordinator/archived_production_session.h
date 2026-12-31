@@ -30,6 +30,13 @@ public:
     struct HarvestTick {WorldId world;std::uint32_t expected_tick;std::vector<HarvestExpectation> harvests;};
     // Guard one hub lifetime transition in an otherwise autonomous fluid tick.
     struct BridgeHubTick {WorldId world;TilePosition at;std::uint64_t epoch;bool admit;int phase;};
+    // Exact ordered native custody transitions for one persistent item,
+    // including the workerless held-input state (13).
+    // Guard a bridge-fluid tick using native phase occupancy and closed
+    // external water ledgers. Internal evaporation/condensation is allowed.
+    struct PhaseRedistributionTick {WorldId world;TilePosition at;std::uint32_t expected_tick,before_water,before_steam,after_water,after_steam;};
+    struct CustodyExpectation {int site,before_state,after_state,before_worker,after_worker,before_destination,after_destination;};
+    struct CustodyTick {WorldId world;std::uint64_t item;std::uint32_t expected_tick;std::vector<CustodyExpectation> transitions;};
     struct RecipeExpectation {
         int recipe;std::vector<std::uint64_t> inputs;
         // Optional exact geological input mass at completion (zero means
@@ -37,7 +44,7 @@ public:
         std::optional<std::uint32_t> basalt_units{};
     };
     struct RecipeTick {WorldId world;std::uint32_t expected_tick;std::vector<RecipeExpectation> completions;};
-    using ConnectedAction=std::variant<EnvironmentalEdit,HubEdit,Settlement,ProductionTick,BridgeAdmission,BridgeCycle,RecipeTick,BridgeFluidTick,HarvestTick,BridgeHubTick,ReservationRelease>;
+    using ConnectedAction=std::variant<EnvironmentalEdit,HubEdit,Settlement,ProductionTick,BridgeAdmission,BridgeCycle,RecipeTick,BridgeFluidTick,HarvestTick,BridgeHubTick,ReservationRelease,CustodyTick,PhaseRedistributionTick>;
     static constexpr std::size_t connected_action_capacity=32;
 private:
     UnifiedProductionSession session_;
@@ -203,6 +210,39 @@ public:
                         auto after=observe();
                         return release&&after&&after->epoch==edit.epoch+1&&after->event.after_state==release->after_state&&
                             after->event.after_worker==0;
+                    }
+                    else if constexpr(std::is_same_v<T,PhaseRedistributionTick>){
+                        if(!ready(edit.world)||!edit.expected_tick||edit.before_water>7||edit.after_water>7||
+                           edit.before_steam>7||edit.after_steam>7)return false;
+                        auto observe=[&](DFPhaseTile& tile,DFPhaseStats& phase,DFStats& stats){
+                            auto cp=candidate.exchange().adapter().native_checkpoint(edit.world);
+                            NativeWorld n(cp?df_load(cp->data(),cp->size()):nullptr);
+                            return n&&!df_get_phase_tile(n.get(),edit.at.x,edit.at.y,edit.at.z,&tile)&&
+                                !df_get_phase_stats(n.get(),&phase)&&phase.enabled&&!df_get_stats(n.get(),&stats);
+                        };
+                        DFPhaseTile a{},b{};DFPhaseStats x{},y{};DFStats u{},v{};
+                        if(!observe(a,x,u)||u.tick==UINT32_MAX||u.tick+1!=edit.expected_tick||
+                           a.water!=edit.before_water||a.steam!=edit.before_steam||!candidate.step_bridge_fluid(edit.world)||
+                           !observe(b,y,v))return false;
+                        return v.tick==edit.expected_tick&&b.water==edit.after_water&&b.steam==edit.after_steam&&
+                            x.water_added==y.water_added&&x.water_removed==y.water_removed&&
+                            std::uint64_t(x.water)+x.steam==std::uint64_t(y.water)+y.steam;
+                    }
+                    else if constexpr(std::is_same_v<T,CustodyTick>){
+                        if(!ready(edit.world)||!edit.item||!edit.expected_tick||edit.transitions.empty()||edit.transitions.size()>32)return false;
+                        auto item=candidate.state_.item(edit.item);
+                        if(!item||item->retired||item->transit||!same_world(item->owner,edit.world))return false;
+                        const int uid=item->uid;
+                        if(!candidate.step_ordered_topology(edit.world))return false;
+                        size_t k=0;
+                        for(const auto& r:candidate.journal_.back().trace)if(r.kind==12&&r.uid==uid){
+                            if(k==edit.transitions.size())return false;
+                            const auto& t=edit.transitions[k++];
+                            if(r.tick!=edit.expected_tick||r.site!=t.site||r.before_state!=t.before_state||r.after_state!=t.after_state||
+                               r.before_worker!=t.before_worker||r.after_worker!=t.after_worker||
+                               r.before_destination!=t.before_destination||r.after_destination!=t.after_destination)return false;
+                        }
+                        return k==edit.transitions.size();
                     }
                     else if constexpr(std::is_same_v<T,HarvestTick>){
                         if(!ready(edit.world)||!edit.expected_tick||edit.harvests.empty()||edit.harvests.size()>32)return false;
