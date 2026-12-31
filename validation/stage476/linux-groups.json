@@ -845,6 +845,8 @@
       "structural_item_enthalpy_simultaneous_geology_tests",
       "structural_item_enthalpy_geological_chain_tests",
       "structural_item_enthalpy_bridge_readmission_tests",
+      "structural_item_enthalpy_integrated_harvest_tests",
+      "structural_item_enthalpy_precontend_geology_tests",
       "structural_emergency_closure_fatal_tests",
       "structural_emergency_closure_dependent_tests",
       "structural_emergency_closure_activation_tests",

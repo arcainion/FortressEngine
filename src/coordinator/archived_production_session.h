@@ -15,6 +15,8 @@ public:
     // A connected intervention publishes its entire certified command prefix
     // or nothing. Each subcommand keeps its established replay dialect.
     struct EnvironmentalEdit {WorldId world;UnifiedProductionSession::Environment action;TilePosition at;};
+    // A hazard must retire the exact currently certified reservation lifetime.
+    struct ReservationRelease {EnvironmentalEdit edit;int kind,uid,worker;std::uint64_t epoch;};
     struct HubEdit {WorldId world;bool add;TilePosition at;std::uint64_t expected;};
     struct Settlement {RequestId request;TransferStage stage;};
     struct ProductionTick {WorldId world;};
@@ -35,7 +37,7 @@ public:
         std::optional<std::uint32_t> basalt_units{};
     };
     struct RecipeTick {WorldId world;std::uint32_t expected_tick;std::vector<RecipeExpectation> completions;};
-    using ConnectedAction=std::variant<EnvironmentalEdit,HubEdit,Settlement,ProductionTick,BridgeAdmission,BridgeCycle,RecipeTick,BridgeFluidTick,HarvestTick,BridgeHubTick>;
+    using ConnectedAction=std::variant<EnvironmentalEdit,HubEdit,Settlement,ProductionTick,BridgeAdmission,BridgeCycle,RecipeTick,BridgeFluidTick,HarvestTick,BridgeHubTick,ReservationRelease>;
     static constexpr std::size_t connected_action_capacity=32;
 private:
     UnifiedProductionSession session_;
@@ -180,6 +182,28 @@ public:
                     else if constexpr(std::is_same_v<T,HubEdit>)return ready(edit.world)&&candidate.edit_hub_lifetime(edit.world,edit.add,edit.at,edit.expected);
                     else if constexpr(std::is_same_v<T,ProductionTick>)return ready(edit.world)&&candidate.step_ordered_topology(edit.world);
                     else if constexpr(std::is_same_v<T,BridgeFluidTick>)return ready(edit.world)&&candidate.step_bridge_fluid(edit.world);
+                    else if constexpr(std::is_same_v<T,ReservationRelease>){
+                        const auto& e=edit.edit;
+                        if(!ready(e.world)||edit.uid<=0||edit.worker<=0||edit.epoch==UINT64_MAX||
+                           (edit.kind!=13&&edit.kind!=14&&edit.kind!=15))return false;
+                        auto observe=[&](){return edit.kind==13?candidate.nutrition_observation(e.world,edit.uid):
+                            edit.kind==14?candidate.rescue_observation(e.world,edit.uid):candidate.access_observation(e.world,edit.uid);};
+                        auto prior=observe();
+                        int held=edit.kind==13?9:1;
+                        if(!prior||prior->epoch!=edit.epoch||prior->event.after_state!=held||
+                           prior->event.after_worker!=edit.worker||!candidate.change_causal_environment(e.world,e.action,e.at))return false;
+                        const auto& trace=candidate.journal_.back().trace;
+                        const DFNativeProductionEvent* release=nullptr;
+                        for(const auto& r:trace)if(r.kind==edit.kind&&r.uid==edit.uid){
+                            if(release||r.before_state!=held||r.before_worker!=edit.worker||
+                               r.before_destination!=prior->event.after_destination||r.recipe!=prior->event.recipe||
+                               r.after_state==held||r.after_worker||(edit.kind!=13&&r.after_state!=0))return false;
+                            release=&r;
+                        }
+                        auto after=observe();
+                        return release&&after&&after->epoch==edit.epoch+1&&after->event.after_state==release->after_state&&
+                            after->event.after_worker==0;
+                    }
                     else if constexpr(std::is_same_v<T,HarvestTick>){
                         if(!ready(edit.world)||!edit.expected_tick||edit.harvests.empty()||edit.harvests.size()>32)return false;
                         for(const auto& h:edit.harvests)

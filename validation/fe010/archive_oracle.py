@@ -790,6 +790,27 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
     require((generation,commands,events)==(old_gen+rotations+1,old_commands+count,old_events+event_count),"counters")
 
 def main(prefix):
+    if prefix.endswith("fe052-connected"):
+        a=Path(prefix+"-base.fpa").read_bytes();b=Path(prefix+"-active.fpa").read_bytes();c=Path(prefix+"-final.fpa").read_bytes();d=Path(prefix+"-product.fpa").read_bytes()
+        p=Path(prefix+"-active.fpt").read_bytes();q=Path(prefix+"-final.fpt").read_bytes();z=Path(prefix+"-product.fpt").read_bytes()
+        verify(a,p,b,digest(a),digest(b));verify(b,q,c,digest(b),digest(c));verify(c,z,d,digest(c),digest(d))
+        rows=[];transfers=[];proof(q,rows,transfers=transfers)
+        require([(op,w) for op,w,_ in rows[:7]]==[(40,7),(48,1),(40,5),(40,6),(45,3),(45,4),(45,8)] and [op for op,_,_ in rows[7:]]==[37,38],"integrated connected command chronology")
+        h=[r for r in rows[0][2] if r[2]==11]
+        require(len(h)==2 and {r[4] for r in h}=={1143,1145} and h[0][5]==h[1][5]==1 and h[0][8]==0 and h[0][9]==h[1][8] and h[1][9]==7,"same native harvested UID and mass")
+        bridge=[r for r in rows[1][2] if r[2]==20 and r[4]==409]
+        require(len(bridge)==1 and bridge[0][3]==4 and bridge[0][8:10]==(1,0),"guarded bridge retirement")
+        require(sorted(r[3] for _,_,rr in rows[2:4] for r in rr if r[2]==6)==[3,4],"two native production recipes")
+        before=epoch_rows(b);after=epoch_rows(c)
+        for key,state in (((1,HUB_BASE+409),1),((3,1),9),((4,access_key(1)),1),((8,access_key(1)),1)):
+            require(before[key][2][9]==state and after[key][2][9]!=state and after[key][0]==before[key][0]+1,"reservation lifetime release")
+        require([t[0] for t in transfers]==[37,38],"atomic connected arrival and cancellation")
+        rows=[];proof(z,rows)
+        mass=[r for op,w,rr in rows if w==7 for r in rr if r[2]==10]
+        output=[r for op,w,rr in rows if w==7 for r in rr if r[2]==6]
+        require(len(mass)==len(output)==1 and mass[0][5]==1 and mass[0][8]==7 and mass[0][14]==output[0][5] and output[0][3]==3 and mass[0][0]>h[-1][0],"subsequent native product lineage")
+        print("FE-052 independent integrated harvest, bridge, reservation, escrow and product chronology PASS")
+        return
     if prefix.endswith("fe051-chain"):
         g=Path(prefix+"-genesis.fpa").read_bytes();a=Path(prefix+"-base.fpa").read_bytes();b=Path(prefix+"-final.fpa").read_bytes()
         verify(None,Path(prefix+"-genesis.fep").read_bytes(),g,None,digest(g))
@@ -816,7 +837,7 @@ def main(prefix):
         require(after[0]==before[0]+2 and after[2][9]==1,"same ledge epoch continuity")
         print("FE-051 independent same-ledge lifetime and native readmission PASS")
         return
-    if prefix.endswith("fe050-geology"):
+    if prefix.endswith(("fe050-geology","fe052-coal")):
         g=Path(prefix+"-genesis.fpa").read_bytes();a=Path(prefix+"-base.fpa").read_bytes();b=Path(prefix+"-final.fpa").read_bytes()
         verify(None,Path(prefix+"-genesis.fep").read_bytes(),g,None,digest(g))
         verify(g,Path(prefix+"-base.fpt").read_bytes(),a,digest(g),digest(a))
