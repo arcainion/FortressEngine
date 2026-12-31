@@ -791,6 +791,34 @@ def verify(previous, segment, current, trusted_previous, expected_head, exact_hu
     require((generation,commands,events)==(old_gen+rotations+1,old_commands+count,old_events+event_count),"counters")
 
 def main(prefix):
+    if prefix.endswith("fe056-product"):
+        root=prefix.removesuffix("fe056-product")+"fe055-integrated"
+        a=Path(root+"-final.fpa").read_bytes();b=Path(prefix+".fpa").read_bytes();p=Path(prefix+".fpt").read_bytes()
+        verify(a,p,b,digest(a),digest(b))
+        rows=[];proof(p,rows)
+        require(rows[0][:2]==(45,5) and all(op==40 and w==5 for op,w,_ in rows[1:]),"causal release followed exclusively by native production ticks")
+        coal=[(op,r[4],r[8],r[9]) for op,w,rr in rows for r in rr if r[2]==12 and r[5]==3]
+        require(coal[:2]==[(45,1114,13,0),(40,1195,0,13)] and all(r[1]==1195 for r in coal[1:]),"same coal released and acquired by competing forge")
+        complete=[r for op,w,rr in rows for r in rr if r[2]==6]
+        require(sorted(r[3] for r in complete)==[3,5] and sorted(r[5] for op,w,rr in rows for r in rr if r[2]==7)==[1,3,4],"exact stone and forge completions and consumption")
+        mass=[r for op,w,rr in rows for r in rr if r[2]==10]
+        require(len(mass)==1 and mass[0][5]==1 and mass[0][8]==7 and mass[0][14]==next(r[5] for r in complete if r[3]==3),"native geological receipt")
+        print("FE-056 independent integrated causal release, competing forge and geological product PASS")
+        return
+    if prefix.endswith("fe056-repeat"):
+        root=prefix.removesuffix("fe056-repeat")+"fe054-dry"
+        a=Path(root+"-final.fpa").read_bytes();b=Path(prefix+"-wet.fpa").read_bytes();c=Path(prefix+"-final.fpa").read_bytes()
+        p=Path(prefix+"-wet.fpt").read_bytes();q=Path(prefix+"-final.fpt").read_bytes()
+        verify(a,p,b,digest(a),digest(b));verify(b,q,c,digest(b),digest(c))
+        setup=[];events=[];ticks=[];proof(p,setup,environment_out=events);proof(q,ticks)
+        require(events[0]==(1,3,(1,4,4)) and all(e==(1,1,(1,4,4)) for e in events[1:]) and len(events)>1 and all(op==45 and w==1 for op,w,_ in setup),"second water/heat exposure only")
+        require(all(op==48 and w==1 for op,w,_ in ticks),"native only second recovery")
+        hub=[r for op,w,rr in setup+ticks for r in rr if r[2]==20 and r[4]==433]
+        require(hub and hub[0][8:10]==(1,0) and epoch_rows(c)[(1,HUB_BASE+433)][0]>=4,"second original hub retirement")
+        admissions=[r for op,w,rr in ticks for r in rr if r[2]==20 and r[3]==8 and r[9]==1]
+        require(len(ticks)==20 and all(r[8]==0 for r in admissions),"twenty native ticks and valid competing admissions, if present")
+        print("FE-056 independent repeated native no-drain hazard contention PASS")
+        return
     if prefix.endswith("fe055-dry"):
         a=Path(prefix+"-base.fpa").read_bytes();b=Path(prefix+"-active.fpa").read_bytes()
         p=Path(prefix+"-active.fpt").read_bytes();verify(a,p,b,digest(a),digest(b))

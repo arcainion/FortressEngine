@@ -49,7 +49,10 @@ public:
     // enrolled inputs, and exact recipe completions (including an empty set).
     struct InputTransition {std::uint64_t item;CustodyExpectation transition;};
     struct MultiInputTick {WorldId world;std::uint32_t expected_tick;std::vector<std::uint64_t> tracked;std::vector<InputTransition> transitions;std::vector<RecipeExpectation> completions;};
-    using ConnectedAction=std::variant<EnvironmentalEdit,HubEdit,Settlement,ProductionTick,BridgeAdmission,BridgeCycle,RecipeTick,BridgeFluidTick,HarvestTick,BridgeHubTick,ReservationRelease,CustodyTick,PhaseRedistributionTick,MultiInputTick>;
+    // Guard causal release across selected persistent inputs at the same
+    // logical tick. Environmental edits cannot silently switch custody.
+    struct MultiInputRelease {EnvironmentalEdit edit;std::uint32_t expected_tick;std::vector<std::uint64_t> tracked;std::vector<InputTransition> transitions;};
+    using ConnectedAction=std::variant<EnvironmentalEdit,HubEdit,Settlement,ProductionTick,BridgeAdmission,BridgeCycle,RecipeTick,BridgeFluidTick,HarvestTick,BridgeHubTick,ReservationRelease,CustodyTick,PhaseRedistributionTick,MultiInputTick,MultiInputRelease>;
     static constexpr std::size_t connected_action_capacity=32;
 private:
     UnifiedProductionSession session_;
@@ -215,6 +218,27 @@ public:
                         auto after=observe();
                         return release&&after&&after->epoch==edit.epoch+1&&after->event.after_state==release->after_state&&
                             after->event.after_worker==0;
+                    }
+                    else if constexpr(std::is_same_v<T,MultiInputRelease>){
+                        const auto& e=edit.edit;
+                        if(!ready(e.world)||edit.tracked.empty()||edit.tracked.size()>32||edit.transitions.empty()||edit.transitions.size()>128)return false;
+                        auto clock=[&](){auto cp=candidate.exchange().adapter().native_checkpoint(e.world);
+                            NativeWorld n(cp?df_load(cp->data(),cp->size()):nullptr);DFStats stats{};
+                            return n&&!df_get_stats(n.get(),&stats)&&stats.tick==edit.expected_tick;};
+                        std::map<int,std::uint64_t> tracked;
+                        for(auto id:edit.tracked){auto item=candidate.state_.item(id);
+                            if(!id||!item||item->retired||item->transit||!same_world(item->owner,e.world)||!tracked.emplace(item->uid,id).second)return false;}
+                        if(!clock()||!candidate.change_causal_environment(e.world,e.action,e.at)||!clock())return false;
+                        size_t k=0;bool released=false;
+                        for(const auto& r:candidate.journal_.back().trace)if(r.kind==12&&tracked.count(r.uid)){
+                            if(k==edit.transitions.size())return false;
+                            const auto& x=edit.transitions[k++];const auto& t=x.transition;
+                            if(x.item!=tracked.at(r.uid)||r.tick!=edit.expected_tick||r.site!=t.site||
+                               r.before_state!=t.before_state||r.after_state!=t.after_state||r.before_worker!=t.before_worker||
+                               r.after_worker!=t.after_worker||r.before_destination!=t.before_destination||r.after_destination!=t.after_destination)return false;
+                            released|=(r.before_state==1||r.before_state==2||r.before_state==13)&&(r.after_state==0||r.after_state==3)&&!r.after_worker;
+                        }
+                        return released&&k==edit.transitions.size();
                     }
                     else if constexpr(std::is_same_v<T,PhaseRedistributionTick>){
                         if(!ready(edit.world)||!edit.expected_tick||edit.before_water>7||edit.after_water>7||

@@ -105,6 +105,8 @@ jobs:
           python3 validation/fe010/archive_oracle.py build/fe054-dry
           python3 validation/fe010/archive_oracle.py build/fe055-dry
           python3 validation/fe010/archive_oracle.py build/fe055-integrated
+          python3 validation/fe010/archive_oracle.py build/fe056-product
+          python3 validation/fe010/archive_oracle.py build/fe056-repeat
           python3 validation/fe014/attempt_oracle.py --operation build/durable_attempt_tests build/fe043-hubs connected-intervention
           python3 validation/fe014/attempt_oracle.py --operation build/durable_attempt_tests build/fe048-bridge bridge-cycle
           python3 validation/fe014/attempt_oracle.py --operation build/durable_attempt_tests build/fe048-bridge bridge-admission
@@ -115,6 +117,7 @@ jobs:
           python3 validation/fe014/attempt_oracle.py --fe053 build/durable_attempt_tests build/fe053-arbitration
           python3 validation/fe014/attempt_oracle.py --fe054 build/durable_attempt_tests build/fe054-multi
           python3 validation/fe014/attempt_oracle.py --fe055 build/durable_attempt_tests build/fe055-dry
+          python3 validation/fe014/attempt_oracle.py --fe056 build/durable_attempt_tests build/fe055-integrated
           python3 validation/fe014/attempt_oracle.py --intervention-race build/durable_attempt_tests build/fe043-hubs
           python3 validation/fe014/attempt_oracle.py --causal-race build/durable_attempt_tests build/fe043-hubs
           python3 validation/fe014/attempt_oracle.py --operation build/durable_attempt_tests build/fe043-hubs causal-environment
@@ -308,6 +311,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python validation/fe010/archive_oracle.py build/fe055-integrated
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python validation/fe010/archive_oracle.py build/fe056-product
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python validation/fe010/archive_oracle.py build/fe056-repeat
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python validation/fe014/attempt_oracle.py --operation build/Release/durable_attempt_tests.exe build/fe043-hubs connected-intervention
           python validation/fe014/attempt_oracle.py --operation build/Release/durable_attempt_tests.exe build/fe048-bridge bridge-cycle
           python validation/fe014/attempt_oracle.py --operation build/Release/durable_attempt_tests.exe build/fe048-bridge bridge-admission
@@ -320,6 +327,8 @@ jobs:
           python validation/fe014/attempt_oracle.py --fe054 build/Release/durable_attempt_tests.exe build/fe054-multi
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python validation/fe014/attempt_oracle.py --fe055 build/Release/durable_attempt_tests.exe build/fe055-dry
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python validation/fe014/attempt_oracle.py --fe056 build/Release/durable_attempt_tests.exe build/fe055-integrated
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python validation/fe014/attempt_oracle.py --intervention-race build/Release/durable_attempt_tests.exe build/fe043-hubs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

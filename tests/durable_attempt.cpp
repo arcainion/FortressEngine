@@ -32,13 +32,16 @@ static void setup(const fs::path& p){
 static void setup_chronological(const fs::path& p,const fs::path& prefix,const std::string& operation=""){
  CHECK(!fs::exists(p));for(auto path:{"data","local","authority","genesis","attempt","seal"})fs::create_directories(p/path);
  auto read=[](const fs::path& path){std::ifstream file(path,std::ios::binary);CHECK(file);return Archive::Bytes(std::istreambuf_iterator<char>(file),{});};
- if(prefix.filename()=="fe049-autonomous"||prefix.filename()=="fe052-connected"||prefix.filename()=="fe053-arbitration"||prefix.filename()=="fe054-multi"||prefix.filename()=="fe055-dry"){
+ if(prefix.filename()=="fe049-autonomous"||prefix.filename()=="fe052-connected"||prefix.filename()=="fe053-arbitration"||prefix.filename()=="fe054-multi"||prefix.filename()=="fe055-dry"||prefix.filename()=="fe055-integrated"){
   bool arbitration=prefix.filename()=="fe053-arbitration"||prefix.filename()=="fe054-multi";
   auto base=read(prefix.string()+(arbitration?"-genesis.fpa":"-base.fpa")),cp=read(prefix.string()+(arbitration?"-base.fpa":"-active.fpa")),proof=read(prefix.string()+(arbitration?"-base.fpt":"-active.fpt"));
   auto head=archive_sha256(cp);Archive::Seal seal{cp,proof,head};
   CHECK(Archive::verify_link(base,archive_sha256(base),seal));
   auto a=Archive::open(cp,head);CHECK(a);auto tail=a->tail();
-  if(!arbitration&&prefix.filename()!="fe055-dry")CHECK(tail==read(prefix.string()+"-active.tail"));
+  if(!arbitration&&prefix.filename()!="fe055-dry"&&prefix.filename()!="fe055-integrated")CHECK(tail==read(prefix.string()+"-active.tail"));
+  if(prefix.filename()=="fe055-integrated"){
+   auto expected=read(prefix.string()+"-final.fpa");std::ofstream f(p/"expected.fpa",std::ios::binary);f.write(reinterpret_cast<const char*>(expected.data()),expected.size());CHECK(f);
+  }
   // Install an already-authenticated fixture head in the isolated test store.
   // The operation under test must subsequently use the real durable CAS.
   const auto td=archive_sha256(tail);
@@ -189,6 +192,7 @@ static int action(const fs::path& p,const std::string& op,int stage){
  Store::FileAttempt receipt(p/(op=="seal"?"seal":"attempt"));auto h=store.head();CHECK(h);
  auto batch=[&](){auto recovered=store.recover(*h);CHECK(recovered);return geological_batch(*recovered);};
  auto integrated=[&](){auto a=store.recover(*h);return a?fe052_fixture::actions(*a):std::nullopt;};
+ if(op=="geological-integrated-new"){auto a=store.recover(*h);auto actions=a?fe055_fixture::actions(*a):std::nullopt;return actions&&store.append_connected_intervention(*h,*actions,nullptr,&receipt)==Result::committed?0:3;}
  if(op=="geological-integrated"){auto actions=integrated();return actions&&store.append_connected_intervention(*h,*actions,nullptr,&receipt)==Result::committed?0:3;}
  if(op=="bridge-dry"){auto a=store.recover(*h);auto guard=a?dry_guard(*a):std::nullopt;return guard&&store.append_connected_intervention(*h,{*guard},nullptr,&receipt)==Result::committed?0:3;}
  auto r=op=="geological-multi"?store.append_connected_intervention(*h,{multi_input_guard()},nullptr,&receipt):op=="geological-custody"?store.append_connected_intervention(*h,{Archive::CustodyTick{{182,1,1},3,3,{{1114,0,13,0,0,-1,-1}}}},nullptr,&receipt):
@@ -252,15 +256,16 @@ int main(int argc,char** argv){
  if(op=="race"){
   CHECK(argc==6);
   std::string mode=argv[3],name=argv[4];int stage=std::stoi(argv[5]);
-  CHECK((mode=="chronological"||mode=="continuous"||mode=="connected-arrival"||mode=="connected-return"||mode=="causal-environment"||mode=="connected-intervention"||mode=="bridge-admission"||mode=="bridge-cancel"||mode=="bridge-fluid-tick"||mode=="geological-batch"||mode=="geological-hazard"||mode=="geological-integrated"||mode=="bridge-dry"||mode=="bridge-rewet"||mode=="geological-multi"||mode=="geological-custody"||mode=="geological-custody-hazard")&&(name=="first"||name=="second"));
+  CHECK((mode=="chronological"||mode=="continuous"||mode=="connected-arrival"||mode=="connected-return"||mode=="causal-environment"||mode=="connected-intervention"||mode=="bridge-admission"||mode=="bridge-cancel"||mode=="bridge-fluid-tick"||mode=="geological-batch"||mode=="geological-hazard"||mode=="geological-integrated"||mode=="geological-integrated-new"||mode=="bridge-dry"||mode=="bridge-rewet"||mode=="geological-multi"||mode=="geological-custody"||mode=="geological-custody-hazard")&&(name=="first"||name=="second"));
   fs::create_directory(p/name);fs::create_directory(p/name/"local");
   Store::FileAuthority service(p/"authority");
   // Separate local locks, shared independent CAS authority. Both candidate
   // receipts must be durable before either producer can publish.
   race_root=p;race_name=name;race_stage=stage;
   Store store(p/"data",p/name/"local",service,race_hook);
-  Store::FileAttempt receipt(p/name);auto h=store.head();CHECK(h&&(mode=="connected-arrival"||mode=="connected-return"||mode=="causal-environment"||mode=="connected-intervention"||mode=="bridge-admission"||mode=="bridge-cancel"||mode=="bridge-fluid-tick"||mode=="geological-batch"||mode=="geological-hazard"||mode=="geological-integrated"||mode=="bridge-dry"||mode=="bridge-rewet"||mode=="geological-multi"||mode=="geological-custody"||mode=="geological-custody-hazard"||h->revision==1));
+  Store::FileAttempt receipt(p/name);auto h=store.head();CHECK(h&&(mode=="connected-arrival"||mode=="connected-return"||mode=="causal-environment"||mode=="connected-intervention"||mode=="bridge-admission"||mode=="bridge-cancel"||mode=="bridge-fluid-tick"||mode=="geological-batch"||mode=="geological-hazard"||mode=="geological-integrated"||mode=="geological-integrated-new"||mode=="bridge-dry"||mode=="bridge-rewet"||mode=="geological-multi"||mode=="geological-custody"||mode=="geological-custody-hazard"||h->revision==1));
   auto batch=[&](){auto recovered=store.recover(*h);CHECK(recovered);return geological_batch(*recovered);};
+  if(mode=="geological-integrated-new"){auto a=store.recover(*h);CHECK(a);auto actions=fe055_fixture::actions(*a);CHECK(actions);auto r=store.append_connected_intervention(*h,*actions,nullptr,&receipt);return r==Result::committed?0:r==Result::conflict?3:4;}
   if(mode=="geological-integrated"){auto a=store.recover(*h);CHECK(a);auto actions=fe052_fixture::actions(*a);CHECK(actions);auto r=store.append_connected_intervention(*h,*actions,nullptr,&receipt);return r==Result::committed?0:r==Result::conflict?3:4;}
   if(mode=="bridge-dry"){auto a=store.recover(*h);auto guard=a?dry_guard(*a):std::nullopt;CHECK(guard);auto r=store.append_connected_intervention(*h,{*guard},nullptr,&receipt);return r==Result::committed?0:r==Result::conflict?3:4;}
   auto r=mode=="bridge-rewet"?store.append_causal_environment(*h,{179,1,1},Env::water,{1,4,4},nullptr,&receipt):mode=="geological-multi"?store.append_connected_intervention(*h,{multi_input_guard()},nullptr,&receipt):mode=="geological-custody"?store.append_connected_intervention(*h,{Archive::CustodyTick{{182,1,1},3,3,{{1114,0,13,0,0,-1,-1}}}},nullptr,&receipt):mode=="geological-custody-hazard"?store.append_causal_environment(*h,{182,1,1},Env::magma,{10,5,4},nullptr,&receipt):mode=="bridge-fluid-tick"?store.append_bridge_fluid(*h,{179,1,1},nullptr,&receipt):mode=="geological-batch"?store.append_connected_intervention(*h,batch(),nullptr,&receipt):mode=="geological-hazard"?store.append_causal_environment(*h,{180,1,1},Env::heat,{15,12,4},nullptr,&receipt):mode=="bridge-admission"?store.append_bridge_fluid_admission(*h,{179,1,1},Env::drain,1,{1,4,4},nullptr,&receipt):mode=="bridge-cancel"?store.append_settlement(*h,{179,1},TransferStage::cancelled,nullptr,&receipt):mode=="chronological"?store.append_chronological(*h,{145,1,1},nullptr,&receipt):mode=="continuous"?store.append_continuous(*h,{145,1,1},nullptr,&receipt):mode=="connected-intervention"?store.append_connected_intervention(*h,connected_intervention(),nullptr,&receipt):mode=="causal-environment"?store.append_causal_environment(*h,{178,1,1},Env::heat,{15,12,4},nullptr,&receipt):store.append_settlement(*h,{178,1},mode=="connected-arrival"?TransferStage::arrived:TransferStage::cancelled,nullptr,&receipt);
@@ -270,7 +275,17 @@ int main(int argc,char** argv){
   CHECK(argc==5);Store::FileAuthority service(p/"authority");Store store(p/"data",p/"local",service);auto h=store.head();CHECK(h);auto a=store.recover(*h);CHECK(a);
   std::string mode=argv[3],state=argv[4];
   const bool done=state=="committed";
-  if(mode=="bridge-dry"){
+  if(mode=="geological-integrated-new"){
+   CHECK(a->hub_epoch({179,1,1},{1,2,4})==(done?2u:1u)&&a->reconcile()->transit_basalt_units==(done?0u:state=="competitor"?2u:5u));
+   CHECK(bool(a->exchange().item(9))==done);
+   auto food=a->nutrition_observation({179,3,1},1),access=a->access_observation({179,4,1},1),rescue=a->rescue_observation({179,8,1},1);
+   CHECK(food&&access&&rescue&&(food->event.after_state==9)==!done&&access->event.after_state==int(!done)&&rescue->event.after_state==int(!done));
+   auto n=fe052_fixture::native(*a,{179,5,1});DFItem items[16]{};CHECK(n&&df_copy_items(n.get(),items,16)>=4&&items[1].state==(done?1:0)&&items[2].state==(done?13:0));
+   if(done){
+    std::ifstream f(p/"expected.fpa",std::ios::binary);CHECK(f);Archive::Bytes expected(std::istreambuf_iterator<char>(f),{});auto seal=a->seal();CHECK(seal&&seal->checkpoint==expected&&a->records().size()==9&&!fe055_fixture::actions(*a));
+   }else if(state=="competitor")CHECK(a->records().size()==1&&a->records()[0].op==38&&!fe055_fixture::actions(*a));
+   else CHECK(fe055_fixture::actions(*a));
+  }else if(mode=="bridge-dry"){
    WorldId w{179,1,1};CHECK(a->hub_epoch(w,{1,4,4})==(done?3u:2u)&&a->reconcile()->transit_basalt_units==5);
    auto n=fe052_fixture::native(*a,w);DFPhaseTile tile{};CHECK(n&&!df_get_phase_tile(n.get(),1,4,4,&tile));
    if(done){CHECK(!tile.water&&!tile.steam);auto& rows=a->records();CHECK(rows.size()==1&&rows[0].op==48);

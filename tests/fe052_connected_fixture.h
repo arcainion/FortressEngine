@@ -46,3 +46,29 @@ inline std::optional<Actions> actions(const Archive& a){
     return result;
 }
 }
+
+// FE-056: the exact FE-055 nine-command producer, shared by the native
+// qualification and durable independent processes.
+namespace fe055_fixture {
+using namespace fe052_fixture;
+inline std::optional<Actions> actions(const Archive& a){
+    WorldId bridge{179,1,1},food{179,3,1},access{179,4,1},contender{179,5,1},smelt{179,6,1},rescue{179,8,1};
+    auto h=harvest(a);auto balance=a.reconcile();if(!h||!balance||a.hub_epoch(bridge,{1,2,4})!=1u||balance->transit_basalt_units!=5)return std::nullopt;
+    auto n=native(a,smelt);DFStats stats{};if(!n||df_get_stats(n.get(),&stats))return std::nullopt;
+    Actions result{*h,Archive::BridgeHubTick{bridge,{1,2,4},1,false,4},
+        Archive::MultiInputTick{contender,3,{3,4,5,6},{{4,{1114,0,13,0,0,-1,-1}},{5,{1114,0,13,0,0,-1,-1}},{4,{1114,13,1,0,2,-1,1114}}},{}},
+        Archive::RecipeTick{smelt,stats.tick+1,{{4,{7,8}}}}};
+    for(auto w:{food,access,rescue}){
+        const int kind=w.value==3?13:w.value==4?15:14;
+        auto obs=kind==13?a.nutrition_observation(w,1):kind==15?a.access_observation(w,1):a.rescue_observation(w,1);
+        if(!obs||obs->event.after_state!=(kind==13?9:1)||obs->event.after_worker<=0)return std::nullopt;
+        auto x=native(a,w);DFDwarf ds[3]{};int count=x?df_copy_dwarves(x.get(),ds,3):-1;
+        if(count<=0||count>3)return std::nullopt;
+        auto d=std::find_if(ds,ds+count,[&](auto d){return d.id==obs->event.after_worker;});if(d==ds+count)return std::nullopt;
+        result.emplace_back(Archive::ReservationRelease{{w,UnifiedProductionSession::Environment::magma,{d->x,d->y,d->z}},kind,1,d->id,obs->epoch});
+    }
+    result.emplace_back(Archive::Settlement{{179,1},TransferStage::arrived});
+    result.emplace_back(Archive::Settlement{{179,2},TransferStage::cancelled});
+    return result;
+}
+}
